@@ -1,0 +1,52 @@
+plugins { id 'com.android.application' }
+
+def signing = new Properties()
+def signingFile = rootProject.file('signing.properties')
+if (signingFile.exists()) signingFile.withInputStream { signing.load(it) }
+def marketVersion = new groovy.json.JsonSlurper().parse(rootProject.file('../version.json'))
+
+android {
+    namespace 'cat.moercat.market'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'cat.moercat.market'
+        minSdk 26
+        targetSdk 36
+        versionCode marketVersion.versionCode as int
+        versionName marketVersion.versionName as String
+        buildConfigField 'String', 'DEFAULT_SOURCE', groovy.json.JsonOutput.toJson(providers.gradleProperty('marketSource').getOrElse(''))
+    }
+    if (signing.getProperty('storeFile')) {
+        signingConfigs {
+            market {
+                storeFile rootProject.file(signing.getProperty('storeFile'))
+                storePassword signing.getProperty('storePassword')
+                keyAlias signing.getProperty('keyAlias')
+                keyPassword signing.getProperty('keyPassword')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (signing.getProperty('storeFile')) signingConfig signingConfigs.market
+        }
+    }
+    buildFeatures { buildConfig true }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    sourceSets.main.assets.srcDirs = [layout.buildDirectory.dir('marketAssets')]
+}
+
+tasks.register('prepareMarketAssets', Sync) {
+    into layout.buildDirectory.dir('marketAssets')
+    from('../../site') { into 'web' }
+    from('../../data') {
+        include 'catalog.json'
+        into 'bootstrap'
+    }
+    from('../../data/catalog.seed.json') { into 'bootstrap' }
+}
+tasks.named('preBuild').configure { dependsOn 'prepareMarketAssets' }
