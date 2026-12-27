@@ -37,11 +37,16 @@ class DistributionTests(unittest.TestCase):
     def test_catalog_matches_actual_packages(self):
         import hashlib
         import json
+        from urllib.parse import urlparse
         catalog = json.loads((PROJECT / "data/catalog.json").read_text())
         for app in catalog["apps"]:
             self.assertTrue(app["repo"].startswith("moercat/"))
             for release in app["releases"]:
-                apk = PROJECT / "data" / release["downloadUrl"]
+                apk = PROJECT / "data/packages" / f"{release['id']}.apk"
+                if not apk.is_file():
+                    url = urlparse(release["downloadUrl"])
+                    name = Path(url.path if url.scheme else release["downloadUrl"]).name
+                    apk = PROJECT / "data/packages" / name
                 self.assertEqual(apk.stat().st_size, release["size"])
                 self.assertEqual(hashlib.sha256(apk.read_bytes()).hexdigest(), release["sha256"])
                 self.assertIn(release["packageName"], app["packageNames"])
