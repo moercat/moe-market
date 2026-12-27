@@ -35,13 +35,15 @@
   const date = (value) => value ? new Date(value).toLocaleDateString('zh-CN', {year:'numeric',month:'2-digit',day:'2-digit'}).replaceAll('/','.') : '等待发布';
   const storage = {get(k,fallback){try{return JSON.parse(localStorage.getItem(k)) ?? fallback;}catch{return fallback;}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch{}}};
   const native = !!window.MoeNative;
+  const SELF_ID = 'moe-market';
+  const SELF_PACKAGE = 'cat.moercat.market';
   const pending = new Map();
   let seq = 0;
   let toastTimer;
   let syncBusy = false;
   let pollBusy = false;
   let batchBusy = false;
-  const state = {catalog:null,market:null,downloads:[],installed:{},source:'',filter:'全部',search:'',favorites:storage.get('moe-favorites',[]),error:'',connected:false};
+  const state = {catalog:null,market:null,self:null,downloads:[],installed:{},source:'',filter:'全部',search:'',favorites:storage.get('moe-favorites',[]),error:'',connected:false};
 
   window.Moe = {
     receive(message) {
@@ -74,13 +76,39 @@
   }
   function hydrateIcons(root = document) {root.querySelectorAll('[data-icon]').forEach(el => {el.innerHTML = icon(el.dataset.icon);});}
   function route() {return location.hash.slice(1).split('?')[0] || 'discover';}
-  function appById(id) {return state.catalog?.apps.find(app => app.id === id);}
+  function appById(id) {return id === SELF_ID ? selfApp() : state.catalog?.apps.find(app => app.id === id);}
   function releaseById(app,id) {return app?.releases.find(r => r.id === id);}
+  function selfInstalled() {return state.self || state.installed[SELF_PACKAGE] || null;}
+  function selfRelease() {
+    const m = state.market;
+    if (!m || typeof m !== 'object' || !m.version || !(Number(m.versionCode) > 0)) return null;
+    return {
+      id: `${SELF_ID}-${m.versionCode}`, packageName: m.packageName || SELF_PACKAGE,
+      versionCode: Number(m.versionCode), version: String(m.version), size: Number(m.size) || 0,
+      minSdk: Number(m.minSdk) || 26, sha256: m.sha256 || '', signerSha256: m.signerSha256 || '',
+      downloadUrl: m.downloadUrl || '', channel: m.channel === 'preview' ? 'preview' : 'stable', source: 'github',
+      notes: Array.isArray(m.notes) ? m.notes : [], publishedAt: m.publishedAt || null,
+    };
+  }
+  function selfApp() {
+    const release = selfRelease();
+    if (!release) return null;
+    return {id: SELF_ID, name: '喵仓', shortName: '喵仓', icon: 'assets/brand.svg', category: '工具',
+      tagline: 'moercat 的个人应用小集。', summary: '管理下载与更新，把自己二开的应用收在一起。',
+      description: 'moercat 的个人 Android 应用小集与自更新客户端。', repo: 'moercat/moe-market', license: 'Private',
+      packageNames: [release.packageName], releases: [release]};
+  }
+  function selfUpdate() {
+    const app = selfApp(), installed = selfInstalled();
+    if (!app || !installed) return null;
+    const release = app.releases[0];
+    return release.versionCode > installed.versionCode ? {app, update: {current: {packageName: release.packageName, installed, release}, release}} : null;
+  }
   function latest(app, packageName) {return app.releases.filter(release => !packageName || release.packageName === packageName).sort((a,b) => (a.channel === 'preview') - (b.channel === 'preview') || b.versionCode - a.versionCode)[0];}
   function downloadFor(release) {return state.downloads.find(d => d.releaseId === release?.id && d.sha256 === release?.sha256);}
   function statusFor(release) {
     if (!release) return '等待发布';
-    const installed = state.installed[release.packageName];
+    const installed = state.installed[release.packageName] || (release.packageName === SELF_PACKAGE ? selfInstalled() : null);
     const download = downloadFor(release);
     if (installed?.versionCode >= release.versionCode) return '打开';
     if (download?.status === 'ready') return '安装';
@@ -92,13 +120,30 @@
     return [...new Set(app.packageNames || [])].filter(packageName => state.installed[packageName]).map(packageName => ({packageName, installed:state.installed[packageName], release:latest(app,packageName)}));
   }
   function installedFor(app) {return installedVersions(app)[0] || null;}
+  function allInstalledEntries() {
+    const entries = state.catalog?.apps.flatMap(app => installedVersions(app).map(current => ({app, current}))) || [];
+    const app = selfApp(), installed = selfInstalled();
+    if (app && installed) entries.push({app, current: {packageName: app.releases[0].packageName, installed, release: app.releases[0]}});
+    return entries;
+  }
   function updatesFor(app) {
     return installedVersions(app).filter(current => current.release && current.release.versionCode > current.installed.versionCode).map(current => ({current, release:current.release}));
   }
   function updateFor(app) {return updatesFor(app)[0] || null;}
   function preferredRelease(app) {return updateFor(app)?.release || installedVersions(app).find(current => current.release)?.release || latest(app);}
-  function allUpdates() {return state.catalog?.apps.flatMap(app => updatesFor(app).map(update => ({app,update}))) || [];}
+  function allUpdates() {
+    const updates = state.catalog?.apps.flatMap(app => updatesFor(app).map(update => ({app,update}))) || [];
+    const self = selfUpdate();
+    if (self) updates.unshift(self);
+    return updates;
+  }
   function queuedUpdate(release) {return ['pending','running','paused','verifying','ready'].includes(downloadFor(release)?.status);}
+  async function requestUpdate(app, release) {return app.id === SELF_ID ? call('updateSelf') : call('download', {appId: app.id, releaseId: release.id});}
+  function selfBanner() {
+    const self = selfUpdate();
+    if (!self) return '';
+    return `<div class="sync-warning" data-action="goto-updates" role="link" tabindex="0" style="cursor:pointer">${icon('refresh')} 喵仓有新版本 v${esc(self.update.release.version)}（当前 v${esc(self.update.current.installed.version)}），点此前往更新中心</div>`;
+  }
   function updateCount() {
     return allUpdates().length;
   }
@@ -137,7 +182,7 @@
     const categories = [...new Set(state.catalog.apps.map(a=>a.category))];
     const featured = state.catalog.apps.find(a => a.releases.length) || state.catalog.apps[0];
     const visible = filteredApps(favoritesOnly).length;
-    return `<div class="market-heading"><div><span class="eyebrow">MOERCAT 应用小集</span><h1>${favoritesOnly?'我的收藏':'我的应用小集'}</h1><p>${favoritesOnly?'收藏的应用会出现在这里。':'小而精选，持续打磨。'}</p></div><span class="market-source-pill">${icon('shield')}私有应用源</span></div><section class="market-search-row"><label class="market-search">${icon('search')}<input id="app-search" type="search" placeholder="查找我的应用" aria-label="搜索应用" value="${esc(state.search)}">${state.search?`<button class="market-search-clear" data-action="clear-search" aria-label="清除搜索">${icon('close')}</button>`:''}</label><button class="market-filter-button" data-action="settings">${icon('settings')}应用源</button></section>${favoritesOnly?'':`<section class="featured-market"><div class="featured-copy"><span class="featured-label">精选应用</span><h2>${esc(featured?.name||'你的应用')}</h2><p>${esc(featured?.tagline||'把自己常用的软件收在一起。')}</p><div class="featured-actions"><button class="primary-button" data-action="detail" data-app="${esc(featured?.id||'')}">查看详情 ${icon('arrow-right')}</button><span>${featured?.releases.length?'可直接下载':'安装包准备中'}</span></div></div><div class="featured-visual">${featured?`<img src="${esc(featured.icon)}" alt=""><strong>${esc(featured.shortName)}</strong><small>${esc(featured.category)}</small>`:''}</div></section>`}${warning()}<section id="apps-section" class="market-apps-section"><div class="market-section-head"><div><h2>${favoritesOnly?'已收藏':'应用小集'}</h2><span>${state.search?`找到 ${visible} 款应用`:favoritesOnly?'你保存的应用':'共 '+state.catalog.apps.length+' 款应用'}</span></div><span class="sort-label">${icon('sort')}最近更新</span></div><div class="market-categories"><button class="market-category ${state.filter==='全部'?'active':''}" data-action="filter" data-filter="全部">全部</button>${categories.map(c=>`<button class="market-category ${state.filter===c?'active':''}" data-action="filter" data-filter="${esc(c)}">${esc(c)}</button>`).join('')}</div><div id="app-grid" class="app-grid">${cardsMarkup(favoritesOnly)}</div></section>`;
+    return `${selfBanner()}<div class="market-heading"><div><span class="eyebrow">MOERCAT 应用小集</span><h1>${favoritesOnly?'我的收藏':'我的应用小集'}</h1><p>${favoritesOnly?'收藏的应用会出现在这里。':'小而精选，持续打磨。'}</p></div><span class="market-source-pill">${icon('shield')}私有应用源</span></div><section class="market-search-row"><label class="market-search">${icon('search')}<input id="app-search" type="search" placeholder="查找我的应用" aria-label="搜索应用" value="${esc(state.search)}">${state.search?`<button class="market-search-clear" data-action="clear-search" aria-label="清除搜索">${icon('close')}</button>`:''}</label><button class="market-filter-button" data-action="settings">${icon('settings')}应用源</button></section>${favoritesOnly?'':`<section class="featured-market"><div class="featured-copy"><span class="featured-label">精选应用</span><h2>${esc(featured?.name||'你的应用')}</h2><p>${esc(featured?.tagline||'把自己常用的软件收在一起。')}</p><div class="featured-actions"><button class="primary-button" data-action="detail" data-app="${esc(featured?.id||'')}">查看详情 ${icon('arrow-right')}</button><span>${featured?.releases.length?'可直接下载':'安装包准备中'}</span></div></div><div class="featured-visual">${featured?`<img src="${esc(featured.icon)}" alt=""><strong>${esc(featured.shortName)}</strong><small>${esc(featured.category)}</small>`:''}</div></section>`}${warning()}<section id="apps-section" class="market-apps-section"><div class="market-section-head"><div><h2>${favoritesOnly?'已收藏':'应用小集'}</h2><span>${state.search?`找到 ${visible} 款应用`:favoritesOnly?'你保存的应用':'共 '+state.catalog.apps.length+' 款应用'}</span></div><span class="sort-label">${icon('sort')}最近更新</span></div><div class="market-categories"><button class="market-category ${state.filter==='全部'?'active':''}" data-action="filter" data-filter="全部">全部</button>${categories.map(c=>`<button class="market-category ${state.filter===c?'active':''}" data-action="filter" data-filter="${esc(c)}">${esc(c)}</button>`).join('')}</div><div id="app-grid" class="app-grid">${cardsMarkup(favoritesOnly)}</div></section>`;
   }
   function renderDetail(id) {
     const app = appById(id);
@@ -149,12 +194,12 @@
   function androidVersion(api) {return ({23:'6.0',24:'7.0',25:'7.1',26:'8.0',27:'8.1',28:'9',29:'10',30:'11',31:'12',32:'12L',33:'13',34:'14',35:'15',36:'16'})[api]||`API ${api}`;}
   function renderDownloads() {
     const statuses = {pending:'等待系统开始下载',running:'正在下载',paused:'等待网络恢复',verifying:'正在验证安装包',ready:'校验通过，可以安装',failed:'下载失败',missing:'下载文件已被清除'};
-    return `<span class="eyebrow">READY WHEN YOU ARE</span><h1 class="page-title">下载管理</h1><p class="page-subtitle">每一个新版本，都从这里出发。</p>${!native?empty('phone','用喵仓 App 管理下载','网页下载由浏览器管理。安装喵仓 Android 客户端，可以查看进度、验证安装包并调用系统安装器。',state.market?`<a class="primary-button" href="${esc(resolveURL(state.market.downloadUrl))}">${icon('phone')}安装喵仓 Android</a>`:'<a href="#discover" class="soft-button">去发现应用</a>'):!state.downloads.length?empty('download','这里还没有下载记录','去挑一款应用，让好用的新版本来到手机上。','<a href="#discover" class="primary-button">去发现应用</a>'):`<div class="download-list">${state.downloads.map(d=>{const app=appById(d.appId);const installed=state.installed[d.packageName]?.versionCode>=d.versionCode;const pct=d.total>0?Math.min(100,100*d.bytes/d.total):0;return `<article class="download-card"><img class="app-icon" src="${esc(app?.icon||'assets/brand.svg')}" alt=""><div class="download-info"><h3>${esc(app?.name||d.name)} <span class="muted">v${esc(d.version)}</span></h3><p class="${d.status==='failed'?'error':''}">${installed?'已安装此版本':esc(d.error||statuses[d.status]||d.status)}</p>${['pending','running','paused','verifying'].includes(d.status)?`<div class="progress-track"><span style="width:${pct}%"></span></div><div class="download-amount"><span>${size(d.bytes)} / ${size(d.total)}</span><span>${Math.round(pct)}%</span></div>`:`<p>${size(d.size)} · ${d.status==='ready'?'SHA-256 已验证':'可删除记录后重新下载'}</p>`}</div><div class="download-controls">${installed?`<button class="download-pill" data-action="open" data-package="${esc(d.packageName)}">打开</button>`:d.status==='ready'?`<button class="download-pill" data-action="install" data-download="${d.downloadId}">${icon('phone')}安装</button>`:['failed','missing'].includes(d.status)?`<button class="soft-button" data-action="retry" data-download="${d.downloadId}">重新下载</button>`:''}<button class="icon-button" data-action="delete" data-download="${d.downloadId}" aria-label="${['running','pending','paused'].includes(d.status)?'取消下载':'删除下载'}">${icon(['running','pending','paused'].includes(d.status)?'close':'trash')}</button></div></article>`;}).join('')}</div>`}`;
+    return `<span class="eyebrow">READY WHEN YOU ARE</span><h1 class="page-title">下载管理</h1><p class="page-subtitle">每一个新版本，都从这里出发。</p>${!native?empty('phone','用喵仓 App 管理下载','网页下载由浏览器管理。安装喵仓 Android 客户端，可以查看进度、验证安装包并调用系统安装器。',state.market?`<a class="primary-button" href="${esc(resolveURL(state.market.downloadUrl))}">${icon('phone')}安装喵仓 Android</a>`:'<a href="#discover" class="soft-button">去发现应用</a>'):!state.downloads.length?empty('download','这里还没有下载记录','去挑一款应用，让好用的新版本来到手机上。','<a href="#discover" class="primary-button">去发现应用</a>'):`<div class="download-list">${state.downloads.map(d=>{const app=appById(d.appId);const installed=(state.installed[d.packageName]||(d.packageName===SELF_PACKAGE?selfInstalled():null))?.versionCode>=d.versionCode;const pct=d.total>0?Math.min(100,100*d.bytes/d.total):0;return `<article class="download-card"><img class="app-icon" src="${esc(app?.icon||'assets/brand.svg')}" alt=""><div class="download-info"><h3>${esc(app?.name||d.name)} <span class="muted">v${esc(d.version)}</span></h3><p class="${d.status==='failed'?'error':''}">${installed?'已安装此版本':esc(d.error||statuses[d.status]||d.status)}</p>${['pending','running','paused','verifying'].includes(d.status)?`<div class="progress-track"><span style="width:${pct}%"></span></div><div class="download-amount"><span>${size(d.bytes)} / ${size(d.total)}</span><span>${Math.round(pct)}%</span></div>`:`<p>${size(d.size)} · ${d.status==='ready'?'SHA-256 已验证':'可删除记录后重新下载'}</p>`}</div><div class="download-controls">${installed?`<button class="download-pill" data-action="open" data-package="${esc(d.packageName)}">打开</button>`:d.status==='ready'?`<button class="download-pill" data-action="install" data-download="${d.downloadId}">${icon('phone')}安装</button>`:['failed','missing'].includes(d.status)?`<button class="soft-button" data-action="retry" data-download="${d.downloadId}">重新下载</button>`:''}<button class="icon-button" data-action="delete" data-download="${d.downloadId}" aria-label="${['running','pending','paused'].includes(d.status)?'取消下载':'删除下载'}">${icon(['running','pending','paused'].includes(d.status)?'close':'trash')}</button></div></article>`;}).join('')}</div>`}`;
   }
   function renderUpdates() {
     if (!native) return `<span class="eyebrow">KEEP THINGS FRESH</span><h1 class="page-title">更新中心</h1><p class="page-subtitle">安装喵仓 Android 后，这里会自动识别手机上的应用版本。</p>${empty('phone','更新中心在 Android 客户端可用','网页版可以浏览和下载应用，客户端会读取已安装版本，提示哪些应用需要更新。',state.market?`<a class="primary-button" href="${esc(resolveURL(state.market.downloadUrl))}">${icon('phone')}安装喵仓 Android</a>`:'<a href="#discover" class="soft-button">去发现应用</a>')}`;
     const updates = allUpdates();
-    const installed = state.catalog.apps.flatMap(app => installedVersions(app).map(current => ({app,current}))).filter(({current}) => !current.release || current.release.versionCode <= current.installed.versionCode);
+    const installed = allInstalledEntries().filter(({current}) => !current.release || current.release.versionCode <= current.installed.versionCode);
     const toDownload = updates.filter(({update}) => !queuedUpdate(update.release));
     const hasInstalled = updates.length + installed.length > 0;
     const hasAvailable = installed.some(({current}) => current.release);
@@ -178,7 +223,7 @@
     $('#app-search')?.addEventListener('input',e=>{state.search=e.target.value;$('#app-grid').innerHTML=cardsMarkup(page==='favorites');});
   }
   function applyState(data) {
-    Object.assign(state,{catalog:data.catalog,source:data.source||'',downloads:data.downloads||[],installed:data.installed||{},market:data.market||state.market});
+    Object.assign(state,{catalog:data.catalog,source:data.source||'',downloads:data.downloads||[],installed:data.installed||{},self:data.self||state.self,market:data.market||null});
   }
   async function refreshState() {
     if (!native || pollBusy || document.hidden) return;
@@ -203,7 +248,7 @@
     try {
       if(native)applyState(await call(source?'setSource':'sync',source?{url:source}:{}));
       else {const result=await fetchCatalog(source||state.source||location.origin);Object.assign(state,result);storage.set('moe-source',result.source);storage.set('moe-catalog',result.catalog);}
-      state.connected=true;state.error='';render();toast('应用列表已更新');
+      state.connected=true;state.error='';render();const self=selfUpdate();toast(self?`发现喵仓新版本 v${self.update.release.version}，可在更新中心更新`:'应用列表已更新');
     }catch(e){state.error=e.message;state.connected=false;render();throw e;}
     finally{syncBusy=false;document.querySelectorAll('.spinning').forEach(el=>el.classList.remove('spinning'));}
   }
@@ -213,6 +258,7 @@
     switch(action){
       case 'detail': location.hash=`app/${button.dataset.app}`;break;
       case 'back': location.hash='discover';break;
+      case 'goto-updates': location.hash='updates';break;
       case 'explore': $('#apps-section').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});break;
       case 'filter': state.filter=button.dataset.filter;render();break;
       case 'clear-search': state.search='';render();break;
@@ -231,7 +277,7 @@
             try{
               const download=downloadFor(update.release);
               if(download && ['failed','missing'].includes(download.status)) await call('retry',{downloadId:download.downloadId});
-              else await call('download',{appId:app.id,releaseId:update.release.id});
+              else await requestUpdate(app,update.release);
               added++;
             }catch(error){failed.push(app.name);}
           }
@@ -250,7 +296,7 @@
         if(status==='安装'){await call('install',{downloadId:downloadFor(release).downloadId});break;}
         const download=downloadFor(release);
         if(download && ['failed','missing'].includes(download.status)) await call('retry',{downloadId:download.downloadId});
-        else await call('download',{appId:app.id,releaseId:release.id});
+        else await requestUpdate(app,release);
         await refreshState();toast('已加入下载队列');location.hash='downloads';break;
       }
       case 'install': await call('install',{downloadId:Number(button.dataset.download)});break;

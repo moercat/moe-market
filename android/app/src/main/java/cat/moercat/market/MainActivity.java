@@ -51,6 +51,7 @@ import java.util.concurrent.Executors;
 /** A local-origin UI with native, persistent Android downloads and installation. */
 public final class MainActivity extends Activity {
     private static final String ORIGIN = "https://appassets.androidplatform.net";
+    private static final String SELF_APP_ID = "moe-market";
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final Set<Long> verifying = new HashSet<>();
     private WebView web;
@@ -85,6 +86,10 @@ public final class MainActivity extends Activity {
             catch (Exception ignored) { catalog = new JSONObject(initial); }
             try { downloads = new JSONArray(preferences.getString("downloads", "[]")); }
             catch (Exception ignored) { downloads = new JSONArray(); }
+            try {
+                String savedMarket = preferences.getString("market", "");
+                market = savedMarket.isEmpty() ? null : new JSONObject(savedMarket);
+            } catch (Exception ignored) { market = null; }
         } catch (Exception error) { throw new IllegalStateException("Unable to load bundled catalog", error); }
 
         FrameLayout root = new FrameLayout(this);
@@ -166,6 +171,7 @@ public final class MainActivity extends Activity {
                         case "sync": result = sync(source); break;
                         case "setSource": result = sync(normalizeSource(args.getString("url"))); break;
                         case "download": result = enqueue(args.getString("appId"), args.getString("releaseId")); break;
+                        case "updateSelf": result = enqueueSelf(); break;
                         case "retry": result = retry(args.getLong("downloadId")); break;
                         case "delete": remove(args.getLong("downloadId")); result = true; break;
                         case "install": install(args.getLong("downloadId")); result = true; break;
@@ -211,7 +217,10 @@ public final class MainActivity extends Activity {
                 } catch (PackageManager.NameNotFoundException ignored) { }
             }
         }
-        return new JSONObject().put("catalog", catalog).put("source", source).put("downloads", downloads).put("installed", installed).put("market", market == null ? JSONObject.NULL : market);
+        PackageInfo selfInfo = getPackageManager().getPackageInfo(getPackageName(), 0);
+        JSONObject self = new JSONObject().put("packageName", getPackageName()).put("versionCode", versionCode(selfInfo)).put("version", selfInfo.versionName == null ? "" : selfInfo.versionName);
+        installed.put(getPackageName(), new JSONObject().put("versionCode", versionCode(selfInfo)).put("version", selfInfo.versionName == null ? "" : selfInfo.versionName));
+        return new JSONObject().put("catalog", catalog).put("source", source).put("downloads", downloads).put("installed", installed).put("market", market == null ? JSONObject.NULL : market).put("self", self);
     }
 
     private JSONObject sync(String candidate) throws Exception {
@@ -220,12 +229,25 @@ public final class MainActivity extends Activity {
         JSONObject incoming = new JSONObject(httpText(candidate + "/catalog.json"));
         validateCatalog(incoming, candidate);
         JSONObject incomingMarket = null;
-        try { incomingMarket = new JSONObject(httpText(candidate + "/market.json")); } catch (Exception ignored) { }
+        try {
+            incomingMarket = new JSONObject(httpText(candidate + "/market.json"));
+            validateMarket(incomingMarket, candidate);
+        } catch (Exception ignored) { incomingMarket = null; }
         catalog = incoming;
         source = candidate;
         market = incomingMarket;
-        preferences.edit().putString("source", source).putString("catalog", catalog.toString()).apply();
+        preferences.edit().putString("source", source).putString("catalog", catalog.toString()).putString("market", market == null ? "" : market.toString()).apply();
         return state();
+    }
+
+    private void validateMarket(JSONObject incoming, String base) throws Exception {
+        if (incoming == null) throw new Exception("缺少喵仓更新信息。");
+        if (!getPackageName().equals(incoming.getString("packageName"))) throw new Exception("喵仓更新包名不符。");
+        incoming.getString("version");
+        if (incoming.getLong("versionCode") <= 0 || incoming.getLong("size") <= 0 || incoming.getLong("size") > 4L * 1024 * 1024 * 1024) throw new Exception("喵仓安装包信息不完整。");
+        if (!incoming.getString("sha256").matches("[a-f0-9]{64}") || !incoming.getString("signerSha256").matches("[a-f0-9]{64}")) throw new Exception("喵仓安装包缺少有效的校验值或签名信息。");
+        if (incoming.getInt("minSdk") < 1) throw new Exception("喵仓系统版本信息无效。");
+        resolve(base, incoming.getString("downloadUrl"));
     }
 
     private String normalizeSource(String value) throws Exception {
@@ -347,6 +369,17 @@ public final class MainActivity extends Activity {
         JSONObject release = findRelease(app, releaseId);
         String address = resolve(source, release.getString("downloadUrl"));
         return enqueueRelease(appId, app.getString("name"), release, address);
+    }
+
+    private JSONObject enqueueSelf() throws Exception {
+        if (market == null) throw new Exception("当前应用源没有提供喵仓更新信息。");
+        PackageInfo selfInfo = getPackageManager().getPackageInfo(getPackageName(), 0);
+        if (market.getLong("versionCode") <= versionCode(selfInfo)) throw new Exception("喵仓已是最新版本。");
+        JSONObject release = new JSONObject(market.toString());
+        release.put("id", SELF_APP_ID + "-" + release.getLong("versionCode"));
+        release.put("packageName", getPackageName());
+        if (!release.has("channel")) release.put("channel", "stable");
+        return enqueueRelease(SELF_APP_ID, "喵仓", release, resolve(source, release.getString("downloadUrl")));
     }
 
     private JSONObject enqueueRelease(String appId, String name, JSONObject release, String address) throws Exception {
@@ -515,9 +548,11 @@ public final class MainActivity extends Activity {
             JSONArray names = apps.getJSONObject(i).getJSONArray("packageNames");
             for (int j = 0; j < names.length(); j++) if (names.getString(j).equals(packageName)) known = true;
         }
-        if (!known) throw new Exception("不在当前应用仓库中。");
-        Intent intent = getPackageManager().getLaunchIntentForPackage(packageName);
-        if (intent == null) throw new Exception("应用尚未安装或没有启动入口。");
+        if (!known && !packageName.equals(getPackageName())) throw new Exception("不在当前应用仓库中。");
+        Intent launch = getPackageManager().getLaunchIntentForPackage(packageName);
+        if (launch == null && packageName.equals(getPackageName())) launch = new Intent(this, MainActivity.class);
+        if (launch == null) throw new Exception("应用尚未安装或没有启动入口。");
+        final Intent intent = launch;
         runOnUiThread(() -> startActivity(intent));
     }
 

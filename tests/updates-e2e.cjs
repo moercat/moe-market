@@ -43,6 +43,11 @@ function fixture(releases, installed = {}) {
               result=true;
             }
           }
+          if(request.method==='updateSelf'){
+            const m=window.fixture.market;
+            window.fixture.downloads.push({...m,id:`moe-market-${m.versionCode}`,releaseId:`moe-market-${m.versionCode}`,appId:'moe-market',name:'喵仓',downloadId:window.fixture.downloads.length+1,status:'pending',bytes:0,total:m.size,error:''});
+            result=true;
+          }
           window.Moe.receive({id:request.id,result,error});
         },0);
       }};
@@ -116,6 +121,36 @@ function fixture(releases, installed = {}) {
         const box=await link.boundingBox();assert.ok(box.x>=0&&box.x+box.width<=321,'Navigation tap target stays in viewport');
       }
       await page.screenshot({path:path.join(root,'artifacts/updates-mobile-320.png'),fullPage:true});
+    });
+    const selfMarket={packageName:'cat.moercat.market',versionCode:7,version:'1.0.6',size:80000,minSdk:26,sha256:'a'.repeat(64),signerSha256:'b'.repeat(64),downloadUrl:'https://github.com/moercat/moe-market/releases/download/v1.0.6/miaocang-1.0.6.apk',notes:['喵仓自更新测试']};
+    const selfUpdateFixture=fixture([release(stablePackage,100)],{[stablePackage]:{versionCode:100,version:'1.100'}});
+    selfUpdateFixture.self={packageName:'cat.moercat.market',versionCode:6,version:'1.0.5'};
+    selfUpdateFixture.market=selfMarket;
+    await test('self update appears and triggers updateSelf',selfUpdateFixture,async page=>{
+      await page.waitForSelector('.update-card');
+      assert.match(await page.locator('.update-card').innerText(),/喵仓/);
+      assert.equal(await page.locator('#mobile-nav .update-count').innerText(),'1');
+      await page.locator('.update-card button').click();
+      await page.waitForFunction(()=>window.bridgeCalls.some(c=>c.method==='updateSelf'));
+      await page.waitForSelector('.download-card');
+      assert.match(await page.locator('.download-card').innerText(),/喵仓/);
+    });
+    const selfCurrentFixture=fixture([release(stablePackage,100)],{[stablePackage]:{versionCode:100,version:'1.100'}});
+    selfCurrentFixture.self={packageName:'cat.moercat.market',versionCode:6,version:'1.0.5'};
+    selfCurrentFixture.market={...selfMarket,versionCode:6,version:'1.0.5'};
+    await test('self current version shows as installed without update card',selfCurrentFixture,async page=>{
+      await page.waitForSelector('.installed-row');
+      assert.match(await page.locator('.installed-section').innerText(),/喵仓/);
+      assert.match(await page.locator('.installed-section').innerText(),/1\.0\.5/);
+      assert.equal(await page.locator('.update-card').count(),0);
+    });
+    const selfNewerFixture=fixture([],{});
+    selfNewerFixture.self={packageName:'cat.moercat.market',versionCode:8,version:'1.0.7'};
+    selfNewerFixture.market={...selfMarket,versionCode:7,version:'1.0.6'};
+    await test('self newer installed version is described accurately',selfNewerFixture,async page=>{
+      await page.waitForSelector('.installed-row');
+      assert.match(await page.locator('.installed-section').innerText(),/已安装更高版本/);
+      assert.equal(await page.locator('.update-card').count(),0);
     });
   }finally{await browser.close();}
   fs.writeFileSync(path.join(root,'artifacts/updates-test-result.json'),JSON.stringify(results,null,2));
