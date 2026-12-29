@@ -55,6 +55,8 @@ import java.util.concurrent.RejectedExecutionException;
 public final class MainActivity extends Activity {
     private static final String ORIGIN = "https://appassets.androidplatform.net";
     private static final String SELF_APP_ID = "moe-market";
+    private static final String GITHUB_SOURCE = "https://moercat.github.io/moe-market";
+    private static final String TENCENT_SOURCE = "https://124.220.71.133/moe-market";
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final ExecutorService sourceWorker = Executors.newFixedThreadPool(2);
     private final ExecutorService verificationWorker = Executors.newSingleThreadExecutor();
@@ -84,7 +86,9 @@ public final class MainActivity extends Activity {
         preferences = getSharedPreferences("moe-market", MODE_PRIVATE);
         manager = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
         String savedSource = preferences.getString("source", "");
-        source = savedSource.isEmpty() || savedSource.contains("192.168.1.8:8787") ? BuildConfig.DEFAULT_SOURCE : savedSource;
+        String previousDefault = preferences.getString("defaultSource", GITHUB_SOURCE);
+        source = savedSource.isEmpty() || savedSource.equals(previousDefault) || savedSource.contains("192.168.1.8:8787") ? BuildConfig.DEFAULT_SOURCE : savedSource;
+        preferences.edit().putString("defaultSource", BuildConfig.DEFAULT_SOURCE).apply();
         try {
             String initial;
             try (InputStream input = getAssets().open("bootstrap/catalog.json")) { initial = read(input, 4 * 1024 * 1024); }
@@ -240,24 +244,28 @@ public final class MainActivity extends Activity {
         // Network waits must not hold up download actions or progress polling.
         sourceWorker.execute(() -> {
             try {
-                String refresh = isBundledSource(base) ? "?_moe_sync=" + System.currentTimeMillis() : "";
-                JSONObject incoming = new JSONObject(httpText(base + "/catalog.json" + refresh));
-                validateCatalog(incoming, base);
-                JSONObject selfUpdate = null;
+                String selected = base;
+                JSONObject response;
                 try {
-                    selfUpdate = new JSONObject(httpText(base + "/market.json" + refresh));
-                    validateMarket(selfUpdate, base);
-                } catch (Exception ignored) { selfUpdate = null; }
-                final JSONObject incomingMarket = selfUpdate;
+                    response = readSource(base);
+                } catch (Exception error) {
+                    if (GITHUB_SOURCE.equals(base)) selected = TENCENT_SOURCE;
+                    else if (TENCENT_SOURCE.equals(base)) selected = GITHUB_SOURCE;
+                    else throw error;
+                    response = readSource(selected);
+                }
+                final String selectedBase = selected;
+                final JSONObject incoming = response.getJSONObject("catalog");
+                final JSONObject incomingMarket = response.optJSONObject("market");
                 onWorker(() -> {
                     if (generation != sourceGeneration) { reply(requestId, null, "已改用新的应用源请求。"); return; }
                     JSONObject nextCatalog = incoming;
-                    if (isBundledSource(base)) {
+                    if (isBundledSource(selectedBase)) {
                         nextCatalog = newestCatalog(nextCatalog, bundledCatalog);
                         if (isBundledSource(source)) nextCatalog = newestCatalog(nextCatalog, catalog);
                     }
                     catalog = nextCatalog;
-                    source = base;
+                    source = selectedBase;
                     market = incomingMarket;
                     preferences.edit().putString("source", source).putString("catalog", catalog.toString()).putString("market", market == null ? "" : market.toString()).apply();
                     try { reply(requestId, state(), null); event(); }
@@ -273,8 +281,22 @@ public final class MainActivity extends Activity {
         try { worker.execute(task); } catch (RejectedExecutionException ignored) { }
     }
 
+    private JSONObject readSource(String base) throws Exception {
+        String refresh = isBundledSource(base) ? "?_moe_sync=" + System.currentTimeMillis() : "";
+        JSONObject incoming = new JSONObject(httpText(base + "/catalog.json" + refresh));
+        validateCatalog(incoming, base);
+        JSONObject selfUpdate = null;
+        try {
+            selfUpdate = new JSONObject(httpText(base + "/market.json" + refresh));
+            validateMarket(selfUpdate, base);
+        } catch (Exception ignored) { }
+        return new JSONObject().put("catalog", incoming).put("market", selfUpdate == null ? JSONObject.NULL : selfUpdate);
+    }
+
     private boolean isBundledSource(String value) {
-        return value != null && !value.isEmpty() && value.replaceAll("/+$", "").equals(BuildConfig.DEFAULT_SOURCE.replaceAll("/+$", ""));
+        if (value == null || value.isEmpty()) return false;
+        String normalized = value.replaceAll("/+$", "");
+        return normalized.equals(GITHUB_SOURCE) || normalized.equals(TENCENT_SOURCE) || normalized.equals(BuildConfig.DEFAULT_SOURCE.replaceAll("/+$", ""));
     }
 
     private static Instant catalogDate(JSONObject value) {

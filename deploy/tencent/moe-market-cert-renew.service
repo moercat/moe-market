@@ -1,0 +1,7 @@
+[Unit]
+Description=Renew the Moe Market HTTPS IP certificate
+Wants=network-online.target
+After=network-online.target
+[Service]
+Type=oneshot
+ExecStart=/opt/moe-market/certbot/bin/certbot renew --config-dir /opt/moe-market/acme/config --work-dir /opt/moe-market/acme/work --logs-dir /opt/moe-market/acme/logs --quiet --deploy-hook "/usr/sbin/nginx -t && /usr/bin/systemctl reload nginx"

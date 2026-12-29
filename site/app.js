@@ -248,7 +248,7 @@
     document.querySelectorAll('[data-action="refresh"] svg').forEach(el=>el.classList.add('spinning'));
     try {
       if(native)applyState(await call(source?'setSource':'sync',source?{url:source}:{}));
-      else {const result=await fetchCatalog(source||state.source||location.origin);Object.assign(state,result);storage.set('moe-source',result.source);storage.set('moe-catalog',result.catalog);}
+      else {const result=await fetchCatalog(source||state.source||new URL('.',location.href).href.replace(/\/$/,''));Object.assign(state,result);storage.set('moe-source',result.source);storage.set('moe-catalog',result.catalog);}
       state.connected=true;state.error='';render();const self=selfUpdate();toast(self?`发现喵仓新版本 v${self.update.release.version}，可在更新中心更新`:'应用列表已更新');
     }catch(e){state.error=e.message;state.connected=false;render();throw e;}
     finally{syncBusy=false;document.querySelectorAll('.spinning').forEach(el=>el.classList.remove('spinning'));}
@@ -264,7 +264,8 @@
       case 'filter': state.filter=button.dataset.filter;render();break;
       case 'clear-search': state.search='';render();break;
       case 'favorite': state.favorites=state.favorites.includes(app.id)?state.favorites.filter(id=>id!==app.id):[...state.favorites,app.id];storage.set('moe-favorites',state.favorites);render();toast(state.favorites.includes(app.id)?'已加入收藏':'已取消收藏');break;
-      case 'settings': $('#source-url').value=state.source||location.origin;$('#source-error').textContent='';$('#settings-dialog').showModal();break;
+      case 'settings': $('#source-url').value=state.source||new URL('.',location.href).href.replace(/\/$/,'');$('#source-error').textContent='';$('#settings-dialog').showModal();break;
+      case 'choose-source': if(syncBusy)return;button.disabled=true;try{await sync(button.dataset.source);$('#settings-dialog').close();}finally{button.disabled=false;}break;
       case 'close-settings': $('#settings-dialog').close();break;
       case 'refresh': if(native && !state.source){$('#source-url').value='';$('#source-error').textContent='';$('#settings-dialog').showModal();}else await sync();break;
       case 'update-all': {
@@ -331,7 +332,7 @@
       setInterval(refreshState,1500);
     }else{
       state.catalog=storage.get('moe-catalog',null);
-      state.source=storage.get('moe-source',location.origin);
+      state.source=storage.get('moe-source',new URL('.',location.href).href.replace(/\/$/,''));
       try{const result=await fetchCatalog(state.source);Object.assign(state,result);storage.set('moe-catalog',result.catalog);state.connected=true;}catch(error){state.error=error.message;}
       try{const response=await fetch('market.json',{cache:'no-store'});if(response.ok)state.market=await response.json();}catch{}
       if(!state.catalog){$('#main').innerHTML=empty('source','暂时连接不上应用源','请检查网络，或连接下载站所在的 Wi-Fi。','<button class="primary-button" data-action="settings">设置应用源</button>');return;}

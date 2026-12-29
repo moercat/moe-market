@@ -122,6 +122,21 @@ function fixture(releases, installed = {}) {
       }
       await page.screenshot({path:path.join(root,'artifacts/updates-mobile-320.png'),fullPage:true});
     });
+    await test('built-in source buttons request Tencent and GitHub explicitly',fixture([release(stablePackage,100)]),async page=>{
+      for(const [name,url] of [['腾讯云','https://124.220.71.133/moe-market'],['GitHub','https://moercat.github.io/moe-market']]){
+        await page.locator('#mobile-nav a[href="#sources"]').click();
+        await page.getByRole('button',{name:'设置地址',exact:true}).click();
+        await page.getByRole('button',{name,exact:true}).click();
+        await page.waitForFunction(url=>window.bridgeCalls.some(c=>c.method==='setSource'&&c.args.url===url),url);
+        await page.waitForFunction(()=>!document.querySelector('#settings-dialog').open);
+      }
+    });
+    await test('background catalog changes repaint cards without download changes',fixture([release(stablePackage,100)]),async page=>{
+      await page.locator('#mobile-nav a[href="#discover"]').click();
+      await page.waitForSelector('.app-card');
+      await page.evaluate(()=>{window.fixture.catalog.apps[0].summary='后台新目录已显示';window.Moe.event();});
+      await page.waitForFunction(()=>document.querySelector('.app-card').textContent.includes('后台新目录已显示'));
+    });
     const selfMarket={packageName:'cat.moercat.market',versionCode:7,version:'1.0.6',size:80000,minSdk:26,sha256:'a'.repeat(64),signerSha256:'b'.repeat(64),downloadUrl:'https://github.com/moercat/moe-market/releases/download/v1.0.6/miaocang-1.0.6.apk',notes:['喵仓自更新测试']};
     const selfUpdateFixture=fixture([release(stablePackage,100)],{[stablePackage]:{versionCode:100,version:'1.100'}});
     selfUpdateFixture.self={packageName:'cat.moercat.market',versionCode:6,version:'1.0.5'};

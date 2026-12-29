@@ -34,6 +34,12 @@ def main():
         (build / directory).mkdir(parents=True)
     shutil.copytree(ROOT / "site", build / "assets/web", dirs_exist_ok=True)
     shutil.copy2(manage.CATALOG if manage.CATALOG.exists() else ROOT / "data/catalog.seed.json", build / "assets/bootstrap/catalog.json")
+    catalog_override = os.environ.get("MOE_BUNDLED_CATALOG")
+    if catalog_override:
+        catalog_path = Path(catalog_override).resolve(strict=True)
+        if not catalog_path.is_relative_to(ROOT):
+            raise ValueError("Bundled catalog must belong to this project")
+        shutil.copy2(catalog_path, build / "assets/bootstrap/catalog.json")
     generated = build / "generated/cat/moercat/market/BuildConfig.java"
     generated.write_text('package cat.moercat.market; public final class BuildConfig { '
         f'public static final boolean DEBUG={str(args.debug).lower()}; '

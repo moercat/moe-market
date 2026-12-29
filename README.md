@@ -23,7 +23,7 @@ python3 tools/manage.py export
 python3 tools/serve.py --host 0.0.0.0 --port 8787
 ```
 
-正式客户端默认使用 GitHub Pages 应用源：`https://moercat.github.io/moe-market/`。本地调试时才使用电脑局域网地址 `http://电脑局域网 IP:8787`；客户端不会把这个地址写入发布 APK。
+正式客户端默认使用腾讯云应用源：`https://124.220.71.133/moe-market/`，保留 GitHub Pages `https://moercat.github.io/moe-market/` 备用。可在应用源设置中一键切换；官方目录同步失败会尝试另一源，自定义源不参与自动切换。本地调试时才使用电脑局域网地址 `http://电脑局域网 IP:8787`；客户端不会把这个地址写入发布 APK。
 
 ## 导入二开 APK
 
@@ -80,3 +80,5 @@ Web 端测试覆盖桌面与手机布局、搜索、分类、详情、收藏、�
 更新中心回归使用模拟原生桥覆盖多包名、多版本、批量部分失败、已下载去重、喵仓自更新检测/触发和 320px 导航；Android 集成测试另使用模拟器的实际安装状态验证。模拟原生桥的结果不代表已对所有手机品牌执行真机测试。
 
 目录升级回归仅在安卓模拟器运行，会写入旧版目录缓存并切换模拟器网络，验证断网覆盖升级、背景目录刷新和自定义应用源隔离。默认测试使用官方源构建的调试 APK；用 `--source http://10.0.2.2:8790 --debug` 构建调试 APK 后，传入 `--fixture-default` 可模拟旧 CDN 目录及更新目录。测试结束会恢复模拟器网络。
+
+腾讯云镜像的导出、IP 证书续期和发布步骤见 `deploy/tencent/README.md`。无名杀 `.2` 版可在资源中心下载设置中填写 `https://124.220.71.133/moe-market/noname/v1.11.8-hexrogue-tavern.2/` 使用镜像，资源 ZIP 与 GitHub 版逐字节一致。
