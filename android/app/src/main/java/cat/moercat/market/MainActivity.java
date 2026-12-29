@@ -47,12 +47,15 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
 
 /** A local-origin UI with native, persistent Android downloads and installation. */
 public final class MainActivity extends Activity {
     private static final String ORIGIN = "https://appassets.androidplatform.net";
     private static final String SELF_APP_ID = "moe-market";
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
+    private final ExecutorService sourceWorker = Executors.newFixedThreadPool(2);
+    private final ExecutorService verificationWorker = Executors.newSingleThreadExecutor();
     private final Set<Long> verifying = new HashSet<>();
     private WebView web;
     private SharedPreferences preferences;
@@ -63,6 +66,7 @@ public final class MainActivity extends Activity {
     private JSONArray downloads;
     private boolean pageLoaded;
     private boolean receiverRegistered;
+    private long sourceGeneration;
 
     private final BroadcastReceiver completion = new BroadcastReceiver() {
         @Override public void onReceive(Context context, Intent intent) {
@@ -168,8 +172,8 @@ public final class MainActivity extends Activity {
                     Object result;
                     switch (method) {
                         case "getState": result = state(); break;
-                        case "sync": result = sync(source); break;
-                        case "setSource": result = sync(normalizeSource(args.getString("url"))); break;
+                        case "sync": sync(id, source); return;
+                        case "setSource": sync(id, args.getString("url")); return;
                         case "download": result = enqueue(args.getString("appId"), args.getString("releaseId")); break;
                         case "updateSelf": result = enqueueSelf(); break;
                         case "retry": result = retry(args.getLong("downloadId")); break;
@@ -223,21 +227,38 @@ public final class MainActivity extends Activity {
         return new JSONObject().put("catalog", catalog).put("source", source).put("downloads", downloads).put("installed", installed).put("market", market == null ? JSONObject.NULL : market).put("self", self);
     }
 
-    private JSONObject sync(String candidate) throws Exception {
+    private void sync(long requestId, String candidate) throws Exception {
         if (candidate == null || candidate.isEmpty()) throw new Exception("请先在应用源设置中填写下载站地址。");
-        candidate = normalizeSource(candidate);
-        JSONObject incoming = new JSONObject(httpText(candidate + "/catalog.json"));
-        validateCatalog(incoming, candidate);
-        JSONObject incomingMarket = null;
-        try {
-            incomingMarket = new JSONObject(httpText(candidate + "/market.json"));
-            validateMarket(incomingMarket, candidate);
-        } catch (Exception ignored) { incomingMarket = null; }
-        catalog = incoming;
-        source = candidate;
-        market = incomingMarket;
-        preferences.edit().putString("source", source).putString("catalog", catalog.toString()).putString("market", market == null ? "" : market.toString()).apply();
-        return state();
+        final String base = normalizeSource(candidate);
+        final long generation = ++sourceGeneration;
+        // Network waits must not hold up download actions or progress polling.
+        sourceWorker.execute(() -> {
+            try {
+                JSONObject incoming = new JSONObject(httpText(base + "/catalog.json"));
+                validateCatalog(incoming, base);
+                JSONObject selfUpdate = null;
+                try {
+                    selfUpdate = new JSONObject(httpText(base + "/market.json"));
+                    validateMarket(selfUpdate, base);
+                } catch (Exception ignored) { selfUpdate = null; }
+                final JSONObject incomingMarket = selfUpdate;
+                onWorker(() -> {
+                    if (generation != sourceGeneration) { reply(requestId, null, "已改用新的应用源请求。"); return; }
+                    catalog = incoming;
+                    source = base;
+                    market = incomingMarket;
+                    preferences.edit().putString("source", source).putString("catalog", catalog.toString()).putString("market", market == null ? "" : market.toString()).apply();
+                    try { reply(requestId, state(), null); event(); }
+                    catch (Exception error) { reply(requestId, null, error.getMessage()); }
+                });
+            } catch (Exception error) {
+                reply(requestId, null, "应用源同步失败：" + (error.getMessage() == null ? "请稍后重试" : error.getMessage()));
+            }
+        });
+    }
+
+    private void onWorker(Runnable task) {
+        try { worker.execute(task); } catch (RejectedExecutionException ignored) { }
     }
 
     private void validateMarket(JSONObject incoming, String base) throws Exception {
@@ -457,17 +478,7 @@ public final class MainActivity extends Activity {
                 long total = cursor.getLong(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES));
                 record.put("bytes", Math.max(0, downloaded)).put("total", total > 0 ? total : record.getLong("size"));
                 if (dmStatus == DownloadManager.STATUS_SUCCESSFUL) {
-                    record.put("status", "verifying");
-                    verifying.add(id);
-                    worker.execute(() -> {
-                        try {
-                            verify(record);
-                            record.put("status", "ready").put("error", "");
-                        } catch (Exception error) {
-                            try { record.put("status", "failed").put("error", "校验未通过：" + error.getMessage()); } catch (Exception ignored) { }
-                            fileFor(record).delete();
-                        } finally { verifying.remove(id); persistDownloads(); event(); }
-                    });
+                    verifyInBackground(record, false);
                 } else if (dmStatus == DownloadManager.STATUS_FAILED) {
                     int reason = cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_REASON));
                     record.put("status", "failed").put("error", "下载失败（" + reason + "），请检查网络与可用空间后重试。");
@@ -507,8 +518,41 @@ public final class MainActivity extends Activity {
     private void install(long id) throws Exception {
         JSONObject record = findDownload(id);
         if (!"ready".equals(record.optString("status"))) throw new Exception("请等待安装包下载并校验完成。");
-        try { verify(record); }
-        catch (Exception error) { record.put("status", "failed").put("error", error.getMessage()); persistDownloads(); throw error; }
+        verifyInBackground(record, true);
+    }
+
+    private void verifyInBackground(JSONObject record, boolean installAfter) throws Exception {
+        long id = record.getLong("downloadId");
+        if (!verifying.add(id)) return;
+        JSONObject snapshot = new JSONObject(record.toString());
+        record.put("status", "verifying").put("error", "");
+        persistDownloads();
+        event();
+        verificationWorker.execute(() -> {
+            String errorMessage = null;
+            try { verify(snapshot); }
+            catch (Exception error) { errorMessage = error.getMessage() == null ? "无法校验安装包" : error.getMessage(); }
+            final String failure = errorMessage;
+            onWorker(() -> {
+                verifying.remove(id);
+                // A deleted/retried download must not be changed by an old verification job.
+                try { if (findDownload(id) != record) return; } catch (Exception ignored) { return; }
+                try {
+                    if (failure != null) {
+                        record.put("status", "failed").put("error", "校验未通过：" + failure);
+                        fileFor(record).delete();
+                    } else {
+                        record.put("status", "ready").put("error", "");
+                        if (installAfter) launchInstaller(record);
+                    }
+                } catch (Exception error) {
+                    runOnUiThread(() -> Toast.makeText(this, error.getMessage(), Toast.LENGTH_LONG).show());
+                } finally { persistDownloads(); event(); }
+            });
+        });
+    }
+
+    private void launchInstaller(JSONObject record) throws Exception {
         String packageName = record.getString("packageName");
         try {
             int flags = Build.VERSION.SDK_INT >= 28 ? PackageManager.GET_SIGNING_CERTIFICATES : PackageManager.GET_SIGNATURES;
@@ -523,7 +567,7 @@ public final class MainActivity extends Activity {
             if (!compatible) throw new Exception("与已安装版本的签名不一致，不能覆盖安装。请先备份应用数据，再决定是否卸载旧版。");
         } catch (PackageManager.NameNotFoundException ignored) { }
         if (!getPackageManager().canRequestPackageInstalls()) {
-            preferences.edit().putLong("pendingInstall", id).commit();
+            preferences.edit().putLong("pendingInstall", record.getLong("downloadId")).commit();
             runOnUiThread(() -> {
                 Toast.makeText(this, "请允许喵仓安装应用，然后返回继续", Toast.LENGTH_LONG).show();
                 try { startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()))); }
@@ -595,6 +639,8 @@ public final class MainActivity extends Activity {
 
     @Override protected void onDestroy() {
         if (receiverRegistered) unregisterReceiver(completion);
+        sourceWorker.shutdownNow();
+        verificationWorker.shutdownNow();
         worker.shutdown();
         web.removeJavascriptInterface("MoeNative");
         web.destroy();

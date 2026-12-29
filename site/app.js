@@ -63,7 +63,8 @@
   function call(method, args = {}) {
     return new Promise((resolve,reject) => {
       const id = ++seq;
-      const timer = setTimeout(() => {pending.delete(id);reject(new Error('连接超时，请检查网络后重试。'));}, method === 'sync' || method === 'setSource' ? 45000 : 12000);
+      const syncing = method === 'sync' || method === 'setSource';
+      const timer = setTimeout(() => {pending.delete(id);reject(new Error(syncing?'应用源同步超时，稍后可重试，已有下载不受影响。':'操作响应超时，请到下载管理查看任务状态。'));}, syncing ? 45000 : 12000);
       pending.set(id,{resolve,reject,timer});
       window.MoeNative.request(JSON.stringify({id,method,args}));
     });
@@ -293,13 +294,13 @@
         const status=statusFor(release);
         if(status==='打开'){await call('open',{packageName:release.packageName});break;}
         if(['下载中','校验中'].includes(status)){location.hash='downloads';break;}
-        if(status==='安装'){await call('install',{downloadId:downloadFor(release).downloadId});break;}
+        if(status==='安装'){await call('install',{downloadId:downloadFor(release).downloadId});await refreshState();toast('正在校验安装包，完成后打开系统安装器');break;}
         const download=downloadFor(release);
         if(download && ['failed','missing'].includes(download.status)) await call('retry',{downloadId:download.downloadId});
         else await requestUpdate(app,release);
         await refreshState();toast('已加入下载队列');location.hash='downloads';break;
       }
-      case 'install': await call('install',{downloadId:Number(button.dataset.download)});break;
+      case 'install': await call('install',{downloadId:Number(button.dataset.download)});await refreshState();toast('正在校验安装包，完成后打开系统安装器');break;
       case 'open': await call('open',{packageName:button.dataset.package});break;
       case 'delete': {
         const dialog=$('#confirm-dialog');
@@ -326,7 +327,7 @@
   async function init(){
     hydrateIcons();render();
     if(native){
-      try{applyState(await call('getState'));render();if(state.source)await sync();else{state.error='';render();}}catch(error){state.error=error.message;render();}
+      try{applyState(await call('getState'));render();if(state.source)sync().catch(()=>{});else{state.error='';render();}}catch(error){state.error=error.message;render();}
       setInterval(refreshState,1500);
     }else{
       state.catalog=storage.get('moe-catalog',null);

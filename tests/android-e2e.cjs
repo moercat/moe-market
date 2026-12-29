@@ -84,9 +84,14 @@ const native=(method,args={})=>evaluate(`testNative(${JSON.stringify(method)},${
   // Modify only this test app's private downloaded copy to verify install-time validation.
   const deviceFile=`/sdcard/Android/data/cat.moercat.market/files/Download/${release.sha256}.apk`;
   adb('shell',`printf x >> '${deviceFile}'`);
-  await assert.rejects(native('install',{downloadId:record.downloadId}),/文件大小不符/);
-  state=await native('getState');
+  await native('install',{downloadId:record.downloadId});
+  for(let attempt=0;attempt<30;attempt++){
+    state=await native('getState');
+    if(state.downloads.find(d=>d.downloadId===record.downloadId).status==='failed')break;
+    await delay(100);
+  }
   assert.equal(state.downloads.find(d=>d.downloadId===record.downloadId).status,'failed');
+  assert.match(state.downloads.find(d=>d.downloadId===record.downloadId).error,/文件大小不符/);
   await native('retry',{downloadId:record.downloadId});
   for(let attempt=0;attempt<60;attempt++){
     await delay(500);state=await native('getState');record=state.downloads.find(d=>d.releaseId===release.id);
