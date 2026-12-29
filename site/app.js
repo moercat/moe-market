@@ -189,7 +189,7 @@
     return `<article class="app-card market-app-card" data-action="detail" data-app="${esc(app.id)}" role="link" tabindex="0" aria-label="查看 ${esc(app.name)} 详情">
       <div class="market-card-main"><a href="#app/${esc(app.id)}" class="market-icon-link"><img class="market-app-icon" src="${esc(app.icon)}" alt="${esc(app.shortName||app.name)} 图标"></a>
       <div class="market-card-copy"><div class="market-card-title"><h3><a href="#app/${esc(app.id)}">${esc(app.name)}</a></h3>${installedLabel?`<em class="installed-label ${update?'has-update':''}">${installedLabel}</em>`:''}</div>
-      <p>${esc(app.summary)}</p><div class="market-card-meta"><span>${game?'免安装 · 离线可玩':esc(app.category)}</span><span>${game?`内置 v${esc(game.version)} · ${game.saveMode==='run'?'自动存档':game.saveMode==='checkpoint'?'阶段存档':'仅保存成绩'}`:release?`v${esc(release.version)}`:'待发布'}</span>${!game&&release?`<span>${size(release.size)}</span>`:''}</div></div></div>
+      <p>${esc(app.summary)}</p><div class="market-card-meta"><span>${game?(native?'免安装 · 离线可玩':'免安装 · 浏览器游玩'):esc(app.category)}</span><span>${game?`内置 v${esc(game.version)} · ${game.saveMode==='run'?'自动存档':game.saveMode==='checkpoint'?'阶段存档':'仅保存成绩'}`:release?`v${esc(release.version)}`:'待发布'}</span>${!game&&release?`<span>${size(release.size)}</span>`:''}</div></div></div>
       <div class="market-card-actions">${game?playButton(game):downloadButton(app,release)}${game?`<button class="soft-button" data-action="detail" data-app="${esc(app.id)}">详情 / APK</button>`:''}</div></article>`;
   }
   function filteredApps(favoritesOnly=false) {

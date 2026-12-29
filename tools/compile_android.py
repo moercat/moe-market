@@ -23,11 +23,15 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--source", default="https://124.220.71.133/moe-market")
     parser.add_argument("--debug", action="store_true")
+    parser.add_argument("--build-dir", type=Path, help="Isolated build directory under this project's Android build directory")
+    parser.add_argument("--output", type=Path, help="Optional APK output under this project")
     args = parser.parse_args()
     version = json.loads((ROOT / "version.json").read_text())
     sdk = Path(os.environ.get("ANDROID_HOME", Path.home() / "Library/Android/sdk")).resolve()
     android_jar = sdk / "platforms/android-36/android.jar"
-    build = ROOT / "android/app/build/sdk"
+    build = args.build_dir.resolve() if args.build_dir else ROOT / "android/app/build/sdk"
+    if not build.is_relative_to(ROOT / "android/app/build") or build == ROOT / "android/app/build":
+        raise ValueError("Build directory must be a subdirectory of this project's Android build directory")
     if build.exists():
         shutil.rmtree(build)
     for directory in ("assets/web", "assets/bootstrap", "generated/cat/moercat/market", "classes", "dex"):
@@ -70,7 +74,9 @@ def main():
         if "=" in line and not line.startswith("#"):
             key, value = line.split("=", 1)
             properties[key] = value
-    output = ROOT / ("android/app/build/outputs/apk/debug/app-debug.apk" if args.debug else "android/app/build/outputs/apk/release/app-release.apk")
+    output = args.output.resolve() if args.output else ROOT / ("android/app/build/outputs/apk/debug/app-debug.apk" if args.debug else "android/app/build/outputs/apk/release/app-release.apk")
+    if not output.is_relative_to(ROOT) or output.suffix != ".apk":
+        raise ValueError("APK output must belong to this project")
     output.parent.mkdir(parents=True, exist_ok=True)
     environment = dict(os.environ, MOE_STORE_PASSWORD=properties["storePassword"], MOE_KEY_PASSWORD=properties["keyPassword"])
     subprocess.run([manage.tool("apksigner"), "sign", "--ks", str(ROOT / "android" / properties["storeFile"]),

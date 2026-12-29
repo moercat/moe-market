@@ -18,6 +18,8 @@ GAMES = (
     ('autochess', 'auto-chess', '小小棋阵', 'landscape'),
     ('spiritpets', 'spirit-pets', '灵宠师', 'landscape'),
     ('survivors', 'survivors', '几何幸存者', 'landscape'),
+    ('dungeonlord', 'dungeon-lord', '地下城领主', 'landscape'),
+    ('mercenarydungeon', 'mercenary-dungeon', '佣兵地牢', 'landscape'),
 )
 
 
