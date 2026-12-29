@@ -2,16 +2,18 @@
 
 这是一个面向 Android 的个人软件管理市场。它把自己的二开应用集中展示在手机上，并负责下载、校验和交给系统安装器安装 APK。
 
+版本演进、当前应用清单和维护注意事项见 [改动记录](CHANGELOG.md)。
+
 当前目录内已经接入：
 
 - **阅读 Legado**：已导入本地正式 APK `v3.26122401`（版本代码 `38535`），带 SHA-256、签名证书校验和对应源码提交归档。
 - **符文决斗**：竖屏 1v1 遗物/符文构筑肉鸽 `v1.0.0`（`cat.moercat.runeduel`，约 125 KB，MIT）；原竖屏卡牌《决斗肉鸽》已按最终定稿下线。
 - **灰烬尖塔**：横屏卡牌肉鸽爬塔 `v1.0.0`（`cat.moercat.emberspire`，约 125 KB，MIT）。
 - **模拟电梯**：竖屏电梯调度模拟 `v1.0.0`（`cat.moercat.elevatorsim`，约 95 KB，MIT）。
-- **边陲镇长**：西幻小镇经营 + 概率招募冒险者 + 秘境远征 `v1.0.0`（`cat.moercat.townmayor`，约 89 KB，MIT，横屏）。
-- **模拟地铁**：离线单文件网页内核的几何线条地铁运营游戏 `v1.0.1`（`cat.moercat.minimetro`，约 95 KB，MIT，横屏），拖拽连线、每周升级与拥挤计时，Android 端为无权限 WebView 封装。
+- **边陲镇长**：西幻小镇经营 + 概率招募冒险者 + 秘境远征 `v1.1.0`（`cat.moercat.townmayor`，约 93 KB，MIT，横屏）；含每日目标、藏品、图鉴、成就等长线内容。
+- **模拟地铁**：离线单文件网页内核的几何线条地铁运营游戏 `v1.2.0`（`cat.moercat.minimetro`，约 95 KB，MIT，横屏），包含环线、每周三选一升级、首次玩法说明与每日挑战，Android 端为无权限 WebView 封装。
 - **无名杀 Noname**：默认下载 Android 按需下载预览版 `v1.11.8-hexrogue-tavern.2`（版本代码 `1110802`，基础 APK 87.5 MiB），内置身份、海克斯试炼、酒馆战棋；原图、语音和其他内容在游戏资源中心自行下载。旧版保留在版本历史，APK 与源码归档来自 `moercat/noname` 的 GitHub Release。
-- **喵仓 Android**：应用市场客户端，当前版本 `1.0.15`（版本代码 `16`），APK 位于 `artifacts/miaocang-1.0.15.apk`，支持自身更新；内置目录包含「模拟地铁」（1.2.0）、「边陲镇长」（1.0.0）、「模拟电梯」（1.0.0）、「灰烬尖塔」（1.0.0）与「符文决斗」（1.0.0）。
+- **喵仓 Android**：应用市场客户端，当前版本 `1.0.16`（版本代码 `17`），APK 位于 `artifacts/miaocang-1.0.16.apk`，支持自身更新；内置目录包含「模拟地铁」（1.2.0）、「边陲镇长」（1.1.0）、「模拟电梯」（1.0.0）、「灰烬尖塔」（1.0.0）与「符文决斗」（1.0.0）。
 
 客户端包含常见应用市场的配套能力：更新中心、已安装版本识别、更新数量提示、全部更新、下载队列、断点友好的系统下载、安装前完整性校验、收藏、分类搜索、版本历史、应用源切换、离线目录缓存，以及喵仓自身更新。
 
@@ -28,7 +30,7 @@ python3 tools/manage.py export
 python3 tools/serve.py --host 0.0.0.0 --port 8787
 ```
 
-正式客户端默认使用腾讯云应用源：`https://124.220.71.133/moe-market/`，保留 GitHub Pages `https://moercat.github.io/moe-market/` 备用。可在应用源设置中一键切换；官方目录同步失败会尝试另一源，自定义源不参与自动切换。本地调试时才使用电脑局域网地址 `http://电脑局域网 IP:8787`；客户端不会把这个地址写入发布 APK。
+正式发布包使用腾讯云应用源：`https://124.220.71.133/moe-market/`，保留 GitHub Pages `https://moercat.github.io/moe-market/` 备用。可在应用源设置中一键切换；官方目录同步失败会尝试另一源，自定义源不参与自动切换。应用源由构建参数写入 APK，发布构建必须显式传入正式地址；电脑局域网地址 `http://电脑局域网 IP:8787` 仅用于本地调试。
 
 ## 导入二开 APK
 
@@ -50,8 +52,10 @@ python3 tools/manage.py sync-github --app noname
 ## 构建喵仓 APK
 
 ```bash
-bash tools/build-android.sh http://192.168.1.8:8787
+bash tools/build-android.sh https://124.220.71.133/moe-market
 ```
+
+构建脚本不传地址时会写入空应用源，不会自动选择腾讯云。需要内置腾讯云镜像下载地址时，按 [镜像发布说明](deploy/tencent/README.md) 先导出目录，再通过 `MOE_BUNDLED_CATALOG` 指定本项目内的镜像目录文件。
 
 默认使用本机 Android SDK 的 `aapt2`、`javac`、`d8`、`zipalign` 和 `apksigner` 完成本地构建，避免下载缺失的 Gradle/Kotlin 依赖。首次构建会在 `android/keystore/` 生成本地签名密钥，密码写入权限为 `600` 的 `android/signing.properties`；这两个路径已被 `.gitignore` 忽略，必须妥善备份，否则后续无法覆盖更新已安装的喵仓。
 
@@ -60,10 +64,10 @@ APK 版本号和版本代码统一读取根目录 `version.json`。发布新版�
 ## 发布喵仓自更新
 
 1. 修改 `version.json`（`versionCode` 递增、`versionName` 更新）；
-2. 执行 `bash tools/build-android.sh https://moercat.github.io/moe-market`，得到 `artifacts/miaocang-<版本名>.apk`；
-3. 在 `moercat/moe-market` 创建对应 GitHub Release（例如 `v1.0.6`）并上传该 APK；
-4. 把 `data/market.json` 的 `downloadUrl` 改为 Release 资产地址，补充 `notes`、`publishedAt` 等展示字段；
-5. 提交并推送 `main` 触发 Pages 部署。
+2. 按 [镜像发布说明](deploy/tencent/README.md) 准备目录，使用腾讯云地址构建，得到 `artifacts/miaocang-<版本名>.apk`；
+3. 在 `moercat/moe-market` 创建对应 GitHub Release（例如 `v1.0.15`）并上传该 APK；
+4. 构建脚本会重写 `data/market.json`，生成的地址是本地站点相对路径；发布前将 `downloadUrl` 改为正式下载地址，并补回 `notes`、`publishedAt` 等展示字段。当前使用腾讯云 APK 地址；若改用 GitHub Release，使用对应资产地址；
+5. 重新导出并按镜像说明发布腾讯云站点，核对目录与 APK，再提交并推送 `main` 触发 Pages 部署。
 
 客户端启动同步、手动“检查新版本”或切换应用源时会拉取 `market.json`。只要 `versionCode` 高于当前安装版本，更新中心就会显示“喵仓”更新卡片；下载、SHA-256/签名校验和系统安装器覆盖安装沿用普通应用的同一套流程。签名密钥必须保持不变，否则无法覆盖安装。
 
