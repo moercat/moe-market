@@ -6,7 +6,7 @@
 
 - **阅读 Legado**：已导入本地正式 APK `v3.26122401`（版本代码 `38535`），带 SHA-256、签名证书校验和对应源码提交归档。
 - **无名杀 Noname**：默认下载 Android 按需下载预览版 `v1.11.8-hexrogue-tavern.2`（版本代码 `1110802`，基础 APK 87.5 MiB），内置身份、海克斯试炼、酒馆战棋；原图、语音和其他内容在游戏资源中心自行下载。旧版保留在版本历史，APK 与源码归档来自 `moercat/noname` 的 GitHub Release。
-- **喵仓 Android**：应用市场客户端，当前版本 `1.0.8`（版本代码 `9`），APK 位于 `artifacts/miaocang-1.0.8.apk`，支持自身更新。
+- **喵仓 Android**：应用市场客户端，当前版本 `1.0.9`（版本代码 `10`），APK 位于 `artifacts/miaocang-1.0.9.apk`，支持自身更新。
 
 客户端包含常见应用市场的配套能力：更新中心、已安装版本识别、更新数量提示、全部更新、下载队列、断点友好的系统下载、安装前完整性校验、收藏、分类搜索、版本历史、应用源切换、离线目录缓存，以及喵仓自身更新。
 
@@ -71,6 +71,7 @@ node tests/updates-e2e.cjs
 node tests/android-e2e.cjs
 node tests/android-download-concurrency.cjs
 node tests/android-catalog-upgrade.cjs
+node tests/android-source-switch.cjs
 ```
 
 Web 端测试覆盖桌面与手机布局、搜索、分类、详情、收藏、真实 APK 下载、应用源失败恢复；Android 测试覆盖下载、进程重启恢复、篡改拒装、重试校验和系统安装器跳转。

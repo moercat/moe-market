@@ -186,7 +186,8 @@ public final class MainActivity extends Activity {
                         case "setSource": sync(id, args.getString("url")); return;
                         case "download": result = enqueue(args.getString("appId"), args.getString("releaseId")); break;
                         case "updateSelf": result = enqueueSelf(); break;
-                        case "retry": result = retry(args.getLong("downloadId")); break;
+                        case "retry": result = retry(args.getLong("downloadId"), false); break;
+                        case "switchDownloadSource": result = retry(args.getLong("downloadId"), true); break;
                         case "delete": remove(args.getLong("downloadId")); result = true; break;
                         case "install": install(args.getLong("downloadId")); result = true; break;
                         case "open": open(args.getString("packageName")); result = true; break;
@@ -488,11 +489,15 @@ public final class MainActivity extends Activity {
         return record;
     }
 
-    private JSONObject retry(long id) throws Exception {
+    private JSONObject retry(long id, boolean switchSource) throws Exception {
         JSONObject old = new JSONObject(findDownload(id).toString());
-        if (!old.optString("status").matches("failed|missing")) throw new Exception("当前下载无需重试。");
+        if (!old.optString("status").matches(switchSource ? "pending|running|paused|failed|missing" : "failed|missing")) throw new Exception("当前下载无需重试。");
+        JSONObject release = SELF_APP_ID.equals(old.getString("appId")) ? market : findRelease(findApp(old.getString("appId")), old.getString("releaseId"));
+        if (release == null || !old.getString("sha256").equals(release.optString("sha256")) || !old.getString("signerSha256").equals(release.optString("signerSha256"))) throw new Exception("当前应用源没有这个安装包，请返回应用详情选择版本。");
+        String address = resolve(source, release.getString("downloadUrl"));
+        if (switchSource && address.equals(old.getString("url"))) throw new Exception("这个任务已经使用当前下载源。");
         remove(id);
-        return enqueueRelease(old.getString("appId"), old.getString("name"), old, old.getString("url"));
+        return enqueueRelease(old.getString("appId"), old.getString("name"), old, address);
     }
 
     private void remove(long id) throws Exception {
