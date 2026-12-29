@@ -69,6 +69,7 @@ public final class MainActivity extends Activity {
     private JSONObject market;
     private String source;
     private JSONArray downloads;
+    private JSONArray miniGames;
     private boolean pageLoaded;
     private boolean receiverRegistered;
     private long sourceGeneration;
@@ -84,6 +85,7 @@ public final class MainActivity extends Activity {
     @Override public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         preferences = getSharedPreferences("moe-market", MODE_PRIVATE);
+        try { miniGames = MiniGames.list(this); } catch (Exception error) { miniGames = new JSONArray(); }
         manager = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
         String savedSource = preferences.getString("source", "");
         String previousDefault = preferences.getString("defaultSource", GITHUB_SOURCE);
@@ -191,6 +193,23 @@ public final class MainActivity extends Activity {
                         case "delete": remove(args.getLong("downloadId")); result = true; break;
                         case "install": install(args.getLong("downloadId")); result = true; break;
                         case "open": open(args.getString("packageName")); result = true; break;
+                        case "playMiniGame": {
+                            JSONObject game = MiniGames.find(MainActivity.this, args.getString("gameId"));
+                            MiniGames.verifiedHTML(MainActivity.this, game);
+                            String gameId = game.getString("id");
+                            runOnUiThread(() -> startActivity(new Intent(MainActivity.this, GameActivity.class).putExtra("gameId", gameId)));
+                            result = true; break;
+                        }
+                        case "setDownloadPreferences": preferences.edit().putBoolean("wifiOnly", args.getBoolean("wifiOnly")).apply(); result = true; break;
+                        case "clearCompletedDownloads": {
+                            JSONArray previous = new JSONArray(downloads.toString());
+                            int cleared = 0;
+                            for (int i = 0; i < previous.length(); i++) {
+                                JSONObject record = previous.getJSONObject(i);
+                                if (record.optString("status").matches("ready|failed|missing")) {remove(record.getLong("downloadId"));cleared++;}
+                            }
+                            result = cleared; break;
+                        }
                         case "external": external(args.getString("url")); result = true; break;
                         case "exit": runOnUiThread(() -> finish()); result = true; break;
                         default: throw new Exception("不支持的操作。");
@@ -235,7 +254,9 @@ public final class MainActivity extends Activity {
         PackageInfo selfInfo = getPackageManager().getPackageInfo(getPackageName(), 0);
         JSONObject self = new JSONObject().put("packageName", getPackageName()).put("versionCode", versionCode(selfInfo)).put("version", selfInfo.versionName == null ? "" : selfInfo.versionName);
         installed.put(getPackageName(), new JSONObject().put("versionCode", versionCode(selfInfo)).put("version", selfInfo.versionName == null ? "" : selfInfo.versionName));
-        return new JSONObject().put("catalog", catalog).put("source", source).put("downloads", downloads).put("installed", installed).put("market", market == null ? JSONObject.NULL : market).put("self", self);
+        return new JSONObject().put("catalog", catalog).put("source", source).put("downloads", downloads).put("installed", installed).put("market", market == null ? JSONObject.NULL : market).put("self", self)
+                .put("miniGames", miniGames).put("preferences", new JSONObject().put("wifiOnly",preferences.getBoolean("wifiOnly",false)))
+                .put("availableBytes",getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS).getUsableSpace());
     }
 
     private void sync(long requestId, String candidate) throws Exception {
@@ -471,6 +492,7 @@ public final class MainActivity extends Activity {
         }
         validateURL(address);
         File target = fileFor(release);
+        if (target.getParentFile().getUsableSpace() < release.getLong("size") + 4L * 1024 * 1024) throw new Exception("存储空间不足，请先清理安装包或手机空间后重试。");
         if (target.exists() && !target.delete()) throw new Exception("无法清理旧安装包。");
         DownloadManager.Request request = new DownloadManager.Request(Uri.parse(address));
         request.setTitle(name + " v" + release.getString("version"));
@@ -478,6 +500,7 @@ public final class MainActivity extends Activity {
         request.setMimeType("application/vnd.android.package-archive");
         request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
         request.setAllowedOverMetered(true);
+        if (preferences.getBoolean("wifiOnly",false)) request.setAllowedNetworkTypes(DownloadManager.Request.NETWORK_WIFI);
         request.setAllowedOverRoaming(false);
         request.setDestinationInExternalFilesDir(this, Environment.DIRECTORY_DOWNLOADS, target.getName());
         long id = manager.enqueue(request);
@@ -536,7 +559,13 @@ public final class MainActivity extends Activity {
                     verifyInBackground(record, false);
                 } else if (dmStatus == DownloadManager.STATUS_FAILED) {
                     int reason = cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_REASON));
-                    record.put("status", "failed").put("error", "下载失败（" + reason + "），请检查网络与可用空间后重试。");
+                    String explanation = reason == DownloadManager.ERROR_INSUFFICIENT_SPACE ? "手机存储空间不足，请清理后重试。"
+                            : reason == DownloadManager.ERROR_DEVICE_NOT_FOUND ? "下载存储暂时不可用，请检查手机存储。"
+                            : reason == DownloadManager.ERROR_FILE_ALREADY_EXISTS ? "下载文件已存在，请删除记录后重试。"
+                            : reason == 404 ? "安装包已被移除，请刷新目录或切换下载源。"
+                            : reason == 403 ? "下载源拒绝访问，请切换下载源后重试。"
+                            : "下载失败（" + reason + "），可切换下载源后重试。";
+                    record.put("status", "failed").put("error", explanation);
                 } else record.put("status", dmStatus == DownloadManager.STATUS_RUNNING ? "running" : dmStatus == DownloadManager.STATUS_PAUSED ? "paused" : "pending");
                 changed = true;
             }

@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const {execFileSync} = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
+const http = require('node:http');
 const adbPath = process.env.ANDROID_HOME ? path.join(process.env.ANDROID_HOME,'platform-tools/adb') : path.join(process.env.HOME,'Library/Android/sdk/platform-tools/adb');
 const device = process.env.MOE_EMULATOR || 'emulator-5554';
 const root = path.resolve(__dirname,'..');
@@ -11,6 +12,30 @@ let sequence=0;
 let socket;
 const pending=new Map();
 const sockets=new Set();
+let fixtureServer;
+const fixtureSource='http://10.0.2.2:8792';
+async function serveFixture(){
+  const catalog=JSON.parse(fs.readFileSync(path.join(root,'data/catalog.json'),'utf8'));
+  const packages=new Map();
+  for(const app of catalog.apps)for(const release of app.releases){
+    const name=release.id+'.apk';let file=path.join(root,'data/packages',name);
+    if(!fs.existsSync(file))file=path.join(root,'data/packages',path.basename(new URL(release.downloadUrl).pathname));
+    packages.set('/packages/'+name,file);release.downloadUrl=fixtureSource+'/packages/'+name;
+  }
+  fixtureServer=http.createServer((request,response)=>{
+    const pathname=new URL(request.url,'http://localhost').pathname;
+    if(pathname==='/catalog.json'||pathname==='/market.json'){
+      const bytes=Buffer.from(pathname==='/catalog.json'?JSON.stringify(catalog):fs.readFileSync(path.join(root,'data/market.json')));
+      response.writeHead(200,{'Content-Type':'application/json','Content-Length':bytes.length});response.end(bytes);return;
+    }
+    const file=packages.get(pathname);if(!file||!fs.existsSync(file)){response.writeHead(404);response.end();return;}
+    const size=fs.statSync(file).size;const range=request.headers.range?.match(/^bytes=(\d+)-(\d*)$/);const start=range?Number(range[1]):0,end=range&&range[2]?Math.min(Number(range[2]),size-1):size-1;
+    if(start>end||start>=size){response.writeHead(416);response.end();return;}
+    const headers={'Content-Type':'application/vnd.android.package-archive','Content-Length':end-start+1,'Accept-Ranges':'bytes'};if(range)headers['Content-Range']=`bytes ${start}-${end}/${size}`;
+    response.writeHead(range?206:200,headers);fs.createReadStream(file,{start,end}).pipe(response);
+  });
+  await new Promise((resolve,reject)=>fixtureServer.listen(8792,'127.0.0.1',resolve).on('error',reject));
+}
 const deadline=setTimeout(()=>{console.error('Android integration test timed out.');process.exit(1);},120000);
 deadline.unref();
 
@@ -38,12 +63,13 @@ const native=(method,args={})=>evaluate(`testNative(${JSON.stringify(method)},${
 (async()=>{
   assert.match(device,/^emulator-/,'This test runs only on an emulator.');
   assert.equal(adb('shell','getprop','ro.kernel.qemu'),'1');
+  await serveFixture();
   await connect();
   let state=await native('getState');
-  assert.equal(state.catalog.apps.length,2);
-  await native('setSource',{url:'http://10.0.2.2:8787'});
+  assert.equal(state.catalog.apps.length,JSON.parse(fs.readFileSync(path.join(root,'data/catalog.json'),'utf8')).apps.length);
+  await native('setSource',{url:fixtureSource});
   await assert.rejects(native('setSource',{url:'https://example.com/catalog.json?token=invalid'}));
-  assert.equal((await native('getState')).source,'http://10.0.2.2:8787');
+  assert.equal((await native('getState')).source,fixtureSource);
   await evaluate(`location.hash='updates'`);
   await delay(350);
   assert.match(await evaluate(`document.querySelector('main').innerText`),/更新中心/);
@@ -108,5 +134,6 @@ const native=(method,args={})=>evaluate(`testNative(${JSON.stringify(method)},${
 })().catch(error=>{console.error(error);process.exitCode=1;}).finally(()=>{
   clearTimeout(deadline);
   for(const connection of sockets)connection.close();
+  fixtureServer?.close();
   setTimeout(()=>process.exit(process.exitCode||0),750).unref();
 });

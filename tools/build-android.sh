@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 PROJECT_ROOT="$(cd "$(dirname "$0")/.." && pwd -P)"
+MARKET_SOURCE="${1:-https://124.220.71.133/moe-market}"
 cd "$PROJECT_ROOT"
 export ANDROID_HOME="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
 if [[ -d /opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home ]]; then
@@ -31,14 +32,14 @@ if not properties.exists():
 PY
 cd "$PROJECT_ROOT/android"
 if [[ "${MOE_USE_GRADLE:-0}" == 1 ]]; then
-  ./gradlew --no-daemon --console=plain :app:assembleRelease "-PmarketSource=${1:-}"
+  ./gradlew --no-daemon --console=plain :app:assembleRelease "-PmarketSource=$MARKET_SOURCE"
 else
-  python3 "$PROJECT_ROOT/tools/compile_android.py" --source "${1:-}"
+  python3 "$PROJECT_ROOT/tools/compile_android.py" --source "$MARKET_SOURCE"
 fi
 cd "$PROJECT_ROOT"
 python3 - <<'PY'
 from pathlib import Path
-import sys,shutil
+import sys,shutil,os
 sys.path.insert(0,str(Path.cwd()/'tools'))
 import manage
 apk=Path('android/app/build/outputs/apk/release/app-release.apk').resolve()
@@ -46,6 +47,7 @@ info=manage.inspect_apk(apk)
 name=f'miaocang-{info["version"]}.apk'
 shutil.copy2(apk,Path('artifacts')/name)
 shutil.copy2(apk,Path('data/packages')/name)
-manage.atomic_json(Path('data/market.json'),dict(info,downloadUrl=f'packages/{name}'))
+if os.environ.get('MOE_UPDATE_MARKET') == '1':
+    manage.atomic_json(Path('data/market.json'),dict(info,downloadUrl=f'packages/{name}'))
 print(f'可安装 APK：{Path("artifacts").resolve()/name}')
 PY

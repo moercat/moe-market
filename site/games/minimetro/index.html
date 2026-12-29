@@ -1,0 +1,2529 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><script src="../../game-host.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="theme-color" content="#f2efe6">
+  <title>模拟地铁 · 几何与线条</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f2efe6'/%3E%3Cpath d='M8 46 L26 16 L40 38 L56 20' fill='none' stroke='%23e2402f' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='8' cy='46' r='6' fill='%23fbfaf5' stroke='%2320242a' stroke-width='4'/%3E%3Ccircle cx='56' cy='20' r='6' fill='%23fbfaf5' stroke='%2320242a' stroke-width='4'/%3E%3C/svg%3E">
+  <style>
+:root {
+  --paper: #f2efe6;
+  --paper-card: #fbfaf5;
+  --ink: #20242a;
+  --ink-soft: #5a636e;
+  --line: rgba(32, 36, 42, 0.16);
+  --danger: #d23b2f;
+  --good: #2f9e5b;
+  --font: "Avenir Next", "Helvetica Neue", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #e3dfd2;
+  color: var(--ink);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.week-track {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 5px;
+  background: rgba(32, 36, 42, 0.1);
+  z-index: 6;
+}
+
+.week-track i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--ink);
+  transition: width 0.2s linear;
+}
+
+#stage {
+  position: absolute;
+  inset: 0;
+  display: block;
+  touch-action: none;
+  cursor: default;
+}
+
+/* ---------- 顶部 HUD ---------- */
+
+.hud {
+  position: absolute;
+  inset: 5px 0 auto 0;
+  z-index: 5;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) calc(20px + env(safe-area-inset-right, 0px)) 0
+    calc(20px + env(safe-area-inset-left, 0px));
+  pointer-events: none;
+}
+
+.score {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.label,
+.eyebrow {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.score-row {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+#stat-delivered {
+  font-size: 42px;
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  display: inline-block;
+  transform-origin: left bottom;
+}
+
+#stat-delivered.bump {
+  animation: bump 0.28s ease-out;
+}
+
+@keyframes bump {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.22);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.week {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 5px 11px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper-card);
+  font-size: 13px;
+  line-height: 1.2;
+  box-shadow: 2px 2px 0 rgba(32, 36, 42, 0.85);
+  white-space: nowrap;
+}
+
+.chip i {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.chip b {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.chip.warn {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.chip.warn i {
+  color: var(--danger);
+}
+
+.icon-btn {
+  pointer-events: auto;
+  cursor: pointer;
+  padding: 6px 12px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper-card);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  box-shadow: 2px 2px 0 rgba(32, 36, 42, 0.35);
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+
+.icon-btn:hover {
+  transform: translate(-1px, -1px);
+}
+
+.icon-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+  transform: none;
+}
+
+/* ---------- 底部提示与消息 ---------- */
+
+.hint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 5;
+  margin: 0;
+  padding: 6px 14px;
+  max-width: calc(100% - 24px);
+  border-radius: 999px;
+  background: rgba(251, 250, 245, 0.78);
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: center;
+  pointer-events: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#app[data-phase="over"] .hint,
+#app[data-phase="upgrade"] .hint,
+#app[data-phase="paused"] .hint {
+  opacity: 0;
+}
+
+.toast {
+  position: absolute;
+  left: 50%;
+  top: 92px;
+  transform: translate(-50%, -8px);
+  z-index: 8;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper-card);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ---------- 弹窗 ---------- */
+
+.modal {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(242, 239, 230, 0.66);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
+.card {
+  width: min(520px, 100%);
+  max-height: calc(100% - 24px);
+  overflow: auto;
+  padding: 26px 26px 22px;
+  background: var(--paper-card);
+  border: 2px solid var(--ink);
+  border-radius: 22px;
+  box-shadow: 7px 7px 0 var(--ink);
+  animation: card-in 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+.card-small {
+  width: min(420px, 100%);
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.card h2 {
+  margin: 6px 0 4px;
+  font-size: 30px;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  font-weight: 800;
+}
+
+.card .sub {
+  margin: 6px 0 16px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.upgrade-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.upgrade-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 13px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 var(--ink);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+}
+
+.upgrade-card:hover,
+.upgrade-card:focus-visible {
+  background: #fffdf6;
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0 var(--ink);
+  outline: none;
+}
+
+.upgrade-card:active {
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.upgrade-art {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 46px;
+  border-radius: 12px;
+  background: var(--paper-card);
+  border: 1.5px solid var(--line);
+  color: var(--ink);
+}
+
+.upgrade-art svg {
+  width: 42px;
+  height: 28px;
+}
+
+.upgrade-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.upgrade-text strong {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.upgrade-text small {
+  font-size: 13px;
+  color: var(--ink-soft);
+  line-height: 1.35;
+}
+
+kbd {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 7px;
+  border: 1.5px solid var(--ink);
+  border-radius: 8px;
+  background: var(--paper-card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: 1.5px 1.5px 0 var(--ink);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+button.primary,
+button.ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+button.primary {
+  background: var(--ink);
+  color: var(--paper-card);
+  box-shadow: 3px 3px 0 rgba(32, 36, 42, 0.3);
+}
+
+button.primary kbd {
+  background: var(--paper-card);
+  color: var(--ink);
+  border-color: var(--paper-card);
+  box-shadow: none;
+}
+
+button.ghost {
+  background: var(--paper-card);
+  color: var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+button.ghost kbd {
+  box-shadow: none;
+}
+
+button.primary:hover,
+button.ghost:hover {
+  transform: translate(-1px, -1px);
+}
+
+button.ghost:hover {
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+/* ---------- 结算 ---------- */
+
+.result {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 14px 0 4px;
+  padding-bottom: 14px;
+  border-bottom: 1.5px dashed var(--line);
+}
+
+.result-main {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.result-main span {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.result-main strong {
+  font-size: 56px;
+  line-height: 0.95;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.result-main em {
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--good);
+  color: #fff;
+}
+
+.result dl {
+  margin: 0;
+  text-align: right;
+}
+
+.result dt {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--ink-soft);
+}
+
+.result dd {
+  margin: 2px 0 0;
+  font-size: 24px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+#over .sub {
+  margin: 12px 0 0;
+}
+
+/* ---------- 窄屏 ---------- */
+
+@media (max-width: 680px) {
+  .hud {
+    flex-wrap: wrap;
+    padding: 10px 12px 0;
+    gap: 8px;
+  }
+
+  .chips {
+    max-width: 100%;
+  }
+
+  #stat-delivered {
+    font-size: 32px;
+  }
+
+  .week {
+    font-size: 12px;
+  }
+
+  .chip {
+    padding: 4px 8px;
+    font-size: 12px;
+    gap: 4px;
+    box-shadow: 1.5px 1.5px 0 rgba(32, 36, 42, 0.85);
+  }
+
+  .chip.optional {
+    display: none;
+  }
+
+  .icon-btn {
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+
+  .hint {
+    font-size: 11px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    white-space: normal;
+  }
+
+  .toast {
+    top: 124px;
+    font-size: 12px;
+  }
+
+  .card {
+    padding: 20px 18px 18px;
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+
+  .card h2 {
+    font-size: 25px;
+  }
+
+  .result-main strong {
+    font-size: 46px;
+  }
+}
+
+@media (max-height: 520px) {
+  .hud {
+    padding-top: 8px;
+  }
+
+  #stat-delivered {
+    font-size: 30px;
+  }
+
+  .card {
+    padding: 16px 18px 14px;
+  }
+
+  .card h2 {
+    font-size: 23px;
+  }
+
+  .card .sub {
+    margin-bottom: 10px;
+  }
+
+  .upgrade-card {
+    padding: 9px 12px;
+  }
+}
+
+.rules { margin: 0 0 14px; padding-left: 18px; font-size: 13px; line-height: 1.6; color: var(--ink-soft); }
+.rules li { margin-bottom: 5px; }
+.rules b { color: var(--ink); }
+.result dl div + div { margin-top: 4px; }
+</style>
+</head>
+<body>
+<main id="app" data-phase="playing">
+  <div class="week-track" aria-hidden="true"><i id="week-fill"></i></div>
+  <canvas id="stage" aria-label="模拟地铁地图"></canvas>
+
+  <header class="hud">
+    <section class="score" aria-label="运营成绩">
+      <span class="label">已送达乘客</span>
+      <div class="score-row">
+        <strong id="stat-delivered" class="bump-target">0</strong>
+        <span id="stat-week" class="week">第 1 周</span>
+      </div>
+    </section>
+    <section class="chips" aria-label="线路与资源">
+      <span class="chip"><i>线路</i><b id="chip-lines">0/3</b></span>
+      <span class="chip"><i>列车</i><b id="chip-trains">0</b></span>
+      <span class="chip optional"><i>车厢</i><b id="chip-carriages">0</b></span>
+      <span class="chip"><i>桥梁</i><b id="chip-bridges">0/3</b></span>
+      <button id="btn-help" class="icon-btn" type="button" aria-label="玩法说明">?</button>
+      <button id="btn-pause" class="icon-btn" type="button" aria-label="暂停或继续">暂停</button>
+      <button id="btn-restart" class="icon-btn" type="button" aria-label="重新开始">重开</button>
+    </section>
+  </header>
+
+  <p id="hint" class="hint">拖两个车站连线 · 拖端点延伸/改线 · 端点拖到线路另一端成环线 · 松手空白取下端点 · P 暂停</p>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <section id="upgrade" class="modal" hidden aria-labelledby="upgrade-title">
+    <div class="card">
+      <p class="eyebrow">每周升级</p>
+      <h2 id="upgrade-title">第 2 周</h2>
+      <p id="upgrade-sub" class="sub"></p>
+      <div id="upgrade-options" class="upgrade-options"></div>
+    </div>
+  </section>
+
+  <section id="help" class="modal" hidden aria-labelledby="help-title">
+    <div class="card">
+      <p class="eyebrow">玩法说明</p>
+      <h2 id="help-title">怎么玩模拟地铁</h2>
+      <ul class="rules">
+        <li><b>连线</b>：从任意车站拖到另一座车站即新建彩色线路（初始 3 条，周六升级可加）。</li>
+        <li><b>改线</b>：拖线路<b>端点</b>到新车站＝延伸；拖到空白处松手＝取下端点；把端点拖到线路另一端＝<b>闭合为环线</b>（列车单向循环，再拖出来即断开）。</li>
+        <li><b>乘客</b>：只在“线路经过目的形状”的列车上车，到同形状车站下车 +1。线路越多、换乘越顺，送得越快。</li>
+        <li><b>河流</b>：跨河线段占用桥梁额度，取下端点自动退还。</li>
+        <li><b>每周升级</b>：每 36 秒三选一：新线路 / 新车头 / 车厢 / 桥梁 / 站台扩容 / 列车提速。</li>
+        <li><b>失败</b>：车站候车超过上限（默认 6 人，站台扩容后更高）会累积红圈，走满即瘫痪。</li>
+      </ul>
+      <div class="actions"><button id="btn-help-close" class="primary" type="button">知道了</button></div>
+    </div>
+  </section>
+
+  <section id="paused" class="modal" hidden aria-labelledby="paused-title">
+    <div class="card card-small">
+      <p class="eyebrow">暂停</p>
+      <h2 id="paused-title">列车临时停靠</h2>
+      <p class="sub">线路和乘客都停在原地，等你回来。</p>
+      <div class="actions">
+        <button id="btn-resume" class="primary" type="button">继续运营 <kbd>P</kbd></button>
+        <button id="btn-restart-2" class="ghost" type="button">重新开始 <kbd>R</kbd></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="over" class="modal" hidden aria-labelledby="over-title">
+    <div class="card card-small">
+      <p class="eyebrow">线路瘫痪</p>
+      <h2 id="over-title">有车站挤爆了</h2>
+      <div class="result">
+        <div class="result-main">
+          <span>送达乘客</span>
+          <strong id="over-score">0</strong>
+          <em id="over-newbest" hidden>新纪录</em>
+        </div>
+        <dl>
+          <div><dt>本周送达</dt><dd id="over-week">0</dd></div>
+          <div><dt>最佳</dt><dd id="over-best">0</dd></div>
+        </dl>
+      </div>
+      <p id="over-detail" class="sub"></p>
+      <div class="actions">
+        <button id="btn-retry" class="primary" type="button">再开一张图 <kbd>Enter</kbd></button>
+        <button id="btn-daily" class="ghost" type="button">每日挑战</button>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+(function () {
+'use strict';
+// ---------- src/model.js ----------
+// 模拟地铁 · 纯规则模拟
+// 只维护数值与状态：车站、乘客、线路、列车、河流与桥梁、每周升级。
+// 渲染层只读取状态，不直接修改；所有随机性来自 g.rng（同种子可复现）。
+
+const LINE_COLORS = [
+  { hex: '#e2402f', name: '红线' },
+  { hex: '#1f74c8', name: '蓝线' },
+  { hex: '#f0b322', name: '黄线' },
+  { hex: '#2f9e5b', name: '绿线' },
+  { hex: '#8657c9', name: '紫线' },
+  { hex: '#ee7d1f', name: '橙线' },
+];
+
+const SPECIAL_SHAPES = new Set(['pentagon', 'diamond', 'star', 'cross']);
+
+const SHAPE_NAMES = {
+  circle: '圆形',
+  triangle: '三角',
+  square: '方形',
+  pentagon: '五边形',
+  diamond: '菱形',
+  star: '星形',
+  cross: '十字',
+};
+
+const SHAPE_POOL = [
+  ['circle', 30],
+  ['triangle', 22],
+  ['square', 22],
+  ['pentagon', 8],
+  ['diamond', 6],
+  ['star', 5],
+  ['cross', 4],
+];
+
+const RULES = {
+  weekSeconds: 36,
+  trainSpeed: 112,
+  dwell: 0.4,
+  baseCapacity: 6,
+  carriageCapacity: 6,
+  queueLimit: 6,
+  overcrowdTime: 22,
+  recoverTime: 6,
+  initialBridges: 3,
+  initialLineCap: 3,
+  maxBridges: 9,
+  maxQueueLimit: 12,
+  maxSpeedMult: 1.5,
+};
+
+const UPGRADE_INFO = {
+  line: { key: 'line', title: '新线路', copy: '可以再画一条新线路' },
+  locomotive: { key: 'locomotive', title: '新车头', copy: '为最繁忙的线路加开一列车' },
+  carriage: { key: 'carriage', title: '车厢', copy: '为最长的线路加挂一节车厢，每列车多载 6 人' },
+  bridge: { key: 'bridge', title: '桥梁', copy: '多一次跨越河流的额度' },
+  platform: { key: 'platform', title: '站台扩容', copy: '所有车站的候车上限 +2 人，更耐挤' },
+  speed: { key: 'speed', title: '列车提速', copy: '所有列车速度 +15%' },
+};
+
+// ---------- 基础工具 ----------
+
+function rnd(g) {
+  g.rng = (g.rng + 0x6d2b79f5) | 0;
+  let t = g.rng;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+
+function weightedPick(g, pool) {
+  let total = 0;
+  for (const [, w] of pool) total += w;
+  let r = rnd(g) * total;
+  for (const [key, w] of pool) {
+    r -= w;
+    if (r <= 0) return key;
+  }
+  return pool[pool.length - 1][0];
+}
+
+function distToSegment(px, py, ax, ay, bx, by) {
+  const dx = bx - ax;
+  const dy = by - ay;
+  const l2 = dx * dx + dy * dy || 1;
+  let t = ((px - ax) * dx + (py - ay) * dy) / l2;
+  t = Math.max(0, Math.min(1, t));
+  return Math.hypot(px - (ax + dx * t), py - (ay + dy * t));
+}
+
+function distToRiver(g, x, y) {
+  let best = Infinity;
+  const r = g.river;
+  for (let i = 0; i < r.length - 1; i++) {
+    const d = distToSegment(x, y, r[i].x, r[i].y, r[i + 1].x, r[i + 1].y);
+    if (d < best) best = d;
+  }
+  return best;
+}
+
+function orient(ax, ay, bx, by, cx, cy) {
+  return (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+}
+
+function segmentsCross(ax, ay, bx, by, cx, cy, dx, dy) {
+  const d1 = orient(cx, cy, dx, dy, ax, ay);
+  const d2 = orient(cx, cy, dx, dy, bx, by);
+  const d3 = orient(ax, ay, bx, by, cx, cy);
+  const d4 = orient(ax, ay, bx, by, dx, dy);
+  return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0));
+}
+
+// 线段 a-b 穿过河道中心线的次数
+function segmentCrossings(g, ax, ay, bx, by) {
+  let n = 0;
+  const r = g.river;
+  for (let i = 0; i < r.length - 1; i++) {
+    if (segmentsCross(ax, ay, bx, by, r[i].x, r[i].y, r[i + 1].x, r[i + 1].y)) n += 1;
+  }
+  return n;
+}
+
+// ---------- 地图生成 ----------
+
+function makeRiver(g) {
+  const { W, H } = g;
+  const horizontal = W >= H * 0.85;
+  const pts = [];
+  const n = 16;
+  if (horizontal) {
+    const base = H * (0.55 + (rnd(g) - 0.5) * 0.08);
+    const amp = H * (0.06 + rnd(g) * 0.045);
+    const ph = rnd(g) * Math.PI * 2;
+    for (let i = 0; i <= n; i++) {
+      const t = i / n;
+      pts.push({ x: -30 + (W + 60) * t, y: base + Math.sin(t * Math.PI * 1.7 + ph) * amp });
+    }
+  } else {
+    const base = W * (0.55 + (rnd(g) - 0.5) * 0.08);
+    const amp = W * (0.06 + rnd(g) * 0.045);
+    const ph = rnd(g) * Math.PI * 2;
+    for (let i = 0; i <= n; i++) {
+      const t = i / n;
+      pts.push({ x: base + Math.sin(t * Math.PI * 1.7 + ph) * amp, y: -30 + (H + 60) * t });
+    }
+  }
+  g.river = pts;
+  g.riverWidth = Math.max(20, Math.min(34, Math.min(W, H) * 0.05));
+}
+
+function stationMargins(g) {
+  const m = Math.min(g.W, g.H);
+  return {
+    l: Math.max(38, m * 0.06),
+    r: Math.max(38, m * 0.06),
+    t: Math.max(72, g.H * 0.12),
+    b: Math.max(66, g.H * 0.11),
+  };
+}
+
+function minDistToStations(g, x, y) {
+  let best = Infinity;
+  for (const s of g.stations) {
+    const d = Math.hypot(s.x - x, s.y - y);
+    if (d < best) best = d;
+  }
+  return best;
+}
+
+function placeStation(g, opts = {}) {
+  const M = stationMargins(g);
+  const base = opts.minDist ?? Math.max(84, Math.min(118, Math.min(g.W, g.H) * 0.16));
+  const clear = g.riverWidth / 2 + 16;
+  let best = null;
+  let bestScore = -Infinity;
+  for (let pass = 0; pass < 2; pass++) {
+    const md = pass === 0 ? base : base * 0.7;
+    for (let k = 0; k < 140; k++) {
+      const x = M.l + rnd(g) * Math.max(1, g.W - M.l - M.r);
+      const y = M.t + rnd(g) * Math.max(1, g.H - M.t - M.b);
+      const dRiver = distToRiver(g, x, y);
+      if (dRiver < clear) continue;
+      const dMin = minDistToStations(g, x, y);
+      if (dMin >= md) return { x, y };
+      const score = Math.min(dMin, md * 1.4) + Math.min(dRiver, 70) * 0.3;
+      if (score > bestScore) {
+        bestScore = score;
+        best = { x, y };
+      }
+    }
+  }
+  return best;
+}
+
+function addStation(g, shape, opts = {}) {
+  const pos = placeStation(g, opts);
+  if (!pos) return null;
+  const s = {
+    id: g.stations.length,
+    x: pos.x,
+    y: pos.y,
+    shape,
+    r: SPECIAL_SHAPES.has(shape) ? 18 : 15,
+    queue: [],
+    overcrowd: 0,
+    pulse: 0,
+    born: g.time,
+    nextPassenger: g.time + 2.4 + rnd(g) * 3.2,
+  };
+  g.stations.push(s);
+  return s;
+}
+
+function pickStationShape(g) {
+  const counts = new Map();
+  let special = 0;
+  for (const s of g.stations) {
+    counts.set(s.shape, (counts.get(s.shape) || 0) + 1);
+    if (SPECIAL_SHAPES.has(s.shape)) special += 1;
+  }
+  const total = g.stations.length;
+  const pool = SHAPE_POOL.filter(([shape]) => {
+    if (shape === 'cross' && total < 8) return false;
+    if (SPECIAL_SHAPES.has(shape)) {
+      if (g.time < 24) return false; // 首周只出现基础形状
+      if (special / Math.max(1, total) >= 0.28) return false;
+    }
+    return true;
+  });
+  return weightedPick(g, pool.length ? pool : SHAPE_POOL.slice(0, 3));
+}
+
+function stationInterval(g) {
+  return Math.max(6, 12.5 - 0.42 * (g.stations.length - 3)) + rnd(g) * 2.5;
+}
+
+function passengerInterval(g) {
+  return Math.max(2.4, 5.2 - g.week * 0.22) + rnd(g) * 2.4;
+}
+
+// ---------- 创建对局 ----------
+
+function createGame(seed = 1, W = 1000, H = 640, best = 0) {
+  const g = {
+    seed: seed >>> 0 || 1,
+    rng: seed >>> 0 || 1,
+    W,
+    H,
+    phase: 'playing', // playing | upgrade | paused | over
+    time: 0,
+    week: 1,
+    delivered: 0,
+    weekDelivered: 0,
+    lastWeekDelivered: 0,
+    best,
+    newBest: false,
+    nextWeekAt: RULES.weekSeconds,
+    queueLimit: RULES.queueLimit,
+    speedMult: 1,
+    daily: false,
+    stations: [],
+    lines: [],
+    river: [],
+    riverWidth: 28,
+    lineCap: RULES.initialLineCap,
+    bridgesTotal: RULES.initialBridges,
+    bridgesUsed: 0,
+    nextStationAt: 10,
+    nextLineId: 1,
+    nextPassengerId: 1,
+    touchCounter: 0,
+    drag: null,
+    toast: null,
+    effects: [],
+    events: [],
+    pendingUpgrades: [],
+    failStation: null,
+  };
+  // 列车速度随地图尺寸缩放，保证不同屏幕上的“站间耗时”一致
+  g.scale = Math.min(1.6, Math.max(0.62, Math.sqrt((W * H) / (1000 * 640))));
+  g.trainSpeed = RULES.trainSpeed * g.scale;
+  makeRiver(g);
+  const initMd = Math.max(104, Math.min(g.W, g.H) * 0.2);
+  addStation(g, 'circle', { minDist: initMd });
+  addStation(g, 'triangle', { minDist: initMd });
+  addStation(g, 'square', { minDist: initMd });
+  g.nextStationAt = 6 + rnd(g) * 2.5;
+  return g;
+}
+
+// ---------- 提示与特效 ----------
+
+function toast(g, text) {
+  g.toast = { text, t: 2.6 };
+}
+
+function ring(g, x, y, color, r0 = 14, r1 = 40, dur = 0.45) {
+  g.effects.push({ x, y, color, r0, r1, dur, t: 0 });
+}
+
+// ---------- 主循环 ----------
+
+function pause(g) {
+  if (g.phase !== 'playing') return false;
+  g.phase = 'paused';
+  g.drag = null;
+  return true;
+}
+
+function resume(g) {
+  if (g.phase !== 'paused') return false;
+  g.phase = 'playing';
+  return true;
+}
+
+function step(g, dt) {
+  if (g.phase !== 'playing') return;
+  dt = Math.min(Math.max(dt, 0), 0.05);
+  if (dt <= 0) return;
+  g.time += dt;
+
+  if (g.toast) {
+    g.toast.t -= dt;
+    if (g.toast.t <= 0) g.toast = null;
+  }
+  if (g.effects.length) {
+    for (const e of g.effects) e.t += dt;
+    g.effects = g.effects.filter((e) => e.t < e.dur);
+  }
+
+  // 新的一周：暂停并给出升级选项
+  if (g.time >= g.nextWeekAt) {
+    g.phase = 'upgrade';
+    g.week += 1;
+    g.lastWeekDelivered = g.weekDelivered;
+    g.weekDelivered = 0;
+    g.pendingUpgrades = rollUpgrades(g);
+    g.nextWeekAt += RULES.weekSeconds;
+    g.drag = null;
+    return;
+  }
+
+  // 新车站
+  if (g.time >= g.nextStationAt) {
+    const shape = pickStationShape(g);
+    const added = addStation(g, shape);
+    g.nextStationAt = g.time + (added ? stationInterval(g) : 3);
+  }
+
+  // 乘客生成与脉冲衰减
+  for (const s of g.stations) {
+    if (s.pulse > 0) s.pulse = Math.max(0, s.pulse - dt * 3.5);
+    if (g.time >= s.nextPassenger) {
+      spawnPassenger(g, s);
+      s.nextPassenger = g.time + passengerInterval(g);
+    }
+  }
+
+  // 拥挤度：候车超过站台上限（默认 6，可扩容）开始累积，累积到 1 即线路瘫痪
+  for (const s of g.stations) {
+    if (s.queue.length > g.queueLimit) s.overcrowd += dt / RULES.overcrowdTime;
+    else s.overcrowd = Math.max(0, s.overcrowd - dt / RULES.recoverTime);
+    if (s.overcrowd >= 1) {
+      gameOver(g, s);
+      return;
+    }
+  }
+
+  // 列车运行
+  for (const line of g.lines) {
+    for (const tr of line.trains) updateTrain(g, line, tr, dt);
+  }
+}
+
+function spawnPassenger(g, s) {
+  const weights = [];
+  let total = 0;
+  for (const o of g.stations) {
+    if (o.id === s.id || o.shape === s.shape) continue;
+    weights.push(o.shape);
+    total += 1;
+  }
+  if (!weights.length) return;
+  const dest = weights[Math.floor(rnd(g) * total)];
+  s.queue.push({ id: g.nextPassengerId++, dest, born: g.time });
+}
+
+function capacityOf(line) {
+  return RULES.baseCapacity + RULES.carriageCapacity * line.carriages;
+}
+
+function exchange(g, line, tr, st) {
+  const cap = capacityOf(line);
+  let changed = false;
+  // 到站乘客下车
+  for (let i = tr.passengers.length - 1; i >= 0; i--) {
+    if (tr.passengers[i].dest === st.shape) {
+      tr.passengers.splice(i, 1);
+      g.delivered += 1;
+      g.weekDelivered += 1;
+      changed = true;
+      ring(g, st.x, st.y, '#2f9e5b', st.r + 2, st.r + 20, 0.4);
+      g.events.push({ type: 'delivered', x: st.x, y: st.y });
+    }
+  }
+  // 候车乘客上车：只上“本线路能到达其目的形状”的列车
+  if (st.queue.length && tr.passengers.length < cap) {
+    const reachable = new Set();
+    for (const id of line.stations) reachable.add(g.stations[id].shape);
+    for (let i = 0; i < st.queue.length && tr.passengers.length < cap; ) {
+      const p = st.queue[i];
+      if (reachable.has(p.dest)) {
+        st.queue.splice(i, 1);
+        tr.passengers.push(p);
+        changed = true;
+      } else {
+        i += 1;
+      }
+    }
+  }
+  if (changed) st.pulse = 1;
+}
+
+function updateTrain(g, line, tr, dt) {
+  const ids = line.stations;
+  const n = ids.length;
+  if (n < 2) return;
+  if (tr.dwell > 0) {
+    tr.dwell = Math.max(0, tr.dwell - dt);
+    return;
+  }
+  const eps = 1e-7;
+  let budget = g.trainSpeed * g.speedMult * dt;
+  let guard = 0;
+  if (line.loop) {
+    // 环线：单向循环，p ∈ [0, n)，p=整数时停靠站点 (p mod n)
+    tr.dir = 1;
+    while (budget > 1e-9 && guard++ < 8) {
+      let i = Math.floor(tr.p);
+      if (i >= n) { tr.p -= n; i -= n; }
+      if (i < 0) { tr.p = 0; i = 0; }
+      const target = i + 1;
+      const a = g.stations[ids[i]];
+      const b = g.stations[ids[target % n]];
+      const segLen = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+      const need = (target - tr.p) * segLen;
+      if (budget < need) {
+        tr.p += budget / segLen;
+        budget = 0;
+      } else {
+        budget -= need;
+        const st = g.stations[ids[target % n]];
+        tr.p = target;
+        tr.lastStopId = st.id;
+        tr.dwell = RULES.dwell;
+        exchange(g, line, tr, st);
+        if (tr.p >= n) tr.p -= n;
+        break;
+      }
+    }
+    return;
+  }
+  while (budget > 1e-9 && guard++ < 8) {
+    const target = tr.dir > 0 ? Math.floor(tr.p + eps) + 1 : Math.ceil(tr.p - eps) - 1;
+    if (target < 0 || target > n - 1) {
+      tr.dir = -tr.dir;
+      continue;
+    }
+    const seg = tr.dir > 0 ? target - 1 : target;
+    const a = g.stations[ids[seg]];
+    const b = g.stations[ids[seg + 1]];
+    const segLen = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    const need = Math.abs(target - tr.p) * segLen;
+    if (budget < need) {
+      tr.p += (tr.dir * budget) / segLen;
+      budget = 0;
+    } else {
+      budget -= need;
+      tr.p = target;
+      const st = g.stations[ids[target]];
+      tr.lastStopId = st.id;
+      tr.dwell = RULES.dwell;
+      exchange(g, line, tr, st);
+      if (target === 0) tr.dir = 1;
+      else if (target === n - 1) tr.dir = -1;
+      break; // 停站期间不动
+    }
+  }
+}
+
+function makeTrain(g, line) {
+  const tr = {
+    p: 0,
+    dir: 1,
+    dwell: 0.55,
+    lastStopId: line.stations[0],
+    passengers: [],
+  };
+  // 在起点站上线时立即完成一次上下客
+  exchange(g, line, tr, g.stations[line.stations[0]]);
+  return tr;
+}
+
+function trainPose(g, line, tr) {
+  const ids = line.stations;
+  const n = ids.length;
+  if (n === 0) return { x: g.W / 2, y: g.H / 2, angle: 0, seg: 0, t: 0 };
+  if (n === 1) {
+    const s = g.stations[ids[0]];
+    return { x: s.x, y: s.y, angle: 0, seg: 0, t: 0 };
+  }
+  if (line.loop) {
+    let p = ((tr.p % n) + n) % n;
+    const i = Math.floor(p);
+    const t = p - i;
+    const a = g.stations[ids[i]];
+    const b = g.stations[ids[(i + 1) % n]];
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    return { x: a.x + dx * t, y: a.y + dy * t, angle: Math.atan2(dy, dx), seg: i, t };
+  }
+  const p = Math.min(Math.max(tr.p, 0), n - 1);
+  const i = Math.min(Math.floor(p), n - 2);
+  const t = p - i;
+  const a = g.stations[ids[i]];
+  const b = g.stations[ids[i + 1]];
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  return {
+    x: a.x + dx * t,
+    y: a.y + dy * t,
+    angle: Math.atan2(dy, dx) + (tr.dir < 0 ? Math.PI : 0),
+    seg: i,
+    t,
+  };
+}
+
+function gameOver(g, station) {
+  g.phase = 'over';
+  g.failStation = station.id;
+  g.drag = null;
+  g.newBest = g.delivered > g.best;
+  if (g.delivered > g.best) g.best = g.delivered;
+}
+
+// ---------- 每周升级 ----------
+
+function rollUpgrades(g) {
+  const pool = [];
+  if (g.lineCap < LINE_COLORS.length) pool.push(['line', 3]);
+  pool.push(['locomotive', 3.2]);
+  pool.push(['carriage', 3]);
+  if (g.bridgesTotal < RULES.maxBridges) {
+    pool.push(['bridge', g.bridgesTotal - g.bridgesUsed <= 1 ? 4.5 : 1.6]);
+  }
+  if (g.queueLimit < RULES.maxQueueLimit) pool.push(['platform', 2.6]);
+  if (g.speedMult < RULES.maxSpeedMult - 1e-9) pool.push(['speed', 2.4]);
+  const picks = [];
+  let guard = 0;
+  while (picks.length < 3 && guard++ < 40) {
+    const remaining = pool.filter(([k]) => !picks.includes(k));
+    if (!remaining.length) break;
+    picks.push(weightedPick(g, remaining));
+  }
+  return picks.map((k) => ({ ...UPGRADE_INFO[k] }));
+}
+
+function chooseUpgrade(g, index) {
+  if (g.phase !== 'upgrade') return false;
+  const opt = g.pendingUpgrades[index];
+  if (!opt) return false;
+  const text = applyUpgrade(g, opt.key);
+  g.pendingUpgrades = [];
+  g.phase = 'playing';
+  if (text) toast(g, text);
+  return true;
+}
+
+function applyUpgrade(g, key) {
+  if (key === 'line') {
+    g.lineCap = Math.min(LINE_COLORS.length, g.lineCap + 1);
+    return '可以再画一条新线路了';
+  }
+  if (key === 'bridge') {
+    g.bridgesTotal = Math.min(RULES.maxBridges, g.bridgesTotal + 1);
+    return '多了一次跨河额度';
+  }
+  if (key === 'platform') {
+    g.queueLimit = Math.min(RULES.maxQueueLimit, g.queueLimit + 2);
+    return `所有站台扩容：候车上限提升到 ${g.queueLimit} 人`;
+  }
+  if (key === 'speed') {
+    g.speedMult = Math.min(RULES.maxSpeedMult, Math.round((g.speedMult + 0.15) * 100) / 100);
+    return `所有列车提速 15%（当前 ×${g.speedMult.toFixed(2)}）`;
+  }
+  if (!g.lines.length) {
+    g.bridgesTotal = Math.min(RULES.maxBridges, g.bridgesTotal + 1);
+    return '还没有线路，先获得一次跨河额度';
+  }
+  if (key === 'locomotive') {
+    let best = null;
+    let bestScore = -Infinity;
+    for (const l of g.lines) {
+      const score = l.stations.length / l.trains.length;
+      if (score > bestScore) {
+        bestScore = score;
+        best = l;
+      }
+    }
+    best.trains.push(makeTrain(g, best));
+    best.touched = ++g.touchCounter;
+    return `${LINE_COLORS[best.colorIndex].name}加开了一列车`;
+  }
+  if (key === 'carriage') {
+    let best = null;
+    let bestScore = -Infinity;
+    for (const l of g.lines) {
+      const score = (l.stations.length * l.trains.length) / (1 + l.carriages);
+      if (score > bestScore) {
+        bestScore = score;
+        best = l;
+      }
+    }
+    best.carriages += 1;
+    best.touched = ++g.touchCounter;
+    return `${LINE_COLORS[best.colorIndex].name}加挂了一节车厢`;
+  }
+  return '';
+}
+
+// ---------- 线路编辑 ----------
+
+function crossCount(g, ids, loop = false) {
+  let n = 0;
+  for (let i = 0; i < ids.length - 1; i++) {
+    const a = g.stations[ids[i]];
+    const b = g.stations[ids[i + 1]];
+    n += segmentCrossings(g, a.x, a.y, b.x, b.y);
+  }
+  if (loop && ids.length >= 2) {
+    const a = g.stations[ids[ids.length - 1]];
+    const b = g.stations[ids[0]];
+    n += segmentCrossings(g, a.x, a.y, b.x, b.y);
+  }
+  return n;
+}
+
+function lineCrossings(g, line) {
+  return crossCount(g, line.stations, !!line.loop);
+}
+
+function refreshBridges(g) {
+  let used = 0;
+  for (const l of g.lines) used += crossCount(g, l.stations, !!l.loop);
+  g.bridgesUsed = used;
+}
+
+function nextColorIndex(g) {
+  const used = new Set(g.lines.map((l) => l.colorIndex));
+  let i = 0;
+  while (used.has(i)) i += 1;
+  return Math.min(i, LINE_COLORS.length - 1);
+}
+
+function endpointLinesAt(g, sid) {
+  return g.lines.filter((l) => l.stations[0] === sid || l.stations[l.stations.length - 1] === sid);
+}
+
+function linesAt(g, sid) {
+  return g.lines.filter((l) => l.stations.includes(sid));
+}
+
+function mostTouched(lines) {
+  let best = null;
+  for (const l of lines) if (!best || l.touched > best.touched) best = l;
+  return best;
+}
+
+function stationAt(g, x, y, pad = 12) {
+  let best = null;
+  let bestD = Infinity;
+  for (const s of g.stations) {
+    const d = Math.hypot(s.x - x, s.y - y);
+    if (d <= s.r + pad && d < bestD) {
+      best = s;
+      bestD = d;
+    }
+  }
+  return best;
+}
+
+function pathLength(g, ids) {
+  let n = 0;
+  for (let i = 0; i < ids.length - 1; i++) {
+    const a = g.stations[ids[i]];
+    const b = g.stations[ids[i + 1]];
+    n += Math.hypot(b.x - a.x, b.y - a.y);
+  }
+  return n;
+}
+
+function bridgeOkForLine(g, line, newStations, loop = false) {
+  const others = g.bridgesUsed - crossCount(g, line.stations, !!line.loop);
+  return others + crossCount(g, newStations, loop) <= g.bridgesTotal;
+}
+
+// 把新站插到线路上某站旁边：优先不增加跨河，其次绕路最少
+function bestInsertion(g, line, sid, atSid) {
+  const old = line.stations;
+  const i = old.indexOf(atSid);
+  const before = [...old.slice(0, i), sid, ...old.slice(i)];
+  const after = [...old.slice(0, i + 1), sid, ...old.slice(i + 1)];
+  const rank = (arr) => crossCount(g, arr) * 1e6 + pathLength(g, arr);
+  return rank(before) <= rank(after) ? before : after;
+}
+
+// 拖动过程的实时预览与合法性判定（纯函数，不修改状态）
+function evaluateDrag(g, drag) {
+  if (!drag) return null;
+  const base = {
+    kind: 'idle',
+    valid: true,
+    reason: '',
+    colorIndex: 0,
+    color: LINE_COLORS[0].hex,
+    anchor: null,
+    rubberEnd: null,
+    targetSid: null,
+    lineId: null,
+    newStations: null,
+  };
+  const S = g.stations[drag.fromSid];
+  if (!S || drag.mode === 'inert') return base;
+
+  if (drag.mode === 'new') {
+    const T = drag.targetSid != null && drag.targetSid !== S.id ? g.stations[drag.targetSid] : null;
+    const anchor = { x: S.x, y: S.y };
+    const rubberEnd = T ? { x: T.x, y: T.y } : { x: drag.x, y: drag.y };
+    if (!T) {
+      const ci = nextColorIndex(g);
+      return { ...base, kind: 'idle', colorIndex: ci, color: LINE_COLORS[ci].hex, anchor, rubberEnd };
+    }
+    // 还有空余线路额度：无论目标站是否已有线路，都新建一条线（两站即可换乘）
+    if (g.lines.length < g.lineCap) {
+      const ci = nextColorIndex(g);
+      const color = LINE_COLORS[ci].hex;
+      const newStations = [S.id, T.id];
+      const need = crossCount(g, newStations);
+      const ok = g.bridgesUsed + need <= g.bridgesTotal;
+      return {
+        ...base,
+        kind: 'create',
+        valid: ok,
+        reason: ok ? '' : '桥梁不足，无法跨过河流',
+        colorIndex: ci,
+        color,
+        anchor,
+        rubberEnd,
+        targetSid: T.id,
+        newStations,
+      };
+    }
+    // 线路额度已满：把新站接入目标站所在的既有线路（端点延伸，或插入内部）
+    const at = linesAt(g, T.id);
+    if (at.length) {
+      const ends = endpointLinesAt(g, T.id);
+      let line;
+      let newStations;
+      let kind;
+      if (ends.length) {
+        line = mostTouched(ends);
+        newStations = line.stations[0] === T.id ? [S.id, ...line.stations] : [...line.stations, S.id];
+        kind = 'attach';
+      } else {
+        line = mostTouched(at);
+        newStations = bestInsertion(g, line, S.id, T.id);
+        kind = 'insert';
+      }
+      const ok = bridgeOkForLine(g, line, newStations, false);
+      return {
+        ...base,
+        kind,
+        newLoop: false,
+        valid: ok,
+        reason: ok ? '' : '桥梁不足，无法跨过河流',
+        colorIndex: line.colorIndex,
+        color: LINE_COLORS[line.colorIndex].hex,
+        anchor,
+        rubberEnd,
+        targetSid: T.id,
+        lineId: line.id,
+        newStations,
+      };
+    }
+    const ci = nextColorIndex(g);
+    return {
+      ...base,
+      kind: 'create',
+      valid: false,
+      reason: '没有空闲线路了',
+      colorIndex: ci,
+      color: LINE_COLORS[ci].hex,
+      anchor,
+      rubberEnd,
+      targetSid: T.id,
+      newStations: [S.id, T.id],
+    };
+  }
+
+  if (drag.mode === 'extend') {
+    const line = g.lines.find((l) => l.id === drag.lineId);
+    if (!line) return base;
+    const n = line.stations.length;
+    if (n < 2) return base;
+    const endIdx = drag.end === 'first' ? 0 : n - 1;
+    if (line.stations[endIdx] !== S.id) return base;
+    const neighbor = g.stations[drag.end === 'first' ? line.stations[1] : line.stations[n - 2]];
+    const anchor = { x: neighbor.x, y: neighbor.y };
+    const color = LINE_COLORS[line.colorIndex].hex;
+    const T = drag.targetSid != null ? g.stations[drag.targetSid] : null;
+    const rest = drag.end === 'first' ? line.stations.slice(1) : line.stations.slice(0, -1);
+    const otherEndSid = drag.end === 'first' ? line.stations[n - 1] : line.stations[0];
+    if (!T || T.id === S.id) {
+      // 悬停在原站 = 取消；拖到空白处松手 = 取下端点（环线则断开成普通线路）
+      return {
+        ...base,
+        kind: T ? 'noop' : 'shorten',
+        colorIndex: line.colorIndex,
+        color,
+        anchor,
+        rubberEnd: T ? null : { x: drag.x, y: drag.y },
+        targetSid: T ? T.id : null,
+        lineId: line.id,
+        newStations: rest,
+        newLoop: false,
+      };
+    }
+    const rubberEnd = { x: T.x, y: T.y };
+    // 把端点拖到线路另一端：闭合为环线（列车单向循环）
+    if (!line.loop && T.id === otherEndSid) {
+      const newStations = n === 2 ? line.stations.slice() : rest;
+      const newLoop = true;
+      const ok = bridgeOkForLine(g, line, newStations, true);
+      return {
+        ...base,
+        kind: 'close',
+        valid: ok,
+        reason: ok ? '' : '桥梁不足，无法跨过河流',
+        colorIndex: line.colorIndex,
+        color,
+        anchor,
+        rubberEnd,
+        targetSid: T.id,
+        lineId: line.id,
+        newStations,
+        newLoop,
+      };
+    }
+    if (line.loop && T.id === otherEndSid) {
+      return { ...base, kind: 'extend', valid: false, reason: '环线已经闭合', colorIndex: line.colorIndex, color, anchor, rubberEnd, targetSid: T.id, lineId: line.id };
+    }
+    if (line.stations.includes(T.id)) {
+      return { ...base, kind: 'extend', valid: false, reason: '同一线路不能重复经过同一座车站', colorIndex: line.colorIndex, color, anchor, rubberEnd, targetSid: T.id, lineId: line.id };
+    }
+    const newStations = drag.end === 'first' ? [T.id, ...line.stations] : [...line.stations, T.id];
+    const newLoop = false;
+    const ok = bridgeOkForLine(g, line, newStations, false);
+    return {
+      ...base,
+      kind: 'extend',
+      valid: ok,
+      reason: ok ? '' : '桥梁不足，无法跨过河流',
+      colorIndex: line.colorIndex,
+      color,
+      anchor,
+      rubberEnd,
+      targetSid: T.id,
+      lineId: line.id,
+      newStations,
+      newLoop,
+    };
+  }
+  return base;
+}
+
+function setLineStations(g, line, newStations, loop = false) {
+  if (!newStations) return false;
+  if (newStations.length < 2) return removeLine(g, line);
+  const others = g.bridgesUsed - crossCount(g, line.stations, !!line.loop);
+  if (others + crossCount(g, newStations, loop) > g.bridgesTotal) {
+    toast(g, '桥梁不足，无法跨过河流');
+    return false;
+  }
+  const old = line.stations;
+  // 以“第一个仍留在新线路里的旧站”为锚点，整体平移列车的线路坐标
+  let shift = 0;
+  for (let i = 0; i < old.length; i++) {
+    const j = newStations.indexOf(old[i]);
+    if (j >= 0) {
+      shift = j - i;
+      break;
+    }
+  }
+  line.stations = newStations;
+  line.loop = !!loop;
+  line.touched = ++g.touchCounter;
+  const last = newStations.length - 1;
+  for (const tr of line.trains) {
+    if (line.loop) {
+      tr.dir = 1;
+      tr.p = Math.max(0, Math.min(newStations.length - 1e-6, tr.p + shift));
+    } else {
+      tr.p = Math.min(last, Math.max(0, tr.p + shift));
+      if (tr.p <= 0 && tr.dir < 0) tr.dir = 1;
+      if (tr.p >= last && tr.dir > 0) tr.dir = -1;
+    }
+    tr.dwell = Math.min(tr.dwell, 0.15);
+  }
+  refreshBridges(g);
+  return true;
+}
+
+function nearestStationOnLine(g, line, tr) {
+  const pose = trainPose(g, line, tr);
+  let best = null;
+  let bestD = Infinity;
+  for (const id of line.stations) {
+    const s = g.stations[id];
+    const d = Math.hypot(s.x - pose.x, s.y - pose.y);
+    if (d < bestD) {
+      bestD = d;
+      best = s;
+    }
+  }
+  return best;
+}
+
+function removeLine(g, line) {
+  for (const tr of line.trains) {
+    for (const p of tr.passengers) {
+      const st = nearestStationOnLine(g, line, tr);
+      if (st) st.queue.push({ id: g.nextPassengerId++, dest: p.dest, born: g.time });
+    }
+  }
+  g.lines = g.lines.filter((l) => l !== line);
+  refreshBridges(g);
+  return true;
+}
+
+function pointerDown(g, x, y) {
+  if (g.phase !== 'playing') return false;
+  g.drag = null;
+  const s = stationAt(g, x, y, 14);
+  if (!s) return false;
+  const drag = { mode: 'new', fromSid: s.id, downX: x, downY: y, x, y, targetSid: null, lineId: null, end: null, eval: null };
+  const ends = endpointLinesAt(g, s.id);
+  if (ends.length) {
+    const line = mostTouched(ends);
+    drag.mode = 'extend';
+    drag.lineId = line.id;
+    drag.end = line.stations[0] === s.id ? 'first' : 'last';
+  } else if (linesAt(g, s.id).length) {
+    drag.mode = 'inert';
+  }
+  g.drag = drag;
+  pointerMove(g, x, y);
+  return true;
+}
+
+function pointerMove(g, x, y) {
+  if (!g.drag) return false;
+  g.drag.x = x;
+  g.drag.y = y;
+  const t = stationAt(g, x, y, 16);
+  g.drag.targetSid = t ? t.id : null;
+  g.drag.eval = evaluateDrag(g, g.drag);
+  return true;
+}
+
+function pointerCancel(g) {
+  g.drag = null;
+}
+
+function pointerUp(g, x, y) {
+  if (g.phase !== 'playing' || !g.drag) return false;
+  const drag = g.drag;
+  pointerMove(g, x, y);
+  g.drag = null;
+  if (drag.mode === 'inert') return false;
+  if (Math.hypot(x - drag.downX, y - drag.downY) < 16) return false; // 点击或轻微抖动不改线
+  const ev = drag.eval;
+  if (!ev || ev.kind === 'noop' || ev.kind === 'idle') return false;
+  if (!ev.valid) {
+    if (ev.reason) toast(g, ev.reason);
+    return false;
+  }
+  if (ev.kind === 'create') {
+    if (g.lines.length >= g.lineCap) {
+      toast(g, '没有空闲线路了');
+      return false;
+    }
+    if (crossCount(g, ev.newStations) > g.bridgesTotal - g.bridgesUsed) {
+      toast(g, '桥梁不足，无法跨过河流');
+      return false;
+    }
+    const line = {
+      id: g.nextLineId++,
+      colorIndex: ev.colorIndex,
+      stations: ev.newStations.slice(),
+      trains: [],
+      carriages: 0,
+      touched: ++g.touchCounter,
+    };
+    g.lines.push(line);
+    line.trains.push(makeTrain(g, line));
+    refreshBridges(g);
+    return true;
+  }
+  const line = g.lines.find((l) => l.id === ev.lineId);
+  if (!line) return false;
+  if (ev.kind === 'shorten') return setLineStations(g, line, ev.newStations, false);
+  if (ev.kind === 'close') return setLineStations(g, line, ev.newStations, true);
+  if (ev.kind === 'extend' || ev.kind === 'attach' || ev.kind === 'insert') {
+    return setLineStations(g, line, ev.newStations, false);
+  }
+  return false;
+}
+
+// ---------- src/art.js ----------
+// 模拟地铁 · 极简几何绘制
+// 所有坐标都是世界坐标（0..g.W, 0..g.H），由 main.js 负责 DPR 与缩放变换。
+
+
+const PALETTE = {
+  bg: '#f2efe6',
+  dot: 'rgba(32, 36, 42, 0.055)',
+  river: '#c6deec',
+  riverLight: 'rgba(255, 255, 255, 0.32)',
+  ink: '#20242a',
+  inkSoft: '#5a636e',
+  stationFill: '#fbfaf5',
+  passenger: '#262b32',
+  danger: '#d23b2f',
+  good: '#2f9e5b',
+  white: '#ffffff',
+};
+
+const LINE_W = 7.5;
+const FONT = '"Avenir Next", "Helvetica Neue", "PingFang SC", "Noto Sans SC", system-ui, sans-serif';
+
+// ---------- 形状路径 ----------
+
+function polygon(ctx, n, R, rot) {
+  for (let i = 0; i < n; i++) {
+    const a = rot + (i * Math.PI * 2) / n;
+    const x = Math.cos(a) * R;
+    const y = Math.sin(a) * R;
+    if (i) ctx.lineTo(x, y);
+    else ctx.moveTo(x, y);
+  }
+  ctx.closePath();
+}
+
+function starPath(ctx, R, r, n, rot) {
+  for (let i = 0; i < n * 2; i++) {
+    const a = rot + (i * Math.PI) / n;
+    const rr = i % 2 ? r : R;
+    const x = Math.cos(a) * rr;
+    const y = Math.sin(a) * rr;
+    if (i) ctx.lineTo(x, y);
+    else ctx.moveTo(x, y);
+  }
+  ctx.closePath();
+}
+
+function crossPath(ctx, L, W) {
+  const pts = [
+    [-W, -L], [W, -L], [W, -W], [L, -W], [L, W], [W, W],
+    [W, L], [-W, L], [-W, W], [-L, W], [-L, -W], [-W, -W],
+  ];
+  pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+  ctx.closePath();
+}
+
+// 以 (0,0) 为中心构造形状路径；size 与圆形半径同量级
+function shapePath(ctx, shape, size) {
+  ctx.beginPath();
+  switch (shape) {
+    case 'triangle':
+      polygon(ctx, 3, size * 1.3, -Math.PI / 2);
+      break;
+    case 'square':
+      polygon(ctx, 4, size * 1.28, Math.PI / 4);
+      break;
+    case 'pentagon':
+      polygon(ctx, 5, size * 1.13, -Math.PI / 2);
+      break;
+    case 'diamond':
+      ctx.moveTo(0, -size * 1.27);
+      ctx.lineTo(size * 0.92, 0);
+      ctx.lineTo(0, size * 1.27);
+      ctx.lineTo(-size * 0.92, 0);
+      ctx.closePath();
+      break;
+    case 'star':
+      starPath(ctx, size * 1.38, size * 0.57, 5, -Math.PI / 2);
+      break;
+    case 'cross':
+      crossPath(ctx, size * 1.12, size * 0.4);
+      break;
+    case 'circle':
+    default:
+      ctx.arc(0, 0, size, 0, Math.PI * 2);
+  }
+}
+
+function easeOutCubic(t) {
+  return 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
+}
+
+function easeOutBack(t) {
+  const c1 = 1.70158;
+  const c3 = c1 + 1;
+  const x = Math.min(1, Math.max(0, t));
+  return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+}
+
+// ---------- 图元 ----------
+
+function drawBackground(ctx, g) {
+  ctx.fillStyle = PALETTE.bg;
+  ctx.fillRect(0, 0, g.W, g.H);
+  // 极淡的点阵，给空白一点纸面质感
+  ctx.fillStyle = PALETTE.dot;
+  const step = 34;
+  for (let y = step; y < g.H; y += step) {
+    for (let x = step; x < g.W; x += step) {
+      ctx.beginPath();
+      ctx.arc(x, y, 1.1, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+}
+
+function drawRiver(ctx, g) {
+  const r = g.river;
+  if (!r || r.length < 2) return;
+  ctx.save();
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = PALETTE.river;
+  ctx.lineWidth = g.riverWidth;
+  ctx.beginPath();
+  r.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+  ctx.stroke();
+  ctx.strokeStyle = PALETTE.riverLight;
+  ctx.lineWidth = Math.max(3, g.riverWidth * 0.22);
+  ctx.beginPath();
+  r.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+  ctx.stroke();
+  ctx.restore();
+}
+
+function strokePath(ctx, g, ids, color, width = LINE_W, dash = null, closed = false) {
+  if (ids.length < 2) return;
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  if (dash) ctx.setLineDash(dash);
+  ctx.beginPath();
+  ids.forEach((id, i) => {
+    const s = g.stations[id];
+    if (i) ctx.lineTo(s.x, s.y);
+    else ctx.moveTo(s.x, s.y);
+  });
+  if (closed && ids.length >= 3) {
+    const f = g.stations[ids[0]];
+    ctx.lineTo(f.x, f.y);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawLines(ctx, g) {
+  for (const line of g.lines) {
+    const color = LINE_COLORS[line.colorIndex].hex;
+    let ids = line.stations;
+    let closed = !!line.loop;
+    const dragging = g.drag && g.drag.mode === 'extend' && g.drag.lineId === line.id;
+    if (dragging && g.drag.eval && g.drag.eval.kind !== 'noop') {
+      ids = g.drag.end === 'first' ? ids.slice(1) : ids.slice(0, -1);
+      closed = false;
+    }
+    strokePath(ctx, g, ids, color, LINE_W, null, closed);
+  }
+}
+
+function drawStation(ctx, g, s, t) {
+  const age = g.time + t - s.born;
+  const pop = age < 0.4 ? easeOutBack(age / 0.4) : 1;
+  const danger = s.overcrowd > 0.68;
+  const jitter = danger ? Math.sin((g.time + t) * 46 + s.id * 2.3) * 1.8 * ((s.overcrowd - 0.68) / 0.32) : 0;
+
+  ctx.save();
+  ctx.translate(s.x + jitter, s.y - Math.abs(jitter) * 0.4);
+  ctx.scale(pop, pop);
+
+  // 收车/上客时的柔光脉冲
+  if (s.pulse > 0.01) {
+    ctx.beginPath();
+    ctx.arc(0, 0, s.r + 5 + (1 - s.pulse) * 16, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(32, 36, 42, ${0.28 * s.pulse})`;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  }
+
+  // 站体：纸色填充盖住身后的线路，深色描边
+  shapePath(ctx, s.shape, s.r);
+  ctx.fillStyle = PALETTE.stationFill;
+  ctx.fill();
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = danger ? PALETTE.danger : PALETTE.ink;
+  ctx.lineWidth = 4.4;
+  ctx.stroke();
+
+  // 拥挤计时环
+  if (s.overcrowd > 0.015) {
+    const frac = Math.min(1, s.overcrowd);
+    const rr = s.r + 10;
+    const col = frac > 0.66 ? '#d23b2f' : frac > 0.33 ? '#c97b1c' : '#4c545e';
+    ctx.beginPath();
+    ctx.arc(0, 0, rr, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac);
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 3.6;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawQueue(ctx, g, s, t) {
+  const q = s.queue;
+  if (!q.length) return;
+  const side = s.x > g.W - 118 ? -1 : 1;
+  const sx = s.x + side * (s.r + 13);
+  const perRow = 6;
+  const dx = 10.6;
+  const dy = 11.8;
+  ctx.save();
+  ctx.fillStyle = PALETTE.passenger;
+  const maxShown = 12;
+  for (let i = 0; i < Math.min(q.length, maxShown); i++) {
+    const p = q[i];
+    const age = g.time + t - p.born;
+    if (age < 0) continue;
+    const sc = age < 0.24 ? easeOutBack(age / 0.24) : 1;
+    const col = i % perRow;
+    const row = Math.floor(i / perRow);
+    const px = sx + side * col * dx;
+    const py = s.y - 4.5 + row * dy;
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.scale(sc, sc);
+    shapePath(ctx, p.dest, 4.9);
+    ctx.fill();
+    ctx.restore();
+  }
+  if (q.length > maxShown) {
+    ctx.font = `700 11px ${FONT}`;
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = side > 0 ? 'left' : 'right';
+    ctx.fillStyle = PALETTE.ink;
+    ctx.fillText(`+${q.length - maxShown}`, sx + side * (Math.floor(maxShown / perRow) ? 0 : 0) + side * 3.5 * dx, s.y - 4.5 + 2 * dy);
+  }
+  ctx.restore();
+}
+
+function drawTrain(ctx, g, line, tr) {
+  const pose = trainPose(g, line, tr);
+  const color = LINE_COLORS[line.colorIndex].hex;
+  const slotCount = 6 * (1 + line.carriages);
+  const len = 14 + 4.55 * slotCount; // 6 人 ≈ 41px，每节车厢 +27px
+  const h = 13.5;
+  ctx.save();
+  ctx.translate(pose.x, pose.y);
+  ctx.rotate(pose.angle);
+
+  // 车体
+  roundRect(ctx, -len / 2, -h / 2, len, h, 5);
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.strokeStyle = PALETTE.ink;
+  ctx.lineWidth = 2.6;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+
+  // 车头标记（前端小白三角）
+  ctx.beginPath();
+  ctx.moveTo(len / 2 - 4.5, 0);
+  ctx.lineTo(len / 2 - 10.5, -3.4);
+  ctx.lineTo(len / 2 - 10.5, 3.4);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+  ctx.fill();
+
+  // 车内乘客：每 6 人一节
+  const startX = -len / 2 + 6.2;
+  const gap = 4.55;
+  ctx.fillStyle = PALETTE.white;
+  const shown = Math.min(slotCount, tr.passengers.length);
+  for (let i = 0; i < shown; i++) {
+    ctx.save();
+    ctx.translate(startX + i * gap, 0);
+    shapePath(ctx, tr.passengers[i].dest, 1.95);
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  const rr = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rr);
+  ctx.arcTo(x + w, y + h, x, y + h, rr);
+  ctx.arcTo(x, y + h, x, y, rr);
+  ctx.arcTo(x, y, x + w, y, rr);
+  ctx.closePath();
+}
+
+function drawDragPreview(ctx, g) {
+  const drag = g.drag;
+  const ev = drag && drag.eval;
+  if (!ev || !ev.anchor || ev.kind === 'noop') return;
+  const target = ev.targetSid != null ? g.stations[ev.targetSid] : null;
+  const color = ev.valid ? ev.color : PALETTE.danger;
+  const end = ev.rubberEnd;
+  if (end) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.globalAlpha = 0.82;
+    ctx.lineWidth = LINE_W;
+    ctx.lineCap = 'round';
+    ctx.setLineDash(ev.kind === 'shorten' ? [11, 9] : ev.valid ? [] : [10, 8]);
+    ctx.beginPath();
+    ctx.moveTo(ev.anchor.x, ev.anchor.y);
+    ctx.lineTo(end.x, end.y);
+    ctx.stroke();
+    ctx.restore();
+  }
+  if (target) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(target.x, target.y, target.r + 9.5, 0, Math.PI * 2);
+    ctx.strokeStyle = color;
+    ctx.globalAlpha = 0.85;
+    ctx.lineWidth = 3;
+    ctx.setLineDash(ev.valid && ev.kind !== 'shorten' ? [] : [6, 6]);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function drawEffects(ctx, g, t) {
+  for (const e of g.effects) {
+    const k = Math.min(1, (e.t + t) / e.dur);
+    ctx.save();
+    ctx.globalAlpha = (1 - k) * 0.85;
+    ctx.strokeStyle = e.color;
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.arc(e.x, e.y, e.r0 + (e.r1 - e.r0) * easeOutCubic(k), 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+// 主绘制入口。t 为渲染插值/动画用的时间偏移（暂停时为 0）。
+function draw(ctx, g, options = {}) {
+  const t = options.timeOffset || 0;
+  drawBackground(ctx, g);
+  drawRiver(ctx, g);
+  drawLines(ctx, g);
+  drawDragPreview(ctx, g);
+  for (const s of g.stations) drawStation(ctx, g, s, t);
+  for (const s of g.stations) drawQueue(ctx, g, s, t);
+  for (const line of g.lines) {
+    for (const tr of line.trains) drawTrain(ctx, g, line, tr);
+  }
+  drawEffects(ctx, g, t);
+  // 送达飘字
+  const floats = options.floats || [];
+  for (const f of floats) {
+    const k = Math.min(1, f.t / f.life);
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, 1 - k * k);
+    ctx.font = `800 ${Math.round(Math.max(13, Math.min(20, (f.size || 15))))}px ${FONT}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = PALETTE.bg;
+    ctx.lineJoin = 'round';
+    const y = f.y - k * 22;
+    ctx.strokeText(f.text, f.x, y);
+    ctx.fillStyle = f.color || PALETTE.good;
+    ctx.fillText(f.text, f.x, y);
+    ctx.restore();
+  }
+}
+
+// ---------- src/main.js ----------
+// 模拟地铁 · 页面胶水层：画布缩放、输入、界面同步、动画循环
+
+
+
+const app = document.getElementById('app');
+const canvas = document.getElementById('stage');
+const ctx = canvas.getContext('2d');
+const BEST_KEY = 'mini-metro-best-v1';
+const FIXED = 1 / 120;
+const params = new URLSearchParams(location.search);
+const fixedSeed = params.has('seed') ? Number(params.get('seed')) >>> 0 || 1 : null;
+
+const el = (id) => document.getElementById(id);
+const ui = {
+  delivered: el('stat-delivered'),
+  week: el('stat-week'),
+  weekFill: el('week-fill'),
+  chipLines: el('chip-lines'),
+  chipTrains: el('chip-trains'),
+  chipCarriages: el('chip-carriages'),
+  chipBridges: el('chip-bridges'),
+  toast: el('toast'),
+  upgrade: el('upgrade'),
+  upgradeTitle: el('upgrade-title'),
+  upgradeSub: el('upgrade-sub'),
+  upgradeOptions: el('upgrade-options'),
+  over: el('over'),
+  overScore: el('over-score'),
+  overDetail: el('over-detail'),
+  overBest: el('over-best'),
+  overWeek: el('over-week'),
+  overNew: el('over-newbest'),
+  paused: el('paused'),
+  btnPause: el('btn-pause'),
+  btnRestart: el('btn-restart'),
+  btnRetry: el('btn-retry'),
+  btnResume: el('btn-resume'),
+  btnRestart2: el('btn-restart-2'),
+  btnDaily: el('btn-daily'),
+  btnHelp: el('btn-help'),
+  help: el('help'),
+  btnHelpClose: el('btn-help-close'),
+};
+
+const UPGRADE_ICONS = {
+  line: '<svg viewBox="0 0 44 28" aria-hidden="true"><path d="M4 22 L15 8 L29 19 L40 6" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  platform: '<svg viewBox="0 0 44 28" aria-hidden="true"><rect x="5" y="8" width="34" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="3.4"/><path d="M11 24 h4 M20 24 h4 M29 24 h4" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>',
+  speed: '<svg viewBox="0 0 44 28" aria-hidden="true"><path d="M4 20 H18 M10 14 H26 M14 8 H34 M30 8 l6 6 -6 6" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  locomotive:
+    '<svg viewBox="0 0 44 28" aria-hidden="true"><rect x="4" y="6" width="36" height="12" rx="4" fill="none" stroke="currentColor" stroke-width="3.6"/><path d="M11 22 h4 M29 22 h4" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>',
+  carriage:
+    '<svg viewBox="0 0 44 28" aria-hidden="true"><rect x="4" y="6" width="36" height="12" rx="4" fill="none" stroke="currentColor" stroke-width="3.6"/><path d="M22 6 V18" stroke="currentColor" stroke-width="3.2"/></svg>',
+  bridge:
+    '<svg viewBox="0 0 44 28" aria-hidden="true"><path d="M3 21 H41 M5 21 Q22 0 39 21" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><path d="M13 21 V9 M31 21 V9" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>',
+};
+
+function loadBest() {
+  try {
+    return Math.max(0, Number(localStorage.getItem(BEST_KEY)) || 0);
+  } catch {
+    return 0;
+  }
+}
+
+function saveBest(v) {
+  try {
+    localStorage.setItem(BEST_KEY, String(v));
+  } catch {
+    /* 隐私模式下忽略 */
+  }
+}
+
+let best = loadBest();
+let game = null;
+let view = { cw: 0, ch: 0, scale: 1, offX: 0, offY: 0 };
+let accumulator = 0;
+let lastTs = 0;
+let upgradeKey = '';
+let lastDelivered = 0;
+let activePointer = null;
+const floats = [];
+let helpWasPlaying = false;
+
+function dailySeed() {
+  const d = new Date();
+  return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+}
+
+function newGame(challenge = false) {
+  const cw = app.clientWidth || window.innerWidth;
+  const ch = app.clientHeight || window.innerHeight;
+  const seed = challenge ? dailySeed() : (fixedSeed ?? (((Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0) || 1));
+  game = createGame(seed, cw, ch, best);
+  game.daily = challenge;
+  accumulator = 0;
+  upgradeKey = '';
+  lastDelivered = 0;
+  activePointer = null;
+  floats.length = 0;
+}
+
+function openHelp() {
+  if (game.phase === 'playing') {
+    helpWasPlaying = true;
+    pause(game);
+  } else helpWasPlaying = false;
+  ui.help.hidden = false;
+}
+function closeHelp() {
+  ui.help.hidden = true;
+  if (helpWasPlaying && game.phase === 'paused') resume(game);
+  helpWasPlaying = false;
+}
+
+// ---------- 画布与坐标 ----------
+
+function render() {
+  const cw = app.clientWidth || window.innerWidth;
+  const ch = app.clientHeight || window.innerHeight;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const pw = Math.round(cw * dpr);
+  const ph = Math.round(ch * dpr);
+  if (canvas.width !== pw || canvas.height !== ph) {
+    canvas.width = pw;
+    canvas.height = ph;
+  }
+  // canvas 是替换元素，必须显式给出 CSS 尺寸，否则高 DPR 屏幕会按像素尺寸（成倍）撑大
+  canvas.style.width = `${cw}px`;
+  canvas.style.height = `${ch}px`;
+  const scale = Math.min(cw / game.W, ch / game.H);
+  view = { cw, ch, scale, offX: (cw - game.W * scale) / 2, offY: (ch - game.H * scale) / 2 };
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#e3dfd2';
+  ctx.fillRect(0, 0, pw, ph);
+  ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * view.offX, dpr * view.offY);
+  draw(ctx, game, { timeOffset: 0, floats });
+}
+
+function toWorld(clientX, clientY) {
+  const rect = canvas.getBoundingClientRect();
+  return { x: (clientX - rect.left - view.offX) / view.scale, y: (clientY - rect.top - view.offY) / view.scale };
+}
+
+function toClient(x, y) {
+  const rect = canvas.getBoundingClientRect();
+  return { x: rect.left + view.offX + x * view.scale, y: rect.top + view.offY + y * view.scale };
+}
+
+// ---------- 指针输入（鼠标 / 触屏统一用 Pointer Events） ----------
+
+canvas.addEventListener('pointerdown', (e) => {
+  if (game.phase !== 'playing' || activePointer !== null) return;
+  activePointer = e.pointerId;
+  try {
+    canvas.setPointerCapture(e.pointerId);
+  } catch {
+    /* 某些环境不支持捕获 */
+  }
+  const p = toWorld(e.clientX, e.clientY);
+  pointerDown(game, p.x, p.y);
+  e.preventDefault();
+});
+
+canvas.addEventListener('pointermove', (e) => {
+  if (e.pointerId !== activePointer) return;
+  const p = toWorld(e.clientX, e.clientY);
+  pointerMove(game, p.x, p.y);
+});
+
+function endPointer(e) {
+  if (e.pointerId !== activePointer) return;
+  activePointer = null;
+  if (e.type === 'pointercancel') {
+    pointerCancel(game);
+    return;
+  }
+  const p = toWorld(e.clientX, e.clientY);
+  pointerUp(game, p.x, p.y);
+}
+canvas.addEventListener('pointerup', endPointer);
+canvas.addEventListener('pointercancel', endPointer);
+
+// ---------- 键盘 ----------
+
+window.addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (game.phase === 'upgrade') {
+    if (e.code === 'Digit1' || e.code === 'Numpad1') {
+      chooseUpgrade(game, 0);
+      e.preventDefault();
+    } else if (e.code === 'Digit2' || e.code === 'Numpad2') {
+      chooseUpgrade(game, 1);
+      e.preventDefault();
+    } else if (e.code === 'Digit3' || e.code === 'Numpad3') {
+      chooseUpgrade(game, 2);
+      e.preventDefault();
+    }
+    return;
+  }
+  if (game.phase === 'over') {
+    if ((e.code === 'Enter' || e.code === 'Space') && !e.repeat) {
+      newGame();
+      e.preventDefault();
+    }
+    return;
+  }
+  if (e.code === 'KeyP' || e.code === 'Escape') {
+    if (game.phase === 'playing') pause(game);
+    else if (game.phase === 'paused') resume(game);
+    e.preventDefault();
+    return;
+  }
+  if (game.phase === 'paused' && e.code === 'KeyR' && !e.repeat) {
+    newGame();
+    e.preventDefault();
+  }
+});
+
+// ---------- 按钮 ----------
+
+ui.btnPause.addEventListener('click', () => {
+  if (game.phase === 'playing') pause(game);
+  else if (game.phase === 'paused') resume(game);
+});
+ui.btnRestart.addEventListener('click', () => newGame());
+ui.btnRetry.addEventListener('click', () => newGame());
+ui.btnResume.addEventListener('click', () => resume(game));
+ui.btnRestart2.addEventListener('click', () => newGame());
+ui.btnDaily.addEventListener('click', () => newGame(true));
+ui.btnHelp.addEventListener('click', () => openHelp());
+ui.btnHelpClose.addEventListener('click', () => closeHelp());
+
+// ---------- 界面同步 ----------
+
+function buildUpgrade() {
+  const g = game;
+  ui.upgradeTitle.textContent = `第 ${g.week} 周`;
+  ui.upgradeSub.textContent = `上周送达 ${g.lastWeekDelivered} 位乘客，选择一项升级`;
+  ui.upgradeOptions.innerHTML = '';
+  g.pendingUpgrades.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'upgrade-card';
+    btn.dataset.choice = String(i);
+    btn.innerHTML =
+      `<span class="upgrade-art">${UPGRADE_ICONS[opt.key] || ''}</span>` +
+      `<span class="upgrade-text"><strong>${opt.title}</strong><small>${opt.copy}</small></span>` +
+      `<kbd>${i + 1}</kbd>`;
+    btn.addEventListener('click', () => chooseUpgrade(game, i));
+    ui.upgradeOptions.appendChild(btn);
+  });
+}
+
+function syncUI() {
+  const g = game;
+  ui.delivered.textContent = String(g.delivered);
+  ui.week.textContent = `第 ${g.week} 周`;
+  const weekStart = g.nextWeekAt - RULES.weekSeconds;
+  const frac = Math.min(1, Math.max(0, (g.time - weekStart) / RULES.weekSeconds));
+  ui.weekFill.style.width = `${(frac * 100).toFixed(1)}%`;
+
+  let trains = 0;
+  let carriages = 0;
+  for (const l of g.lines) {
+    trains += l.trains.length;
+    carriages += l.carriages;
+  }
+  ui.chipLines.textContent = `${g.lines.length}/${g.lineCap}`;
+  ui.chipTrains.textContent = String(trains);
+  ui.chipCarriages.textContent = String(carriages);
+  ui.chipBridges.textContent = `${g.bridgesUsed}/${g.bridgesTotal}`;
+  ui.chipBridges.parentElement.classList.toggle('warn', g.bridgesTotal - g.bridgesUsed <= 0);
+
+  if (g.delivered !== lastDelivered) {
+    lastDelivered = g.delivered;
+    ui.delivered.classList.remove('bump');
+    void ui.delivered.offsetWidth;
+    ui.delivered.classList.add('bump');
+  }
+  if (g.best > best) {
+    best = g.best;
+    saveBest(best);
+  }
+
+  if (g.toast) {
+    if (ui.toast.textContent !== g.toast.text) ui.toast.textContent = g.toast.text;
+    ui.toast.classList.add('show');
+  } else {
+    ui.toast.classList.remove('show');
+  }
+
+  const phase = g.phase;
+  app.dataset.phase = phase;
+  ui.upgrade.hidden = phase !== 'upgrade';
+  if (phase === 'upgrade') {
+    const key = `${g.week}|${g.pendingUpgrades.map((o) => o.key).join(',')}`;
+    if (key !== upgradeKey) {
+      upgradeKey = key;
+      buildUpgrade();
+    }
+  }
+  ui.paused.hidden = phase !== 'paused' || !ui.help.hidden;
+  ui.over.hidden = phase !== 'over';
+  if (phase === 'over') {
+    ui.overScore.textContent = String(g.delivered);
+    ui.overBest.textContent = String(g.best);
+    ui.overWeek.textContent = String(g.weekDelivered);
+    const st = g.failStation != null ? g.stations[g.failStation] : null;
+    ui.overDetail.textContent = `撑到第 ${g.week} 周 · 本周送达 ${g.weekDelivered} 位` + (st ? ` · ${SHAPE_NAMES[st.shape]}站拥挤瘫痪` : '') + (g.daily ? ' · 每日挑战' : '');
+    ui.overNew.hidden = !g.newBest;
+  }
+  ui.btnPause.textContent = phase === 'paused' ? '继续' : '暂停';
+  ui.btnPause.disabled = !(phase === 'playing' || phase === 'paused');
+}
+
+// ---------- 主循环 ----------
+
+function pumpEvents(dt) {
+  // 送达 +1 飘字
+  if (game.events.length) {
+    for (const e of game.events) {
+      if (e.type === 'delivered') floats.push({ x: e.x, y: e.y - 12, text: '+1', t: 0, life: 0.8, color: '#2f9e5b' });
+    }
+    game.events.length = 0;
+  }
+  for (const f of floats) f.t += dt;
+  for (let i = floats.length - 1; i >= 0; i--) if (floats[i].t >= floats[i].life) floats.splice(i, 1);
+}
+
+function frame(ts) {
+  if (!lastTs) lastTs = ts;
+  let dt = (ts - lastTs) / 1000;
+  lastTs = ts;
+  if (dt > 0.1) dt = 0.1;
+  if (game.phase === 'playing') {
+    accumulator += dt;
+    let guard = 0;
+    while (accumulator >= FIXED && guard++ < 30) {
+      step(game, FIXED);
+      accumulator -= FIXED;
+      if (game.phase !== 'playing') {
+        accumulator = 0;
+        break;
+      }
+    }
+  } else {
+    accumulator = 0;
+  }
+  pumpEvents(dt);
+  render();
+  syncUI();
+  requestAnimationFrame(frame);
+}
+
+// ---------- 自动化入口（测试与验收用，不改变游戏规则） ----------
+
+window.__metro = {
+  get game() {
+    return game;
+  },
+  newGame,
+  advance(seconds) {
+    const n = Math.round(seconds / FIXED);
+    for (let i = 0; i < n && game.phase === 'playing'; i++) step(game, FIXED);
+    render();
+    syncUI();
+    return game.phase;
+  },
+  stationClient(id) {
+    const s = game.stations[id];
+    return toClient(s.x, s.y);
+  },
+  pointClient(x, y) {
+    return toClient(x, y);
+  },
+  dragInfo() {
+    return game.drag ? { ...game.drag, eval: game.drag.eval } : null;
+  },
+  chooseUpgrade,
+  render,
+  syncUI,
+};
+
+newGame();
+requestAnimationFrame(frame);
+try {
+  if (!localStorage.getItem('mini-metro-help-v2')) {
+    localStorage.setItem('mini-metro-help-v2', '1');
+    openHelp();
+  }
+} catch {
+  /* 忽略隐私模式 */
+}
+
+})();
+</script>
+</body>
+</html>

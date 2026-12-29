@@ -21,7 +21,7 @@ def run(*args, cwd=ROOT):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--source", default="")
+    parser.add_argument("--source", default="https://124.220.71.133/moe-market")
     parser.add_argument("--debug", action="store_true")
     args = parser.parse_args()
     version = json.loads((ROOT / "version.json").read_text())

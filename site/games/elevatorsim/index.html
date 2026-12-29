@@ -1,0 +1,3540 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><script src="../../game-host.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="theme-color" content="#f2efe6">
+  <title>模拟电梯 · 竖屏调度</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f2efe6'/%3E%3Cpath d='M14 54 V18 M50 54 V18 M8 54 H56 M8 18 H56' fill='none' stroke='%2320242a' stroke-width='5' stroke-linecap='round'/%3E%3Crect x='23' y='28' width='18' height='15' rx='4' fill='%23f4b63f' stroke='%2320242a' stroke-width='4'/%3E%3Cpath d='M32 9 l6 7 h-12 z' fill='%231d5fc4'/%3E%3C/svg%3E">
+  <style>
+:root {
+  --paper: #f2efe6;
+  --paper-card: #fbfaf5;
+  --ink: #20242a;
+  --ink-soft: #5a636e;
+  --line: rgba(32, 36, 42, 0.16);
+  --danger: #d23b2f;
+  --good: #2f9e5b;
+  --gold: #c9861a;
+  --accent: #1d5fc4;
+  --warm: #e8741c;
+  --font: "Avenir Next", "Helvetica Neue", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #e3dfd2;
+  color: var(--ink);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 固定 390×844 设计坐标：整体等比缩放并居中，DOM 与 canvas 共用同一坐标系 */
+#app {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: 390px;
+  height: 844px;
+  transform: translate(-50%, -50%) scale(1);
+  transform-origin: center center;
+  overflow: hidden;
+  background: var(--paper);
+  box-shadow: 0 0 0 1px rgba(32, 36, 42, 0.1), 0 18px 50px rgba(32, 36, 42, 0.16);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+#stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 390px;
+  height: 844px;
+  display: block;
+  touch-action: none;
+  cursor: default;
+}
+
+/* ---------- 顶部 HUD ---------- */
+
+.hud {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 86px;
+  padding: 9px 12px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  z-index: 5;
+  pointer-events: none;
+  background: linear-gradient(180deg, var(--paper) 78%, rgba(242, 239, 230, 0) 100%);
+}
+
+.hud-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.score {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.label,
+.eyebrow {
+  margin: 0;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+#stat-delivered {
+  font-size: 31px;
+  line-height: 0.95;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  display: inline-block;
+  transform-origin: left bottom;
+}
+
+#stat-delivered.bump {
+  animation: bump 0.28s ease-out;
+}
+
+@keyframes bump {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.22);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.combo {
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #9a4a0c;
+  background: #fde6d2;
+  border: 1.5px solid var(--warm);
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+  line-height: 1.15;
+}
+
+.hud-btns {
+  display: flex;
+  gap: 5px;
+  flex: none;
+}
+
+.icon-btn {
+  pointer-events: auto;
+  cursor: pointer;
+  padding: 5px 9px;
+  min-width: 30px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper-card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 2px 2px 0 rgba(32, 36, 42, 0.85);
+  transition: transform 0.1s ease, background 0.12s ease, opacity 0.12s ease;
+}
+
+.icon-btn.solid {
+  background: var(--ink);
+  color: var(--paper-card);
+}
+
+.icon-btn:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 rgba(32, 36, 42, 0.85);
+}
+
+.icon-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+#app[data-paused="true"] #btn-pause {
+  background: var(--gold);
+  border-color: var(--ink);
+  color: #fff;
+}
+
+#app[data-speed="2"] #btn-speed,
+#app[data-speed="3"] #btn-speed {
+  background: #dbe7f8;
+  border-color: var(--accent);
+  color: #174a8f;
+}
+
+.hud-chips {
+  justify-content: flex-start;
+  gap: 6px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 2px 8px 3px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper-card);
+  font-size: 11.5px;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.chip i {
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.chip b {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.chip.gold {
+  background: #fff4d8;
+  border-color: #a8660a;
+}
+
+.chip.gold i {
+  color: #8a5a10;
+}
+
+.chip.gold b {
+  color: #8a5300;
+}
+
+/* ---------- 消息与提示 ---------- */
+
+.toast {
+  position: absolute;
+  left: 50%;
+  top: 91px;
+  transform: translate(-50%, -8px);
+  z-index: 9;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper-card);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+  max-width: 366px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.hint {
+  position: absolute;
+  left: 50%;
+  top: 91px;
+  transform: translateX(-50%);
+  z-index: 6;
+  margin: 0;
+  padding: 5px 12px;
+  max-width: 372px;
+  border-radius: 999px;
+  background: rgba(251, 250, 245, 0.92);
+  border: 1.5px solid var(--ink);
+  box-shadow: 2px 2px 0 rgba(32, 36, 42, 0.7);
+  color: var(--ink);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+  pointer-events: none;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.hint.show {
+  opacity: 1;
+}
+
+#app:not([data-phase="playing"]) .hint {
+  opacity: 0;
+}
+
+/* ---------- 底部 Dock ---------- */
+
+.dock {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 62px;
+  padding: 6px 12px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 5;
+  pointer-events: none;
+  background: var(--paper);
+}
+
+.dock-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 25px;
+}
+
+.pill {
+  flex: none;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 9px 3px;
+  border-radius: 999px;
+  border: 1.5px solid var(--ink);
+  background: var(--paper-card);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.pill[data-phase="morning"] {
+  background: #dbe7f8;
+  border-color: #1f5fb8;
+  color: #174a8f;
+}
+
+.pill[data-phase="evening"] {
+  background: #fde6d2;
+  border-color: #d96a12;
+  color: #8f430a;
+}
+
+.pill[data-phase="midday"] {
+  background: #fbfaf5;
+  color: var(--ink-soft);
+}
+
+.dock-info {
+  flex: 1;
+  min-width: 0;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+.buy-btn {
+  pointer-events: auto;
+  cursor: pointer;
+  flex: none;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 4px 10px 5px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper-card);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 2px 2px 0 rgba(32, 36, 42, 0.3);
+  transition: transform 0.1s ease, opacity 0.12s ease, background 0.12s ease;
+}
+
+.buy-btn b {
+  color: #ffd478;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.buy-btn:not(:disabled) {
+  animation: buy-ready 1.6s ease-in-out infinite;
+}
+
+@keyframes buy-ready {
+  0%,
+  100% {
+    box-shadow: 2px 2px 0 rgba(32, 36, 42, 0.3), 0 0 0 0 rgba(201, 134, 26, 0.55);
+  }
+  50% {
+    box-shadow: 2px 2px 0 rgba(32, 36, 42, 0.3), 0 0 0 4px rgba(201, 134, 26, 0);
+  }
+}
+
+.buy-btn:disabled {
+  opacity: 0.42;
+  cursor: default;
+  background: #6d747d;
+  box-shadow: none;
+}
+
+.buy-btn:not(:disabled):active {
+  transform: translate(1px, 1px);
+}
+
+.upgrade-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 17px;
+}
+
+.upgrade-label {
+  flex: none;
+  min-width: 92px;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.upgrade-track {
+  flex: 1;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(32, 36, 42, 0.13);
+  overflow: hidden;
+}
+
+.upgrade-track i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  background: var(--ink);
+}
+
+.upgrade-track.near i {
+  background: var(--gold);
+}
+
+.upgrade-count {
+  flex: none;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 弹窗 ---------- */
+
+.modal {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 14px;
+  background: rgba(242, 239, 230, 0.72);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
+.card {
+  width: 100%;
+  max-height: 100%;
+  overflow: auto;
+  padding: 20px 18px 16px;
+  background: var(--paper-card);
+  border: 2px solid var(--ink);
+  border-radius: 22px;
+  box-shadow: 6px 6px 0 var(--ink);
+  animation: card-in 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+.card-small {
+  width: 100%;
+  max-width: 340px;
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.card h2 {
+  margin: 5px 0 2px;
+  font-size: 26px;
+  line-height: 1.14;
+  letter-spacing: -0.01em;
+  font-weight: 800;
+}
+
+.card .sub {
+  margin: 5px 0 12px;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.upgrade-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.upgrade-card {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 10px 11px;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 var(--ink);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+}
+
+.upgrade-card:hover,
+.upgrade-card:focus-visible {
+  background: #fffdf6;
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0 var(--ink);
+  outline: none;
+}
+
+.upgrade-card:active {
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.upgrade-art {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--paper-card);
+  border: 1.5px solid var(--line);
+  color: var(--ink);
+}
+
+.upgrade-art svg {
+  width: 42px;
+  height: 28px;
+}
+
+.upgrade-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.upgrade-text strong {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.upgrade-text small {
+  font-size: 11.5px;
+  color: var(--ink-soft);
+  line-height: 1.4;
+}
+
+kbd {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border: 1.5px solid var(--ink);
+  border-radius: 8px;
+  background: var(--paper-card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  box-shadow: 1.5px 1.5px 0 var(--ink);
+}
+
+.modal-foot {
+  margin: 12px 0 0;
+  font-size: 11px;
+  color: var(--ink-soft);
+  text-align: center;
+  line-height: 1.5;
+}
+
+.modal-foot kbd {
+  min-width: 18px;
+  height: 18px;
+  font-size: 10px;
+  border-radius: 6px;
+  box-shadow: none;
+  padding: 0 4px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+button.primary,
+button.ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+button.primary {
+  background: var(--ink);
+  color: var(--paper-card);
+  box-shadow: 3px 3px 0 rgba(32, 36, 42, 0.3);
+}
+
+button.primary kbd {
+  background: var(--paper-card);
+  color: var(--ink);
+  border-color: var(--paper-card);
+  box-shadow: none;
+}
+
+button.ghost {
+  background: var(--paper-card);
+  color: var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+button.ghost kbd {
+  box-shadow: none;
+}
+
+button.primary:hover,
+button.ghost:hover {
+  transform: translate(-1px, -1px);
+}
+
+button.ghost:hover {
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.rules {
+  margin: 8px 0 4px;
+  padding-left: 17px;
+  font-size: 12px;
+  line-height: 1.58;
+  color: var(--ink-soft);
+}
+
+.rules li {
+  margin-bottom: 6px;
+}
+
+.rules b {
+  color: var(--ink);
+}
+
+.rules .red {
+  color: var(--danger);
+  font-weight: 800;
+}
+
+/* ---------- 结算 ---------- */
+
+.result {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 12px 0 4px;
+  padding-bottom: 12px;
+  border-bottom: 1.5px dashed var(--line);
+}
+
+.result-main {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.result-main span {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.result-main strong {
+  font-size: 52px;
+  line-height: 0.95;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.result-main em {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--good);
+  color: #fff;
+}
+
+.result dl {
+  margin: 0;
+  text-align: right;
+}
+
+.result dt {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--ink-soft);
+}
+
+.result dd {
+  margin: 1px 0 0;
+  font-size: 22px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.result dl div + div {
+  margin-top: 4px;
+}
+
+#over .sub {
+  margin: 10px 0 0;
+  white-space: pre-line;
+}
+</style>
+</head>
+<body>
+<main id="app" data-phase="playing">
+  <canvas id="stage" width="390" height="844" aria-label="模拟电梯大楼剖面：楼层、候梯乘客、井道与轿厢"></canvas>
+
+  <header class="hud">
+    <div class="hud-row">
+      <div class="score" aria-label="运营成绩">
+        <span class="label">送达</span>
+        <strong id="stat-delivered" class="bump-target">0</strong>
+        <em id="stat-combo" class="combo" hidden>连击 ×2</em>
+      </div>
+      <div class="hud-btns">
+        <button id="btn-speed" class="icon-btn" type="button" aria-label="切换加速倍率">1×</button>
+        <button id="btn-pause" class="icon-btn solid" type="button" aria-label="暂停或继续">暂停</button>
+        <button id="btn-help" class="icon-btn" type="button" aria-label="玩法说明">?</button>
+        <button id="btn-restart" class="icon-btn" type="button" aria-label="重新开始">重开</button>
+      </div>
+    </div>
+    <div class="hud-row hud-chips" aria-label="大楼状态">
+      <span class="chip"><i>楼层</i><b id="stat-floors">8</b></span>
+      <span class="chip gold"><i>金币</i><b id="stat-coins">0</b></span>
+      <span class="chip"><i>时间</i><b id="stat-time">0:00</b></span>
+      <span class="chip"><i>井道</i><b id="stat-shafts">2</b></span>
+    </div>
+  </header>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <p id="hint" class="hint">拖轿厢换井道 · 点轿厢暂停 · 拖井道顶端编号改位置 · 上下拖动看楼</p>
+
+  <footer class="dock">
+    <div class="dock-row">
+      <span id="phase-pill" class="pill" data-phase="morning">早高峰</span>
+      <span id="dock-info" class="dock-info">2 井道 · 2 轿厢 · 容量 6</span>
+      <button id="btn-buy" class="buy-btn" type="button"><span id="buy-label">加开轿厢</span><b id="buy-cost">45</b><span id="buy-unit">金</span></button>
+    </div>
+    <div class="upgrade-row">
+      <span id="upgrade-label" class="upgrade-label">下次升级 45s</span>
+      <div id="upgrade-track" class="upgrade-track" aria-hidden="true"><i id="upgrade-fill"></i></div>
+      <span id="upgrade-count" class="upgrade-count">已升级 0 次</span>
+    </div>
+  </footer>
+
+  <!-- 三选一升级 -->
+  <section id="upgrade" class="modal" hidden aria-labelledby="upgrade-title">
+    <div class="card">
+      <p class="eyebrow" id="upgrade-eyebrow">每 45 秒 · 三选一</p>
+      <h2 id="upgrade-title">升级大楼</h2>
+      <p id="upgrade-sub" class="sub"></p>
+      <div id="upgrade-options" class="upgrade-options"></div>
+      <p class="modal-foot">点卡片或按 <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> 选择，选完继续运营</p>
+    </div>
+  </section>
+
+  <!-- 玩法说明 -->
+  <section id="help" class="modal" hidden aria-labelledby="help-title">
+    <div class="card">
+      <p class="eyebrow">玩法说明</p>
+      <h2 id="help-title">怎么玩模拟电梯</h2>
+      <ul class="rules">
+        <li><b>目标</b>：把候梯的小人送到目的层。蓝三角 <b>↑</b> 要上楼，橙圆点 <b>↓</b> 要下楼；脚下一小条是耐心，耗尽会<span class="red">愤怒离开</span>，在那一层 +0.2 拥挤度，满 1 就瘫痪。</li>
+        <li><b>大厅</b>：最底层。候梯超过 10 人也会开始积累拥挤度——早高峰都往办公层挤，晚高峰都往住宅层回家，商场层全天随机；带红圈的<b>急客</b>是高峰波次，耐心更短。</li>
+        <li><b>轿厢</b>：自动按 SCAN 运行（沿当前方向逐层停靠，到顶/底折返），先下后上。满载变<b>金色</b>；点一下轿厢 = 暂停/恢复；<b>把轿厢拖到另一条井道</b>松手 = 改派（每条井道最多 3 部，同井道前车会挡路，对向相遇会掉头让行）。</li>
+        <li><b>井道</b>：拖井道顶端的彩色编号把手，可左右调整井道位置。</li>
+        <li><b>金币</b>：送达 +1（每连击 5 次再 +2），点右下角“加开轿厢”花金币直接买一部（45、100、195… 越来越贵）。</li>
+        <li><b>升级</b>：每 45 秒三选一：新井道 / 新轿厢 / 全楼提速 / 轿厢扩容 / 快线轿厢（只停单数层或双数层 + 大厅）/ 维修工（全员耐心 +10 秒）。</li>
+        <li><b>大楼</b>：每 28 秒加高 2 层，无尽加高（最高 99 层）；上下拖动画面可以看楼，右侧细条显示当前视野。</li>
+      </ul>
+      <div class="actions"><button id="btn-help-close" class="primary" type="button">知道了，开始调度</button></div>
+    </div>
+  </section>
+
+  <!-- 暂停 -->
+  <section id="paused" class="modal" hidden aria-labelledby="paused-title">
+    <div class="card card-small">
+      <p class="eyebrow">暂停</p>
+      <h2 id="paused-title">电梯临时停靠</h2>
+      <p class="sub">乘客和轿厢都停在原地，等你回来。</p>
+      <div class="actions">
+        <button id="btn-resume" class="primary" type="button">继续运营 <kbd>P</kbd></button>
+        <button id="btn-restart-2" class="ghost" type="button">重新开始 <kbd>R</kbd></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 结算 -->
+  <section id="over" class="modal" hidden aria-labelledby="over-title">
+    <div class="card card-small">
+      <p class="eyebrow" id="over-eyebrow">大楼瘫痪</p>
+      <h2 id="over-title">有楼层挤爆了</h2>
+      <div class="result">
+        <div class="result-main">
+          <span>送达乘客</span>
+          <strong id="over-score">0</strong>
+          <em id="over-newbest" hidden>新纪录</em>
+        </div>
+        <dl>
+          <div><dt>坚持时间</dt><dd id="over-time">0:00</dd></div>
+          <div><dt>最佳送达</dt><dd id="over-best">0</dd></div>
+        </dl>
+      </div>
+      <p id="over-detail" class="sub"></p>
+      <div class="actions">
+        <button id="btn-retry" class="primary" type="button">再来一局 <kbd>Enter</kbd></button>
+        <button id="btn-daily" class="ghost" type="button">每日挑战</button>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+(function () {
+'use strict';
+// ---------- src/model.js ----------
+// 模拟电梯 · 纯规则模拟
+// 只维护数值与状态：楼层、候梯乘客、井道、轿厢、升级、失败规则。
+// 渲染层只读取状态；所有随机性来自 g.rng（同种子可复现）。
+// 世界坐标固定 390×844（竖屏），由 main.js 负责 DPR 与缩放。
+
+const GEO = {
+  W: 390,
+  H: 844,
+  VIEW_TOP: 86,
+  VIEW_BOTTOM: 782,
+  VIEW_H: 696,
+  FLOOR_H: 46,
+  LOBBY_H: 66,
+  LANES: [82, 142, 202, 262], // 四条井道的默认横向位置（1 号=左…4 号=右）
+  CAR_W: 32,
+  CAR_H: 28,
+  SHAFT_MIN_X: 64,
+  SHAFT_MAX_X: 286,
+  SHAFT_GAP: 44,
+  QUEUE_X: 292,
+  QUEUE_DX: 15,
+  QUEUE_COLS: 4,
+};
+
+const RULES = {
+  initialFloors: 8,
+  maxFloors: 99,
+  floorGrowSeconds: 28, // 大楼加高节奏
+  floorGrowStep: 2,
+  upgradeSeconds: 45, // 每 45 秒三选一
+  waveSeconds: 17, // 高峰波次间隔
+  firstWaveAt: 20,
+  waveBase: 3, // 波次人数 = waveBase + [0, waveSpread) + min(waveMaxExtra, floor(time / waveTimeSeconds))
+  waveSpread: 3,
+  waveTimeSeconds: 19,
+  waveMaxExtra: 20,
+  wavePatienceMin: 22, // 高峰波次的“急客”耐心更短
+  wavePatienceMax: 34,
+  spawnBase: 2.0, // 常规生成间隔（秒），随送达数与时间缩短
+  spawnPerDelivered: 0.0004,
+  spawnPerSecond: 0.0004,
+  spawnMin: 0.65,
+  spawnJitter: 0.18,
+  carSpeedFloorsPerSec: 1 / 0.7, // 0.7 秒 / 层
+  dwell: 0.32,
+  baseCapacity: 6,
+  capacityStep: 4,
+  maxCapacity: 14, // 6 → 10 → 14
+  speedStep: 1.15,
+  maxSpeedMult: 2.0, // ×1.15 / 1.32 / 1.52 / 1.75 / 2.01→2.00
+  initialShafts: 2,
+  maxShafts: 4,
+  maxCarsPerShaft: 3,
+  maxCars: 12,
+  patienceMin: 40,
+  patienceMax: 60,
+  maintenanceBonus: 10,
+  angryCrowd: 0.2, // 每位愤怒离开的乘客 +0.2 拥挤度，满 1 瘫痪
+  crowdRecoverSeconds: 65,
+  lobbyLimit: 10, // 大厅候梯超过 10 人开始积压拥挤度
+  lobbyCrowdRate: 0.035,
+  coinsPerDelivery: 1,
+  comboBonusEvery: 5,
+  comboBonusCoins: 2,
+  carCostBase: 45, // 金币加开轿厢：45, 100, 195, 330 …
+  carCostStep: 35,
+  carCostQuad: 20,
+  minGap: 1,
+};
+
+const FLOOR_TYPE_NAMES = {
+  lobby: '大厅',
+  residential: '住宅',
+  office: '办公',
+  mall: '商场',
+};
+
+const FLOOR_TYPE_COLORS = {
+  lobby: '#20242a',
+  residential: '#2c8c68',
+  office: '#1f5fb8',
+  mall: '#c9861a',
+};
+
+const SHAFT_COLORS = ['#1f5fb8', '#e0741b', '#2f9e5b', '#8657c9'];
+
+const DIR_COLORS = { up: '#1d5fc4', down: '#e8741c' };
+
+const UPGRADE_INFO = {
+  shaft: {
+    key: 'shaft',
+    title: '新井道',
+    copy: '在大楼里再开一条井道（最多 4 条），多一条并行通道，可再容纳 3 部轿厢',
+  },
+  car: {
+    key: 'car',
+    title: '新轿厢',
+    copy: '把一部新轿厢放进最空闲的井道（每条井道最多 3 部）',
+  },
+  speed: {
+    key: 'speed',
+    title: '全楼提速',
+    copy: '所有轿厢运行速度 +15%，同样的时间能多跑一层',
+  },
+  capacity: {
+    key: 'capacity',
+    title: '轿厢扩容',
+    copy: '每部轿厢多载 4 人',
+  },
+  express: {
+    key: 'express',
+    title: '快线轿厢',
+    copy: '选一辆轿厢改成快线：只停单数层或双数层和大厅，停站减半',
+  },
+  maintenance: {
+    key: 'maintenance',
+    title: '维修工驻场',
+    copy: '所有候梯乘客的耐心 +10 秒（已变短的耐心条也一起补回）',
+  },
+};
+
+// ---------- 时段与客流 ----------
+
+const TRAFFIC_CYCLE = 88;
+const TRAFFIC_TIMELINE = [
+  { from: 0, to: 26, key: 'morning', name: '早高峰' },
+  { from: 26, to: 46, key: 'midday', name: '平峰' },
+  { from: 46, to: 70, key: 'evening', name: '晚高峰' },
+  { from: 70, to: 88, key: 'midday', name: '平峰' },
+];
+
+const ORIGIN_WEIGHTS = {
+  morning: { lobby: 3.0, residential: 1.8, office: 0.5, mall: 0.6 },
+  midday: { lobby: 1.2, residential: 1.4, office: 1.2, mall: 2.2 },
+  evening: { lobby: 3.0, residential: 0.5, office: 2.4, mall: 1.2 },
+};
+
+const DEST_TYPE_WEIGHTS = {
+  morning: { office: 4.2, residential: 1.1, mall: 0.8 },
+  midday: { office: 1.4, residential: 1.8, mall: 2.8 },
+  evening: { office: 1.0, residential: 4.2, mall: 1.2 },
+};
+
+const DOWN_PROB = {
+  morning: { residential: 0.64, office: 0.3, mall: 0.42 },
+  midday: { residential: 0.48, office: 0.44, mall: 0.38 },
+  evening: { residential: 0.36, office: 0.62, mall: 0.42 },
+};
+
+const WAVE_WEIGHTS = {
+  morning: { lobby: 2.6, residential: 2.0, office: 1.0, mall: 0.6 },
+  midday: { lobby: 1.0, residential: 1.6, office: 1.4, mall: 2.6 },
+  evening: { lobby: 2.4, residential: 0.8, office: 2.6, mall: 1.2 },
+};
+
+function trafficPhase(g) {
+  const t = ((g.time % TRAFFIC_CYCLE) + TRAFFIC_CYCLE) % TRAFFIC_CYCLE;
+  for (const ph of TRAFFIC_TIMELINE) {
+    if (t >= ph.from && t < ph.to) return { key: ph.key, name: ph.name, remain: ph.to - t };
+  }
+  const last = TRAFFIC_TIMELINE[TRAFFIC_TIMELINE.length - 1];
+  return { key: last.key, name: last.name, remain: 0 };
+}
+
+// ---------- 几何：楼层深度（从地面向上量） → 屏幕坐标 ----------
+
+function floorBottom(i) {
+  return i <= 1 ? 0 : GEO.LOBBY_H + (i - 2) * GEO.FLOOR_H;
+}
+
+function floorTop(i) {
+  return floorBottom(i) + (i <= 1 ? GEO.LOBBY_H : GEO.FLOOR_H);
+}
+
+function floorCenter(i) {
+  return (floorBottom(i) + floorTop(i)) / 2;
+}
+
+function buildingHeight(top) {
+  return floorTop(Math.max(1, top));
+}
+
+// 轿厢浮动层位（1 = 大厅层位）→ 深度
+function depthAtPos(pos, top) {
+  const p = Math.max(1, Math.min(top, pos));
+  const i = Math.floor(p + 1e-9);
+  if (i >= top) return floorCenter(top);
+  const frac = Math.max(0, p - i);
+  return floorCenter(i) + frac * (floorCenter(i + 1) - floorCenter(i));
+}
+
+function maxCam(g) {
+  return Math.max(0, buildingHeight(g.top) - GEO.VIEW_H);
+}
+
+function depthToScreen(depth, cam) {
+  return GEO.VIEW_BOTTOM - (depth - cam);
+}
+
+function floorScreenY(floor, cam) {
+  return depthToScreen(floorCenter(floor), cam);
+}
+
+function carDepth(g, car) {
+  return depthAtPos(car.pos, g.top);
+}
+
+function carScreen(g, car, cam) {
+  return { x: 0, y: depthToScreen(carDepth(g, car), cam) };
+}
+
+// ---------- 基础工具 ----------
+
+function rnd(g) {
+  g.rng = (g.rng + 0x6d2b79f5) | 0;
+  let t = g.rng;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+
+function weightedPick(g, pool) {
+  let total = 0;
+  for (const [, w] of pool) total += w;
+  let r = rnd(g) * total;
+  for (const [key, w] of pool) {
+    r -= w;
+    if (r <= 0) return key;
+  }
+  return pool[pool.length - 1][0];
+}
+
+function toast(g, text) {
+  g.toast = { text, t: 2.8 };
+}
+
+function carServes(car, floor) {
+  if (!car.express) return true;
+  if (floor === 1) return true; // 大厅永远停靠
+  return car.express === 'odd' ? floor % 2 === 1 : floor % 2 === 0;
+}
+
+function parityName(parity) {
+  return parity === 'odd' ? '单数层' : '双数层';
+}
+
+function carsInShaft(g, shaftId) {
+  return g.cars.filter((c) => c.shaftId === shaftId);
+}
+
+// ---------- 楼层与乘客生成 ----------
+
+function makeFloor(g, i) {
+  let type;
+  if (i === 2) type = 'mall';
+  else if (i === 3) type = 'office';
+  else if (i === 4) type = 'residential';
+  else type = weightedPick(g, [['residential', 60], ['office', 30], ['mall', 10]]);
+  return { i, type, queue: [], crowd: 0, pulse: 0, angryFlash: 0 };
+}
+
+function countType(g, type) {
+  let n = 0;
+  for (const f of g.floors) if (f.type === type) n += 1;
+  return n;
+}
+
+function chooseOriginType(g, phaseKey) {
+  const w = ORIGIN_WEIGHTS[phaseKey];
+  const pool = [['lobby', w.lobby]];
+  for (const t of ['residential', 'office', 'mall']) {
+    const n = countType(g, t);
+    if (n) pool.push([t, w[t] * n]);
+  }
+  return weightedPick(g, pool);
+}
+
+function chooseDestType(g, phaseKey) {
+  const w = DEST_TYPE_WEIGHTS[phaseKey];
+  const pool = [];
+  for (const t of ['office', 'residential', 'mall']) {
+    const n = countType(g, t);
+    if (n) pool.push([t, w[t] * n]);
+  }
+  if (!pool.length) return 'residential';
+  return weightedPick(g, pool);
+}
+
+const TYPE_KEYS = ['office', 'residential', 'mall'];
+
+function pickDestFor(g, floor, phaseKey) {
+  const origin = floor.i;
+  if (floor.type === 'lobby') {
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const t = attempt === 0 ? chooseDestType(g, phaseKey) : TYPE_KEYS[Math.floor(rnd(g) * 3)];
+      const cands = g.floors.filter((f) => f.i >= 2 && f.type === t);
+      if (cands.length) return cands[Math.floor(rnd(g) * cands.length)];
+    }
+    const ups = g.floors.filter((f) => f.i >= 2);
+    return ups[Math.floor(rnd(g) * ups.length)];
+  }
+  const pDown = DOWN_PROB[phaseKey][floor.type] ?? 0.42;
+  if (rnd(g) < pDown) return g.floors[0];
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const t = attempt === 0 ? chooseDestType(g, phaseKey) : TYPE_KEYS[Math.floor(rnd(g) * 3)];
+    const cands = g.floors.filter((f) => f.i >= 2 && f.type === t && f.i !== origin);
+    if (cands.length) return cands[Math.floor(rnd(g) * cands.length)];
+  }
+  const ups = g.floors.filter((f) => f.i >= 2 && f.i !== origin);
+  return ups[Math.floor(rnd(g) * ups.length)];
+}
+
+function makePassenger(g, originFloor, destFloor, urgent = false) {
+  const lo = urgent ? RULES.wavePatienceMin : RULES.patienceMin;
+  const hi = urgent ? RULES.wavePatienceMax : RULES.patienceMax;
+  const pat = lo + rnd(g) * (hi - lo) + g.patienceBonus;
+  const p = {
+    id: g.nextPassengerId++,
+    origin: originFloor.i,
+    dest: destFloor.i,
+    born: g.time,
+    urgent,
+    patience: pat,
+    patienceMax: pat,
+  };
+  originFloor.queue.push(p);
+  originFloor.pulse = 1;
+  g.spawnTotal += 1;
+  g.events.push({ type: 'spawn', floor: originFloor.i, pid: p.id });
+  return p;
+}
+
+// 生成一位乘客：originIndex 为空时按当前时段权重选起点层
+function spawnPassenger(g, originIndex = null) {
+  const phase = trafficPhase(g);
+  let floor;
+  if (originIndex != null) {
+    floor = g.floors[originIndex - 1];
+    if (!floor) return null;
+  } else {
+    const t = chooseOriginType(g, phase.key);
+    if (t === 'lobby') floor = g.floors[0];
+    else {
+      const cands = g.floors.filter((f) => f.type === t);
+      floor = cands[Math.floor(rnd(g) * cands.length)];
+    }
+  }
+  const dest = pickDestFor(g, floor, phase.key);
+  return makePassenger(g, floor, dest);
+}
+
+function spawnInterval(g) {
+  const base = Math.max(RULES.spawnMin, RULES.spawnBase - RULES.spawnPerDelivered * g.delivered - RULES.spawnPerSecond * g.time);
+  return base * (1 - RULES.spawnJitter + rnd(g) * 2 * RULES.spawnJitter);
+}
+
+function triggerWave(g) {
+  const phase = trafficPhase(g);
+  const w = WAVE_WEIGHTS[phase.key];
+  const pool = [['lobby', w.lobby]];
+  for (const t of ['residential', 'office', 'mall']) {
+    const n = countType(g, t);
+    if (n) pool.push([t, w[t] * n]);
+  }
+  const t = weightedPick(g, pool);
+  let floor;
+  if (t === 'lobby') floor = g.floors[0];
+  else {
+    const cands = g.floors.filter((f) => f.type === t);
+    floor = cands[Math.floor(rnd(g) * cands.length)];
+  }
+  const extra = Math.min(RULES.waveMaxExtra, Math.floor(g.time / RULES.waveTimeSeconds));
+  const n = RULES.waveBase + Math.floor(rnd(g) * RULES.waveSpread) + extra; // 3–5 人起，随时间增多
+  for (let k = 0; k < n; k++) makePassenger(g, floor, pickDestFor(g, floor, phase.key), true);
+  g.waves += 1;
+  g.events.push({ type: 'wave', floor: floor.i, n, phase: phase.key });
+  toast(g, `${phase.name}：${floor.i === 1 ? '大厅' : floor.i + ' 层'}涌来 ${n} 位急客`);
+}
+
+// ---------- 创建对局 ----------
+
+function addShaftAt(g, x) {
+  const s = { id: g.nextShaftId++, x, born: g.time };
+  g.shafts.push(s);
+  return s;
+}
+
+function createGame(seed = 1, best = 0) {
+  const g = {
+    seed: seed >>> 0 || 1,
+    rng: seed >>> 0 || 1,
+    phase: 'playing', // playing | upgrade | paused | over
+    time: 0,
+    delivered: 0,
+    coins: 0,
+    combo: 0,
+    bestCombo: 0,
+    comboBonus: 0,
+    angryTotal: 0,
+    spawnTotal: 0,
+    best,
+    newBest: false,
+    daily: false,
+    top: RULES.initialFloors,
+    floors: [],
+    shafts: [],
+    cars: [],
+    carCap: RULES.baseCapacity,
+    speedMult: 1,
+    patienceBonus: 0,
+    nextSpawnAt: 1.2,
+    nextWaveAt: RULES.firstWaveAt,
+    nextFloorAt: RULES.floorGrowSeconds,
+    nextUpgradeAt: RULES.upgradeSeconds,
+    upgradesTaken: 0,
+    pendingUpgrades: [],
+    boughtCars: 0,
+    waves: 0,
+    nextPassengerId: 1,
+    nextCarId: 1,
+    nextShaftId: 1,
+    failFloor: null,
+    failReason: null, // crowd | lobby
+    toast: null,
+    events: [],
+    drag: null,
+    floorAddedAt: -100,
+  };
+  g.floors.push({ i: 1, type: 'lobby', queue: [], crowd: 0, pulse: 0, angryFlash: 0 });
+  for (let i = 2; i <= g.top; i++) g.floors.push(makeFloor(g, i));
+  addShaftAt(g, GEO.LANES[1]);
+  addShaftAt(g, GEO.LANES[2]);
+  addCar(g, g.shafts[0].id);
+  addCar(g, g.shafts[1].id);
+  g.events.length = 0;
+  return g;
+}
+
+// ---------- 暂停 / 提速门槛 ----------
+
+function pause(g) {
+  if (g.phase !== 'playing') return false;
+  g.phase = 'paused';
+  g.drag = null;
+  return true;
+}
+
+function resume(g) {
+  if (g.phase !== 'paused') return false;
+  g.phase = 'playing';
+  return true;
+}
+
+function upgradeProgress(g) {
+  const start = g.nextUpgradeAt - RULES.upgradeSeconds;
+  return Math.min(1, Math.max(0, (g.time - start) / RULES.upgradeSeconds));
+}
+
+function upgradeRemain(g) {
+  return Math.max(0, g.nextUpgradeAt - g.time);
+}
+
+// ---------- 主循环 ----------
+
+function step(g, dt) {
+  if (g.phase !== 'playing') return;
+  dt = Math.min(Math.max(dt, 0), 0.05);
+  if (dt <= 0) return;
+  g.time += dt;
+
+  if (g.toast) {
+    g.toast.t -= dt;
+    if (g.toast.t <= 0) g.toast = null;
+  }
+  for (const F of g.floors) {
+    if (F.pulse > 0) F.pulse = Math.max(0, F.pulse - dt * 3.2);
+    if (F.angryFlash > 0) F.angryFlash = Math.max(0, F.angryFlash - dt * 1.5);
+  }
+
+  // 每 45 秒：暂停并三选一升级
+  if (g.time + 1e-9 >= g.nextUpgradeAt) {
+    openUpgrade(g);
+    return;
+  }
+
+  // 大楼加高
+  if (g.time + 1e-9 >= g.nextFloorAt) growBuilding(g);
+
+  // 高峰波次与常规乘客
+  if (g.time + 1e-9 >= g.nextWaveAt) {
+    g.nextWaveAt += RULES.waveSeconds;
+    triggerWave(g);
+  }
+  if (g.time + 1e-9 >= g.nextSpawnAt) {
+    spawnPassenger(g);
+    g.nextSpawnAt = g.time + spawnInterval(g);
+  }
+
+  // 耐心耗尽 → 愤怒离开 → 拥挤度
+  for (const F of g.floors) {
+    agePassengers(g, F, dt);
+    if (g.phase === 'over') return;
+  }
+  if (updateCrowd(g, dt)) return;
+
+  // 轿厢运行
+  for (const car of g.cars) {
+    updateCar(g, car, dt);
+    if (g.phase === 'over') return;
+  }
+}
+
+function growBuilding(g) {
+  g.nextFloorAt += RULES.floorGrowSeconds;
+  const add = Math.min(RULES.floorGrowStep, RULES.maxFloors - g.top);
+  if (add <= 0) {
+    g.nextFloorAt = Infinity;
+    return;
+  }
+  const from = g.top + 1;
+  for (let k = 0; k < add; k++) {
+    g.top += 1;
+    g.floors.push(makeFloor(g, g.top));
+  }
+  g.floorAddedAt = g.time;
+  g.events.push({ type: 'floors', from, to: g.top, count: add });
+  toast(g, `大楼加高：${from}F – ${g.top}F 开放`);
+}
+
+function agePassengers(g, F, dt) {
+  const q = F.queue;
+  let angryNow = 0;
+  for (let i = q.length - 1; i >= 0; i--) {
+    const p = q[i];
+    p.patience -= dt;
+    if (p.patience <= 0) {
+      q.splice(i, 1);
+      angryLeave(g, F, p);
+      angryNow += 1;
+      if (g.phase === 'over') return;
+    }
+  }
+  return angryNow;
+}
+
+function angryLeave(g, F, p) {
+  g.combo = 0;
+  g.angryTotal += 1;
+  F.crowd = Math.min(1.5, F.crowd + RULES.angryCrowd);
+  F.angryFlash = 1;
+  g.events.push({ type: 'angry', floor: F.i, pid: p.id, crowd: F.crowd });
+  if (F.crowd >= 1) gameOver(g, F.i, 'crowd');
+}
+
+function updateCrowd(g, dt) {
+  for (const F of g.floors) {
+    let accumulating = false;
+    if (F.i === 1 && F.queue.length > RULES.lobbyLimit) {
+      accumulating = true;
+      F.crowd = Math.min(1.5, F.crowd + dt * RULES.lobbyCrowdRate * (F.queue.length - RULES.lobbyLimit));
+    }
+    if (!accumulating) F.crowd = Math.max(0, F.crowd - dt / RULES.crowdRecoverSeconds);
+    if (F.crowd >= 1) {
+      gameOver(g, F.i, F.i === 1 && accumulating ? 'lobby' : 'crowd');
+      return true;
+    }
+  }
+  return false;
+}
+
+function gameOver(g, floor, reason) {
+  if (g.phase === 'over') return;
+  g.phase = 'over';
+  g.failFloor = floor;
+  g.failReason = reason;
+  g.drag = null;
+  g.pendingUpgrades = [];
+  g.newBest = g.delivered > g.best;
+  if (g.delivered > g.best) g.best = g.delivered;
+  g.events.push({ type: 'over', floor, reason });
+}
+
+// ---------- 轿厢运行（SCAN：沿当前方向逐层停靠，端点折返） ----------
+
+function shouldStop(g, car, floor) {
+  if (!carServes(car, floor)) return false;
+  // 先下：车内有到这一层的乘客
+  for (const p of car.passengers) if (p.dest === floor) return true;
+  // 后上：还有空位，且本层有同向乘客
+  if (car.passengers.length >= g.carCap) return false;
+  const depDir = floor === 1 ? 1 : floor === g.top ? -1 : car.dir;
+  const q = g.floors[floor - 1].queue;
+  for (const p of q) {
+    const pd = p.dest > floor ? 1 : -1;
+    if (pd === depDir && carServes(car, p.dest)) return true;
+  }
+  return false;
+}
+
+// 同井道前车限制：返回本车沿 dir 最多能走到的层位
+function moveLimit(g, car) {
+  const dir = car.dir;
+  let q = null;
+  for (const o of g.cars) {
+    if (o === car || o.shaftId !== car.shaftId) continue;
+    if (dir > 0 ? o.pos > car.pos + 1e-6 : o.pos < car.pos - 1e-6) {
+      if (q === null || Math.abs(o.pos - car.pos) < Math.abs(q - car.pos)) q = o.pos;
+    }
+  }
+  if (q === null) return null;
+  return q - dir * RULES.minGap;
+}
+
+function arriveAt(g, car, floor) {
+  car.pos = floor;
+  if (floor === 1) car.dir = 1;
+  else if (floor === g.top) car.dir = -1;
+  const did = exchange(g, car, floor);
+  if (did) car.flash = 1;
+  car.dwell = RULES.dwell;
+  car.stops += 1;
+}
+
+function exchange(g, car, floor) {
+  const F = g.floors[floor - 1];
+  let dropped = 0;
+  let boarded = 0;
+  // 先下
+  for (let i = car.passengers.length - 1; i >= 0; i--) {
+    const p = car.passengers[i];
+    if (p.dest === floor) {
+      car.passengers.splice(i, 1);
+      dropped += 1;
+      onDelivered(g, car, floor, p);
+    }
+  }
+  // 后上：只上同向、且本轿厢能送到的目的层
+  const depDir = car.dir;
+  for (let i = 0; i < F.queue.length && car.passengers.length < g.carCap; ) {
+    const p = F.queue[i];
+    const pd = p.dest > floor ? 1 : -1;
+    if (pd === depDir && carServes(car, p.dest)) {
+      F.queue.splice(i, 1);
+      car.passengers.push(p);
+      boarded += 1;
+    } else i += 1;
+  }
+  if (dropped || boarded) {
+    F.pulse = 1;
+    g.events.push({ type: 'exchange', floor, carId: car.id, dropped, boarded });
+  }
+  return dropped + boarded > 0;
+}
+
+function onDelivered(g, car, floor, p) {
+  g.delivered += 1;
+  g.combo += 1;
+  if (g.combo > g.bestCombo) g.bestCombo = g.combo;
+  let coins = RULES.coinsPerDelivery;
+  let bonus = false;
+  if (g.combo % RULES.comboBonusEvery === 0) {
+    coins += RULES.comboBonusCoins;
+    g.comboBonus += RULES.comboBonusCoins;
+    bonus = true;
+  }
+  g.coins += coins;
+  g.events.push({ type: 'delivered', floor, carId: car.id, pid: p.id, combo: g.combo, bonus });
+}
+
+// 同井道前车让行：被挡住超过 BOUNCE_TIME 秒就掉头离开（避免对向死锁）
+const BOUNCE_TIME = 0.55;
+
+function updateCar(g, car, dt) {
+  if (car.flash > 0) car.flash = Math.max(0, car.flash - dt * 4.2);
+  if (car.paused) {
+    car.blocked = 0;
+    return;
+  }
+  if (car.dwell > 0) {
+    car.dwell -= dt;
+    if (car.dwell > 0) return;
+    car.dwell = 0;
+  }
+  const top = g.top;
+  const speed = RULES.carSpeedFloorsPerSec * g.speedMult;
+  let budget = speed * dt;
+  let guard = 0;
+  let blocked = false;
+  const eps = 1e-6;
+  const SNAP = 1e-7;
+  while (budget > eps && guard++ < 24) {
+    if (car.pos <= 1 + SNAP && car.dir < 0) car.dir = 1;
+    if (car.pos >= top - SNAP && car.dir > 0) car.dir = -1;
+    const dir = car.dir;
+    const next = dir > 0 ? Math.floor(car.pos + SNAP) + 1 : Math.ceil(car.pos - SNAP) - 1;
+    if (next > top || next < 1) {
+      // 端点折返（不消耗预算）
+      car.pos = dir > 0 ? top : 1;
+      car.dir = -dir;
+      continue;
+    }
+    const limit = moveLimit(g, car);
+    const stop = shouldStop(g, car, next);
+    const canReach = limit === null || (dir > 0 ? limit >= next - SNAP : limit <= next + SNAP);
+    let target = next;
+    let willStop = false;
+    let limited = false;
+    if (stop && canReach) {
+      willStop = true;
+    } else if (limit !== null && (dir > 0 ? limit < next - SNAP : limit > next + SNAP)) {
+      target = limit; // 被前车挡住，只能走到限制处
+      limited = true;
+    }
+    // 已经贴在限制处（或更靠近前车）：走不动了
+    if (limited && (dir > 0 ? target <= car.pos + SNAP : target >= car.pos - SNAP)) {
+      blocked = true;
+      break;
+    }
+    const dist = Math.abs(target - car.pos);
+    if (dist <= SNAP) {
+      car.pos = target;
+      car.blocked = 0;
+      if (willStop) {
+        arriveAt(g, car, next);
+        break;
+      }
+      if (limited) {
+        blocked = true;
+        break;
+      }
+      continue;
+    }
+    if (budget + 1e-9 >= dist) {
+      budget -= dist;
+      car.pos = target;
+      car.blocked = 0;
+      if (willStop) {
+        arriveAt(g, car, next);
+        break;
+      }
+      if (limited) {
+        blocked = true; // 贴到前车后面了
+        break;
+      }
+    } else {
+      car.pos += dir * budget;
+      const remain = dist - budget;
+      budget = 0;
+      car.blocked = 0;
+      if (remain <= SNAP) {
+        car.pos = target;
+        if (willStop) {
+          arriveAt(g, car, next);
+          break;
+        }
+        if (limited) {
+          blocked = true;
+          break;
+        }
+      }
+    }
+  }
+  if (blocked) {
+    car.blocked += dt;
+    if (car.blocked >= BOUNCE_TIME) {
+      car.dir = -car.dir;
+      car.blocked = 0;
+      car.flash = Math.max(car.flash, 0.6);
+      car.bounces += 1;
+    }
+  }
+}
+
+// ---------- 升级 ----------
+
+function shaftHasExpress(g, shaftId, parity) {
+  return g.cars.some((c) => c.shaftId === shaftId && c.express === parity);
+}
+
+// 选出一辆可改成快线的轿厢（车内乘客的目的层必须与快线奇偶一致）
+function pickExpressPlan(g) {
+  let oddLoad = 0;
+  let evenLoad = 0;
+  for (const F of g.floors) {
+    if (F.i === 1) continue;
+    const w = F.queue.length + F.crowd * 4 + (F.i >= g.top - 1 ? 0.5 : 0);
+    if (F.i % 2 === 1) oddLoad += w;
+    else evenLoad += w;
+  }
+  const pref = oddLoad >= evenLoad ? 'odd' : 'even';
+  const other = pref === 'odd' ? 'even' : 'odd';
+  const existing = {
+    odd: g.cars.filter((c) => c.express === 'odd').length,
+    even: g.cars.filter((c) => c.express === 'even').length,
+  };
+  let order;
+  if (existing[pref] === 0) order = [pref, other];
+  else if (existing[other] === 0) order = [other, pref];
+  else order = [pref, other];
+  for (const parity of order) {
+    const cands = g.cars.filter(
+      (c) => !c.express && c.passengers.every((p) => (parity === 'odd' ? p.dest % 2 === 1 : p.dest % 2 === 0)),
+    );
+    if (!cands.length) continue;
+    cands.sort((a, b) => {
+      const sa = (shaftHasExpress(g, a.shaftId, parity) ? 8 : 0) + (a.passengers.length ? 1 : 0);
+      const sb = (shaftHasExpress(g, b.shaftId, parity) ? 8 : 0) + (b.passengers.length ? 1 : 0);
+      return sa - sb || a.id - b.id;
+    });
+    return { car: cands[0], parity };
+  }
+  return null;
+}
+
+function hasOpenShaft(g) {
+  return g.shafts.length < RULES.maxShafts;
+}
+
+function canAddExpress(g) {
+  return pickExpressPlan(g) !== null;
+}
+
+function canPlaceCar(g) {
+  return g.cars.length < RULES.maxCars && g.shafts.some((s) => carsInShaft(g, s.id).length < RULES.maxCarsPerShaft);
+}
+
+function upgradeCopy(g, key) {
+  if (key === 'speed') return `所有轿厢运行速度 +15%（当前 ×${g.speedMult.toFixed(2)}）`;
+  if (key === 'capacity') return `每部轿厢多载 4 人（${g.carCap} → ${g.carCap + RULES.capacityStep} 人）`;
+  if (key === 'express') {
+    const plan = pickExpressPlan(g);
+    if (!plan) return UPGRADE_INFO.express.copy;
+    return `把 ${plan.car.id} 号轿厢改成快线：只停${parityName(plan.parity)}和大厅，停站减半`;
+  }
+  if (key === 'shaft') {
+    const next = g.shafts.length + 1;
+    return `再开一条井道（第 ${next} 条，最多 4 条），可再容纳 3 部轿厢`;
+  }
+  if (key === 'car') return `把一部新轿厢放进最空闲的井道（当前 ${g.cars.length} 部，每条井道最多 3 部）`;
+  return UPGRADE_INFO[key]?.copy || '';
+}
+
+function rollUpgrades(g) {
+  const pool = [];
+  if (hasOpenShaft(g)) pool.push(['shaft', g.shafts.length <= 2 ? 3.0 : 2.2]);
+  if (canPlaceCar(g)) pool.push(['car', 3.2]);
+  if (g.speedMult < RULES.maxSpeedMult - 1e-9) pool.push(['speed', 2.8]);
+  if (g.carCap < RULES.maxCapacity) pool.push(['capacity', 2.6]);
+  if (pickExpressPlan(g)) pool.push(['express', 2.0]);
+  pool.push(['maintenance', 1.8]);
+  const picks = [];
+  let guard = 0;
+  while (picks.length < 3 && guard++ < 60) {
+    const remaining = pool.filter(([k]) => !picks.includes(k));
+    if (!remaining.length) break;
+    picks.push(weightedPick(g, remaining));
+  }
+  // 兜底：前期池子一定有 ≥3 种；只有大后期全部升满时才可能不足 3 种，用不限次的“维修工”补齐
+  while (picks.length < 3) picks.push('maintenance');
+  return picks.slice(0, 3).map((k) => ({ key: k, title: UPGRADE_INFO[k].title, copy: upgradeCopy(g, k) }));
+}
+
+function openUpgrade(g) {
+  g.phase = 'upgrade';
+  g.upgradesTaken += 1;
+  g.nextUpgradeAt += RULES.upgradeSeconds;
+  g.pendingUpgrades = rollUpgrades(g);
+  g.drag = null;
+  g.events.push({ type: 'upgradeOpen', n: g.upgradesTaken });
+}
+
+// 直接施加某项升级效果（测试与 chooseUpgrade 共用）
+function grantUpgrade(g, key) {
+  g.events.push({ type: 'upgrade', key });
+  let text = '';
+  if (key === 'shaft') {
+    const s = addShaft(g);
+    if (!s) return '';
+    text = `新井道 ${s.id} 号开通，可再容纳 3 部轿厢`;
+  } else if (key === 'car') {
+    const car = addCar(g);
+    if (!car) return '';
+    text = `新轿厢 ${car.id} 号加入 ${car.shaftId} 号井道`;
+  } else if (key === 'speed') {
+    g.speedMult = Math.min(RULES.maxSpeedMult, Math.round(g.speedMult * RULES.speedStep * 10000) / 10000);
+    text = `全楼提速 15%（当前 ×${g.speedMult.toFixed(2)}）`;
+  } else if (key === 'capacity') {
+    g.carCap = Math.min(RULES.maxCapacity, g.carCap + RULES.capacityStep);
+    text = `轿厢容量 +4（当前 ${g.carCap} 人）`;
+  } else if (key === 'express') {
+    const plan = pickExpressPlan(g);
+    if (!plan) return '';
+    plan.car.express = plan.parity;
+    plan.car.flash = 1;
+    g.events.push({ type: 'express', carId: plan.car.id, parity: plan.parity });
+    text = `${plan.car.id} 号轿厢改为快线：只停${parityName(plan.parity)}和大厅`;
+  } else if (key === 'maintenance') {
+    g.patienceBonus += RULES.maintenanceBonus;
+    for (const F of g.floors) {
+      for (const p of F.queue) {
+        p.patience += RULES.maintenanceBonus;
+        p.patienceMax += RULES.maintenanceBonus;
+      }
+    }
+    for (const c of g.cars) {
+      for (const p of c.passengers) {
+        p.patience += RULES.maintenanceBonus;
+        p.patienceMax += RULES.maintenanceBonus;
+      }
+    }
+    text = `维修工驻场：所有乘客耐心 +10 秒（累计 +${g.patienceBonus} 秒）`;
+  }
+  if (text) toast(g, text);
+  return text;
+}
+
+function chooseUpgrade(g, index) {
+  if (g.phase !== 'upgrade') return false;
+  const opt = g.pendingUpgrades[index];
+  if (!opt) return false;
+  grantUpgrade(g, opt.key);
+  g.pendingUpgrades = [];
+  g.phase = 'playing';
+  return true;
+}
+
+// ---------- 井道 / 轿厢的玩家操作 ----------
+
+function addShaft(g) {
+  if (g.shafts.length >= RULES.maxShafts) return null;
+  const laneOrder = [GEO.LANES[0], GEO.LANES[3], GEO.LANES[1], GEO.LANES[2]];
+  let x = null;
+  for (const c of laneOrder) {
+    if (g.shafts.every((s) => Math.abs(s.x - c) >= 40)) {
+      x = c;
+      break;
+    }
+  }
+  if (x === null) {
+    let best = GEO.SHAFT_MIN_X;
+    let bestGap = -1;
+    for (let px = GEO.SHAFT_MIN_X; px <= GEO.SHAFT_MAX_X; px += 3) {
+      const gap = Math.min(...g.shafts.map((s) => Math.abs(s.x - px)));
+      if (gap > bestGap) {
+        bestGap = gap;
+        best = px;
+      }
+    }
+    x = best;
+  }
+  const s = addShaftAt(g, x);
+  g.events.push({ type: 'shaft', shaftId: s.id, x });
+  return s;
+}
+
+// 在指定井道里找离 near 最近的空层位（与其它轿厢至少相隔 minGap 层）
+function freeFloorInShaft(g, shaftId, near, ignoreCarId = null) {
+  const busy = g.cars.filter((c) => c.shaftId === shaftId && c.id !== ignoreCarId).map((c) => c.pos);
+  const ok = (f) => busy.every((p) => Math.abs(p - f) >= RULES.minGap - 1e-6);
+  for (let d = 0; d <= g.top; d++) {
+    const a = near - d;
+    const b = near + d;
+    if (a >= 1 && a <= g.top && ok(a)) return a;
+    if (d > 0 && b >= 1 && b <= g.top && ok(b)) return b;
+  }
+  return null;
+}
+
+function addCar(g, shaftId = null) {
+  if (g.cars.length >= RULES.maxCars) return null;
+  let shaft = null;
+  if (shaftId != null) {
+    shaft = g.shafts.find((s) => s.id === shaftId);
+    if (!shaft || carsInShaft(g, shaft.id).length >= RULES.maxCarsPerShaft) return null;
+  } else {
+    let bestCount = Infinity;
+    for (const s of g.shafts) {
+      const n = carsInShaft(g, s.id).length;
+      if (n < RULES.maxCarsPerShaft && n < bestCount) {
+        bestCount = n;
+        shaft = s;
+      }
+    }
+    if (!shaft) return null;
+  }
+  const floor = freeFloorInShaft(g, shaft.id, 1);
+  if (floor == null) return null;
+  const car = {
+    id: g.nextCarId++,
+    shaftId: shaft.id,
+    pos: floor,
+    dir: floor >= g.top ? -1 : 1,
+    dwell: 0.45,
+    passengers: [],
+    paused: false,
+    express: null,
+    flash: 1,
+    stops: 0,
+    blocked: 0,
+    bounces: 0,
+    born: g.time,
+  };
+  g.cars.push(car);
+  g.events.push({ type: 'carAdded', carId: car.id, shaftId: shaft.id, floor });
+  return car;
+}
+
+// 拖拽轿厢换井道：落到最近空层位
+function moveCarToShaft(g, carId, shaftId) {
+  const car = g.cars.find((c) => c.id === carId);
+  const shaft = g.shafts.find((s) => s.id === shaftId);
+  if (!car || !shaft) return { moved: false, reason: 'missing' };
+  if (car.shaftId === shaftId) return { moved: false, reason: 'same' };
+  if (carsInShaft(g, shaftId).length >= RULES.maxCarsPerShaft) {
+    toast(g, `${shaftId} 号井道已满（最多 ${RULES.maxCarsPerShaft} 部轿厢）`);
+    return { moved: false, reason: 'full' };
+  }
+  const floor = freeFloorInShaft(g, shaftId, Math.max(1, Math.round(car.pos)));
+  if (floor == null) return { moved: false, reason: 'blocked' };
+  const from = car.shaftId;
+  car.shaftId = shaftId;
+  car.pos = floor;
+  car.flash = Math.max(car.flash, 0.8);
+  if (car.pos <= 1) car.dir = 1;
+  else if (car.pos >= g.top) car.dir = -1;
+  g.events.push({ type: 'carMoved', carId, from, to: shaftId, floor });
+  toast(g, `${carId} 号轿厢改派到 ${shaftId} 号井道`);
+  return { moved: true, floor };
+}
+
+// 点按轿厢：暂停 / 恢复该轿厢
+function toggleCarPause(g, carId) {
+  const car = g.cars.find((c) => c.id === carId);
+  if (!car) return null;
+  car.paused = !car.paused;
+  g.events.push({ type: 'carPaused', carId, paused: car.paused });
+  toast(g, `${carId} 号轿厢${car.paused ? '已暂停调度' : '恢复运行'}`);
+  return car.paused;
+}
+
+// 拖拽井道顶端：改横向位置（与其它井道保持最小间距）
+function moveShaftTo(g, shaftId, x) {
+  const s = g.shafts.find((v) => v.id === shaftId);
+  if (!s) return null;
+  let nx = Math.max(GEO.SHAFT_MIN_X, Math.min(GEO.SHAFT_MAX_X, Math.round(x)));
+  for (const o of g.shafts) {
+    if (o === s) continue;
+    if (Math.abs(nx - o.x) < GEO.SHAFT_GAP) nx = nx >= o.x ? o.x + GEO.SHAFT_GAP : o.x - GEO.SHAFT_GAP;
+  }
+  nx = Math.max(GEO.SHAFT_MIN_X, Math.min(GEO.SHAFT_MAX_X, nx));
+  s.x = nx;
+  return nx;
+}
+
+function carCost(g) {
+  return RULES.carCostBase + RULES.carCostStep * g.boughtCars + RULES.carCostQuad * g.boughtCars * g.boughtCars;
+}
+
+// 用金币加开轿厢（金币主要去向）
+function buyCar(g) {
+  if (!canPlaceCar(g)) {
+    toast(g, '井道已满：每条井道最多 3 部轿厢');
+    return { ok: false, reason: 'full' };
+  }
+  const cost = carCost(g);
+  if (g.coins < cost) return { ok: false, reason: 'coins' };
+  const car = addCar(g);
+  if (!car) return { ok: false, reason: 'full' };
+  g.coins -= cost;
+  g.boughtCars += 1;
+  g.events.push({ type: 'bought', carId: car.id, cost });
+  toast(g, `花 ${cost} 金币加开 ${car.id} 号轿厢（${car.shaftId} 号井道）`);
+  return { ok: true, car, cost };
+}
+
+// 某层最紧急的乘客剩余耐心比例（用于镜头跟随与自动玩家）
+function floorUrgency(g, F) {
+  let minFrac = 1;
+  for (const p of F.queue) {
+    const frac = p.patience / p.patienceMax;
+    if (frac < minFrac) minFrac = frac;
+  }
+  return {
+    waiting: F.queue.length,
+    minFrac,
+    crowd: F.crowd,
+    score: (1 - minFrac) * 1.6 + Math.min(F.queue.length, 14) * 0.05 + F.crowd * 3 + (F.i === 1 ? Math.max(0, F.queue.length - RULES.lobbyLimit) * 0.6 : 0),
+  };
+}
+
+// ---------- src/art.js ----------
+// 模拟电梯 · 极简几何绘制（纸面点阵 + 墨线 + 蓝/橙/金/红强调色）
+// 所有坐标都是世界坐标（0..390, 0..844），由 main.js 负责 DPR 与缩放变换。
+// 渲染层只读取状态（g），不修改任何规则数据。
+
+
+const PALETTE = {
+  bg: '#f2efe6',
+  dot: 'rgba(32, 36, 42, 0.055)',
+  ink: '#20242a',
+  inkSoft: '#5a636e',
+  card: '#fbfaf5',
+  full: '#f4b63f',
+  fullStroke: '#7a4d05',
+  paused: '#dcd8cb',
+  accent: '#1d5fc4',
+  accentWarm: '#e8741c',
+  good: '#2f9e5b',
+  danger: '#d23b2f',
+  gold: '#c9861a',
+  white: '#ffffff',
+};
+
+const ART_FONT = '"Avenir Next", "Helvetica Neue", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif';
+
+function artEaseOutCubic(t) {
+  return 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
+}
+
+function artEaseOutBack(t) {
+  const c1 = 1.70158;
+  const c3 = c1 + 1;
+  const x = Math.min(1, Math.max(0, t));
+  return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+}
+
+function artRoundRect(ctx, x, y, w, h, r) {
+  const rr = Math.max(0, Math.min(r, w / 2, h / 2));
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rr);
+  ctx.arcTo(x + w, y + h, x, y + h, rr);
+  ctx.arcTo(x, y + h, x, y, rr);
+  ctx.arcTo(x, y, x + w, y, rr);
+  ctx.closePath();
+}
+
+function patienceColor(frac) {
+  if (frac > 0.5) return '#2f9e5b';
+  if (frac > 0.25) return '#d08a1c';
+  return '#d23b2f';
+}
+
+// ---------- 背景 ----------
+
+function drawPaper(ctx) {
+  ctx.fillStyle = PALETTE.bg;
+  ctx.fillRect(0, 0, GEO.W, GEO.H);
+  ctx.fillStyle = PALETTE.dot;
+  const step = 34;
+  for (let y = step; y < GEO.H; y += step) {
+    for (let x = step; x < GEO.W; x += step) {
+      ctx.beginPath();
+      ctx.arc(x, y, 1.1, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+}
+
+// ---------- 楼层、墙体、井道 ----------
+
+function drawShell(ctx, g, cam, t) {
+  const top = g.top;
+  const D = buildingHeight(top);
+  const yTop = depthToScreen(D, cam);
+  const yBot = depthToScreen(0, cam);
+
+  // 楼层底色（按类型淡淡着色）
+  for (let i = 1; i <= top; i++) {
+    const yT = depthToScreen(floorTop(i), cam);
+    const yB = depthToScreen(floorBottom(i), cam);
+    if (yT > GEO.VIEW_BOTTOM + 2 || yB < GEO.VIEW_TOP - 2) continue;
+    const F = g.floors[i - 1];
+    ctx.save();
+    ctx.globalAlpha = F.type === 'lobby' ? 0.04 : 0.055;
+    ctx.fillStyle = FLOOR_TYPE_COLORS[F.type];
+    ctx.fillRect(18, yT, 354, yB - yT);
+    ctx.restore();
+  }
+
+  // 加高后的屋顶闪光
+  const growAge = g.time - g.floorAddedAt;
+  if (growAge >= 0 && growAge < 2.6) {
+    const a = 1 - growAge / 2.6;
+    ctx.save();
+    ctx.strokeStyle = `rgba(201, 134, 26, ${0.75 * a})`;
+    ctx.lineWidth = 7;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(16, yTop);
+    ctx.lineTo(374, yTop);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  // 左右墙
+  ctx.strokeStyle = PALETTE.ink;
+  ctx.lineWidth = 4.6;
+  ctx.beginPath();
+  ctx.moveTo(14, yBot);
+  ctx.lineTo(14, yTop);
+  ctx.moveTo(376, yBot);
+  ctx.lineTo(376, yTop);
+  ctx.stroke();
+  // 屋顶与地面
+  ctx.beginPath();
+  ctx.moveTo(11.7, yTop);
+  ctx.lineTo(378.3, yTop);
+  ctx.stroke();
+  ctx.lineWidth = 5.2;
+  ctx.beginPath();
+  ctx.moveTo(7, yBot);
+  ctx.lineTo(383, yBot);
+  ctx.stroke();
+  ctx.restore();
+
+  // 顶部留白处的“加高中”虚影楼层：提示大楼还会继续长高
+  if (yTop - 150 > GEO.VIEW_TOP + 16) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(32, 36, 42, 0.2)';
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([5, 7]);
+    for (let k = 1; k <= 2; k++) {
+      const gy = yTop - k * GEO.FLOOR_H;
+      if (gy < GEO.VIEW_TOP + 22) break;
+      ctx.beginPath();
+      ctx.moveTo(22 + k * 5, gy);
+      ctx.lineTo(368 - k * 5, gy);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(90, 99, 110, 0.8)';
+    ctx.font = `800 10.5px ${ART_FONT}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const ly = Math.max(GEO.VIEW_TOP + 36, yTop - Math.min(2, Math.ceil((yTop - GEO.VIEW_TOP - 40) / GEO.FLOOR_H)) * GEO.FLOOR_H - 16);
+    ctx.fillText(`大楼继续加高中 · 每 ${RULES.floorGrowSeconds} 秒 +${RULES.floorGrowStep} 层`, GEO.W / 2, ly);
+    ctx.restore();
+  }
+
+  // 屋顶小旗（随加高移动，帮助辨认楼顶）
+  if (yTop > GEO.VIEW_TOP - 4 && yTop < GEO.VIEW_BOTTOM - 10) {
+    ctx.save();
+    ctx.strokeStyle = PALETTE.ink;
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(330, yTop);
+    ctx.lineTo(330, yTop - 15);
+    ctx.stroke();
+    ctx.fillStyle = PALETTE.accentWarm;
+    ctx.beginPath();
+    ctx.moveTo(330, yTop - 15);
+    ctx.lineTo(347, yTop - 10);
+    ctx.lineTo(330, yTop - 5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // 楼板线
+  for (let i = 2; i <= top; i++) {
+    const y = depthToScreen(floorBottom(i), cam);
+    if (y < GEO.VIEW_TOP - 2 || y > GEO.VIEW_BOTTOM + 2) continue;
+    ctx.save();
+    if (i === 2) {
+      ctx.strokeStyle = 'rgba(32, 36, 42, 0.42)';
+      ctx.lineWidth = 1.7;
+      ctx.setLineDash([7, 6]);
+    } else {
+      ctx.strokeStyle = 'rgba(32, 36, 42, 0.26)';
+      ctx.lineWidth = 1.3;
+    }
+    ctx.beginPath();
+    ctx.moveTo(16.4, y);
+    ctx.lineTo(373.6, y);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 右侧迷你楼层滚动条（楼比视口高时才出现）
+  const mc = maxCam(g);
+  if (mc > 1 && D > GEO.VIEW_H) {
+    const trackTop = GEO.VIEW_TOP + 14;
+    const trackBot = GEO.VIEW_BOTTOM - 14;
+    const trackH = trackBot - trackTop;
+    const thumbH = Math.max(26, (GEO.VIEW_H / D) * trackH);
+    const thumbY = trackTop + Math.min(1, Math.max(0, 1 - (cam + GEO.VIEW_H) / D)) * (trackH - thumbH);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(32, 36, 42, 0.14)';
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(385, trackTop);
+    ctx.lineTo(385, trackBot);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(32, 36, 42, 0.5)';
+    ctx.lineWidth = 3.4;
+    ctx.beginPath();
+    ctx.moveTo(385, thumbY + 3);
+    ctx.lineTo(385, thumbY + thumbH - 3);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function drawFloorLabels(ctx, g, cam) {
+  const top = g.top;
+  const blink = 0.55 + 0.45 * Math.sin(g.time * 10);
+  for (let i = 1; i <= top; i++) {
+    const cy = depthToScreen(floorCenter(i), cam);
+    if (cy < GEO.VIEW_TOP - 28 || cy > GEO.VIEW_BOTTOM + 28) continue;
+    const F = g.floors[i - 1];
+    const lobby = i === 1;
+    // 编号
+    ctx.save();
+    ctx.font = `800 ${lobby ? 12 : 11.5}px ${ART_FONT}`;
+    ctx.textAlign = lobby ? 'center' : 'right';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = PALETTE.ink;
+    ctx.fillText(lobby ? '大厅' : `${i}F`, lobby ? 36 : 52, cy - 1.5);
+    if (!lobby) {
+      // 类型图形（住宅=方框 / 办公=菱形 / 商场=圆）
+      ctx.translate(25, cy - 1.5);
+      ctx.strokeStyle = FLOOR_TYPE_COLORS[F.type];
+      ctx.lineWidth = 1.9;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      if (F.type === 'residential') {
+        ctx.rect(-3.4, -3.4, 6.8, 6.8);
+      } else if (F.type === 'office') {
+        ctx.moveTo(0, -4.6);
+        ctx.lineTo(4.3, 0);
+        ctx.lineTo(0, 4.6);
+        ctx.lineTo(-4.3, 0);
+        ctx.closePath();
+      } else {
+        ctx.arc(0, 0, 3.9, 0, Math.PI * 2);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 拥挤度条（愤怒离开或大厅超员时出现）
+    if (F.crowd > 0.012) {
+      const frac = Math.min(1, F.crowd);
+      const y = cy + 9;
+      ctx.save();
+      ctx.fillStyle = 'rgba(32, 36, 42, 0.14)';
+      artRoundRect(ctx, 20, y, 32, 3.8, 1.9);
+      ctx.fill();
+      ctx.fillStyle = frac > 0.66 ? PALETTE.danger : frac > 0.33 ? '#c97b1c' : '#5a636e';
+      artRoundRect(ctx, 20, y, Math.max(3.8, 32 * frac), 3.8, 1.9);
+      ctx.fill();
+      if (frac > 0.45) {
+        ctx.globalAlpha = blink;
+        ctx.fillStyle = PALETTE.danger;
+        ctx.font = `900 13px ${ART_FONT}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('!', 58.5, cy - 1);
+      }
+      ctx.restore();
+    }
+  }
+}
+
+function drawShafts(ctx, g, cam, drag) {
+  const yTop = depthToScreen(buildingHeight(g.top), cam);
+  const yBot = depthToScreen(0, cam);
+  for (const s of g.shafts) {
+    // 拖拽轿厢时的目标井道高亮
+    if (drag && drag.mode === 'car' && drag.targetShaftId === s.id) {
+      const valid = drag.targetValid !== false;
+      ctx.save();
+      ctx.fillStyle = valid ? 'rgba(29, 95, 196, 0.10)' : 'rgba(210, 59, 47, 0.09)';
+      artRoundRect(ctx, s.x - 15, GEO.VIEW_TOP + 30, 30, GEO.VIEW_BOTTOM - GEO.VIEW_TOP - 36, 12);
+      ctx.fill();
+      ctx.strokeStyle = valid ? PALETTE.accent : PALETTE.danger;
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([7, 6]);
+      artRoundRect(ctx, s.x - 15, GEO.VIEW_TOP + 30, 30, GEO.VIEW_BOTTOM - GEO.VIEW_TOP - 36, 12);
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(32, 36, 42, 0.12)';
+    ctx.lineWidth = 11;
+    ctx.beginPath();
+    ctx.moveTo(s.x, yBot);
+    ctx.lineTo(s.x, yTop);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(32, 36, 42, 0.9)';
+    ctx.lineWidth = 4.4;
+    ctx.beginPath();
+    ctx.moveTo(s.x, yBot);
+    ctx.lineTo(s.x, yTop);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+// 井道顶端的编号把手（可横向拖拽）
+function drawShaftHandles(ctx, g, drag) {
+  const y = GEO.VIEW_TOP + 42;
+  for (const s of g.shafts) {
+    const active = drag && drag.mode === 'shaft' && drag.shaftId === s.id;
+    const hover = drag && drag.mode === 'car' && drag.targetShaftId === s.id;
+    const r = active || hover ? 11.5 : 10;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(32, 36, 42, 0.5)';
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(s.x, y + r - 1);
+    ctx.lineTo(s.x, y + r + 9);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(s.x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = SHAFT_COLORS[(s.id - 1) % SHAFT_COLORS.length];
+    ctx.fill();
+    ctx.strokeStyle = active ? PALETTE.ink : 'rgba(32, 36, 42, 0.9)';
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+    ctx.fillStyle = PALETTE.white;
+    ctx.font = `800 10.5px ${ART_FONT}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(s.id), s.x, y + 0.7);
+    ctx.restore();
+  }
+}
+
+// ---------- 候梯乘客 ----------
+
+function drawQueue(ctx, g, F, cy, t) {
+  const q = F.queue;
+  if (!q.length) return;
+  const shown = Math.min(q.length, 8);
+  const x0 = GEO.QUEUE_X + 4;
+  for (let k = 0; k < shown; k++) {
+    const p = q[k];
+    const col = k % GEO.QUEUE_COLS;
+    const row = Math.floor(k / GEO.QUEUE_COLS);
+    const x = x0 + col * GEO.QUEUE_DX;
+    const y = cy + (row === 0 ? -6.5 : 9.5);
+    const age = g.time + t - p.born;
+    const sc = age < 0.26 ? artEaseOutBack(age / 0.26) : 1;
+    const frac = Math.max(0, Math.min(1, p.patience / p.patienceMax));
+    const low = frac < 0.2;
+    const jx = low ? Math.sin((g.time + t) * 42 + p.id * 1.7) * 0.9 * ((0.2 - frac) / 0.2) : 0;
+    const up = p.dest > F.i;
+
+    // 耐心条
+    ctx.save();
+    const bw = 12;
+    const by = y + 7.4;
+    ctx.fillStyle = 'rgba(32, 36, 42, 0.15)';
+    artRoundRect(ctx, x - bw / 2, by, bw, 2.5, 1.25);
+    ctx.fill();
+    ctx.fillStyle = patienceColor(frac);
+    artRoundRect(ctx, x - bw / 2, by, Math.max(1.3, bw * frac), 2.5, 1.25);
+    ctx.fill();
+    ctx.restore();
+
+    // 小人：上行 = 蓝色小三角，下行 = 橙色圆点
+    ctx.save();
+    ctx.translate(x + jx, y);
+    ctx.scale(sc, sc);
+    const color = up ? DIR_COLORS.up : DIR_COLORS.down;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    if (up) {
+      const r = 4.7;
+      ctx.moveTo(0, -r);
+      ctx.lineTo(r * 0.98, r * 0.72);
+      ctx.lineTo(-r * 0.98, r * 0.72);
+      ctx.closePath();
+    } else {
+      ctx.arc(0, 0.3, 4.0, 0, Math.PI * 2);
+    }
+    ctx.fill();
+    // 急客：外圈红环
+    if (p.urgent) {
+      ctx.strokeStyle = 'rgba(210, 59, 47, 0.8)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, 6.4, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    // 正在上/下客的脉冲
+    if (F.pulse > 0.02) {
+      ctx.strokeStyle = `rgba(47, 158, 91, ${0.5 * F.pulse})`;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(0, 0, 7.2 + (1 - F.pulse) * 5, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  if (q.length > 8) {
+    ctx.save();
+    ctx.font = `800 11px ${ART_FONT}`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = PALETTE.ink;
+    ctx.fillText(`+${q.length - 8}`, x0 + 4 * GEO.QUEUE_DX - 2, cy + 1.5);
+    ctx.restore();
+  }
+  // 愤怒红叹号（刚有乘客愤怒离开）
+  if (F.angryFlash > 0.02) {
+    const k = 1 - F.angryFlash;
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, F.angryFlash * 1.6);
+    ctx.fillStyle = PALETTE.danger;
+    ctx.beginPath();
+    ctx.arc(x0 + 2 * GEO.QUEUE_DX, cy - 27 - k * 14, 8.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = PALETTE.white;
+    ctx.font = `900 12px ${ART_FONT}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('!', x0 + 2 * GEO.QUEUE_DX, cy - 26 - k * 14);
+    ctx.restore();
+  }
+}
+
+// ---------- 轿厢 ----------
+
+function drawCarBody(ctx, g, car, cx, cy, t, alpha = 1, flashBoost = 0) {
+  const w = GEO.CAR_W;
+  const h = GEO.CAR_H;
+  const full = car.passengers.length >= g.carCap;
+  const born = g.time + t - (car.born ?? -10);
+  const pop = born < 0.3 ? artEaseOutBack(born / 0.3) : 1;
+  const flash = Math.max(car.flash, flashBoost);
+  const s = pop * (1 + flash * 0.09);
+
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.translate(cx, cy);
+  ctx.scale(s, s);
+
+  // 影子
+  ctx.fillStyle = 'rgba(32, 36, 42, 0.16)';
+  artRoundRect(ctx, -w / 2 + 2.2, -h / 2 + 3, w, h, 9.5);
+  ctx.fill();
+
+  // 车体
+  artRoundRect(ctx, -w / 2, -h / 2, w, h, 9.5);
+  ctx.fillStyle = car.paused ? PALETTE.paused : full ? PALETTE.full : PALETTE.card;
+  ctx.fill();
+  ctx.lineWidth = 2.9;
+  ctx.lineJoin = 'round';
+  if (car.paused) {
+    ctx.setLineDash([4.5, 3.5]);
+    ctx.strokeStyle = PALETTE.inkSoft;
+  } else if (car.express) {
+    ctx.strokeStyle = PALETTE.accent;
+  } else {
+    ctx.strokeStyle = PALETTE.ink;
+  }
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // 满载时的内描边
+  if (full && !car.paused) {
+    ctx.strokeStyle = 'rgba(122, 77, 5, 0.45)';
+    ctx.lineWidth = 1.4;
+    artRoundRect(ctx, -w / 2 + 3.2, -h / 2 + 3.2, w - 6.4, h - 6.4, 6.5);
+    ctx.stroke();
+  }
+
+  // 车内乘客点阵：按“离目的层的方向”着色
+  const n = car.passengers.length;
+  if (n > 0) {
+    const cols = g.carCap <= 6 ? 3 : g.carCap <= 10 ? 5 : 6;
+    const rows = Math.ceil(g.carCap / cols);
+    const dx = 4.9;
+    const dy = 4.8;
+    const dw = (cols - 1) * dx;
+    const dh = (rows - 1) * dy;
+    for (let k = 0; k < n; k++) {
+      const p = car.passengers[k];
+      const c = k % cols;
+      const r = Math.floor(k / cols);
+      const px = -dw / 2 + c * dx;
+      const py = -dh / 2 + r * dy + 0.6;
+      const up = p.dest > car.pos;
+      ctx.fillStyle = car.paused ? 'rgba(32, 36, 42, 0.35)' : up ? DIR_COLORS.up : DIR_COLORS.down;
+      ctx.beginPath();
+      ctx.arc(px, py, 1.95, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // 满载角标 / 暂停角标 / 快线角标
+  if (car.paused) {
+    ctx.fillStyle = PALETTE.ink;
+    ctx.beginPath();
+    ctx.arc(w / 2 - 1, -h / 2 + 1, 5.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = PALETTE.card;
+    ctx.fillRect(w / 2 - 3.2, -h / 2 - 1.2, 1.7, 4.6);
+    ctx.fillRect(w / 2 + 1.3, -h / 2 - 1.2, 1.7, 4.6);
+  } else if (car.express) {
+    ctx.fillStyle = PALETTE.accent;
+    ctx.beginPath();
+    ctx.arc(w / 2 - 1.5, -h / 2 + 1.5, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = PALETTE.white;
+    ctx.font = `800 7.6px ${ART_FONT}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(car.express === 'odd' ? '单' : '双', w / 2 - 1.5, -h / 2 + 2.2);
+  }
+
+  // 运行方向小箭头（车厢上方）
+  if (!car.paused) {
+    const ay = -h / 2 - 6.5;
+    ctx.strokeStyle = 'rgba(32, 36, 42, 0.62)';
+    ctx.lineWidth = 2.1;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    if (car.dir > 0) {
+      ctx.moveTo(-3.6, ay + 2.6);
+      ctx.lineTo(0, ay - 1.2);
+      ctx.lineTo(3.6, ay + 2.6);
+    } else {
+      ctx.moveTo(-3.6, ay - 1.6);
+      ctx.lineTo(0, ay + 2.2);
+      ctx.lineTo(3.6, ay - 1.6);
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawCars(ctx, g, cam, t, drag) {
+  for (const car of g.cars) {
+    const shaft = g.shafts.find((s) => s.id === car.shaftId);
+    if (!shaft) continue;
+    const cy = depthToScreen(carDepth(g, car), cam);
+    if (cy < GEO.VIEW_TOP - 40 || cy > GEO.VIEW_BOTTOM + 40) continue;
+    const dragging = drag && drag.mode === 'car' && drag.carId === car.id;
+    if (dragging) {
+      // 原位留下淡淡的虚影
+      ctx.save();
+      ctx.globalAlpha = 0.28;
+      drawCarBody(ctx, g, car, shaft.x, cy, t, 0.55);
+      ctx.restore();
+    } else {
+      drawCarBody(ctx, g, car, shaft.x, cy, t);
+    }
+  }
+}
+
+// 拖动中的轿厢虚影 + 引导线
+function drawCarDrag(ctx, g, cam, t, drag) {
+  if (!drag || drag.mode !== 'car') return;
+  const car = g.cars.find((c) => c.id === drag.carId);
+  if (!car) return;
+  const shaft = g.shafts.find((s) => s.id === car.shaftId);
+  if (!shaft) return;
+  const cy = depthToScreen(carDepth(g, car), cam);
+  const gx = Math.max(30, Math.min(360, drag.x));
+  const valid = drag.targetShaftId != null && drag.targetValid !== false;
+  ctx.save();
+  ctx.strokeStyle = valid ? 'rgba(29, 95, 196, 0.55)' : 'rgba(90, 99, 110, 0.45)';
+  ctx.lineWidth = 2.2;
+  ctx.setLineDash([5, 5]);
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(shaft.x, cy);
+  ctx.lineTo(gx, cy);
+  ctx.stroke();
+  ctx.restore();
+  drawCarBody(ctx, g, { ...car, flash: 0.25 }, gx, cy, t, 0.92, 0.25);
+}
+
+// ---------- 飘字与特效 ----------
+
+function drawFx(ctx, fx) {
+  for (const e of fx) {
+    const k = Math.min(1, e.t / e.dur);
+    ctx.save();
+    ctx.globalAlpha = (1 - k) * 0.9;
+    ctx.strokeStyle = e.color;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(e.x, e.y, e.r0 + (e.r1 - e.r0) * artEaseOutCubic(k), 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function drawFloats(ctx, floats) {
+  for (const f of floats) {
+    const k = Math.min(1, f.t / f.life);
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, 1 - k * k);
+    ctx.font = `800 ${Math.round(f.size || 14)}px ${ART_FONT}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 4.2;
+    ctx.strokeStyle = PALETTE.bg;
+    ctx.lineJoin = 'round';
+    const y = f.y - k * 24;
+    ctx.strokeText(f.text, f.x, y);
+    ctx.fillStyle = f.color || PALETTE.good;
+    ctx.fillText(f.text, f.x, y);
+    ctx.restore();
+  }
+}
+
+// ---------- 主绘制入口 ----------
+
+// options: { cam, timeOffset, floats, fx, drag }
+function draw(ctx, g, options = {}) {
+  const cam = options.cam || 0;
+  const t = options.timeOffset || 0;
+  const drag = options.drag || null;
+  drawPaper(ctx);
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, GEO.VIEW_TOP, GEO.W, GEO.VIEW_H);
+  ctx.clip();
+
+  drawShell(ctx, g, cam, t);
+  drawFloorLabels(ctx, g, cam);
+  drawShafts(ctx, g, cam, drag);
+
+  // 候梯乘客
+  for (let i = 1; i <= g.top; i++) {
+    const cy = depthToScreen(floorCenter(i), cam);
+    if (cy < GEO.VIEW_TOP - 40 || cy > GEO.VIEW_BOTTOM + 40) continue;
+    drawQueue(ctx, g, g.floors[i - 1], cy, t);
+  }
+
+  drawCars(ctx, g, cam, t, drag);
+  drawCarDrag(ctx, g, cam, t, drag);
+  drawShaftHandles(ctx, g, drag);
+  drawFx(ctx, options.fx || []);
+  ctx.restore();
+
+  drawFloats(ctx, options.floats || []);
+
+  // 视口上下分隔线
+  ctx.save();
+  ctx.strokeStyle = 'rgba(32, 36, 42, 0.16)';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(0, GEO.VIEW_TOP + 0.5);
+  ctx.lineTo(GEO.W, GEO.VIEW_TOP + 0.5);
+  ctx.moveTo(0, GEO.VIEW_BOTTOM + 0.5);
+  ctx.lineTo(GEO.W, GEO.VIEW_BOTTOM + 0.5);
+  ctx.stroke();
+  ctx.restore();
+}
+
+// ---------- src/main.js ----------
+// 模拟电梯 · 页面胶水层：世界坐标缩放、指针拖拽/点按、镜头跟随、界面同步、动画循环
+
+
+
+const app = document.getElementById('app');
+const canvas = document.getElementById('stage');
+const ctx = canvas.getContext('2d');
+const BEST_KEY = 'elevator-sim-best-v1';
+const HELP_KEY = 'elevator-sim-help-v1';
+const FIXED = 1 / 60;
+const SPEEDS = [1, 2, 3];
+const params = new URLSearchParams(location.search);
+const fixedSeed = params.has('seed') ? Number(params.get('seed')) >>> 0 || 1 : null;
+
+const el = (id) => document.getElementById(id);
+const ui = {
+  delivered: el('stat-delivered'),
+  combo: el('stat-combo'),
+  floors: el('stat-floors'),
+  coins: el('stat-coins'),
+  time: el('stat-time'),
+  shafts: el('stat-shafts'),
+  phasePill: el('phase-pill'),
+  dockInfo: el('dock-info'),
+  btnBuy: el('btn-buy'),
+  buyLabel: el('buy-label'),
+  buyCost: el('buy-cost'),
+  buyUnit: el('buy-unit'),
+  upgradeLabel: el('upgrade-label'),
+  upgradeTrack: el('upgrade-track'),
+  upgradeFill: el('upgrade-fill'),
+  upgradeCount: el('upgrade-count'),
+  toast: el('toast'),
+  hint: el('hint'),
+  upgrade: el('upgrade'),
+  upgradeTitle: el('upgrade-title'),
+  upgradeSub: el('upgrade-sub'),
+  upgradeOptions: el('upgrade-options'),
+  help: el('help'),
+  paused: el('paused'),
+  over: el('over'),
+  overTitle: el('over-title'),
+  overEyebrow: el('over-eyebrow'),
+  overScore: el('over-score'),
+  overTime: el('over-time'),
+  overBest: el('over-best'),
+  overDetail: el('over-detail'),
+  overNew: el('over-newbest'),
+  btnSpeed: el('btn-speed'),
+  btnPause: el('btn-pause'),
+  btnHelp: el('btn-help'),
+  btnRestart: el('btn-restart'),
+  btnHelpClose: el('btn-help-close'),
+  btnResume: el('btn-resume'),
+  btnRestart2: el('btn-restart-2'),
+  btnRetry: el('btn-retry'),
+  btnDaily: el('btn-daily'),
+};
+
+const UPGRADE_ICONS = {
+  shaft:
+    '<svg viewBox="0 0 44 28" aria-hidden="true"><path d="M11 3 V25 M33 3 V25" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><rect x="16" y="10" width="12" height="9" rx="2.6" fill="none" stroke="currentColor" stroke-width="3"/><path d="M22 6.5 v1.5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
+  car:
+    '<svg viewBox="0 0 44 28" aria-hidden="true"><rect x="7" y="6" width="30" height="17" rx="4.5" fill="none" stroke="currentColor" stroke-width="3.2"/><circle cx="15" cy="13.5" r="1.9" fill="currentColor"/><circle cx="22" cy="13.5" r="1.9" fill="currentColor"/><circle cx="29" cy="13.5" r="1.9" fill="currentColor"/><path d="M22 2.5 l-3.4 3 h6.8 z" fill="currentColor"/></svg>',
+  speed:
+    '<svg viewBox="0 0 44 28" aria-hidden="true"><path d="M4 21 H17 M9 15 H25 M14 9 H33 M30 5 l6 4 -6 4" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  capacity:
+    '<svg viewBox="0 0 44 28" aria-hidden="true"><rect x="5" y="5" width="34" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="3.2"/><circle cx="13" cy="11" r="1.8" fill="currentColor"/><circle cx="22" cy="11" r="1.8" fill="currentColor"/><circle cx="31" cy="11" r="1.8" fill="currentColor"/><circle cx="13" cy="17.5" r="1.8" fill="currentColor"/><circle cx="22" cy="17.5" r="1.8" fill="currentColor"/><circle cx="31" cy="17.5" r="1.8" fill="currentColor"/></svg>',
+  express:
+    '<svg viewBox="0 0 44 28" aria-hidden="true"><path d="M6 5 V23 M16 5 V23 M28 5 V23 M38 5 V23" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="2 4"/><rect x="12" y="9" width="9" height="10" rx="2.4" fill="currentColor"/><path d="M30 8 l5 6 -5 6" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  maintenance:
+    '<svg viewBox="0 0 44 28" aria-hidden="true"><rect x="9" y="4" width="26" height="20" rx="6" fill="none" stroke="currentColor" stroke-width="3.2"/><path d="M22 9 V19 M17 14 H27" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>',
+};
+
+function loadBest() {
+  try {
+    return Math.max(0, Number(localStorage.getItem(BEST_KEY)) || 0);
+  } catch {
+    return 0;
+  }
+}
+
+function saveBest(v) {
+  try {
+    localStorage.setItem(BEST_KEY, String(v));
+  } catch {
+    /* 隐私模式下忽略 */
+  }
+}
+
+let best = loadBest();
+let game = null;
+let viewScale = 1;
+let pxRatio = 2;
+let cam = 0;
+let camTarget = 0;
+let userCamUntil = -1;
+let topRevealUntil = -1;
+let focusFloor = null;
+let speedIdx = 0;
+let accumulator = 0;
+let lastTs = 0;
+let floats = [];
+let fx = [];
+let dragState = null;
+let activePointer = null;
+let helpWasPlaying = false;
+let hintDismissed = false;
+let upgradeKey = '';
+let lastDelivered = 0;
+let lastTimeSec = -1;
+let lastSpeedText = '';
+
+function dailySeed() {
+  const d = new Date();
+  return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+}
+
+function formatTime(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+// ---------- 布局：390×844 设计坐标整体等比缩放 ----------
+
+function layout() {
+  const cw = window.innerWidth || GEO.W;
+  const ch = window.innerHeight || GEO.H;
+  viewScale = Math.min(cw / GEO.W, ch / GEO.H);
+  app.style.transform = `translate(-50%, -50%) scale(${viewScale})`;
+  pxRatio = Math.min(window.devicePixelRatio || 1, 3);
+  const pw = Math.round(GEO.W * pxRatio);
+  const ph = Math.round(GEO.H * pxRatio);
+  if (canvas.width !== pw || canvas.height !== ph) {
+    canvas.width = pw;
+    canvas.height = ph;
+  }
+}
+
+function newGame(kind = '') {
+  const seed = kind === 'daily' ? dailySeed() : fixedSeed ?? (((Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0) || 1);
+  game = createGame(seed, best);
+  game.daily = kind === 'daily';
+  accumulator = 0;
+  upgradeKey = '';
+  lastDelivered = 0;
+  lastTimeSec = -1;
+  activePointer = null;
+  dragState = null;
+  floats = [];
+  fx = [];
+  cam = 0;
+  camTarget = 0;
+  userCamUntil = -1;
+  topRevealUntil = -1;
+  focusFloor = null;
+  hintDismissed = false;
+  ui.help.hidden = true;
+  helpWasPlaying = false;
+  layout();
+  syncUI();
+  render();
+}
+
+// ---------- 坐标换算 ----------
+
+function toWorld(clientX, clientY) {
+  const rect = canvas.getBoundingClientRect();
+  return { x: ((clientX - rect.left) / rect.width) * GEO.W, y: ((clientY - rect.top) / rect.height) * GEO.H };
+}
+
+function toClient(x, y) {
+  const rect = canvas.getBoundingClientRect();
+  return { x: rect.left + (x / GEO.W) * rect.width, y: rect.top + (y / GEO.H) * rect.height };
+}
+
+function render() {
+  ctx.setTransform(pxRatio, 0, 0, pxRatio, 0, 0);
+  draw(ctx, game, { cam, timeOffset: 0, floats, fx, drag: dragPreview() });
+}
+
+function dragPreview() {
+  if (!dragState) return null;
+  if (dragState.mode === 'car') {
+    return { mode: 'car', carId: dragState.carId, x: dragState.x, y: dragState.y, targetShaftId: dragState.targetShaftId, targetValid: dragState.targetValid };
+  }
+  if (dragState.mode === 'shaft') return { mode: 'shaft', shaftId: dragState.shaftId };
+  return null;
+}
+
+// ---------- 命中检测（世界坐标） ----------
+
+function shaftAtX(x, tol) {
+  let hit = null;
+  let bestD = tol;
+  for (const s of game.shafts) {
+    const d = Math.abs(s.x - x);
+    if (d <= bestD) {
+      bestD = d;
+      hit = s;
+    }
+  }
+  return hit;
+}
+
+function carAt(x, y) {
+  for (let i = game.cars.length - 1; i >= 0; i--) {
+    const car = game.cars[i];
+    const shaft = game.shafts.find((s) => s.id === car.shaftId);
+    if (!shaft) continue;
+    const cy = depthToScreen(carDepth(game, car), cam);
+    if (Math.abs(x - shaft.x) <= GEO.CAR_W / 2 + 4 && Math.abs(y - cy) <= GEO.CAR_H / 2 + 5) return car;
+  }
+  return null;
+}
+
+// ---------- 指针：拖轿厢换井道 / 点轿厢暂停 / 拖井道把手 / 上下看楼 ----------
+
+canvas.addEventListener('pointerdown', (e) => {
+  if (game.phase !== 'playing' || activePointer !== null) return;
+  activePointer = e.pointerId;
+  try {
+    canvas.setPointerCapture(e.pointerId);
+  } catch {
+    /* 某些环境不支持捕获 */
+  }
+  const p = toWorld(e.clientX, e.clientY);
+  hintDismissed = true;
+  if (p.y >= GEO.VIEW_TOP + 28 && p.y <= GEO.VIEW_TOP + 58) {
+    const handle = shaftAtX(p.x, 16);
+    if (handle) {
+      dragState = { mode: 'shaft', shaftId: handle.id, grab: p.x - handle.x };
+      e.preventDefault();
+      return;
+    }
+  }
+  const car = carAt(p.x, p.y);
+  if (car) {
+    const shaft = game.shafts.find((s) => s.id === car.shaftId);
+    dragState = {
+      mode: 'car',
+      carId: car.id,
+      grab: p.x - (shaft ? shaft.x : p.x),
+      startX: p.x,
+      startY: p.y,
+      x: p.x,
+      y: p.y,
+      moved: false,
+      startT: performance.now(),
+      targetShaftId: null,
+      targetValid: false,
+    };
+  } else {
+    dragState = { mode: 'pan', startY: p.y, startCam: cam, moved: false };
+  }
+  e.preventDefault();
+});
+
+canvas.addEventListener('pointermove', (e) => {
+  if (e.pointerId !== activePointer || !dragState) return;
+  const p = toWorld(e.clientX, e.clientY);
+  if (dragState.mode === 'car') {
+    if (!dragState.moved && Math.hypot(p.x - dragState.startX, p.y - dragState.startY) > 6) dragState.moved = true;
+    if (dragState.moved) {
+      dragState.x = p.x - dragState.grab;
+      dragState.y = p.y;
+      const target = shaftAtX(p.x, 34);
+      const car = game.cars.find((c) => c.id === dragState.carId);
+      if (target && car) {
+        dragState.targetShaftId = target.id;
+        dragState.targetValid = target.id !== car.shaftId && carsInShaft(game, target.id).length < RULES.maxCarsPerShaft;
+      } else {
+        dragState.targetShaftId = null;
+        dragState.targetValid = false;
+      }
+    }
+  } else if (dragState.mode === 'shaft') {
+    moveShaftTo(game, dragState.shaftId, p.x - dragState.grab);
+  } else if (dragState.mode === 'pan') {
+    const dy = p.y - dragState.startY;
+    if (Math.abs(dy) > 4) dragState.moved = true;
+    if (dragState.moved) {
+      cam = Math.max(0, Math.min(maxCam(game), dragState.startCam - dy));
+      camTarget = cam;
+      userCamUntil = game.time + 5;
+    }
+  }
+  e.preventDefault();
+});
+
+function finishPointer(e, cancelled) {
+  if (e.pointerId !== activePointer) return;
+  activePointer = null;
+  const ds = dragState;
+  dragState = null;
+  if (!ds || cancelled) {
+    if (ds && ds.mode === 'pan' && ds.moved) userCamUntil = game.time + 3;
+    syncUI();
+    render();
+    return;
+  }
+  if (ds.mode === 'car') {
+    const car = game.cars.find((c) => c.id === ds.carId);
+    if (car) {
+      if (!ds.moved) {
+        if (performance.now() - ds.startT < 600) toggleCarPause(game, car.id);
+      } else if (ds.targetShaftId != null) {
+        const res = moveCarToShaft(game, car.id, ds.targetShaftId);
+        if (!res.moved && res.reason === 'same') {
+          game.toast = { text: '拖到另一条井道上松手即可改派', t: 1.6 };
+        }
+      } else {
+        game.toast = { text: '拖到井道上松手才能改派轿厢', t: 1.8 };
+      }
+    }
+  } else if (ds.mode === 'shaft') {
+    const s = game.shafts.find((v) => v.id === ds.shaftId);
+    if (s) {
+      let lane = null;
+      let bestD = 12;
+      for (const lx of GEO.LANES) {
+        const d = Math.abs(s.x - lx);
+        if (d <= bestD) {
+          bestD = d;
+          lane = lx;
+        }
+      }
+      if (lane != null) moveShaftTo(game, s.id, lane);
+    }
+  } else if (ds.mode === 'pan' && ds.moved) {
+    userCamUntil = game.time + 4.5;
+  }
+  drainEvents();
+  advanceFx(0);
+  updateCamera(0.016);
+  render();
+  syncUI();
+}
+
+canvas.addEventListener('pointerup', (e) => finishPointer(e, false));
+canvas.addEventListener('pointercancel', (e) => finishPointer(e, true));
+
+canvas.addEventListener(
+  'wheel',
+  (e) => {
+    if (game.phase !== 'playing') return;
+    cam = Math.max(0, Math.min(maxCam(game), cam - e.deltaY * 0.55));
+    camTarget = cam;
+    userCamUntil = game.time + 3.5;
+    e.preventDefault();
+  },
+  { passive: false },
+);
+
+// ---------- 键盘 ----------
+
+window.addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (!ui.help.hidden) {
+    if (e.code === 'Escape' || e.code === 'Enter') {
+      closeHelp();
+      e.preventDefault();
+    }
+    return;
+  }
+  if (game.phase === 'upgrade') {
+    const map = { Digit1: 0, Numpad1: 0, Digit2: 1, Numpad2: 1, Digit3: 2, Numpad3: 2 };
+    if (e.code in map) {
+      pickUpgrade(map[e.code]);
+      e.preventDefault();
+    }
+    return;
+  }
+  if (game.phase === 'over') {
+    if ((e.code === 'Enter' || e.code === 'Space') && !e.repeat) {
+      newGame();
+      e.preventDefault();
+    }
+    return;
+  }
+  if (e.code === 'KeyP' || e.code === 'Escape') {
+    togglePause();
+    e.preventDefault();
+    return;
+  }
+  if (game.phase === 'paused' && e.code === 'KeyR' && !e.repeat) {
+    newGame();
+    e.preventDefault();
+    return;
+  }
+  if (e.code === 'Space' && !e.repeat) {
+    cycleSpeed();
+    e.preventDefault();
+  }
+});
+
+// ---------- 按钮 ----------
+
+function togglePause() {
+  if (game.phase === 'playing') {
+    pause(game);
+    dragState = null;
+    activePointer = null;
+  } else if (game.phase === 'paused') {
+    resume(game);
+  }
+  syncUI();
+  render();
+}
+
+function cycleSpeed() {
+  speedIdx = (speedIdx + 1) % SPEEDS.length;
+  syncUI();
+}
+
+function pickUpgrade(i) {
+  if (game.phase !== 'upgrade') return false;
+  const ok = chooseUpgrade(game, i);
+  if (ok) {
+    drainEvents();
+    advanceFx(0);
+    upgradeKey = '';
+    updateCamera(0.016);
+    syncUI();
+    render();
+  }
+  return ok;
+}
+
+function openHelp() {
+  if (game.phase === 'playing') {
+    helpWasPlaying = true;
+    pause(game);
+    dragState = null;
+    activePointer = null;
+  } else {
+    helpWasPlaying = false;
+  }
+  ui.help.hidden = false;
+  syncUI();
+}
+
+function closeHelp() {
+  ui.help.hidden = true;
+  if (helpWasPlaying && game.phase === 'paused') resume(game);
+  helpWasPlaying = false;
+  syncUI();
+  render();
+}
+
+ui.btnPause.addEventListener('click', togglePause);
+ui.btnSpeed.addEventListener('click', cycleSpeed);
+ui.btnRestart.addEventListener('click', () => newGame());
+ui.btnHelp.addEventListener('click', openHelp);
+ui.btnHelpClose.addEventListener('click', closeHelp);
+ui.btnResume.addEventListener('click', () => {
+  resume(game);
+  syncUI();
+  render();
+});
+ui.btnRestart2.addEventListener('click', () => newGame());
+ui.btnRetry.addEventListener('click', () => newGame());
+ui.btnDaily.addEventListener('click', () => newGame('daily'));
+ui.btnBuy.addEventListener('click', () => {
+  if (game.phase !== 'playing') return;
+  const r = buyCar(game);
+  if (r.ok) hintDismissed = true;
+  drainEvents();
+  advanceFx(0);
+  syncUI();
+  render();
+});
+
+window.addEventListener('resize', () => {
+  layout();
+  render();
+});
+
+// ---------- 事件 → 视觉反馈（飘字 / 波纹） ----------
+
+function shaftXOf(shaftId) {
+  const s = game.shafts.find((v) => v.id === shaftId);
+  return s ? s.x : GEO.W / 2;
+}
+
+function carPointOf(carId) {
+  const car = game.cars.find((c) => c.id === carId);
+  if (!car) return null;
+  const s = game.shafts.find((v) => v.id === car.shaftId);
+  if (!s) return null;
+  return { x: s.x, y: depthToScreen(carDepth(game, car), cam) };
+}
+
+function addFloat(x, y, text, color, size = 14, life = 0.85) {
+  floats.push({ x, y, text, color, size, life, t: 0 });
+  if (floats.length > 36) floats.shift();
+}
+
+function addRing(x, y, color, r0, r1, dur = 0.45) {
+  fx.push({ x, y, color, r0, r1, dur, t: 0 });
+  if (fx.length > 36) fx.shift();
+}
+
+function drainEvents() {
+  if (!game.events.length) return;
+  for (const e of game.events) {
+    if (e.type === 'delivered') {
+      const pt = carPointOf(e.carId);
+      const x = pt ? pt.x : shaftXOf(1);
+      const y = pt ? pt.y - 22 : depthToScreen(floorCenter(e.floor), cam) - 22;
+      addFloat(x, y, e.bonus ? `+1 连击×${e.combo}` : '+1', e.bonus ? '#c9861a' : '#2f9e5b', e.bonus ? 15 : 14, e.bonus ? 1.05 : 0.8);
+      if (pt) addRing(pt.x, pt.y, '#2f9e5b', 9, 27, 0.42);
+    } else if (e.type === 'exchange') {
+      const pt = carPointOf(e.carId);
+      if (pt) addRing(pt.x, pt.y, 'rgba(32, 36, 42, 0.55)', 12, 25, 0.3);
+    } else if (e.type === 'angry') {
+      const y = depthToScreen(floorCenter(e.floor), cam);
+      addRing(330, y, '#d23b2f', 10, 36, 0.6);
+      addFloat(330, y - 12, '愤怒离开', '#d23b2f', 12, 1.05);
+    } else if (e.type === 'wave') {
+      const y = depthToScreen(floorCenter(e.floor), cam);
+      addRing(330, y, '#e8741c', 10, 40, 0.7);
+      addFloat(330, y - 2, `急客 ×${e.n}`, '#c25a0c', 13, 1.3);
+    } else if (e.type === 'floors') {
+      addFloat(GEO.W / 2, GEO.VIEW_TOP + 82, `大楼加高 +${e.count} 层`, '#1d5fc4', 16, 1.8);
+      topRevealUntil = game.time + 2.6;
+    } else if (e.type === 'carAdded') {
+      const x = shaftXOf(e.shaftId);
+      const y = depthToScreen(floorCenter(e.floor), cam);
+      addFloat(x, y - 24, `新轿厢 ${e.carId} 号`, '#1d5fc4', 13, 1.3);
+    } else if (e.type === 'carMoved') {
+      const x = shaftXOf(e.to);
+      const y = depthToScreen(floorCenter(e.floor), cam);
+      addRing(x, y, '#1d5fc4', 12, 34, 0.5);
+      addFloat(x, y - 24, `→ ${e.to} 号井道`, '#1d5fc4', 12.5, 1.0);
+    } else if (e.type === 'carPaused') {
+      const pt = carPointOf(e.carId);
+      if (pt) addRing(pt.x, pt.y, e.paused ? '#5a636e' : '#2f9e5b', 12, 30, 0.45);
+    } else if (e.type === 'shaft') {
+      addRing(e.x, GEO.VIEW_TOP + 42, '#1d5fc4', 14, 44, 0.7);
+      addFloat(e.x, GEO.VIEW_TOP + 68, `新井道 ${e.shaftId} 号`, '#1d5fc4', 13, 1.4);
+    } else if (e.type === 'express') {
+      const pt = carPointOf(e.carId);
+      if (pt) {
+        addRing(pt.x, pt.y, '#1d5fc4', 12, 36, 0.6);
+        addFloat(pt.x, pt.y - 24, `快线 · ${parityName(e.parity)}`, '#1d5fc4', 12.5, 1.4);
+      }
+    }
+  }
+  game.events.length = 0;
+}
+
+function advanceFx(dt) {
+  if (dt > 0) {
+    for (const f of floats) f.t += dt;
+    for (const e of fx) e.t += dt;
+  }
+  let w = 0;
+  for (let i = 0; i < floats.length; i++) if (floats[i].t < floats[i].life) floats[w++] = floats[i];
+  floats.length = w;
+  w = 0;
+  for (let i = 0; i < fx.length; i++) if (fx[i].t < fx[i].dur) fx[w++] = fx[i];
+  fx.length = w;
+}
+
+// ---------- 镜头：自动跟随最紧急楼层，加高时抬头看新楼层，手动拖动后短暂让位 ----------
+
+function autoFocusDepth() {
+  if (!game) return null;
+  let bestFloor = null;
+  let bestScore = 0;
+  for (const F of game.floors) {
+    const u = floorUrgency(game, F);
+    if (u.waiting === 0 && u.crowd < 0.02) continue;
+    if (u.score > bestScore) {
+      bestScore = u.score;
+      bestFloor = F;
+    }
+  }
+  if (focusFloor) {
+    const cur = game.floors[focusFloor - 1];
+    if (cur) {
+      const u = floorUrgency(game, cur);
+      if ((u.waiting > 0 || u.crowd > 0.02) && u.score >= bestScore - 0.2) return floorCenter(focusFloor);
+    }
+  }
+  focusFloor = bestFloor ? bestFloor.i : null;
+  return bestFloor ? floorCenter(bestFloor.i) : null;
+}
+
+function updateCamera(dt) {
+  const mc = maxCam(game);
+  const manual = game.phase === 'playing' && game.time < userCamUntil;
+  let target = camTarget;
+  if (!manual) {
+    if (game.time < topRevealUntil) {
+      target = mc;
+    } else {
+      const d = autoFocusDepth();
+      if (d != null) target = d - GEO.VIEW_H * 0.44;
+      else target = Math.min(camTarget, mc);
+    }
+  }
+  target = Math.max(0, Math.min(mc, target));
+  camTarget = target;
+  if (manual) return;
+  const k = Math.min(1, dt * 3.8);
+  cam += (camTarget - cam) * k;
+  if (Math.abs(camTarget - cam) < 0.2) cam = camTarget;
+  cam = Math.max(0, Math.min(mc, cam));
+}
+
+// ---------- 界面同步 ----------
+
+function buildUpgrade() {
+  const g = game;
+  ui.upgradeTitle.textContent = `第 ${g.upgradesTaken} 次升级`;
+  ui.upgradeSub.textContent = `已送达 ${g.delivered} 位 · 大楼 ${g.top} 层 · 挑一项，继续运营`;
+  ui.upgradeOptions.innerHTML = '';
+  g.pendingUpgrades.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'upgrade-card';
+    btn.dataset.choice = String(i);
+    btn.dataset.key = opt.key;
+    btn.innerHTML =
+      `<span class="upgrade-art">${UPGRADE_ICONS[opt.key] || ''}</span>` +
+      `<span class="upgrade-text"><strong>${opt.title}</strong><small>${opt.copy}</small></span>` +
+      `<kbd>${i + 1}</kbd>`;
+    btn.addEventListener('click', () => pickUpgrade(i));
+    ui.upgradeOptions.appendChild(btn);
+  });
+}
+
+function syncUI() {
+  const g = game;
+  const phase = g.phase;
+  app.dataset.phase = phase;
+  app.dataset.paused = phase === 'paused' ? 'true' : 'false';
+  app.dataset.speed = String(SPEEDS[speedIdx]);
+  app.dataset.upgrades = String(g.upgradesTaken);
+
+  if (ui.delivered.textContent !== String(g.delivered)) {
+    ui.delivered.textContent = String(g.delivered);
+    if (g.delivered > lastDelivered) {
+      ui.delivered.classList.remove('bump');
+      void ui.delivered.offsetWidth;
+      ui.delivered.classList.add('bump');
+    }
+    lastDelivered = g.delivered;
+  }
+  const showCombo = g.combo >= 2;
+  ui.combo.hidden = !showCombo;
+  if (showCombo) ui.combo.textContent = `连击 ×${g.combo}`;
+  ui.floors.textContent = String(g.top);
+  ui.coins.textContent = String(g.coins);
+  const tsec = Math.floor(g.time);
+  if (tsec !== lastTimeSec) {
+    lastTimeSec = tsec;
+    ui.time.textContent = formatTime(g.time);
+  }
+  ui.shafts.textContent = String(g.shafts.length);
+
+  // 时段胶囊
+  const ph = trafficPhase(g);
+  ui.phasePill.dataset.phase = ph.key;
+  ui.phasePill.textContent = `${ph.name} ${Math.ceil(ph.remain)}s`;
+
+  // 资源与加开轿厢
+  ui.dockInfo.textContent = `${g.shafts.length} 井道 · ${g.cars.length} 轿厢 · 容量 ${g.carCap}${g.speedMult > 1.0001 ? ` · ×${g.speedMult.toFixed(2)}` : ''}`;
+  const cost = carCost(g);
+  const room = canPlaceCar(g);
+  ui.buyCost.textContent = String(cost);
+  if (!room) {
+    ui.buyLabel.textContent = '井道已满';
+    ui.buyCost.hidden = true;
+    ui.buyUnit.hidden = true;
+  } else {
+    ui.buyLabel.textContent = '加开轿厢';
+    ui.buyCost.hidden = false;
+    ui.buyUnit.hidden = false;
+  }
+  ui.btnBuy.disabled = !(phase === 'playing' && room && g.coins >= cost);
+
+  // 升级进度
+  const remain = upgradeRemain(g);
+  ui.upgradeTrack.classList.toggle('near', phase === 'playing' && remain <= 6);
+  ui.upgradeFill.style.width = `${(upgradeProgress(g) * 100).toFixed(1)}%`;
+  ui.upgradeLabel.textContent = phase === 'upgrade' ? '选择升级中…' : `下次升级 ${Math.ceil(remain)}s`;
+  ui.upgradeCount.textContent = `已升级 ${g.upgradesTaken} 次`;
+
+  // 提示条
+  ui.hint.classList.toggle('show', phase === 'playing' && !hintDismissed && g.time < 14 && ui.help.hidden && !g.toast);
+
+  // 消息
+  if (g.toast) {
+    if (ui.toast.textContent !== g.toast.text) ui.toast.textContent = g.toast.text;
+    ui.toast.classList.add('show');
+  } else {
+    ui.toast.classList.remove('show');
+  }
+
+  // 按钮状态
+  const sp = `${SPEEDS[speedIdx]}×`;
+  if (sp !== lastSpeedText) {
+    lastSpeedText = sp;
+    ui.btnSpeed.textContent = sp;
+  }
+  ui.btnPause.textContent = phase === 'paused' ? '继续' : '暂停';
+  ui.btnPause.disabled = !(phase === 'playing' || phase === 'paused');
+
+  // 弹窗
+  ui.upgrade.hidden = phase !== 'upgrade';
+  if (phase === 'upgrade') {
+    const key = `${g.upgradesTaken}|${g.pendingUpgrades.map((o) => o.key).join(',')}`;
+    if (key !== upgradeKey) {
+      upgradeKey = key;
+      buildUpgrade();
+    }
+  } else {
+    upgradeKey = '';
+  }
+  ui.paused.hidden = phase !== 'paused' || !ui.help.hidden;
+  ui.over.hidden = phase !== 'over';
+  if (phase === 'over') {
+    ui.overScore.textContent = String(g.delivered);
+    ui.overTime.textContent = formatTime(g.time);
+    ui.overBest.textContent = String(g.best);
+    ui.overNew.hidden = !g.newBest;
+    if (g.failReason === 'lobby') {
+      ui.overEyebrow.textContent = '大楼瘫痪 · 大厅超员';
+      ui.overTitle.textContent = '大厅挤爆了';
+    } else {
+      ui.overEyebrow.textContent = '大楼瘫痪 · 楼层拥挤';
+      ui.overTitle.textContent = `${g.failFloor ?? '?'} 层挤爆了`;
+    }
+    ui.overDetail.textContent =
+      `坚持 ${formatTime(g.time)} · 送达 ${g.delivered} 位 · 大楼 ${g.top} 层${g.daily ? ' · 每日挑战' : ''}\n` +
+      `最高连击 ×${g.bestCombo} · 愤怒离开 ${g.angryTotal} 位 · 升级 ${g.upgradesTaken} 次`;
+  }
+  if (g.best > best) {
+    best = g.best;
+    saveBest(best);
+  }
+  app.dataset.floor = String(g.top);
+  app.dataset.delivered = String(g.delivered);
+  app.dataset.cars = String(g.cars.length);
+  app.dataset.cam = cam.toFixed(1);
+}
+
+// ---------- 主循环 ----------
+
+function frame(ts) {
+  if (!lastTs) lastTs = ts;
+  let real = (ts - lastTs) / 1000;
+  lastTs = ts;
+  if (real > 0.1) real = 0.1;
+  if (real < 0) real = 0;
+  if (game.phase === 'playing') {
+    accumulator += real * SPEEDS[speedIdx];
+    let guard = 0;
+    while (accumulator >= FIXED && guard++ < 30) {
+      step(game, FIXED);
+      accumulator -= FIXED;
+      if (game.phase !== 'playing') break;
+    }
+    if (guard >= 30 || game.phase !== 'playing') accumulator = 0;
+  } else {
+    accumulator = 0;
+  }
+  drainEvents();
+  advanceFx(real);
+  updateCamera(real);
+  render();
+  syncUI();
+  requestAnimationFrame(frame);
+}
+
+// ---------- 自动化入口（测试与验收用，不改变游戏规则） ----------
+
+function advance(seconds) {
+  const n = Math.max(0, Math.round(seconds / FIXED));
+  for (let i = 0; i < n && game.phase === 'playing'; i++) {
+    step(game, FIXED);
+    drainEvents();
+    advanceFx(FIXED);
+  }
+  drainEvents();
+  for (let i = 0; i < 90; i++) updateCamera(0.05);
+  render();
+  syncUI();
+  return game.phase;
+}
+
+function upgradeClient(i) {
+  const cards = document.querySelectorAll('#upgrade-options .upgrade-card');
+  const node = cards[i];
+  if (!node) return null;
+  const r = node.getBoundingClientRect();
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+}
+
+window.__lift = {
+  get game() {
+    return game;
+  },
+  newGame,
+  advance,
+  chooseUpgrade(i) {
+    return pickUpgrade(i);
+  },
+  upgradeClient,
+  carClient(id) {
+    const car = game.cars.find((c) => c.id === id);
+    if (!car) return null;
+    const s = game.shafts.find((v) => v.id === car.shaftId);
+    if (!s) return null;
+    return toClient(s.x, depthToScreen(carDepth(game, car), cam));
+  },
+  // 拖动目标点：另一条井道在当前轿厢高度上的位置
+  carDropClient(id, shaftId) {
+    const car = game.cars.find((c) => c.id === id);
+    const s = game.shafts.find((v) => v.id === shaftId);
+    if (!car || !s) return null;
+    return toClient(s.x, depthToScreen(carDepth(game, car), cam));
+  },
+  shaftHandleClient(id) {
+    const s = game.shafts.find((v) => v.id === id);
+    if (!s) return null;
+    return toClient(s.x, GEO.VIEW_TOP + 42);
+  },
+  pointClient(x, y) {
+    return toClient(x, y);
+  },
+  dragInfo() {
+    if (!dragState) return null;
+    return { mode: dragState.mode, carId: dragState.carId ?? null, shaftId: dragState.shaftId ?? null, moved: !!dragState.moved, targetShaftId: dragState.targetShaftId ?? null, targetValid: !!dragState.targetValid };
+  },
+  setSpeed(n) {
+    const i = SPEEDS.indexOf(n);
+    if (i >= 0) speedIdx = i;
+    syncUI();
+    return SPEEDS[speedIdx];
+  },
+  togglePause,
+  openHelp,
+  closeHelp,
+  render,
+  syncUI,
+  get cam() {
+    return cam;
+  },
+  get view() {
+    return { scale: viewScale, dpr: pxRatio, cam, camTarget, userCamUntil, maxCam: maxCam(game) };
+  },
+};
+
+// ---------- 启动 ----------
+
+newGame();
+render();
+syncUI();
+requestAnimationFrame(frame);
+try {
+  if (!localStorage.getItem(HELP_KEY)) {
+    localStorage.setItem(HELP_KEY, '1');
+    openHelp();
+  }
+} catch {
+  /* 忽略隐私模式 */
+}
+
+})();
+</script>
+</body>
+</html>

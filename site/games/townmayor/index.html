@@ -1,0 +1,2297 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><script src="../../game-host.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="theme-color" content="#f2efe6">
+  <title>边陲镇长 · 西幻小镇经营</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f2efe6'/%3E%3Cpath d='M10 46h44M16 46V28l16-12 16 12v18M26 46V34h12v12' fill='none' stroke='%2320242a' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <style>
+:root {
+  --paper: #f2efe6; --card: #fbfaf5; --ink: #20242a; --soft: #5c6570; --line: rgba(32,36,42,.14);
+  --gold: #f0b322; --red: #e2402f; --green: #2f9e5b; --blue: #1f74c8; --purple: #8657c9;
+  --font: "Avenir Next", "Helvetica Neue", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  --panel-h: 55%;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #e4e0d4; color: var(--ink); font-family: var(--font); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+#app { position: fixed; inset: 0; overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+#stage { position: absolute; inset: 0; display: block; }
+
+/* ---------- 场景列内的 HUD / 目标 / 日志 / toast ----------
+   竖屏：占据面板上方区域（场景高约 45%），内部纵向流式排列，互不遮挡；
+   横屏：见文末 @media (orientation: landscape) 覆盖为左侧 46% 列。 */
+.scene-ui { position: absolute; z-index: 5; top: 0; left: 0; right: 0; bottom: var(--panel-h); display: flex; flex-direction: column; gap: 4px; padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 0; pointer-events: none; }
+.hud { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; pointer-events: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; max-width: 60%; }
+.chip { display: inline-flex; align-items: center; gap: 3px; padding: 3px 7px; border: 1.5px solid var(--ink); border-radius: 999px; background: rgba(251,250,245,.92); font-size: 11px; font-weight: 700; box-shadow: 1.5px 1.5px 0 rgba(32,36,42,.75); white-space: nowrap; }
+.chip i { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--ink); display: inline-block; }
+.chip b { font-weight: 800; font-variant-numeric: tabular-nums; }
+.hud-right { display: flex; align-items: center; gap: 5px; justify-content: flex-end; flex-wrap: wrap; pointer-events: auto; }
+.clock { font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 999px; background: rgba(32,36,42,.82); color: var(--paper); white-space: nowrap; }
+.rep-pill { font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 999px; background: rgba(134,87,201,.92); color: #fff; white-space: nowrap; }
+.chip-btn { border: 1.5px solid var(--ink); background: var(--card); border-radius: 999px; padding: 4px 9px; font: inherit; font-size: 11px; font-weight: 800; cursor: pointer; box-shadow: 1.5px 1.5px 0 var(--ink); white-space: nowrap; }
+.chip-btn:active { transform: translate(1px,1px); box-shadow: none; }
+.goal { align-self: center; max-width: 100%; padding: 3px 11px; border: 1.5px solid var(--ink); border-radius: 999px; background: rgba(251,250,245,.92); font-size: 11px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; box-shadow: 1.5px 1.5px 0 rgba(32,36,42,.22); }
+.ticker { pointer-events: none; display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }
+.ticker div { font-size: 10.5px; line-height: 1.3; color: var(--ink); background: rgba(251,250,245,.78); border-radius: 7px; padding: 2px 7px; max-width: 86%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ticker b { color: var(--soft); font-weight: 700; margin-right: 2px; }
+.ticker .log-good { border-left: 3px solid var(--green); }
+.ticker .log-gold { border-left: 3px solid var(--gold); }
+.ticker .log-warn { border-left: 3px solid var(--red); }
+.ticker .log-prod { border-left: 3px solid var(--blue); }
+.toast { position: absolute; z-index: 8; left: 50%; bottom: 8px; transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; opacity: 0; transition: opacity .16s; pointer-events: none; white-space: nowrap; max-width: 94%; overflow: hidden; text-overflow: ellipsis; }
+.toast.show { opacity: 1; }
+
+/* ---------- 经营面板（竖屏默认：底部 55%） ---------- */
+.panel { position: absolute; z-index: 6; left: 50%; transform: translateX(-50%); bottom: 0; width: min(100vw, 540px); height: var(--panel-h); display: flex; flex-direction: column; background: var(--paper); border: 2px solid var(--ink); border-bottom: 0; border-radius: 18px 18px 0 0; box-shadow: 0 -4px 0 rgba(32,36,42,.12); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.tabs { display: flex; gap: 6px; padding: 9px 12px 7px; border-bottom: 1.5px solid var(--line); }
+.tabs button { position: relative; flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 7px 6px; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--card); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+.tabs button i { font-style: normal; font-size: 10px; font-weight: 800; background: rgba(32,36,42,.1); border-radius: 999px; padding: 1px 6px; }
+.tabs button.active { background: var(--ink); color: var(--paper); }
+.tabs button.active i { background: rgba(251,250,245,.25); }
+.tabs button.hot::after { content: ''; position: absolute; top: -1px; right: 4px; width: 8px; height: 8px; border-radius: 50%; background: var(--red); border: 1.5px solid var(--ink); }
+.content { flex: 1; overflow-y: auto; padding: 10px 12px 16px; -webkit-overflow-scrolling: touch; }
+.hint { color: var(--soft); font-size: 11.5px; line-height: 1.45; margin: 0 0 8px; }
+.hint.pad { margin-bottom: 8px; }
+.bar-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 7px; }
+.sub-h { margin: 12px 0 6px; font-size: 12px; color: var(--soft); letter-spacing: .06em; }
+.sub-h small { font-size: 10.5px; font-weight: 700; letter-spacing: 0; opacity: .85; margin-left: 4px; }
+button.primary { border: 2px solid var(--ink); background: var(--ink); color: var(--paper); border-radius: 999px; padding: 9px 16px; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 2.5px 2.5px 0 rgba(32,36,42,.3); }
+button.primary.sm { padding: 6px 12px; font-size: 12.5px; }
+button.primary small, .hero-btns button small, .plot button small, .commission button small { font-size: 10px; font-weight: 700; opacity: .78; }
+button.primary:disabled, button:disabled { opacity: .42; cursor: default; }
+kbd { border: 1.5px solid var(--ink); border-radius: 6px; padding: 1px 6px; font: inherit; font-size: 11px; font-weight: 800; background: var(--card); color: var(--ink); }
+
+.pity-hint { font-size: 11px; line-height: 1.4; color: var(--soft); background: rgba(240,179,34,.16); border: 1px dashed rgba(32,36,42,.3); border-radius: 9px; padding: 4px 8px; margin-bottom: 8px; }
+.pity-hint b { color: var(--ink); font-weight: 800; }
+
+.hero { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 9px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); margin-bottom: 7px; }
+.hero.selected { border-color: var(--ink); box-shadow: 2px 2px 0 var(--ink); }
+.hero.away { opacity: .72; }
+.hero-badge { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 2px solid; display: grid; place-items: center; font-size: 9px; font-weight: 800; background: var(--paper); }
+.hero-main { flex: 1; min-width: 150px; }
+.hero-line { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.hero-line strong { font-size: 14px; }
+.hero-line em { font-style: normal; font-size: 11px; font-weight: 800; }
+.hero-line .power { font-size: 11px; font-weight: 800; background: rgba(240,179,34,.25); border: 1px solid rgba(32,36,42,.25); border-radius: 999px; padding: 1px 7px; }
+.hero-main small { display: block; font-size: 10.5px; color: var(--soft); line-height: 1.4; margin-top: 2px; }
+.away-tag { color: var(--purple); }
+.hero-btns { display: flex; gap: 5px; flex-wrap: wrap; }
+.hero-btns button, .plot button, .commission button { border: 1.5px solid var(--ink); background: var(--paper); border-radius: 9px; padding: 5px 8px; font: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; color: var(--ink); }
+.hero-btns button.go { background: var(--gold); }
+
+/* ---------- 委托板 ---------- */
+.board-head { display: flex; align-items: baseline; justify-content: space-between; }
+.board-head .sub-h { margin-top: 0; }
+.commission { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 7px 9px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); margin-bottom: 6px; }
+.commission.done { border-color: var(--green); background: rgba(47,158,91,.08); }
+.commission-main { flex: 1; min-width: 130px; }
+.commission-main strong { display: block; font-size: 12.5px; }
+.commission-main small { display: block; font-size: 10.5px; color: var(--soft); line-height: 1.4; margin-top: 1px; }
+.commission button.primary.sm { padding: 5px 10px; font-size: 11.5px; }
+
+.region { border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); padding: 9px 10px; margin-bottom: 8px; }
+.region.far { border-color: rgba(134,87,201,.5); background: linear-gradient(180deg, rgba(134,87,201,.08), var(--card)); }
+.region.locked { opacity: .68; border-style: dashed; }
+.region-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+.region-head strong { font-size: 14px; }
+.region-req { font-size: 10.5px; color: var(--soft); font-weight: 700; white-space: nowrap; }
+.region-desc { display: block; font-size: 11px; color: var(--soft); margin: 2px 0 4px; line-height: 1.4; }
+.region-meta { font-size: 11px; font-weight: 700; }
+.region-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.pill { font-size: 10.5px; font-weight: 800; border-radius: 999px; padding: 2px 8px; border: 1.5px solid var(--ink); background: var(--paper); white-space: nowrap; }
+.pill.good { background: rgba(47,158,91,.18); border-color: var(--green); }
+.pill.warn { background: rgba(226,64,47,.14); border-color: var(--red); }
+
+.plots { display: flex; flex-direction: column; gap: 7px; }
+.plot { border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); padding: 8px 10px; }
+.plot.empty { border-style: dashed; background: rgba(251,250,245,.6); }
+.plot-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 3px; }
+.plot-head strong { font-size: 13.5px; }
+.plot-head strong small { font-size: 10.5px; color: var(--soft); font-weight: 700; }
+.plot > small { display: block; font-size: 10.5px; color: var(--soft); line-height: 1.45; }
+.build-opts { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+
+/* ---------- 弹窗（开场 / 事件） ---------- */
+.modal { position: absolute; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(242,239,230,.72); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
+.card { width: min(430px, 100%); max-height: calc(100% - 16px); overflow: auto; background: var(--card); border: 2px solid var(--ink); border-radius: 22px; box-shadow: 7px 7px 0 var(--ink); padding: 22px 20px 18px; animation: pop .24s cubic-bezier(.2,.9,.3,1.2); }
+@keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
+.eyebrow { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .16em; color: var(--soft); }
+.card h1 { margin: 6px 0 6px; font-size: 30px; font-weight: 800; letter-spacing: -.01em; }
+.card h2 { margin: 4px 0 6px; font-size: 24px; font-weight: 800; }
+.card .sub { margin: 0 0 10px; font-size: 13px; color: var(--soft); line-height: 1.55; }
+.intro-list { margin: 0 0 14px; padding-left: 18px; font-size: 12px; color: var(--soft); line-height: 1.55; }
+.intro-list b { color: var(--ink); }
+.intro-list li { margin-bottom: 4px; }
+.event-card { width: min(440px, 100%); border-color: var(--ink); }
+.event-card .eyebrow { color: var(--red); letter-spacing: .12em; }
+.event-choices { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.event-choice { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; text-align: left; padding: 10px 12px; border: 2px solid var(--ink); border-radius: 14px; background: var(--paper); font: inherit; color: var(--ink); cursor: pointer; box-shadow: 2px 2px 0 rgba(32,36,42,.22); }
+.event-choice strong { font-size: 13px; font-weight: 800; }
+.event-choice small { font-size: 11px; font-weight: 700; color: var(--soft); }
+.event-choice:active:not(:disabled) { transform: translate(1px,1px); box-shadow: none; }
+.event-choice:disabled { opacity: .45; cursor: default; }
+
+/* ---------- 竖屏小屏兜底 ---------- */
+@media (max-width: 360px) {
+  .chip { font-size: 10px; padding: 2px 6px; }
+  .card h1 { font-size: 25px; }
+  .tabs button { font-size: 12px; }
+}
+@media (max-height: 620px) and (orientation: portrait) {
+  :root { --panel-h: 58%; }
+  .card { padding: 16px 15px 14px; }
+  .card h1 { font-size: 24px; }
+}
+
+/* ---------- 横屏：左 46% 小镇场景，右 54% 经营面板 ---------- */
+@media (orientation: landscape) {
+  .scene-ui {
+    right: auto; bottom: 0; width: 46%;
+    padding: calc(6px + env(safe-area-inset-top, 0px)) 10px 0 calc(10px + env(safe-area-inset-left, 0px));
+  }
+  .hud { flex-direction: column; align-items: stretch; gap: 4px; }
+  .chips { max-width: 100%; flex-wrap: wrap; gap: 3px; }
+  .chip { font-size: 10px; padding: 2px 5px; gap: 2px; box-shadow: 1px 1px 0 rgba(32,36,42,.75); }
+  .chip i { width: 6px; height: 6px; }
+  .hud-right { justify-content: flex-start; flex-wrap: wrap; gap: 4px; }
+  .clock, .rep-pill { font-size: 10px; padding: 3px 7px; }
+  .chip-btn { font-size: 10px; padding: 3px 7px; box-shadow: 1px 1px 0 var(--ink); }
+  .goal { align-self: flex-start; max-width: 100%; font-size: 10.5px; padding: 3px 9px; box-shadow: 1px 1px 0 rgba(32,36,42,.22); }
+  .ticker div { font-size: 10px; max-width: 100%; }
+  .toast { bottom: 12px; max-width: 96%; white-space: normal; text-align: center; font-size: 11px; padding: 5px 11px; border-radius: 12px; }
+
+  .panel {
+    left: 46%; right: 0; top: 0; bottom: 0; width: auto; height: 100%; transform: none;
+    border: 0; border-left: 2px solid var(--ink); border-radius: 0; box-shadow: none;
+    padding-right: env(safe-area-inset-right, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .tabs { padding: 8px 10px 7px; gap: 5px; }
+  .tabs button { padding: 6px 6px; font-size: 12.5px; }
+  .content { padding: 8px 12px 18px; }
+  .sub-h { margin: 9px 0 5px; }
+  .card { padding: 14px 16px 13px; box-shadow: 5px 5px 0 var(--ink); }
+  .card h1 { font-size: 24px; margin: 3px 0 4px; }
+  .card h2 { font-size: 20px; margin: 2px 0 4px; }
+  .card .sub { font-size: 12px; margin-bottom: 7px; line-height: 1.45; }
+  .intro-list { font-size: 11.5px; margin-bottom: 9px; line-height: 1.45; }
+  .intro-list li { margin-bottom: 2px; }
+  .event-choice { padding: 8px 11px; }
+}
+
+/* 收藏 / 每日目标 */
+.daily-card { border: 1.5px solid var(--ink); border-radius: 12px; background: var(--card); padding: 9px 10px; margin-bottom: 10px; }
+.daily-card.ready { box-shadow: 2px 2px 0 var(--ink); }
+.daily-card.done { opacity: .78; }
+.daily-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.daily-bar { height: 8px; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--paper); overflow: hidden; margin: 7px 0 6px; }
+.daily-bar i { display: block; height: 100%; background: var(--green); }
+.daily-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.daily-foot small { opacity: .8; }
+.treasure-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; margin-bottom: 8px; }
+.treasure { display: flex; flex-direction: column; gap: 2px; padding: 6px 8px; border: 1.5px dashed var(--line); border-radius: 10px; background: var(--card); opacity: .62; }
+.treasure.has { border-style: solid; border-color: var(--ink); opacity: 1; box-shadow: 2px 2px 0 rgba(32,36,42,.18); }
+.treasure strong { font-size: 12px; }
+.treasure small { font-size: 10px; opacity: .8; }
+.codex-list { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+.codex-item { font-size: 11px; font-weight: 800; padding: 3px 8px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--card); }
+.achv-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px; }
+.achv { display: flex; flex-direction: column; gap: 2px; padding: 6px 9px; border: 1.5px dashed var(--line); border-radius: 10px; background: var(--card); opacity: .66; }
+.achv.done { border-style: solid; border-color: var(--ink); opacity: 1; background: #f6f1df; }
+.achv strong { font-size: 12px; }
+.achv small { font-size: 10px; opacity: .82; }
+</style>
+</head>
+<body>
+<main id="app" data-started="no">
+  <canvas id="stage" aria-label="边陲小镇场景"></canvas>
+
+  <div class="scene-ui">
+    <header class="hud">
+      <div id="chips" class="chips" aria-label="资源"></div>
+      <div class="hud-right">
+        <span id="clock" class="clock">第 1 天 · 清晨</span>
+        <span id="rep" class="rep-pill">声望 0 · 等级 1</span>
+        <button id="btn-speed" class="chip-btn" type="button">1x</button>
+        <button id="btn-pause" class="chip-btn" type="button">⏸ 暂停</button>
+        <button id="btn-restart" class="chip-btn" type="button">重开</button>
+      </div>
+    </header>
+    <div id="goal" class="goal" aria-live="polite"></div>
+    <div id="ticker" class="ticker" aria-live="polite"></div>
+    <div id="toast" class="toast" role="status"></div>
+  </div>
+
+  <section class="panel" aria-label="经营面板">
+    <nav id="tabs" class="tabs" role="tablist"></nav>
+    <div id="content" class="content"></div>
+  </section>
+
+  <section id="event-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="event-title" hidden>
+    <div class="card event-card">
+      <p class="eyebrow">小镇事件 · 二选一</p>
+      <h2 id="event-title">事件</h2>
+      <p id="event-text" class="sub"></p>
+      <div id="event-choices" class="event-choices"></div>
+    </div>
+  </section>
+
+  <section id="intro" class="modal" aria-labelledby="intro-title">
+    <div class="card">
+      <p class="eyebrow">西幻小镇经营 · 横屏优先</p>
+      <h1 id="intro-title">边陲镇长</h1>
+      <p class="sub">曾经的冒险者，如今卸甲回镇当镇长。酒馆里总有慕名而来的冒险者：战士、狂战士、牧师、法师、游侠——招募他们、培养进阶，再派去探索森林、矿洞、遗迹与火山，解锁更大的地域、带回魔晶与材料；用木材、矿石、草药建设小镇，锻造武器、炼制药剂，卖给冒险者赚取金币。</p>
+      <ul class="intro-list">
+        <li><b>招募与保底</b>：30 金招募一位，稀有度 凡品→良才→奇才→天骄；10 抽必出良才+，50 抽必出天骄；金币升级，魔晶+金币进阶（最高 5 阶）。</li>
+        <li><b>探索与委托</b>：派冒险者探索低语森林、铁脊矿洞……满 2 次解锁下一地域；每天委托板刷新 2–3 个委托，上缴商品或探索完成换金币与声望，声望越高越易招到奇才/天骄。</li>
+        <li><b>小镇与事件</b>：解锁地域会扩建地块、扩容名册；建采集/加工/商铺自动经营；每 5 天触发一次二选一事件，进度自动存档。</li>
+      </ul>
+      <button id="btn-start" class="primary" type="button">开始经营 <kbd>Enter</kbd></button>
+    </div>
+  </section>
+</main>
+<script>
+(function () {
+'use strict';
+// ---------- src/model.js ----------
+// 边陲镇长 · 纯规则模拟
+// 冒险者 = 概率招募的“主角”单位（稀有度 / 等级 / 进阶），派去探索秘境解锁新区域、带回新资源；
+// 小镇靠建筑采集、加工、商铺售卖赚钱，再投入招募与培养。
+// 耐玩系统：每日委托板、声望等级（影响稀有度权重）、招募保底、每 5 天二选一事件、存档、离线收益。
+// 只维护数值与状态；随机性全部来自 g.rng（同种子可复现）。
+
+const DAY_SECONDS = 9; // 一天的真实秒数（1x 速度）
+const ROSTER_LIMIT = 12;
+const RECRUIT_COST = 30;
+const MAX_STAGE = 4;
+const LEVEL_PER_STAGE = 5;
+const SAVE_KEY = 'town-mayor-save-v1';
+const EVENT_EVERY_DAYS = 5;
+const PITY_TEN = 10; // 连续 10 抽未出良才及以上 → 第 10 抽必出 ≥良才
+const PITY_FIFTY = 50; // 连续 50 抽未出天骄 → 第 50 抽必出天骄
+const OFFLINE_MAX_DAYS = 12; // 离线最多折算 12 天（每 10 秒折 1 天）
+
+const RES_NAMES = { wood: '木材', ore: '矿石', herb: '草药', crystal: '魔晶' };
+const GOODS = {
+  weapon: { name: '武器', price: 28 },
+  elixir: { name: '药剂', price: 18 },
+};
+
+// 稀有度：1 凡品 / 2 良才 / 3 奇才 / 4 天骄
+const RARITIES = {
+  1: { name: '凡品', stars: 1, color: '#7d8794', weight: 50 },
+  2: { name: '良才', stars: 2, color: '#2f9e5b', weight: 32 },
+  3: { name: '奇才', stars: 3, color: '#1f74c8', weight: 14 },
+  4: { name: '天骄', stars: 4, color: '#8657c9', weight: 4 },
+};
+
+const CLASSES = {
+  warrior: { name: '战士', color: '#e2402f', bonus: 'ore', desc: '秘境中多带回 矿石' },
+  berserker: { name: '狂战士', color: '#ee7d1f', bonus: 'crystal', desc: '秘境中多带回 魔晶' },
+  priest: { name: '牧师', color: '#f0b322', bonus: 'herb', desc: '秘境中多带回 草药' },
+  mage: { name: '法师', color: '#8657c9', bonus: 'crystal', desc: '秘境中多带回 魔晶' },
+  ranger: { name: '游侠', color: '#2f9e5b', bonus: 'wood', desc: '秘境中多带回 木材' },
+};
+const CLASS_IDS = Object.keys(CLASSES);
+
+const GIVEN = ['艾德温', '布兰卡', '塞德里克', '罗兰', '伊莎', '格温', '奥托', '希尔达', '马库斯', '莉亚', '加雷斯', '薇薇安', '奥斯温', '芙蕾雅', '巴尔德', '莫甘娜', '雷纳德', '艾琳'];
+const EPITHETS = ['石盾', '铁誓', '晨星', '夜风', '银弓', '红须', '霜刃', '灰袍', '狮心', '渡鸦', '金穗', '远行者', '圣印', '战歌'];
+
+const BUILDINGS = {
+  lumber: { name: '伐木场', glyph: 'lumber', cost: { gold: 30 }, up: { gold: 50, wood: 8 }, maxLevel: 2, desc: '每天产出 4×等级 木材。' },
+  mine: { name: '矿场', glyph: 'mine', cost: { gold: 34 }, up: { gold: 55, ore: 8 }, maxLevel: 2, desc: '每天产出 3×等级 矿石。' },
+  herb: { name: '药圃', glyph: 'herb', cost: { gold: 26 }, up: { gold: 45, herb: 8 }, maxLevel: 2, desc: '每天产出 3×等级 草药。' },
+  smith: { name: '铁匠铺', glyph: 'smith', cost: { gold: 45, wood: 8, ore: 10 }, up: { gold: 80, ore: 14 }, maxLevel: 2, desc: '每天消耗 1木+2矿，锻造 1×等级 件武器。' },
+  alchemy: { name: '炼金坊', glyph: 'alchemy', cost: { gold: 40, wood: 8, herb: 8 }, up: { gold: 75, herb: 12 }, maxLevel: 2, desc: '每天消耗 1木+2草，炼制 1×等级 瓶药剂。' },
+  market: { name: '商铺', glyph: 'market', cost: { gold: 40, wood: 8 }, up: { gold: 70, wood: 10 }, maxLevel: 2, desc: '每天最多卖出 2×等级 件货物；2 级售价 +20%。' },
+};
+const BUILD_IDS = ['lumber', 'mine', 'herb', 'smith', 'alchemy', 'market'];
+
+const REGIONS = [
+  { id: 'grove', name: '低语森林', req: 18, days: 1, clearNeed: 2, desc: '薄雾弥漫的古老林场，木草丰茂。', loot: { wood: [5, 8], herb: [2, 3], ore: [1, 2] } },
+  { id: 'ridge', name: '铁脊矿洞', req: 36, days: 1, clearNeed: 2, desc: '矮人旧矿道，魔晶在岩缝里闪着微光。', loot: { ore: [5, 8], crystal: [1, 2], wood: [1, 2] } },
+  { id: 'valley', name: '迷雾沼泽', req: 56, days: 2, clearNeed: 2, desc: '毒雾与药草共生的湿地，草药最丰。', loot: { herb: [6, 9], crystal: [1, 2], ore: [1, 2] } },
+  { id: 'ruins', name: '银月遗迹', req: 80, days: 2, clearNeed: 2, desc: '上古符文的残垣，魔晶成簇。', loot: { crystal: [3, 5], ore: [2, 3], herb: [1, 2] } },
+  { id: 'abyss', name: '龙息火山', req: 104, days: 2, clearNeed: 99, desc: '巨龙沉眠的火山口，魔晶如雨，暗藏凶险。', loot: { crystal: [5, 8], herb: [3, 4], ore: [3, 4] } },
+];
+const FAR_PREFIX = ['灰烬', '寒霜', '血色', '幽影', '风暴', '龙眠', '古老', '诅咒', '银月', '黑曜', '苍穹', '碎星'];
+const FAR_SUFFIX = ['荒原', '峡谷', '密林', '沼泽', '火山', '冰原', '废墟', '地窟', '湖畔', '古堡'];
+const FAR_LOOT_ORDER = ['crystal', 'herb', 'ore', 'wood'];
+const FAR_TINT = ['#2f9e5b', '#1f74c8', '#8657c9', '#e2402f', '#d99a15'];
+
+// 区域定义：前 5 个手工设计，之后按序号无限生成（越大越远、产出越高、需求越强）
+function regionDef(idx) {
+  if (idx < REGIONS.length) return REGIONS[idx];
+  const k = idx - REGIONS.length; // 0,1,2,...
+  const tier = idx + 1;
+  const a = FAR_PREFIX[(k * 3 + Math.floor(k / 5)) % FAR_PREFIX.length];
+  const b = FAR_SUFFIX[(k * 7 + 2) % FAR_SUFFIX.length];
+  const s = 1 + 0.4 * (idx - 2);
+  const loot = {};
+  FAR_LOOT_ORDER.forEach((res, i) => {
+    if (i === 0) loot[res] = [Math.round(4 * s), Math.round(7 * s)];
+    else if (i < 3) { const n = Math.max(1, Math.round((2 + (idx - 4) * 0.35))); loot[res] = [n, n + Math.max(1, Math.round(n * 0.6))]; }
+  });
+  return {
+    id: `far${k}`,
+    name: `${a}${b}·第${tier}层`,
+    req: Math.round(104 + (idx - 4) * 14),
+    days: idx >= 6 ? 3 : 2,
+    clearNeed: 2,
+    far: true,
+    desc: `更远处的未知地域（第 ${tier} 层），产出随深度提升。`,
+    loot,
+  };
+}
+
+const STAGE_COST = [
+  { gold: 30, crystal: 1 },
+  { gold: 60, crystal: 2 },
+  { gold: 100, crystal: 3 },
+  { gold: 150, crystal: 4 },
+];
+
+const INITIAL = {
+  gold: 80,
+  res: { wood: 12, ore: 8, herb: 8, crystal: 0 },
+  goods: { weapon: 1, elixir: 1 },
+};
+
+function rnd(g) {
+  g.rng = (g.rng + 0x6d2b79f5) | 0;
+  let t = g.rng;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+
+function randInt(g, lo, hi) {
+  return lo + Math.floor(rnd(g) * (hi - lo + 1));
+}
+
+function log(g, text, kind = 'info') {
+  g.log.unshift({ day: g.day, text, kind });
+  if (g.log.length > 40) g.log.length = 40;
+}
+
+function toast(g, text) {
+  g.toast = { text, t: 2.4 };
+}
+
+function heroPower(h) {
+  if (!h) return 0;
+  return RARITIES[h.rarity].stars * 6 + h.level * 2 + h.stage * 9;
+}
+
+function levelCap(h) {
+  return (h.stage + 1) * LEVEL_PER_STAGE;
+}
+
+function levelCost(h) {
+  return 6 + h.level * 4;
+}
+
+function marketPrice(g, good) {
+  const m = g.buildings.find((b) => b.id === 'market');
+  const mult = 1 + 0.2 * ((m ? m.level : 1) - 1);
+  return Math.round(GOODS[good].price * mult);
+}
+
+function regionState(g, idx) {
+  return g.regions[idx];
+}
+
+function ensureRegion(g, idx) {
+  while (g.regions.length <= idx) g.regions.push({ unlocked: false, clears: 0 });
+  return g.regions[idx];
+}
+
+function dispatchCost(hero, def) {
+  return def.req;
+}
+
+function rosterLimit(g) {
+  return Math.min(40, 12 + (g.stats.unlocked - 1) * 2);
+}
+
+function totalPower(g) {
+  return g.heroes.reduce((n, h) => n + heroPower(h), 0);
+}
+
+// ---------- 声望 ----------
+
+function rankOf(g) {
+  return 1 + Math.floor(Math.max(0, g.reputation || 0) / 10);
+}
+
+// 声望提高奇才/天骄权重（每点声望各 +0.5 权重）
+function rarityWeights(g) {
+  const rep = Math.max(0, g.reputation || 0);
+  return {
+    1: RARITIES[1].weight,
+    2: RARITIES[2].weight,
+    3: RARITIES[3].weight + rep * 0.5,
+    4: RARITIES[4].weight + rep * 0.5,
+  };
+}
+
+function addReputation(g, n) {
+  if (!n) return;
+  const before = rankOf(g);
+  g.reputation = Math.max(0, (g.reputation || 0) + n);
+  const after = rankOf(g);
+  if (after > before) {
+    log(g, `小镇声望升至 ${after} 级！招募稀有度概率提升`, 'good');
+    g.events.push({ type: 'rank', rank: after });
+    if (!g.pendingEvent) toast(g, `声望等级提升：${after} 级`);
+  }
+}
+
+// ---------- 开局 ----------
+
+function createGame(seed = 1) {
+  const g = {
+    seed: (seed >>> 0) || 1,
+    rng: (seed >>> 0) || 1,
+    started: false,
+    paused: true,
+    speed: 1,
+    day: 1,
+    dayT: 0,
+    gold: INITIAL.gold,
+    res: { ...INITIAL.res },
+    goods: { ...INITIAL.goods },
+    buildings: [
+      { slot: 0, id: 'hall', level: 1 },
+      { slot: 1, id: 'market', level: 1 },
+    ],
+    slots: 5, // 0 市政厅 + 1..4 可建地块（1 号初始为商铺）
+    heroes: [],
+    nextHeroId: 1,
+    regions: REGIONS.map((_, i) => ({ unlocked: i === 0, clears: 0 })),
+    log: [],
+    events: [],
+    toast: null,
+    reputation: 0,
+    commissions: [],
+    nextCommissionId: 1,
+    pity: { ten: 0, fifty: 0 },
+    pendingEvent: null,
+    lastEventDay: 0,
+    stats: { recruits: 0, sold: 0, earned: 0, explorations: 0, unlocked: 1, commissions: 0, commissionGold: 0, eventChoices: 0, legend: 0, prestiges: 0 },
+    lastIncome: 0,
+    codex: [],
+    treasures: [],
+    achievements: [],
+    daily: null,
+    streak: 0,
+    lastDailyDate: '',
+  };
+  // 开局 2 位冒险者：战士 Lv2 + 牧师 Lv1
+  const warrior = makeHero(g, 1, 'warrior');
+  warrior.level = 2;
+  g.heroes.push(warrior);
+  const priest = makeHero(g, 1, 'priest');
+  g.heroes.push(priest);
+  addCodex(g, warrior);
+  addCodex(g, priest);
+  refreshCommissions(g);
+  log(g, `你卸下冒险者徽章，回到边陲小镇当镇长；战士「${warrior.name}」与牧师「${priest.name}」愿意追随你。`, 'good');
+  return g;
+}
+
+function makeHero(g, rarity, cls) {
+  const name = `${GIVEN[Math.floor(rnd(g) * GIVEN.length)]}·${EPITHETS[Math.floor(rnd(g) * EPITHETS.length)]}`;
+  const h = {
+    id: g.nextHeroId++,
+    name,
+    cls: cls || CLASS_IDS[Math.floor(rnd(g) * CLASS_IDS.length)],
+    rarity,
+    level: 1,
+    stage: 0,
+    state: 'idle', // idle | away
+    regionId: null,
+    returnDay: 0,
+  };
+  return h;
+}
+
+// 纯按权重掷稀有度（不含保底）；声望越高奇才/天骄权重越大
+function rollRarity(g) {
+  const weights = rarityWeights(g);
+  const total = weights[1] + weights[2] + weights[3] + weights[4];
+  let x = rnd(g) * total;
+  for (const key of [1, 2, 3, 4]) {
+    x -= weights[key];
+    if (x <= 0) return key;
+  }
+  return 1;
+}
+
+function pityInfo(g) {
+  return {
+    tenLeft: Math.max(1, PITY_TEN - g.pity.ten),
+    fiftyLeft: Math.max(1, PITY_FIFTY - g.pity.fifty),
+  };
+}
+
+// ---------- 冒险者（主角）操作 ----------
+
+function recruit(g) {
+  if (!g.started) return false;
+  if (g.heroes.length >= rosterLimit(g)) {
+    toast(g, `名册已满（${rosterLimit(g)} 人），解锁更多区域可扩容`);
+    return false;
+  }
+  const rcost = recruitCost(g);
+  if (g.gold < rcost) {
+    toast(g, '金币不足');
+    return false;
+  }
+  g.gold -= rcost;
+  let rarity = rollRarity(g);
+  let pityNote = '';
+  if (g.pity.fifty >= PITY_FIFTY - 1) {
+    rarity = 4;
+    pityNote = '（天骄保底）';
+  } else if (g.pity.ten >= PITY_TEN - 1 && rarity < 2) {
+    rarity = 2;
+    pityNote = '（良才保底）';
+  }
+  if (rarity >= 2) g.pity.ten = 0;
+  else g.pity.ten += 1;
+  if (rarity === 4) g.pity.fifty = 0;
+  else g.pity.fifty += 1;
+  const h = makeHero(g, rarity);
+  g.heroes.push(h);
+  g.stats.recruits += 1;
+  if (rarity === 4) g.stats.legend = (g.stats.legend || 0) + 1;
+  addCodex(g, h);
+  bumpDaily(g, 'recruit', 1);
+  checkAchievements(g);
+  const r = RARITIES[rarity];
+  const c = CLASSES[h.cls];
+  log(g, `招募到 ${r.name}·${c.name}「${h.name}」（战力 ${heroPower(h)}）${pityNote}`, rarity >= 3 ? 'good' : 'info');
+  g.events.push({ type: 'recruit', rarity, name: h.name });
+  return true;
+}
+
+function levelUp(g, heroId) {
+  const h = g.heroes.find((x) => x.id === heroId);
+  if (!h) return false;
+  if (h.state === 'away') {
+    toast(g, '外出探索中，归来后才能培养');
+    return false;
+  }
+  if (h.level >= levelCap(h)) {
+    toast(g, `已达当前等阶上限（${levelCap(h)} 级），请先进阶`);
+    return false;
+  }
+  const cost = levelCost(h);
+  if (g.gold < cost) {
+    toast(g, '金币不足');
+    return false;
+  }
+  g.gold -= cost;
+  h.level += 1;
+  g.events.push({ type: 'levelup', heroId: h.id });
+  return true;
+}
+
+function canAdvance(g, h) {
+  if (!h || h.stage >= MAX_STAGE) return { ok: false, reason: h && h.stage >= MAX_STAGE ? '已到最高阶' : '无此冒险者' };
+  if (h.level < levelCap(h)) return { ok: false, reason: `需先升到 ${levelCap(h)} 级` };
+  const c = STAGE_COST[h.stage];
+  if (g.gold < c.gold) return { ok: false, reason: '金币不足' };
+  if (g.res.crystal < c.crystal) return { ok: false, reason: '魔晶不足（探索秘境获得）' };
+  return { ok: true };
+}
+
+function advanceHero(g, heroId) {
+  const h = g.heroes.find((x) => x.id === heroId);
+  if (!h || h.state === 'away') return false;
+  const check = canAdvance(g, h);
+  if (!check.ok) {
+    toast(g, check.reason);
+    return false;
+  }
+  const c = STAGE_COST[h.stage];
+  g.gold -= c.gold;
+  g.res.crystal -= c.crystal;
+  h.stage += 1;
+  checkAchievements(g);
+  log(g, `「${h.name}」进阶成功，升至 ${h.stage + 1} 阶（战力 ${heroPower(h)}）`, 'good');
+  g.events.push({ type: 'advance', heroId: h.id });
+  return true;
+}
+
+// ---------- 委托板 ----------
+
+function commissionText(g, c) {
+  if (c.type === 'deliver') return `上缴 ${c.count} ${c.good === 'weapon' ? '件武器' : '瓶药剂'}`;
+  if (c.regionIdx == null) return `成功探索任意地域 ${c.count} 次`;
+  return `成功探索「${regionDef(c.regionIdx).name}」${c.count} 次`;
+}
+
+function commissionKey(c) {
+  return c.type === 'deliver' ? `d:${c.good}` : `e:${c.regionIdx == null ? 'any' : c.regionIdx}`;
+}
+
+function makeCommission(g, avoid = []) {
+  const avoidKeys = new Set(avoid.map(commissionKey));
+  let c = null;
+  for (let attempt = 0; attempt < 6; attempt++) {
+    if (rnd(g) < 0.55) {
+      const good = rnd(g) < 0.55 ? 'weapon' : 'elixir';
+      const count = rnd(g) < 0.5 ? 1 : 2;
+      c = {
+        id: g.nextCommissionId++,
+        type: 'deliver', good, count,
+        gold: GOODS[good].price * count + 6 + Math.floor(rnd(g) * 7),
+        rep: count + 1,
+      };
+    } else if (rnd(g) < 0.5) {
+      c = {
+        id: g.nextCommissionId++,
+        type: 'explore', regionIdx: null, count: 2, progress: 0,
+        gold: 32 + Math.floor(rnd(g) * 9),
+        rep: 4,
+      };
+    } else {
+      const unlocked = Math.max(1, g.stats.unlocked);
+      const idx = Math.min(unlocked - 1, Math.floor(rnd(g) * unlocked));
+      c = {
+        id: g.nextCommissionId++,
+        type: 'explore', regionIdx: idx, count: 1, progress: 0,
+        gold: 22 + idx * 4 + Math.floor(rnd(g) * 7),
+        rep: 3,
+      };
+    }
+    if (!avoidKeys.has(commissionKey(c))) break;
+  }
+  return c;
+}
+
+// 每天刷新 2–3 个委托：未领取的旧委托里，已在进行/已完成待领的探索委托保留（不丢进度），
+// 其余替换为当日新委托；领取后的空位立即补新。
+function refreshCommissions(g) {
+  const target = 2 + (rnd(g) < 0.5 ? 1 : 0);
+  const keep = g.commissions.filter((c) => commissionDone(g, c)
+    || (c.type === 'explore' && (c.progress > 0 || (c.regionIdx != null && regionDef(c.regionIdx).days > 1))));
+  g.commissions = keep.slice(0, 3);
+  let guard = 0;
+  while (g.commissions.length < target && guard++ < 3) {
+    g.commissions.push(makeCommission(g, g.commissions));
+  }
+  g.events.push({ type: 'commissions', count: g.commissions.length, day: g.day });
+  return g.commissions;
+}
+
+function commissionDone(g, c) {
+  if (!c) return false;
+  if (c.type === 'deliver') return (g.goods[c.good] || 0) >= c.count;
+  return c.progress >= c.count;
+}
+
+function claimCommission(g, id) {
+  const idx = g.commissions.findIndex((c) => c.id === id);
+  if (idx < 0) return false;
+  const c = g.commissions[idx];
+  if (!commissionDone(g, c)) {
+    toast(g, c.type === 'deliver' ? `库存不足：还需要 ${c.count - (g.goods[c.good] || 0)} 件${GOODS[c.good].name}` : `尚未完成：进度 ${c.progress}/${c.count}`);
+    return false;
+  }
+  const name = commissionText(g, c);
+  if (c.type === 'deliver') g.goods[c.good] -= c.count;
+  g.commissions.splice(idx, 1);
+  g.gold += c.gold;
+  g.stats.commissions += 1;
+  g.stats.commissionGold += c.gold;
+  bumpDaily(g, 'commission', 1);
+  checkAchievements(g);
+  log(g, `完成委托「${name}」：+${c.gold} 金，声望 +${c.rep}`, 'gold');
+  addReputation(g, c.rep);
+  // 已领取的移除并补一个新委托
+  g.commissions.push(makeCommission(g, g.commissions));
+  g.events.push({ type: 'commission', id: c.id, gold: c.gold, rep: c.rep });
+  if (!g.pendingEvent) toast(g, `委托完成：+${c.gold} 金 · 声望 +${c.rep}`);
+  return true;
+}
+
+function advanceExploreCommissions(g, regionIdx) {
+  for (const c of g.commissions) {
+    if (c.type !== 'explore') continue;
+    if (c.regionIdx != null && c.regionIdx !== regionIdx) continue;
+    if (c.progress >= c.count) continue;
+    c.progress += 1;
+    if (c.progress >= c.count) {
+      log(g, `委托「${commissionText(g, c)}」已完成，可在小镇页领取奖励`, 'good');
+      toast(g, '委托完成！可在小镇页领取奖励');
+      g.events.push({ type: 'commissionReady', id: c.id });
+    }
+  }
+}
+
+// ---------- 秘境派遣 ----------
+
+function dispatch(g, heroId, regionIdx) {
+  const h = g.heroes.find((x) => x.id === heroId);
+  if (!h) return false;
+  if (h.state !== 'idle') {
+    toast(g, '这位冒险者正在秘境中');
+    return false;
+  }
+  const def = regionDef(regionIdx);
+  const reg = ensureRegion(g, regionIdx);
+  if (!reg.unlocked) {
+    toast(g, '地域尚未解锁');
+    return false;
+  }
+  h.state = 'away';
+  h.regionId = regionIdx;
+  h.returnDay = g.day + def.days;
+  log(g, `「${h.name}」前往 ${def.name} 探索（推荐战力 ${def.req}，${def.days} 天）`, 'info');
+  g.events.push({ type: 'dispatch', heroId: h.id, regionIdx });
+  return true;
+}
+
+function resolveExploration(g, h) {
+  const idx = h.regionId;
+  const def = regionDef(idx);
+  const reg = ensureRegion(g, idx);
+  const nextDef = regionDef(idx + 1);
+  const power = heroPower(h);
+  const ratio = power / def.req;
+  const factor = Math.min(1.5, Math.max(0.4, ratio)) * (1 + treasureBonus(g, 'loot'));
+  const success = ratio >= 0.55;
+  const gained = {};
+  if (success) {
+    for (const [res, [lo, hi]] of Object.entries(def.loot)) {
+      let n = Math.max(1, Math.round(randInt(g, lo, hi) * factor));
+      const bonus = CLASSES[h.cls].bonus;
+      if (res === bonus) n += 1 + Math.floor(h.stage / 2) + (h.rarity >= 3 ? 1 : 0);
+      gained[res] = n;
+      g.res[res] += n;
+    }
+    g.stats.explorations += 1;
+    bumpDaily(g, 'explore', 1);
+    reg.clears += 1;
+    advanceExploreCommissions(g, idx);
+    const nextIdx = idx + 1;
+    if (!ensureRegion(g, nextIdx).unlocked && reg.clears >= def.clearNeed) {
+      ensureRegion(g, nextIdx).unlocked = true;
+      g.stats.unlocked += 1;
+      log(g, `探索完成 ${def.clearNeed} 次，新区域「${nextDef.name}」已解锁！`, 'good');
+      g.events.push({ type: 'unlock', regionIdx: nextIdx });
+      // 解锁奖励：少量魔晶与金币、声望，并可能扩建小镇 / 扩容名册
+      g.res.crystal += 1;
+      g.gold += 20;
+      addReputation(g, 3);
+      if ((g.stats.unlocked - 1) % 2 === 0 && g.slots < 9) {
+        g.slots += 1;
+        log(g, `小镇扩建：新地块开放（当前 ${g.slots - 1} 块可建地）`, 'good');
+        g.events.push({ type: 'expand', slots: g.slots });
+      }
+      if ((g.stats.unlocked - 1) % 2 === 0) {
+        log(g, `名册扩容：冒险者上限提升到 ${rosterLimit(g)} 人`, 'good');
+      }
+    }
+    const parts = Object.entries(gained).map(([k, v]) => `${RES_NAMES[k]} +${v}`).join('、');
+    log(g, `「${h.name}」从 ${def.name} 归来：${parts}`, 'good');
+    rollTreasure(g, idx);
+    g.events.push({ type: 'explore', heroId: h.id, ok: true, gained });
+  } else {
+    // 战力不足：受伤归来，只带回少量材料
+    for (const [res, [lo]] of Object.entries(def.loot)) {
+      const n = Math.max(1, Math.floor(lo * 0.4));
+      gained[res] = n;
+      g.res[res] += n;
+    }
+    const parts = Object.entries(gained).map(([k, v]) => `${RES_NAMES[k]} +${v}`).join('、');
+    log(g, `「${h.name}」在 ${def.name} 受挫（战力 ${power} / 推荐 ${def.req}），仅带回：${parts}`, 'warn');
+    g.events.push({ type: 'explore', heroId: h.id, ok: false, gained });
+  }
+  h.state = 'idle';
+  h.regionId = null;
+  h.returnDay = 0;
+}
+
+// ---------- 小镇建筑 ----------
+
+function canPay(g, cost) {
+  if (cost.gold && g.gold < cost.gold) return false;
+  for (const k of ['wood', 'ore', 'herb', 'crystal']) {
+    if (cost[k] && g.res[k] < cost[k]) return false;
+  }
+  return true;
+}
+
+function pay(g, cost) {
+  if (cost.gold) g.gold -= cost.gold;
+  for (const k of ['wood', 'ore', 'herb', 'crystal']) {
+    if (cost[k]) g.res[k] -= cost[k];
+  }
+}
+
+function build(g, slot, type) {
+  if (slot < 1 || slot >= g.slots) return false;
+  const def = BUILDINGS[type];
+  if (!def) return false;
+  if (g.buildings.some((b) => b.slot === slot)) return false;
+  if (type === 'market' && g.buildings.some((b) => b.id === 'market')) {
+    toast(g, '镇上已有一座商铺');
+    return false;
+  }
+  if (!canPay(g, def.cost)) {
+    toast(g, '资源不足');
+    return false;
+  }
+  pay(g, def.cost);
+  g.buildings.push({ slot, id: type, level: 1 });
+  g.buildings.sort((a, b) => a.slot - b.slot);
+  bumpDaily(g, 'build', 1);
+  checkAchievements(g);
+  log(g, `建成「${def.name}」`, 'good');
+  g.events.push({ type: 'build', slot, id: type });
+  return true;
+}
+
+function upgradeBuilding(g, slot) {
+  const b = g.buildings.find((x) => x.slot === slot);
+  if (!b || b.id === 'hall') return false;
+  const def = BUILDINGS[b.id];
+  if (b.level >= def.maxLevel) {
+    toast(g, '已是最高等级');
+    return false;
+  }
+  if (!canPay(g, def.up)) {
+    toast(g, '资源不足');
+    return false;
+  }
+  pay(g, def.up);
+  b.level += 1;
+  bumpDaily(g, 'build', 1);
+  checkAchievements(g);
+  log(g, `「${def.name}」升级到 ${b.level} 级`, 'good');
+  g.events.push({ type: 'build', slot, id: b.id });
+  return true;
+}
+
+function buildingAt(g, slot) {
+  return g.buildings.find((b) => b.slot === slot) || null;
+}
+
+// ---------- 小镇事件（每 5 天二选一） ----------
+
+const EVENT_TEMPLATES = [
+  {
+    kind: 'caravan',
+    title: '商队来访',
+    text: '一支远道而来的商队停在镇口，驼铃叮当，货箱里闪着魔晶的光泽。',
+    choices: [
+      { label: '花 35 金买下 1 颗魔晶', need: { gold: 35 }, effect: { gold: -35, crystal: 1, rep: 2 }, preview: '-35 金 · +1 魔晶 · 声望 +2' },
+      { label: '收下商队礼金，送他们离开', need: {}, effect: { gold: 10, rep: 1 }, preview: '+10 金 · 声望 +1' },
+    ],
+  },
+  {
+    kind: 'cavein',
+    title: '矿难',
+    text: '矿洞深处传来一声闷响，一段矿道塌方了，所幸无人受困。',
+    choices: [
+      { label: '花 25 金组织抢修，保住矿道', need: { gold: 25 }, effect: { gold: -25, rep: 4 }, preview: '-25 金 · 声望 +4' },
+      { label: '先封存矿道，接受损失', need: {}, effect: { ore: -4, rep: 1 }, preview: '最多 -4 矿石 · 声望 +1' },
+    ],
+  },
+  {
+    kind: 'refugees',
+    title: '流民来投',
+    text: '一队流民来到镇外，希望能在此落脚谋生。',
+    choices: [
+      { label: '花 25 金安顿他们', need: { gold: 25 }, effect: { gold: -25, wood: 3, herb: 3, rep: 6 }, preview: '-25 金 · +3 木材 · +3 草药 · 声望 +6' },
+      { label: '留下一位有天赋的年轻人（新冒险者）', need: {}, effect: { hero: true }, preview: '获得 1 名新冒险者' },
+    ],
+  },
+  {
+    kind: 'bookmerchant',
+    title: '古书商人',
+    text: '一位收藏家路过小镇，兜售据说是上古遗迹的地图残页。',
+    choices: [
+      { label: '花 40 金买下古籍', need: { gold: 40 }, effect: { gold: -40, rep: 10 }, preview: '-40 金 · 声望 +10' },
+      { label: '借阅抄录其中要义', need: {}, effect: { rep: 2 }, preview: '声望 +2' },
+    ],
+  },
+];
+
+function makeEvent(g) {
+  const t = EVENT_TEMPLATES[Math.floor(rnd(g) * EVENT_TEMPLATES.length)];
+  const ev = JSON.parse(JSON.stringify(t));
+  for (const ch of ev.choices) {
+    if (ch.effect.hero) {
+      ch.effect.hero = {
+        cls: CLASS_IDS[Math.floor(rnd(g) * CLASS_IDS.length)],
+        rarity: rnd(g) < 0.5 ? 2 : 1,
+      };
+    }
+  }
+  return ev;
+}
+
+function hasNeed(g, need) {
+  if (!need) return true;
+  for (const [k, v] of Object.entries(need)) {
+    if (k === 'gold') { if (g.gold < v) return false; }
+    else if (k === 'weapon' || k === 'elixir') { if (g.goods[k] < v) return false; }
+    else if (k in RES_NAMES) { if (g.res[k] < v) return false; }
+  }
+  return true;
+}
+
+function canChooseEvent(g, idx) {
+  const ev = g.pendingEvent;
+  if (!ev || !ev.choices || !ev.choices[idx]) return false;
+  return hasNeed(g, ev.choices[idx].need || {});
+}
+
+function applyEffect(g, effect) {
+  if (effect.gold) g.gold = Math.max(0, g.gold + effect.gold);
+  for (const k of ['wood', 'ore', 'herb', 'crystal']) {
+    if (effect[k]) g.res[k] = Math.max(0, g.res[k] + effect[k]);
+  }
+  if (effect.goods) {
+    for (const [k, v] of Object.entries(effect.goods)) g.goods[k] = Math.max(0, g.goods[k] + v);
+  }
+  if (effect.hero) {
+    if (g.heroes.length >= rosterLimit(g)) {
+      log(g, '名册已满，年轻人遗憾离开（声望 +3）', 'warn');
+      addReputation(g, 3);
+    } else {
+      const h = makeHero(g, effect.hero.rarity || 1, effect.hero.cls);
+      g.heroes.push(h);
+      log(g, `新冒险者 ${RARITIES[h.rarity].name}·${CLASSES[h.cls].name}「${h.name}」加入小镇`, 'good');
+      g.events.push({ type: 'recruit', rarity: h.rarity, name: h.name });
+    }
+  }
+  if (effect.rep) addReputation(g, effect.rep);
+}
+
+function chooseEvent(g, idx) {
+  const ev = g.pendingEvent;
+  if (!ev) return false;
+  const ch = ev.choices && ev.choices[idx];
+  if (!ch) return false;
+  if (!hasNeed(g, ch.need || {})) {
+    toast(g, '资源不足，无法选择');
+    return false;
+  }
+  g.stats.eventChoices += 1;
+  g.pendingEvent = null;
+  applyEffect(g, ch.effect);
+  log(g, `事件「${ev.title}」：${ch.label}`, 'info');
+  g.events.push({ type: 'event', kind: ev.kind, choice: idx });
+  toast(g, `${ev.title}：${ch.preview || ch.label}`);
+  return true;
+}
+
+// ---------- 每日结算 ----------
+
+// 单日建筑生产、加工与商铺售卖（不结算探索、不推进天数），返回产出明细
+function produceAndSell(g) {
+  const got = { wood: 0, ore: 0, herb: 0, crystal: 0 };
+  const made = { weapon: 0, elixir: 0 };
+  for (const b of g.buildings) {
+    if (b.id === 'lumber') { const n = Math.floor(4 * b.level * (1 + treasureBonus(g, 'prod'))); g.res.wood += n; got.wood += n; }
+    else if (b.id === 'mine') { const n = Math.floor(3 * b.level * (1 + treasureBonus(g, 'prod'))); g.res.ore += n; got.ore += n; }
+    else if (b.id === 'herb') { const n = Math.floor(3 * b.level * (1 + treasureBonus(g, 'prod'))); g.res.herb += n; got.herb += n; }
+    else if (b.id === 'smith') {
+      for (let i = 0; i < b.level; i++) {
+        if (g.res.wood >= 1 && g.res.ore >= 2) { g.res.wood -= 1; g.res.ore -= 2; g.goods.weapon += 1; made.weapon += 1; }
+      }
+    } else if (b.id === 'alchemy') {
+      for (let i = 0; i < b.level; i++) {
+        if (g.res.wood >= 1 && g.res.herb >= 2) { g.res.wood -= 1; g.res.herb -= 2; g.goods.elixir += 1; made.elixir += 1; }
+      }
+    }
+  }
+  let income = 0;
+  let soldW = 0;
+  let soldE = 0;
+  const market = g.buildings.find((b) => b.id === 'market');
+  if (market) {
+    let cap = 2 * market.level;
+    for (const good of ['weapon', 'elixir']) {
+      while (cap > 0 && g.goods[good] > 0) {
+        const price = Math.floor(marketPrice(g, good) * (1 + treasureBonus(g, 'sale')));
+        g.goods[good] -= 1;
+        g.gold += price;
+        income += price;
+        cap -= 1;
+        g.stats.sold += 1;
+        if (good === 'weapon') soldW += 1;
+        else soldE += 1;
+      }
+    }
+    if (income > 0) g.stats.earned += income;
+  }
+  return { got, made, income, soldW, soldE };
+}
+
+function endDay(g) {
+  if (!g.started || g.pendingEvent) return;
+  // 1) 归来的冒险者
+  for (const h of g.heroes) {
+    if (h.state === 'away' && h.returnDay <= g.day + 1) resolveExploration(g, h);
+  }
+  // 2) 建筑生产 / 加工 + 3) 商铺售卖
+  const { got, made, income, soldW, soldE } = produceAndSell(g);
+  const gotParts = Object.entries(got).filter(([, v]) => v > 0).map(([k, v]) => `${RES_NAMES[k]}+${v}`);
+  const madeParts = Object.entries(made).filter(([, v]) => v > 0).map(([k, v]) => `${GOODS[k].name}+${v}`);
+  if (gotParts.length || madeParts.length) log(g, `小镇产出：${[...madeParts, ...gotParts].join('、')}`, 'prod');
+  if (income > 0) {
+    const soldParts = [soldW ? `${soldW} 件武器` : '', soldE ? `${soldE} 瓶药剂` : ''].filter(Boolean).join('、');
+    log(g, `商铺售出 ${soldParts}，收入 ${income} 金`, 'gold');
+    g.events.push({ type: 'income', amount: income });
+  }
+
+  // 4) 进入新的一天
+  g.day += 1;
+  g.lastIncome = income;
+  g.events.push({ type: 'newday', day: g.day });
+
+  // 5) 每日刷新委托
+  refreshCommissions(g);
+
+  // 6) 每 5 天触发一次二选一事件（弹窗未选择前天数暂停推进）
+  if (g.day % EVENT_EVERY_DAYS === 0 && g.day !== g.lastEventDay) {
+    g.lastEventDay = g.day;
+    g.pendingEvent = makeEvent(g);
+    log(g, `第 ${g.day} 天，小镇事件：${g.pendingEvent.title}`, 'info');
+    g.events.push({ type: 'eventStart', kind: g.pendingEvent.kind, day: g.day });
+  }
+  checkAchievements(g);
+}
+
+// ---------- 离线收益（只结算建筑生产与商铺售卖） ----------
+
+function offlineDays(seconds) {
+  if (!Number.isFinite(seconds) || seconds <= 0) return 0;
+  return Math.min(OFFLINE_MAX_DAYS, Math.floor(seconds / 10));
+}
+
+function applyOfflineGains(g, seconds) {
+  const days = offlineDays(seconds);
+  const out = { days, gold: 0, got: { wood: 0, ore: 0, herb: 0, crystal: 0 }, made: { weapon: 0, elixir: 0 } };
+  if (!days) return out;
+  for (let i = 0; i < days; i++) {
+    const r = produceAndSell(g);
+    out.gold += r.income;
+    for (const k of Object.keys(out.got)) out.got[k] += r.got[k];
+    for (const k of Object.keys(out.made)) out.made[k] += r.made[k];
+  }
+  const parts = [];
+  for (const k of ['wood', 'ore', 'herb', 'crystal']) if (out.got[k]) parts.push(`${RES_NAMES[k]} +${out.got[k]}`);
+  for (const k of ['weapon', 'elixir']) if (out.made[k]) parts.push(`${GOODS[k].name} +${out.made[k]}`);
+  if (out.gold) parts.push(`金币 +${out.gold}`);
+  const text = `离线 ${days} 天：${parts.length ? parts.join('、') : '小镇安静如常'}`;
+  log(g, text, 'gold');
+  g.toast = { text, t: 3.5 };
+  g.events.push({ type: 'offline', days, gold: out.gold });
+  return out;
+}
+
+// ---------- 下一目标提示 ----------
+
+function costSummary(cost) {
+  const parts = [];
+  if (cost.gold) parts.push(`${cost.gold} 金`);
+  for (const k of ['wood', 'ore', 'herb', 'crystal']) if (cost[k]) parts.push(`${RES_NAMES[k]}${cost[k]}`);
+  return parts.join(' ');
+}
+
+function nextGoal(g) {
+  const freeSlots = [];
+  for (let slot = 1; slot < g.slots; slot++) if (!buildingAt(g, slot)) freeSlots.push(slot);
+  // 1) 有空地且建得起某建筑
+  if (freeSlots.length) {
+    const hasMarket = g.buildings.some((b) => b.id === 'market');
+    const afford = BUILD_IDS.find((t) => !(t === 'market' && hasMarket) && canPay(g, BUILDINGS[t].cost));
+    if (afford) return `可建「${BUILDINGS[afford].name}」（${costSummary(BUILDINGS[afford].cost)}）`;
+  }
+  // 2) 可招募新冒险者
+  if (g.heroes.length < rosterLimit(g) && g.gold >= RECRUIT_COST) return '可招募新冒险者（30 金）';
+  // 3) 有空地但资源不足 → 提示攒资源建最便宜的建筑
+  if (freeSlots.length) {
+    let cheapest = null;
+    for (const t of BUILD_IDS) {
+      if (t === 'market' && g.buildings.some((b) => b.id === 'market')) continue;
+      if (!cheapest || BUILDINGS[t].cost.gold < BUILDINGS[cheapest].cost.gold) cheapest = t;
+    }
+    if (cheapest) return `攒资源建「${BUILDINGS[cheapest].name}」（${costSummary(BUILDINGS[cheapest].cost)}）`;
+  }
+  // 4) 距离下一地域解锁的进度（标注是否扩建地块）
+  const curIdx = g.stats.unlocked - 1;
+  const curDef = regionDef(curIdx);
+  const curSt = g.regions[curIdx];
+  const nextDef = regionDef(curIdx + 1);
+  if (curDef.clearNeed > 90) {
+    return `继续探索「${curDef.name}」解锁更深层（${curSt.clears}/${curDef.clearNeed}）`;
+  }
+  if (curSt.clears < curDef.clearNeed) {
+    const left = curDef.clearNeed - curSt.clears;
+    const willExpand = g.stats.unlocked % 2 === 0 && g.slots < 9;
+    return `再成功探索 ${left} 次「${curDef.name}」解锁「${nextDef.name}」${willExpand ? '，并扩建 1 块地' : ''}`;
+  }
+  // 5) 名册上限或攒钱招募
+  if (g.heroes.length >= rosterLimit(g)) return `解锁更多地域可扩容名册（${g.heroes.length}/${rosterLimit(g)}）`;
+  return `攒够 ${RECRUIT_COST} 金招募新冒险者（还差 ${Math.max(0, RECRUIT_COST - g.gold)} 金）`;
+}
+
+// ---------- 存档序列化 ----------
+
+function serializeGame(g) {
+  return JSON.parse(JSON.stringify({ ...g, toast: null }));
+}
+
+function deserializeGame(data) {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+  if (!Array.isArray(data.heroes) || !Array.isArray(data.buildings) || !Array.isArray(data.regions)) return null;
+  if (typeof data.day !== 'number' || typeof data.gold !== 'number') return null;
+  const g = JSON.parse(JSON.stringify(data));
+  g.res = { ...INITIAL.res, ...(g.res || {}) };
+  g.goods = { ...INITIAL.goods, ...(g.goods || {}) };
+  g.reputation = Number.isFinite(g.reputation) ? g.reputation : 0;
+  g.commissions = Array.isArray(g.commissions) ? g.commissions : [];
+  g.pity = { ten: 0, fifty: 0, ...(g.pity || {}) };
+  g.pendingEvent = g.pendingEvent || null;
+  g.lastEventDay = Number.isFinite(g.lastEventDay) ? g.lastEventDay : 0;
+  g.nextHeroId = g.nextHeroId || g.heroes.reduce((m, h) => Math.max(m, h.id || 0), 0) + 1;
+  g.nextCommissionId = g.nextCommissionId || g.commissions.reduce((m, c) => Math.max(m, c.id || 0), 0) + 1;
+  g.stats = { recruits: 0, sold: 0, earned: 0, explorations: 0, unlocked: 1, commissions: 0, commissionGold: 0, eventChoices: 0, legend: 0, prestiges: 0, ...(g.stats || {}) };
+  g.codex = Array.isArray(g.codex) ? g.codex : [];
+  g.treasures = Array.isArray(g.treasures) ? g.treasures : [];
+  g.achievements = Array.isArray(g.achievements) ? g.achievements : [];
+  g.daily = g.daily && typeof g.daily === 'object' ? g.daily : null;
+  g.streak = Number.isFinite(g.streak) ? g.streak : 0;
+  g.lastDailyDate = typeof g.lastDailyDate === 'string' ? g.lastDailyDate : '';
+  g.log = Array.isArray(g.log) ? g.log : [];
+  g.events = Array.isArray(g.events) ? g.events : [];
+  g.toast = null;
+  g.started = !!g.started;
+  g.paused = typeof g.paused === 'boolean' ? g.paused : true;
+  g.speed = g.speed === 2 ? 2 : 1;
+  g.slots = g.slots || 5;
+  g.seed = g.seed || 1;
+  g.rng = g.rng || g.seed;
+  g.dayT = typeof g.dayT === 'number' ? g.dayT : 0;
+  g.lastIncome = g.lastIncome || 0;
+  return g;
+}
+
+// ---------- 时间推进与界面辅助 ----------
+
+function phaseOf(g) {
+  const p = g.dayT / DAY_SECONDS;
+  if (p < 0.22) return 0; // 清晨
+  if (p < 0.58) return 1; // 白天
+  if (p < 0.84) return 2; // 傍晚
+  return 3; // 夜晚
+}
+const PHASE_NAMES = ['清晨', '白天', '傍晚', '夜晚'];
+
+function step(g, dt) {
+  if (!g.started || g.paused || g.pendingEvent) return;
+  g.dayT += dt * g.speed;
+  if (g.dayT >= DAY_SECONDS) {
+    g.dayT -= DAY_SECONDS;
+    endDay(g);
+    if (g.pendingEvent) { g.dayT = 0; return; }
+    while (g.dayT >= DAY_SECONDS) g.dayT -= DAY_SECONDS; // 极端大 dt 保护
+  }
+}
+
+function tickToast(g, dt) {
+  if (g.toast) {
+    g.toast.t -= dt;
+    if (g.toast.t <= 0) g.toast = null;
+  }
+}
+
+function setSpeed(g, speed) {
+  g.speed = speed;
+  g.paused = false;
+}
+
+function togglePause(g) {
+  g.paused = !g.paused;
+}
+
+function startTown(g) {
+  g.started = true;
+  g.paused = false;
+}
+
+
+
+// ================= 长线系统：图鉴 / 成就 / 每日目标 / 转世传承 =================
+
+const ACHIEVEMENTS = [
+  { id: 'first_steps', name: '队伍成形', desc: '累计招募 5 次', reward: { gold: 30 }, check: (g) => g.stats.recruits >= 5 },
+  { id: 'squad', name: '人才济济', desc: '同时拥有 6 位冒险者', reward: { crystal: 1 }, check: (g) => g.heroes.length >= 6 },
+  { id: 'explorer', name: '探索者', desc: '累计成功探索 10 次', reward: { gold: 40 }, check: (g) => g.stats.explorations >= 10 },
+  { id: 'deep', name: '深入秘境', desc: '累计成功探索 40 次', reward: { crystal: 3 }, check: (g) => g.stats.explorations >= 40 },
+  { id: 'pioneer', name: '开拓者', desc: '解锁 4 个地域', reward: { gold: 60, rep: 5 }, check: (g) => g.stats.unlocked >= 4 },
+  { id: 'far', name: '远征', desc: '解锁 8 个地域', reward: { crystal: 5, rep: 10 }, check: (g) => g.stats.unlocked >= 8 },
+  { id: 'ascend', name: '五阶强者', desc: '拥有一位 5 阶冒险者', reward: { gold: 80 }, check: (g) => g.heroes.some((h) => h.stage >= MAX_STAGE) },
+  { id: 'legend', name: '天骄降临', desc: '招募到一位天骄', reward: { crystal: 2 }, check: (g) => (g.stats.legend || 0) >= 1 },
+  { id: 'tycoon', name: '小镇富商', desc: '累计售货收入 2000 金', reward: { crystal: 4 }, check: (g) => g.stats.earned >= 2000 },
+  { id: 'collector', name: '图鉴收藏家', desc: '图鉴收录 12 位冒险者', reward: { gold: 50, crystal: 3 }, check: (g) => g.codex.length >= 12 },
+  { id: 'relic_hunter', name: '寻宝人', desc: '收集 6 件藏品', reward: { gold: 60, crystal: 3 }, check: (g) => (g.treasures || []).length >= 6 },
+];
+
+function addCodex(g, h) {
+  if (!g.codex) g.codex = [];
+  const key = `${h.name}|${h.cls}|${h.rarity}`;
+  if (!g.codex.includes(key)) g.codex.push(key);
+}
+
+function recruitCost(g) {
+  const n = (g.codex || []).length;
+  return Math.max(18, RECRUIT_COST - Math.floor(Math.max(0, n - 4) / 4) - treasureBonus(g, 'recruit'));
+}
+
+function rewardText(r) {
+  const parts = [];
+  if (r.gold) parts.push(`${r.gold} 金`);
+  if (r.crystal) parts.push(`${r.crystal} 魔晶`);
+  if (r.rep) parts.push(`${r.rep} 声望`);
+  return parts.join(' + ');
+}
+
+function grantReward(g, r) {
+  if (!r) return;
+  if (r.gold) g.gold += r.gold;
+  if (r.crystal) g.res.crystal += r.crystal;
+  if (r.rep) addReputation(g, r.rep);
+}
+
+function checkAchievements(g) {
+  if (!g.achievements) g.achievements = [];
+  for (const a of ACHIEVEMENTS) {
+    if (g.achievements.includes(a.id)) continue;
+    if (!a.check(g)) continue;
+    g.achievements.push(a.id);
+    grantReward(g, a.reward);
+    log(g, `成就达成「${a.name}」：${a.desc}（奖励 ${rewardText(a.reward)}）`, 'good');
+    g.events.push({ type: 'achievement', id: a.id });
+  }
+}
+
+function achDone(g, id) {
+  return (g.achievements || []).includes(id);
+}
+
+// ---------- 每日目标与连续天数 ----------
+
+const DAILY_TEMPLATES = [
+  { id: 'commission', name: '完成 2 个委托', need: 2, reward: { gold: 60, crystal: 2, rep: 5 } },
+  { id: 'recruit', name: '招募 2 位冒险者', need: 2, reward: { gold: 60, crystal: 2, rep: 5 } },
+  { id: 'explore', name: '成功探索 3 次', need: 3, reward: { gold: 60, crystal: 2, rep: 5 } },
+  { id: 'build', name: '建造或升级 2 座建筑', need: 2, reward: { gold: 60, crystal: 2, rep: 5 } },
+];
+
+function dateHash(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function ensureDaily(g, dateStr) {
+  if (!dateStr) return g.daily;
+  if (g.daily && g.daily.date === dateStr) return g.daily;
+  if (g.lastDailyDate) {
+    const prev = new Date(g.lastDailyDate + 'T00:00:00Z').getTime();
+    const cur = new Date(dateStr + 'T00:00:00Z').getTime();
+    const diff = Math.round((cur - prev) / 86400000);
+    g.streak = diff === 1 ? (g.streak || 0) + 1 : 1;
+  } else {
+    g.streak = 1;
+  }
+  g.lastDailyDate = dateStr;
+  const tpl = DAILY_TEMPLATES[dateHash(dateStr + '|' + g.seed) % DAILY_TEMPLATES.length];
+  g.daily = { date: dateStr, tpl: tpl.id, name: tpl.name, need: tpl.need, prog: 0, claimed: false, reward: { ...tpl.reward } };
+  return g.daily;
+}
+
+function bumpDaily(g, type, n = 1) {
+  if (g.daily && g.daily.tpl === type && !g.daily.claimed) {
+    g.daily.prog = Math.min(g.daily.need, (g.daily.prog || 0) + n);
+  }
+}
+
+function dailyReady(g) {
+  return !!(g.daily && !g.daily.claimed && g.daily.prog >= g.daily.need);
+}
+
+function claimDaily(g, dateStr) {
+  ensureDaily(g, dateStr);
+  if (!dailyReady(g)) {
+    toast(g, g.daily && g.daily.claimed ? '今日目标已领取' : '今日目标尚未完成');
+    return false;
+  }
+  g.daily.claimed = true;
+  grantReward(g, g.daily.reward);
+  log(g, `每日目标达成：${g.daily.name}（连续 ${g.streak} 天），奖励 ${rewardText(g.daily.reward)}`, 'good');
+  g.events.push({ type: 'daily' });
+  checkAchievements(g);
+  return true;
+}
+
+// ---------- 藏品（探索掉落，长期收集，永久小幅加成） ----------
+// 效果类型：prod 采集产出 +x%；sale 商铺售价 +x%；loot 探索产出 +x%；recruit 招募费用 -x 金
+const TREASURES = [
+  { id: 'compass', name: '铜制罗盘', tier: 1, effect: { type: 'prod', value: 5 }, desc: '采集产出 +5%' },
+  { id: 'ledger', name: '旧镇长的账本', tier: 1, effect: { type: 'sale', value: 5 }, desc: '商铺售价 +5%' },
+  { id: 'flute', name: '精灵木笛', tier: 1, effect: { type: 'loot', value: 6 }, desc: '探索产出 +6%' },
+  { id: 'badge', name: '商人徽章', tier: 1, effect: { type: 'recruit', value: 2 }, desc: '招募费用 -2 金' },
+  { id: 'pendant', name: '银月吊坠', tier: 2, effect: { type: 'prod', value: 8 }, desc: '采集产出 +8%' },
+  { id: 'scale', name: '龙鳞护符', tier: 2, effect: { type: 'loot', value: 10 }, desc: '探索产出 +10%' },
+  { id: 'astrolabe', name: '星象仪', tier: 2, effect: { type: 'sale', value: 8 }, desc: '商铺售价 +8%' },
+  { id: 'crest', name: '勇士之证', tier: 2, effect: { type: 'recruit', value: 3 }, desc: '招募费用 -3 金' },
+  { id: 'seed', name: '古树种子', tier: 3, effect: { type: 'prod', value: 10 }, desc: '采集产出 +10%' },
+  { id: 'pearl', name: '深海珍珠', tier: 3, effect: { type: 'sale', value: 10 }, desc: '商铺售价 +10%' },
+  { id: 'feather', name: '凤凰尾羽', tier: 3, effect: { type: 'loot', value: 12 }, desc: '探索产出 +12%' },
+  { id: 'crown', name: '王冠碎片', tier: 4, effect: { type: 'sale', value: 12 }, desc: '商铺售价 +12%' },
+];
+
+function treasureBonus(g, type) {
+  let v = 0;
+  for (const id of g.treasures || []) {
+    const it = TREASURES.find((x) => x.id === id);
+    if (it && it.effect.type === type) v += it.effect.value;
+  }
+  return type === 'recruit' ? v : v / 100;
+}
+
+// 探索成功时掉落藏品；已集齐则折算魔晶
+function rollTreasure(g, regionIdx) {
+  const owned = g.treasures || (g.treasures = []);
+  const chance = Math.min(0.72, 0.34 + regionIdx * 0.03);
+  if (rnd(g) > chance) return null;
+  const pool = TREASURES.filter((x) => !owned.includes(x.id) && x.tier <= regionIdx + 2);
+  if (!pool.length) {
+    const bonus = 1 + (regionIdx >= 4 ? 1 : 0);
+    g.res.crystal += bonus;
+    log(g, `探索带回了 ${bonus} 枚额外魔晶`, 'good');
+    return null;
+  }
+  const pick = pool[Math.floor(rnd(g) * pool.length)];
+  owned.push(pick.id);
+  log(g, `获得藏品「${pick.name}」：${pick.desc}（图鉴 ${owned.length}/${TREASURES.length}）`, 'good');
+  g.events.push({ type: 'treasure', id: pick.id });
+  return pick;
+}
+
+// ---------- src/art.js ----------
+// 边陲镇长 · 小镇场景绘制
+// 横屏（W > H×1.05）：场景只画在左侧 SW = round(W×0.47)、高 H 的区域并裁剪，右侧留空由 DOM 经营面板盖住；
+// 竖屏：沿用原来的上方场景（高约 46%）+ 下方面板堆叠布局。
+
+
+const FONT = '"Avenir Next", "Helvetica Neue", "PingFang SC", "Noto Sans SC", system-ui, sans-serif';
+const PAL = {
+  paper: '#f2efe6',
+  card: '#fbfaf5',
+  ink: '#20242a',
+  inkSoft: '#5c6570',
+  red: '#e2402f',
+  green: '#2f9e5b',
+  blue: '#1f74c8',
+  gold: '#f0b322',
+  purple: '#8657c9',
+  orange: '#ee7d1f',
+  teal: '#1b9aaa',
+  ground: '#e9e3d5',
+  road: '#dcd5c4',
+};
+
+const SKY = [
+  ['#f8e2b8', '#f3efe4', '#ffe9a8'], // 清晨
+  ['#b9d9f2', '#eef0e6', '#fff3b0'], // 白天
+  ['#f4b183', '#f3e8d8', '#ffb86b'], // 傍晚
+  ['#39426e', '#a9a5c4', '#f4f1df'], // 夜晚
+];
+
+function rr(ctx, x, y, w, h, r) {
+  const q = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + q, y);
+  ctx.arcTo(x + w, y, x + w, y + h, q);
+  ctx.arcTo(x + w, y + h, x, y + h, q);
+  ctx.arcTo(x, y + h, x, y, q);
+  ctx.arcTo(x, y, x + w, y, q);
+  ctx.closePath();
+}
+
+function starPath(ctx, x, y, r, color) {
+  ctx.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 4;
+    const rr2 = i % 2 ? r * 0.36 : r;
+    const px = x + Math.cos(a) * rr2;
+    const py = y + Math.sin(a) * rr2;
+    if (i) ctx.lineTo(px, py);
+    else ctx.moveTo(px, py);
+  }
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+
+function isLandscape(W, H) {
+  return W > H * 1.05;
+}
+
+// 返回场景局部布局：横屏时 W 为左侧场景列宽 SW、sceneH = H；竖屏时 W 为全宽、sceneH ≈ 0.46H
+function layout(W, H) {
+  const land = isLandscape(W, H);
+  const SW = land ? Math.round(W * 0.47) : W;
+  const sceneH = land ? H : Math.round(H * 0.46);
+  const horizon = Math.round(sceneH * (land ? 0.48 : 0.56));
+  const hallW = Math.min(96, SW * 0.24);
+  const hallH = Math.min(land ? 78 : 70, sceneH * 0.3);
+  return {
+    W: SW,
+    H,
+    fullW: W,
+    land,
+    sceneH,
+    horizon,
+    hall: { x: SW / 2, baseY: horizon + 18, w: hallW, h: hallH },
+    rowY: sceneH - 40,
+    pad: land ? 12 : 14,
+  };
+}
+
+function plotRect(L, g, slot) {
+  const n = Math.max((g.slots || 5) - 1, 1);
+  const usable = L.W - L.pad * 2;
+  const cell = usable / n;
+  const w = Math.min(cell - 8, 92);
+  const h = Math.min(w * 1.6, 74, L.sceneH * 0.3);
+  const cx = L.pad + cell * (slot - 0.5);
+  return { x: cx - w / 2, y: L.rowY - h, w, h, cx, baseY: L.rowY };
+}
+
+// ---------- 建筑立面 ----------
+
+function drawBuilding(ctx, x, y, w, h, def, level, opts = {}) {
+  const color = opts.color || PAL.ink;
+  ctx.save();
+  // 阴影
+  rr(ctx, x + 3, y + 3, w, h, 7);
+  ctx.fillStyle = 'rgba(32,36,42,0.16)';
+  ctx.fill();
+  // 墙体
+  rr(ctx, x, y, w, h, 7);
+  ctx.fillStyle = PAL.card;
+  ctx.fill();
+  ctx.lineWidth = 2.2;
+  ctx.strokeStyle = opts.border || PAL.ink;
+  ctx.stroke();
+  // 屋顶色带
+  ctx.save();
+  rr(ctx, x, y, w, h, 7);
+  ctx.clip();
+  ctx.fillStyle = opts.roof || 'rgba(32,36,42,0.08)';
+  ctx.fillRect(x, y, w, h * 0.26);
+  ctx.restore();
+  // 图案
+  const cx = x + w / 2;
+  const cy = y + h * 0.58;
+  const s = Math.min(w, h) * 0.3;
+  ctx.lineWidth = 2.2;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  const gl = def.glyph;
+  if (gl === 'hall') {
+    ctx.beginPath();
+    ctx.moveTo(cx - s, cy - s * 0.2); ctx.lineTo(cx, cy - s); ctx.lineTo(cx + s, cy - s * 0.2);
+    ctx.moveTo(cx - s * 0.7, cy - s * 0.15); ctx.lineTo(cx - s * 0.7, cy + s * 0.7);
+    ctx.moveTo(cx - s * 0.25, cy - s * 0.15); ctx.lineTo(cx - s * 0.25, cy + s * 0.7);
+    ctx.moveTo(cx + s * 0.25, cy - s * 0.15); ctx.lineTo(cx + s * 0.25, cy + s * 0.7);
+    ctx.moveTo(cx + s * 0.7, cy - s * 0.15); ctx.lineTo(cx + s * 0.7, cy + s * 0.7);
+    ctx.moveTo(cx - s * 0.95, cy + s * 0.7); ctx.lineTo(cx + s * 0.95, cy + s * 0.7);
+    ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, cy - s); ctx.lineTo(cx, cy - s * 1.5); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, cy - s * 1.5); ctx.lineTo(cx + s * 0.5, cy - s * 1.28); ctx.lineTo(cx, cy - s * 1.08); ctx.closePath(); ctx.fillStyle = PAL.red; ctx.fill();
+  } else if (gl === 'market') {
+    ctx.beginPath();
+    ctx.moveTo(cx - s, cy - s * 0.35); ctx.lineTo(cx + s, cy - s * 0.35);
+    ctx.moveTo(cx - s, cy - s * 0.35); ctx.lineTo(cx - s * 0.8, cy - s * 0.95); ctx.lineTo(cx + s * 0.8, cy - s * 0.95); ctx.lineTo(cx + s, cy - s * 0.35);
+    ctx.moveTo(cx - s * 0.85, cy - s * 0.35); ctx.lineTo(cx - s * 0.85, cy + s * 0.75); ctx.lineTo(cx + s * 0.85, cy + s * 0.75); ctx.lineTo(cx + s * 0.85, cy - s * 0.35);
+    ctx.stroke();
+    ctx.fillStyle = PAL.gold; ctx.beginPath(); ctx.arc(cx, cy + s * 0.3, s * 0.24, 0, Math.PI * 2); ctx.fill();
+  } else if (gl === 'lumber') {
+    ctx.beginPath();
+    ctx.moveTo(cx - s * 0.9, cy + s * 0.6); ctx.lineTo(cx - s * 0.9, cy - s * 0.1); ctx.moveTo(cx - s * 0.35, cy + s * 0.6); ctx.lineTo(cx - s * 0.35, cy - s * 0.35);
+    ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx + s * 0.1, cy + s * 0.65); ctx.lineTo(cx + s * 0.1, cy - s * 0.2); ctx.lineTo(cx + s * 0.95, cy - s * 0.75); ctx.lineTo(cx + s * 0.95, cy + s * 0.15); ctx.closePath(); ctx.fillStyle = 'rgba(47,158,91,0.25)'; ctx.fill(); ctx.stroke();
+  } else if (gl === 'mine') {
+    ctx.beginPath();
+    ctx.moveTo(cx - s, cy + s * 0.65); ctx.lineTo(cx - s * 0.25, cy - s * 0.8); ctx.lineTo(cx + s * 0.35, cy + s * 0.05); ctx.lineTo(cx + s * 0.7, cy - s * 0.35); ctx.lineTo(cx + s * 1.05, cy + s * 0.65);
+    ctx.closePath(); ctx.fillStyle = 'rgba(240,179,34,0.3)'; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx - s * 0.1, cy + s * 0.45, s * 0.24, Math.PI, 0); ctx.fillStyle = PAL.ink; ctx.fill();
+  } else if (gl === 'herb') {
+    for (const dx of [-0.6, 0, 0.6]) {
+      ctx.beginPath();
+      ctx.moveTo(cx + dx * s, cy + s * 0.7); ctx.lineTo(cx + dx * s, cy - s * 0.2);
+      ctx.moveTo(cx + dx * s, cy + s * 0.15); ctx.quadraticCurveTo(cx + dx * s - s * 0.45, cy - s * 0.2, cx + dx * s - s * 0.5, cy - s * 0.05);
+      ctx.moveTo(cx + dx * s, cy - s * 0.1); ctx.quadraticCurveTo(cx + dx * s + s * 0.45, cy - s * 0.45, cx + dx * s + s * 0.5, cy - s * 0.3);
+      ctx.strokeStyle = PAL.green; ctx.stroke();
+    }
+  } else if (gl === 'smith') {
+    ctx.beginPath();
+    ctx.moveTo(cx - s, cy - s * 0.1); ctx.lineTo(cx + s * 0.4, cy - s * 0.1); ctx.lineTo(cx + s * 0.9, cy - s * 0.5); ctx.lineTo(cx + s * 0.55, cy + s * 0.25); ctx.lineTo(cx - s * 0.25, cy + s * 0.25);
+    ctx.lineTo(cx - s * 0.45, cy + s * 0.75); ctx.lineTo(cx - s * 0.9, cy + s * 0.75); ctx.lineTo(cx - s * 0.7, cy + s * 0.25); ctx.closePath();
+    ctx.fillStyle = 'rgba(226,64,47,0.22)'; ctx.fill(); ctx.stroke();
+    starPath(ctx, cx + s * 0.55, cy - s * 0.9, s * 0.3, PAL.gold);
+  } else if (gl === 'alchemy') {
+    ctx.beginPath();
+    ctx.moveTo(cx - s * 0.22, cy - s * 0.95); ctx.lineTo(cx + s * 0.22, cy - s * 0.95);
+    ctx.moveTo(cx - s * 0.16, cy - s * 0.95); ctx.lineTo(cx - s * 0.16, cy - s * 0.2); ctx.lineTo(cx - s * 0.7, cy + s * 0.65); ctx.quadraticCurveTo(cx, cy + s * 0.95, cx + s * 0.7, cy + s * 0.65); ctx.lineTo(cx + s * 0.16, cy - s * 0.2); ctx.lineTo(cx + s * 0.16, cy - s * 0.95);
+    ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - s * 0.42, cy + s * 0.38); ctx.quadraticCurveTo(cx, cy + s * 0.62, cx + s * 0.42, cy + s * 0.38); ctx.lineTo(cx + s * 0.7, cy + s * 0.65); ctx.quadraticCurveTo(cx, cy + s * 0.95, cx - s * 0.7, cy + s * 0.65); ctx.closePath();
+    ctx.fillStyle = 'rgba(47,158,91,0.4)'; ctx.fill();
+  } else {
+    // 未知
+    ctx.beginPath(); ctx.arc(cx, cy, s * 0.7, 0, Math.PI * 2); ctx.stroke();
+  }
+  // 等级点
+  if (opts.level !== undefined) {
+    for (let i = 0; i < level; i++) {
+      ctx.beginPath();
+      ctx.arc(x + 12 + i * 10, y + h - 10, 3.2, 0, Math.PI * 2);
+      ctx.fillStyle = i < level ? PAL.gold : 'rgba(32,36,42,0.2)';
+      ctx.fill();
+      ctx.lineWidth = 1.2; ctx.strokeStyle = PAL.ink; ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+function drawPlotEmpty(ctx, r, label) {
+  ctx.save();
+  ctx.setLineDash([5, 4]);
+  rr(ctx, r.x, r.y, r.w, r.h, 8);
+  ctx.fillStyle = 'rgba(251,250,245,0.55)';
+  ctx.fill();
+  ctx.lineWidth = 1.8;
+  ctx.strokeStyle = 'rgba(32,36,42,0.42)';
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = 'rgba(32,36,42,0.45)';
+  ctx.font = `700 11px ${FONT}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label || '＋', r.x + r.w / 2, r.y + r.h / 2);
+  ctx.restore();
+}
+
+// ---------- 冒险者小人 ----------
+
+function heroTarget(L, g, h, i, phase, time) {
+  if (h.state === 'away') return null;
+  const idx = g.heroes.filter((x) => x.state === 'idle').indexOf(h);
+  const n = Math.max(1, g.heroes.filter((x) => x.state === 'idle').length);
+  if (h.state === 'away') return null;
+  // 在市政厅前与街道之间按阶段移动
+  if (phase === 0 || phase === 3) {
+    const spread = Math.min(L.W * 0.62, 200);
+    const x = L.W / 2 - spread / 2 + (spread * (idx + 0.5)) / n + Math.sin(time + i) * 6;
+    return { x, y: L.rowY - 6 + Math.sin(time * 2 + i * 1.7) * 3 };
+  }
+  if (phase === 1) {
+    // 白天在摊位间逛
+    const plotCount = Math.max(1, g.slots - 1);
+    const spot = ((idx * 3 + i) % plotCount) + 1;
+    const r = plotRect(L, g, spot);
+    return { x: r.cx + Math.sin(time * 1.3 + i * 2.1) * (r.w * 0.3), y: L.rowY - 4 + Math.sin(time * 2.2 + i) * 3 };
+  }
+  // 傍晚聚在商铺/街上
+  const market = g.buildings.find((b) => b.id === 'market');
+  const r = market ? plotRect(L, g, market.slot) : { cx: L.W / 2 };
+  const spread = Math.min(L.W * 0.5, 160);
+  return { x: r.cx - spread / 2 + (spread * (idx + 0.5)) / n, y: L.rowY - 2 + Math.sin(time * 2 + i * 1.3) * 2 };
+}
+
+function drawHero(ctx, x, y, h, t, selected) {
+  const cls = CLASSES[h.cls];
+  const rar = RARITIES[h.rarity];
+  ctx.save();
+  ctx.translate(x, y);
+  const bob = Math.sin(t * 5 + h.id) * 1.2;
+  // 影子
+  ctx.beginPath(); ctx.ellipse(0, 2, 8, 2.6, 0, 0, Math.PI * 2); ctx.fillStyle = 'rgba(32,36,42,0.18)'; ctx.fill();
+  // 选中光环
+  if (selected) {
+    ctx.beginPath(); ctx.ellipse(0, 1, 12, 4.2, 0, 0, Math.PI * 2); ctx.lineWidth = 2; ctx.strokeStyle = PAL.gold; ctx.stroke();
+  }
+  // 身体（三角披风）
+  ctx.beginPath();
+  ctx.moveTo(0, -18 + bob); ctx.lineTo(7, -3 + bob); ctx.lineTo(-7, -3 + bob); ctx.closePath();
+  ctx.fillStyle = cls.color; ctx.fill();
+  ctx.lineWidth = 1.6; ctx.strokeStyle = PAL.ink; ctx.lineJoin = 'round'; ctx.stroke();
+  // 头
+  ctx.beginPath(); ctx.arc(0, -22 + bob, 5, 0, Math.PI * 2); ctx.fillStyle = PAL.card; ctx.fill(); ctx.stroke();
+  // 稀有度星点
+  const stars = rar.stars;
+  for (let i = 0; i < stars; i++) {
+    const sx = (i - (stars - 1) / 2) * 5;
+    ctx.beginPath(); ctx.arc(sx, -31 + bob, 1.9, 0, Math.PI * 2); ctx.fillStyle = rar.color; ctx.fill();
+  }
+  ctx.restore();
+}
+
+// ---------- 主绘制 ----------
+
+function draw(ctx, g, fx, W, H) {
+  const L = layout(W, H);
+  const lw = L.W; // 场景列宽（横屏为左侧 47%，竖屏为全宽）
+  const sceneH = L.sceneH;
+  const phase = g.started ? phaseOf(g) : 1;
+  const t = fx.time;
+  const prog = g.started ? Math.min(1, g.dayT / DAY_SECONDS) : 0.35;
+  const sky = SKY[phase];
+
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, 0, lw, sceneH); ctx.clip();
+  // 天空
+  const grad = ctx.createLinearGradient(0, 0, 0, L.horizon + 20);
+  grad.addColorStop(0, sky[0]); grad.addColorStop(1, sky[1]);
+  ctx.fillStyle = grad; ctx.fillRect(0, 0, lw, sceneH);
+  // 星星（夜晚）
+  if (phase === 3) {
+    for (let i = 0; i < 26; i++) {
+      const sx = ((i * 73.7) % lw + 11) % lw;
+      const sy = ((i * 37.3) % (L.horizon * 0.7));
+      const tw = 0.4 + 0.6 * Math.abs(Math.sin(t * 1.8 + i));
+      ctx.globalAlpha = tw; ctx.fillStyle = '#fff8dc';
+      ctx.beginPath(); ctx.arc(sx, sy, 1.3, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  // 太阳 / 月亮
+  const orbX = lw * (0.14 + 0.72 * prog);
+  const orbY = L.horizon * (0.72 - 0.5 * Math.sin(prog * Math.PI));
+  ctx.beginPath(); ctx.arc(orbX, orbY, phase === 3 ? 13 : 17, 0, Math.PI * 2);
+  ctx.fillStyle = sky[2]; ctx.fill();
+  if (phase === 3) { ctx.beginPath(); ctx.arc(orbX + 6, orbY - 4, 11, 0, Math.PI * 2); ctx.fillStyle = sky[0]; ctx.fill(); }
+  else { ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(240,179,34,0.8)'; ctx.stroke(); }
+
+  // 远山
+  for (const [k, col] of [[0, 'rgba(120,140,170,0.28)'], [1, 'rgba(90,110,140,0.32)']]) {
+    ctx.beginPath();
+    ctx.moveTo(0, L.horizon + 4);
+    const amp = 26 + k * 12;
+    const base = L.horizon - 10 - k * 6;
+    ctx.lineTo(0, base);
+    for (let x = 0; x <= lw; x += 24) {
+      ctx.lineTo(x, base - Math.abs(Math.sin(x * 0.012 + k * 2.1)) * amp);
+    }
+    ctx.lineTo(lw, L.horizon + 4);
+    ctx.closePath();
+    ctx.fillStyle = col; ctx.fill();
+  }
+
+  // 地面
+  ctx.fillStyle = PAL.ground;
+  ctx.fillRect(0, L.horizon, lw, sceneH - L.horizon);
+  // 街道
+  rr(ctx, -10, L.rowY + 2, lw + 20, 22, 11);
+  ctx.fillStyle = PAL.road; ctx.fill();
+  ctx.setLineDash([10, 10]);
+  ctx.beginPath(); ctx.moveTo(8, L.rowY + 13); ctx.lineTo(lw - 8, L.rowY + 13);
+  ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(32,36,42,0.35)'; ctx.stroke();
+  ctx.setLineDash([]);
+
+  // 市政厅
+  const hall = g.buildings.find((b) => b.id === 'hall');
+  if (hall) {
+    drawBuilding(ctx, L.hall.x - L.hall.w / 2, L.hall.baseY - L.hall.h, L.hall.w, L.hall.h, { glyph: 'hall' }, 0, { roof: 'rgba(240,179,34,0.25)', border: PAL.ink });
+    // 招牌
+    ctx.font = `800 10px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = PAL.ink; ctx.fillText('市政厅', L.hall.x, L.hall.baseY + 8);
+  }
+
+  // 地块
+  for (let slot = 1; slot < g.slots; slot++) {
+    const r = plotRect(L, g, slot);
+    const b = g.buildings.find((x) => x.slot === slot);
+    if (b) {
+      const def = BUILDINGS[b.id];
+      const roofCol = b.id === 'market' ? 'rgba(240,179,34,0.28)' : b.id === 'smith' ? 'rgba(226,64,47,0.18)' : b.id === 'alchemy' ? 'rgba(47,158,91,0.2)' : b.id === 'lumber' ? 'rgba(47,158,91,0.16)' : b.id === 'mine' ? 'rgba(240,179,34,0.2)' : 'rgba(47,158,91,0.18)';
+      drawBuilding(ctx, r.x, r.y, r.w, r.h, def, b.level, { roof: roofCol });
+      // 小标签
+      ctx.font = `700 9.5px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = PAL.ink; ctx.fillText(def.name, r.cx, r.baseY + 8);
+    } else {
+      drawPlotEmpty(ctx, r);
+    }
+  }
+
+  // 冒险者
+  if (fx.heroPos) {
+    for (let i = 0; i < g.heroes.length; i++) {
+      const h = g.heroes[i];
+      const target = heroTarget(L, g, h, i, phase, t);
+      const pos = fx.heroPos[h.id] || (fx.heroPos[h.id] = { x: lw / 2, y: L.rowY - 4 });
+      if (!target) { pos.hidden = true; pos.x = lw / 2; pos.y = L.rowY + 14; continue; }
+      pos.hidden = false;
+      const k = 0.06;
+      pos.x += (target.x - pos.x) * k;
+      pos.y += (target.y - pos.y) * k;
+      drawHero(ctx, pos.x, pos.y, h, t, fx.selectedHero === h.id);
+    }
+  }
+
+  // 夜晚渐暗（轻微）
+  if (phase === 3) { ctx.fillStyle = 'rgba(30,36,66,0.18)'; ctx.fillRect(0, 0, lw, sceneH); }
+  ctx.restore();
+
+  // 纸面留白：横屏右侧由 DOM 经营面板盖住；竖屏下方由 DOM 面板盖住
+  ctx.fillStyle = PAL.paper;
+  if (L.land) ctx.fillRect(lw, 0, W - lw, H);
+  else ctx.fillRect(0, sceneH, W, H - sceneH);
+}
+
+// ---------- src/main.js ----------
+// 边陲镇长 · 页面胶水层：场景循环、HUD、经营面板（DOM）、事件弹窗、存档与离线收益
+
+
+
+const app = document.getElementById('app');
+const canvas = document.getElementById('stage');
+const ctx = canvas.getContext('2d');
+const params = new URLSearchParams(location.search);
+const fixedSeed = params.has('seed') ? Number(params.get('seed')) >>> 0 || 1 : null;
+
+const el = (id) => document.getElementById(id);
+const ui = {
+  chips: el('chips'), clock: el('clock'), rep: el('rep'), goal: el('goal'),
+  btnPause: el('btn-pause'), btnSpeed: el('btn-speed'), btnRestart: el('btn-restart'),
+  ticker: el('ticker'), tabs: el('tabs'), content: el('content'), toast: el('toast'),
+  intro: el('intro'), btnStart: el('btn-start'),
+  eventModal: el('event-modal'), eventTitle: el('event-title'), eventText: el('event-text'), eventChoices: el('event-choices'),
+};
+
+let game = null;
+let fx = blankFx();
+let view = { scale: 1, offX: 0, offY: 0 };
+
+function blankFx(g) {
+  return {
+    time: 0, heroPos: {}, selectedHero: (g ? (g.heroes.find((h) => h.state === 'idle') || g.heroes[0])?.id ?? null : null),
+    tab: 'heroes', key: '', eventKey: '', savedDay: g ? g.day : 1, saveT: 0,
+  };
+}
+
+// ---------- 存档 ----------
+
+function saveNow() {
+  if (!game) return;
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 1, savedAt: Date.now(), state: serializeGame(game) }));
+  } catch { /* 隐私模式等不可写时忽略 */ }
+}
+
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    if (!data || data.v !== 1) return null;
+    const g = deserializeGame(data.state);
+    if (!g) return null;
+    return { g, savedAt: Number(data.savedAt) || 0 };
+  } catch {
+    return null;
+  }
+}
+
+function clearSave() {
+  try { localStorage.removeItem(SAVE_KEY); } catch { /* ignore */ }
+}
+
+function todayStr() {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+function syncDaily() {
+  if (game) ensureDaily(game, todayStr());
+}
+
+function newTown() {
+  const seed = fixedSeed ?? (((Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0) || 1);
+  game = createGame(seed);
+  syncDaily();
+  fx = blankFx(game);
+  ui.intro.hidden = false;
+  ui.eventModal.hidden = true;
+  app.dataset.started = 'no';
+}
+
+function boot() {
+  const saved = loadSave();
+  if (saved && saved.g.started) {
+    game = saved.g;
+    syncDaily();
+    fx = blankFx(game);
+    ui.intro.hidden = true;
+    app.dataset.started = 'yes';
+    if (!game.pendingEvent && saved.savedAt && Date.now() - saved.savedAt > 10000) {
+      const r = applyOfflineGains(game, (Date.now() - saved.savedAt) / 1000);
+      if (r.days > 0) saveNow();
+    }
+    return;
+  }
+  newTown();
+}
+
+function doStart() {
+  if (game.started) return;
+  startTown(game);
+  syncDaily();
+  ui.intro.hidden = true;
+  app.dataset.started = 'yes';
+  fx.key = '';
+  saveNow();
+}
+
+function restartTown() {
+  clearSave();
+  newTown();
+  fx.key = '';
+  renderPanel(true);
+  renderHud();
+}
+
+// ---------- 画布与场景 ----------
+
+function resizeAndDraw() {
+  const cw = app.clientWidth || window.innerWidth;
+  const ch = app.clientHeight || window.innerHeight;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const pw = Math.round(cw * dpr);
+  const ph = Math.round(ch * dpr);
+  if (canvas.width !== pw || canvas.height !== ph) {
+    canvas.width = pw;
+    canvas.height = ph;
+  }
+  canvas.style.width = `${cw}px`;
+  canvas.style.height = `${ch}px`;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = PAL.paper;
+  ctx.fillRect(0, 0, pw, ph);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  draw(ctx, game, fx, cw, ch);
+}
+
+// ---------- HUD ----------
+
+function setHtml(node, html) {
+  if (node._html === html) return;
+  node._html = html;
+  node.innerHTML = html;
+}
+
+function renderHud() {
+  const g = game;
+  const res = [
+    ['金币', g.gold, PAL.gold],
+    ['木材', g.res.wood, '#b07a3a'],
+    ['矿石', g.res.ore, PAL.inkSoft],
+    ['草药', g.res.herb, PAL.green],
+    ['魔晶', g.res.crystal, PAL.purple],
+  ];
+  setHtml(ui.chips, res.map(([n, v, c]) => `<span class="chip"><i style="background:${c}"></i>${n} <b>${v}</b></span>`).join(''));
+  const phase = g.started ? phaseOf(g) : 0;
+  const clockText = `第 ${g.day} 天 · ${PHASE_NAMES[phase]}`;
+  if (ui.clock.textContent !== clockText) ui.clock.textContent = clockText;
+  const repText = `声望 ${g.reputation} · 等级 ${rankOf(g)}`;
+  if (ui.rep.textContent !== repText) ui.rep.textContent = repText;
+  const pauseText = g.paused ? '▶ 继续' : '⏸ 暂停';
+  if (ui.btnPause.textContent !== pauseText) ui.btnPause.textContent = pauseText;
+  const speedText = `${g.speed}x`;
+  if (ui.btnSpeed.textContent !== speedText) ui.btnSpeed.textContent = speedText;
+  ui.btnPause.hidden = !g.started;
+  ui.btnSpeed.hidden = !g.started;
+  ui.btnRestart.hidden = !g.started;
+
+  const goalText = `下一目标：${nextGoal(g)}`;
+  if (ui.goal.textContent !== goalText) ui.goal.textContent = goalText;
+
+  const lines = g.log.slice(0, 2).map((l) => `<div class="log-${l.kind}"><b>D${l.day}</b> ${l.text}</div>`).join('');
+  setHtml(ui.ticker, lines);
+  if (g.toast) {
+    if (ui.toast.textContent !== g.toast.text) ui.toast.textContent = g.toast.text;
+    ui.toast.classList.add('show');
+  } else ui.toast.classList.remove('show');
+}
+
+// ---------- 经营面板 ----------
+
+function costText(cost) {
+  const parts = [];
+  if (cost.gold) parts.push(`${cost.gold} 金`);
+  for (const k of ['wood', 'ore', 'herb', 'crystal']) if (cost[k]) parts.push(`${RES_NAMES[k]}${cost[k]}`);
+  return parts.join(' ');
+}
+
+function canAfford(g, cost) {
+  if (cost.gold && g.gold < cost.gold) return false;
+  for (const k of ['wood', 'ore', 'herb', 'crystal']) if (cost[k] && g.res[k] < cost[k]) return false;
+  return true;
+}
+
+function heroCard(g, h) {
+  const cls = CLASSES[h.cls];
+  const rar = RARITIES[h.rarity];
+  const cap = levelCap(h);
+  const adv = canAdvance(g, h);
+  const sel = fx.selectedHero === h.id;
+  const away = h.state === 'away';
+  const regionName = away ? regionDef(h.regionId).name : '';
+  const lc = levelCost(h);
+  return `<article class="hero ${sel ? 'selected' : ''} ${away ? 'away' : ''}" data-action="selectHero" data-id="${h.id}">
+    <div class="hero-badge" style="border-color:${rar.color};color:${rar.color}">${rar.stars}★</div>
+    <div class="hero-main">
+      <div class="hero-line"><strong>${h.name}</strong><em style="color:${cls.color}">${rar.name}·${cls.name}</em><span class="power">战力 ${heroPower(h)}</span></div>
+      <small>${h.stage + 1} 阶 · Lv.${h.level}/${cap} · ${away ? `<b class="away-tag">探索 ${regionName} 中（第 ${h.returnDay} 天清晨归）</b>` : `${cls.desc}`}</small>
+    </div>
+    ${away ? '' : `<div class="hero-btns">
+      <button type="button" data-action="levelUp" data-id="${h.id}" ${h.level >= cap || g.gold < lc ? 'disabled' : ''}>升级 <small>${lc}金</small></button>
+      <button type="button" data-action="advance" data-id="${h.id}" ${adv.ok ? '' : 'disabled'} title="${adv.ok ? '' : adv.reason}">进阶 <small>${h.stage >= MAX_STAGE ? '满阶' : `${STAGE_COST[h.stage].gold}金+${STAGE_COST[h.stage].crystal}晶`}</small></button>
+      <button type="button" class="go" data-action="toRegions" data-id="${h.id}">派遣</button>
+    </div>`}
+  </article>`;
+}
+
+function renderHeroes(g) {
+  const w = rarityWeights(g);
+  const total = w[1] + w[2] + w[3] + w[4];
+  const odds = [1, 2, 3, 4].map((k) => `${RARITIES[k].name} ${(w[k] / total * 100).toFixed(0)}%`).join(' / ');
+  const limit = rosterLimit(g);
+  const pi = pityInfo(g);
+  const rcost = recruitCost(g);
+  let html = `<div class="bar-row">
+    <button type="button" class="primary sm" data-action="recruit" ${g.gold < rcost || g.heroes.length >= limit ? 'disabled' : ''}>招募冒险者 <small>${rcost} 金</small></button>
+    <span class="hint">名册 ${g.heroes.length}/${limit} · 声望 ${g.reputation} · 等级 ${rankOf(g)}</span>
+  </div>
+  <div class="pity-hint">本次概率：${odds} · 保底还差 <b>${pi.tenLeft}</b> 抽必出良才+ / <b>${pi.fiftyLeft}</b> 抽必出天骄</div>`;
+  const idle = g.heroes.filter((h) => h.state === 'idle').sort((a, b) => heroPower(b) - heroPower(a));
+  const away = g.heroes.filter((h) => h.state === 'away');
+  html += idle.map((h) => heroCard(g, h)).join('');
+  if (away.length) html += `<h3 class="sub-h">探索中（${away.length}）</h3>` + away.map((h) => heroCard(g, h)).join('');
+  return html;
+}
+
+function renderRegions(g) {
+  const sel = g.heroes.find((h) => h.id === fx.selectedHero && h.state === 'idle') || null;
+  const strongest = g.heroes.filter((h) => h.state === 'idle').sort((a, b) => heroPower(b) - heroPower(a))[0] || null;
+  const actor = sel || strongest;
+  let html = `<p class="hint pad">选择一位空闲冒险者，派往已解锁的地域探索。每次成功探索推进 1 次，满 2 次解锁下一地域（无限延伸），并扩建小镇、扩容名册。</p>`;
+  const list = [];
+  for (let i = 0; i < g.regions.length; i++) {
+    const st = g.regions[i];
+    const def = regionDef(i);
+    if (!st.unlocked) { list.push({ i, def, st, locked: true }); break; }
+    list.push({ i, def, st, locked: false });
+  }
+  html += list.map(({ i, def, st, locked }) => {
+    const ratio = actor ? heroPower(actor) / def.req : 0;
+    const loot = Object.entries(def.loot).map(([k, [lo, hi]]) => `${RES_NAMES[k]} ${lo}-${hi}`).join(' · ');
+    const prog = def.clearNeed > 90 ? `<span class="pill good">深层地域</span>` : `<span class="pill ${st.clears >= def.clearNeed ? 'good' : ''}">探索进度 ${Math.min(st.clears, def.clearNeed)}/${def.clearNeed}</span>`;
+    const tag = ratio >= 1 ? `<span class="pill good">稳妥 ★</span>` : ratio >= 0.55 ? `<span class="pill">可尝试 ${(ratio * 100).toFixed(0)}%</span>` : `<span class="pill warn">偏弱 ${(ratio * 100).toFixed(0)}%</span>`;
+    return `<article class="region ${locked ? 'locked' : ''} ${def.far ? 'far' : ''}">
+      <div class="region-head"><strong>${locked ? '🔒 ' : ''}${def.name}</strong><span class="region-req">推荐战力 ${def.req} · ${def.days} 天</span></div>
+      <small class="region-desc">${def.desc}</small>
+      <div class="region-meta"><span>产出：${loot}</span></div>
+      <div class="region-foot">${locked ? `<span class="hint">通关上一区域后解锁</span>` : `${prog}${actor ? tag : '<span class="pill">暂无空闲冒险者</span>'}`}
+        ${locked ? '' : `<button type="button" class="primary sm" data-action="dispatch" data-id="${actor ? actor.id : ''}" data-idx="${i}" ${!actor ? 'disabled' : ''}>派 ${actor ? actor.name : '—'} 探索</button>`}</div>
+    </article>`;
+  }).join('');
+  return html;
+}
+
+function commissionCard(g, c) {
+  const done = commissionDone(g, c);
+  const prog = c.type === 'deliver'
+    ? `库存 ${g.goods[c.good]}/${c.count} ${GOODS[c.good].name}`
+    : `进度 ${c.progress}/${c.count}`;
+  const label = done ? (c.type === 'deliver' ? `上缴并领取 +${c.gold} 金` : `领取 +${c.gold} 金`) : (c.type === 'deliver' ? '库存不足' : '探索中');
+  return `<article class="commission ${done ? 'done' : ''}" data-commission="${c.id}">
+    <div class="commission-main">
+      <strong>${commissionText(g, c)}</strong>
+      <small>奖励：${c.gold} 金 · 声望 +${c.rep} · ${prog}</small>
+    </div>
+    <button type="button" class="${done ? 'primary sm' : ''}" data-action="claimCommission" data-id="${c.id}" ${done ? '' : 'disabled'}>${label}</button>
+  </article>`;
+}
+
+function renderTown(g) {
+  let html = `<div class="board-head"><h3 class="sub-h">委托板 <small>每日刷新 · 上缴商品或完成探索后领取金币与声望</small></h3></div>`;
+  html += g.commissions.length ? g.commissions.map((c) => commissionCard(g, c)).join('') : `<p class="hint">今日暂无委托，明天再来。</p>`;
+  html += `<h3 class="sub-h">小镇地块 <small>可建地块 ${g.slots - 1} 块（已用 ${g.buildings.filter((b) => b.id !== 'hall').length} 块）</small></h3>`;
+  html += `<div class="plots">`;
+  for (let slot = 0; slot < g.slots; slot++) {
+    if (slot === 0) continue;
+    const b = buildingAt(g, slot);
+    if (b) {
+      const def = BUILDINGS[b.id];
+      const next = b.level < def.maxLevel ? def.up : null;
+      html += `<article class="plot">
+        <div class="plot-head"><strong>${def.name} <small>Lv.${b.level}</small></strong>
+          ${next ? `<button type="button" data-action="upgrade" data-slot="${slot}" ${canAfford(g, next) ? '' : 'disabled'}>升级 <small>${costText(next)}</small></button>` : `<span class="pill good">已满级</span>`}
+        </div>
+        <small>${def.desc}${b.id === 'market' ? ` 当前售价：武器 ${marketPrice(g, 'weapon')} / 药剂 ${marketPrice(g, 'elixir')}。` : ''}</small>
+        ${b.id === 'market' ? `<small>库存：武器 ${g.goods.weapon} · 药剂 ${g.goods.elixir}</small>` : ''}
+      </article>`;
+    } else {
+      html += `<article class="plot empty"><strong>空地 ${slot}</strong><div class="build-opts">` +
+        BUILD_IDS.map((type) => {
+          const def = BUILDINGS[type];
+          const ok = canAfford(g, def.cost);
+          const hasMarket = g.buildings.some((x) => x.id === 'market');
+          const disabled = !ok || (type === 'market' && hasMarket);
+          return `<button type="button" data-action="build" data-slot="${slot}" data-type="${type}" ${disabled ? 'disabled' : ''}>${def.name} <small>${costText(def.cost)}</small></button>`;
+        }).join('') + `</div></article>`;
+    }
+  }
+  html += `</div>`;
+  return html;
+}
+
+function renderCollection(g) {
+  const daily = g.daily;
+  const ready = dailyReady(g);
+  let html = '';
+  if (daily) {
+    const pct = Math.min(100, Math.round((daily.prog / daily.need) * 100));
+    html += `<article class="daily-card ${daily.claimed ? 'done' : ready ? 'ready' : ''}">
+      <div class="daily-head"><strong>每日目标 · ${daily.name}</strong><span class="pill ${daily.claimed ? 'good' : ready ? 'good' : ''}">${daily.claimed ? '已领取' : `连续 ${g.streak} 天`}</span></div>
+      <div class="daily-bar"><i style="width:${pct}%"></i></div>
+      <div class="daily-foot"><small>进度 ${daily.prog}/${daily.need} · 奖励 ${daily.reward.gold} 金 + ${daily.reward.crystal} 魔晶 + ${daily.reward.rep} 声望${ready ? ' · 可领取' : ''}</small>
+        <button type="button" class="primary sm" data-action="claimDaily" ${ready ? '' : 'disabled'}>${daily.claimed ? '已完成' : '领取奖励'}</button></div>
+    </article>`;
+  }
+  const bonusParts = [];
+  const bProd = Math.round(treasureBonus(g, 'prod') * 100);
+  const bSale = Math.round(treasureBonus(g, 'sale') * 100);
+  const bLoot = Math.round(treasureBonus(g, 'loot') * 100);
+  const bRec = treasureBonus(g, 'recruit');
+  if (bProd) bonusParts.push(`采集 +${bProd}%`);
+  if (bSale) bonusParts.push(`售价 +${bSale}%`);
+  if (bLoot) bonusParts.push(`探索产出 +${bLoot}%`);
+  if (bRec) bonusParts.push(`招募 -${bRec} 金`);
+  html += `<h3 class="sub-h">藏品 <small>探索中概率掉落 · 已收集 ${g.treasures.length}/${TREASURES.length}${bonusParts.length ? ` · 当前加成：${bonusParts.join('、')}` : ''}</small></h3>`;
+  html += `<div class="treasure-grid">` + TREASURES.map((it) => {
+    const has = g.treasures.includes(it.id);
+    return `<article class="treasure ${has ? 'has' : ''}" title="${has ? it.desc : '尚未获得'}"><strong>${has ? it.name : '？？？'}</strong><small>${has ? it.desc : `${it.tier} 阶藏品`}</small></article>`;
+  }).join('') + `</div>`;
+
+  html += `<h3 class="sub-h">冒险者图鉴 <small>收录 ${g.codex.length} 条 · 招募费用随图鉴降低（当前 ${recruitCost(g)} 金）</small></h3>`;
+  html += `<div class="codex-list">` + (g.codex.length ? g.codex.map((k) => {
+    const [name, cls, rar] = k.split('|');
+    const c = CLASSES[cls]; const r = RARITIES[Number(rar)];
+    return `<span class="codex-item" style="border-color:${r ? r.color : 'var(--line)'}">${r ? r.stars + '★ ' : ''}${c ? c.name + ' · ' : ''}${name}</span>`;
+  }).join('') : '<span class="hint">还没有收录，招募冒险者后会记录在这里。</span>') + `</div>`;
+
+  html += `<h3 class="sub-h">成就 <small>已完成 ${g.achievements.length}/${ACHIEVEMENTS.length}</small></h3>`;
+  html += `<div class="achv-list">` + ACHIEVEMENTS.map((a) => {
+    const done = g.achievements.includes(a.id);
+    return `<article class="achv ${done ? 'done' : ''}"><strong>${done ? '✓ ' : ''}${a.name}</strong><small>${a.desc} · 奖励 ${a.reward.gold || 0} 金${a.reward.crystal ? ` + ${a.reward.crystal} 魔晶` : ''}${a.reward.rep ? ` + ${a.reward.rep} 声望` : ''}</small></article>`;
+  }).join('') + `</div>`;
+  return html;
+}
+
+function panelKey() {
+  const g = game;
+  return JSON.stringify([
+    fx.tab, fx.selectedHero, g.started, g.day, g.gold, g.res, g.goods, g.slots, g.reputation, g.pity,
+    g.buildings.map((b) => `${b.slot}:${b.id}:${b.level}`),
+    g.heroes.map((h) => `${h.id}:${h.state}:${h.level}:${h.stage}:${h.returnDay}`),
+    g.regions.map((r) => `${r.unlocked ? 1 : 0}:${r.clears}`),
+    g.commissions.map((c) => `${c.id}:${c.type}:${c.progress || 0}:${c.count}`),
+    g.codex.length, g.treasures.join(','), g.achievements.join(','),
+    g.daily ? `${g.daily.tpl}:${g.daily.prog}:${g.daily.claimed}` : '', g.streak,
+  ]);
+}
+
+function renderPanel(force) {
+  const g = game;
+  const key = panelKey();
+  if (!force && key === fx.key) return;
+  fx.key = key;
+  const claimable = g.commissions.filter((c) => commissionDone(g, c)).length;
+  const dailyHot = dailyReady(g);
+  const badges = { heroes: g.heroes.length, regions: g.stats.unlocked, town: g.buildings.filter((b) => b.id !== 'hall').length, book: `${g.treasures.length + g.achievements.length}` };
+  const hotTab = claimable > 0 ? 'town' : dailyHot ? 'book' : '';
+  const tabDefs = [['heroes', '冒险者'], ['regions', '秘境'], ['town', '小镇'], ['book', '收藏']];
+  const titles = { town: claimable > 0 ? `${claimable} 个委托可领取` : '', book: dailyHot ? '每日目标可领取' : '' };
+  ui.tabs.innerHTML = tabDefs.map(([id, name]) => `<button type="button" role="tab" data-action="tab" data-tab="${id}" class="${fx.tab === id ? 'active' : ''} ${id === hotTab ? 'hot' : ''}" aria-selected="${fx.tab === id}" title="${titles[id] || ''}">${name}<i>${badges[id]}</i></button>`).join('');
+  ui.content.innerHTML = fx.tab === 'heroes' ? renderHeroes(g) : fx.tab === 'regions' ? renderRegions(g) : fx.tab === 'book' ? renderCollection(g) : renderTown(g);
+}
+
+function renderEventModal() {
+  const ev = game.pendingEvent;
+  if (!ev) {
+    if (!ui.eventModal.hidden) ui.eventModal.hidden = true;
+    fx.eventKey = '';
+    return;
+  }
+  const okList = ev.choices.map((_, i) => canChooseEvent(game, i));
+  const key = JSON.stringify([ev, okList]);
+  if (ui.eventModal.hidden || fx.eventKey !== key) {
+    fx.eventKey = key;
+    ui.eventTitle.textContent = ev.title;
+    ui.eventText.textContent = ev.text;
+    ui.eventChoices.innerHTML = ev.choices.map((ch, i) => `<button type="button" class="event-choice" data-event-choice="${i}" ${okList[i] ? '' : 'disabled'}>
+      <strong>${ch.label}</strong><small>${okList[i] ? (ch.preview || '') : '资源不足'}</small></button>`).join('');
+    ui.eventModal.hidden = false;
+  }
+}
+
+ui.content.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-action]');
+  if (!btn || btn.disabled) return;
+  const g = game;
+  const act = btn.dataset.action;
+  const id = Number(btn.dataset.id);
+  if (act === 'recruit') recruit(g);
+  else if (act === 'levelUp') levelUp(g, id);
+  else if (act === 'advance') advanceHero(g, id);
+  else if (act === 'selectHero') fx.selectedHero = id;
+  else if (act === 'toRegions') { fx.selectedHero = id; fx.tab = 'regions'; }
+  else if (act === 'dispatch') dispatch(g, id, Number(btn.dataset.idx));
+  else if (act === 'build') build(g, Number(btn.dataset.slot), btn.dataset.type);
+  else if (act === 'upgrade') upgradeBuilding(g, Number(btn.dataset.slot));
+  else if (act === 'claimCommission') claimCommission(g, id);
+  else if (act === 'claimDaily') { if (claimDaily(g, todayStr())) syncDaily(); }
+  else if (act === 'tab') fx.tab = btn.dataset.tab;
+  renderPanel(true);
+  renderHud();
+  saveNow();
+});
+
+ui.tabs.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-action="tab"]');
+  if (!btn) return;
+  fx.tab = btn.dataset.tab;
+  renderPanel(true);
+});
+
+ui.eventChoices.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-event-choice]');
+  if (!btn || btn.disabled) return;
+  if (chooseEvent(game, Number(btn.dataset.eventChoice))) {
+    renderEventModal();
+    renderPanel(true);
+    renderHud();
+    saveNow();
+  }
+});
+
+ui.btnPause.addEventListener('click', () => { game.paused = !game.paused; });
+ui.btnSpeed.addEventListener('click', () => { game.speed = game.speed === 1 ? 2 : 1; game.paused = false; });
+ui.btnRestart.addEventListener('click', () => { if (game.started) restartTown(); });
+ui.btnStart.addEventListener('click', () => doStart());
+
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'Space' && game.started && !game.pendingEvent) { game.paused = !game.paused; e.preventDefault(); }
+  if (e.code === 'Enter' && !game.started) doStart();
+});
+
+// ---------- 离线收益（页面隐藏超过 10 秒后返回） ----------
+
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    hiddenAt = Date.now();
+    saveNow();
+    return;
+  }
+  const sec = hiddenAt ? (Date.now() - hiddenAt) / 1000 : 0;
+  hiddenAt = 0;
+  if (sec > 10 && game && game.started) {
+    const r = applyOfflineGains(game, sec);
+    if (r.days > 0) {
+      renderPanel(true);
+      renderHud();
+      saveNow();
+    }
+  }
+});
+window.addEventListener('pagehide', () => saveNow());
+window.addEventListener('beforeunload', () => saveNow());
+
+// ---------- 主循环 ----------
+
+function frame(ts) {
+  if (!frame.last) frame.last = ts;
+  let dt = (ts - frame.last) / 1000;
+  frame.last = ts;
+  if (dt > 0.08) dt = 0.08;
+  fx.time += dt;
+  step(game, dt);
+  tickToast(game, dt);
+  resizeAndDraw();
+  renderHud();
+  renderEventModal();
+  renderPanel(false);
+  if (game.started) {
+    fx.saveT += dt;
+    if (fx.saveT >= 2 || game.day !== fx.savedDay) {
+      fx.saveT = 0;
+      fx.savedDay = game.day;
+      saveNow();
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+// ---------- 测试入口 ----------
+
+window.__town = {
+  get game() { return game; },
+  get fx() { return fx; },
+  doStart,
+  endDay() { endDay(game); renderPanel(true); renderHud(); saveNow(); },
+  setTab(t) { fx.tab = t; renderPanel(true); },
+  selectHero(id) { fx.selectedHero = id; },
+  renderPanel,
+  setDayT(v) { game.dayT = v; },
+  saveNow,
+  chooseEvent(i) { const ok = chooseEvent(game, i); renderEventModal(); renderPanel(true); renderHud(); saveNow(); return ok; },
+  claimCommission(id) { const ok = claimCommission(game, id); renderPanel(true); renderHud(); saveNow(); return ok; },
+  claimDaily() { const ok = claimDaily(game, todayStr()); renderPanel(true); renderHud(); saveNow(); return ok; },
+  get dailyReady() { return dailyReady(game); },
+  restartTown,
+};
+
+boot();
+renderPanel(true);
+renderHud();
+requestAnimationFrame(frame);
+
+})();
+</script>
+</body>
+</html>

@@ -6,20 +6,25 @@ const runtime = process.env.MOE_PLAYWRIGHT_DIR || '/Users/linhongyi/.cache/codex
 const { chromium } = require(runtime);
 const chrome = process.env.MOE_CHROME || '/Users/linhongyi/Library/Caches/ms-playwright/chromium-1217/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing';
 
+let browser;
 (async () => {
-  const browser = await chromium.launch({headless:true, ...(fs.existsSync(chrome) ? {executablePath:chrome} : {})});
+  browser = await chromium.launch({headless:true, ...(fs.existsSync(chrome) ? {executablePath:chrome} : {})});
   const page = await browser.newPage({viewport:{width:1440,height:1080},acceptDownloads:true});
+  const catalog = JSON.parse(fs.readFileSync(path.join(root,'data/catalog.json'),'utf8'));
+  const appCount=catalog.apps.length, gameCount=catalog.apps.filter(app=>app.category==='游戏').length;
+  const fixture=structuredClone(catalog);fixture.apps.find(app=>app.id==='legado').releases[0].downloadUrl=`/packages/${catalog.apps.find(app=>app.id==='legado').releases[0].id}.apk`;
+  await page.route('**/catalog.json',route=>new URL(route.request().url()).pathname==='/catalog.json'?route.fulfill({json:fixture}):route.continue());
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(process.env.MOE_TEST_URL || 'http://127.0.0.1:8787');
   await page.waitForSelector('.app-card');
-  assert.equal(await page.locator('.app-card').count(), 2);
+  assert.equal(await page.locator('.app-card').count(), appCount);
   assert.equal(await page.locator('#connection-text').textContent(), '应用源已连接');
   await page.screenshot({path:path.join(root,'artifacts/web-desktop.png'),fullPage:true});
 
   await page.getByRole('button',{name:'游戏',exact:true}).click();
-  assert.equal(await page.locator('.app-card').count(), 1);
-  assert.match(await page.locator('.app-card').innerText(), /无名杀/);
+  assert.equal(await page.locator('.app-card').count(), gameCount);
+  assert.ok((await page.locator('.app-card').allTextContents()).some(text=>text.includes('无名杀')));
   await page.getByRole('button',{name:/^全部/}).click();
   await page.getByRole('searchbox').fill('legado');
   assert.equal(await page.locator('.app-card').count(), 1);
@@ -29,10 +34,13 @@ const chrome = process.env.MOE_CHROME || '/Users/linhongyi/Library/Caches/ms-pla
   await page.getByRole('searchbox').fill('');
   await page.getByRole('link',{name:'阅读 Legado',exact:true}).click();
   await page.waitForURL('**/#app/legado');
+  await page.waitForFunction(()=>document.querySelector('h1')?.textContent.includes('阅读 Legado'));
   assert.match(await page.locator('h1').textContent(), /阅读 Legado/);
   assert.match(await page.locator('.detail-stats').innerText(), /3.26122401/);
   await page.getByRole('button',{name:'收藏应用',exact:true}).click();
   await page.locator('#desktop-nav a[href="#favorites"]').click();
+  await page.waitForURL('**/#favorites');
+  await page.waitForSelector('.app-card');
   assert.equal(await page.locator('.app-card').count(), 1);
   await page.reload();
   await page.waitForSelector('.app-card');
@@ -61,14 +69,19 @@ const chrome = process.env.MOE_CHROME || '/Users/linhongyi/Library/Caches/ms-pla
   await page.screenshot({path:path.join(root,'artifacts/web-mobile.png'),fullPage:true});
   await page.getByRole('link',{name:'阅读 Legado',exact:true}).click();
   await page.waitForURL('**/#app/legado');
+  await page.waitForFunction(()=>document.querySelector('h1')?.textContent.includes('阅读 Legado'));
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   await page.screenshot({path:path.join(root,'artifacts/web-detail.png'),fullPage:true});
   await page.locator('#mobile-nav a[href="#downloads"]').click();
+  await page.waitForURL('**/#downloads');
+  await page.getByRole('heading',{name:'下载管理',exact:true}).waitFor();
   assert.match(await page.locator('main').innerText(), /浏览器管理/);
   await page.locator('#mobile-nav a[href="#updates"]').click();
+  await page.waitForURL('**/#updates');
+  await page.locator('.page-title').waitFor();
   assert.match(await page.locator('main').innerText(), /更新中心/);
   assert.match(await page.locator('main').innerText(), /Android 客户端/);
   assert.deepEqual(errors,[]);
   console.log('PASS: desktop/mobile layout, filtering, search, details, favorites persistence, real APK download, source failure/recovery, download guidance; no runtime errors.');
   await browser.close();
-})().catch(error=>{console.error(error);process.exitCode=1;});
+})().catch(async error=>{console.error(error);await browser?.close();process.exitCode=1;});
