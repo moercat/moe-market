@@ -15,7 +15,7 @@ python3 tools/export-tencent.py --noname-packs /Users/linhongyi/Developer/noname
 MOE_BUNDLED_CATALOG="$PWD/dist/tencent-site/catalog.json" bash tools/build-android.sh https://124.220.71.133/moe-market
 ```
 
-构建后按 README 的发布流程确认 `data/market.json` 的 APK 元数据、发布 URL、更新说明，再次导出镜像。构建用的内置目录必须是同一版镜像目录，不能将包含本机绝对路径的打包记录上传。上传到新的版本目录，核对所有文件后再切换 `current`。GitHub 发布、推送和服务器部署均遵循用户的授权范围。
+构建后按 README 的发布流程确认 `data/market.json` 的 APK 元数据、发布 URL、更新说明，再次导出镜像。构建用的内置目录必须是同一版镜像目录，不能将包含本机绝对路径的打包记录上传。上传到新的版本目录，将公开文件设为 `0644`、目录设为 `0755`（JSON 的本地原子写入可能产生 `0600`），核对所有文件和 nginx 读取权限后再切换 `current`。GitHub 发布、推送和服务器部署均遵循用户的授权范围。
 
 原有 GitHub Pages 目录保留。客户端内置两个源按钮；默认腾讯云。只有两个官方目录互相失败回退，自定义源保持独立。每个源的 APK 下载地址随其目录提供；切换源后，新发起的下载使用对应地址。已存在的下载任务保留原 URL，需要取消旧任务后再从新源发起。
 
