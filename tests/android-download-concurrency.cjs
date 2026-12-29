@@ -14,7 +14,7 @@ for (const app of catalog.apps) for (const release of app.releases) release.down
 let markSlow;
 const slowStarted = new Promise(resolve => { markSlow = resolve; });
 const server = http.createServer((req, res) => {
-  if (req.url.endsWith('/catalog.json')) {
+  if (new URL(req.url, 'http://localhost').pathname.endsWith('/catalog.json')) {
     const send = () => { res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(catalog)); };
     if (req.url.startsWith('/slow/')) { markSlow(); setTimeout(send, 16000); } else send();
     return;

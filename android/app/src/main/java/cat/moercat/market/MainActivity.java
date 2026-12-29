@@ -41,6 +41,8 @@ import java.net.URI;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.time.Instant;
+import java.time.OffsetDateTime;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -61,6 +63,7 @@ public final class MainActivity extends Activity {
     private SharedPreferences preferences;
     private DownloadManager manager;
     private JSONObject catalog;
+    private JSONObject bundledCatalog;
     private JSONObject market;
     private String source;
     private JSONArray downloads;
@@ -86,8 +89,11 @@ public final class MainActivity extends Activity {
             String initial;
             try (InputStream input = getAssets().open("bootstrap/catalog.json")) { initial = read(input, 4 * 1024 * 1024); }
             catch (Exception ignored) { try (InputStream input = getAssets().open("bootstrap/catalog.seed.json")) { initial = read(input, 4 * 1024 * 1024); } }
+            bundledCatalog = new JSONObject(initial);
             try { catalog = new JSONObject(preferences.getString("catalog", initial)); }
-            catch (Exception ignored) { catalog = new JSONObject(initial); }
+            catch (Exception ignored) { catalog = bundledCatalog; }
+            // An APK upgrade can carry a newer official catalog even while the phone is offline.
+            if (isBundledSource(source)) catalog = newestCatalog(catalog, bundledCatalog);
             try { downloads = new JSONArray(preferences.getString("downloads", "[]")); }
             catch (Exception ignored) { downloads = new JSONArray(); }
             try {
@@ -234,17 +240,23 @@ public final class MainActivity extends Activity {
         // Network waits must not hold up download actions or progress polling.
         sourceWorker.execute(() -> {
             try {
-                JSONObject incoming = new JSONObject(httpText(base + "/catalog.json"));
+                String refresh = isBundledSource(base) ? "?_moe_sync=" + System.currentTimeMillis() : "";
+                JSONObject incoming = new JSONObject(httpText(base + "/catalog.json" + refresh));
                 validateCatalog(incoming, base);
                 JSONObject selfUpdate = null;
                 try {
-                    selfUpdate = new JSONObject(httpText(base + "/market.json"));
+                    selfUpdate = new JSONObject(httpText(base + "/market.json" + refresh));
                     validateMarket(selfUpdate, base);
                 } catch (Exception ignored) { selfUpdate = null; }
                 final JSONObject incomingMarket = selfUpdate;
                 onWorker(() -> {
                     if (generation != sourceGeneration) { reply(requestId, null, "已改用新的应用源请求。"); return; }
-                    catalog = incoming;
+                    JSONObject nextCatalog = incoming;
+                    if (isBundledSource(base)) {
+                        nextCatalog = newestCatalog(nextCatalog, bundledCatalog);
+                        if (isBundledSource(source)) nextCatalog = newestCatalog(nextCatalog, catalog);
+                    }
+                    catalog = nextCatalog;
                     source = base;
                     market = incomingMarket;
                     preferences.edit().putString("source", source).putString("catalog", catalog.toString()).putString("market", market == null ? "" : market.toString()).apply();
@@ -259,6 +271,19 @@ public final class MainActivity extends Activity {
 
     private void onWorker(Runnable task) {
         try { worker.execute(task); } catch (RejectedExecutionException ignored) { }
+    }
+
+    private boolean isBundledSource(String value) {
+        return value != null && !value.isEmpty() && value.replaceAll("/+$", "").equals(BuildConfig.DEFAULT_SOURCE.replaceAll("/+$", ""));
+    }
+
+    private static Instant catalogDate(JSONObject value) {
+        try { return OffsetDateTime.parse(value.getString("updatedAt")).toInstant(); }
+        catch (Exception ignored) { return Instant.MIN; }
+    }
+
+    private static JSONObject newestCatalog(JSONObject candidate, JSONObject previous) {
+        return catalogDate(candidate).isBefore(catalogDate(previous)) ? previous : candidate;
     }
 
     private void validateMarket(JSONObject incoming, String base) throws Exception {
@@ -337,6 +362,9 @@ public final class MainActivity extends Activity {
         for (int redirects = 0; redirects < 6; redirects++) {
             validateURL(address);
             HttpURLConnection connection = (HttpURLConnection) new URL(address).openConnection();
+            connection.setUseCaches(false);
+            connection.setRequestProperty("Cache-Control", "no-cache, no-store");
+            connection.setRequestProperty("Pragma", "no-cache");
             connection.setConnectTimeout(12000);
             connection.setReadTimeout(20000);
             connection.setInstanceFollowRedirects(false);

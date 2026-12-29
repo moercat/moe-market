@@ -229,7 +229,7 @@
   async function refreshState() {
     if (!native || pollBusy || document.hidden) return;
     pollBusy=true;
-    try {const data=await call('getState');const changed=JSON.stringify([state.downloads,state.installed])!==JSON.stringify([data.downloads,data.installed]);applyState(data);if(changed && !$('#settings-dialog').open && !$('#app-search')?.matches(':focus')) render();}catch(e){console.warn(e.message);}finally{pollBusy=false;}
+    try {const data=await call('getState');const changed=JSON.stringify([state.catalog,state.source,state.market,state.self,state.downloads,state.installed])!==JSON.stringify([data.catalog,data.source,data.market,data.self,data.downloads,data.installed]);applyState(data);if(changed && !$('#settings-dialog').open && !$('#app-search')?.matches(':focus')) render();}catch(e){console.warn(e.message);}finally{pollBusy=false;}
   }
   function resolveURL(path) {return new URL(path,state.source?`${state.source.replace(/\/$/,'')}/`:location.href).href;}
   async function fetchCatalog(source) {
