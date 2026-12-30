@@ -149,48 +149,6 @@ kbd {
 }
 .crystal-chip b { font-family: var(--mono); font-size: 12px; }
 
-.menu-grid {
-  flex: 1 1 auto;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: 1.04fr 1fr 1.02fr;
-  gap: 9px;
-}
-.menu-col {
-  min-height: 0;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 7px 9px 8px;
-  background: rgba(251, 250, 245, 0.78);
-  border: 1.5px solid var(--line);
-  border-radius: 14px;
-  overflow: auto;
-  -webkit-overflow-scrolling: touch;
-}
-.menu-col > h2 {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: 0.12em;
-  color: var(--soft);
-}
-.menu-col > h2 span {
-  display: inline-grid;
-  place-items: center;
-  width: 15px;
-  height: 15px;
-  border-radius: 50%;
-  background: var(--ink);
-  color: var(--paper);
-  font: 800 9px var(--mono);
-  letter-spacing: 0;
-}
-
 .mode-list, .map-list { display: flex; flex-direction: column; gap: 6px; flex: 1 1 auto; min-height: 0; }
 
 .mode-card, .map-card {
@@ -229,7 +187,6 @@ kbd {
 .mode-card.on em, .map-card.on em { color: #ffd84a; }
 .map-card.locked { opacity: 0.6; }
 
-.col-go { gap: 6px; }
 .start-summary {
   flex: 0 0 auto;
   padding: 6px 8px;
@@ -523,7 +480,6 @@ kbd {
 .skill-btn.sk-repair { --c: var(--green); }
 .skill-btn.cooling { background: #eeeae0; }
 .skill-btn.cooling i { background: var(--soft); }
-.skill-btn.armed { outline: 2px solid var(--gold); outline-offset: 1px; }
 
 .p-foot { flex: 0 0 auto; display: flex; align-items: stretch; gap: 5px; min-height: 36px; }
 .p-talents { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-content: center; gap: 2px; overflow: hidden; max-height: 38px; }
@@ -829,9 +785,6 @@ kbd {
   .brand small { font-size: 8.5px; }
   .brand-mark { width: 24px; height: 24px; }
   .crystal-chip { font-size: 10px; padding: 2px 8px; }
-  .menu-grid { gap: 6px; }
-  .menu-col { padding: 5px 6px 6px; gap: 4px; border-radius: 11px; }
-  .menu-col > h2 { font-size: 9.5px; }
   .mode-list, .map-list { gap: 4px; }
   .mode-card, .map-card { padding: 4px 6px 4px 9px; border-radius: 9px; box-shadow: 1.5px 1.5px 0 var(--ink); }
   .mode-card b, .map-card b { font-size: 11.5px; }
@@ -1631,7 +1584,6 @@ body { position: fixed; inset: 0; }
 .bp-head b { font-size: 10.6px; font-weight: 900; }
 .bp-cat { font-size: 7px; font-weight: 900; padding: 1px 4px; border-radius: 999px; background: #e9e3d5; color: var(--soft); white-space: nowrap; }
 .bp-desc { font-size: 8.2px; line-height: 1.3; color: var(--soft); }
-.bp-clue { color: var(--soft); font-style: italic; }
 .bp-foot { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-top: auto; }
 .bp-cost { font-size: 8px; font-weight: 800; color: var(--soft); min-width: 0; }
 .bp-item .bp-foot button { min-height: 44px; min-width: 66px; padding: 3px 7px; font-size: 9.2px; }
@@ -1859,7 +1811,7 @@ body { position: fixed; inset: 0; }
 .ult-pick-btn.on .ico { color: #ffd84a; }
 
 /* ============================================================
-   v1.9.0 Wave 4 发布门槛：无障碍（减少动效 / 色弱符号与状态短标）+ 存档导出导入
+   v2.0.0：无障碍（减少动效 / 色弱符号与状态短标）+ 存档导出导入
    ============================================================ */
 .tier-badge .tb-sym { font-style: normal; font-weight: 900; margin-right: 1px; opacity: .96; }
 .chip-sym { font-style: normal; font-size: 10px; line-height: 1; opacity: .92; }
@@ -1985,7 +1937,7 @@ html.reduce-motion .onboarding .ob-ring { animation: none !important; }
       <div class="brand">
         <span class="brand-mark" aria-hidden="true"></span>
         <div>
-          <h1>地下城领主 <small class="ver">v1.9.0 · 深渊之下</small></h1>
+          <h1>地下城领主 <small class="ver">v2.0.0 · 深渊之下</small></h1>
           <small>你是地下城：挖通道 + 建房间，凑相邻协同、迎战 12 种冒险者，守住核心撑过 24 波并深入第二幕 12 波</small>
         </div>
       </div>
@@ -2193,7 +2145,7 @@ html.reduce-motion .onboarding .ob-ring { animation: none !important; }
       <div class="codex-head card-head">
         <div>
           <p class="eyebrow">游戏设置</p>
-          <h2 id="settings-title">设置 <small>v1.9.0</small></h2>
+          <h2 id="settings-title">设置 <small>v2.0.0</small></h2>
         </div>
         <button id="btn-settings-close" class="ghost small-btn" type="button">关闭</button>
       </div>
@@ -2839,8 +2791,9 @@ const ROOM_TYPE_LIMIT = { altar: 2, training: 2, workshop: 2, vault: 2, prison: 
 const DIG_COST = 5;
 const TEAM_DELAY = 5;
 const ROCK_HP = 6;
-const SAVE_KEY = 'dungeon-lord-save-v1';
-const PROFILE_KEY = 'dungeon-lord-profile-v1';
+const SCHEMA_VERSION = 2;
+const SAVE_KEY = 'dungeon-lord-save-v2';
+const PROFILE_KEY = 'dungeon-lord-profile-v2';
 // 可调数值（自动玩家调平用）
 const TUNE = {
   levelGrowth: 1.156, healGrowth: 1.12, eliteHp: 1.6, eliteAtk: 1.2, bossHp: 2.0, bossAtk: 1.15,
@@ -2891,12 +2844,6 @@ function tierName(id) {
 }
 function isHighTier(id) {
   return tierRank(id) >= TIER_HIGH_RANK;
-}
-function tierColor(id) {
-  return tierInfo(id).color;
-}
-function tierWeightMapped(weights, id) {
-  return weights && weights[id] != null ? weights[id] : 0;
 }
 // 幸运 / 保底：金+ 权重 +50%/幸运，紫 +20%/幸运
 function tierWeight(id, luck = 0) {
@@ -3234,12 +3181,6 @@ function affixTierOf(x) {
 }
 function affixTierMul(x) {
   return AFFIX_TIER_MUL[affixTierOf(x)] || 1;
-}
-function affixScaled(x, key) {
-  const id = x && typeof x === 'object' ? x.affixId : x;
-  const def = id ? AFFIX_MAP[id] : null;
-  if (!def || def[key] == null) return 0;
-  return def[key] * affixTierMul(x);
 }
 function affixTierTable() {
   return AFFIX_TIER_LIST.map((id) => {
@@ -3984,8 +3925,6 @@ const BLUEPRINT_MAP = {};
 for (const b of BLUEPRINTS) BLUEPRINT_MAP[b.id] = b;
 const ROOM_BLUEPRINTS = BLUEPRINTS.filter((b) => b.kind === 'room');
 const MONSTER_BLUEPRINTS = BLUEPRINTS.filter((b) => b.kind === 'monster');
-const ULTIMATE_BLUEPRINTS = BLUEPRINTS.filter((b) => b.kind === 'ultimate');
-const BLUEPRINT_CATS = ['room', 'monster', 'ultimate'];
 
 function blueprintUnlocked(profileOrBps, id) {
   if (!profileOrBps) return false;
@@ -4177,11 +4116,6 @@ function milestoneState(profile, tab, pct) {
   const claimed = !!(profile.codexClaims && profile.codexClaims[`${tab}:${pct}`]);
   return { tab, pct, need, got, total: ids.length, met: got >= need, claimed, canClaim: got >= need && !claimed, type: m.type, amount: m.amount || 0, id: m.id || null, label: milestoneLabel(tab, m) };
 }
-function codexTabProgress(profile, tab) {
-  const ids = codexTabIds(tab);
-  const got = ids.filter((id) => profile.codex[tab] && profile.codex[tab][id]).length;
-  return { got, total: ids.length, pct: ids.length ? Math.round((got / ids.length) * 100) : 0 };
-}
 function claimCodexMilestone(profile, tab, pct) {
   const st = milestoneState(profile, tab, pct);
   if (!st || !st.canClaim) return null;
@@ -4324,9 +4258,8 @@ function emptyCodex() {
   return { rooms: {}, monsters: {}, advs: {}, affixes: {}, talents: {}, synergies: {} };
 }
 
-// 1.9.0 设置扩展：减少动效三态（跟随系统 auto / 开 on / 关 off）+ 音频设置统一规范化
+// 设置：减少动效三态（跟随系统 auto / 开 on / 关 off）+ 音频设置规范化
 const MOTION_MODES = ['auto', 'on', 'off'];
-const DEFAULT_PROFILE_SETTINGS = Object.freeze({ ...normalizeAudioSettings(null), reduceMotion: 'auto' });
 function normalizeMotionMode(raw) {
   return raw === 'on' || raw === 'off' ? raw : 'auto';
 }
@@ -4344,15 +4277,13 @@ function reduceMotionEnabled(settings, systemReduce) {
 
 function createProfile() {
   return {
-    v: 1,
+    v: SCHEMA_VERSION,
     crystals: 0,
     research: {},
     achievements: {},
     codex: emptyCodex(),
-    tutorialDone: false,
     lordXp: 0,
     skin: 'obsidian',
-    // 1.6.0：蓝图 / 领主点数 / 图鉴里程碑 / 契约独立最佳；旧档缺失时自动补默认
     blueprints: {},
     lordNodes: {},
     bpVouchers: 0,
@@ -4362,144 +4293,118 @@ function createProfile() {
     extraSkins: {},
     stats: { runs: 0, wins: 0, kills: 0, waves: 0, bossKills: 0, lightnings: 0, goldEarned: 0, bestEndless: 0, dailyRuns: 0, contractRuns: 0, act2Runs: 0, act2Clears: 0 },
     best: { campaign: {}, endless: {}, daily: {}, contract: { campaign: {}, endless: {} } },
-    // 1.7.0：音频设置（音乐 60 / 音效 80）、最小叙事进度、首局渐进引导；1.9.0 增加 reduceMotion
     settings: normalizeSettings(null),
-    // 1.8.0：新增第二幕结局标记
-    story: { openingSeen: false, endingCampaign: false, endingContract: false, endingEndless: false, endingAct2: false },
+    story: { openingSeen: false, guideSeen: false, endingCampaign: false, endingContract: false, endingEndless: false, endingAct2: false },
     onboarding: { done: false, skipped: false, rewarded: false },
   };
 }
 
-// 兼容旧档 / 损坏档：补全缺省字段（返回新对象，不丢已有进度）
+const isPlainObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+
+// 当前 schema 校验：结构不完整、版本不符或损坏 → 全新档案
+function isValidProfileShape(raw) {
+  return isPlainObject(raw) && raw.v === SCHEMA_VERSION
+    && isPlainObject(raw.settings) && isPlainObject(raw.story) && isPlainObject(raw.onboarding)
+    && isPlainObject(raw.codex) && isPlainObject(raw.stats) && isPlainObject(raw.best)
+    && isPlainObject(raw.research) && isPlainObject(raw.achievements)
+    && isPlainObject(raw.blueprints) && isPlainObject(raw.lordNodes)
+    && isPlainObject(raw.codexClaims) && isPlainObject(raw.titles) && isPlainObject(raw.extraSkins);
+}
+
+// 只接受当前 schema；归一化当前字段并丢弃未知键
 function normalizeProfile(raw) {
-  const base = createProfile();
-  if (!raw || typeof raw !== 'object') return base;
-  const p = base;
+  const p = createProfile();
+  if (!isValidProfileShape(raw)) return p;
   p.crystals = Math.max(0, Math.floor(Number(raw.crystals) || 0));
-  p.tutorialDone = !!raw.tutorialDone;
   p.lordXp = Math.max(0, Math.floor(Number(raw.lordXp) || 0));
+  for (const s of SKINS) if (raw.extraSkins[s.id]) p.extraSkins[s.id] = 1;
+  for (const b of BLUEPRINTS) if (raw.blueprints[b.id]) p.blueprints[b.id] = 1;
   const rawLv = lordLevelForXp(p.lordXp);
-  if (raw.extraSkins && typeof raw.extraSkins === 'object') {
-    for (const s of SKINS) if (raw.extraSkins[s.id]) p.extraSkins[s.id] = 1;
-  }
-  if (raw.blueprints && typeof raw.blueprints === 'object') {
-    for (const b of BLUEPRINTS) if (raw.blueprints[b.id]) p.blueprints[b.id] = 1;
-  }
-  if (raw.lordNodes && typeof raw.lordNodes === 'object') {
-    // 仅保留合法且满足点数/前置的节点（不丢已有进度，超出则忽略）
-    for (const br of LORD_BRANCHES) {
-      for (const n of br.nodes) {
-        if (!raw.lordNodes[n.id]) continue;
-        if (lordPointsSpent(p) >= lordPointsTotal(rawLv)) break;
-        if (LORD_NODE_MAP[n.id].prev && !p.lordNodes[LORD_NODE_MAP[n.id].prev]) continue;
-        p.lordNodes[n.id] = 1;
-      }
+  for (const br of LORD_BRANCHES) {
+    for (const n of br.nodes) {
+      if (!raw.lordNodes[n.id]) continue;
+      if (lordPointsSpent(p) >= lordPointsTotal(rawLv)) break;
+      if (LORD_NODE_MAP[n.id].prev && !p.lordNodes[LORD_NODE_MAP[n.id].prev]) continue;
+      p.lordNodes[n.id] = 1;
     }
   }
   p.bpVouchers = Math.max(0, Math.floor(Number(raw.bpVouchers) || 0));
-  if (raw.codexClaims && typeof raw.codexClaims === 'object') {
-    for (const tab of Object.keys(CODEX_MILESTONES)) {
-      for (const m of CODEX_MILESTONES[tab]) {
-        const key = `${tab}:${m.pct}`;
-        if (raw.codexClaims[key]) {
-          p.codexClaims[key] = 1;
-          // 旧档若缺奖励字段，按已领取记录补齐（幂等，不重复发结晶）
-          if (m.type === 'voucher' && raw.bpVouchers == null) p.bpVouchers += m.amount || 1;
-          if (m.type === 'title') p.titles[m.id] = 1;
-          if (m.type === 'skin' && raw.extraSkins == null) p.extraSkins[m.id] = 1;
-        }
-      }
+  for (const tab of Object.keys(CODEX_MILESTONES)) {
+    for (const m of CODEX_MILESTONES[tab]) {
+      const key = `${tab}:${m.pct}`;
+      if (raw.codexClaims[key]) p.codexClaims[key] = 1;
     }
   }
-  if (raw.titles && typeof raw.titles === 'object') {
-    for (const id of Object.keys(TITLES)) if (raw.titles[id]) p.titles[id] = 1;
-  }
+  for (const id of Object.keys(TITLES)) if (raw.titles[id]) p.titles[id] = 1;
   p.title = raw.title && p.titles[raw.title] ? raw.title : '';
-  if (raw.research && typeof raw.research === 'object') {
-    for (const r of RESEARCH) {
-      const lv = Math.max(0, Math.min(r.max, Math.floor(Number(raw.research[r.id]) || 0)));
-      if (lv > 0) p.research[r.id] = lv;
-    }
+  for (const r of RESEARCH) {
+    const lv = Math.max(0, Math.min(r.max, Math.floor(Number(raw.research[r.id]) || 0)));
+    if (lv > 0) p.research[r.id] = lv;
   }
-  if (raw.achievements && typeof raw.achievements === 'object') {
-    for (const a of ACHIEVEMENTS) if (raw.achievements[a.id]) p.achievements[a.id] = raw.achievements[a.id];
+  for (const a of ACHIEVEMENTS) if (raw.achievements[a.id]) p.achievements[a.id] = raw.achievements[a.id];
+  for (const k of Object.keys(p.codex)) {
+    const src = raw.codex[k];
+    if (isPlainObject(src)) for (const id of Object.keys(src)) if (src[id]) p.codex[k][id] = 1;
   }
-  if (raw.codex && typeof raw.codex === 'object') {
-    for (const k of Object.keys(p.codex)) {
-      const src = raw.codex[k];
-      if (src && typeof src === 'object') for (const id of Object.keys(src)) if (src[id]) p.codex[k][id] = 1;
-    }
-  }
-  // 已解锁蓝图对应的图鉴条目自动视为已见（图鉴可见）
   for (const b of BLUEPRINTS) {
     if (!p.blueprints[b.id]) continue;
     if (b.kind === 'room') p.codex.rooms[b.id] = 1;
     else if (b.kind === 'monster') p.codex.monsters[b.id] = 1;
   }
-  if (raw.stats && typeof raw.stats === 'object') {
-    for (const k of Object.keys(p.stats)) p.stats[k] = Math.max(0, Number(raw.stats[k]) || 0);
+  for (const k of Object.keys(p.stats)) p.stats[k] = Math.max(0, Number(raw.stats[k]) || 0);
+  for (const mode of ['campaign', 'endless']) {
+    if (isPlainObject(raw.best[mode])) {
+      for (const mapId of Object.keys(MAPS)) {
+        const b = raw.best[mode][mapId];
+        if (isPlainObject(b)) p.best[mode][mapId] = { waves: Math.max(0, Number(b.waves) || 0), won: !!b.won, score: Math.max(0, Number(b.score) || 0) };
+      }
+    }
   }
-  if (raw.best && typeof raw.best === 'object') {
+  if (isPlainObject(raw.best.daily)) {
+    for (const d of Object.keys(raw.best.daily)) {
+      const b = raw.best.daily[d];
+      if (isPlainObject(b)) p.best.daily[d] = { waves: Math.max(0, Number(b.waves) || 0), won: !!b.won, score: Math.max(0, Number(b.score) || 0), mapId: b.mapId || null };
+    }
+  }
+  if (isPlainObject(raw.best.contract)) {
     for (const mode of ['campaign', 'endless']) {
-      if (raw.best[mode] && typeof raw.best[mode] === 'object') {
-        for (const mapId of Object.keys(MAPS)) {
-          const b = raw.best[mode][mapId];
-          if (b && typeof b === 'object') p.best[mode][mapId] = { waves: Math.max(0, Number(b.waves) || 0), won: !!b.won, score: Math.max(0, Number(b.score) || 0) };
-        }
-      }
-    }
-    if (raw.best.daily && typeof raw.best.daily === 'object') {
-      for (const d of Object.keys(raw.best.daily)) {
-        const b = raw.best.daily[d];
-        if (b && typeof b === 'object') p.best.daily[d] = { waves: Math.max(0, Number(b.waves) || 0), won: !!b.won, score: Math.max(0, Number(b.score) || 0), mapId: b.mapId || null };
-      }
-    }
-    if (raw.best.contract && typeof raw.best.contract === 'object') {
-      for (const mode of ['campaign', 'endless']) {
-        const src = raw.best.contract[mode];
-        if (!src || typeof src !== 'object') continue;
-        for (const mapId of Object.keys(MAPS)) {
-          const byTier = src[mapId];
-          if (!byTier || typeof byTier !== 'object') continue;
-          for (const tier of [1, 2, 3]) {
-            const b = byTier[tier];
-            if (b && typeof b === 'object') {
-              p.best.contract[mode][mapId] = p.best.contract[mode][mapId] || {};
-              p.best.contract[mode][mapId][tier] = { waves: Math.max(0, Number(b.waves) || 0), won: !!b.won, score: Math.max(0, Number(b.score) || 0) };
-            }
+      const src = raw.best.contract[mode];
+      if (!isPlainObject(src)) continue;
+      for (const mapId of Object.keys(MAPS)) {
+        const byTier = src[mapId];
+        if (!isPlainObject(byTier)) continue;
+        for (const tier of [1, 2, 3]) {
+          const b = byTier[tier];
+          if (isPlainObject(b)) {
+            p.best.contract[mode][mapId] = p.best.contract[mode][mapId] || {};
+            p.best.contract[mode][mapId][tier] = { waves: Math.max(0, Number(b.waves) || 0), won: !!b.won, score: Math.max(0, Number(b.score) || 0) };
           }
         }
       }
-      // 契约 III 战役通关记录 → 血契皮肤
-      for (const mapId of MAP_IDS) {
-        const b = p.best.contract.campaign[mapId] && p.best.contract.campaign[mapId][3];
-        if (b && b.won) p.extraSkins.blood = 1;
-      }
+    }
+    for (const mapId of MAP_IDS) {
+      const b = p.best.contract.campaign[mapId] && p.best.contract.campaign[mapId][3];
+      if (b && b.won) p.extraSkins.blood = 1;
     }
   }
   p.skin = raw.skin && SKIN_MAP[raw.skin] && unlockedSkins(rawLv, p).some((s) => s.id === raw.skin) ? raw.skin : 'obsidian';
-  // 1.7.0：音频设置 / 叙事进度 / 首局引导（旧档自动补默认，不丢进度、不转世）
-  // 1.9.0：旧档缺 reduceMotion 自动补 auto
   p.settings = normalizeSettings(raw.settings);
-  const rawStory = raw.story && typeof raw.story === 'object' ? raw.story : {};
-  const legacyPlayed = !!raw.tutorialDone;
-  p.story.openingSeen = rawStory.openingSeen != null ? !!rawStory.openingSeen : (raw.openingSeen != null ? !!raw.openingSeen : legacyPlayed);
-  p.story.endingCampaign = !!rawStory.endingCampaign;
-  p.story.endingContract = !!rawStory.endingContract;
-  p.story.endingEndless = !!rawStory.endingEndless;
-  p.story.endingAct2 = !!rawStory.endingAct2;
-  const rawOb = raw.onboarding && typeof raw.onboarding === 'object' ? raw.onboarding : null;
-  p.onboarding.done = rawOb && rawOb.done != null ? !!rawOb.done : legacyPlayed;
-  p.onboarding.skipped = rawOb ? !!rawOb.skipped : false;
-  p.onboarding.rewarded = rawOb ? !!rawOb.rewarded : false;
+  p.story.openingSeen = !!raw.story.openingSeen;
+  p.story.guideSeen = !!raw.story.guideSeen;
+  p.story.endingCampaign = !!raw.story.endingCampaign;
+  p.story.endingContract = !!raw.story.endingContract;
+  p.story.endingEndless = !!raw.story.endingEndless;
+  p.story.endingAct2 = !!raw.story.endingAct2;
+  p.onboarding.done = !!raw.onboarding.done;
+  p.onboarding.skipped = !!raw.onboarding.skipped;
+  p.onboarding.rewarded = !!raw.onboarding.rewarded;
   return p;
 }
 
-// ---------- 1.9.0 存档导出 / 导入 / 重置（纯数据，可单测） ----------
+// ---------- 存档导出 / 导入 / 重置（纯数据，可单测） ----------
 const SAVE_EXPORT_APP = 'dungeon-lord';
 const SAVE_EXPORT_KIND = 'dungeon-lord-save';
-const SAVE_EXPORT_SCHEMA = 1;
-const PROFILE_LEGACY_KEYS = ['crystals', 'research', 'achievements', 'codex', 'tutorialDone', 'lordXp', 'skin', 'blueprints', 'lordNodes', 'bpVouchers', 'codexClaims', 'titles', 'title', 'extraSkins', 'stats', 'best', 'settings', 'story', 'onboarding'];
+const SAVE_EXPORT_SCHEMA = 2;
 
 // 导出：档案经 normalizeProfile 规范化；进行中的对局经 restoreGame 校验，损坏对局不导出
 function exportSave(profile, runRaw = null, now = new Date()) {
@@ -4517,36 +4422,23 @@ function exportSave(profile, runRaw = null, now = new Date()) {
   return JSON.stringify({ app: SAVE_EXPORT_APP, kind: SAVE_EXPORT_KIND, schema: SAVE_EXPORT_SCHEMA, exportedAt, profile: p, run });
 }
 
-// 导入：校验 JSON / 格式 / 对局；旧档走 normalizeProfile 迁移，损坏档直接拒绝；不修改传入数据
+// 导入：仅接受当前导出格式（schema=2）与完整当前档案/对局；其他格式或损坏一律拒绝
 function parseSaveImport(text) {
   if (typeof text !== 'string' || !text.trim()) return { ok: false, error: '存档内容为空' };
   let data;
   try { data = JSON.parse(text); } catch { return { ok: false, error: '不是有效的 JSON 存档' }; }
-  if (!data || typeof data !== 'object' || Array.isArray(data)) return { ok: false, error: '存档格式不正确' };
-  let rawProfile = null;
-  let rawRun = null;
-  let legacy = false;
-  if (data.kind === SAVE_EXPORT_KIND) {
-    if (data.app && data.app !== SAVE_EXPORT_APP) return { ok: false, error: '存档来源不匹配' };
-    if (!data.profile || typeof data.profile !== 'object' || Array.isArray(data.profile)) return { ok: false, error: '存档缺少档案数据' };
-    rawProfile = data.profile;
-    rawRun = data.run == null ? null : data.run;
-  } else if (data.v === 1 || PROFILE_LEGACY_KEYS.some((k) => k in data)) {
-    // 兼容直接粘贴 localStorage 的旧版档案 JSON（无导出外壳）
-    rawProfile = data;
-    legacy = true;
-  } else {
-    return { ok: false, error: '无法识别的存档格式' };
-  }
+  if (!isPlainObject(data)) return { ok: false, error: '存档格式不正确' };
+  if (data.kind !== SAVE_EXPORT_KIND || data.app !== SAVE_EXPORT_APP) return { ok: false, error: '无法识别的存档格式' };
+  if (data.schema !== SAVE_EXPORT_SCHEMA) return { ok: false, error: '存档版本不兼容，仅支持当前版本导出格式' };
+  if (!isValidProfileShape(data.profile)) return { ok: false, error: '存档档案损坏或版本不兼容' };
   let run = null;
-  if (rawRun != null) {
-    const g = restoreGame(rawRun);
+  if (data.run != null) {
+    const g = restoreGame(data.run);
     if (!g) return { ok: false, error: '对局存档损坏，已拒绝导入' };
     if (g.phase !== 'over') run = g;
   }
-  const profile = normalizeProfile(rawProfile);
-  const migrated = legacy || !rawProfile.settings || rawProfile.settings.reduceMotion == null || !!rawRun;
-  return { ok: true, profile, run, legacy, hasRun: !!run, migrated };
+  const profile = normalizeProfile(data.profile);
+  return { ok: true, profile, run, hasRun: !!run };
 }
 
 // 重置存档但保留音频 / 无障碍设置（音乐/音效/音量/减少动效）
@@ -5236,7 +5128,7 @@ function createGame(seed, opts = {}) {
   const codex = emptyCodex();
   codex.rooms.core = 1;
   const g = {
-    v: 1,
+    v: SCHEMA_VERSION,
     seed: s,
     mode,
     act,
@@ -5300,7 +5192,7 @@ function createGame(seed, opts = {}) {
       maxCombo: 0, combo: 0, lastKillT: -99, coreDmg: 0, coreDmgByWave: {}, leakCells: {}, goldSnatched: 0,
       dmg: { trap: 0, lightning: 0, mon: 0, prison: 0, torture: 0, portal: 0, corridor: 0, boom: 0, reflect: 0, rage: 0, storm: 0, other: 0, runeLib: 0, greenhouse: 0, mirror: 0, obelisk: 0, spire: 0, tarPit: 0, burstRune: 0, ballista: 0, poison: 0, burn: 0, ult: 0 },
       rageCasts: 0, ultCasts: 0, contract, waveKills: {}, waveMaxCombo: 0, milestones: [],
-      affixTiers: {}, monsterTiers: {}, roomTiers: {},
+      affixTiers: {}, monsterTiers: {}, roomTiers: {}, chestTiers: {},
     },
     codex,
     events: [],
@@ -5559,6 +5451,7 @@ function spawnMonster(g, type, home, wave, forcedTier) {
     breedCd: T.breedEvery || 0,
     spawned: 0,
     blinkCd: T.blink ? 0.75 : 0,
+    reborned: false,
     variantTier,
   };
   m.maxHp = Math.max(1, Math.round(monsterHpBase(type, wave) * mods.hpMul * tm * fw));
@@ -8318,146 +8211,58 @@ function cycleUltimate(g) {
 
 // ---------- 存档 ----------
 
+const RUN_TOP_KEYS = ['v', 'seed', 'mode', 'act', 'mapId', 'date', 'meta', 'mods', 'lord', 'blueprints', 'lordNodes', 'contract', 'ult', 'rngState', 'wave', 'wavesCleared', 'phase', 'result', 'score', 'rewards', 'gold', 'souls', 'cells', 'gridVersion', 'core', 'cd', 'talents', 'ultCasts', 'laws', 'lawPending', 'lawChoices', 'lawPicks', 'luck', 'rage', 'rageT', 'rageCasts', 'lawStormT', 'monHasteT', 'advs', 'monsters', 'pending', 'deadAdvs', 'hexCd', 'battleT', 'acc', 'nextId', 'kills', 'totalKills', 'rerolls', 'freeRerolls', 'talentChoices', 'goldEarned', 'goldStolen', 'goldRecovered', 'lightningCasts', 'repairCasts', 'rockHp', 'roomCd', 'altarCd', 'run', 'codex', 'events', 'waveLog'];
+const RUN_STAT_KEYS = ['bossKills', 'synMax', 'builtTypes', 'killsByRoom', 'portalTrips', 'maxCombo', 'combo', 'lastKillT', 'coreDmg', 'coreDmgByWave', 'leakCells', 'goldSnatched', 'dmg', 'rageCasts', 'ultCasts', 'contract', 'waveKills', 'waveMaxCombo', 'milestones', 'affixTiers', 'monsterTiers', 'roomTiers', 'chestTiers'];
+const RUN_DMG_KEYS = ['trap', 'lightning', 'mon', 'prison', 'torture', 'portal', 'corridor', 'boom', 'reflect', 'rage', 'storm', 'other', 'runeLib', 'greenhouse', 'mirror', 'obelisk', 'spire', 'tarPit', 'burstRune', 'ballista', 'poison', 'burn', 'ult'];
+const ADV_REQUIRED_KEYS = ['id', 'cls', 'name', 'short', 'level', 'elite', 'boss', 'final', 'affixId', 'affix', 'affixTier', 'team', 'hp', 'maxHp', 'atk', 'int', 'speed', 'dodge', 'armor', 'coreDmg', 'gold', 'soul', 'heal', 'x', 'y', 'cell', 'prevCell', 'path', 'goal', 'atkCd', 'healCd', 'auraCd', 'stunT', 'slowT', 'vulnT', 'vulnAmp', 'shield', 'shieldCd', 'prisonAcc', 'prisonSlow', 'lootT', 'lootCell', 'trapped', 'portalUsed', 'sabotaged', 'breakCell', 'breakStand', 'thinkT', 'carried', 'alive', 'entered', 'mechanic', 'phase2', 'enraged', 'bardT', 'bardCd', 'kiteCd', 'hexT', 'hexCell', 'hexCd', 'reviveCd', 'wardCd', 'mechCd', 'revivedOnce'];
+const MON_REQUIRED_KEYS = ['id', 'type', 'home', 'cell', 'x', 'y', 'hp', 'maxHp', 'atk', 'atkCd', 'thinkCd', 'targetId', 'path', 'pathCell', 'alive', 'spawnWave', 'carried', 'chargeT', 'healCd', 'breedCd', 'spawned', 'blinkCd', 'reborned', 'variantTier'];
+const hasKeys = (obj, keys) => isPlainObject(obj) && keys.every((k) => Object.prototype.hasOwnProperty.call(obj, k));
+
 function serializeGame(g) {
   const copy = { ...g, events: [] };
   return JSON.stringify(copy);
 }
 
+// 只接受当前 schema（v=2）的完整对局快照；缺少字段、旧格式或损坏 → null
 function restoreGame(raw) {
   if (!raw) return null;
   try {
     const g = typeof raw === 'string' ? JSON.parse(raw) : raw;
-    if (!g || g.v !== 1 || !Array.isArray(g.cells) || g.cells.length !== N) return null;
+    if (!isPlainObject(g) || g.v !== SCHEMA_VERSION || !Array.isArray(g.cells) || g.cells.length !== N) return null;
+    if (!RUN_TOP_KEYS.every((k) => Object.prototype.hasOwnProperty.call(g, k))) return null;
+    if (!hasKeys(g.run, RUN_STAT_KEYS) || !hasKeys(g.run.dmg, RUN_DMG_KEYS) || !hasKeys(g.core, ['hp', 'maxHp', 'level', 'shield']) || !hasKeys(g.cd, ['lightning', 'repair', 'ult'])) return null;
+    if (!isPlainObject(g.blueprints) || !isPlainObject(g.lordNodes) || !isPlainObject(g.laws) || !isPlainObject(g.meta) || !isPlainObject(g.mods)) return null;
+    if (!Array.isArray(g.advs) || !Array.isArray(g.monsters) || !Array.isArray(g.pending) || !Array.isArray(g.deadAdvs) || !Array.isArray(g.lawChoices) || !Array.isArray(g.lawPicks) || !Array.isArray(g.talentChoices) || !Array.isArray(g.run.milestones)) return null;
+    if (!g.advs.every((a) => hasKeys(a, ADV_REQUIRED_KEYS))) return null;
+    if (!g.monsters.every((m) => hasKeys(m, MON_REQUIRED_KEYS))) return null;
+    for (const cell of g.cells) {
+      if (cell == null) continue;
+      if (!isPlainObject(cell) || !['floor', 'entrance', 'core', 'room'].includes(cell.t)) return null;
+      if (cell.t === 'room' && (!ROOMS[cell.type] || !Number.isFinite(cell.level))) return null;
+    }
     g.events = [];
-    g.advs = g.advs || [];
-    g.monsters = g.monsters || [];
-    g.pending = g.pending || [];
-    g.talents = g.talents || {};
-    g.cd = g.cd || { lightning: 0, repair: 0 };
-    if (g.cd.ult == null) g.cd.ult = 0;
-    // 1.6.0：蓝图 / 领主节点 / 契约 / 终极技 字段兼容（旧档缺省为无）
-    g.blueprints = g.blueprints && typeof g.blueprints === 'object' ? g.blueprints : {};
     for (const k of Object.keys(g.blueprints)) if (!BLUEPRINT_MAP[k]) delete g.blueprints[k];
-    g.lordNodes = g.lordNodes && typeof g.lordNodes === 'object' ? g.lordNodes : {};
     for (const k of Object.keys(g.lordNodes)) if (!LORD_NODE_MAP[k]) delete g.lordNodes[k];
     g.contract = Math.max(0, Math.min(3, Math.floor(Number(g.contract) || 0)));
     const ultsOn = ULTIMATE_IDS.filter((id) => g.blueprints[id]);
     g.ult = g.ult && ultsOn.includes(g.ult) ? g.ult : (ultsOn[0] || null);
-    g.ultCasts = Math.max(0, Number(g.ultCasts) || 0);
-    // 旧档 / 缺省字段兼容
-    g.mode = MODES[g.mode] ? g.mode : 'campaign';
-    g.act = g.mode === 'campaign' && Number(g.act) === 2 ? 2 : 1;
-    g.mapId = MAPS[g.mapId] ? g.mapId : (g.act === 2 ? 'abyss' : 'keep');
-    if (g.act === 2) g.mapId = 'abyss';
-    g.date = g.date || null;
-    g.deadAdvs = Array.isArray(g.deadAdvs) ? g.deadAdvs : [];
-    g.hexCd = g.hexCd && typeof g.hexCd === 'object' ? g.hexCd : {};
-    g.meta = g.meta || {};
-    g.mods = g.mods || computeMods(g.mapId, g.mode, g.date);
-    g.result = g.result || null;
-    g.wavesCleared = g.wavesCleared || 0;
-    g.score = g.score || 0;
-    g.rewards = g.rewards || null;
-    g.freeRerolls = g.freeRerolls || 0;
-    g.rockHp = g.rockHp || {};
-    g.roomCd = g.roomCd || {};
-    g.altarCd = g.altarCd || {};
-    g.lord = Math.max(1, Math.floor(Number(g.lord) || 1));
-    if (!g.core) g.core = { hp: CORE_BASE_HP, maxHp: CORE_BASE_HP, level: 1 };
-    if (g.core.shield == null) g.core.shield = 0;
-    g.run = g.run || {};
-    g.run.bossKills = g.run.bossKills || 0;
-    g.run.synMax = g.run.synMax || 0;
-    g.run.builtTypes = g.run.builtTypes || {};
-    g.run.killsByRoom = g.run.killsByRoom || {};
-    g.run.portalTrips = g.run.portalTrips || 0;
-    g.run.maxCombo = g.run.maxCombo || 0;
-    g.run.combo = g.run.combo || 0;
-    if (g.run.lastKillT == null) g.run.lastKillT = -99;
-    g.run.coreDmg = g.run.coreDmg || 0;
-    g.run.coreDmgByWave = g.run.coreDmgByWave || {};
-    g.run.leakCells = g.run.leakCells || {};
-    g.run.goldSnatched = g.run.goldSnatched || 0;
-    g.run.dmg = { trap: 0, lightning: 0, mon: 0, prison: 0, torture: 0, portal: 0, corridor: 0, boom: 0, reflect: 0, rage: 0, storm: 0, other: 0, runeLib: 0, greenhouse: 0, mirror: 0, obelisk: 0, spire: 0, tarPit: 0, burstRune: 0, ballista: 0, poison: 0, burn: 0, ult: 0, ...(g.run.dmg || {}) };
-    g.run.rageCasts = g.run.rageCasts || 0;
-    g.run.ultCasts = g.run.ultCasts || 0;
-    g.run.contract = g.run.contract || g.contract || 0;
-    g.run.waveKills = g.run.waveKills || {};
-    g.run.waveMaxCombo = g.run.waveMaxCombo || 0;
-    g.run.milestones = g.run.milestones || [];
-    // 1.4.0：通用等阶字段兼容
     g.luck = Math.max(0, Math.min(6, Math.floor(Number(g.luck) || 0)));
-    for (const k of ['affixTiers', 'monsterTiers', 'roomTiers', 'chestTiers']) {
-      if (!g.run[k] || typeof g.run[k] !== 'object') g.run[k] = {};
-    }
+    for (const k of Object.keys(g.laws)) if (!LAW_MAP[k]) delete g.laws[k];
+    g.lawChoices = g.lawChoices.filter((id) => LAW_MAP[id]);
+    g.lawPending = !!g.lawPending && g.lawChoices.length > 0;
+    g.lawPicks = g.lawPicks.filter((id) => LAW_MAP[id]);
+    g.rage = Math.max(0, Math.min(RAGE_MAX, Number(g.rage) || 0));
     for (const cell of g.cells) {
       if (cell && cell.t === 'room' && !TIER_MAP[cell.tier]) cell.tier = 'white';
     }
-    for (const m of g.monsters || []) {
-      if (!TIER_MAP[m.variantTier]) m.variantTier = 'white';
-    }
-    // 1.3.0：地牢法则 / 暴怒 / 元素风暴字段兼容
-    g.laws = g.laws && typeof g.laws === 'object' ? g.laws : {};
-    for (const k of Object.keys(g.laws)) if (!LAW_MAP[k]) delete g.laws[k];
-    g.lawChoices = Array.isArray(g.lawChoices) ? g.lawChoices.filter((id) => LAW_MAP[id]) : [];
-    g.lawPending = !!g.lawPending && g.lawChoices.length > 0;
-    g.lawPicks = Array.isArray(g.lawPicks) ? g.lawPicks.filter((id) => LAW_MAP[id]) : [];
-    g.rage = Math.max(0, Math.min(RAGE_MAX, Number(g.rage) || 0));
-    g.rageT = Math.max(0, Number(g.rageT) || 0);
-    g.rageCasts = Math.max(0, Number(g.rageCasts) || 0);
-    g.monHasteT = Math.max(0, Number(g.monHasteT) || 0);
-    g.lawStormT = Number(g.lawStormT) || 0;
-    if (hasLaw(g, 'elementStorm') && g.lawStormT <= 0) g.lawStormT = STORM_PERIOD;
     for (const a of g.advs) {
-      a.trapped = a.trapped || {};
-      a.portalUsed = a.portalUsed || {};
-      if (a.shield == null) a.shield = 0;
-      if (a.vulnT == null) a.vulnT = 0;
-      if (a.vulnAmp == null) a.vulnAmp = 0;
-      if (a.prisonSlow == null) a.prisonSlow = 0;
-      if (a.prisonAcc == null) a.prisonAcc = 0;
-      if (a.breakCell == null) a.breakCell = -1;
-      if (a.sabotaged == null) a.sabotaged = {};
-      if (a.thinkT == null) a.thinkT = 0.4;
-      if (a.shieldCd == null) a.shieldCd = (CLASSES[a.cls] && CLASSES[a.cls].shieldInt) || 0;
       if (a.affixTier != null && !TIER_MAP[a.affixTier]) a.affixTier = a.affixId ? 'green' : null;
-      if (a.poisonT == null) a.poisonT = 0;
-      if (a.poisonDps == null) a.poisonDps = 0;
-      if (a.poisonAcc == null) a.poisonAcc = 0;
-      if (a.burnT == null) a.burnT = 0;
-      if (a.burnDps == null) a.burnDps = 0;
-      if (a.burnAcc == null) a.burnAcc = 0;
-      if (a.runeT == null) a.runeT = 0;
-      if (a.runeAmp == null) a.runeAmp = 0;
-      if (a.tarSlow == null) a.tarSlow = 0;
-      if (a.tarAcc == null) a.tarAcc = 0;
-      // 1.8.0：新冒险者/Boss 机制字段
-      if (a.mechanic == null) a.mechanic = null;
-      if (a.phase2 == null) a.phase2 = false;
-      if (a.enraged == null) a.enraged = false;
-      if (a.bardT == null) a.bardT = 0;
-      if (a.bardCd == null) a.bardCd = 1.5;
-      if (a.wardCd == null) a.wardCd = 4;
-      if (a.kiteCd == null) a.kiteCd = 0;
-      if (a.hexT == null) a.hexT = 0;
-      if (a.hexCell == null) a.hexCell = -1;
-      if (a.hexCd == null) a.hexCd = 2.5;
-      if (a.reviveCd == null) a.reviveCd = 4;
-      if (a.mechCd == null) a.mechCd = 0;
-      if (a.revivedOnce == null) a.revivedOnce = false;
     }
     for (const m of g.monsters) {
-      m.carried = m.carried || 0;
-      m.chargeT = m.chargeT || 0;
-      m.healCd = m.healCd || 0;
-      if (m.breedCd == null) m.breedCd = 0;
-      if (m.spawned == null) m.spawned = 0;
-      if (m.blinkCd == null) m.blinkCd = 0;
-      m.alive = m.alive !== false;
-      m.reborned = !!m.reborned;
+      if (!TIER_MAP[m.variantTier]) m.variantTier = 'white';
+      if (!MONSTERS[m.type]) return null;
     }
-    if (!g.codex) g.codex = emptyCodex();
-    for (const k of Object.keys(emptyCodex())) if (!g.codex[k]) g.codex[k] = {};
+    if (!Number.isFinite(g.core.hp) || !Number.isFinite(g.core.maxHp) || !Number.isFinite(g.core.level)) return null;
     return g;
   } catch {
     return null;
@@ -8613,14 +8418,6 @@ const INTENT_COLOR = {
   pillow: '#1f74c8', push: '#5c6570', mage: '#1f74c8',
   rage: '#c0392b', kite: '#2d7a4f', hex: '#6b3fa0', song: '#d97706', ward: '#4f7ec4', revive: '#4b5563',
 };
-
-function inRect(px, py, r) {
-  return px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h;
-}
-
-function cellRect(c, r) {
-  return { x: LAYOUT.gx + c * LAYOUT.cw, y: LAYOUT.gy + r * LAYOUT.ch, w: LAYOUT.cw, h: LAYOUT.ch };
-}
 
 function cellCenter(c, r) {
   return { x: LAYOUT.gx + (c + 0.5) * LAYOUT.cw, y: LAYOUT.gy + (r + 0.5) * LAYOUT.ch };
@@ -10789,268 +10586,6 @@ function drawAdventurer(ctx, a, g, fx) {
 
 // ---------- 右侧战报条 ----------
 
-function wrapText(ctx, text, x, y, maxW, lineH, maxLines) {
-  const chars = [...text];
-  let line = '';
-  let lines = 0;
-  for (let i = 0; i < chars.length; i++) {
-    const test = line + chars[i];
-    if (ctx.measureText(test).width > maxW && line) {
-      ctx.fillText(line, x, y);
-      line = chars[i];
-      y += lineH;
-      lines++;
-      if (lines >= maxLines) return y;
-    } else line = test;
-  }
-  if (line && lines < maxLines) {
-    ctx.fillText(line, x, y);
-    y += lineH;
-  }
-  return y;
-}
-
-function drawStrip(ctx, g, fx) {
-  const { sx, sy, sw, sh } = LAYOUT;
-  // 卡片底
-  ctx.save();
-  ctx.fillStyle = PAL.card;
-  rr(ctx, sx, sy, sw, sh, 10);
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(32,36,42,0.9)';
-  ctx.lineWidth = 1.6;
-  ctx.stroke();
-  ctx.fillStyle = 'rgba(32,36,42,0.12)';
-  rr(ctx, sx + 3, sy + 3, sw, sh, 10);
-  // 注意：阴影放在卡片之后会盖住；用简化偏移线代替
-  ctx.restore();
-
-  let y = sy + 10;
-  const x0 = sx + 11;
-  const innerW = sw - 22;
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'top';
-
-  // 标题行：波次
-  ctx.fillStyle = PAL.ink;
-  ctx.font = `900 17px ${FONT}`;
-  const waveLabel = g.wave <= 0 ? '布防中' : `第${g.wave}波`;
-  ctx.fillText(waveLabel, x0, y);
-  const modeName = g.mode === 'campaign' ? '战役' : g.mode === 'endless' ? '无尽' : '每日';
-  const maxW = g.mode === 'campaign' ? '/24' : g.mode === 'daily' ? '/15' : '';
-  const ww = ctx.measureText(waveLabel).width;
-  if (maxW && g.wave > 0) {
-    ctx.font = `800 10px ${MONO}`;
-    ctx.fillStyle = PAL.soft;
-    ctx.fillText(maxW, x0 + ww + 2, y + 6);
-  }
-  // 模式徽章
-  ctx.font = `800 8.5px ${FONT}`;
-  const badge = modeName;
-  const bw = ctx.measureText(badge).width + 9;
-  ctx.fillStyle = g.mode === 'daily' ? PAL.teal : g.mode === 'endless' ? PAL.purple : PAL.ink;
-  rr(ctx, sx + sw - bw - 9, y + 1, bw, 14, 7);
-  ctx.fill();
-  ctx.fillStyle = PAL.card;
-  ctx.textAlign = 'center';
-  ctx.fillText(badge, sx + sw - bw / 2 - 9, y + 4);
-  ctx.textAlign = 'left';
-
-  y += 23;
-  ctx.fillStyle = 'rgba(32,36,42,0.14)';
-  ctx.fillRect(x0, y, innerW, 1);
-  y += 7;
-
-  // 阶段 / 人数
-  const alive = g.advs.filter((a) => a.alive).length;
-  const pend = g.pending.reduce((s, p) => s + (p.done ? 0 : p.team.length), 0);
-  const mons = g.monsters.filter((m) => m.alive).length;
-  const phaseTxt = g.phase === 'battle' ? (g.wave ? '战斗中' : '') : g.phase === 'prep' ? '布防阶段' : g.phase === 'talent' ? '选择天赋' : '已结算';
-  ctx.font = `800 9.5px ${FONT}`;
-  ctx.fillStyle = PAL.soft;
-  ctx.fillText(phaseTxt, x0, y);
-  ctx.textAlign = 'right';
-  ctx.fillStyle = g.phase === 'battle' ? PAL.red : PAL.green;
-  ctx.fillText(g.phase === 'battle' ? `冒险者 ${alive + pend}` : `准备就绪`, sx + sw - 10, y);
-  ctx.textAlign = 'left';
-  y += 15;
-
-  // Boss 血条
-  const boss = g.advs.find((a) => a.alive && a.boss);
-  if (boss) {
-    ctx.fillStyle = boss.final ? PAL.purple : PAL.red;
-    ctx.font = `800 9px ${FONT}`;
-    ctx.fillText(boss.name, x0, y);
-    y += 12;
-    drawHpBar(ctx, sx + sw / 2, y, innerW, boss.hp / Math.max(1, boss.maxHp), boss.final ? PAL.purple : PAL.red, 5);
-    y += 13;
-  } else {
-    // 怪物 / 冒险者数量小卡
-    const boxes = [
-      ['怪物', mons, PAL.green],
-      ['冒险者', alive + pend, PAL.red],
-    ];
-    for (let i = 0; i < boxes.length; i++) {
-      const [label, val, col] = boxes[i];
-      const bx = x0 + i * (innerW / 2 + 2);
-      const bwd = innerW / 2 - 2;
-      ctx.fillStyle = hexA(col, 0.12);
-      rr(ctx, bx, y, bwd, 24, 5);
-      ctx.fill();
-      ctx.fillStyle = PAL.soft;
-      ctx.font = `700 8px ${FONT}`;
-      ctx.fillText(label, bx + 5, y + 4);
-      ctx.fillStyle = col;
-      ctx.font = `900 13px ${MONO}`;
-      ctx.textAlign = 'right';
-      ctx.fillText(String(val), bx + bwd - 5, y + 5);
-      ctx.textAlign = 'left';
-    }
-    y += 31;
-  }
-
-  // 冒险者动向（战斗中）：不同目标一目了然
-  if (g.phase === 'battle') {
-    const counts = {};
-    for (const a of g.advs) {
-      if (!a.alive) continue;
-      const it = advIntent(g, a);
-      if (it.label) counts[it.label] = (counts[it.label] || 0) + 1;
-    }
-    ctx.fillStyle = PAL.ink;
-    ctx.font = `900 9px ${FONT}`;
-    ctx.fillText('冒险者动向', x0, y);
-    y += 12;
-    const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 4);
-    if (!entries.length) {
-      ctx.fillStyle = PAL.faint;
-      ctx.font = `600 8.3px ${FONT}`;
-      ctx.fillText('等待入场…', x0, y);
-      y += 11;
-    } else {
-      let lx = x0;
-      for (const [label, n] of entries) {
-        const txt = `${label}×${n}`;
-        ctx.font = `800 8.2px ${FONT}`;
-        const wNeed = ctx.measureText(txt).width + 12;
-        if (lx + wNeed > sx + sw - 8) break;
-        ctx.fillStyle = 'rgba(242,239,230,0.9)';
-        rr(ctx, lx, y - 1, wNeed, 12, 5);
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(32,36,42,0.25)';
-        ctx.lineWidth = 0.8;
-        ctx.stroke();
-        ctx.fillStyle = PAL.ink;
-        ctx.fillText(txt, lx + 5, y + 1.5);
-        lx += wNeed + 3;
-      }
-      y += 15;
-    }
-  }
-
-  // 联动列表
-  ctx.fillStyle = PAL.ink;
-  ctx.font = `900 9.5px ${FONT}`;
-  ctx.fillText('房间联动', x0, y);
-  y += 14;
-  const s = activeSynergies(g);
-  const synIds = [...new Set(s.list.map((x) => x.id))];
-  if (!synIds.length) {
-    ctx.fillStyle = PAL.faint;
-    ctx.font = `600 8.5px ${FONT}`;
-    y = wrapText(ctx, '把房间上下左右相邻摆放即可触发联动', x0, y, innerW, 11, 2);
-    y += 3;
-  } else {
-    const maxShow = 4;
-    const shown = synIds.slice(0, maxShow);
-    for (const id of shown) {
-      drawSynMarker(ctx, id, x0 + 4, y + 5.5, SYN_COLOR[id] || PAL.ink);
-      ctx.fillStyle = PAL.ink;
-      ctx.font = `800 9px ${FONT}`;
-      ctx.fillText(synLabel(id), x0 + 12, y + 1);
-      y += 13.5;
-    }
-    if (synIds.length > maxShow) {
-      ctx.fillStyle = PAL.soft;
-      ctx.font = `700 8.2px ${FONT}`;
-      ctx.fillText(`+${synIds.length - maxShow} 种联动生效中`, x0 + 12, y + 1);
-      y += 12;
-    }
-  }
-
-  y += 5;
-  ctx.fillStyle = 'rgba(32,36,42,0.14)';
-  ctx.fillRect(x0, y, innerW, 1);
-  y += 7;
-
-  // 下一波预告（准备阶段）或战报
-  if (g.phase === 'prep' && g.wave >= 0) {
-    ctx.fillStyle = PAL.ink;
-    ctx.font = `900 9.5px ${FONT}`;
-    ctx.fillText('下一波预告', x0, y);
-    y += 14;
-    const pv = fx.preview;
-    if (pv) {
-      ctx.fillStyle = pv.final ? PAL.purple : PAL.red;
-      ctx.font = `800 8.8px ${FONT}`;
-      if (pv.boss) {
-        ctx.fillText(`⚠ ${pv.boss.final ? '深渊魔王' : 'Boss'} · ${pv.boss.name}`, x0, y);
-        y += 12;
-      }
-      // 职业计数
-      const cnt = {};
-      for (const t of pv.teams) for (const sp of t) cnt[sp.cls] = (cnt[sp.cls] || 0) + 1;
-      ctx.fillStyle = PAL.ink;
-      ctx.font = `700 8.8px ${FONT}`;
-      const parts = Object.entries(cnt).map(([k, v]) => `${CLASSES[k].name}×${v}`);
-      y = wrapText(ctx, parts.join(' '), x0, y, innerW, 11.5, 2);
-      if (pv.eliteCount > 0) {
-        const el = pv.teams.flat().filter((sp) => sp.elite);
-        ctx.fillStyle = '#8a6400';
-        ctx.font = `700 8.5px ${FONT}`;
-        y = wrapText(ctx, '精英：' + el.map((e) => `「${e.title}」${e.name}`).join(' '), x0, y, innerW, 11, 2);
-      }
-      if (pv.purposes && pv.purposes.length) {
-        const names = [...new Set(pv.purposes.map((p) => p.name))].join(' / ');
-        ctx.fillStyle = PAL.teal;
-        ctx.font = `800 8.2px ${FONT}`;
-        y = wrapText(ctx, `此行目的：${names}`, x0, y, innerW, 10.5, 2);
-      }
-      if (pv.teamTheme) {
-        ctx.fillStyle = PAL.faint;
-        ctx.font = `700 7.8px ${FONT}`;
-        y = wrapText(ctx, `${pv.teamTheme}`, x0, y, innerW, 10, 1);
-      }
-    }
-  } else {
-    ctx.fillStyle = PAL.ink;
-    ctx.font = `900 9.5px ${FONT}`;
-    ctx.fillText('战报', x0, y);
-    y += 14;
-    ctx.font = `600 8.6px ${FONT}`;
-    const logs = fx.log.slice(-5);
-    for (const line of logs) {
-      ctx.fillStyle = line.c || PAL.soft;
-      y = wrapText(ctx, line.s, x0, y, innerW, 10.5, 1) + 2.5;
-      if (y > sy + sh - 12) break;
-    }
-  }
-
-  // 底部资源
-  ctx.fillStyle = 'rgba(32,36,42,0.14)';
-  ctx.fillRect(x0, sy + sh - 24, innerW, 1);
-  ctx.font = `800 9px ${MONO}`;
-  ctx.fillStyle = '#9a6a00';
-  ctx.fillText(`金 ${g.gold}`, x0, sy + sh - 18);
-  ctx.fillStyle = PAL.purple;
-  ctx.fillText(`魂 ${g.souls}`, x0 + 52, sy + sh - 18);
-  ctx.fillStyle = PAL.soft;
-  ctx.font = `700 8px ${FONT}`;
-  ctx.textAlign = 'right';
-  ctx.fillText(`击杀 ${g.totalKills}`, sx + sw - 10, sy + sh - 18);
-  ctx.textAlign = 'left';
-}
-
 function synLabel(id) {
   return (SYNERGY_MAP && SYNERGY_MAP[id] && SYNERGY_MAP[id].name) || id;
 }
@@ -11735,11 +11270,6 @@ function draw(ctx, g, fx) {
   }
 }
 
-// 画布内技能/状态小图标备用：按类型返回颜色
-function roomColor(type) {
-  return (ROOMS[type] && ROOMS[type].color) || PAL.ink;
-}
-
 // ---------- src/story.js ----------
 // ============================================================
 // 地下城领主 · 最小叙事集（纯数据，无 DOM，可在 Node 直接单测）
@@ -12289,11 +11819,6 @@ function fmtProb(p) {
   if (n >= 1) return `${n.toFixed(1)}%`;
   return `${n.toFixed(2)}%`;
 }
-function tierBonusText(tierId, kind) {
-  const b = kind === 'law' ? LAW_TIER_BONUS[tierId] : TALENT_TIER_BONUS[tierId];
-  return (b && b.desc) || '';
-}
-const TIER_PROB_ORDER = TIERS.map((t) => ({ ...t }));
 function tierTableHTML(rows) {
   return `<div class="tier-table">${rows.map((r) => `<div class="tier-row"><span>${tierBadge(r.tier)}</span><b>${fmtProb(r.prob)}</b><span class="tr-text">${r.text || ''}</span></div>`).join('')}</div>`;
 }
@@ -12370,12 +11895,6 @@ const uiState = {
 function loadProfile() {
   try {
     const raw = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null');
-    // 1.6.0 旧声音开关（localStorage dungeon-lord-sound）迁移到 profile.settings
-    if (raw && typeof raw === 'object' && raw.settings == null) {
-      let legacyOff = false;
-      try { legacyOff = localStorage.getItem('dungeon-lord-sound') === '0'; } catch { /* 忽略 */ }
-      if (legacyOff) raw.settings = { musicOn: false, sfxOn: false, musicVol: 60, sfxVol: 80 };
-    }
     return normalizeProfile(raw);
   } catch {
     return createProfile();
@@ -12439,7 +11958,6 @@ function applyAudioFromProfile() {
 }
 function saveAudioSettings() {
   profile.settings = normalizeSettings(profile.settings);
-  try { localStorage.setItem('dungeon-lord-sound', soundOn() ? '1' : '0'); } catch { /* 忽略 */ }
   applyAudioFromProfile();
   saveProfile();
 }
@@ -12607,7 +12125,7 @@ function addBurst(x, y, color, n, spread) {
     const spd = sp * (0.35 + Math.random() * 0.85);
     fx.particles.push({
       x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 12,
-      t: 0, life: 0.35 + Math.random() * 0.4, color, size: 1.3 + Math.random() * 2.1,
+      t: 0, life: 0.85 + Math.random() * 0.5, color, size: 1.3 + Math.random() * 2.1,
     });
   }
 }
@@ -13749,7 +13267,7 @@ function guidePrev() {
   if (uiState.guidePage > 0) { uiState.guidePage -= 1; renderGuide(); sfx('click'); }
 }
 function finishGuide() {
-  profile.tutorialDone = true;
+  if (profile && profile.story) profile.story.guideSeen = true;
   saveProfile();
   hideModal();
   if (screen === 'menu') renderMenu();
@@ -13788,7 +13306,7 @@ function closeOpening(skipped) {
   if (profile && profile.story) { profile.story.openingSeen = true; saveProfile(); }
   hideModal();
   sfx(skipped ? 'cancel' : 'confirm');
-  if (!profile.tutorialDone) openGuide(true);
+  if (!profile.story.guideSeen) openGuide(true);
   else if (screen === 'menu') renderMenu();
 }
 
@@ -14929,7 +14447,7 @@ function renderSettings() {
         ${volRow('music', '音乐', st.musicOn, st.musicVol)}
         ${volRow('sfx', '音效', st.sfxOn, st.sfxVol)}
       </div>
-      <div class="set-item set-compact"><b>当前版本</b><small>地下城领主 v1.9.0 · 减少动效/色弱安全 + 存档导出导入 + 20 协同/12 冒险者/第二幕 + 三层 BGM · 7 阶通用等阶</small></div>
+      <div class="set-item set-compact"><b>当前版本</b><small>地下城领主 v2.0.0 · 20 协同/12 冒险者/第二幕 + 三层 BGM · 7 阶通用等阶</small></div>
       <div class="set-item set-compact"><b>档案进度</b><small>领主 Lv${li.lv} · 魔晶 ${profile.crystals} · 研究 ${researchTotal(profile)}/${MAX_RESEARCH_LEVEL} · 蓝图 ${blueprintCount(profile)}/${BLUEPRINTS.length} · 领主点数 ${lordPointsInfo(profile).free}/${lordPointsInfo(profile).total} · 成就 ${ACHIEVEMENTS.filter((a) => profile.achievements[a.id]).length}/${ACHIEVEMENTS.length} · ${workshopLine(profile).name}：「${workshopLine(profile).text}」</small></div>
       <div class="set-item set-compact"><b>操作与界面</b><small>落雷 L · 修复 R · 暴怒 E · 终极技 Q · 空格开门/暂停；长按/右键看详情。整页固定不滚动，仅内容区单层滚动。</small></div>
     </div>`;
@@ -14954,7 +14472,7 @@ function renderSettings() {
       panel = `<textarea id="save-export-text" class="save-text" readonly rows="3" aria-label="导出存档 JSON">${escHtml(settingsState.exportText)}</textarea>
         <div class="save-row"><button type="button" id="set-copy-save" class="ghost" data-save-act="copy">复制文本</button><button type="button" id="set-download-save" class="primary" data-save-act="download">下载 .json</button></div>`;
     } else if (settingsState.panel === 'import') {
-      panel = `<textarea id="save-import-text" class="save-text" rows="3" placeholder="粘贴导出的存档 JSON（也支持旧版档案 JSON）" aria-label="导入存档 JSON">${escHtml(settingsState.importText)}</textarea>
+      panel = `<textarea id="save-import-text" class="save-text" rows="3" placeholder="粘贴当前版本（schema 2）导出的存档 JSON" aria-label="导入存档 JSON">${escHtml(settingsState.importText)}</textarea>
         <div class="save-row"><button type="button" id="set-import-validate" class="primary" data-save-act="validate">校验并导入</button><button type="button" id="set-import-cancel" class="ghost" data-save-act="cancel">取消</button></div>`;
     } else if (settingsState.panel === 'confirm') {
       panel = `<div class="save-confirm"><b>确认导入并覆盖当前档案与对局存档？</b><small>${escHtml(settingsState.importMsg)}</small></div>
@@ -14966,7 +14484,7 @@ function renderSettings() {
     const saveMsg = settingsState.importMsg && (settingsState.panel === 'import' || settingsState.panel === '') ? settingsState.importMsg : '';
     const savePage = `<div class="set-page" data-set-page="save" ${tab === 'save' ? '' : 'hidden'}>
       <div class="set-item set-save">
-        <b>存档导出 / 导入 <small>JSON 文本可复制或下载 · 旧档自动迁移 · 损坏档拒绝 · 导入覆盖需二次确认</small></b>
+        <b>存档导出 / 导入 <small>JSON 文本可复制或下载 · 仅接受当前格式 · 损坏/旧版拒绝 · 导入覆盖需二次确认</small></b>
         <div class="save-row save-actions"><button type="button" id="set-export" class="ghost" data-save-act="export">导出存档</button><button type="button" id="set-import" class="primary" data-save-act="import">导入存档</button><button type="button" id="set-reset" class="ghost danger" data-save-act="reset">重置存档</button></div>
         ${panel}
         ${saveMsg ? `<small id="save-msg" class="save-msg" role="status">${escHtml(saveMsg)}</small>` : ''}
@@ -15046,7 +14564,7 @@ function validateImportText() {
     return false;
   }
   settingsState.pending = res;
-  settingsState.importMsg = `校验通过：领主 Lv${lordLevelForXp(res.profile.lordXp)} · 魔晶 ${res.profile.crystals}${res.hasRun ? ' · 含 1 个进行中对局' : ''}${res.legacy ? ' · 旧版档案已自动迁移' : ''}。覆盖前请再次确认。`;
+  settingsState.importMsg = `校验通过：领主 Lv${lordLevelForXp(res.profile.lordXp)} · 魔晶 ${res.profile.crystals}${res.hasRun ? ' · 含 1 个进行中对局' : ''}。覆盖前请再次确认。`;
   settingsState.panel = 'confirm';
   renderSettings();
   sfx('click');
@@ -15395,7 +14913,6 @@ function contextHTML(g) {
     <div class="ctx-actions">${upBtn}<button class="ghost danger" type="button" data-act="sell">拆除 <em>+${info.sell} 金</em></button></div>`;
 }
 
-const ROOM_ICON = { nest: '巢', trap: '陷', vault: '宝', altar: '祭', training: '训', workshop: '工', prison: '狱', torture: '刑', portal: '阵', corridor: '廊', tarPit: '油', greenhouse: '毒', mirrorHall: '镜', burstRune: '爆', runeLib: '书', obelisk: '碑', ballista: '弩', spire: '塔' };
 const SYN_COLORS = {
   poison: '#2f9e5b', chain: '#e2601f', arsenal: '#2a9d8f', warnest: '#e2402f', lure: '#b8860b', abyss: '#8657c9',
   interrog: '#3f6fb0', demonsummon: '#00a8c6', spacetrap: '#00838f', spikecombo: '#9a6b3f',
@@ -15407,11 +14924,6 @@ function SYNERGY_NAME(id) {
 }
 function vaultCapOf(g, level) {
   return vaultCap(g, level);
-}
-function synListAt(g, idx) {
-  const ids = new Set();
-  for (const x of activeSynergies(g).list) if (x.a === idx || x.b === idx) ids.add(x.id);
-  return [...ids].map((id) => SYNERGIES.find((s) => s.id === id));
 }
 function rosterPreview(g, nestIdx) {
   const cell = g.cells[nestIdx];
@@ -16681,7 +16193,6 @@ window.__dungeon = {
     try {
       localStorage.removeItem(PROFILE_KEY);
       localStorage.removeItem(SAVE_KEY);
-      localStorage.removeItem('dungeon-lord-sound');
     } catch { /* 忽略 */ }
     profile = createProfile();
     saveProfile();
@@ -16722,8 +16233,8 @@ function boot() {
   }
   renderMenu();
   renderSettings();
-  if (!profile.story.openingSeen && !profile.tutorialDone) openOpening(false);
-  else if (!profile.tutorialDone) openGuide(true);
+  if (!profile.story.openingSeen) openOpening(false);
+  else if (!profile.story.guideSeen) openGuide(true);
   musicWant = '';
   syncMusic();
   syncOnboarding();

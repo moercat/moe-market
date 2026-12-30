@@ -83,7 +83,6 @@ button.primary,
 button.ghost,
 button.small-btn,
 .mini-btn,
-.info-chip,
 .hud-btn,
 .tab,
 .pager-btn,
@@ -128,7 +127,6 @@ box-shadow: 2px 2px 0 var(--ink);
 button.primary:active,
 button.ghost:active,
 .mini-btn:active,
-.info-chip:active,
 .hud-btn:active,
 .tab:active,
 .pager-btn:active,
@@ -547,7 +545,6 @@ background: var(--ink);
 color: var(--paper-card);
 font-size: 9px;
 }
-.class-blurb { display: none; }
 .lobby-meta {
 flex: none;
 display: flex;
@@ -1259,20 +1256,6 @@ font-size: 10px;
 line-height: 1.45;
 color: var(--ink-soft);
 }
-.ach-badge {
-flex: none;
-width: 26px;
-height: 26px;
-display: grid;
-place-items: center;
-border: 1.5px solid var(--ink);
-border-radius: 50%;
-background: var(--paper-card);
-color: var(--ink-soft);
-font-size: 13px;
-font-weight: 900;
-}
-.ach-badge.done { background: var(--green); color: #fff; }
 .ach-medal {
 flex: none;
 width: 42px;
@@ -1638,17 +1621,6 @@ font-weight: 700;
 .shop-card .shop-prereq { display: block; margin-top: 2px; font-size: 9.4px; font-weight: 800; color: #a1261a; }
 .shop-card .shop-btn { align-self: center; }
 .shop-card.is-owned { background: #f1ede0; }
-.shop-unlock-tag {
-display: inline-block;
-padding: 0 5px;
-margin-left: 3px;
-border-radius: 6px;
-background: #e3f7ea;
-border: 1px solid #248a4d;
-color: #1b6b3c;
-font-size: 8.5px;
-font-weight: 900;
-}
 .shop-card.tier-rainbow,
 .reward-card[data-tier="rainbow"],
 .blessing-card[data-tier="rainbow"],
@@ -1661,7 +1633,6 @@ linear-gradient(#fbf8ef, #fbf8ef) padding-box,
 linear-gradient(90deg, #e2402f, #d99a1a, #2f9e5b, #1f74c8, #8657c9, #c026d3) border-box !important;
 }
 .origin-options .origin-card .awaken-body strong { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
-.origin-options .origin-card .origin-mech { display: block; margin-top: 2px; font-size: 9.6px; font-weight: 800; color: #8a5a06; }
 .contract-list { display: flex; flex-direction: column; gap: 7px; padding: 2px 0 4px; }
 .contract-card {
 display: flex;
@@ -2069,8 +2040,6 @@ touch-action: manipulation;
 .rule-item .rule-counter { font-size: 10px; line-height: 1.4; color: #7a3d00; font-weight: 700; }
 .rule-enemy-line { margin: 2px 0 6px; font-size: 10.5px; line-height: 1.4; color: var(--ink-soft); font-weight: 700; }
 .codex-rule { display: block; margin-top: 2px; font-size: 9.6px; line-height: 1.36; color: #7a3d00; font-weight: 700; }
-.codex-node { display: flex; gap: 8px; align-items: flex-start; }
-.codex-node canvas { flex: none; width: 32px !important; height: 32px !important; }
 .card-settings .tabs.settings-tabs {
 flex: none;
 display: flex;
@@ -2572,7 +2541,7 @@ html.reduce-motion .guide-ring { box-shadow: 0 0 0 5px rgba(232, 164, 23, 0.35),
             </div>
             <div class="info-section save-section">
               <b>导入存档</b>
-              <div class="save-note">粘贴导出的 JSON（也兼容旧版 profile 对象）。校验通过后需二次确认才会覆盖当前档案与对局。</div>
+              <div class="save-note">粘贴当前版本导出的 JSON。校验通过后需二次确认才会覆盖当前档案与对局；旧版或损坏存档会被拒绝。</div>
               <textarea id="save-import-text" class="save-text" rows="3" placeholder="粘贴存档 JSON…" spellcheck="false" aria-label="导入存档 JSON 文本"></textarea>
               <button id="btn-save-import" class="ghost small-btn save-wide" type="button">校验并导入</button>
               <div id="save-import-msg" class="save-msg" role="status"></div>
@@ -2711,7 +2680,7 @@ html.reduce-motion .guide-ring { box-shadow: 0 0 0 5px rgba(232, 164, 23, 0.35),
       </div>
     </section>
 
-    <!-- 1.7.0 路线节点；1.8.0 无障碍/存档设置（减少动效三态 + 导出/导入/重置） -->
+    <!-- 路线节点 / 设置与存档（减少动效三态 + 导出/导入/重置） -->
     <section id="node" class="modal" hidden aria-labelledby="node-title">
       <div class="card card-full">
         <header class="card-head">
@@ -3441,9 +3410,6 @@ function epilogueFor(key, profile) {
 const m = MILESTONES[key] || MILESTONES.first_clear;
 return m.epilogue(profile || {});
 }
-function openingLineCount() {
-return OPENING.lines.length;
-}
 function lobbyLine(profile) {
 const p = profile || {};
 const step = ((p.totals && p.totals.runs) || 0) % 3;
@@ -3467,7 +3433,7 @@ function shopLine() {
 return characterLine('whisper');
 }
 function defaultStory() {
-return { openingSeen: false, milestones: {} };
+return { openingSeen: false, milestones: { first_clear: false, contract1_clear: false, all_classes_clear: false } };
 }
 function defaultGuide(seen = false, skipped = false) {
 return { seen: !!seen, done: false, skipped: !!skipped, rewarded: false };
@@ -3498,12 +3464,13 @@ const ENDLESS_HP_GROWTH = 1.1; // 无尽第 13 层起每层对手生命 ×1.10
 const ENDLESS_ATK_GROWTH = 1.035; // 无尽每层对手攻击 ×1.035
 const ENEMY_HP_SCALE = 2.50;
 const ENEMY_ATK_SCALE = 1.335;
-const VERSION = '1.8.0';
-const PROFILE_VERSION = 3;
-const PROFILE_KEY = 'rune-duel-profile-v1';
-const BEST_KEY = 'rune-duel-best-v1';
-const RUN_KEY = 'rune-duel-run-v1';
-const SAVE_EXPORT_FORMAT = 1;
+const VERSION = '2.0.0';
+const PROFILE_VERSION = 4;
+const PROFILE_KEY = 'rune-duel-profile-v2';
+const RUN_KEY = 'rune-duel-run-v2';
+const LEGACY_KEYS = ['rune-duel-profile-v1', 'rune-duel-best-v1', 'rune-duel-run-v1'];
+const SAVE_EXPORT_FORMAT = 2;
+const RUN_SAVE_VERSION = 2;
 const SAVE_EXPORT_APP = 'rune-duel';
 const REDUCE_MOTION_MODES = ['auto', 'on', 'off'];
 const REDUCE_MOTION_LABELS = { auto: '跟随系统', on: '开', off: '关' };
@@ -3991,12 +3958,6 @@ if (!pool.includes(item.id)) pool.push(item.id);
 const n = Math.max(2, pool.length);
 return { poolSize: n, chance: Math.min(1, 2 / n) };
 }
-function blessingStatValue(opt) {
-const key = opt && (opt.key || opt.id);
-const def = (key && BLESSINGS[key]) || opt || {};
-const tier = opt && opt.tier ? opt.tier : def.tier || 'white';
-return (Number(def.value) || 0) * tierMul(tier);
-}
 function activeBlessingIds(profile) {
 const u = (profile && profile.unlocks) || {};
 const ids = BASE_BLESSING_IDS.slice();
@@ -4117,9 +4078,7 @@ return `awk_${cls}`;
 }
 function classAwakeningUnlocked(profile, cls) {
 if (!profile || !profile.unlocks) return false;
-const shopId = classAwakeningShopId(cls);
-if (profile.unlocks[shopId]) return true;
-return (CLASS_AWAKENINGS[cls] || []).some((a) => !!profile.unlocks[a.id]);
+return !!profile.unlocks[classAwakeningShopId(cls)];
 }
 function unlockedClassAwakeningIds(profile) {
 const out = [];
@@ -4456,9 +4415,6 @@ function runeTier(f, id) {
 if (!f || !f.runes) return 'white';
 const slot = f.runes.find((s) => s.id === id);
 return slot ? slotTier(slot) : 'white';
-}
-function slotTierOf(slot) {
-return slotTier(slot);
 }
 function relicTier(f, id) {
 return (f && f.relicTiers && f.relicTiers[id]) || 'white';
@@ -5543,7 +5499,7 @@ copy[k] = g[k];
 }
 copy.events = [];
 copy.rngState = g.rng && g.rng.getState ? g.rng.getState() : null;
-copy.runSaveVersion = 1;
+copy.runSaveVersion = RUN_SAVE_VERSION;
 return JSON.stringify(copy);
 } catch {
 return null;
@@ -5552,16 +5508,14 @@ return null;
 function deserializeRun(raw) {
 try {
 const obj = typeof raw === 'string' ? JSON.parse(raw) : raw;
-if (!obj || typeof obj !== 'object' || !obj.player) return null;
+if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return null;
+if (obj.runSaveVersion !== RUN_SAVE_VERSION || !obj.player) return null;
+if (!Array.isArray(obj.nodes) || !Array.isArray(obj.segmentMods) || !Array.isArray(obj.usedEvents)) return null;
+if (!obj.seen || typeof obj.seen !== 'object' || !Array.isArray(obj.seen.events)) return null;
+if (!obj.ruleTriggers || typeof obj.ruleTriggers !== 'object' || Array.isArray(obj.ruleTriggers)) return null;
 const { rngState, runSaveVersion, ...rest } = obj;
 const g = { ...rest, events: [], rng: makeRng(Number(rest.seed) || 1) };
 if (rngState != null && g.rng.setState) g.rng.setState(rngState);
-if (!Array.isArray(g.nodes)) g.nodes = [];
-if (!Array.isArray(g.segmentMods)) g.segmentMods = [];
-if (!Array.isArray(g.usedEvents)) g.usedEvents = [];
-if (!g.seen) g.seen = blankSeen();
-if (!Array.isArray(g.seen.events)) g.seen.events = [];
-if (!g.ruleTriggers || typeof g.ruleTriggers !== 'object') g.ruleTriggers = {};
 return g;
 } catch {
 return null;
@@ -6522,7 +6476,7 @@ contracts,
 contract: 0,
 appearance: '',
 codex: { opponents: [], runes: [], relics: [], tiers: [], events: [] },
-nodes: { choices: 0, types: {}, events: 0, eliteClears: 0, lordCleared: 0 },
+nodes: { choices: 0, types: { event: 0, shop: 0, elite: 0 }, events: 0, eliteClears: 0, lordCleared: 0 },
 tierCounts: { white: 0, green: 0, blue: 0, purple: 0, gold: 0, red: 0, rainbow: 0 },
 tierBest: 'white',
 achievements: {},
@@ -6531,7 +6485,7 @@ title: '无名冒险者',
 unlocks: defaultUnlocks(),
 settings: { tips: true, music: 60, sfx: 80, musicOn: true, sfxOn: true, reduceMotion: 'auto' },
 tutorialSeen: false,
-story: { openingSeen: false, milestones: {} },
+story: { openingSeen: false, milestones: { first_clear: false, contract1_clear: false, all_classes_clear: false } },
 guide: { seen: false, done: false, skipped: false, rewarded: false },
 };
 }
@@ -6539,49 +6493,51 @@ function normAudioVolume(v, fallback) {
 if (v === '' || v == null || !Number.isFinite(Number(v))) return fallback;
 return Math.max(0, Math.min(100, Math.round(Number(v))));
 }
-function normalizeProfile(raw, legacyBest) {
+function normNum(v) {
+return Math.max(0, Number(v) || 0);
+}
+function normalizeProfile(raw) {
 const p = createProfile();
-if (raw && typeof raw === 'object') {
-if (raw.version) p.version = PROFILE_VERSION;
+if (!raw || typeof raw !== 'object' || Array.isArray(raw) || raw.version !== PROFILE_VERSION) return p;
 if (raw.best && typeof raw.best === 'object') {
-p.best.wins = Math.max(0, Number(raw.best.wins) || 0);
-p.best.score = Math.max(0, Number(raw.best.score) || 0);
-p.best.clears = Math.max(0, Number(raw.best.clears) || 0);
+p.best.wins = normNum(raw.best.wins);
+p.best.score = normNum(raw.best.score);
+p.best.clears = normNum(raw.best.clears);
 }
 if (raw.totals && typeof raw.totals === 'object') {
-for (const k of Object.keys(p.totals)) p.totals[k] = Math.max(0, Number(raw.totals[k]) || 0);
+for (const k of Object.keys(p.totals)) p.totals[k] = normNum(raw.totals[k]);
 }
 if (raw.classes && typeof raw.classes === 'object') {
 for (const id of CLASS_IDS) {
-const c = raw.classes[id] || {};
-p.classes[id] = {
-runs: Math.max(0, Number(c.runs) || 0),
-wins: Math.max(0, Number(c.wins) || 0),
-clears: Math.max(0, Number(c.clears) || 0),
-};
+const c = raw.classes[id] && typeof raw.classes[id] === 'object' ? raw.classes[id] : {};
+p.classes[id] = { runs: normNum(c.runs), wins: normNum(c.wins), clears: normNum(c.clears) };
 }
 }
-p.endlessBest = Math.max(0, Number(raw.endlessBest) || 0);
-if (raw.daily && typeof raw.daily === 'object') p.daily = { ...raw.daily };
+p.endlessBest = normNum(raw.endlessBest);
+if (raw.daily && typeof raw.daily === 'object' && !Array.isArray(raw.daily)) {
+p.daily = { ...raw.daily };
+}
 if (raw.codex && typeof raw.codex === 'object') {
 for (const k of ['opponents', 'runes', 'relics', 'tiers', 'events']) {
 if (Array.isArray(raw.codex[k])) p.codex[k] = [...new Set(raw.codex[k].filter((x) => typeof x === 'string'))];
 }
 }
 if (raw.nodes && typeof raw.nodes === 'object') {
-p.nodes.choices = Math.max(0, Number(raw.nodes.choices) || 0);
+p.nodes.choices = normNum(raw.nodes.choices);
 if (raw.nodes.types && typeof raw.nodes.types === 'object') {
-for (const t of ['event', 'shop', 'elite']) p.nodes.types[t] = Math.max(0, Number(raw.nodes.types[t]) || 0);
+for (const t of ['event', 'shop', 'elite']) p.nodes.types[t] = normNum(raw.nodes.types[t]);
 }
-p.nodes.events = Math.max(0, Number(raw.nodes.events) || 0);
-p.nodes.eliteClears = Math.max(0, Number(raw.nodes.eliteClears) || 0);
-p.nodes.lordCleared = Math.max(0, Number(raw.nodes.lordCleared) || 0);
+p.nodes.events = normNum(raw.nodes.events);
+p.nodes.eliteClears = normNum(raw.nodes.eliteClears);
+p.nodes.lordCleared = normNum(raw.nodes.lordCleared);
 }
 if (raw.tierCounts && typeof raw.tierCounts === 'object') {
-for (const t of TIER_IDS) p.tierCounts[t] = Math.max(0, Number(raw.tierCounts[t]) || 0);
+for (const t of TIER_IDS) p.tierCounts[t] = normNum(raw.tierCounts[t]);
 }
 if (typeof raw.tierBest === 'string' && TIERS[raw.tierBest]) p.tierBest = raw.tierBest;
-if (raw.achievements && typeof raw.achievements === 'object') p.achievements = { ...raw.achievements };
+if (raw.achievements && typeof raw.achievements === 'object' && !Array.isArray(raw.achievements)) {
+for (const [k, v] of Object.entries(raw.achievements)) if (v) p.achievements[k] = v;
+}
 if (Array.isArray(raw.titles)) p.titles = [...new Set(['无名冒险者', ...raw.titles.filter((x) => typeof x === 'string')])];
 if (typeof raw.title === 'string' && p.titles.includes(raw.title)) p.title = raw.title;
 if (raw.unlocks && typeof raw.unlocks === 'object') {
@@ -6589,13 +6545,13 @@ for (const k of Object.keys(p.unlocks)) p.unlocks[k] = !!raw.unlocks[k];
 }
 if (raw.contracts && typeof raw.contracts === 'object') {
 for (const c of CONTRACTS) {
-const r = raw.contracts[String(c.id)] || {};
+const r = raw.contracts[String(c.id)] && typeof raw.contracts[String(c.id)] === 'object' ? raw.contracts[String(c.id)] : {};
 p.contracts[String(c.id)] = {
-runs: Math.max(0, Number(r.runs) || 0),
-wins: Math.max(0, Number(r.wins) || 0),
-clears: Math.max(0, Number(r.clears) || 0),
-bestWins: Math.max(0, Number(r.bestWins) || 0),
-bestScore: Math.max(0, Number(r.bestScore) || 0),
+runs: normNum(r.runs),
+wins: normNum(r.wins),
+clears: normNum(r.clears),
+bestWins: normNum(r.bestWins),
+bestScore: normNum(r.bestScore),
 };
 }
 }
@@ -6617,35 +6573,17 @@ p.settings.sfxOn = raw.settings.sfxOn !== false;
 p.settings.reduceMotion = normalizeReduceMotion(raw.settings.reduceMotion);
 }
 p.tutorialSeen = !!raw.tutorialSeen;
-const rawStory = raw.story && typeof raw.story === 'object' ? raw.story : null;
-const hasProgress = p.totals.runs > 0 || p.best.wins > 0 || p.totals.clears > 0 || p.tutorialSeen;
-p.story.openingSeen = rawStory ? !!rawStory.openingSeen : hasProgress;
-if (rawStory && rawStory.milestones && typeof rawStory.milestones === 'object') {
-for (const k of ['first_clear', 'contract1_clear', 'all_classes_clear']) p.story.milestones[k] = !!rawStory.milestones[k];
+if (raw.story && typeof raw.story === 'object') {
+p.story.openingSeen = !!raw.story.openingSeen;
+if (raw.story.milestones && typeof raw.story.milestones === 'object') {
+for (const k of ['first_clear', 'contract1_clear', 'all_classes_clear']) p.story.milestones[k] = !!raw.story.milestones[k];
 }
-if (!rawStory) {
-if (p.totals.clears >= 1) p.story.milestones.first_clear = true;
-if (((p.contracts['1'] || {}).clears || 0) >= 1) p.story.milestones.contract1_clear = true;
-if (CLASS_IDS.every((id) => ((p.classes[id] || {}).clears || 0) >= 1)) p.story.milestones.all_classes_clear = true;
 }
 if (raw.guide && typeof raw.guide === 'object') {
 p.guide.seen = !!raw.guide.seen;
 p.guide.done = !!raw.guide.done;
 p.guide.skipped = !!raw.guide.skipped;
 p.guide.rewarded = !!raw.guide.rewarded;
-} else {
-p.guide.seen = hasProgress;
-p.guide.skipped = hasProgress;
-}
-}
-if (legacyBest && typeof legacyBest === 'object') {
-const lw = Math.max(0, Number(legacyBest.wins) || 0);
-const ls = Math.max(0, Number(legacyBest.score) || 0);
-const lc = Math.max(0, Number(legacyBest.clears) || 0);
-p.best.wins = Math.max(p.best.wins, lw);
-p.best.score = Math.max(p.best.score, ls);
-p.best.clears = Math.max(p.best.clears, lc);
-p.totals.clears = Math.max(p.totals.clears, lc);
 }
 return p;
 }
@@ -6679,45 +6617,25 @@ raw = JSON.parse(text);
 return { ok: false, error: 'JSON 解析失败：存档已损坏' };
 }
 if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { ok: false, error: '存档格式无效：需要 JSON 对象' };
-let profRaw;
-let runRaw = null;
-let sourceVersion = '';
-let envelope = false;
-if ('app' in raw || 'kind' in raw) {
 if (raw.app !== SAVE_EXPORT_APP || raw.kind !== 'save-export') return { ok: false, error: '存档标识不匹配（不是符文决斗存档）' };
-envelope = true;
 const fmt = Number(raw.format);
-if (!Number.isFinite(fmt) || fmt < 1) return { ok: false, error: '存档格式版本无效' };
+if (!Number.isFinite(fmt) || fmt < SAVE_EXPORT_FORMAT) return { ok: false, error: `存档格式版本过旧（仅支持格式 ${SAVE_EXPORT_FORMAT}）` };
 if (fmt > SAVE_EXPORT_FORMAT) return { ok: false, error: `存档格式版本过新（${fmt}）` };
+if (raw.version !== VERSION) return { ok: false, error: `存档版本不匹配（仅支持 ${VERSION}）` };
+if (Number(raw.profileVersion) !== PROFILE_VERSION) return { ok: false, error: `档案 schema 不匹配（仅支持 v${PROFILE_VERSION}）` };
 if (!raw.profile || typeof raw.profile !== 'object' || Array.isArray(raw.profile)) return { ok: false, error: '存档缺少有效的 profile' };
-profRaw = raw.profile;
-sourceVersion = typeof raw.version === 'string' ? raw.version : '';
-runRaw = raw.run;
-} else if (raw.version || raw.best || raw.totals || raw.settings || raw.classes) {
-profRaw = raw;
-sourceVersion = raw.version != null ? String(raw.version) : '';
-} else {
-return { ok: false, error: '无法识别的存档内容' };
-}
-const normalized = normalizeProfile(profRaw);
+if (raw.profile.version !== PROFILE_VERSION) return { ok: false, error: `档案 schema 不匹配（仅支持 v${PROFILE_VERSION}）` };
+const normalized = normalizeProfile(raw.profile);
 let run = null;
 let runDropped = false;
-if (typeof runRaw === 'string' && runRaw) {
-const g = deserializeRun(runRaw);
+if (typeof raw.run === 'string' && raw.run) {
+const g = deserializeRun(raw.run);
 if (g) run = serializeRun(g);
 else runDropped = true;
-} else if (runRaw != null) {
+} else if (raw.run != null) {
 runDropped = true;
 }
-return {
-ok: true,
-profile: normalized,
-run,
-sourceVersion,
-envelope,
-migrated: envelope ? sourceVersion !== VERSION || Number(profRaw.version || 0) !== PROFILE_VERSION : true,
-runDropped,
-};
+return { ok: true, profile: normalized, run, runDropped };
 }
 function resetProfileKeepingSettings(prev) {
 const p = createProfile();
@@ -6787,7 +6705,6 @@ if (a.title && !profile.titles.includes(a.title)) profile.titles.push(a.title);
 if (a.unlock === 'blessingReroll') profile.unlocks.blessingReroll = true;
 if (a.starglow) {
 profile.totals.starglow = Math.max(0, Number(profile.totals.starglow) || 0) + a.starglow;
-profile.achStarglow = (profile.achStarglow || 0) + a.starglow;
 }
 unlocked.push(a);
 }
@@ -7582,9 +7499,6 @@ emberheart: '#e2601f',
 bloodmoon: '#b0325a',
 watch: '#1f74c8',
 };
-function inRect(px, py, r) {
-return px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h;
-}
 function hitSkill(px, py) {
 const b = LAYOUT.skillBtn;
 const dx = px - b.x;
@@ -9219,18 +9133,6 @@ ctx.lineWidth = 1.6;
 ctx.stroke();
 ctx.restore();
 }
-function statusList(f, game) {
-const out = [];
-if (f.freeze > 0.05) out.push({ text: '冻结', bg: '#3a8fd0', fg: '#fff' });
-if (f.burn.active) out.push({ text: '灼烧', bg: '#f6d9c4', fg: '#b8430f' });
-if (f.poison.stacks > 0) out.push({ text: `毒 ${f.poison.stacks}`, bg: '#dfeacb', fg: '#3f6a12' });
-if (f.shieldWall > 0.05) out.push({ text: `盾墙 ${f.shieldWall.toFixed(1)}`, bg: '#cfe1f4', fg: '#14508c' });
-if (f.frenzy > 0.05) out.push({ text: `嗜血 ${f.frenzy.toFixed(1)}`, bg: '#f8cdc8', fg: '#a1261a' });
-if (f.hp > 0 && f.hp / f.maxHp < 0.4 && f.relics.concat(f.innate).includes('bloodrage')) out.push({ text: '狂暴', bg: '#f8cdc8', fg: '#a1261a' });
-if (game.enraged) out.push({ text: `狂暴 +${Math.round((game.time - (game.enrageTime || 90)) * 10)}%`, bg: '#f8cdc8', fg: '#a1261a' });
-if (f.ramp && game.rampStacks > 0) out.push({ text: `威压 ×${Math.pow(1 + f.ramp.mult, game.rampStacks).toFixed(2)}`, bg: '#f6e3b8', fg: '#8a5a06' });
-return out;
-}
 function drawCapsules(ctx, items, x, y, align = 'left', maxW = 150) {
 ctx.save();
 ctx.font = `700 9.5px ${FONT}`;
@@ -10089,7 +9991,7 @@ lines: [
 '契约难度 3 档（血契 I / 猎契 II / 天罚 III）：逐档解锁并叠加规则型词缀（半血护盾净化、80 秒狂暴、回复降至 22%、额外符文、周期威压、首次复生、周期净化回血），各有独立最佳记录。',
 '星辉商店 22 项分四页签：祝福（10 祝福 + 额外重选券）、觉醒（5 职业各解锁开局二选一觉醒）、契约（3 档）、外观（3 个称号与牌面）。每项带等阶，金/红/彩解锁触发揭示横幅+粒子+专属音效，彩阶渐变描边。',
 '星辉只卖横向内容（祝福池 / 职业觉醒 / 契约挑战 / 称号牌面），不卖直接战斗数值。',
-'25 个成就 / 称号：完成条件解锁装饰称号，部分成就解锁初始祝福重选并奖励星辉（1.7.0 新增 5 个节点/规则联动成就）；可在图鉴成就页切换称号。',
+'25 个成就 / 称号：完成条件解锁装饰称号，部分成就解锁初始祝福重选并奖励星辉；可在图鉴成就页切换称号。',
 ],
 },
 {
@@ -10102,7 +10004,7 @@ lines: [
 ],
 },
 {
-title: '六、叙事角色与目标（1.6.0）',
+title: '六、叙事角色与目标',
 lines: [
 '开场目标：12 场三段试炼，击败第 12 场竞技场之主「赤冕·瓦伦」；首次进场可跳过开场，底部「回看开场」可重看。',
 '赫尔曼·钟（决斗主持人）：「钟声未落，胜负未定。」——大厅与失败结算台词。',
@@ -10113,10 +10015,10 @@ lines: [
 ],
 },
 {
-title: '八、路线节点与对手专属规则（1.7.0）',
+title: '七、路线节点与对手专属规则',
 lines: [
 '路线节点：常规模式在第 3 / 6 / 9 场胜利领奖后三选一（事件 / 商店·休整 / 精英·宝箱），共 3 次；选择真实改变后续 3 场并写入结算与档案；每日挑战保持固定线性不启用节点。',
-'事件节点：10 个事件池，均由 1.6.0 的 5 位 NPC 出场，每个 2–3 个选项：祝福强化 / 符文重铸 / 回血 / 金币 / 风险挑战 / 诅咒换奖励等，结果立即生效。',
+'事件节点：10 个事件池，均由 5 位 NPC 出场，每个 2–3 个选项：祝福强化 / 符文重铸 / 回血 / 金币 / 风险挑战 / 诅咒换奖励等，结果立即生效。',
 '商店·休整节点：局内金币（每场胜利 8 + 场次×3，事件与精英额外奖励）可买疗伤药剂 / 祝福卷轴 / 稀有符文（蓝+）/ 遗物宝匣（蓝+），每件本节点限购一次；也可免费休整回血 24% 并获得下 3 场攻击 +4%、受伤 -4%。',
 '精英·宝箱节点：稳妥开宝箱立即获得一件蓝阶以上稀有奖励；或挑战强化精英（下一场对手生命 +30%、攻击 +25%，胜利额外金币 +50 与一件金阶以上稀有奖励）。',
 '12 位对手各有至少 1 条专属规则（第 9–12 场为 2 条复合机制）：先手突袭 / 治疗图腾 / 荆棘护甲 / 元素亲和 / 狂战 / 召唤学徒 / 凋零光环 / 霜冻领域 / 连舞+镜像 / 瘟疫亲和+蔓延 / 荆棘圣甲+复生 / 王权威压+镜像；战前弹窗、对手详情与图鉴均显示效果与应对提示。',
@@ -10125,22 +10027,22 @@ lines: [
 ],
 },
 {
-title: '七、首局渐进引导与音频设置（1.6.0）',
+title: '八、首局渐进引导与音频设置',
 lines: [
 '首局引导 3 步：① 选择技能攻击敌人（高亮下方主动技大圆）→ ② 留意敌人意图（高亮上方对手血条/状态，血量吃紧用格挡或治疗）→ ③ 赢下这一场（击败首场对手即完成）。',
 '引导可点「跳过」不再弹出；完成奖励星辉 +1（只发一次），规则页「回看引导」可随时重看 3 步说明。',
 '三层 BGM：大厅 menu（D 小调钟琴）、战斗 battle（E 小调鼓点低频推进）、结算 result（F# 小调八音盒）；切屏淡入淡出，页面隐藏自动暂停。',
 '音效覆盖：点击/确认/取消/错误、普攻/暴击、5 职业技能、格挡/护盾、治疗、灼烧/中毒、回合开始、胜利/失败、奖励/解锁、金/红/彩揭示（tierGold/tierRed/tierRainbow）。',
-'设置：音乐/音效独立开关 + 0–100 音量（每次 ±10），默认音乐 60 / 音效 80，立即生效并写入档案；旧档自动迁移补齐。',
+'设置：音乐/音效独立开关 + 0–100 音量（每次 ±10），默认音乐 60 / 音效 80，立即生效并写入档案。',
 ],
 },
 {
-title: '九、无障碍、设置与存档（1.8.0）',
+title: '九、无障碍、设置与存档',
 lines: [
 '设置分三页签：声音（音乐/音效/提示）/ 无障碍（减少动效）/ 存档（导出、导入、重置）；暂停面板也可直接进入「设置与存档」。',
 '减少动效三态：跟随系统（默认，读取 prefers-reduced-motion）/ 开 / 关。开启后 CSS 过渡与动画 ≈0，金/红/彩揭示改为静态卡不撒粒子，战斗受击抖动/闪白/飘字/技能特效减弱。',
 '色弱/非颜色区分：七阶等阶同时显示符号 + 阶名 + 纹章（○白 ●绿 ◆蓝 ★紫 ✦金 ✧红 ❂彩）；战斗状态为 10–12px 小号信息标签（图标 + 单字短标 + 中文名），5 职业与 12 对手规则均显示图标与文字，不只靠色相。',
-'存档导出：设置 → 存档可复制或下载 JSON（含长期档案与当前进行中对局）；导入先校验再二次确认覆盖，旧档自动迁移，损坏档拒绝；重置存档需确认并保留音乐/音效/减少动效/战斗提示设置。',
+'存档导出：设置 → 存档可复制或下载 JSON（含长期档案与当前进行中对局）；导入只接受当前格式，先校验再二次确认覆盖，旧版/损坏档拒绝；重置存档需确认并保留音乐/音效/减少动效/战斗提示设置。',
 '断点续玩：刷新页面或导入含对局的存档后自动恢复到保存的屏幕与随机序列；结算后清除对局存档。',
 ],
 },
@@ -10425,22 +10327,24 @@ function scrollContentToTop(node) {
 const content = node && node.querySelector('.card-content');
 if (content) content.scrollTop = 0;
 }
-function readJson(key) {
+function purgeLegacyStorage() {
 try {
-return JSON.parse(localStorage.getItem(key) || 'null');
+for (const key of LEGACY_KEYS) localStorage.removeItem(key);
 } catch {
-return null;
+/* 隐私模式下忽略 */
 }
 }
 function loadProfile() {
-const raw = readJson(PROFILE_KEY);
-const legacy = readJson(BEST_KEY);
-return normalizeProfile(raw, legacy);
+purgeLegacyStorage();
+try {
+return normalizeProfile(JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null'));
+} catch {
+return normalizeProfile(null);
+}
 }
 function saveProfile() {
 try {
 localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
-localStorage.setItem(BEST_KEY, JSON.stringify(profile.best));
 } catch {
 /* 隐私模式下忽略 */
 }
@@ -10881,13 +10785,6 @@ return `${(n * 100).toFixed(2)}%`;
 function tierChanceText(tier, chance, pity) {
 if (pity) return `保底提升至 ${tierDef(tier).name}阶（原概率 ${probPct(chance)}）`;
 return `出现概率 ${probPct(chance)}`;
-}
-function tierEffectLine(tier) {
-const t = tierDef(tier);
-let line = `等阶 ${t.name}·${t.title}：${t.desc}`;
-if (t.id === 'red') line += '；符文【破晓】残血增伤 +12%';
-if (t.id === 'rainbow') line += '；符文【万象】每 5 秒回血 1%、受伤 -3%';
-return line;
 }
 function hideTierReveal() {
 if (tierRevealTimer) clearTimeout(tierRevealTimer);
@@ -12808,7 +12705,7 @@ row.title = known ? `${ev.title} · 点击/长按查看事件与选项` : '尚�
 });
 const note = document.createElement('p');
 note.className = 'codex-note';
-note.textContent = `已见事件 ${seenEv.length}/${EVENTS.length}。事件池共 10 个，均由 1.6.0 的 5 位 NPC 出场；每个事件 2–3 个选项，效果真实生效（祝福强化 / 符文重铸 / 回血 / 金币 / 风险挑战 / 诅咒换奖励）。`;
+note.textContent = `已见事件 ${seenEv.length}/${EVENTS.length}。事件池共 10 个，均由 5 位 NPC 出场；每个事件 2–3 个选项，效果真实生效（祝福强化 / 符文重铸 / 回血 / 金币 / 风险挑战 / 诅咒换奖励）。`;
 ui.codexList.appendChild(note);
 } else {
 const titleBox = document.createElement('div');
@@ -13247,10 +13144,9 @@ return false;
 pendingImport = res;
 const unlocked = Object.values(res.profile.unlocks || {}).filter(Boolean).length;
 const ach = Object.keys(res.profile.achievements || {}).length;
-const verTxt = res.sourceVersion ? `v${res.sourceVersion}` : '旧版/未标注版本';
 if (ui.saveImportPreview) {
 ui.saveImportPreview.textContent =
-`识别到 ${verTxt} 存档${res.migrated ? '（将自动迁移到 1.8.0 / 档案 v3）' : '（当前版本）'}：最佳 ${res.profile.best.wins} 胜 / ${res.profile.best.score} 分 · 星辉 ${res.profile.totals.starglow} · 解锁 ${unlocked} 项 · 成就 ${ach} 个 · 称号「${res.profile.title}」` +
+`识别到 v${VERSION} 当前格式存档（档案 v${PROFILE_VERSION}）：最佳 ${res.profile.best.wins} 胜 / ${res.profile.best.score} 分 · 星辉 ${res.profile.totals.starglow} · 解锁 ${unlocked} 项 · 成就 ${ach} 个 · 称号「${res.profile.title}」` +
 (res.run ? ' · 含进行中对局（确认后将立即恢复）' : ' · 无进行中对局') +
 (res.runDropped ? ' · 对局存档损坏已安全忽略' : '');
 }
@@ -13389,9 +13285,6 @@ sfx('click');
 syncBattleDom(true);
 updateBestLine();
 syncToggleLabels();
-}
-function nodeRoundLabel(n) {
-return `第 ${n.nextRound} 场前`;
 }
 function buildNode() {
 const g = game;
@@ -14308,7 +14201,7 @@ exportSaveText() {
 return refreshSaveExportText();
 },
 get pendingImport() {
-return pendingImport ? { ok: true, hasRun: !!pendingImport.run, migrated: pendingImport.migrated, runDropped: pendingImport.runDropped, sourceVersion: pendingImport.sourceVersion } : null;
+return pendingImport ? { ok: true, hasRun: !!pendingImport.run, runDropped: pendingImport.runDropped } : null;
 },
 toggleMusic,
 toggleSfx,

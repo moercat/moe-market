@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 模拟地铁 1.11.0 调度微操版。版本沿革：MINI METRO · 1.7.0 票根车库版 / 1.8.0 音频叙事版 / 1.9.0 八城星章版 / 1.10.0 无障碍与存档版 / 1.11.0 调度微操版 -->
+<!-- 模拟地铁 2.0.0：几何与线条规划的地铁运营游戏 -->
 <html lang="zh-CN">
 <head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><script src="../../game-host.js"></script>
   <meta charset="utf-8">
@@ -3389,7 +3389,6 @@ body {
 
 @media (max-width: 640px) {
   .garage-pane[data-garage-pane="rules"] .garage-hint { display: none; }
-  .garage-content .challenge-description,
   .garage-content .challenge-desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .garage-content .challenge-rule { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .garage-content .challenge-records { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
@@ -3501,13 +3500,6 @@ body {
   cursor: pointer;
 }
 .overlay .vol-btn:active { transform: translateY(1px); }
-.vol-val {
-  min-width: 30px;
-  text-align: center;
-  font-size: 14px;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-}
 .setting-row i { font-style: normal; font-weight: 800; color: var(--ink); }
 .setting-row em.off { background: var(--paper); color: var(--ink-soft); border: 1px solid var(--line); }
 
@@ -3607,7 +3599,6 @@ body {
   pointer-events: none;
   overflow: hidden;
 }
-.guide-layer.over-upgrade { z-index: 38; }
 .guide-spot {
   position: absolute;
   border: 2.5px solid #f0b322;
@@ -4241,7 +4232,7 @@ html.reduce-motion .g-particle { display: none !important; }
             <svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#f2efe6"/><path d="M8 46 L26 16 L40 38 L56 20" fill="none" stroke="#e2402f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="46" r="6" fill="#fbfaf5" stroke="#20242a" stroke-width="4"/><circle cx="26" cy="16" r="5" fill="#fbfaf5" stroke="#20242a" stroke-width="3.4"/><circle cx="56" cy="20" r="6" fill="#fbfaf5" stroke="#20242a" stroke-width="4"/></svg>
           </span>
           <div class="home-titles">
-            <p class="eyebrow">MINI METRO · 1.11.0</p>
+            <p class="eyebrow">MINI METRO · 2.0.0</p>
             <h1 id="home-title">模拟地铁</h1>
             <p class="home-tagline">连起线路，把同形状的乘客送到目的地</p>
           </div>
@@ -4298,7 +4289,7 @@ html.reduce-motion .g-particle { display: none !important; }
       <div class="page-head">
         <button id="btn-daily-close" class="back-btn" type="button" aria-label="返回">‹ 返回</button>
         <div class="page-titles">
-          <p class="eyebrow">每日挑战 · 固定日期种子 · 1.5.0+</p>
+          <p class="eyebrow">每日挑战 · 固定日期种子</p>
           <h2 id="daily-title">今日挑战</h2>
         </div>
       </div>
@@ -4363,7 +4354,7 @@ html.reduce-motion .g-particle { display: none !important; }
           <button id="set-replay-help" class="setting-row" type="button"><span><b>新手图鉴引导</b><small>下次开局重新弹出玩法图鉴</small></span><em>重置</em></button>
           <div class="control-row reduce-row"><span><b>减少动效</b><small>默认跟随系统 prefers-reduced-motion；开启后过渡/动画≈0、揭示粒子隐藏、列车与站点微动效减弱 · 当前 <i id="set-reduce-state">跟随系统</i></small></span><span class="reduce-ctl" role="group" aria-label="减少动效"><button id="set-reduce-auto" class="seg-btn" type="button" data-reduce="auto" aria-pressed="true">跟随系统</button><button id="set-reduce-on" class="seg-btn" type="button" data-reduce="on" aria-pressed="false">开</button><button id="set-reduce-off" class="seg-btn" type="button" data-reduce="off" aria-pressed="false">关</button></span></div>
           <div class="save-section" id="save-section">
-            <div class="info-row save-head"><span><b>存档</b><small>导出 JSON 文本可复制/下载文件；粘贴 JSON 导入（旧档自动迁移，损坏/异应用档拒绝，覆盖前二次确认）；重置仅保留音频与减少动效设置</small></span></div>
+            <div class="info-row save-head"><span><b>存档</b><small>导出 JSON 文本可复制/下载文件；粘贴 JSON 导入（仅接受当前版本完整存档，损坏/异版/异应用档拒绝，覆盖前二次确认）；重置仅保留音频与减少动效设置</small></span></div>
             <textarea id="save-json" class="save-json" rows="3" spellcheck="false" aria-label="存档 JSON 文本" placeholder="点击「导出存档」生成 JSON，或在此粘贴 JSON 后点击「导入存档」"></textarea>
             <div class="save-actions" role="group" aria-label="存档操作">
               <button id="btn-save-export" class="save-btn" type="button">导出存档</button>
@@ -4383,7 +4374,7 @@ html.reduce-motion .g-particle { display: none !important; }
     </div>
   </section>
 
-  <!-- 1.10.0 存档确认弹窗（导入覆盖 / 重置存档二次确认；固定头尾 + 内容单层滚动） -->
+  <!-- 存档确认弹窗（导入覆盖 / 重置存档二次确认；固定头尾 + 内容单层滚动） -->
   <section id="save-confirm" class="overlay modal" hidden aria-labelledby="save-confirm-title">
     <div class="card modal-card card-save-confirm">
       <div class="modal-head">
@@ -4403,7 +4394,7 @@ html.reduce-motion .g-particle { display: none !important; }
     </div>
   </section>
 
-  <!-- 车库 / 线路纪念册（1.7.0 局外成长：票根、7 阶涂装、规则挑战与记录） -->
+  <!-- 车库 / 线路纪念册（局外成长：票根、7 阶涂装、规则挑战与记录） -->
   <section id="garage" class="overlay screen" hidden aria-labelledby="garage-title">
     <div class="card card-wide card-garage sheet">
       <div class="page-head">
@@ -4533,15 +4524,15 @@ html.reduce-motion .g-particle { display: none !important; }
           <li><b>连线</b>：从任意车站拖到另一座车站即新建彩色线路（初始 3 条，每周升级可加）。</li>
           <li><b>改线</b>：拖线路<b>端点</b>到新车站＝延伸（拖拽中端点站保留可见，候选线路为 A-B-C）；拖到空白处松手＝取下端点（两站线拆完即删除）；把端点拖到线路另一端＝<b>闭合为环线</b>（列车单向循环，再拖出来即断开）。</li>
           <li><b>插入中间站</b>：按住线路<b>中间的一段线</b>拖到某座未在该线上的车站 C＝把 C 插入两端之间（A-B → A-C-B）；按住线路上的<b>中间站</b>拖到新站＝把新站加在该站旁边。</li>
-          <li><b>线路微操（1.11.0）</b>：点击或长按已建线路打开「线路条」，用小号信息标签查看线路符号/车站数/乘客数/列车数，按<b>反向运行</b>（环线为顺时针/逆时针切换）让全线列车立即掉头；普通线在两端仍会自然折返，微操结果写入断点续玩。右键线路仍可打开完整线路详情。</li>
+          <li><b>线路微操</b>：点击或长按已建线路打开「线路条」，用小号信息标签查看线路符号/车站数/乘客数/列车数，按<b>反向运行</b>（环线为顺时针/逆时针切换）让全线列车立即掉头；普通线在两端仍会自然折返，微操结果写入断点续玩。右键线路仍可打开完整线路详情。</li>
           <li><b>撤销</b>：右上角 ↶ 或键盘 <b>Z</b> 撤销上一步改线，误删线路也能恢复。</li>
         </ul>
         <ul class="rules help-page" data-help-page="rules" hidden>
           <li><b>今日客流目标</b>：每座城市与每日变体都有不同送达目标（平原 120 / 河港 100 / 旧城 90 / 群岛 80 / 云梯山城 100 / 沙海绿洲 80 / 雪国暖站 90 / 霓虹双核 110；每日变体 ±5～15），进度显示在分数旁，达成后提示并计入结算。</li>
-          <li><b>城市星章（1.9.0）</b>：每座城市有 3 档永久星章目标（一星/二星/三星：单局送达≥门槛并运营到指定周数）。局内点击/长按分数旁目标可查看本城 3 档目标与最优纪录；结算显示 ★★★ 进度并发放票根（每星 +2）、整城 3 星 +8 票根 +1 张涂装解锁券 + 城市称号，8 城 24 星全达再得「八城总规划师」。选择城市卡、统计页与车库「城市星章」页签均可查看进度。</li>
+          <li><b>城市星章</b>：每座城市有 3 档永久星章目标（一星/二星/三星：单局送达≥门槛并运营到指定周数）。局内点击/长按分数旁目标可查看本城 3 档目标与最优纪录；结算显示 ★★★ 进度并发放票根（每星 +2）、整城 3 星 +8 票根 +1 张涂装解锁券 + 城市称号，8 城 24 星全达再得「八城总规划师」。选择城市卡、统计页与车库「城市星章」页签均可查看进度。</li>
           <li><b>每日挑战</b>：每天固定日期种子、城市与变体（标准 / 通勤高峰 / 桥隧吃紧 / 稀有站潮 / 小站台 / 快车日），本地保存最近 7 天成绩与连续天数。</li>
           <li><b>失败</b>：车站候车超过上限（默认 6 人；站台与换乘枢纽可提高）会累积醒目红圈，走满即瘫痪。</li>
-          <li><b>路线图</b>：1.5 已落地通用 7 级等阶（覆盖合同、每周升级、乘客个体与每周宝箱）和四城/合同/连送/每日/17 成就；后续规划轻轨、火车、飞机，逐步从单城地铁发展为多式联运的模拟城市。</li>
+          <li><b>规则体系</b>：通用 7 级等阶覆盖合同、每周升级、乘客个体与每周宝箱；另有 8 城专属规则、运营合同、连送 Combo、每日挑战与 22 项成就。后续规划轻轨、火车、飞机，逐步发展为多式联运的模拟城市。</li>
         </ul>
         <ul class="rules help-page" data-help-page="people" hidden>
           <li><b>乘客与目的</b>：每位乘客头顶的目的形状＝要去的目的站；新乘客出发时车站在上方弹出<b>目的形状/意图气泡</b>，候车队列按目的形状分组排列，形状越大越优先拥挤预警。只在“线路经过目的形状”的列车上车，到同形状站下车。</li>
@@ -4550,19 +4541,19 @@ html.reduce-motion .g-particle { display: none !important; }
           <li><b>桥梁/桥隧</b>：跨河、穿山（旧城山体）或横跨港湾（河港水域）的线段各占用 1 次额度，取下端点自动退还；HUD 实时显示已用/总量，不足时连线预览变红并提示。</li>
         </ul>
         <ul class="rules help-page" data-help-page="cities" hidden>
-          <li><b>八座城市</b>：旧 4 城——<b>平原环流</b>（草甸点阵、缓弯河，环线速度 +10%，初始 3 桥隧）；<b>河港</b>（蓝调海浪纹、斜穿大河+内陆港湾、桥隧 2/6，拥有 1 条<b>轮渡航线</b>，累计送达 150 解锁）；<b>旧城山城</b>（砖石纹理、S 河+两座山体，穿山与跨河耗隧道 3/8，站距 0.8×、稀有站 14 秒登场，累计送达 450 或「六周奇迹」）；<b>群岛</b>（海面三岛，跨岛才耗桥隧 2/4，跨岛轮渡 1 条，累计送达 800 解锁）。</li>
-          <li><b>1.9.0 四座新城（专属规则）</b>：<b>云梯山城</b>（阶梯地形分高区/低区：同时跨高低区的线路爬坡减速 22%；高区站台候车上限 +2、乘客耐心 ×1.25；累计 1500 或 60 票根解锁）；<b>沙海绿洲</b>（站距 1.18×、客流 0.78×、全员耐心 0.72×；每 22 秒沙暴 4.5 秒：列车停运、站台拥挤暂停累积、不生成乘客；累计 2000 或 80 票根）；<b>雪国暖站</b>（商业站/枢纽站为暖站：暴露站台耐心 0.68× 且超载压力 +20%；暖站乘客耐心 1.35×、候车耐心随时间恢复、拥挤消退 ×2；累计 2600 或 100 票根）；<b>霓虹双核</b>（两座 CBD 双核：每 24 秒循环早潮 10s 客流涌向双核 → 晚潮 7s 方向反转回住宅 → 夜班 7s 全线提速 +30%；累计 3200 或 130 票根）。</li>
-          <li><b>多式联运路线图</b>：轻轨（山城高架短站距）、火车（城际大运量长站距）、飞机（越障跨城）为 1.5+ 与后期规划，模型已预留交通方式字段；当前已启用地铁与轮渡。</li>
+          <li><b>八座城市</b>：<b>平原环流</b>（草甸点阵、缓弯河，环线速度 +10%，初始 3 桥隧）；<b>河港</b>（蓝调海浪纹、斜穿大河+内陆港湾、桥隧 2/6，拥有 1 条<b>轮渡航线</b>，累计送达 150 解锁）；<b>旧城山城</b>（砖石纹理、S 河+两座山体，穿山与跨河耗隧道 3/8，站距 0.8×、稀有站 14 秒登场，累计送达 450 或「六周奇迹」）；<b>群岛</b>（海面三岛，跨岛才耗桥隧 2/4，跨岛轮渡 1 条，累计送达 800 解锁）。</li>
+          <li><b>四座新城（专属规则）</b>：<b>云梯山城</b>（阶梯地形分高区/低区：同时跨高低区的线路爬坡减速 22%；高区站台候车上限 +2、乘客耐心 ×1.25；累计 1500 或 60 票根解锁）；<b>沙海绿洲</b>（站距 1.18×、客流 0.78×、全员耐心 0.72×；每 22 秒沙暴 4.5 秒：列车停运、站台拥挤暂停累积、不生成乘客；累计 2000 或 80 票根）；<b>雪国暖站</b>（商业站/枢纽站为暖站：暴露站台耐心 0.68× 且超载压力 +20%；暖站乘客耐心 1.35×、候车耐心随时间恢复、拥挤消退 ×2；累计 2600 或 100 票根）；<b>霓虹双核</b>（两座 CBD 双核：每 24 秒循环早潮 10s 客流涌向双核 → 晚潮 7s 方向反转回住宅 → 夜班 7s 全线提速 +30%；累计 3200 或 130 票根）。</li>
+          <li><b>多式联运路线图</b>：轻轨（山城高架短站距）、火车（城际大运量长站距）、飞机（越障跨城）为后续规划，模型已预留交通方式字段；当前已启用地铁与轮渡。</li>
         </ul>
         <ul class="rules help-page" data-help-page="meta" hidden>
           <li><b>每周升级</b>（三选一，带等阶）：新线路 / 新车头 / 车厢 / 桥梁 / 站台扩容 / 列车提速 / <b>换乘枢纽</b> / <b>快车</b>。白阶为基础效果；绿/蓝小幅加成；<b>紫+ 主效果强化并附带额外加成</b>（分数、桥隧、候车上限、提速，彩阶额外加开列车）。</li>
-          <li><b>升级重抽（1.11.0）</b>：每周升级界面可点「重抽」，每局 2 次免费，重新抽取 3 个升级选项（保持等阶与票根规则、不重耗周数，次数写入断点续玩）；次数耗尽按钮禁用显示剩 0 次。首次重抽并在该周完成运营合同解锁成就「妙手调度」。</li>
+          <li><b>升级重抽</b>：每周升级界面可点「重抽」，每局 2 次免费，重新抽取 3 个升级选项（保持等阶与票根规则、不重耗周数，次数写入断点续玩）；次数耗尽按钮禁用显示剩 0 次。首次重抽并在该周完成运营合同解锁成就「妙手调度」。</li>
           <li><b>每周运营合同</b>（三选一，持续本周，带等阶）：<b>赶时间专线</b> / <b>平安运营</b>（第 1 周必含白阶平安，撑到周末下周桥隧 +1）/ <b>环线循环</b> / <b>游客服务</b>；等阶越高目标越高、奖励越强（绿/蓝奖金 ×1.3/×1.7，紫/金/红额外送桥隧）。彩阶为独有<b>奇迹庆典</b>：送达 24 位乘客 → 奖金 +120 分、下周桥隧 +2、全员提速 +10%。左上角「合同」栏实时显示进度，完成有飘字、粒子与音效。</li>
           <li><b>连送 Combo / 狂热</b>：3.2 秒内连续送达不断档即可累积连送；每 10 连触发庆祝反馈，20 连（及 40/60…）触发 4.5 秒「狂热」全体提速 ×1.22，达到 30 连额外 +10 分，断档即清零。</li>
-          <li><b>票根与车库（1.7.0）</b>：每局结算按送达 / 周数 / 新纪录 / 合同 / 每日首胜 / 首次成就发放票根，用于车库购买 7 阶涂装（改变纸面主题、线路描边与列车外观）和 4 种规则玩法：「施工变体」随机封站与临时改线、「无尽运营」周结算不暂停并自动升级、「限时早高峰」固定 90 秒冲送达、群岛专属「潮汐运营」涨潮时地铁停航仅轮渡可航行（解锁「群岛领航」成就可免费获得）。规则需在车库或出发前「切换规则」中启用，各自记录最佳。</li>
-          <li><b>八城星章与涂装券（1.9.0）</b>：城市选择卡显示 ★★★ 与三档门槛；结算按本局送达/周数判定并累计永久星章（每星 +2 票根），整城 3 星奖励 +8 票根、+1 涂装解锁券与城市称号，8 城 24 星全达奖励称号「八城总规划师」、+20 票根、+2 涂装解锁券；车库里可用涂装解锁券免费解锁任意涂装。</li>
-          <li><b>无障碍与存档（1.10.0）</b>：设置可切换减少动效（跟随系统/开/关）；七阶等阶各有唯一符号 ○●◆★✦✧❂，线路带 ▲■●★◆✚ 编号符号，沙暴/潮汐/拥挤/焦躁等状态带图标与文字；设置页可导出/复制/下载 JSON 存档、粘贴导入（二次确认）或重置存档（保留音频与减少动效设置）。</li>
-          <li><b>音频与叙事（1.8.0）</b>：三层 WebAudio 合成 BGM（主菜单轻快律动 / 运营节奏随拥挤紧张感加快 / 结算余晖），设置可分别开关音乐与音效并调 0–100 音量；调度长林岚、司机老周、规划师苏禾、老站长陈伯与乘客代表小满会在开场、城市与结局卡中登场，可在「故事」标签回看。</li>
+          <li><b>票根与车库</b>：每局结算按送达 / 周数 / 新纪录 / 合同 / 每日首胜 / 首次成就发放票根，用于车库购买 7 阶涂装（改变纸面主题、线路描边与列车外观）和 4 种规则玩法：「施工变体」随机封站与临时改线、「无尽运营」周结算不暂停并自动升级、「限时早高峰」固定 90 秒冲送达、群岛专属「潮汐运营」涨潮时地铁停航仅轮渡可航行（解锁「群岛领航」成就可免费获得）。规则需在车库或出发前「切换规则」中启用，各自记录最佳。</li>
+          <li><b>八城星章与涂装券</b>：城市选择卡显示 ★★★ 与三档门槛；结算按本局送达/周数判定并累计永久星章（每星 +2 票根），整城 3 星奖励 +8 票根、+1 涂装解锁券与城市称号，8 城 24 星全达奖励称号「八城总规划师」、+20 票根、+2 涂装解锁券；车库里可用涂装解锁券免费解锁任意涂装。</li>
+          <li><b>无障碍与存档</b>：设置可切换减少动效（跟随系统/开/关）；七阶等阶各有唯一符号 ○●◆★✦✧❂，线路带 ▲■●★◆✚ 编号符号，沙暴/潮汐/拥挤/焦躁等状态带图标与文字；设置页可导出/复制/下载 JSON 存档、粘贴导入（二次确认）或重置存档（保留音频与减少动效设置）。</li>
+          <li><b>音频与叙事</b>：三层 WebAudio 合成 BGM（主菜单轻快律动 / 运营节奏随拥挤紧张感加快 / 结算余晖），设置可分别开关音乐与音效并调 0–100 音量；调度长林岚、司机老周、规划师苏禾、老站长陈伯与乘客代表小满会在开场、城市与结局卡中登场，可在「故事」标签回看。</li>
         </ul>
         <ul class="rules help-page" data-help-page="tiers" hidden>
           <li><b>通用等阶</b>：白 &lt; 绿 &lt; 蓝 &lt; 紫 &lt; 金 &lt; 红 &lt; 彩，贯穿合同、升级、乘客个体与每周宝箱。基准概率 白 50% / 绿 28% / 蓝 14% / 紫 5.5% / 金 2% / 红 0.4% / 彩 0.1%，随周数与幸运提升并实时显示在面板；金/红/彩出现有揭示横幅、粒子与专属音效，彩阶使用渐变描边。</li>
@@ -4641,7 +4632,7 @@ html.reduce-motion .g-particle { display: none !important; }
     </div>
   </section>
 
-  <!-- 1.8.0 最小叙事：开场 / 结局里程碑卡（固定头尾 + 正文单层滚 + 可跳过） -->
+  <!-- 最小叙事：开场 / 结局里程碑卡（固定头尾 + 正文单层滚 + 可跳过） -->
   <section id="story" class="overlay modal story-modal" hidden aria-labelledby="story-title">
     <div class="card modal-card card-story">
       <div class="modal-head">
@@ -4662,7 +4653,7 @@ html.reduce-motion .g-particle { display: none !important; }
     </div>
   </section>
 
-  <!-- 1.8.0 首局渐进引导（高亮 + 1 句指令 + 可跳过；不阻塞拖拽操控） -->
+  <!-- 首局渐进引导（高亮 + 1 句指令 + 可跳过；不阻塞拖拽操控） -->
   <div id="guide" class="guide-layer" hidden>
     <div id="guide-spot" class="guide-spot" aria-hidden="true"></div>
     <div class="guide-bar" role="status" aria-live="polite">
@@ -4675,7 +4666,7 @@ html.reduce-motion .g-particle { display: none !important; }
     </div>
   </div>
 
-  <!-- 1.11.0 线路条：点击/长按线路打开；小号信息标签 + ≥44px 行动按钮「反向运行/顺逆时针切换」 -->
+  <!-- 线路条：点击/长按线路打开；小号信息标签 + ≥44px 行动按钮「反向运行/顺逆时针切换」 -->
   <section id="line-strip" class="overlay modal line-strip-modal" hidden aria-labelledby="line-strip-title">
     <div class="card line-strip-card modal-card" role="dialog" aria-modal="false">
       <div class="modal-head">
@@ -4696,7 +4687,7 @@ html.reduce-motion .g-particle { display: none !important; }
     </div>
   </section>
 
-  <!-- 统一详情卡（1.3.1）：长按 / 右键 / 悬停 / 点击图例；头部关闭固定，仅中部内容可滚动 -->
+  <!-- 统一详情卡：长按 / 右键 / 悬停 / 点击图例；头部关闭固定，仅中部内容可滚动 -->
   <section id="detail" class="overlay modal detail-modal" hidden aria-labelledby="detail-title">
     <div class="card detail-card modal-card" role="dialog" aria-modal="false">
       <button id="detail-close" class="detail-close" type="button" aria-label="关闭详情">×</button>
@@ -4816,11 +4807,6 @@ function formatPct(v) {
 function tierOddsText(g) {
   const w = tierWeights(g);
   return TIER_ORDER.map((k) => `${TIERS[k].name}${TIERS[k].label} ${formatPct(w[k])}`).join(' · ');
-}
-
-function tierOddsRows(g) {
-  const w = tierWeights(g);
-  return TIER_ORDER.map((k) => `${TIERS[k].name}阶·${TIERS[k].label} ${formatPct(w[k])}`);
 }
 
 // 乘客类型：目的形状 = 目的地目标；类型决定耐心、占位与送达分值
@@ -5165,7 +5151,6 @@ const CITY_ORDER = ['plains', 'harbor', 'oldtown', 'archipelago'];
 // 1.9.0：长线内容扩到 8 城；CITY_ORDER 保持旧 4 城（每日挑战轮换与旧 bot 输出不变），ALL_CITY_ORDER 含 4 座新城
 const NEW_CITY_ORDER = ['highland', 'desert', 'snow', 'neon'];
 const ALL_CITY_ORDER = [...CITY_ORDER, ...NEW_CITY_ORDER];
-const CITY_UNLOCK_PRICES = { highland: 60, desert: 80, snow: 100, neon: 130 };
 // 星章：每城 3 档目标（1 星达标 / 2 星稳健 / 3 星大师），每档含送达门槛与可选周数门槛
 const STAR_REWARDS = { perStar: 2, cityComplete: 8, cityVoucher: 1, allCities: 20, allVouchers: 2 };
 const STAR_TITLES = {
@@ -5521,11 +5506,6 @@ const DESERT = { patienceMult: 0.72, sandstormPeriod: 22, sandstormOffset: 14, s
 const SNOW = { exposedPatienceMult: 0.68, warmPatienceMult: 1.35, warmRecover: 0.55, warmRecoverTime: 0.5 };
 const NEON = { period: 24, morning: 10, evening: 7, nightSpeed: 1.3, corePull: 2.2, homePull: 0.55 };
 
-function highlandZoneOf(g, y) {
-  if (!g || !g.cityCfg || !g.cityCfg.terrace) return null;
-  return y < g.H * 0.5 ? 'high' : 'low';
-}
-
 // 山城规则：一条线路同时经停高区与低区站 → 全线爬坡减速
 function lineZonePenalty(g, line) {
   if (!g || g.city !== 'highland' || !line || !Array.isArray(line.stations)) return 1;
@@ -5686,7 +5666,9 @@ const ACHIEVEMENTS = [
 
 // ---------- 1.7.0 票根（fare）与车库 / 线路纪念册（局外成长） ----------
 
-const VERSION = '1.11.0';
+const VERSION = '2.0.0';
+const PROFILE_VERSION = 2;
+const RUN_SCHEMA = 2;
 
 // 票根结算规则（每局结算发放，首局送达 >0 即可获得）：
 // 基础 = 送达>0 ? 1 + floor(送达/10) : 0；周数 = (周数-1)*2；新纪录 +5；合同完成 ×3；
@@ -5955,10 +5937,6 @@ const CHALLENGES = {
   },
 };
 
-function challengeOf(id) {
-  return (id && CHALLENGES[id]) || null;
-}
-
 function hasChallenge(profile, id) {
   const def = CHALLENGES[id];
   if (!def) return false;
@@ -6059,7 +6037,6 @@ function defaultGarage() {
 
 const AUDIO_DEFAULTS = { music: 60, sfx: 80, musicOn: true, sfxOn: true };
 const ACCESSIBILITY_DEFAULTS = { reduceMotion: 'auto' };
-const REDUCE_MOTION_MODES = ['auto', 'on', 'off'];
 
 function defaultSettings() {
   return { ...AUDIO_DEFAULTS, ...ACCESSIBILITY_DEFAULTS };
@@ -6067,8 +6044,8 @@ function defaultSettings() {
 
 // 1.10.0：减少动效统一判断——'auto' 跟随系统 prefers-reduced-motion，'on' 强制开，'off' 强制关
 function normalizeReduceMotion(v) {
-  if (v === true || v === 'on' || v === 'reduce' || v === 'true') return 'on';
-  if (v === false || v === 'off' || v === 'no-preference' || v === 'false') return 'off';
+  if (v === 'on') return 'on';
+  if (v === 'off') return 'off';
   return 'auto';
 }
 
@@ -6085,7 +6062,7 @@ function defaultStory() {
 
 function defaultProfile() {
   return {
-    version: 1,
+    version: PROFILE_VERSION,
     totalDelivered: 0,
     gamesPlayed: 0,
     bestWeeks: 0,
@@ -6162,16 +6139,28 @@ function clampVolume(v, fallback) {
   return Math.max(0, Math.min(100, Math.round(n)));
 }
 
-function normalizeProfile(data, legacyBest = 0, legacySoundMuted = false) {
+function normalizeSettings(st) {
+  const src = st && typeof st === 'object' ? st : {};
+  return {
+    music: clampVolume(src.music, AUDIO_DEFAULTS.music),
+    sfx: clampVolume(src.sfx, AUDIO_DEFAULTS.sfx),
+    musicOn: src.musicOn === undefined ? AUDIO_DEFAULTS.musicOn : !!src.musicOn,
+    sfxOn: src.sfxOn === undefined ? AUDIO_DEFAULTS.sfxOn : !!src.sfxOn,
+    reduceMotion: normalizeReduceMotion(src.reduceMotion),
+  };
+}
+
+// 当前 schema 归一化：仅接受 version === PROFILE_VERSION 的档案；缺失/损坏/异版一律回退全新档案。
+function normalizeProfile(data) {
+  if (!data || typeof data !== 'object' || Array.isArray(data) || data.version !== PROFILE_VERSION) return defaultProfile();
   const p = defaultProfile();
-  const src = data && typeof data === 'object' ? data : {};
+  const src = data;
   p.totalDelivered = num(src.totalDelivered);
   p.gamesPlayed = num(src.gamesPlayed);
   p.bestWeeks = num(src.bestWeeks);
   p.contractsDone = num(src.contractsDone);
   p.rareDelivered = num(src.rareDelivered);
   p.bestTier = TIERS[src.bestTier] ? src.bestTier : 'white';
-  // 1.7.0：票根与车库从旧档自动补齐（不丢已有进度、不重置）
   const fare = src.fare && typeof src.fare === 'object' ? src.fare : {};
   p.fare.earned = num(fare.earned);
   p.fare.spent = Math.min(p.fare.earned, num(fare.spent));
@@ -6191,29 +6180,18 @@ function normalizeProfile(data, legacyBest = 0, legacySoundMuted = false) {
   if (active !== 'standard' && !hasChallenge(p, active)) active = 'standard';
   p.garage.activeChallenge = active;
   p.garage.vouchers = Math.floor(num(garage.vouchers));
-  // 1.8.0：音频设置（音乐/音效独立开关 + 0–100 音量）与最小叙事进度；旧档自动补齐不丢进度
-  const hasSettings = !!(src.settings && typeof src.settings === 'object');
-  const st = hasSettings ? src.settings : {};
-  p.settings.music = clampVolume(st.music, AUDIO_DEFAULTS.music);
-  p.settings.sfx = clampVolume(st.sfx, AUDIO_DEFAULTS.sfx);
-  p.settings.musicOn = st.musicOn === undefined ? AUDIO_DEFAULTS.musicOn : !!st.musicOn;
-  p.settings.sfxOn = st.sfxOn === undefined ? (legacySoundMuted ? false : AUDIO_DEFAULTS.sfxOn) : !!st.sfxOn;
-  // 1.10.0：减少动效（旧档/缺失默认 auto 跟随系统）
-  p.settings.reduceMotion = normalizeReduceMotion(st.reduceMotion);
-  const story = src.story && typeof src.story === 'object' ? src.story : null;
-  if (story) {
-    p.story.openingSeen = !!story.openingSeen;
-    p.story.guideDone = !!story.guideDone;
-    p.story.guideSkipped = !!story.guideSkipped;
-    const ends = story.endings && typeof story.endings === 'object' ? story.endings : {};
-    for (const k of Object.keys(ends)) if (ends[k]) p.story.endings[k] = 1;
-  }
+  p.settings = normalizeSettings(src.settings);
+  const story = src.story && typeof src.story === 'object' ? src.story : {};
+  p.story.openingSeen = !!story.openingSeen;
+  p.story.guideDone = !!story.guideDone;
+  p.story.guideSkipped = !!story.guideSkipped;
+  const ends = story.endings && typeof story.endings === 'object' ? story.endings : {};
+  for (const k of Object.keys(ends)) if (ends[k]) p.story.endings[k] = 1;
   const cities = src.cities && typeof src.cities === 'object' ? src.cities : {};
   for (const id of ALL_CITY_ORDER) {
     const c = cities[id] && typeof cities[id] === 'object' ? cities[id] : {};
     p.cities[id] = { best: num(c.best), weeks: num(c.weeks), runs: num(c.runs) };
   }
-  // 1.9.0：城市星章 / 已购新城 / 称号（旧档自动补齐为 0/空，不丢已有纪录）
   const cs = src.cityStars && typeof src.cityStars === 'object' ? src.cityStars : {};
   for (const id of ALL_CITY_ORDER) {
     const mask = Math.floor(num(cs[id]));
@@ -6223,22 +6201,6 @@ function normalizeProfile(data, legacyBest = 0, legacySoundMuted = false) {
   for (const id of NEW_CITY_ORDER) if (uc[id]) p.unlockedCities[id] = 1;
   const tt = src.titles && typeof src.titles === 'object' ? src.titles : {};
   for (const id of [...ALL_CITY_ORDER, 'metro8']) if (tt[id]) p.titles[id] = 1;
-  const legacy = num(legacyBest);
-  if (legacy > p.cities.plains.best) p.cities.plains.best = legacy;
-  if (!story) {
-    const hasProgress =
-      num(src.totalDelivered) > 0 ||
-      num(src.gamesPlayed) > 0 ||
-      num(src.bestWeeks) > 0 ||
-      legacy > 0 ||
-      CITY_ORDER.some((id) => p.cities[id].best > 0 || p.cities[id].runs > 0);
-    if (hasProgress) {
-      // 老玩家旧档：不突然弹出首局开场/引导，保持原有体验；可通过帮助/设置回看
-      p.story.openingSeen = true;
-      p.story.guideDone = true;
-      p.story.guideSkipped = true;
-    }
-  }
   const ach = src.achievements && typeof src.achievements === 'object' ? src.achievements : {};
   for (const a of ACHIEVEMENTS) if (ach[a.id]) p.achievements[a.id] = 1;
   const daily = src.daily && typeof src.daily === 'object' ? src.daily : {};
@@ -6264,16 +6226,11 @@ function normalizeProfile(data, legacyBest = 0, legacySoundMuted = false) {
   return p;
 }
 
-// ---------- 1.10.0 存档导出 / 导入 / 重置（纯函数，便于单测） ----------
+// ---------- 存档导出 / 导入 / 重置（纯函数，便于单测） ----------
 
 const SAVE_APP = 'mini-metro';
 const SAVE_KIND = 'save';
 const RUN_KIND = 'run';
-const PROFILE_KEYS = [
-  'totalDelivered', 'gamesPlayed', 'bestWeeks', 'contractsDone', 'rareDelivered', 'bestTier',
-  'fare', 'garage', 'settings', 'story', 'cities', 'cityStars', 'unlockedCities', 'titles',
-  'achievements', 'daily', 'best',
-];
 
 function exportProfileData(profile, now = Date.now()) {
   const normalized = normalizeProfile(profile);
@@ -6290,9 +6247,8 @@ function exportProfileText(profile, now = Date.now()) {
   return JSON.stringify(exportProfileData(profile, now), null, 2);
 }
 
-// 导入校验：合法导出信封（app/kind/version/profile）或旧版裸 profile 对象；JSON 损坏/异应用/空对象拒绝；
-// 旧档字段由 normalizeProfile 安全补齐（缺 reduceMotion/新城字段不丢进度）。
-function parseSaveImport(text, opts = {}) {
+// 导入校验：仅接受当前版本完整导出信封（app/kind/version/profile 且 profile.version 为当前 schema）。
+function parseSaveImport(text) {
   if (typeof text !== 'string' || !text.trim()) {
     return { ok: false, reason: 'empty', message: '请先粘贴存档 JSON' };
   }
@@ -6305,36 +6261,28 @@ function parseSaveImport(text, opts = {}) {
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
     return { ok: false, reason: 'invalid-format', message: '存档必须是 JSON 对象' };
   }
-  let source = parsed;
-  let kind = 'legacy';
-  let version = parsed.version != null ? parsed.version : null;
-  let exportedAt = null;
-  if (parsed.app !== undefined || parsed.kind !== undefined) {
-    if (parsed.app !== SAVE_APP || parsed.kind !== SAVE_KIND) {
-      return { ok: false, reason: 'wrong-app', message: '不是模拟地铁的存档文件' };
+  if (parsed.app !== SAVE_APP || parsed.kind !== SAVE_KIND) {
+    if (parsed.app === undefined && parsed.kind === undefined) {
+      return { ok: false, reason: 'not-profile', message: '不是模拟地铁存档（请导入当前版本导出的完整存档）' };
     }
-    if (!parsed.profile || typeof parsed.profile !== 'object' || Array.isArray(parsed.profile)) {
-      return { ok: false, reason: 'invalid-format', message: '存档缺少有效的 profile 数据' };
-    }
-    source = parsed.profile;
-    kind = 'save';
-    version = parsed.version != null ? parsed.version : null;
-    exportedAt = typeof parsed.exportedAt === 'string' ? parsed.exportedAt : null;
-  } else if (!PROFILE_KEYS.some((k) => Object.prototype.hasOwnProperty.call(parsed, k))) {
-    return { ok: false, reason: 'not-profile', message: '不是模拟地铁存档（缺少档案字段）' };
+    return { ok: false, reason: 'wrong-app', message: '不是模拟地铁的存档文件' };
   }
-  const legacyBest = source && source.best != null ? num(source.best) : num(opts.legacyBest);
-  const legacyMuted = !!(opts.legacySoundMuted);
-  const profile = normalizeProfile(source, legacyBest, legacyMuted);
-  return { ok: true, reason: '', message: '', profile, meta: { kind, version, exportedAt } };
+  if (!parsed.profile || typeof parsed.profile !== 'object' || Array.isArray(parsed.profile)) {
+    return { ok: false, reason: 'invalid-format', message: '存档缺少有效的 profile 数据' };
+  }
+  if (parsed.version !== VERSION || parsed.profile.version !== PROFILE_VERSION) {
+    return { ok: false, reason: 'version', message: `存档版本不兼容（仅支持 ${VERSION}）` };
+  }
+  const profile = normalizeProfile(parsed.profile);
+  const exportedAt = typeof parsed.exportedAt === 'string' ? parsed.exportedAt : null;
+  return { ok: true, reason: '', message: '', profile, meta: { kind: 'save', version: parsed.version, exportedAt } };
 }
 
 // 重置存档：清空所有进度，仅保留音频与无障碍（减少动效）设置
 function resetProfileKeepSettings(profile) {
   const fresh = defaultProfile();
   const st = profile && profile.settings && typeof profile.settings === 'object' ? profile.settings : {};
-  const kept = normalizeProfile({ settings: st }).settings;
-  fresh.settings = kept;
+  fresh.settings = normalizeSettings(st);
   return fresh;
 }
 
@@ -6353,15 +6301,20 @@ function snapshotRun(g) {
   data.toast = null;
   data.effects = [];
   data.events = [];
-  return { app: SAVE_APP, kind: RUN_KIND, version: VERSION, savedAt: Date.now(), game: data };
+  return { app: SAVE_APP, kind: RUN_KIND, schema: RUN_SCHEMA, version: VERSION, savedAt: Date.now(), game: data };
 }
 
 function restoreRun(snapshot) {
   if (!snapshot || typeof snapshot !== 'object') return null;
-  if (snapshot.app !== SAVE_APP || snapshot.kind !== RUN_KIND) return null;
+  if (snapshot.app !== SAVE_APP || snapshot.kind !== RUN_KIND || snapshot.schema !== RUN_SCHEMA) return null;
   const raw = snapshot.game;
   if (!raw || typeof raw !== 'object' || !raw.city || !CITIES[raw.city]) return null;
   if (!Array.isArray(raw.stations) || raw.stations.length < 2 || raw.phase === 'over') return null;
+  if (!Array.isArray(raw.lines) || !Array.isArray(raw.undo) || !Array.isArray(raw.chests) || !Array.isArray(raw.pendingUpgrades)) return null;
+  if (!raw.combo || !raw.frenzy || !raw.runFlags) return null;
+  if (!Number.isFinite(Number(raw.rerollLeft)) || Number(raw.rerollLeft) < 0) return null;
+  if (!Number.isFinite(Number(raw.rerollSerial)) || !Number.isFinite(Number(raw.rerollWeek))) return null;
+  if (raw.lines.some((l) => !l || typeof l.reversed !== 'boolean')) return null;
   const g = JSON.parse(JSON.stringify(raw));
   g.cityCfg = CITIES[g.city];
   g.seenShapes = new Set(Array.isArray(raw.seenShapes) ? raw.seenShapes : ['circle', 'triangle', 'square']);
@@ -6369,28 +6322,6 @@ function restoreRun(snapshot) {
   g.toast = null;
   g.effects = [];
   g.events = [];
-  if (!Array.isArray(g.lines)) g.lines = [];
-  if (!Array.isArray(g.undo)) g.undo = [];
-  if (!Array.isArray(g.chests)) g.chests = [];
-  if (!Array.isArray(g.pendingUpgrades)) g.pendingUpgrades = [];
-  // 1.11.0 旧档迁移：缺少重抽字段的 1.10.0 及更早快照补满免费次数/序号，不丢已有局内进度
-  if (g.rerollLeft == null) g.rerollLeft = UPGRADE_REROLLS;
-  else {
-    const rl = Number(g.rerollLeft);
-    g.rerollLeft = Number.isFinite(rl) && rl >= 0 ? Math.floor(rl) : UPGRADE_REROLLS;
-  }
-  if (g.rerollSerial == null || !Number.isFinite(Number(g.rerollSerial))) g.rerollSerial = 0;
-  if (g.rerollWeek == null || !Number.isFinite(Number(g.rerollWeek))) g.rerollWeek = 0;
-  if (!g.combo) g.combo = { count: 0, timer: 0, best: 0 };
-  if (!g.frenzy) g.frenzy = { t: 0, level: 0 };
-  if (!g.runFlags) g.runFlags = { rareByTier: {}, bestTier: 'white', tierContracts: {}, tierUpgrades: {} };
-  if (!g.runFlags.rareByTier) g.runFlags.rareByTier = {};
-  if (g.runFlags.rerolls == null) g.runFlags.rerolls = 0;
-  if (g.runFlags.rerollWon == null) g.runFlags.rerollWon = false;
-  if (g.runFlags.microReversals == null) g.runFlags.microReversals = 0;
-  for (const l of g.lines) {
-    if (typeof l.reversed !== 'boolean') l.reversed = !!(l.trains && l.trains[0] && l.trains[0].dir < 0);
-  }
   g.scale = Math.min(1.6, Math.max(0.62, Math.sqrt((g.W * g.H) / (1000 * 640))));
   g.trainSpeed = RULES.trainSpeed * g.scale;
   if (g.phase === 'playing') g.phase = 'paused';
@@ -9686,20 +9617,6 @@ function paginateList(items, page = 1, pageSize = 6) {
 // 每个城市有独立配色、背景纹理与地形：平原草甸点阵 / 河港海湾波纹+港湾 / 旧城砖石+山体。
 
 
-const PALETTE = {
-  bg: '#f2efe6',
-  dot: 'rgba(32, 36, 42, 0.055)',
-  river: '#c6deec',
-  riverLight: 'rgba(255, 255, 255, 0.32)',
-  ink: '#20242a',
-  inkSoft: '#5a636e',
-  stationFill: '#fbfaf5',
-  passenger: '#262b32',
-  danger: '#d23b2f',
-  good: '#2f9e5b',
-  white: '#ffffff',
-};
-
 const THEMES = {
   plains: {
     bg: '#f2efe6',
@@ -11667,7 +11584,6 @@ const SFX_NAMES = [
   'upgradePick',
   'crowd',
   'over',
-  'fail',
   'combo',
   'frenzy',
   'contract',
@@ -11675,9 +11591,6 @@ const SFX_NAMES = [
   'tierGold',
   'tierRed',
   'tierRainbow',
-  'rareGold',
-  'rareRed',
-  'rareRainbow',
 ];
 
 const DEFAULT_SETTINGS = { music: 60, sfx: 80, musicOn: true, sfxOn: true };
@@ -11690,7 +11603,7 @@ const midiFreq = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
 function createSfx(opts) {
   const options = opts || {};
-  const storageKey = options.storageKey || 'mini-metro-sound-v1';
+  const storageKey = options.storageKey || 'mini-metro-sound-v2';
   const throttles = Object.assign({ default: 60 }, options.throttle || {});
   const lastAt = Object.create(null);
   const stats = { played: Object.create(null), skipped: 0, errors: 0, unlocks: 0 };
@@ -11924,12 +11837,6 @@ function createSfx(opts) {
       tone(t + 0.34, 2093, 0.24, 'sine', 0.16, 2637);
     },
   };
-  // 别名：失败=over；稀有揭示金/红/彩分别对应 1.5.0 专属音型
-  defs.fail = defs.over;
-  defs.rareGold = defs.tierGold;
-  defs.rareRed = defs.tierRed;
-  defs.rareRainbow = defs.tierRainbow;
-
   // ---------- 三层 BGM 音序器（16 拍 / 4 小节循环） ----------
 
   function bpmOf(track) {
@@ -12304,10 +12211,10 @@ function createSfx(opts) {
 const app = document.getElementById('app');
 const canvas = document.getElementById('stage');
 const ctx = canvas.getContext('2d');
-const LEGACY_BEST_KEY = 'mini-metro-best-v1';
-const PROFILE_KEY = 'mini-metro-profile-v1';
-const HELP_KEY = 'mini-metro-help-v3';
-const RUN_KEY = 'mini-metro-run-v1';
+const PROFILE_KEY = 'mini-metro-profile-v2';
+const HELP_KEY = 'mini-metro-help-v4';
+const SOUND_KEY = 'mini-metro-sound-v2';
+const RUN_KEY = 'mini-metro-run-v2';
 const FIXED = 1 / 120;
 const params = new URLSearchParams(location.search);
 const fixedSeed = params.has('seed') ? Number(params.get('seed')) >>> 0 || 1 : null;
@@ -12539,7 +12446,7 @@ function setOverlayHidden(node, hidden) {
 }
 
 const sfx = createSfx({
-  storageKey: 'mini-metro-sound-v1',
+  storageKey: SOUND_KEY,
   bank: 'metro',
   throttle: {
     default: 60,
@@ -12565,10 +12472,6 @@ const sfx = createSfx({
     station: 180,
     arrive: 160,
     upgradePick: 150,
-    fail: 600,
-    rareGold: 450,
-    rareRed: 450,
-    rareRainbow: 450,
   },
 });
 
@@ -12831,25 +12734,13 @@ const STAT_ICONS = {
 
 function loadProfile() {
   let raw = null;
-  let legacyBest = 0;
   try {
     const s = localStorage.getItem(PROFILE_KEY);
     raw = s ? JSON.parse(s) : null;
   } catch {
     raw = null;
   }
-  try {
-    legacyBest = Math.max(0, Number(localStorage.getItem(LEGACY_BEST_KEY)) || 0);
-  } catch {
-    legacyBest = 0;
-  }
-  let legacyMuted = false;
-  try {
-    legacyMuted = localStorage.getItem('mini-metro-sound-v1') === '1';
-  } catch {
-    legacyMuted = false;
-  }
-  return normalizeProfile(raw, legacyBest, legacyMuted);
+  return normalizeProfile(raw);
 }
 
 let profile = loadProfile();
@@ -12859,7 +12750,6 @@ syncAudioUI();
 function saveProfile() {
   try {
     localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
-    if (profile.cities.plains.best > 0) localStorage.setItem(LEGACY_BEST_KEY, String(profile.cities.plains.best));
   } catch {
     /* 隐私模式下忽略 */
   }
@@ -14912,7 +14802,7 @@ function openSaveConfirm(mode, payload) {
     ui.saveConfirmText.textContent =
       mode === 'reset'
         ? '将清空所有进度（送达、成就、票根、涂装、星章、每日历史），仅保留音频与减少动效设置，且不可撤销。'
-        : '导入将覆盖当前存档（不可撤销）；旧档会自动迁移补齐字段，请确认数据来源可靠。';
+        : '导入将覆盖当前存档（不可撤销）；仅接受当前版本导出的完整存档，请确认数据来源可靠。';
   }
   if (ui.saveConfirmDetail) {
     if (mode === 'reset') {
@@ -14920,7 +14810,7 @@ function openSaveConfirm(mode, payload) {
     } else {
       const r = payload && payload.res;
       const p = r && r.profile;
-      const src = r && r.meta && r.meta.kind === 'save' ? `导出档（版本 ${r.meta.version || '?'}）` : '旧版/裸存档（自动迁移）';
+      const src = `导出档（版本 ${r && r.meta ? r.meta.version : '?'}）`;
       ui.saveConfirmDetail.textContent = p ? `来源：${src}
 导入后：${saveSummaryLine(p)}` : '';
     }
@@ -15392,7 +15282,7 @@ function syncUI() {
   app.dataset.phase = phase;
   if (phase === 'over' && prevPhase !== 'over') {
     sfx.play('over');
-    sfx.play('fail');
+    sfx.play('over');
   }
   // 车站拥挤警告：刚超过候车上限时轻提示，拥挤度过半再提醒一次
   const crowdedNow = new Set();
