@@ -6,7 +6,6 @@ import android.content.pm.ActivityInfo;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
-import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
 import android.webkit.RenderProcessGoneDetail;
@@ -17,7 +16,6 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.LinearLayout;
-import android.widget.TextView;
 import org.json.JSONObject;
 import java.io.ByteArrayInputStream;
 import java.util.HashMap;
@@ -47,12 +45,13 @@ public final class GameActivity extends Activity {
                 return insets;
             });
             if (Build.VERSION.SDK_INT >= 30) getWindow().setDecorFitsSystemWindows(false);
-            LinearLayout bar = new LinearLayout(this); bar.setGravity(Gravity.CENTER_VERTICAL);
-            TextView leave = label("‹ 喵仓");leave.setContentDescription("退出小游戏返回喵仓");leave.setOnClickListener(view -> showMenu());bar.addView(leave);
-            TextView title = label(game.getString("name"));title.setSingleLine(true);title.setEllipsize(android.text.TextUtils.TruncateAt.END);bar.addView(title,new LinearLayout.LayoutParams(0,dp(44),1));
-            TextView menu = label("暂停");menu.setOnClickListener(view -> showMenu());bar.addView(menu);
-            root.addView(bar,new LinearLayout.LayoutParams(-1,dp(44)));setContentView(root);
+            setContentView(root);
             web = new WebView(this);root.addView(web,new LinearLayout.LayoutParams(-1,0,1));
+            // 游戏自带顶栏/HUD，宿主不再叠一条原生栏占用高度；返回键或返回手势弹出暂停/退出菜单。
+            if (!getSharedPreferences("moe-game-hint", MODE_PRIVATE).getBoolean("shown", false)) {
+                getSharedPreferences("moe-game-hint", MODE_PRIVATE).edit().putBoolean("shown", true).apply();
+                android.widget.Toast.makeText(this, "按系统返回键可暂停或退出小游戏", android.widget.Toast.LENGTH_SHORT).show();
+            }
             WebSettings settings = web.getSettings();settings.setJavaScriptEnabled(true);settings.setDomStorageEnabled(true);settings.setAllowFileAccess(false);settings.setAllowContentAccess(false);settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);settings.setSupportMultipleWindows(false);settings.setMediaPlaybackRequiresUserGesture(true);
             WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
             web.setWebViewClient(new WebViewClient() {
@@ -72,8 +71,6 @@ public final class GameActivity extends Activity {
         } catch (Exception error) {new AlertDialog.Builder(this).setTitle("无法打开小游戏").setMessage(error.getMessage()).setPositiveButton("返回喵仓",(dialog,which)->finish()).setOnCancelListener(dialog->finish()).show();}
     }
 
-    private TextView label(String text) {TextView view=new TextView(this);view.setText(text);view.setTextSize(14);view.setTextColor(Color.rgb(36,59,49));view.setGravity(Gravity.CENTER_VERTICAL);view.setPadding(dp(14),0,dp(14),0);view.setMinHeight(dp(44));return view;}
-    private int dp(int value) {return Math.round(value*getResources().getDisplayMetrics().density);}
     private WebResourceResponse response(String type,byte[] bytes) {Map<String,String> headers=new HashMap<>();headers.put("Cache-Control","no-store");headers.put("X-Content-Type-Options","nosniff");return new WebResourceResponse(type,"UTF-8",200,"OK",headers,new ByteArrayInputStream(bytes));}
     private WebResourceResponse blocked() {return new WebResourceResponse("text/plain","UTF-8",403,"Forbidden",new HashMap<>(),new ByteArrayInputStream(new byte[0]));}
     private void applyPause() {if(web!=null)web.evaluateJavascript("window.MoeGameHost&&window.MoeGameHost.setPaused("+(background||menuOpen)+")",null);}
