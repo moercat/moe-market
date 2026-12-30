@@ -1153,6 +1153,270 @@ button:disabled {
   border-left: 3px solid #e8a417;
 }
 
+/* ---------- 1.3.0 通用等阶：白 < 绿 < 蓝 < 紫 < 金 < 红 < 彩 ---------- */
+.tier-white { --tier-color: #7d858f; --tier-bg: #f2f1ec; }
+.tier-green { --tier-color: #248a4d; --tier-bg: #eaf5ee; }
+.tier-blue { --tier-color: #1a66b5; --tier-bg: #e8f1fb; }
+.tier-purple { --tier-color: #7445bb; --tier-bg: #f1ebfa; }
+.tier-gold { --tier-color: #b47b0c; --tier-bg: #fbf1d6; }
+.tier-red { --tier-color: #d53424; --tier-bg: #fbe9e6; }
+.tier-rainbow { --tier-color: #b31fc4; --tier-bg: #f8e9fb; }
+
+.tier-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 5px;
+  border: 1.5px solid var(--tier-color);
+  border-radius: 6px;
+  background: var(--tier-bg);
+  color: var(--tier-color);
+  font-size: 9px;
+  font-weight: 900;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.tier-badge.tier-gold {
+  box-shadow: 0 0 0 1px rgba(201, 138, 18, 0.35), 0 0 8px rgba(201, 138, 18, 0.35);
+}
+
+.tier-badge.tier-red {
+  background: #e2402f;
+  color: #fff;
+  box-shadow: 0 0 0 1px rgba(226, 64, 47, 0.35), 0 0 9px rgba(226, 64, 47, 0.4);
+}
+
+.tier-badge.tier-rainbow {
+  border-color: #fff;
+  background: linear-gradient(90deg, #e2402f, #d99a1a, #2f9e5b, #1f74c8, #8657c9);
+  color: #fff;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 0 0 1.5px #b31fc4, 0 0 10px rgba(179, 31, 196, 0.42);
+}
+
+.reward-card[data-tier],
+.awaken-card[data-tier],
+.blessing-card[data-tier],
+.shop-card[data-tier] {
+  border-color: var(--tier-color);
+}
+
+.reward-card[data-tier="gold"] { box-shadow: 3px 3px 0 #b47b0c; background: linear-gradient(180deg, #fdf6e2, #f5e8c4); }
+.reward-card[data-tier="red"] { box-shadow: 3px 3px 0 #d53424; background: linear-gradient(180deg, #fdf0ed, #f7ddd8); }
+.reward-card[data-tier="rainbow"] { box-shadow: 3px 3px 0 #b31fc4; background: linear-gradient(120deg, #fdf0ee, #fbf5e0, #eaf6ee, #e9f2fc, #f4ebfb); }
+.reward-card[data-tier="gold"] .opt-state { color: #8a5a06; }
+.reward-card[data-tier="red"] .opt-state { color: #b0271a; }
+.reward-card[data-tier="rainbow"] .opt-state { color: #8e1a9f; }
+.reward-card.tier-gold .tier-badge, .reward-card.tier-red .tier-badge, .reward-card.tier-rainbow .tier-badge { font-size: 9.5px; }
+
+/* 金/红/彩 揭示横幅 + 粒子（不阻塞点击、不拖慢战斗） */
+.tier-reveal {
+  position: absolute;
+  z-index: 60;
+  left: 50%;
+  top: 13%;
+  transform: translateX(-50%);
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  width: min(360px, 94vw);
+}
+
+.tier-reveal-card {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  padding: 9px 16px 8px;
+  border: 2px solid var(--tier-color);
+  border-radius: 16px;
+  background: var(--tier-bg);
+  color: var(--ink);
+  text-align: center;
+  box-shadow: 0 0 0 2px #fff, 0 10px 26px rgba(32, 36, 42, 0.28);
+  animation: tier-pop 0.26s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+.tier-reveal.tier-gold .tier-reveal-card { border-color: #c98a12; background: linear-gradient(180deg, #fff7df, #f7e6b8); }
+.tier-reveal.tier-red .tier-reveal-card { border-color: #e2402f; background: linear-gradient(180deg, #fff0ec, #f8d8d2); }
+.tier-reveal.tier-rainbow .tier-reveal-card { border-color: #b31fc4; background: linear-gradient(100deg, #fde8e4, #fdf4d8, #e3f7ea, #e4f0fd, #f3e7fb); }
+
+.tier-reveal-kicker {
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  color: var(--tier-color);
+}
+
+.tier-reveal-card strong {
+  font-size: 17px;
+  font-weight: 900;
+  line-height: 1.25;
+}
+
+.tier-reveal-card small {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.tier-particles {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  z-index: 3;
+}
+
+.tier-particle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 8px;
+  height: 8px;
+  box-shadow: 0 0 6px currentColor;
+  border-radius: 2px;
+  opacity: 0;
+  animation: tier-burst 1s cubic-bezier(0.2, 0.7, 0.3, 1) var(--d, 0s) forwards;
+}
+
+@keyframes tier-burst {
+  0% { transform: translate(-50%, -50%) scale(0.4) rotate(0deg); opacity: 0; }
+  12% { opacity: 1; }
+  68% { opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1) rotate(180deg); opacity: 0; }
+}
+
+@keyframes tier-pop {
+  from { transform: scale(0.82); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.blessing-tier {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+
+.blessing-odds {
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 800;
+  color: var(--ink-soft);
+}
+
+.blessing-card[data-tier="gold"],
+.blessing-card[data-tier="red"],
+.blessing-card[data-tier="rainbow"] {
+  box-shadow: 3px 3px 0 var(--tier-color);
+}
+
+.blessing-card[data-tier="red"] { background: linear-gradient(180deg, #fdf0ed, #f6dcd6); }
+.blessing-card[data-tier="rainbow"] { background: linear-gradient(120deg, #fdf0ee, #fbf5e0, #eaf6ee, #e9f2fc, #f4ebfb); }
+
+.shop-card {
+  border-color: var(--tier-color);
+}
+
+.shop-odds {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #1b4f86;
+}
+
+.shop-tierdesc {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.tier-odds-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.tier-odds-chip {
+  padding: 1px 5px;
+  border: 1px solid var(--tier-color);
+  border-radius: 6px;
+  background: var(--tier-bg);
+  color: var(--tier-color);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.tier-legend {
+  margin-bottom: 8px;
+  padding: 8px 9px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: #f7f4ea;
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+.tier-legend-head {
+  font-weight: 900;
+  font-size: 11px;
+}
+
+.tier-legend-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 5px 0;
+}
+
+.tier-legend-line {
+  color: var(--ink-soft);
+  font-weight: 700;
+}
+
+.tier-legend-line b {
+  color: var(--ink);
+}
+
+.tier-legend-note {
+  margin-top: 4px;
+  color: var(--ink-soft);
+  font-size: 10px;
+}
+
+.codex-tier-line {
+  display: block;
+  margin-top: 2px;
+  color: #7a5a12;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.codex-affix {
+  color: #8a3a12;
+  font-weight: 700;
+}
+
+.codex-row.tier-gold { border-left: 3px solid #c98a12; }
+.codex-row.tier-red { border-left: 3px solid #e2402f; }
+.codex-row.tier-rainbow { border-left: 3px solid #b31fc4; }
+
+.build-slot[data-tier="gold"], .build-slot[data-tier="red"], .build-slot[data-tier="rainbow"] {
+  border-color: var(--tier-color);
+  box-shadow: 0 0 0 1px var(--tier-color);
+}
+
+.info-hero .tier-badge { margin-left: 2px; }
+
 @media (max-width: 340px) {
   .hudbar {
     right: 5px;
@@ -2152,7 +2416,7 @@ button:disabled {
 
   <section id="select" class="modal" aria-labelledby="select-title">
     <div class="card card-select">
-      <p class="eyebrow">竖屏 1v1 肉鸽 · 12 场三段 · 觉醒 · 每日挑战 · 无尽</p>
+      <p class="eyebrow">竖屏 1v1 肉鸽 · 12 场三段 · 七阶等阶 · 觉醒 · 每日挑战 · 无尽</p>
       <h1 id="select-title">符文决斗</h1>
       <p class="sub">选一位冒险者：开局二选一祝福，普攻自动、主动技由你点按。12 场三段（小组赛/挑战赛/冠军试炼），每场三选一，第 4/8 场觉醒二选一，第 12 场击败竞技场之主后继续深入无尽。</p>
       <div id="daily-panel" class="daily-panel">
@@ -2184,7 +2448,7 @@ button:disabled {
       <div class="actions">
         <button id="btn-blessing-reroll" class="ghost small-btn" type="button">重选祝福</button>
       </div>
-      <p class="fine">点选祝福进入第 1 场 · 长按/右键看完整效果与属性对比 · 符文祝福占 1 槽，属性祝福不占槽 · 键盘 1–2</p>
+      <p class="fine">点选祝福进入第 1 场 · 每项带等阶（白→彩，等阶越高越强）· 长按/右键看等阶、概率与属性对比 · 符文祝福占 1 槽，属性祝福不占槽 · 键盘 1–2</p>
     </div>
   </section>
 
@@ -2194,7 +2458,7 @@ button:disabled {
       <h2 id="awaken-title">主动技觉醒</h2>
       <p id="awaken-sub" class="sub"></p>
       <div id="awaken-options" class="awaken-options"></div>
-      <p class="fine">第 4 场觉醒一阶，第 8 场可升二阶或转修另一方向 · 长按/右键看技能数值 · 键盘 1–2</p>
+      <p class="fine">第 4 场觉醒一阶，第 8 场可升二阶或转修另一方向；觉醒路线带等阶标识，二阶为强化分级 · 长按/右键看技能数值 · 键盘 1–2</p>
     </div>
   </section>
 
@@ -2208,7 +2472,7 @@ button:disabled {
       <p id="reward-hint" class="reward-hint"></p>
       <div id="reward-next" class="reward-next" role="button" tabindex="0" title="点击/长按查看对手详情"></div>
       <div id="reward-options" class="reward-options"></div>
-      <p class="fine">三选一：约 70% 符文 / 30% 遗物，三项不重复；第 6/10 场保底遗物或可合成大符文 · 长按奖励卡看详情 · 键盘 1–3</p>
+      <p class="fine">三选一：白&lt;绿&lt;蓝&lt;紫&lt;金&lt;红&lt;彩 七阶加权（卡面显示概率）；约 70% 符文 / 30% 遗物；第 6/10 场保底蓝+、并至少出遗物或可合成大符文 · 长按看等阶与概率详情 · 键盘 1–3</p>
     </div>
   </section>
 
@@ -2291,7 +2555,7 @@ button:disabled {
       </div>
       <p id="shop-balance" class="sub"></p>
       <div id="shop-list" class="shop-list"></div>
-      <p class="fine">星辉来源：每日首次完成 +1；每通过一段（第 4/8/12 场）+1。解锁的祝福会进入初始祝福池，不占额外槽位。</p>
+      <p class="fine">星辉来源：每日首次完成 +1；每通过一段（第 4/8/12 场）+1。商品带等阶与入池概率；解锁的祝福会进入初始祝福池，不占额外槽位。</p>
     </div>
   </section>
 
@@ -2309,6 +2573,7 @@ button:disabled {
     </div>
   </section>
 
+  <div id="tier-reveal" class="tier-reveal" hidden aria-live="polite"></div>
   <div id="hover-tip" class="hover-tip" hidden></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </main>
@@ -2343,9 +2608,10 @@ const VULN_MUL = 1.2;
 const ENDLESS_HP_GROWTH = 1.1; // 无尽第 13 层起每层对手生命 ×1.10
 const ENDLESS_ATK_GROWTH = 1.035; // 无尽每层对手攻击 ×1.035
 // 1.2.0：12 场三段流程的全局对手调平系数（让单场中位落在 20–35 秒）
-const ENEMY_HP_SCALE = 2.45;
-const ENEMY_ATK_SCALE = 1.30;
-const VERSION = '1.2.0';
+const ENEMY_HP_SCALE = 2.50;
+const ENEMY_ATK_SCALE = 1.335;
+// 1.3.0：通用等阶体系（白 < 绿 < 蓝 < 紫 < 金 < 红 < 彩）
+const VERSION = '1.3.0';
 const PROFILE_VERSION = 2;
 const PROFILE_KEY = 'rune-duel-profile-v1';
 const BEST_KEY = 'rune-duel-best-v1';
@@ -2357,6 +2623,95 @@ const STAGES = [
 const AWAKEN_ROUNDS = [4, 8];
 const GUARANTEE_ROUNDS = [6, 10];
 const STAGE_STARGLOW = { 4: 1, 8: 1, 12: 1 };
+
+// ---------- 1.3.0 通用等阶：白 < 绿 < 蓝 < 紫 < 金 < 红 < 彩 ----------
+// mul 为符文/遗物基础效果倍率；extraStacks 为获取时额外叠层；affix 为金/红/彩额外词条；
+// 红/彩符文另有独特效果（破晓 / 万象），见 statsOf / strike / advanceTimers。
+const TIERS = {
+  white: { id: 'white', name: '白', title: '普通', rank: 0, color: '#8a9099', bg: '#f2f1ec', mul: 1, extraStacks: 0, desc: '基础效果 ×1.00' },
+  green: { id: 'green', name: '绿', title: '精良', rank: 1, color: '#2f9e5b', bg: '#eaf5ee', mul: 1.04, extraStacks: 0, desc: '效果 ×1.04' },
+  blue: { id: 'blue', name: '蓝', title: '稀有', rank: 2, color: '#1f74c8', bg: '#e8f1fb', mul: 1.09, extraStacks: 0, desc: '效果 ×1.09' },
+  purple: { id: 'purple', name: '紫', title: '史诗', rank: 3, color: '#8657c9', bg: '#f1ebfa', mul: 1.15, extraStacks: 0, desc: '效果 ×1.15' },
+  gold: { id: 'gold', name: '金', title: '传说', rank: 4, color: '#c98a12', bg: '#fbf1d6', mul: 1.22, extraStacks: 1, affix: { atkBonus: 0.03 }, desc: '效果 ×1.22 · 获取额外 +1 层 · 额外词条：攻击 +3%' },
+  red: { id: 'red', name: '红', title: '神话', rank: 5, color: '#e2402f', bg: '#fbe9e6', mul: 1.32, extraStacks: 0, affix: { atkBonus: 0.05, dmgBonus: 0.03 }, desc: '效果 ×1.32 · 额外词条：攻击 +5%、伤害 +3% · 符文【破晓】' },
+  rainbow: { id: 'rainbow', name: '彩', title: '万象', rank: 6, color: '#c026d3', bg: '#f8e9fb', mul: 1.45, extraStacks: 0, affix: { atkBonus: 0.06, dmgBonus: 0.04, dmgTakenMul: 0.97 }, desc: '效果 ×1.45 · 额外词条：攻击 +6%、伤害 +4%、受伤 -3% · 符文【万象】' },
+};
+const TIER_IDS = ['white', 'green', 'blue', 'purple', 'gold', 'red', 'rainbow'];
+const TIER_MUL = Object.fromEntries(TIER_IDS.map((id) => [id, TIERS[id].mul]));
+const TIER_LUCK = { white: 0, green: 0.05, blue: 0.12, purple: 0.22, gold: 0.35, red: 0.5, rainbow: 0.6 };
+
+// 奖励等阶权重（按关卡进度：第 1–3 / 4–7 / 8–12 场 / 无尽；彩阶在 12 场内极低）
+const REWARD_TIER_WEIGHTS = {
+  stage1: { white: 46, green: 32, blue: 15.5, purple: 5.3, gold: 1.0, red: 0.15, rainbow: 0.02 },
+  stage2: { white: 34, green: 32, blue: 21, purple: 10.2, gold: 2.3, red: 0.44, rainbow: 0.06 },
+  stage3: { white: 28, green: 26.5, blue: 24.5, purple: 15.5, gold: 4.3, red: 0.9, rainbow: 0.3 },
+  endless: { white: 24, green: 23, blue: 22, purple: 18, gold: 10, red: 2.2, rainbow: 0.8 },
+};
+
+function tierDef(tier) {
+  return TIERS[tier] || TIERS.white;
+}
+
+function tierRank(tier) {
+  const t = TIERS[tier];
+  return t ? t.rank : 0;
+}
+
+function tierMul(tier) {
+  const t = TIERS[tier];
+  return t ? t.mul : 1;
+}
+
+function upgradeTier(tier, steps = 1) {
+  const r = Math.min(TIER_IDS.length - 1, Math.max(0, tierRank(tier) + Math.floor(steps)));
+  return TIER_IDS[r];
+}
+
+function rewardTierWeights(round, opts = {}) {
+  const endless = !!opts.endless || round > MAX_ROUNDS;
+  let base;
+  if (endless) base = REWARD_TIER_WEIGHTS.endless;
+  else if (round <= 3) base = REWARD_TIER_WEIGHTS.stage1;
+  else if (round <= 7) base = REWARD_TIER_WEIGHTS.stage2;
+  else base = REWARD_TIER_WEIGHTS.stage3;
+  const luck = Math.max(0, Number(opts.luck) || 0);
+  const raw = {};
+  let total = 0;
+  for (const id of TIER_IDS) {
+    let w = base[id];
+    if (id === 'white') w /= 1 + luck * 0.35;
+    else if (tierRank(id) >= 4) w *= 1 + luck;
+    raw[id] = w;
+    total += w;
+  }
+  const out = {};
+  for (const id of TIER_IDS) out[id] = raw[id] / total;
+  return out;
+}
+
+function tierProbability(round, tier, opts = {}) {
+  return rewardTierWeights(round, opts)[tier] || 0;
+}
+
+// 揭示：金/红/彩 最高阶（无则 null）
+function rewardReveal(options) {
+  let best = null;
+  let bestRank = 3;
+  for (const o of options || []) {
+    const r = tierRank(o && o.tier);
+    if (r > bestRank) {
+      bestRank = r;
+      best = o;
+    }
+  }
+  if (!best) return null;
+  return { tier: best.tier, kind: best.kind || 'bless', id: best.id || best.key || '', name: best.name || null };
+}
+
+function tierTable(round = 1, opts = {}) {
+  const w = rewardTierWeights(round, opts);
+  return TIER_IDS.map((id) => ({ id, ...TIERS[id], chance: w[id] }));
+}
 
 function stageOfRound(round) {
   if (round > MAX_ROUNDS) return null;
@@ -2387,14 +2742,14 @@ const CLASSES = {
     color: '#1f74c8',
     tag: 'physical',
     tagName: '物理',
-    hp: 118,
+    hp: 122,
     atk: 16.3,
     speed: 0.95,
     armor: 1,
     crit: 0.05,
     resist: { physical: 0.15, nature: 0.1 },
     skill: { id: 'shieldwall', name: '盾墙', cd: 9, desc: '获得 45 护盾并减伤 30%，持续 4 秒（随攻击/护甲成长）' },
-    passive: { name: '重甲', desc: '生命 118、护甲 1，自带物理抗性 15%；盾墙可吸收伤害并减伤，觉醒后大幅强化。' },
+    passive: { name: '重甲', desc: '生命 122、护甲 1，自带物理抗性 15%；盾墙可吸收伤害并减伤，觉醒后大幅强化。' },
     blurb: '生命与护甲最高，盾墙硬吃爆发；反伤与持久构筑的底子。',
   },
   berserker: {
@@ -2442,7 +2797,7 @@ const CLASSES = {
     crit: 0.05,
     resist: { shadow: 0.25, holy: 0.1 },
     skill: { id: 'arcane', name: '奥术冲击', cd: 6, desc: '造成 300% 攻击伤害并点燃（2 点/秒，持续 4 秒）' },
-    passive: { name: '秘法屏障', desc: '受到的伤害 -22%（已计入受伤倍率）；奥术冲击爆发高但身板较脆。' },
+    passive: { name: '秘法屏障', desc: '受到的伤害 -16%（已计入受伤倍率）；奥术冲击爆发高但身板较脆。' },
     blurb: '法术爆发高；奥术冲击配合暴击与觉醒能瞬间融化对手。',
   },
   ranger: {
@@ -2458,7 +2813,7 @@ const CLASSES = {
     crit: 0.12,
     resist: { nature: 0.2, physical: 0.1 },
     skill: { id: 'volley', name: '连珠箭', cd: 8, desc: '射出 5 箭，每箭 55% 伤害（均可触发命中符文）' },
-    passive: { name: '灵巧', desc: '受到的伤害 -12%，每次命中回复 0.4% 最大生命；暴击率 12%。' },
+    passive: { name: '灵巧', desc: '受到的伤害 -10%，每次命中回复 0.4% 最大生命；暴击率 12%。' },
     blurb: '攻速与暴击最高；靠命中特效（灼烧 / 毒 / 冻结 / 连击）滚雪球。',
   },
 };
@@ -2485,9 +2840,14 @@ const RUNES = {
 };
 const RUNE_IDS = ['ruby', 'gale', 'eagle', 'bloodblade', 'leech', 'thorns', 'holy', 'flame', 'frost', 'venom', 'combo', 'sunder', 'bulwark', 'insight', 'ward'];
 
-// 按“单位数”（普通 1/2 层 → 1/2，大符文 → 6）生成完整效果描述
-function runeEffectText(id, units) {
-  const u = units;
+function fmtNum(n, digits = 1) {
+  const r = Math.round(n * Math.pow(10, digits)) / Math.pow(10, digits);
+  return String(r);
+}
+
+// 按“单位数”（普通 1/2 层 → 1/2，大符文 → 6）与等阶倍率生成完整效果描述
+function runeEffectText(id, units, tier = 'white') {
+  const u = units * tierMul(tier);
   switch (id) {
     case 'ruby':
       return `攻击 +${Math.round(12 * u)}%`;
@@ -2498,27 +2858,27 @@ function runeEffectText(id, units) {
     case 'bloodblade':
       return `暴击伤害 +${Math.round(25 * u)}%`;
     case 'leech':
-      return `造成伤害的 ${+(6 * u).toFixed(1)}% 回复生命`;
+      return `造成伤害的 ${fmtNum(6 * u, 1)}% 回复生命`;
     case 'thorns':
       return `反伤受到伤害的 ${Math.round(8 * u)}%`;
     case 'holy':
       return `主动技冷却 -${Math.min(50, Math.round(8 * u))}%，治疗 / 护盾 +${Math.round(15 * u)}%`;
     case 'flame':
-      return `每次命中附加 ${u} 点/秒 灼烧，持续 4 秒，可叠加`;
+      return `每次命中附加 ${fmtNum(u, 2)} 点/秒 灼烧，持续 4 秒，可叠加`;
     case 'frost':
       return `攻击有 ${Math.min(100, Math.round(18 * u))}% 概率冻结目标 0.6 秒`;
     case 'venom':
-      return `每次命中叠 ${2 * u} 层毒（每层 0.5 点/秒，持续 5 秒，上限 40 层）`;
+      return `每次命中叠 ${fmtNum(2 * u, 1)} 层毒（每层 0.5 点/秒，持续 5 秒，上限 40 层）`;
     case 'combo':
       return `命中后 ${Math.min(100, Math.round(20 * u))}% 概率追加一次 50% 伤害`;
     case 'sunder':
       return `无视目标 ${Math.min(80, Math.round(12 * u))}% 护甲`;
     case 'bulwark':
-      return `护甲 +${2 * u}，最大生命 +${6 * u}%`;
+      return `护甲 +${fmtNum(2 * u, 1)}，最大生命 +${fmtNum(6 * u, 1)}%`;
     case 'insight':
-      return `暴击率 +${Math.min(100, 4 * u)}%，暴击伤害 +${10 * u}%`;
+      return `暴击率 +${fmtNum(Math.min(100, 4 * u), 1)}%，暴击伤害 +${fmtNum(10 * u, 1)}%`;
     case 'ward':
-      return `受到的伤害 -${Math.min(20, 2 * u)}%`;
+      return `受到的伤害 -${fmtNum(Math.min(20, 2 * u), 1)}%`;
     default:
       return RUNES[id] ? RUNES[id].per : '';
   }
@@ -2541,33 +2901,65 @@ const RELICS = {
 };
 const RELIC_IDS = ['bloodrage', 'pendant', 'executioner', 'thorncrown', 'hourglass', 'twinrune', 'coin', 'revive', 'belt', 'emberheart', 'bloodmoon', 'watch'];
 
-// ---------- 初始祝福（每局开局 2 选 1） ----------
-// kind:'rune' 直接获得 1 层符文；kind:'stat' 提供少量永久属性（不占符文槽）
+// ---------- 初始祝福（每局开局 2 选 1；每项带等阶，符文祝福按等阶强化，属性祝福按等阶放大） ----------
+// kind:'rune' 直接获得 1 层对应等阶符文；kind:'stat' 提供永久属性（不占符文槽，数值 = 基础值 × 等阶倍率）
 // 前 10 个为默认池；b_insight / b_ward 可用星辉在兑换商店解锁后加入祝福池
 const BLESSINGS = {
-  b_ruby: { kind: 'rune', id: 'ruby', name: '红玉祝福', color: '#e2402f', desc: '开局获得【红玉】1 层：攻击 +12%' },
-  b_gale: { kind: 'rune', id: 'gale', name: '疾风祝福', color: '#1f74c8', desc: '开局获得【疾风】1 层：攻速 +10%' },
-  b_eagle: { kind: 'rune', id: 'eagle', name: '鹰眼祝福', color: '#d99a1a', desc: '开局获得【鹰眼】1 层：暴击率 +8%' },
-  b_bulwark: { kind: 'rune', id: 'bulwark', name: '铁壁祝福', color: '#4a6b8a', desc: '开局获得【铁壁】1 层：护甲 +2、最大生命 +6%' },
-  b_leech: { kind: 'rune', id: 'leech', name: '吸血祝福', color: '#c0426a', desc: '开局获得【吸血】1 层：造成伤害的 6% 回复生命' },
-  b_flame: { kind: 'rune', id: 'flame', name: '炽焰祝福', color: '#e2601f', desc: '开局获得【炽焰】1 层：命中附加灼烧' },
-  b_thorns: { kind: 'rune', id: 'thorns', name: '荆棘祝福', color: '#2f9e5b', desc: '开局获得【荆棘】1 层：反伤 8%' },
-  b_vitality: { kind: 'stat', stat: 'hpMul', value: 0.08, name: '生命祝福', color: '#2f9e5b', desc: '最大生命永久 +8%（不占符文槽）' },
-  b_might: { kind: 'stat', stat: 'atkMul', value: 0.08, name: '力量祝福', color: '#e2402f', desc: '攻击永久 +8%（不占符文槽）' },
-  b_focus: { kind: 'stat', stat: 'cdr', value: 0.08, name: '专注祝福', color: '#8657c9', desc: '主动技冷却 -8%（不占符文槽）' },
-  b_insight: { kind: 'rune', id: 'insight', name: '洞察祝福', color: '#2a9d8f', locked: true, desc: '开局获得【洞察】1 层：暴击率 +4%，暴击伤害 +10%' },
-  b_ward: { kind: 'rune', id: 'ward', name: '护佑祝福', color: '#6b7f3a', locked: true, desc: '开局获得【护佑】1 层：受到的伤害 -2%' },
+  b_ruby: { kind: 'rune', id: 'ruby', tier: 'white', name: '红玉祝福', color: '#e2402f', desc: '开局获得【红玉·白】1 层：攻击 +12%' },
+  b_gale: { kind: 'rune', id: 'gale', tier: 'white', name: '疾风祝福', color: '#1f74c8', desc: '开局获得【疾风·白】1 层：攻速 +10%' },
+  b_eagle: { kind: 'rune', id: 'eagle', tier: 'green', name: '鹰眼祝福', color: '#d99a1a', desc: '开局获得【鹰眼·绿】1 层：暴击率 +8.6%' },
+  b_bulwark: { kind: 'rune', id: 'bulwark', tier: 'green', name: '铁壁祝福', color: '#4a6b8a', desc: '开局获得【铁壁·绿】1 层：护甲 +2.2、最大生命 +6.5%' },
+  b_leech: { kind: 'rune', id: 'leech', tier: 'blue', name: '吸血祝福', color: '#c0426a', desc: '开局获得【吸血·蓝】1 层：造成伤害的 7.0% 回复生命' },
+  b_flame: { kind: 'rune', id: 'flame', tier: 'green', name: '炽焰祝福', color: '#e2601f', desc: '开局获得【炽焰·绿】1 层：命中附加 1.08 点/秒 灼烧' },
+  b_thorns: { kind: 'rune', id: 'thorns', tier: 'white', name: '荆棘祝福', color: '#2f9e5b', desc: '开局获得【荆棘·白】1 层：反伤 8%' },
+  b_vitality: { kind: 'stat', stat: 'hpMul', value: 0.08, tier: 'blue', name: '生命祝福', color: '#2f9e5b', desc: '最大生命永久 +9.3%（不占符文槽）' },
+  b_might: { kind: 'stat', stat: 'atkMul', value: 0.08, tier: 'purple', name: '力量祝福', color: '#e2402f', desc: '攻击永久 +10.2%（不占符文槽）' },
+  b_focus: { kind: 'stat', stat: 'cdr', value: 0.08, tier: 'gold', name: '专注祝福', color: '#8657c9', desc: '主动技冷却 -11.4%（不占符文槽）' },
+  b_insight: { kind: 'rune', id: 'insight', tier: 'red', name: '洞察祝福', color: '#2a9d8f', locked: true, desc: '开局获得【洞察·红】1 层：暴击率 +6.3%，暴击伤害 +15.8%；红阶符文【破晓】对残血敌人伤害 +15%' },
+  b_ward: { kind: 'rune', id: 'ward', tier: 'rainbow', name: '护佑祝福', color: '#6b7f3a', locked: true, desc: '开局获得【护佑·彩】1 层：受到的伤害 -3.6%；彩阶符文【万象】每 5 秒回复 1.5% 生命、受伤再 -5%' },
 };
+// 祝福文案由等阶/符文/基础数值统一生成，保证 UI、详情与测试一致
+for (const [key, b] of Object.entries(BLESSINGS)) {
+  const t = tierDef(b.tier);
+  if (b.kind === 'rune') {
+    let uniq = '';
+    if (b.tier === 'red') uniq = '；红阶【破晓】对残血敌人伤害 +12%';
+    else if (b.tier === 'rainbow') uniq = '；彩阶【万象】每 5 秒回复 1% 生命、受伤 -3%';
+    const stacks = 1 + (t.extraStacks || 0);
+    b.desc = `开局获得【${RUNES[b.id].name}·${t.name}】${stacks} 层：${runeEffectText(b.id, stacks, b.tier)}${uniq}`;
+  } else {
+    const v = +(b.value * t.mul * 100).toFixed(1);
+    if (b.stat === 'hpMul') b.desc = `最大生命永久 +${v}%（不占符文槽）`;
+    else if (b.stat === 'atkMul') b.desc = `攻击永久 +${v}%（不占符文槽）`;
+    else b.desc = `主动技冷却 -${v}%（不占符文槽）`;
+  }
+}
 const BLESSING_IDS = Object.keys(BLESSINGS);
 const BASE_BLESSING_IDS = BLESSING_IDS.filter((id) => !BLESSINGS[id].locked);
 const LOCKED_BLESSING_IDS = BLESSING_IDS.filter((id) => BLESSINGS[id].locked);
 
 // 星辉兑换（选职业界面进入，不直接卖战斗数值，只解锁祝福池 / 初始重选券）
 const STARGLOW_SHOP = [
-  { id: 'b_insight', cost: 2, name: '解锁【洞察祝福】', desc: '初始祝福池加入洞察祝福：开局获得洞察 1 层（暴击率 +4%、暴击伤害 +10%）' },
-  { id: 'b_ward', cost: 2, name: '解锁【护佑祝福】', desc: '初始祝福池加入护佑祝福：开局获得护佑 1 层（受到的伤害 -2%）' },
-  { id: 'extraReroll', cost: 2, name: '初始额外重选券', desc: '每局初始祝福重选次数 +1（需先通关解锁重选祝福）' },
+  { id: 'b_insight', cost: 2, tier: 'red', name: '解锁【洞察祝福】', desc: '初始祝福池加入红阶·洞察祝福：' + BLESSINGS.b_insight.desc },
+  { id: 'b_ward', cost: 2, tier: 'rainbow', name: '解锁【护佑祝福】', desc: '初始祝福池加入彩阶·护佑祝福：' + BLESSINGS.b_ward.desc },
+  { id: 'extraReroll', cost: 2, tier: 'purple', name: '初始额外重选券', desc: '每局初始祝福重选次数 +1（需先通关解锁重选祝福）；紫阶礼品，提高拿到高阶祝福的机会' },
 ];
+
+// 解锁后该祝福进入初始祝福池，开局 2 选 1 中至少出现一次的概率
+function shopItemOdds(profile, item, poolIds = null) {
+  if (!item || !item.id || !BLESSINGS[item.id]) return null;
+  const pool = Array.isArray(poolIds) ? poolIds.slice() : activeBlessingIds(profile || { unlocks: { [item.id]: true } });
+  if (!pool.includes(item.id)) pool.push(item.id);
+  const n = Math.max(2, pool.length);
+  return { poolSize: n, chance: Math.min(1, 2 / n) };
+}
+
+function blessingStatValue(opt) {
+  const key = opt && (opt.key || opt.id);
+  const def = (key && BLESSINGS[key]) || opt || {};
+  const tier = opt && opt.tier ? opt.tier : def.tier || 'white';
+  return (Number(def.value) || 0) * tierMul(tier);
+}
 
 function activeBlessingIds(profile) {
   const u = (profile && profile.unlocks) || {};
@@ -2592,24 +2984,24 @@ function unlockWithStarglow(profile, id) {
 // ---------- 主动技觉醒（5 职业 × 2 方向；第 4 场觉醒一阶，第 8 场可升二阶或转修另一方向） ----------
 const AWAKENINGS = {
   warrior: [
-    { id: 'thornwall', name: '反伤壁垒', color: '#e2402f', glyph: 'thorns', lv1: '盾墙护盾量 +20%，持续期间反伤 +15%', lv2: '盾墙护盾量 +40%，持续期间反伤 +30%；盾墙结束时对敌人造成 150% 攻击伤害' },
-    { id: 'aegis', name: '圣光壁垒', color: '#e8a417', glyph: 'bulwark', lv1: '盾墙护盾量 +55%，持续期间每秒回复 0.8% 最大生命', lv2: '盾墙护盾量 +110%，每秒回复 1.6% 最大生命；盾墙结束时造成 150% 攻击伤害并眩晕敌人 1 秒' },
+    { id: 'thornwall', name: '反伤壁垒', tier: 'blue', color: '#e2402f', glyph: 'thorns', lv1: '盾墙护盾量 +20%，持续期间反伤 +15%', lv2: '盾墙护盾量 +40%，持续期间反伤 +30%；盾墙结束时对敌人造成 150% 攻击伤害' },
+    { id: 'aegis', name: '圣光壁垒', tier: 'purple', color: '#e8a417', glyph: 'bulwark', lv1: '盾墙护盾量 +55%，持续期间每秒回复 0.8% 最大生命', lv2: '盾墙护盾量 +110%，每秒回复 1.6% 最大生命；盾墙结束时造成 150% 攻击伤害并眩晕敌人 1 秒' },
   ],
   berserker: [
-    { id: 'bloodlord', name: '血怒狂潮', color: '#b0325a', glyph: 'bloodrage', lv1: '嗜血期间攻速再 +15%、吸血再 +7.5%', lv2: '嗜血期间攻速再 +30%、吸血再 +14.5%' },
-    { id: 'undying', name: '不屈战魂', color: '#d99a1a', glyph: 'leech', lv1: '释放嗜血立即回复 8% 最大生命，期间受到的伤害 -12%', lv2: '释放嗜血立即回复 16% 最大生命，期间受到的伤害 -24%' },
+    { id: 'bloodlord', name: '血怒狂潮', tier: 'purple', color: '#b0325a', glyph: 'bloodrage', lv1: '嗜血期间攻速再 +15%、吸血再 +7.5%', lv2: '嗜血期间攻速再 +30%、吸血再 +14.5%' },
+    { id: 'undying', name: '不屈战魂', tier: 'blue', color: '#d99a1a', glyph: 'leech', lv1: '释放嗜血立即回复 8% 最大生命，期间受到的伤害 -12%', lv2: '释放嗜血立即回复 16% 最大生命，期间受到的伤害 -24%' },
   ],
   priest: [
-    { id: 'sanctuary', name: '圣域护盾', color: '#3a8fd0', glyph: 'ward', lv1: '圣愈额外回复 3% 最大生命，并给予 12% 最大生命的护盾（持续 5 秒）', lv2: '圣愈额外回复 6%，护盾提高到 24% 最大生命（持续 5 秒）' },
-    { id: 'purify', name: '净化圣焰', color: '#e2601f', glyph: 'flame', lv1: '圣愈对敌人造成 120% 攻击的神圣伤害，主动技冷却 -1 秒', lv2: '圣愈对敌人造成 240% 攻击的神圣伤害，主动技冷却 -2 秒' },
+    { id: 'sanctuary', name: '圣域护盾', tier: 'blue', color: '#3a8fd0', glyph: 'ward', lv1: '圣愈额外回复 3% 最大生命，并给予 12% 最大生命的护盾（持续 5 秒）', lv2: '圣愈额外回复 6%，护盾提高到 24% 最大生命（持续 5 秒）' },
+    { id: 'purify', name: '净化圣焰', tier: 'gold', color: '#e2601f', glyph: 'flame', lv1: '圣愈对敌人造成 120% 攻击的神圣伤害，主动技冷却 -1 秒', lv2: '圣愈对敌人造成 240% 攻击的神圣伤害，主动技冷却 -2 秒' },
   ],
   mage: [
-    { id: 'pyroclasm', name: '炎爆术', color: '#e2601f', glyph: 'flame', lv1: '奥术冲击的灼烧强度 +50%', lv2: '奥术冲击的灼烧强度 +100%' },
-    { id: 'frostnova', name: '霜环新星', color: '#3a8fd0', glyph: 'frost', lv1: '奥术冲击额外冻结目标 0.6 秒并追加 80% 攻击的冰霜伤害', lv2: '冻结 1.2 秒并追加 160% 攻击的冰霜伤害' },
+    { id: 'pyroclasm', name: '炎爆术', tier: 'purple', color: '#e2601f', glyph: 'flame', lv1: '奥术冲击的灼烧强度 +50%', lv2: '奥术冲击的灼烧强度 +100%' },
+    { id: 'frostnova', name: '霜环新星', tier: 'blue', color: '#3a8fd0', glyph: 'frost', lv1: '奥术冲击额外冻结目标 0.6 秒并追加 80% 攻击的冰霜伤害', lv2: '冻结 1.2 秒并追加 160% 攻击的冰霜伤害' },
   ],
   ranger: [
-    { id: 'barrage', name: '箭雨倾泻', color: '#8657c9', glyph: 'bow', lv1: '连珠箭额外射出 2 箭（共 7 箭）', lv2: '连珠箭额外射出 4 箭（共 9 箭）' },
-    { id: 'piercing', name: '穿云箭', color: '#d99a1a', glyph: 'insight', lv1: '连珠箭每箭伤害提高到 70%，最后一箭必定暴击', lv2: '连珠箭每箭伤害提高到 85%，最后一箭必定暴击且暴击伤害 +30%' },
+    { id: 'barrage', name: '箭雨倾泻', tier: 'purple', color: '#8657c9', glyph: 'bow', lv1: '连珠箭额外射出 2 箭（共 7 箭）', lv2: '连珠箭额外射出 4 箭（共 9 箭）' },
+    { id: 'piercing', name: '穿云箭', tier: 'blue', color: '#d99a1a', glyph: 'insight', lv1: '连珠箭每箭伤害提高到 70%，最后一箭必定暴击', lv2: '连珠箭每箭伤害提高到 85%，最后一箭必定暴击且暴击伤害 +30%' },
   ],
 };
 
@@ -2634,6 +3026,9 @@ function awakeningOptionsFor(f, round) {
       name: a.name,
       color: a.color,
       glyph: a.glyph,
+      tier: a.tier || 'white',
+      tierName: tierDef(a.tier).name,
+      tierTitle: tierDef(a.tier).title,
       from,
       to,
       slot,
@@ -2715,62 +3110,62 @@ function createDailyGame(dateStr) {
 // 第 4 / 8 / 12 场为精英或首领；第 12 场「竞技场之主」保留双形态 + 首次复活体系并升级。
 const OPPONENTS = [
   {
-    id: 'recruit', name: '新兵', cls: 'warrior', stage: 1, title: '基础 · 无特性', theme: 'yard', tint: '#5c7a99',
+    id: 'recruit', name: '新兵', cls: 'warrior', stage: 1, tier: 'white', affix: '新兵：无词缀', title: '基础 · 无特性', theme: 'yard', tint: '#5c7a99',
     hp: 95, atk: 5.0, speed: 0.5, armor: 4, crit: 0.05, runes: {}, relics: [],
     trait: '初出茅庐，没有任何符文与遗物。',
   },
   {
-    id: 'ascetic', name: '苦修者', cls: 'priest', stage: 1, title: '1 符文 · 每 6 秒自愈 3%', theme: 'cloister', tint: '#c98a12',
+    id: 'ascetic', name: '苦修者', cls: 'priest', stage: 1, tier: 'white', affix: '自愈：每 6 秒回复 3% 生命', title: '1 符文 · 每 6 秒自愈 3%', theme: 'cloister', tint: '#c98a12',
     hp: 112, atk: 5.4, speed: 0.45, armor: 3, crit: 0.05, runes: { ruby: 1 }, relics: [], regen: { pct: 0.03, every: 6 }, cdMul: 1.45,
     trait: '每隔 6 秒回复 3% 最大生命，并会用圣愈治疗自己。',
   },
   {
-    id: 'mercenary', name: '佣兵', cls: 'ranger', stage: 1, title: '2 符文 · 高闪避 15%', theme: 'forest', tint: '#2f9e5b',
+    id: 'mercenary', name: '佣兵', cls: 'ranger', stage: 1, tier: 'green', affix: '灵巧：15% 闪避', title: '2 符文 · 高闪避 15%', theme: 'forest', tint: '#2f9e5b',
     hp: 130, atk: 3.6, speed: 0.55, armor: 2, crit: 0.12, dodge: 0.15, runes: { gale: 1, eagle: 1 }, relics: [], cdMul: 1.4,
     trait: '15% 概率闪避你的攻击，连珠箭可触发命中符文。',
   },
   {
-    id: 'pyro', name: '火术士', cls: 'mage', stage: 1, elite: true, title: '精英 · 2 符文 + 遗物【余烬之心】', theme: 'ember', tint: '#e2601f',
+    id: 'pyro', name: '火术士', cls: 'mage', stage: 1, elite: true, tier: 'blue', affix: '灼烧：附加点燃，灼烧伤害 +50%', title: '精英 · 2 符文 + 遗物【余烬之心】', theme: 'ember', tint: '#e2601f',
     hp: 155, atk: 4.2, speed: 0.4, armor: 3, crit: 0.05, runes: { bulwark: 1, ruby: 1 }, relics: ['emberheart'], cdMul: 1.25,
     trait: '奥术冲击点燃你，灼烧伤害 +50%。',
   },
   {
-    id: 'chief', name: '狂战酋长', cls: 'berserker', stage: 2, title: '3 符文 · 先天【狂战之血】', theme: 'tribal', tint: '#c22d24',
+    id: 'chief', name: '狂战酋长', cls: 'berserker', stage: 2, tier: 'green', affix: '狂血：残血攻速 +40%', title: '3 符文 · 先天【狂战之血】', theme: 'tribal', tint: '#c22d24',
     hp: 175, atk: 5.0, speed: 0.55, armor: 3, crit: 0.08, runes: { ruby: 1, gale: 1, bloodblade: 1 }, relics: [], innate: ['bloodrage'], cdMul: 1.25,
     trait: '生命低于 40% 时攻速 +40%，嗜血期间爆发极高。',
   },
   {
-    id: 'templar', name: '圣殿骑士', cls: 'warrior', stage: 2, elite: true, title: '精英 · 3 符文 + 遗物【荆棘王冠】', theme: 'bastion', tint: '#3c6fa8',
+    id: 'templar', name: '圣殿骑士', cls: 'warrior', stage: 2, elite: true, tier: 'blue', affix: '荆棘：受击反伤并可暴击', title: '精英 · 3 符文 + 遗物【荆棘王冠】', theme: 'bastion', tint: '#3c6fa8',
     hp: 160, atk: 6.4, speed: 0.6, armor: 4, crit: 0.05, runes: { bulwark: 1, gale: 1, eagle: 1 }, relics: ['thorncrown'], cdMul: 1.25,
     trait: '高护甲，受击时反伤 12% 并可暴击，半血后开盾墙。',
   },
   {
-    id: 'shadowpriest', name: '暗影祭司', cls: 'priest', stage: 2, title: '3 符文 · 暗影叠毒与圣愈', theme: 'sanctum', tint: '#7a4fb3',
+    id: 'shadowpriest', name: '暗影祭司', cls: 'priest', stage: 2, tier: 'blue', affix: '叠毒：命中叠毒并自愈', title: '3 符文 · 暗影叠毒与圣愈', theme: 'sanctum', tint: '#7a4fb3',
     hp: 182, atk: 6.6, speed: 0.5, armor: 4, crit: 0.05, runes: { venom: 1, bulwark: 1, ruby: 1 }, relics: [], cdMul: 1.45,
     trait: '暗影伤害，每次命中叠毒，并会用圣愈回血。',
   },
   {
-    id: 'frostlord', name: '霜狱典狱长', cls: 'warrior', stage: 2, elite: true, title: '精英 · 3 符文 + 遗物【荆棘王冠】 · 冰甲反伤', theme: 'frostkeep', tint: '#3d8fb5',
+    id: 'frostlord', name: '霜狱典狱长', cls: 'warrior', stage: 2, elite: true, tier: 'purple', affix: '冰甲：冻结 + 反伤 20%', title: '精英 · 3 符文 + 遗物【荆棘王冠】 · 冰甲反伤', theme: 'frostkeep', tint: '#3d8fb5',
     hp: 170, atk: 6.8, speed: 0.58, armor: 3, crit: 0.06, runes: { bulwark: 1, frost: 1, thorns: 1 }, relics: ['thorncrown'], cdMul: 1.22,
     trait: '寒霜冻结你，高护甲并反伤 20%，半血后开盾墙。',
   },
   {
-    id: 'bladedancer', name: '刃舞者', cls: 'ranger', stage: 3, title: '5 符文 + 2 遗物 · 连击刃舞', theme: 'dojo', tint: '#c2416b',
+    id: 'bladedancer', name: '刃舞者', cls: 'ranger', stage: 3, tier: 'purple', affix: '连舞：高攻速连击 + 沙漏双技能', title: '5 符文 + 2 遗物 · 连击刃舞', theme: 'dojo', tint: '#c2416b',
     hp: 220, atk: 5.0, speed: 0.68, armor: 2, crit: 0.16, runes: { gale: 2, eagle: 1, combo: 2, bloodblade: 1 }, relics: ['bloodmoon', 'hourglass'], cdMul: 1.15,
     trait: '高攻速高暴击，连珠箭与连击频繁触发；时之沙漏让第一次主动技免费。',
   },
   {
-    id: 'plaguebringer', name: '瘟疫医师', cls: 'priest', tag: 'shadow', stage: 3, title: '4 符文 + 遗物【余烬之心】 · 叠毒烈焰', theme: 'plague', tint: '#6a8f2f',
+    id: 'plaguebringer', name: '瘟疫医师', cls: 'priest', tag: 'shadow', stage: 3, tier: 'purple', affix: '瘟疫：灼烧叠毒 + 持续自愈', title: '4 符文 + 遗物【余烬之心】 · 叠毒烈焰', theme: 'plague', tint: '#6a8f2f',
     hp: 205, atk: 6.2, speed: 0.5, armor: 4, crit: 0.05, runes: { venom: 1, flame: 1, leech: 1, bulwark: 1 }, relics: ['emberheart'], regen: { pct: 0.015, every: 6 }, cdMul: 1.35,
     trait: '每次命中叠毒并附加灼烧，持续伤害 +50%，半血后圣愈。',
   },
   {
-    id: 'runeknight', name: '符文骑士', cls: 'warrior', stage: 3, elite: true, title: '精英 · 4 符文 + 遗物【复活甲】 · 圣盾反击', theme: 'citadel', tint: '#4f6fae',
+    id: 'runeknight', name: '符文骑士', cls: 'warrior', stage: 3, elite: true, tier: 'gold', affix: '圣盾：反伤 + 首次复活', title: '精英 · 4 符文 + 遗物【复活甲】 · 圣盾反击', theme: 'citadel', tint: '#4f6fae',
     hp: 175, atk: 7.0, speed: 0.6, armor: 3, crit: 0.06, runes: { bulwark: 1, holy: 1, ruby: 1, thorns: 1 }, relics: ['revive'], cdMul: 1.15,
     trait: '高护甲反伤与圣印强化，首次倒下以 30% 生命复活，半血后盾墙。',
   },
   {
-    id: 'lord', name: '竞技场之主', cls: 'mage', stage: 3, elite: true, title: '最终首领 · 5 符文 + 2 遗物 · 半血变身', theme: 'throne', tint: '#b8860b',
+    id: 'lord', name: '竞技场之主', cls: 'mage', stage: 3, elite: true, tier: 'red', affix: '王权：半血变身 + 复活 + 威压', title: '最终首领 · 5 符文 + 2 遗物 · 半血变身', theme: 'throne', tint: '#b8860b',
     hp: 190, atk: 3.5, speed: 0.48, armor: 3, crit: 0.05, runes: { ruby: 2, gale: 1, bulwark: 2 }, relics: ['revive', 'executioner'], cdMul: 1.1, ramp: { every: 5, mult: 0.14 },
     form: { cls: 'warrior', tag: 'physical', base: { hp: 190, atk: 7.2, speed: 0.62, armor: 3, crit: 0.05, dodge: 0 } },
     resist: { physical: 0.15, nature: 0.1, holy: 0.1, shadow: 0.2 },
@@ -2781,32 +3176,32 @@ const OPPONENTS = [
 // ---------- 无尽对手（6 种独立流派，与 8 位常规对手不同的职业 / 遗物 / 节奏 / 配色） ----------
 const ENDLESS_FOES = [
   {
-    id: 'glad', name: '铁甲角斗士', cls: 'warrior', elite: true, title: '无尽 · 铁甲反伤', theme: 'colosseum', tint: '#c96a1f',
+    id: 'glad', name: '铁甲角斗士', cls: 'warrior', elite: true, tier: 'purple', affix: '铁甲：高护甲反伤 + 盾墙', title: '无尽 · 铁甲反伤', theme: 'colosseum', tint: '#c96a1f',
     hp: 180, atk: 7.4, speed: 0.62, armor: 5, crit: 0.06, runes: { bulwark: 2, thorns: 1, ruby: 1 }, relics: ['thorncrown', 'watch'], cdMul: 1.3,
     trait: '高护甲慢节奏，受击反伤并会开盾墙；每层额外护甲与生命成长。',
   },
   {
-    id: 'hexer', name: '虚空咒术师', cls: 'mage', tag: 'shadow', elite: true, title: '无尽 · 双持续爆发', theme: 'void', tint: '#8657c9',
+    id: 'hexer', name: '虚空咒术师', cls: 'mage', tag: 'shadow', elite: true, tier: 'purple', affix: '虚空：灼烧与毒双持续爆发', title: '无尽 · 双持续爆发', theme: 'void', tint: '#8657c9',
     hp: 150, atk: 6.4, speed: 0.46, armor: 2, crit: 0.07, runes: { flame: 2, venom: 2, ruby: 1 }, relics: ['emberheart', 'bloodmoon'], cdMul: 1.12,
     trait: '奥术冲击点燃 + 剧毒双持续，冷却短爆发高但身板脆。',
   },
   {
-    id: 'warlord', name: '战争领主', cls: 'berserker', elite: true, title: '无尽 · 嗜血狂攻', theme: 'warcamp', tint: '#d63b2f',
+    id: 'warlord', name: '战争领主', cls: 'berserker', elite: true, tier: 'gold', affix: '嗜血：残血与嗜血双重加速', title: '无尽 · 嗜血狂攻', theme: 'warcamp', tint: '#d63b2f',
     hp: 162, atk: 7.2, speed: 0.68, armor: 2, crit: 0.1, runes: { bloodblade: 2, gale: 2, eagle: 1 }, relics: ['bloodrage', 'executioner'], innate: ['bloodrage'], cdMul: 1.22,
     trait: '残血与嗜血双重加速，攻速越打越快，拖久会被连续爆发。',
   },
   {
-    id: 'oracle', name: '神殿先知', cls: 'priest', elite: true, title: '无尽 · 复生续航', theme: 'temple', tint: '#b8973a',
+    id: 'oracle', name: '神殿先知', cls: 'priest', elite: true, tier: 'gold', affix: '复生：持续回血 + 复活', title: '无尽 · 复生续航', theme: 'temple', tint: '#b8973a',
     hp: 172, atk: 6.6, speed: 0.48, armor: 3, crit: 0.05, runes: { holy: 2, bulwark: 1, leech: 1 }, relics: ['pendant', 'revive'], regen: { pct: 0.025, every: 5 }, cdMul: 1.4,
     trait: '圣愈 + 复活 + 持续回血，慢节奏持久战，需要爆发或禁疗思路。',
   },
   {
-    id: 'stalker', name: '猎影者', cls: 'ranger', elite: true, title: '无尽 · 闪避冻结', theme: 'grove', tint: '#2e8b57',
+    id: 'stalker', name: '猎影者', cls: 'ranger', elite: true, tier: 'purple', affix: '猎影：高闪避 + 冻结连击', title: '无尽 · 闪避冻结', theme: 'grove', tint: '#2e8b57',
     hp: 150, atk: 5.0, speed: 0.72, armor: 1, crit: 0.18, dodge: 0.22, runes: { frost: 1, combo: 2, gale: 1 }, relics: ['hourglass'], cdMul: 1.22,
     trait: '高闪避 + 连珠箭冻结连击，开局双主动技，节奏最快。',
   },
   {
-    id: 'tyrant', name: '深渊层主', cls: 'warrior', elite: true, title: '无尽 · 半血狂化', theme: 'abyss', tint: '#d99a1a',
+    id: 'tyrant', name: '深渊层主', cls: 'warrior', elite: true, tier: 'red', affix: '深渊：半血狂化 + 复活 + 威压', title: '无尽 · 半血狂化', theme: 'abyss', tint: '#d99a1a',
     hp: 205, atk: 8.0, speed: 0.56, armor: 5, crit: 0.06, runes: { ruby: 2, gale: 1, bulwark: 2, thorns: 1 }, relics: ['revive', 'thorncrown', 'executioner'], cdMul: 1.15, ramp: { every: 6, mult: 0.1 },
     form: { cls: 'berserker', tag: 'physical', base: { hp: 205, atk: 11.5, speed: 0.78, armor: 3, crit: 0.12, dodge: 0 } },
     trait: '每 6 秒威压 +10%；半血化狂战改用嗜血；首次倒下以 30% 生命复活。',
@@ -2860,24 +3255,67 @@ function blankTransient() {
     poison: { stacks: 0, buckets: [0, 0, 0, 0, 0], idx: 0, added: 0, lastApply: 0 },
     burnTick: 1,
     poisonTick: 1,
+    rainbowT: 5,
     hourglassUsed: false,
     pendantT: 5,
+    rainbowT: 5,
     regenT: 6,
   };
 }
 
-function addRune(f, id) {
+// 为符文槽写入等阶；同符文再获得时取较高阶（不降阶）
+function slotTier(slot) {
+  return (slot && slot.tier) || 'white';
+}
+
+function addRune(f, id, tier = 'white', bonusStacks = 0) {
+  const t = TIERS[tier] ? tier : 'white';
+  const extra = Math.max(0, bonusStacks || 0);
   const idx = f.runes.findIndex((s) => s.id === id);
   if (idx >= 0) {
     const slot = f.runes[idx];
     if (slot.greater) return false;
-    slot.stacks += 1;
+    if (tierRank(t) > tierRank(slotTier(slot))) slot.tier = t;
+    slot.stacks += 1 + extra;
     if (slot.stacks >= 3) slot.greater = true;
     return true;
   }
   if (f.runes.length >= SLOT_LIMIT) return false;
-  f.runes.push({ id, stacks: 1, greater: false });
+  const slot = { id, stacks: 1 + extra, greater: false };
+  if (t !== 'white') slot.tier = t;
+  if (slot.stacks >= 3) slot.greater = true;
+  f.runes.push(slot);
   return true;
+}
+
+function runeTier(f, id) {
+  if (!f || !f.runes) return 'white';
+  const slot = f.runes.find((s) => s.id === id);
+  return slot ? slotTier(slot) : 'white';
+}
+
+function slotTierOf(slot) {
+  return slotTier(slot);
+}
+
+function relicTier(f, id) {
+  return (f && f.relicTiers && f.relicTiers[id]) || 'white';
+}
+
+function tierAffixTotals(f) {
+  let atk = 0;
+  let dmg = 0;
+  let taken = 1;
+  const add = (t) => {
+    const a = TIERS[t] && TIERS[t].affix;
+    if (!a) return;
+    atk += a.atkBonus || 0;
+    dmg += a.dmgBonus || 0;
+    if (a.dmgTakenMul) taken *= a.dmgTakenMul;
+  };
+  for (const slot of f.runes || []) add(slotTier(slot));
+  for (const t of Object.values(f.relicTiers || {})) add(t);
+  return { atk: Math.min(0.5, atk), dmg: Math.min(0.4, dmg), taken };
 }
 
 // 一个符文槽当前折算的单位数：普通 1/2 层 → 1/2；大符文 → 6；双生符文让第一个槽 +1 层
@@ -2908,13 +3346,16 @@ function slotIsGreater(f, idx) {
 }
 
 function maxHpOf(f) {
-  const bulwark = runeUnits(f, 'bulwark');
+  const bulwark = runeUnits(f, 'bulwark') * tierMul(runeTier(f, 'bulwark'));
   const blessHp = (f.bless && f.bless.hpMul) || 1;
-  return Math.round(f.base.hp * (1 + 0.06 * bulwark) * (hasRelic(f, 'belt') ? 1.18 : 1) * blessHp);
+  const belt = hasRelic(f, 'belt') ? 1 + 0.18 * tierMul(relicTier(f, 'belt')) : 1;
+  return Math.round(f.base.hp * (1 + 0.06 * bulwark) * belt * blessHp);
 }
 
 function statsOf(f) {
-  const u = (id) => runeUnits(f, id);
+  const rk = (id) => tierMul(runeTier(f, id));
+  const u = (id) => runeUnits(f, id) * rk(id);
+  const rm = (id) => tierMul(relicTier(f, id));
   const awk = (id) => awakeningLv(f, id);
   const coin = hasRelic(f, 'coin');
   const bless = f.bless || {};
@@ -2922,25 +3363,31 @@ function statsOf(f) {
   const undying = awk('undying');
   const thornwall = awk('thornwall');
   const aegis = awk('aegis');
+  const affix = tierAffixTotals(f);
+  const hasRedRune = (f.runes || []).some((s) => tierRank(slotTier(s)) === 5);
+  const hasRainbowRune = (f.runes || []).some((s) => tierRank(slotTier(s)) >= 6);
   let speed = f.base.speed * (1 + 0.1 * u('gale'));
   if (f.frenzy > 0) speed *= 1.6 + (bloodlord === 2 ? 0.3 : bloodlord === 1 ? 0.15 : 0);
-  if (hasRelic(f, 'bloodrage') && f.hp > 0 && f.hp / f.maxHp < 0.4) speed *= 1.4;
+  if (hasRelic(f, 'bloodrage') && f.hp > 0 && f.hp / f.maxHp < 0.4) speed *= 1 + 0.4 * rm('bloodrage');
   let leech = 0.06 * u('leech');
   if (f.frenzy > 0) leech += 0.135 + (bloodlord === 2 ? 0.145 : bloodlord === 1 ? 0.075 : 0);
-  const crit = Math.min(1, f.base.crit + 0.08 * u('eagle') + 0.04 * u('insight') + (hasRelic(f, 'bloodmoon') ? 0.1 : 0));
-  const armor = f.base.armor + 2 * u('bulwark') + (hasRelic(f, 'watch') ? 2 : 0);
-  const reduce = Math.min(0.35, Math.min(0.2, 0.02 * u('ward')) + (hasRelic(f, 'watch') ? 0.08 : 0));
+  const crit = Math.min(1, f.base.crit + 0.08 * u('eagle') + 0.04 * u('insight') + (hasRelic(f, 'bloodmoon') ? 0.1 * rm('bloodmoon') : 0));
+  const armor = f.base.armor + 2 * u('bulwark') + (hasRelic(f, 'watch') ? 2 * rm('watch') : 0);
+  const reduce = Math.min(0.35, Math.min(0.2, 0.02 * u('ward')) + (hasRelic(f, 'watch') ? 0.08 * rm('watch') : 0));
   const undyingReduce = f.frenzy > 0 ? (undying === 2 ? 0.24 : undying === 1 ? 0.12 : 0) : 0;
-  const thornsBase = 0.08 * u('thorns') + (hasRelic(f, 'thorncrown') ? 0.12 : 0);
+  const thornsBase = 0.08 * u('thorns') + (hasRelic(f, 'thorncrown') ? 0.12 * rm('thorncrown') : 0);
   const thornsActive = f.shieldWall > 0 && thornwall > 0 ? (thornwall === 2 ? 0.3 : 0.15) : 0;
   return {
     maxHp: maxHpOf(f),
-    atk: f.base.atk * (1 + 0.12 * u('ruby')) * (coin ? 1.35 : 1) * (bless.atkMul || 1),
+    atk: f.base.atk * (1 + 0.12 * u('ruby')) * (coin ? 1 + 0.35 * rm('coin') : 1) * (bless.atkMul || 1) * (1 + affix.atk),
+    dmgMul: 1 + affix.dmg,
+    executeLow: hasRedRune ? 0.12 : 0,
+    rainbowRegen: hasRainbowRune ? 0.01 : 0,
     speed: Math.min(speed, 5),
     armor,
     armorMit: Math.min(ARMOR_CAP, armor * ARMOR_PER_POINT),
     crit,
-    critDmg: CRIT_BASE + 0.25 * u('bloodblade') + 0.1 * u('insight') + (hasRelic(f, 'bloodmoon') ? 0.2 : 0),
+    critDmg: CRIT_BASE + 0.25 * u('bloodblade') + 0.1 * u('insight') + (hasRelic(f, 'bloodmoon') ? 0.2 * rm('bloodmoon') : 0),
     dodge: Math.min(0.6, f.base.dodge || 0),
     leech,
     thorns: thornsBase + thornsActive,
@@ -2960,12 +3407,17 @@ function statsOf(f) {
     piercingLv: awk('piercing'),
     flameDps: 1 * u('flame'),
     frostChance: 0.18 * u('frost'),
-    poisonLayers: 2 * u('venom'),
+    poisonLayers: Math.max(0, Math.round(2 * u('venom') * 10) / 10),
     comboChance: Math.min(1, 0.2 * u('combo')),
     armorPen: Math.min(0.8, 0.12 * u('sunder')),
-    dmgTakenMul: (1 - reduce) * (1 - undyingReduce) * (f.cls === 'mage' && f.isPlayer ? 0.78 : 1) * (f.cls === 'ranger' && f.isPlayer ? 0.88 : 1) * (coin ? 1.2 : 1),
-    emberMul: hasRelic(f, 'emberheart') ? 1.5 : 1,
+    dmgTakenMul: (1 - reduce) * (1 - undyingReduce) * (f.cls === 'mage' && f.isPlayer ? 0.84 : 1) * (f.cls === 'ranger' && f.isPlayer ? 0.9 : 1) * (coin ? 1.2 : 1) * affix.taken * (hasRainbowRune ? 0.97 : 1),
+    emberMul: hasRelic(f, 'emberheart') ? 1 + 0.5 * rm('emberheart') : 1,
     executioner: hasRelic(f, 'executioner'),
+    executionerMul: 1 + 0.5 * rm('executioner'),
+    revivePct: 0.3 * rm('revive'),
+    pendantPct: 0.03 * rm('pendant'),
+    coin,
+    relicTiers: { ...(f.relicTiers || {}) },
   };
 }
 
@@ -3005,6 +3457,7 @@ function newFighter(o) {
     bless: { hpMul: 1, atkMul: 1, cdr: 0, ...(o.bless || {}) },
     runes: [],
     relics: [...(o.relics || [])],
+    relicTiers: { ...(o.relicTiers || {}) },
     innate: [...(o.innate || [])],
     awakenings: { ...(o.awakenings || {}) },
     hp: 0,
@@ -3027,8 +3480,12 @@ function enemyDefFor(round, rules = {}, endless = false) {
   const atkRule = (rules.enemyAtkMul || 1) * (normal ? ENEMY_ATK_SCALE : 1);
   if (round <= MAX_ROUNDS) {
     const base = OPPONENTS[Math.max(1, round) - 1];
+    const foeTier = base.tier || 'white';
     const def = {
       ...base,
+      tier: foeTier,
+      affix: base.affix || '',
+      tierLuck: TIER_LUCK[foeTier] || 0,
       hp: Math.round(base.hp * hpRule),
       atk: +(base.atk * atkRule).toFixed(2),
       runes: { ...(base.runes || {}) },
@@ -3057,12 +3514,17 @@ function enemyDefFor(round, rules = {}, endless = false) {
   for (const id of ['ruby', 'gale']) {
     if (extra > 0) runes[id] = (runes[id] || 0) + extra;
   }
+  const up = Math.floor((depth - 1) / 4);
+  const foeTier = upgradeTier(base.tier || 'purple', up);
   const def = {
     ...base,
     id: base.id,
     name: `${base.name}·${round}层`,
     title: `无尽第 ${round} 层 · 强化 ${depth} 级`,
     elite: true,
+    tier: foeTier,
+    affix: base.affix || '',
+    tierLuck: TIER_LUCK[foeTier] || 0,
     hp: Math.round(base.hp * hpMul),
     atk: +(base.atk * atkMul).toFixed(2),
     runes,
@@ -3250,19 +3712,25 @@ function rollBlessings(g) {
   for (let i = 0; i < 2 && pool.length; i++) {
     const idx = Math.floor(g.rng() * pool.length);
     const key = pool.splice(idx, 1)[0];
-    out.push({ key, ...BLESSINGS[key] });
+    const b = BLESSINGS[key];
+    const tier = b.tier || 'white';
+    out.push({ key, ...b, tier, tierName: tierDef(tier).name, tierTitle: tierDef(tier).title });
   }
   return out;
 }
 
 function applyBlessing(f, opt) {
   if (!opt) return false;
+  const key = opt.key || opt.id;
+  const base = (key && BLESSINGS[key]) || opt;
+  const tier = opt.tier || base.tier || 'white';
   if (opt.kind === 'rune') {
-    if (!addRune(f, opt.id)) return false;
+    if (!addRune(f, opt.id, tier, tierDef(tier).extraStacks)) return false;
   } else if (opt.kind === 'stat') {
     if (!f.bless) f.bless = { hpMul: 1, atkMul: 1, cdr: 0 };
-    if (opt.stat === 'cdr') f.bless.cdr = (f.bless.cdr || 0) + opt.value;
-    else f.bless[opt.stat] = (Number.isFinite(f.bless[opt.stat]) ? f.bless[opt.stat] : 1) + opt.value;
+    const value = (Number(opt.value) || 0) * tierMul(tier);
+    if (opt.stat === 'cdr') f.bless.cdr = (f.bless.cdr || 0) + value;
+    else f.bless[opt.stat] = (Number.isFinite(f.bless[opt.stat]) ? f.bless[opt.stat] : 1) + value;
   } else return false;
   refreshMaxHp(f, true);
   return true;
@@ -3299,6 +3767,7 @@ function startBattle(g) {
   Object.assign(p, blankTransient());
   p.hp = Math.max(1, p.hp);
   g.enemy = makeEnemy(def);
+  g.lastFoeTier = def.tier || 'white';
   g.enrageTime = g.rules ? g.rules.enrageTime : ENRAGE_TIME;
   g.time = 0;
   g.enraged = false;
@@ -3330,6 +3799,8 @@ function startBattle(g) {
     enemy: def.id,
     name: def.name,
     elite: !!def.elite,
+    tier: def.tier || 'white',
+    affix: def.affix || '',
     style: def.style || '',
     opening: def.opening || '',
     theme: def.theme || '',
@@ -3371,11 +3842,46 @@ function previewRunePick(f, id) {
   return { from, to: greater ? BIG_UNITS : from + 1, isNew: false, greater };
 }
 
-function genRewards(g, guarantee = false) {
+// 等阶符文选项的层数预览（金/红/彩自带额外 +1 层）
+function previewRuneOption(f, opt) {
+  const id = opt.id;
+  const tier = opt.tier || 'white';
+  const extra = (TIERS[tier] && TIERS[tier].extraStacks) || 0;
+  const idx = f.runes.findIndex((s) => s.id === id);
+  if (idx < 0) {
+    const twin = f.runes.length === 0 && hasRelic(f, 'twinrune');
+    const stacks = 1 + extra;
+    const to = stacks >= 3 ? BIG_UNITS : stacks + (twin ? 1 : 0) >= 3 ? BIG_UNITS : stacks + (twin ? 1 : 0);
+    return { from: 0, to, isNew: true, greater: false };
+  }
+  const slot = f.runes[idx];
+  const from = slotUnits(f, slot, idx);
+  const ns = slot.stacks + 1 + extra;
+  const twin = idx === 0 && hasRelic(f, 'twinrune');
+  const eff = ns + (twin ? 1 : 0);
+  const greater = eff >= 3;
+  return { from, to: greater ? BIG_UNITS : eff, isNew: false, greater: !slot.greater && greater };
+}
+
+function rollRewardTier(g, weights) {
+  let r = g.rng();
+  for (const id of TIER_IDS) {
+    if (r < weights[id]) return id;
+    r -= weights[id];
+  }
+  return 'white';
+}
+
+function genRewards(g, guarantee = false, luckOverride = null) {
   const p = g.player;
   const opts = [];
   const usedRunes = new Set();
   const usedRelics = new Set();
+  const endless = !!g.endless || g.round > MAX_ROUNDS;
+  const roundForTier = endless ? MAX_ROUNDS + 1 : g.round;
+  const foeTier = g.lastFoeTier || (g.enemy && g.enemy.def && g.enemy.def.tier) || 'white';
+  const luck = luckOverride != null ? luckOverride : TIER_LUCK[foeTier] || 0;
+  const weights = rewardTierWeights(roundForTier, { endless, luck });
   for (let i = 0; i < 3; i++) {
     const relics = RELIC_IDS.filter((id) => !hasRelic(p, id) && !usedRelics.has(id));
     const runes = availableRunes(p).filter((id) => !usedRunes.has(id));
@@ -3386,43 +3892,59 @@ function genRewards(g, guarantee = false) {
       if (!relics.length) break;
       kind = 'relic';
     }
+    const tier = rollRewardTier(g, weights);
     if (kind === 'relic') {
       const id = relics[Math.floor(g.rng() * relics.length)];
       usedRelics.add(id);
-      opts.push({ kind: 'relic', id });
+      opts.push({ kind: 'relic', id, tier, tierChance: weights[tier] });
     } else {
       const id = runes[Math.floor(g.rng() * runes.length)];
       usedRunes.add(id);
-      opts.push({ kind: 'rune', id });
+      opts.push({ kind: 'rune', id, tier, tierChance: weights[tier] });
     }
   }
   // 第 6 / 10 场胜利保底：至少出现 1 个遗物或可合成大符文的选项
   if (guarantee && opts.length) {
     const hasRelicOpt = opts.some((o) => o.kind === 'relic');
-    const hasGreaterOpt = opts.some((o) => o.kind === 'rune' && previewRunePick(p, o.id).greater);
+    const hasGreaterOpt = opts.some((o) => o.kind === 'rune' && previewRuneOption(p, o).greater);
     if (!hasRelicOpt && !hasGreaterOpt) {
       const relics = RELIC_IDS.filter((id) => !hasRelic(p, id) && !usedRelics.has(id));
       if (relics.length) {
         const id = relics[Math.floor(g.rng() * relics.length)];
-        opts[opts.length - 1] = { kind: 'relic', id };
+        const tier = rollRewardTier(g, weights);
+        opts[opts.length - 1] = { kind: 'relic', id, tier, tierChance: weights[tier] };
       } else {
         const greaterRunes = availableRunes(p).filter((id) => previewRunePick(p, id).greater && !usedRunes.has(id));
         if (greaterRunes.length) {
           const id = greaterRunes[Math.floor(g.rng() * greaterRunes.length)];
-          opts[opts.length - 1] = { kind: 'rune', id };
+          const tier = rollRewardTier(g, weights);
+          opts[opts.length - 1] = { kind: 'rune', id, tier, tierChance: weights[tier] };
         }
       }
     }
+  }
+  // 1.3.0 等阶保底：第 6 / 10 场至少有一项为蓝阶及以上
+  if (guarantee && opts.length && !opts.some((o) => tierRank(o.tier) >= 2)) {
+    let low = opts[0];
+    for (const o of opts) if (tierRank(o.tier) < tierRank(low.tier)) low = o;
+    low.tierPity = true;
+    low.tierFrom = low.tier;
+    low.tier = 'blue';
+    low.tierChance = weights.blue;
   }
   return opts;
 }
 
 // 把奖励应用到一个英雄身上（chooseReward 与自动玩家的试算共用）
 function applyOption(f, opt) {
+  const tier = opt.tier || 'white';
+  const t = TIERS[tier] ? tier : 'white';
   if (opt.kind === 'relic') {
     if (hasRelic(f, opt.id)) return false;
     f.relics.push(opt.id);
-  } else if (!addRune(f, opt.id)) {
+    if (!f.relicTiers) f.relicTiers = {};
+    if (t !== 'white') f.relicTiers[opt.id] = t;
+  } else if (!addRune(f, opt.id, t, TIERS[t].extraStacks)) {
     return false;
   }
   refreshMaxHp(f, true);
@@ -3664,7 +4186,7 @@ function handleDeath(g, D) {
   if (D.hp > 0) return;
   if (hasRelic(D, 'revive') && !D.reviveUsed) {
     D.reviveUsed = true;
-    D.hp = Math.max(1, Math.round(D.maxHp * 0.3));
+    D.hp = Math.max(1, Math.round(D.maxHp * statsOf(D).revivePct));
     g.events.push({ type: 'revive', who: who(D), hp: D.hp });
     return;
   }
@@ -3762,7 +4284,9 @@ function strike(g, A, D, mult, o = {}) {
   if (crit) dmg *= 1 + sa.critDmg + (o.extraCritDmg || 0);
   const resist = D.resist[A.tag] || 0;
   dmg *= 1 - resist;
-  if (sa.executioner && D.hp / D.maxHp < 0.25) dmg *= 1.5;
+  if (sa.executioner && D.hp / D.maxHp < 0.25) dmg *= sa.executionerMul || 1.5;
+  if (sa.executeLow > 0 && D.hp / D.maxHp < 0.4) dmg *= 1 + sa.executeLow;
+  dmg *= sa.dmgMul || 1;
   if (D.shieldWall > 0) dmg *= 1 - SHIELD_DR;
   dmg *= sd.dmgTakenMul;
   dmg *= rageMul(g);
@@ -3990,7 +4514,15 @@ function advanceTimers(g, f, dt) {
     f.pendantT -= dt;
     if (f.pendantT <= 0) {
       f.pendantT += 5;
-      heal(g, f, f.maxHp * 0.03, 'pendant');
+      heal(g, f, f.maxHp * statsOf(f).pendantPct, 'pendant');
+    }
+  }
+  // 彩阶符文【万象】：每 5 秒回复 2% 最大生命
+  if (statsOf(f).rainbowRegen > 0 && f.hp > 0 && g.screen === 'battle') {
+    f.rainbowT = (f.rainbowT == null ? 5 : f.rainbowT) - dt;
+    if (f.rainbowT <= 0) {
+      f.rainbowT += 5;
+      heal(g, f, f.maxHp * statsOf(f).rainbowRegen, 'regen');
     }
   }
   if (f.regen) {
@@ -4107,7 +4639,9 @@ function createProfile() {
     classes,
     endlessBest: 0,
     daily: {},
-    codex: { opponents: [], runes: [], relics: [] },
+    codex: { opponents: [], runes: [], relics: [], tiers: [] },
+    tierCounts: { white: 0, green: 0, blue: 0, purple: 0, gold: 0, red: 0, rainbow: 0 },
+    tierBest: 'white',
     achievements: {},
     titles: ['无名冒险者'],
     title: '无名冒险者',
@@ -4143,10 +4677,14 @@ function normalizeProfile(raw, legacyBest) {
     p.endlessBest = Math.max(0, Number(raw.endlessBest) || 0);
     if (raw.daily && typeof raw.daily === 'object') p.daily = { ...raw.daily };
     if (raw.codex && typeof raw.codex === 'object') {
-      for (const k of ['opponents', 'runes', 'relics']) {
+      for (const k of ['opponents', 'runes', 'relics', 'tiers']) {
         if (Array.isArray(raw.codex[k])) p.codex[k] = [...new Set(raw.codex[k].filter((x) => typeof x === 'string'))];
       }
     }
+    if (raw.tierCounts && typeof raw.tierCounts === 'object') {
+      for (const t of TIER_IDS) p.tierCounts[t] = Math.max(0, Number(raw.tierCounts[t]) || 0);
+    }
+    if (typeof raw.tierBest === 'string' && TIERS[raw.tierBest]) p.tierBest = raw.tierBest;
     if (raw.achievements && typeof raw.achievements === 'object') p.achievements = { ...raw.achievements };
     if (Array.isArray(raw.titles)) p.titles = [...new Set(['无名冒险者', ...raw.titles.filter((x) => typeof x === 'string')])];
     if (typeof raw.title === 'string' && p.titles.includes(raw.title)) p.title = raw.title;
@@ -4172,7 +4710,7 @@ function normalizeProfile(raw, legacyBest) {
 }
 
 function markSeen(profile, kind, id) {
-  if (!profile.codex) profile.codex = { opponents: [], runes: [], relics: [] };
+  if (!profile.codex) profile.codex = { opponents: [], runes: [], relics: [], tiers: [] };
   if (!Array.isArray(profile.codex[kind])) profile.codex[kind] = [];
   if (!id || profile.codex[kind].includes(id)) return false;
   profile.codex[kind].push(id);
@@ -4245,8 +4783,9 @@ function runSummary(g) {
     baseScore: MAX_ROUNDS * 100 + WIN_BONUS,
     starglowEarned: g.starglowEarned || 0,
     awakenings: g.player && g.player.awakenings ? { ...g.player.awakenings } : {},
-    runes: (g.player ? g.player.runes : []).map((r) => ({ id: r.id, stacks: r.stacks, greater: !!r.greater })),
+    runes: (g.player ? g.player.runes : []).map((r) => ({ id: r.id, stacks: r.stacks, greater: !!r.greater, tier: slotTier(r) })),
     relics: g.player ? [...g.player.relics] : [],
+    relicTiers: g.player && g.player.relicTiers ? { ...g.player.relicTiers } : {},
     stats: { ...g.stats },
     lastBattle: g.lastBattle ? { ...g.lastBattle } : null,
     seen: g.seen
@@ -4328,8 +4867,24 @@ function applyRunToProfile(profile, summary) {
   if (s.seen) {
     for (const k of ['opponents', 'runes', 'relics']) for (const id of s.seen[k] || []) markSeen(p, k, id);
   }
-  for (const r of s.runes || []) markSeen(p, 'runes', r.id);
-  for (const id of s.relics || []) markSeen(p, 'relics', id);
+  for (const r of s.runes || []) {
+    markSeen(p, 'runes', r.id);
+    const t = r.tier || 'white';
+    if (t !== 'white' && TIERS[t]) {
+      p.tierCounts[t] = (p.tierCounts[t] || 0) + 1;
+      markSeen(p, 'tiers', t);
+      if (tierRank(t) > tierRank(p.tierBest)) p.tierBest = t;
+    }
+  }
+  for (const id of s.relics || []) {
+    markSeen(p, 'relics', id);
+    const t = (s.relicTiers && s.relicTiers[id]) || 'white';
+    if (t !== 'white' && TIERS[t]) {
+      p.tierCounts[t] = (p.tierCounts[t] || 0) + 1;
+      markSeen(p, 'tiers', t);
+      if (tierRank(t) > tierRank(p.tierBest)) p.tierBest = t;
+    }
+  }
   for (const id of s.opponents || []) markSeen(p, 'opponents', id);
   const newBest = (Number(s.wins) || 0) > beforeWins || ((Number(s.wins) || 0) === beforeWins && (Number(s.score) || 0) > beforeScore);
   const unlocked = evaluateAchievements(p, s);
@@ -4383,7 +4938,8 @@ function buildSummary(f) {
   if (!f) return { runes: [], totalUnits: 0, greaterCount: 0, relicCount: 0, relics: [], awakenings: [], rating: 0, maxHp: 0, atk: 0, speed: 0 };
   const runes = f.runes.map((slot, idx) => {
     const units = slotUnits(f, slot, idx);
-    return { id: slot.id, name: RUNES[slot.id].name, stacks: slot.stacks, units, greater: units >= BIG_UNITS };
+    const tier = slotTier(slot);
+    return { id: slot.id, name: RUNES[slot.id].name, stacks: slot.stacks, units, greater: units >= BIG_UNITS, tier, tierName: tierDef(tier).name };
   });
   const totalUnits = runes.reduce((a, r) => a + r.units, 0);
   const greaterCount = runes.filter((r) => r.greater).length;
@@ -4395,7 +4951,7 @@ function buildSummary(f) {
   }
   const st = statsOf(f);
   const rating = Math.round(st.atk * (0.8 + st.speed) * (1 + st.crit * st.critDmg) * 8 + st.maxHp * 0.5 + st.armor * 10 + (st.thorns + st.leech) * 200) + greaterCount * 25 + aw.reduce((a, x) => a + x.lv * 20, 0) + f.relics.length * 10;
-  return { runes, totalUnits, greaterCount, relicCount: f.relics.length, relics: [...f.relics], awakenings: aw, rating, maxHp: st.maxHp, atk: st.atk, speed: st.speed };
+  return { runes, totalUnits, greaterCount, relicCount: f.relics.length, relics: [...f.relics], relicTiers: { ...(f.relicTiers || {}) }, awakenings: aw, rating, maxHp: st.maxHp, atk: st.atk, speed: st.speed };
 }
 
 const STATUS_DEFS = {
@@ -4483,6 +5039,7 @@ function cloneFighterForPreview(f) {
     bless: { hpMul: 1, atkMul: 1, cdr: 0, ...(f.bless || {}) },
     runes: f.runes.map((r) => ({ ...r })),
     relics: [...f.relics],
+    relicTiers: { ...(f.relicTiers || {}) },
     innate: [...f.innate],
     awakenings: { ...(f.awakenings || {}) },
     burn: { ...f.burn, buckets: [...(f.burn.buckets || [])] },
@@ -4512,55 +5069,68 @@ function blessingPreview(f, opt) {
   if (Math.abs(after.poisonLayers - before.poisonLayers) > 1e-9) diffs.push(`每次命中叠毒 ${before.poisonLayers} → ${after.poisonLayers} 层`);
   if (Math.abs(after.comboChance - before.comboChance) > 1e-9) diffs.push(`连击概率 ${Math.round(before.comboChance * 100)}% → ${Math.round(after.comboChance * 100)}%`);
   if (Math.abs(after.armorPen - before.armorPen) > 1e-9) diffs.push(`破甲 ${Math.round(before.armorPen * 100)}% → ${Math.round(after.armorPen * 100)}%`);
-  return { diffs, before, after, rune: opt.kind === 'rune' ? runeDetail(f, opt.id) : null };
+  return { diffs, before, after, rune: opt.kind === 'rune' ? runeDetail(f, opt.id, opt.tier ? { tier: opt.tier } : null) : null };
 }
 
-function runeDetail(f, id) {
+function runeDetail(f, id, opt = null) {
   const r = RUNES[id];
   if (!r) return null;
   const idx = f ? f.runes.findIndex((s) => s.id === id) : -1;
   const slot = idx >= 0 ? f.runes[idx] : null;
   const owned = !!slot;
+  const tier = (opt && opt.tier) || (owned ? slotTier(slot) : 'white');
+  const tDef = tierDef(tier);
   const currentUnits = owned ? slotUnits(f, slot, idx) : 0;
   const currentGreater = owned && currentUnits >= BIG_UNITS;
   const currentStacks = owned ? slot.stacks : 0;
-  const currentEffect = owned ? runeEffectText(id, currentUnits) : '尚未拥有';
+  const currentEffect = owned ? runeEffectText(id, currentUnits, slotTier(slot)) : '尚未拥有';
   let nextUnits = currentUnits;
   let nextGreater = currentGreater;
   let nextText = '';
   let afterGreaterText = '';
   let mergeHint = '';
   if (!owned) {
-    nextUnits = f && f.runes.length === 0 && hasRelic(f, 'twinrune') ? 2 : 1;
+    const extra = opt ? (TIERS[tier] || TIERS.white).extraStacks || 0 : 0;
+    nextUnits = (f && f.runes.length === 0 && hasRelic(f, 'twinrune') ? 2 : 1) + extra;
     nextGreater = false;
-    nextText = `获得后 ${nextUnits} 层：${runeEffectText(id, nextUnits)}`;
-    const need = nextUnits === 2 ? '再获得 1 层（第 3 层）合成大符文' : '再获得 2 层（同名叠到 3 层）合成大符文';
-    mergeHint = `${need}：${runeEffectText(id, BIG_UNITS)}`;
-    afterGreaterText = `大符文：${runeEffectText(id, BIG_UNITS)}`;
+    nextText = `获得后 ${nextUnits} 层（${tDef.name}阶）：${runeEffectText(id, nextUnits, tier)}`;
+    const need = nextUnits === 2 ? '再获得 1 层（第 3 层）合成大符文' : nextUnits >= 2 ? '再叠 1 层合成大符文' : '再获得 2 层（同名叠到 3 层）合成大符文';
+    mergeHint = `${need}：${runeEffectText(id, BIG_UNITS, tier)}`;
+    afterGreaterText = `大符文（${tDef.name}阶）：${runeEffectText(id, BIG_UNITS, tier)}`;
   } else if (currentGreater) {
     nextText = '已是大符文，不可继续叠层';
     mergeHint = '已合成大符文';
-    afterGreaterText = `大符文：${runeEffectText(id, BIG_UNITS)}`;
+    afterGreaterText = `大符文（${tierDef(slotTier(slot)).name}阶）：${runeEffectText(id, BIG_UNITS, slotTier(slot))}`;
   } else {
-    const pv = previewRunePick(f, id);
+    const pv = opt ? previewRuneOption(f, opt) : previewRunePick(f, id);
     nextUnits = pv.to;
     nextGreater = pv.greater;
-    nextText = `再获得 1 层（${pv.from} → ${pv.to}）：${runeEffectText(id, pv.to)}`;
+    nextText = `再获得 1 层（${pv.from} → ${pv.to}）：${runeEffectText(id, pv.to, tier)}`;
     if (pv.greater) {
       mergeHint = '本次选择将直接合成大符文（数值 = 3 层 ×2，仍占 1 槽）';
-      afterGreaterText = `合成后：${runeEffectText(id, BIG_UNITS)}`;
+      afterGreaterText = `合成后（${tDef.name}阶）：${runeEffectText(id, BIG_UNITS, tier)}`;
     } else {
       const need = 3 - (slot.stacks + 1) - (idx === 0 && hasRelic(f, 'twinrune') ? 1 : 0);
       mergeHint = need <= 1 ? '再叠 1 层即可合成大符文' : `再叠 ${Math.max(1, need)} 层合成大符文`;
-      afterGreaterText = `大符文（3 层合成）：${runeEffectText(id, BIG_UNITS)}`;
+      afterGreaterText = `大符文（3 层合成，${tDef.name}阶）：${runeEffectText(id, BIG_UNITS, tier)}`;
     }
   }
+  const probTable = TIER_IDS.map((tid) => ({ id: tid, name: TIERS[tid].name, chance: tierProbability(1, tid) }));
   return {
     kind: 'rune',
     id,
     name: r.name,
-    type: `符文 · ${r.physicalOnly ? '仅物理职业' : '通用'}`,
+    type: `符文 · ${r.physicalOnly ? '仅物理职业' : '通用'} · ${tDef.name}阶·${tDef.title}`,
     color: r.color,
+    tier,
+    tierName: tDef.name,
+    tierTitle: tDef.title,
+    tierColor: tDef.color,
+    tierDesc: tDef.desc,
+    tierChance: opt && opt.tierChance != null ? opt.tierChance : null,
+    tierPity: !!(opt && opt.tierPity),
+    tierEffect: `等阶 ${tDef.name}·${tDef.title}：${tDef.desc}；符文额外：${tDef.extraStacks ? '获取 +' + tDef.extraStacks + ' 层' : '无额外层数'}${tier === 'red' ? '；红阶专属【破晓】对生命低于 40% 的敌人伤害 +12%' : ''}${tier === 'rainbow' ? '；彩阶专属【万象】每 5 秒回复 1% 生命、受到伤害 -3%' : ''}`,
+    probTable,
     owned,
     currentStacks,
     currentUnits,
@@ -4570,33 +5140,55 @@ function runeDetail(f, id) {
     nextGreater,
     nextText,
     mergeHint,
-    greaterEffect: runeEffectText(id, BIG_UNITS),
+    greaterEffect: runeEffectText(id, BIG_UNITS, tier),
     afterGreaterText,
-    source: '初始祝福 / 每场胜利三选一 / 图鉴',
+    source: '初始祝福 / 每场胜利三选一（等阶加权）/ 图鉴',
   };
 }
 
-function relicDetail(id) {
+function relicDetail(id, opt = null) {
   const r = RELICS[id];
   if (!r) return null;
+  const tier = (opt && opt.tier) || 'white';
+  const tDef = tierDef(tier);
+  const probTable = TIER_IDS.map((tid) => ({ id: tid, name: TIERS[tid].name, chance: tierProbability(1, tid) }));
+  const aff = tDef.affix || {};
+  const affParts = [];
+  if (aff.atkBonus) affParts.push(`攻击 +${Math.round(aff.atkBonus * 100)}%`);
+  if (aff.dmgBonus) affParts.push(`伤害 +${Math.round(aff.dmgBonus * 100)}%`);
+  if (aff.dmgTakenMul) affParts.push(`受伤 -${Math.round((1 - aff.dmgTakenMul) * 100)}%`);
+  const relicTierEffect = `等阶 ${tDef.name}·${tDef.title}：基础效果 ×${tDef.mul}${tDef.extraStacks ? ' · 符文额外 +1 层' : ''}${affParts.length ? ` · 额外词条：${affParts.join('、')}` : ''}`;
   return {
     kind: 'relic',
     id,
     name: r.name,
-    type: '遗物 · 唯一被动（不占符文槽）',
+    type: `遗物 · 唯一被动（不占符文槽） · ${tDef.name}阶·${tDef.title}`,
     color: r.color,
+    tier,
+    tierName: tDef.name,
+    tierTitle: tDef.title,
+    tierColor: tDef.color,
+    tierDesc: tDef.desc,
+    tierChance: opt && opt.tierChance != null ? opt.tierChance : null,
+    tierPity: !!(opt && opt.tierPity),
+    tierEffect: relicTierEffect,
+    probTable,
     trigger: r.trigger || '常驻',
     effect: r.effect || r.desc,
     desc: r.desc,
-    source: '每场胜利三选一（约 30% 概率）/ 对手持有 / 图鉴',
+    source: '每场胜利三选一（约 30% 遗物，等阶加权）/ 对手持有 / 图鉴',
   };
 }
 
 function blessingDetail(f, opt) {
   const b = BLESSINGS[opt.key || opt.id] || opt;
   const key = opt.key || opt.id;
-  const prev = f ? blessingPreview(f, { key, ...b }) : null;
-  const lines = [b.desc];
+  const tier = opt.tier || b.tier || 'white';
+  const tDef = tierDef(tier);
+  const prev = f ? blessingPreview(f, { key, ...b, tier }) : null;
+  const lines = [`等阶：${tDef.name}·${tDef.title}（${tDef.desc}）`];
+  const desc = opt.desc || b.desc;
+  if (desc) lines.push(desc);
   if (prev && prev.diffs.length) lines.push(...prev.diffs);
   if (b.kind === 'rune' && prev && prev.rune) {
     lines.push(prev.rune.owned ? prev.rune.nextText : prev.rune.mergeHint);
@@ -4605,13 +5197,20 @@ function blessingDetail(f, opt) {
     kind: 'blessing',
     key,
     name: b.name,
-    type: b.kind === 'rune' ? `初始祝福 · 符文（${RUNES[b.id].name}）· 占 1 槽` : '初始祝福 · 永久属性（不占符文槽）',
+    type: b.kind === 'rune' ? `初始祝福 · 符文（${RUNES[b.id].name}）· ${tDef.name}阶·${tDef.title}` : `初始祝福 · 永久属性（不占符文槽）· ${tDef.name}阶·${tDef.title}`,
     color: b.color,
-    desc: b.desc,
+    tier,
+    tierName: tDef.name,
+    tierTitle: tDef.title,
+    tierColor: tDef.color,
+    tierDesc: tDef.desc,
+    tierEffect: `${tDef.name}·${tDef.title}：${tDef.desc}${b.kind === 'stat' ? `（祝福数值 ×${tDef.mul}）` : tDef.extraStacks ? `；符文额外 +${tDef.extraStacks} 层` : ''}`,
+    poolOdds: `初始祝福池 2 选 1：单个祝福出现概率约 ${(2 / Math.max(2, (f && f._blessPoolSize) || 10) * 100).toFixed(1)}%（池中共 10–12 项，未解锁项不入池）`,
+    desc,
     lines,
     diffs: prev ? prev.diffs : [],
     rune: prev ? prev.rune : null,
-    source: b.locked ? '星辉兑换解锁后加入初始祝福池' : '开局二选一',
+    source: b.locked ? '星辉兑换解锁后加入初始祝福池' : '开局二选一（等阶固定）',
   };
 }
 
@@ -4682,7 +5281,8 @@ function skillDetails(f) {
   lines.push(`冷却：当前 ${cd.toFixed(1)} 秒（基础 ${def.cd} 秒${lvOf('purify') ? ` - ${lvOf('purify')}` : ''}，冷却缩减 ${Math.max(0, cdrPct)}%）`);
   for (const a of AWAKENINGS[f.cls] || []) {
     const lv = lvOf(a.id);
-    upgrades.push({ id: a.id, name: a.name, color: a.color, glyph: a.glyph, lv, lv1: a.lv1, lv2: a.lv2, current: lv === 2 ? a.lv2 : lv === 1 ? a.lv1 : '未觉醒' });
+    const at = tierDef(a.tier);
+    upgrades.push({ id: a.id, name: a.name, color: a.color, glyph: a.glyph, lv, lv1: a.lv1, lv2: a.lv2, tier: at.id, tierName: at.name, tierTitle: at.title, tierColor: at.color, tierDesc: at.desc, current: lv === 2 ? a.lv2 : lv === 1 ? a.lv1 : '未觉醒' });
   }
   return { id: def.id, name: def.name, cls: f.cls, className: clsDef.name, role: classRole(f.cls), cd, baseCd: def.cd, cdrPct, summary, lines, upgrades, awakeningList: upgrades.filter((u) => u.lv > 0) };
 }
@@ -4722,6 +5322,9 @@ function enemyInfo(defOrEnemy, g) {
     return { id, name: RUNES[id].name, stacks: n, greater: n >= 3, effect: runeEffectText(id, units) };
   });
   const relics = (def.relics || []).map((id) => relicDetail(id));
+  const ft = tierDef(def.tier);
+  const foeTier = ft.id;
+  const foeLuck = TIER_LUCK[foeTier] || 0;
   const passives = [];
   if (def.dodge) passives.push(`闪避 ${Math.round(def.dodge * 100)}%`);
   if (def.regen) passives.push(`每 ${def.regen.every} 秒回复 ${Math.round(def.regen.pct * 100)}% 最大生命`);
@@ -4740,9 +5343,16 @@ function enemyInfo(defOrEnemy, g) {
     kind: 'enemy',
     id: def.id,
     name: def.name,
-    type: `对手 · ${c.name} · ${classRole(def.cls)} · ${def.elite ? '精英' : '普通'}${stage ? ' · ' + stage : ''}`,
+    type: `对手 · ${c.name} · ${classRole(def.cls)} · ${def.elite ? '精英' : '普通'} · ${ft.name}阶·${ft.title}${stage ? ' · ' + stage : ''}`,
     color: def.tint || c.color,
     glyph: c.glyph,
+    tier: foeTier,
+    tierName: ft.name,
+    tierTitle: ft.title,
+    tierColor: ft.color,
+    tierDesc: `${ft.desc}；击败后奖励等阶权重 +${Math.round(foeLuck * 100)}%`,
+    affix: def.affix || '',
+    tierLuck: foeLuck,
     style: def.style || '',
     opening: def.opening || '',
     trait: def.trait || '',
@@ -4761,19 +5371,23 @@ function buildDetail(f) {
   if (!f) return null;
   const bs = buildSummary(f);
   const runes = f.runes.map((slot, idx) => {
-    const d = runeDetail(f, slot.id);
+    const st = slotTier(slot);
+    const d = runeDetail(f, slot.id, { tier: st });
     d.currentStacks = slot.stacks;
     d.currentUnits = slotUnits(f, slot, idx);
     d.currentGreater = d.currentUnits >= BIG_UNITS;
-    d.currentEffect = runeEffectText(slot.id, d.currentUnits);
+    d.currentEffect = runeEffectText(slot.id, d.currentUnits, st);
     return d;
   });
-  const relics = f.relics.map((id) => relicDetail(id));
+  const relics = f.relics.map((id) => relicDetail(id, { tier: relicTier(f, id) }));
   const aw = [];
   for (const [id, lv] of Object.entries(f.awakenings || {})) {
     if (!lv) continue;
     const a = awakeningDef(f.cls, id);
-    if (a) aw.push({ id, name: a.name, lv, desc: lv === 2 ? a.lv2 : a.lv1, color: a.color, glyph: a.glyph });
+    if (a) {
+      const at = tierDef(a.tier);
+      aw.push({ id, name: a.name, lv, desc: lv === 2 ? a.lv2 : a.lv1, color: a.color, glyph: a.glyph, tier: at.id, tierName: at.name, tierTitle: at.title });
+    }
   }
   const skill = skillDetails(f);
   return { kind: 'build', name: `${CLASSES[f.cls].name} · 当前构筑`, type: `符文 ${f.runes.length}/${SLOT_LIMIT} · 总层数 ${bs.totalUnits} · 遗物 ${f.relics.length} · 觉醒 ${aw.reduce((a, x) => a + x.lv, 0)}`, color: CLASSES[f.cls].color, glyph: CLASSES[f.cls].glyph, summary: bs, runes, relics, awakenings: aw, skill };
@@ -4806,6 +5420,7 @@ function combatStatsDetail(g) {
 // ---------- src/art.js ----------
 // 符文决斗 · Canvas 绘制（390×844 固定设计坐标，纸面 + 墨线 + 强调色几何线条）
 // 只读取 game 与 fx，不修改任何规则状态。
+
 
 const W = 390;
 const H = 844;
@@ -6845,16 +7460,33 @@ function drawRuneBar(ctx, g, fx) {
     const units = runeUnitsArt(p, slot, i);
     const greater = units >= 6;
     const isNew = fx.newSlot === i && fx.newSlotT > 0;
+    const td = TIERS[slot.tier || 'white'] || TIERS.white;
     ctx.save();
     roundRect(ctx, sx, S.y, S.w, S.h, 11);
-    ctx.fillStyle = greater ? '#fbf1d6' : hexA(col, 0.13);
+    ctx.fillStyle = td.rank > 0 ? td.bg : greater ? '#fbf1d6' : hexA(col, 0.13);
     ctx.fill();
-    ctx.strokeStyle = greater ? '#c98a12' : PAL.ink;
-    ctx.lineWidth = greater ? 2.6 : 1.8;
+    ctx.strokeStyle = td.rank > 0 ? td.color : greater ? '#c98a12' : PAL.ink;
+    ctx.lineWidth = td.rank >= 4 ? 3 : td.rank > 0 ? 2.4 : greater ? 2.6 : 1.8;
     ctx.stroke();
     ctx.translate(sx + S.w / 2, S.y + S.h / 2 - 2);
     drawGlyph(ctx, slot.id, 12.5, col);
     ctx.restore();
+    if (td.rank > 0) {
+      ctx.save();
+      ctx.fillStyle = td.color;
+      ctx.beginPath();
+      ctx.arc(sx + 8, S.y + 8, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = PAL.card;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.font = `900 8.5px ${FONT}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(td.name, sx + 8, S.y + 8.5);
+      ctx.restore();
+    }
     // 层数 / 大符文角标
     ctx.save();
     if (greater) {
@@ -6902,15 +7534,22 @@ function drawRuneBar(ctx, g, fx) {
     let rx = 195 - total / 2 + 10;
     for (const id of relics) {
       const col = RELIC_COLOR[id] || PAL.gold;
+      const rtd = TIERS[(p.relicTiers && p.relicTiers[id]) || 'white'] || TIERS.white;
       ctx.save();
       ctx.translate(rx, LAYOUT.relicY);
       roundRect(ctx, -10, -10, 20, 20, 6);
-      ctx.fillStyle = '#f7f0dc';
+      ctx.fillStyle = rtd.rank > 0 ? rtd.bg : '#f7f0dc';
       ctx.fill();
-      ctx.strokeStyle = PAL.ink;
-      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = rtd.rank > 0 ? rtd.color : PAL.ink;
+      ctx.lineWidth = rtd.rank > 0 ? 2.4 : 1.5;
       ctx.stroke();
       drawGlyph(ctx, id, 6.6, col);
+      if (rtd.rank > 0) {
+        ctx.fillStyle = rtd.color;
+        ctx.beginPath();
+        ctx.arc(9, -9, 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.restore();
       rx += step;
     }
@@ -7222,7 +7861,7 @@ function drawIdleBackdrop(ctx, fx) {
 }
 
 // ---------- src/main.js ----------
-// 符文决斗 1.2.0 · 页面胶水层：缩放画布、输入、弹窗、详情卡、音效与动画循环
+// 符文决斗 1.3.0 · 页面胶水层：缩放画布、输入、弹窗、等阶展示/揭示、详情卡、音效与动画循环
 
 
 
@@ -7321,6 +7960,7 @@ const ui = {
   infoTitle: el('info-title'),
   infoBody: el('info-body'),
   btnInfoClose: el('btn-info-close'),
+  tierReveal: el('tier-reveal'),
   hoverTip: el('hover-tip'),
   toast: el('toast'),
 };
@@ -7500,6 +8140,18 @@ function sfx(name) {
       tone(988, 0.06, 'square', 0.025);
       tone(1318, 0.09, 'square', 0.025, 0.05);
       break;
+    case 'tierGold':
+      [659, 784, 988, 1318].forEach((f, i) => tone(f, 0.12, 'triangle', 0.05, i * 0.055));
+      tone(1568, 0.18, 'sine', 0.035, 0.22);
+      break;
+    case 'tierRed':
+      [523, 659, 784, 1046, 1318, 1568].forEach((f, i) => tone(f, 0.13, 'sawtooth', 0.035, i * 0.05));
+      tone(196, 0.28, 'triangle', 0.05, 0);
+      break;
+    case 'tierRainbow':
+      [523, 587, 659, 784, 880, 1046, 1318, 1568].forEach((f, i) => tone(f, 0.16, 'sine', 0.04, i * 0.045));
+      tone(131, 0.34, 'triangle', 0.045, 0);
+      break;
     default:
       break;
   }
@@ -7532,6 +8184,133 @@ function makeFx() {
   };
 }
 
+// ---------- 1.3.0 等阶显示 / 揭示 ----------
+let tierRevealTimer = null;
+let revealGuard = '';
+let lastRevealInfo = null;
+
+function tierBadge(tier) {
+  const t = tierDef(tier);
+  return `<span class="tier-badge tier-${t.id}" data-tier="${t.id}">${t.name}阶 · ${t.title}</span>`;
+}
+
+function tierClass(tier) {
+  return `tier-${tierDef(tier).id}`;
+}
+
+function probPct(v) {
+  const n = Number(v) || 0;
+  if (n >= 0.1) return `${Math.round(n * 100)}%`;
+  if (n >= 0.01) return `${(n * 100).toFixed(1)}%`;
+  return `${(n * 100).toFixed(2)}%`;
+}
+
+function tierChanceText(tier, chance, pity) {
+  if (pity) return `保底提升至 ${tierDef(tier).name}阶（原概率 ${probPct(chance)}）`;
+  return `出现概率 ${probPct(chance)}`;
+}
+
+function tierEffectLine(tier) {
+  const t = tierDef(tier);
+  let line = `等阶 ${t.name}·${t.title}：${t.desc}`;
+  if (t.id === 'red') line += '；符文【破晓】残血增伤 +12%';
+  if (t.id === 'rainbow') line += '；符文【万象】每 5 秒回血 1%、受伤 -3%';
+  return line;
+}
+
+function hideTierReveal() {
+  if (tierRevealTimer) clearTimeout(tierRevealTimer);
+  tierRevealTimer = null;
+  if (ui.tierReveal) ui.tierReveal.hidden = true;
+}
+
+function showTierReveal(tier, title, sub) {
+  const t = tierDef(tier);
+  if (tierRank(tier) < 4 || !ui.tierReveal) return;
+  lastRevealInfo = { tier: t.id, tierName: t.name, title, sub: sub || '', sfx: t.id === 'gold' ? 'tierGold' : t.id === 'red' ? 'tierRed' : 'tierRainbow', at: Date.now() };
+  const sparks = Array.from({ length: 22 }, (_, i) => {
+    const ang = (Math.PI * 2 * i) / 22 + (i % 3) * 0.11;
+    const dist = 58 + (i % 5) * 22;
+    const dx = Math.round(Math.cos(ang) * dist * 1.7);
+    const dy = Math.round(Math.sin(ang) * dist);
+    const col = i % 4 === 0 ? '#ffffff' : i % 4 === 1 ? '#fbf1d6' : t.color;
+    return `<i class="tier-particle" style="--dx:${dx}px;--dy:${dy}px;--d:${(i % 4) * 0.045}s;background:${col}"></i>`;
+  }).join('');
+  ui.tierReveal.className = `tier-reveal tier-${t.id}`;
+  ui.tierReveal.innerHTML =
+    `<div class="tier-reveal-card">` +
+    `<span class="tier-reveal-kicker">${t.name}阶 · ${t.title} 揭示</span>` +
+    `<strong>${escHtml(title || '')}</strong>` +
+    (sub ? `<small>${escHtml(sub)}</small>` : '') +
+    `</div><div class="tier-particles">${sparks}</div>`;
+  ui.tierReveal.hidden = false;
+  sfx(t.id === 'gold' ? 'tierGold' : t.id === 'red' ? 'tierRed' : 'tierRainbow');
+  if (tierRevealTimer) clearTimeout(tierRevealTimer);
+  tierRevealTimer = setTimeout(() => {
+    ui.tierReveal.hidden = true;
+    tierRevealTimer = null;
+  }, 1800);
+}
+
+function itemDisplayName(opt) {
+  if (!opt) return '';
+  if (opt.name) return opt.name;
+  if (opt.kind === 'relic') return (RELICS[opt.id] && RELICS[opt.id].name) || opt.id;
+  if (opt.kind === 'rune') return (RUNES[opt.id] && RUNES[opt.id].name) || opt.id;
+  if (opt.key && BLESSINGS[opt.key]) return BLESSINGS[opt.key].name;
+  return opt.id || '';
+}
+
+function triggerTierReveal(key, items, sub) {
+  if (key === revealGuard) return;
+  const best = rewardReveal(items);
+  if (!best) return;
+  revealGuard = key;
+  const t = tierDef(best.tier);
+  const src = items.find((o) => (o.tier || 'white') === best.tier);
+  const name = best.name || itemDisplayName(src || best);
+  showTierReveal(best.tier, `${name} · ${t.name}阶`, sub);
+}
+
+function currentRoundForTier() {
+  const g = game;
+  if (!g) return 1;
+  const endless = !!(g.endless || g.pendingEndless);
+  const round = endless ? MAX_ROUNDS + 1 : Math.max(1, g.round);
+  const luck = TIER_LUCK[g.lastFoeTier || 'white'] || 0;
+  return { round, endless, luck };
+}
+
+function tierOddsSummary() {
+  const { round, endless, luck } = currentRoundForTier();
+  const rows = tierTable(round, { endless, luck });
+  return rows.map((r) => `<span class="tier-odds-chip tier-${r.id}">${r.name} ${probPct(r.chance)}</span>`).join('');
+}
+
+function tierOddsRowHtml() {
+  return `<div class="tier-odds-row">${tierOddsSummary()}</div>`;
+}
+
+function tierLegendHtml() {
+  const stages = [
+    ['第 1–3 场', tierTable(1)],
+    ['第 4–7 场', tierTable(4)],
+    ['第 8–12 场', tierTable(8)],
+    ['无尽第 13 层+', tierTable(13, { endless: true })],
+  ];
+  const badges = TIER_IDS.map((id) => tierBadge(id)).join('');
+  const lines = stages
+    .map(([label, rows]) => `<div class="tier-legend-line"><b>${label}</b>：${rows.map((r) => `${r.name} ${probPct(r.chance)}`).join(' · ')}</div>`)
+    .join('');
+  return `<div class="tier-legend"><div class="tier-legend-head">通用等阶（白 &lt; 绿 &lt; 蓝 &lt; 紫 &lt; 金 &lt; 红 &lt; 彩）</div><div class="tier-legend-badges">${badges}</div>${lines}<div class="tier-legend-note">等阶越高效果倍率越高：白×1 / 绿×1.04 / 蓝×1.09 / 紫×1.15 / 金×1.22（+1 层、攻击 +3%）/ 红×1.32（+1 层、攻击 +5%、伤害 +3%，符文【破晓】）/ 彩×1.45（+1 层、攻击 +6%、伤害 +4%、受伤 -3%，符文【万象】）。第 6/10 场保底至少蓝+；击败高阶对手会提高高阶奖励权重。</div></div>`;
+}
+
+function resetReveal() {
+  hideTierReveal();
+  revealGuard = '';
+  lastRevealInfo = null;
+}
+
 function nextSeed() {
   return fixedSeed ?? (((Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0) || 1);
 }
@@ -7552,6 +8331,7 @@ function freshGame() {
   uiKey = '';
   acc = 0;
   game.events = [];
+  resetReveal();
   syncStats();
 }
 
@@ -7572,6 +8352,7 @@ function resetForGame() {
   uiKey = '';
   acc = 0;
   nextPreviewDef = null;
+  resetReveal();
   closeInfo();
 }
 
@@ -7717,7 +8498,7 @@ function payloadClass(id) {
   let html = infoHeroHtml(d.glyph, d.color, d.type, d.blurb);
   html += `<div class="info-section"><b>基础属性</b><div>${d.stats}</div><div>${d.resist}</div></div>`;
   html += `<div class="info-section"><b>主动技 · ${sk.name} <span class="info-tag">冷却 ${sk.cd.toFixed(1)}s</span></b><div>${sk.summary}</div><ul class="info-lines">${sk.lines.map((l) => `<li>${l}</li>`).join('')}</ul></div>`;
-  html += `<div class="info-section"><b>觉醒方向（第 4 / 8 场二选一）</b>${sk.upgrades.map((u) => `<div class="info-row">${iconHtml(u.glyph, u.color, 26, '#f6efdc')}<div class="info-row-body"><strong>${u.name}</strong><small>一阶：${u.lv1}</small><small>二阶：${u.lv2}</small></div></div>`).join('')}</div>`;
+  html += `<div class="info-section"><b>觉醒方向（第 4 / 8 场二选一）</b>${sk.upgrades.map((u) => `<div class="info-row">${iconHtml(u.glyph, u.color, 26, '#f6efdc')}<div class="info-row-body"><strong>${u.name} ${tierBadge(u.tier)}</strong><small>一阶：${u.lv1}</small><small>二阶：${u.lv2}</small></div></div>`).join('')}</div>`;
   html += `<div class="info-section"><b>来源 / 解锁</b><div>${d.source}</div></div>`;
   return { title: `${d.name}`, eyebrow: '职业详情', html };
 }
@@ -7730,7 +8511,7 @@ function payloadSkill(f) {
   let html = infoHeroHtml(c.glyph, c.color, `${d.className} · ${d.role} · 主动技`, `当前冷却 ${d.cd.toFixed(1)} 秒（基础 ${d.baseCd} 秒）${active}`);
   html += `<div class="info-section"><b>完整效果</b><div>${d.summary}</div></div>`;
   html += `<div class="info-section"><b>当前数值与冷却明细</b><ul class="info-lines">${d.lines.map((l) => `<li>${l}</li>`).join('')}</ul></div>`;
-  html += `<div class="info-section"><b>觉醒方向（第 4 / 8 场二选一）</b>${d.upgrades.map((u) => `<div class="info-row">${iconHtml(u.glyph, u.color, 28, '#f6efdc')}<div class="info-row-body"><strong>${u.name}${u.lv ? ` · 已觉醒 Lv${u.lv}` : ''}</strong><small>一阶：${u.lv1}</small><small>二阶：${u.lv2}</small></div></div>`).join('')}</div>`;
+  html += `<div class="info-section"><b>觉醒方向（第 4 / 8 场二选一）</b>${d.upgrades.map((u) => `<div class="info-row">${iconHtml(u.glyph, u.color, 28, '#f6efdc')}<div class="info-row-body"><strong>${u.name}${u.lv ? ` · 已觉醒 Lv${u.lv}` : ''} ${tierBadge(u.tier)}</strong><small>一阶：${u.lv1}</small><small>二阶：${u.lv2}</small></div></div>`).join('')}</div>`;
   html += `<div class="info-section"><b>来源 / 成长</b><div>${d.className}固定主动技；冷却随圣印与专注祝福降低；第 4/8 场觉醒改变效果与视觉。</div></div>`;
   return { title: `${d.name} · 主动技`, eyebrow: '主动技详情', html };
 }
@@ -7753,10 +8534,12 @@ function payloadStatus() {
   return { title: '状态说明', eyebrow: '状态 / 增益 / 减益', html };
 }
 
-function payloadRune(id, f) {
-  const d = runeDetail(f || (game && game.player), id);
+function payloadRune(id, f, opt = null) {
+  const d = runeDetail(f || (game && game.player), id, opt);
   if (!d) return null;
-  let html = infoHeroHtml(id, d.color, d.type, `当前：${d.owned ? `${d.currentGreater ? '大符文' : `Lv${d.currentStacks}`}（${d.currentUnits} 层）` : '尚未拥有'}`, 42);
+  let html = infoHeroHtml(id, d.color, d.type, `${tierBadge(d.tier)} 当前：${d.owned ? `${d.currentGreater ? '大符文' : `Lv${d.currentStacks}`}（${d.currentUnits} 层）` : '尚未拥有'}`, 42);
+  if (opt) html += `<div class="info-section"><b>本次等阶与概率</b><div>${d.tierEffect}</div><div>${tierChanceText(d.tier, opt.tierChance != null ? opt.tierChance : tierProbability(currentRoundForTier().round, d.tier), opt.tierPity)}</div></div>`;
+  else html += `<div class="info-section"><b>等阶与概率</b><div>${d.tierEffect}</div><div class="muted">本局当前抽取概率：</div>${tierOddsRowHtml()}</div>`;
   html += `<div class="info-section"><b>当前效果</b><div>${d.owned ? d.currentEffect : '尚未拥有（获得后生效）'}</div></div>`;
   html += `<div class="info-section"><b>下一层 / 选择后</b><div>${d.nextText}</div><div>${d.mergeHint}</div></div>`;
   html += `<div class="info-section"><b>大符文（3 层合成）</b><div>${d.afterGreaterText}（${d.greaterEffect}；仍占 1 槽，数值 = 3 层 ×2）</div></div>`;
@@ -7764,12 +8547,14 @@ function payloadRune(id, f) {
   return { title: d.name, eyebrow: '符文详情', html };
 }
 
-function payloadRelic(id) {
-  const d = relicDetail(id);
+function payloadRelic(id, opt = null) {
+  const d = relicDetail(id, opt);
   if (!d) return null;
-  let html = infoHeroHtml(id, d.color, d.type, '唯一被动，不占符文槽', 42, '#f6efdc');
+  let html = infoHeroHtml(id, d.color, d.type, `${tierBadge(d.tier)} 唯一被动，不占符文槽`, 42, '#f6efdc');
+  if (opt) html += `<div class="info-section"><b>本次等阶与概率</b><div>${d.tierEffect}</div><div>${tierChanceText(d.tier, opt.tierChance != null ? opt.tierChance : tierProbability(currentRoundForTier().round, d.tier), opt.tierPity)}</div></div>`;
+  else html += `<div class="info-section"><b>等阶与概率</b><div>${d.tierEffect}</div><div class="muted">本局当前抽取概率：</div>${tierOddsRowHtml()}</div>`;
   html += `<div class="info-section"><b>触发条件</b><div>${d.trigger}</div></div>`;
-  html += `<div class="info-section"><b>完整效果 / 数值</b><div>${d.effect}</div><div class="muted">${d.desc}</div></div>`;
+  html += `<div class="info-section"><b>完整效果 / 数值</b><div>${d.effect}</div><div class="muted">${d.desc}；等阶会按倍率放大数值效果${tierRank(d.tier) >= 4 ? '并附额外词条' : ''}</div></div>`;
   html += `<div class="info-section"><b>来源 / 解锁</b><div>${d.source}</div></div>`;
   return { title: d.name, eyebrow: '遗物详情', html };
 }
@@ -7778,7 +8563,10 @@ function payloadBlessing(opt) {
   const f = game && game.player;
   const d = blessingDetail(f, opt);
   if (!d) return null;
-  let html = infoHeroHtml(d.key, d.color, d.type, d.desc, 42);
+  let html = infoHeroHtml(d.key, d.color, d.type, `${tierBadge(d.tier)} ${d.desc}`, 42);
+  const poolN = Math.max(2, (game && game.blessPool && game.blessPool.length) || 10);
+  const poolOdds = `初始祝福池 2 选 1：单个祝福出现概率约 ${probPct(Math.min(1, 2 / poolN))}（当前池共 ${poolN} 项，未解锁项不入池）`;
+  html += `<div class="info-section"><b>等阶与概率</b><div>${d.tierEffect}</div><div class="muted">${poolOdds}</div></div>`;
   html += `<div class="info-section"><b>完整效果</b><ul class="info-lines">${d.lines.map((l) => `<li>${l}</li>`).join('')}</ul></div>`;
   if (d.rune) {
     html += `<div class="info-section"><b>符文层数与合成</b><div>当前：${d.rune.owned ? d.rune.currentEffect : '未拥有'}</div><div>${d.rune.mergeHint}</div><div>大符文：${d.rune.greaterEffect}</div></div>`;
@@ -7792,9 +8580,9 @@ function payloadBuild(f) {
   if (!d) return null;
   let html = infoHeroHtml(d.glyph, d.color, d.type, `构筑评分 ${d.summary.rating} · 基础攻击 ${d.summary.atk.toFixed(1)} · 生命 ${d.summary.maxHp}`, 44);
   html += `<div class="info-section"><b>主动技 · ${d.skill.name} <span class="info-tag">冷却 ${d.skill.cd.toFixed(1)}s</span></b><div>${d.skill.summary}</div></div>`;
-  html += `<div class="info-section"><b>觉醒（${d.awakenings.length}）</b>${d.awakenings.length ? d.awakenings.map((a) => `<div class="info-row">${iconHtml(a.glyph, a.color, 24, '#f6efdc')}<div class="info-row-body"><strong>${a.name} Lv${a.lv}</strong><small>${a.desc}</small></div></div>`).join('') : '<div class="muted">尚未觉醒（第 4 / 8 场胜利后二选一）</div>'}</div>`;
-  html += `<div class="info-section"><b>符文槽（${d.runes.length}/6 · 总层数 ${d.summary.totalUnits} · 大符文 ${d.summary.greaterCount}）</b>${d.runes.length ? d.runes.map((r) => `<div class="info-row">${iconHtml(r.id, r.color, 26, r.currentGreater ? '#fbf1d6' : '#f2efe6')}<div class="info-row-body"><strong>${r.name} ${r.currentGreater ? '· 大符文' : `Lv${r.currentStacks}`}<span class="info-tag">${r.currentUnits} 层</span></strong><small>当前：${r.currentEffect}</small><small>${r.currentGreater ? '已满层（6 单位）' : r.nextText}</small><small class="muted">${r.mergeHint}</small></div></div>`).join('') : '<div class="muted">尚未获得符文</div>'}</div>`;
-  html += `<div class="info-section"><b>遗物（${d.relics.length}）</b>${d.relics.length ? d.relics.map((r) => `<div class="info-row">${iconHtml(r.id, r.color, 26, '#f6efdc')}<div class="info-row-body"><strong>${r.name}</strong><small>触发：${r.trigger}</small><small>${r.effect}</small></div></div>`).join('') : '<div class="muted">尚未获得遗物</div>'}</div>`;
+  html += `<div class="info-section"><b>觉醒（${d.awakenings.length}）</b>${d.awakenings.length ? d.awakenings.map((a) => `<div class="info-row">${iconHtml(a.glyph, a.color, 24, '#f6efdc')}<div class="info-row-body"><strong>${a.name} Lv${a.lv} ${tierBadge(a.tier)}</strong><small>${a.desc}</small></div></div>`).join('') : '<div class="muted">尚未觉醒（第 4 / 8 场胜利后二选一）</div>'}</div>`;
+  html += `<div class="info-section"><b>符文槽（${d.runes.length}/6 · 总层数 ${d.summary.totalUnits} · 大符文 ${d.summary.greaterCount}）</b>${d.runes.length ? d.runes.map((r) => `<div class="info-row">${iconHtml(r.id, r.color, 26, r.currentGreater ? '#fbf1d6' : '#f2efe6')}<div class="info-row-body"><strong>${r.name} ${r.currentGreater ? '· 大符文' : `Lv${r.currentStacks}`} ${tierBadge(r.tier)}<span class="info-tag">${r.currentUnits} 层</span></strong><small>当前：${r.currentEffect}</small><small>${r.currentGreater ? '已满层（6 单位）' : r.nextText}</small><small class="muted">${r.mergeHint}</small></div></div>`).join('') : '<div class="muted">尚未获得符文</div>'}</div>`;
+  html += `<div class="info-section"><b>遗物（${d.relics.length}）</b>${d.relics.length ? d.relics.map((r) => `<div class="info-row">${iconHtml(r.id, r.color, 26, '#f6efdc')}<div class="info-row-body"><strong>${r.name} ${tierBadge(r.tier)}</strong><small>触发：${r.trigger}</small><small>${r.effect}</small></div></div>`).join('') : '<div class="muted">尚未获得遗物</div>'}</div>`;
   html += `<div class="info-section"><b>来源 / 成长</b><div>每场胜利三选一 + 第 4/8 场觉醒 + 第 6/10 场保底（遗物或大符文）。</div></div>`;
   return { title: d.name, eyebrow: '当前构筑详情', html };
 }
@@ -7808,7 +8596,8 @@ function payloadEnemy(def, live = false) {
     d = enemyInfo(def, null);
   }
   if (!d) return null;
-  let html = infoHeroHtml(d.glyph, d.color, d.type, d.trait, 44, '#f6efdc');
+  let html = infoHeroHtml(d.glyph, d.color, d.type, `${tierBadge(d.tier)} ${d.trait}`, 44, '#f6efdc');
+  html += `<div class="info-section"><b>等阶个体 / 词缀 / 奖励</b><div>${d.tierName}阶·${d.tierTitle}：${d.tierDesc}</div><div>词缀：${d.affix || d.style || '无'}（击败后奖励等阶权重 +${Math.round((d.tierLuck || 0) * 100)}%，高阶词缀个体更高）</div></div>`;
   html += `<div class="info-section"><b>战斗定位 / 数值</b><div>流派：${d.style || '普通'} ｜ 起手：${d.opening || '—'}</div><div>${d.stats}</div><div class="muted">${d.titleText ? d.titleText + ' · ' : ''}对手护盾/治疗为玩家的 40%，技能冷却为玩家的 1.15–1.6 倍。</div></div>`;
   html += `<div class="info-section"><b>对手主动技 · ${d.skill.name} <span class="info-tag">冷却约 ${d.skill.cd.toFixed(1)}s</span></b><div>${d.skill.summary}</div></div>`;
   html += `<div class="info-section"><b>关键被动 / 机制</b>${d.passives.length ? `<ul class="info-lines">${d.passives.map((p) => `<li>${p}</li>`).join('')}</ul>` : '<div class="muted">无额外被动（仅基础普攻与主动技）。</div>'}</div>`;
@@ -7827,7 +8616,8 @@ function payloadAwakening(opt) {
   const f = game && game.player;
   const sk = f ? skillDetails(f) : null;
   const cur = sk ? sk.upgrades.find((u) => u.id === opt.id) : null;
-  let html = infoHeroHtml(opt.glyph || CLASSES[opt.cls].glyph, opt.color || '#e8a417', `主动技觉醒 · ${CLASSES[opt.cls].name} · ${opt.to === 2 ? '二阶' : '一阶'}`, `当前 Lv${opt.from || 0} → 选择后 Lv${opt.to}`, 42);
+  let html = infoHeroHtml(opt.glyph || CLASSES[opt.cls].glyph, opt.color || '#e8a417', `主动技觉醒 · ${CLASSES[opt.cls].name} · ${opt.to === 2 ? '二阶' : '一阶'} · ${tierDef(opt.tier).name}阶·${tierDef(opt.tier).title}`, `${tierBadge(opt.tier)} 当前 Lv${opt.from || 0} → 选择后 Lv${opt.to}`, 42);
+  html += `<div class="info-section"><b>等阶与强化分级</b><div>${tierDef(opt.tier).name}·${tierDef(opt.tier).title}：${tierDef(opt.tier).desc}；一阶 → 二阶为效果强化分级，二阶数值/机制更强。</div></div>`;
   html += `<div class="info-section"><b>觉醒效果（Lv${opt.to}）</b><div>${opt.desc}</div></div>`;
   if (cur) {
     html += `<div class="info-section"><b>两条觉醒路线</b><ul class="info-lines"><li><b>${cur.name}</b> 一阶：${cur.lv1}</li><li><b>${cur.name}</b> 二阶：${cur.lv2}</li></ul></div>`;
@@ -8593,11 +9383,11 @@ function takeAwakening(index) {
 function stateTextFor(opt) {
   if (opt.kind === 'relic') return '遗物 · 唯一被动 · 立刻生效';
   const p = game.player;
-  const pv = previewRunePick(p, opt.id);
+  const pv = previewRuneOption(p, opt.id ? { ...opt, tier: opt.tier || 'white' } : opt);
   opt.preview = pv;
   if (pv.isNew) {
     const slot = p.runes.length + 1;
-    return pv.to > 1 ? `新符文（第 ${slot} 槽）· 双生符文使其直接视为 ${pv.to} 层` : `新符文（第 ${slot} 槽）`;
+    return pv.to > 1 ? `新符文（第 ${slot} 槽）· 等阶/双生使其直接视为 ${pv.to} 层` : `新符文（第 ${slot} 槽）`;
   }
   if (pv.greater) return `已有 ${pv.from} 层 → 选它合成大符文（${pv.to} 倍单层，占 1 槽）`;
   return `已有 ${pv.from} 层 → 升到 ${pv.to} 层`;
@@ -8627,18 +9417,20 @@ function buildCurrentBuild() {
   for (let i = 0; i < 6; i++) {
     const slot = p.runes[i];
     if (slot) {
+      const td = tierDef(slot.tier || 'white');
       const cell = document.createElement('button');
       cell.type = 'button';
-      cell.className = 'build-slot' + (slot.greater ? ' greater' : '');
+      cell.className = 'build-slot ' + tierClass(slot.tier || 'white') + (slot.greater ? ' greater' : '');
       cell.dataset.id = slot.id;
+      cell.dataset.tier = td.id;
       const cv = document.createElement('canvas');
       cell.appendChild(cv);
       const tag = document.createElement('i');
       tag.textContent = slot.greater ? '大' : `×${slot.stacks}`;
       cell.appendChild(tag);
-      cell.title = `${RUNES[slot.id].name}${slot.greater ? '（大符文）' : ` ×${slot.stacks}`} · 点击/长按看完整说明`;
+      cell.title = `${RUNES[slot.id].name}${td.rank > 0 ? `（${td.name}阶·${td.title}）` : ''}${slot.greater ? '（大符文）' : ` ×${slot.stacks}`} · 点击/长按看完整说明`;
       strip.appendChild(cell);
-      paintIcon(cv, slot.id, RUNES[slot.id].color, 24, slot.greater ? '#fbf1d6' : '#f2efe6');
+      paintIcon(cv, slot.id, RUNES[slot.id].color, 24, td.rank > 0 ? td.bg : slot.greater ? '#fbf1d6' : '#f2efe6');
       cell.addEventListener('click', () => showPayload(payloadRune(slot.id, p)));
       barLongPress(cell, () => payloadRune(slot.id, p));
     } else {
@@ -8649,15 +9441,18 @@ function buildCurrentBuild() {
     }
   }
   for (const id of p.relics) {
+    const rt = relicTier(p, id);
+    const td = tierDef(rt);
     const cell = document.createElement('button');
     cell.type = 'button';
-    cell.className = 'build-slot relic';
+    cell.className = 'build-slot relic ' + tierClass(rt);
     cell.dataset.id = id;
+    cell.dataset.tier = td.id;
     const cv = document.createElement('canvas');
     cell.appendChild(cv);
-    cell.title = `${RELICS[id].name} · 点击/长按看触发与效果`;
+    cell.title = `${RELICS[id].name}${td.rank > 0 ? `（${td.name}阶·${td.title}）` : ''} · 点击/长按看触发与效果`;
     strip.appendChild(cell);
-    paintIcon(cv, id, RELICS[id].color, 24, '#f6efdc');
+    paintIcon(cv, id, RELICS[id].color, 24, td.rank > 0 ? td.bg : '#f6efdc');
     cell.addEventListener('click', () => showPayload(payloadRelic(id)));
     barLongPress(cell, () => payloadRelic(id));
   }
@@ -8674,22 +9469,24 @@ function buildAwaken() {
   const cls = CLASSES[g.player.cls];
   const stage = stageOfRound(g.round);
   ui.awakenTitle.textContent = `${cls.name} · 主动技觉醒`;
-  ui.awakenSub.textContent = `你通过了${stage ? stage.name : `第 ${g.round} 场`}！在下列两个觉醒方向中二选一（第 4 场为一阶，第 8 场可升二阶或转修另一方向），觉醒会改变主动技效果与视觉。当前生命 ${Math.ceil(g.player.hp)}/${g.player.maxHp}。`;
+  ui.awakenSub.textContent = `你通过了${stage ? stage.name : `第 ${g.round} 场`}！在下列两个觉醒方向中二选一（第 4 场为一阶，第 8 场可升二阶或转修另一方向）；觉醒路线带等阶标识，一阶 → 二阶为强化分级。当前生命 ${Math.ceil(g.player.hp)}/${g.player.maxHp}。`;
   ui.awakenOptions.innerHTML = '';
   g.awakenOptions.forEach((opt, i) => {
+    const td = tierDef(opt.tier);
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'awaken-card';
+    btn.className = 'awaken-card ' + tierClass(opt.tier);
     btn.dataset.choice = String(i);
     btn.dataset.id = opt.id;
     btn.dataset.level = String(opt.to);
+    btn.dataset.tier = td.id;
     const lvLine = opt.from > 0 ? `Lv${opt.from} → Lv${opt.to}（进阶）` : `新觉醒 · Lv${opt.to}（一阶）`;
     btn.innerHTML =
-      iconHtml(opt.glyph, opt.color, 46, '#fbf1d6', 'awaken-icon') +
-      `<span class="awaken-body"><strong>${opt.name}</strong><em>${lvLine}</em><small>${opt.desc}</small></span><kbd>${i + 1}</kbd>`;
+      iconHtml(opt.glyph, opt.color, 46, td.bg || '#fbf1d6', 'awaken-icon') +
+      `<span class="awaken-body"><strong>${opt.name} ${tierBadge(opt.tier)}</strong><em>${lvLine} · ${td.name}阶 ${td.title}</em><small>${opt.desc}</small></span><kbd>${i + 1}</kbd>`;
     btn.addEventListener('click', () => takeAwakening(i));
     bindLongPress(btn, () => payloadAwakening(opt));
-    btn.title = `${opt.name} · 长按/右键查看觉醒与技能数值`;
+    btn.title = `${opt.name}（${td.name}阶·${td.title}）· 长按/右键查看觉醒与技能数值`;
     ui.awakenOptions.appendChild(btn);
   });
   paintInside(ui.awakenOptions);
@@ -8699,7 +9496,7 @@ function buildReward() {
   const g = game;
   const p = g.player;
   ui.rewardTitle.textContent = g.pendingEndless ? `第 ${g.round} 场胜利 · 开启无尽` : g.endless ? `无尽第 ${g.round} 层通过` : `第 ${g.round} 场胜利`;
-  const healTxt = g.lastWinHeal > 0 ? `回复 ${g.lastWinHeal} 点生命（18%）` : '生命已满';
+  const healTxt = g.lastWinHeal > 0 ? `回复 ${g.lastWinHeal} 点生命（26%）` : '生命已满';
   const clsName = CLASSES[p.cls].name;
   const nextTxt = g.pendingEndless ? '选一项强化，进入无尽第 13 层（层数 = 得分）' : g.endless ? `选一项强化，进入无尽第 ${g.round + 1} 层` : `选一项强化，进入第 ${g.round + 1} 场`;
   ui.rewardSub.textContent = `${healTxt} · 当前 ${clsName} 生命 ${Math.ceil(p.hp)}/${p.maxHp} · ${nextTxt}`;
@@ -8708,36 +9505,47 @@ function buildReward() {
     ui.rewardLast.textContent = lb ? `上场：${lb.time.toFixed(1)} 秒 · 造成 ${Math.round(lb.damageDealt || 0)} · 承伤 ${Math.round(lb.damageTaken || 0)} · 回复 ${Math.round(lb.heals || 0)} · 连击最高 ${lb.maxCombo || 0}` : '';
   }
   buildCurrentBuild();
-  const greaterOpts = g.rewardOptions.filter((o) => o.kind === 'rune' && previewRunePick(p, o.id).greater).map((o) => RUNES[o.id].name);
-  const stackOpts = g.rewardOptions.filter((o) => o.kind === 'rune' && !previewRunePick(p, o.id).greater && !previewRunePick(p, o.id).isNew).map((o) => `${RUNES[o.id].name}×${previewRunePick(p, o.id).to}`);
+  const greaterOpts = g.rewardOptions.filter((o) => o.kind === 'rune' && previewRuneOption(p, o).greater).map((o) => RUNES[o.id].name);
+  const stackOpts = g.rewardOptions.filter((o) => o.kind === 'rune' && !previewRuneOption(p, o).greater && !previewRuneOption(p, o).isNew).map((o) => `${RUNES[o.id].name}×${previewRuneOption(p, o).to}`);
   let hint;
   if (greaterOpts.length) hint = `合成提示：选择【${greaterOpts.join(' / ')}】可合成大符文（数值 ×2，仍占 1 槽）！`;
   else if (stackOpts.length) hint = `叠层提示：${stackOpts.join('、')} 可继续叠层；同名叠到 3 层合成大符文。`;
-  else hint = '三选一：约 70% 符文 / 30% 遗物，三项不重复；同名符文叠到 3 层合成大符文（数值 ×2）。';
-  if (g.rewardGuaranteed) hint = `保底：第 6/10 场必出遗物或可合成大符文！` + hint;
+  else hint = '三选一：等阶 白<绿<蓝<紫<金<红<彩 加权（卡面显示概率，长按看等阶详情）；金/红/彩带额外层数、词条或独特效果。';
+  if (g.rewardGuaranteed) hint = `保底：第 6/10 场必出蓝+ 等阶，且至少出遗物或可合成大符文！` + hint;
   ui.rewardHint.textContent = hint;
   const nextRound = g.pendingEndless ? MAX_ROUNDS + 1 : g.round + 1;
   const nextEndless = !!(g.endless || g.pendingEndless || nextRound > MAX_ROUNDS);
   const nd = enemyDefFor(nextRound, g.rules, nextEndless);
   nextPreviewDef = nd;
   if (ui.rewardNext) {
+    const ntd = tierDef(nd.tier);
     ui.rewardNext.dataset.enemy = nd.id;
+    ui.rewardNext.dataset.tier = ntd.id;
     const stageTxt = !nextEndless && stageOfRound(nextRound) && nextRound === stageOfRound(nextRound).from ? ` · 进入${stageOfRound(nextRound).name}` : '';
     ui.rewardNext.innerHTML =
       `<span class="next-tag">${nextEndless ? '下一层' : '下一场'}</span>` +
       `<strong>${nd.name}</strong>` +
+      `${tierBadge(nd.tier)}` +
       `<span class="next-meta">${CLASSES[nd.cls].name} · ${nd.style || (nd.elite ? '精英' : '普通')}${stageTxt}</span>` +
       `<span class="next-detail">对手详情</span>` +
-      `<span class="next-tip">起手：${nd.opening || nd.trait}</span>`;
+      `<span class="next-tip">起手：${nd.opening || nd.trait}${nd.affix ? ` · 词缀：${nd.affix}` : ''}</span>`;
   }
+  const revealTier = (g.rewardOptions || []).map((o) => o.tier || 'white').sort((a, b) => tierRank(b) - tierRank(a))[0] || 'white';
+  const revealSub = `奖励三选一 · 等阶加权 · 最高 ${tierDef(revealTier).name}阶`;
+  const revealKey = `reward|${g.round}|${g.pendingEndless}|${g.endless}|${g.rewardOptions.map((o) => o.kind + o.id + o.tier).join(',')}`;
+  triggerTierReveal(revealKey, g.rewardOptions, revealSub);
   ui.rewardOptions.innerHTML = '';
   g.rewardOptions.forEach((opt, i) => {
+    const tier = opt.tier || 'white';
+    const td = tierDef(tier);
+    const chance = opt.tierChance != null ? opt.tierChance : tierProbability(currentRoundForTier().round, tier, currentRoundForTier());
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'reward-card';
+    btn.className = 'reward-card ' + tierClass(tier);
     btn.dataset.choice = String(i);
     btn.dataset.kind = opt.kind;
     btn.dataset.id = opt.id;
+    btn.dataset.tier = td.id;
     let name;
     let kindLine;
     let stateLine;
@@ -8747,43 +9555,45 @@ function buildReward() {
     let glyph;
     if (opt.kind === 'relic') {
       const r = RELICS[opt.id];
-      const d = relicDetail(opt.id);
+      const d = relicDetail(opt.id, opt);
       name = r.name;
       kindLine = '遗物 · 唯一被动';
       stateLine = stateTextFor(opt);
-      effect = `触发：${d.trigger}；效果：${d.effect}`;
-      extra = `<b>完整说明</b>：${r.desc}`;
+      effect = `触发：${d.trigger}；效果：${d.effect}（等阶 ×${tierMul(tier)}）`;
+      extra = `<b>${d.tierEffect}</b><br>${r.desc}`;
       color = r.color;
       glyph = opt.id;
     } else {
       const r = RUNES[opt.id];
-      const pv = previewRunePick(p, opt.id);
-      const d = runeDetail(p, opt.id);
+      const pv = previewRuneOption(p, opt);
+      const d = runeDetail(p, opt.id, opt);
       name = r.name;
       kindLine = `符文 · ${r.physicalOnly ? '物理职业' : '通用'}`;
       stateLine = stateTextFor(opt);
-      effect = `选择后（${pv.to} 层）：${runeEffectText(opt.id, pv.to)}`;
+      effect = `选择后（${pv.to} 层，${td.name}阶）：${runeEffectText(opt.id, pv.to, tier)}`;
       const curLine = d.owned ? `当前（${d.currentUnits} 层）：${d.currentEffect}` : '当前：未拥有';
-      const mergeLine = pv.greater ? `合成大符文：${runeEffectText(opt.id, 6)}（数值 ×2，占 1 槽）` : `大符文（3 层合成）：${runeEffectText(opt.id, 6)}`;
-      extra = `<b>${curLine}</b><br>${mergeLine}`;
+      const mergeLine = pv.greater ? `合成大符文（${td.name}阶）：${runeEffectText(opt.id, 6, tier)}（数值 ×2，占 1 槽）` : `大符文（3 层合成，${td.name}阶）：${runeEffectText(opt.id, 6, tier)}`;
+      extra = `<b>${d.tierEffect}</b><br>${curLine}<br>${mergeLine}`;
       color = r.color;
       glyph = opt.id;
       if (pv.greater) btn.classList.add('is-greater');
+      // 等阶效果主要写在 extra 中，避免重复撑高
+      extra = `<b>${td.name}阶·${td.title}（×${tierMul(tier)}${td.extraStacks ? '·额外+' + td.extraStacks + '层' : ''}${td.id === 'red' ? '·破晓' : td.id === 'rainbow' ? '·万象' : ''}）</b><br>${curLine}<br>${mergeLine}`;
     }
     btn.innerHTML =
       `<canvas class="opt-icon" aria-hidden="true"></canvas>` +
       `<span class="opt-body">` +
-      `<strong>${name} <small>${kindLine}</small></strong>` +
-      `<em class="opt-state">${stateLine}</em>` +
+      `<strong>${name} ${tierBadge(tier)} <small>${kindLine}</small></strong>` +
+      `<em class="opt-state">${tierChanceText(tier, chance, opt.tierPity)} · ${stateLine}</em>` +
       `<small class="opt-effect">${effect}</small>` +
       `<small class="opt-extra">${extra}</small>` +
       `</span>` +
       `<kbd>${i + 1}</kbd>`;
     btn.addEventListener('click', () => takeReward(i));
-    bindLongPress(btn, () => (opt.kind === 'relic' ? payloadRelic(opt.id) : payloadRune(opt.id, p)));
-    btn.title = `${name} · 点击选择 · 长按/右键看完整详情`;
+    bindLongPress(btn, () => (opt.kind === 'relic' ? payloadRelic(opt.id, opt) : payloadRune(opt.id, p, opt)));
+    btn.title = `${name}（${td.name}阶·${td.title}，${tierChanceText(tier, chance, opt.tierPity)}）· 点击选择 · 长按/右键看等阶与概率详情`;
     ui.rewardOptions.appendChild(btn);
-    paintIcon(btn.querySelector('canvas'), glyph, color, 42, opt.kind === 'relic' ? '#f6efdc' : '#f2efe6');
+    paintIcon(btn.querySelector('canvas'), glyph, color, 42, td.rank > 0 ? td.bg : opt.kind === 'relic' ? '#f6efdc' : '#f2efe6');
   });
 }
 
@@ -8796,37 +9606,48 @@ function buildBlessing() {
   if (!g.blessings || !g.player) return;
   const cls = CLASSES[g.player.cls];
   const cfg = g.daily;
+  const poolSize = Math.max(2, (g.blessPool && g.blessPool.length) || 10);
+  const singleChance = Math.min(1, 2 / poolSize);
   ui.blessingTitle.textContent = cfg ? `每日挑战 · ${cls.name}` : `${cls.name} · 初始祝福`;
   ui.blessingSub.textContent = cfg
     ? `${cfg.date} ${cfg.name}：${cfg.desc}。${cfg.goal}。每日 12 场；重打只刷新最佳，不再发首次星辉。`
-    : '在祭坛前二选一：开局符文（占 1 槽）或属性祝福（不占槽），卡内显示选择后的属性变化；选定后进入第 1 场。';
+    : '在祭坛前二选一：符文祝福（占 1 槽）或属性祝福（不占槽），每项带等阶（白→彩，等阶越高越强）；卡内显示等阶、出现概率与选择后属性变化。';
   ui.blessingOptions.innerHTML = '';
   g.blessings.forEach((opt, i) => {
+    const td = tierDef(opt.tier);
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'blessing-card';
+    btn.className = 'blessing-card ' + tierClass(opt.tier);
     btn.dataset.choice = String(i);
     btn.dataset.kind = opt.kind;
     btn.dataset.key = opt.key;
+    btn.dataset.tier = td.id;
     const bd = blessingDetail(g.player, opt);
-    const kindLine = opt.kind === 'rune' ? `初始符文 · ${RUNES[opt.id].name}` : '属性祝福 · 不占槽';
+    const kindLine = opt.kind === 'rune' ? `初始符文 · ${RUNES[opt.id].name} · ${td.name}阶` : `属性祝福 · 不占槽 · ${td.name}阶`;
     const compare = bd.diffs && bd.diffs.length ? bd.diffs.join('；') : '';
     const extra = bd.rune ? (bd.rune.owned ? bd.rune.nextText : bd.rune.mergeHint) : '';
     btn.innerHTML =
-      `<span class="blessing-sigil"><canvas aria-hidden="true"></canvas></span>` +
+      `<span class="blessing-sigil" style="border-color:${td.color}"><canvas aria-hidden="true"></canvas></span>` +
       `<kbd class="blessing-key">${i + 1}</kbd>` +
+      `<span class="blessing-tier">${tierBadge(opt.tier)}<i class="blessing-odds">出现概率 ${probPct(singleChance)}</i></span>` +
       `<strong class="blessing-name">${opt.name}</strong>` +
       `<em class="blessing-kind">${kindLine}</em>` +
       `<small class="blessing-desc">${opt.desc}</small>` +
+      `<span class="blessing-extra">${td.name}·${td.title}：${td.desc}${tierRank(td.id) >= 4 ? ' · 高阶额外词条' : ''}</span>` +
       (compare ? `<span class="blessing-compare">选择后：${compare}</span>` : '') +
       (extra ? `<span class="blessing-extra">${extra}</span>` : '') +
       `<span class="blessing-pick">选择此祝福</span>`;
     btn.addEventListener('click', () => pickBlessing(i));
     bindLongPress(btn, () => payloadBlessing(opt));
-    btn.title = `${opt.name} · 长按/右键看完整效果与符文合成`;
+    btn.title = `${opt.name}（${td.name}阶·${td.title}，出现概率 ${probPct(singleChance)}）· 长按/右键看等阶、概率与完整效果`;
     ui.blessingOptions.appendChild(btn);
-    paintIcon(btn.querySelector('canvas'), blessingGlyph(opt), opt.color, 54, '#fbf1d6');
+    paintIcon(btn.querySelector('canvas'), blessingGlyph(opt), opt.color, 54, td.rank > 0 ? td.bg : '#fbf1d6');
   });
+  const revealKey = `bless|${cls}|${g.daily ? g.daily.date : ''}|${g.blessings.map((o) => o.key + o.tier).join(',')}|${g.rerollsLeft}`;
+  const best = rewardReveal(g.blessings);
+  if (best) {
+    triggerTierReveal(revealKey, g.blessings, `初始祝福 · 出现概率 ${probPct(singleChance)}`);
+  }
   const unlocked = profile.unlocks.blessingReroll;
   ui.btnBlessingReroll.disabled = !(g.rerollsLeft > 0);
   ui.btnBlessingReroll.textContent = g.rerollsLeft > 0
@@ -8967,6 +9788,9 @@ function buildCodex() {
   ui.codexList.innerHTML = '';
   ui.codexTitle.textContent = { runes: '符文图鉴', relics: '遗物图鉴', foes: '对手图鉴', achievements: '成就与称号' }[codexTab];
   if (codexTab === 'runes') {
+    const legend = document.createElement('div');
+    legend.innerHTML = tierLegendHtml();
+    ui.codexList.appendChild(legend.firstChild);
     const seen = profile.codex.runes || [];
     RUNE_IDS.forEach((id) => {
       const r = RUNES[id];
@@ -8979,7 +9803,8 @@ function buildCodex() {
         ? `<canvas class="codex-icon" aria-hidden="true"></canvas>` +
           `<span class="codex-body"><strong>${r.name} <small>${r.physicalOnly ? '仅物理职业' : '通用'} · 可叠 3 层</small></strong>` +
           `<small>每层：${r.per}</small>` +
-          `<small class="codex-greater">大符文（3 层合成）：${runeEffectText(id, 6)}</small></span>`
+          `<small class="codex-greater">大符文（3 层合成）：${runeEffectText(id, 6)}</small>` +
+          `<small class="codex-tier-line">等阶：奖励/祝福可出 白→彩 强化版；金+ 额外 +1 层与词条，红阶【破晓】残血 +12%，彩阶【万象】回血/减伤。</small></span>`
         : `<canvas class="codex-icon" aria-hidden="true"></canvas>` +
           `<span class="codex-body"><strong>？？？ <small>尚未发现</small></strong><small>在祝福或奖励中获得该符文后解锁。</small></span>`;
       ui.codexList.appendChild(row);
@@ -8990,9 +9815,12 @@ function buildCodex() {
     });
     const note = document.createElement('p');
     note.className = 'codex-note';
-    note.textContent = `已发现 ${seen.length}/${RUNE_IDS.length} 种符文。同名符文叠到 3 层自动合成大符文：占 1 个槽，数值 = 3 层 ×2（即 6 倍单层）。最多 6 个符文槽；已是大符文的同名符文不再出现。`;
+    note.textContent = `已发现 ${seen.length}/${RUNE_IDS.length} 种符文。同名符文叠到 3 层自动合成大符文：占 1 个槽，数值 = 3 层 ×2；等阶倍率（白→彩）乘在符文效果上，金/红/彩获取额外 +1 层。最多 6 槽；已是大符文的同名符文不再出现。`;
     ui.codexList.appendChild(note);
   } else if (codexTab === 'relics') {
+    const legend = document.createElement('div');
+    legend.innerHTML = tierLegendHtml();
+    ui.codexList.appendChild(legend.firstChild);
     const seen = profile.codex.relics || [];
     RELIC_IDS.forEach((id) => {
       const r = RELICS[id];
@@ -9003,7 +9831,8 @@ function buildCodex() {
       row.dataset.seen = known ? '1' : '0';
       row.innerHTML = known
         ? `<canvas class="codex-icon" aria-hidden="true"></canvas>` +
-          `<span class="codex-body"><strong>${r.name} <small>遗物 · 唯一被动</small></strong><small>触发：${r.trigger || '常驻'}；${r.effect || r.desc}</small><small class="codex-greater">${r.desc}</small></span>`
+          `<span class="codex-body"><strong>${r.name} <small>遗物 · 唯一被动</small></strong><small>触发：${r.trigger || '常驻'}；${r.effect || r.desc}</small><small class="codex-greater">${r.desc}</small>` +
+          `<small class="codex-tier-line">等阶：白→彩；金+ 附额外攻击/伤害词条，等阶倍率放大遗物数值。</small></span>`
         : `<canvas class="codex-icon" aria-hidden="true"></canvas>` +
           `<span class="codex-body"><strong>？？？ <small>尚未发现</small></strong><small>在奖励或面对持有者时解锁。</small></span>`;
       ui.codexList.appendChild(row);
@@ -9014,9 +9843,12 @@ function buildCodex() {
     });
     const note = document.createElement('p');
     note.className = 'codex-note';
-    note.textContent = `已发现 ${seen.length}/${RELIC_IDS.length} 件遗物。每次胜利三选一：每个选项约 30% 概率是遗物（只出未拥有的），否则是可用符文；三项互不重复；第 6/10 场保底遗物或大符文。`;
+    note.textContent = `已发现 ${seen.length}/${RELIC_IDS.length} 件遗物。每次胜利三选一：约 30% 部件为遗物（只出未拥有的），否则为可用符文；等阶按关卡进度加权（上方为各阶段实测概率），三项互不重复；第 6/10 场保底蓝+ 且至少出遗物或大符文。`;
     ui.codexList.appendChild(note);
   } else if (codexTab === 'foes') {
+    const legend = document.createElement('div');
+    legend.innerHTML = tierLegendHtml();
+    ui.codexList.appendChild(legend.firstChild);
     const seen = profile.codex.opponents || [];
     const seenBase = OPPONENTS.filter((o) => seen.includes(o.id)).length;
     const seenEndless = ENDLESS_FOES.filter((o) => seen.includes(o.id)).length;
@@ -9028,14 +9860,16 @@ function buildCodex() {
       const relicTxt = (o.relics || []).map((k) => RELICS[k].name).join('、') || '无';
       const formTxt = o.form ? `半血变身为${CLASSES[o.form.cls].name}（攻击 ${o.form.base.atk}、攻速 ${o.form.base.speed}、护甲 ${o.form.base.armor}）` : '';
       const row = document.createElement('div');
-      row.className = 'codex-row' + (known ? '' : ' locked') + (endless ? ' endless-foe' : '');
+      const otd = tierDef(o.tier);
+      row.className = 'codex-row ' + tierClass(o.tier) + (known ? '' : ' locked') + (endless ? ' endless-foe' : '');
       row.dataset.id = o.id;
       row.dataset.seen = known ? '1' : '0';
       const label = endless ? `∞${i - OPPONENTS.length + 1}` : `${i + 1}`;
       row.innerHTML = known
         ? `<canvas class="codex-icon" aria-hidden="true"></canvas>` +
-          `<span class="codex-body"><strong>${label}. ${o.name} <small>${c.name} · ${endless ? '无尽流派' : o.elite ? '精英' : '普通'}${o.tag ? ` · ${tagName(o.tag)}伤害` : ''}</small></strong>` +
+          `<span class="codex-body"><strong>${label}. ${o.name} ${tierBadge(o.tier)} <small>${c.name} · ${endless ? '无尽流派' : o.elite ? '精英' : '普通'}${o.tag ? ` · ${tagName(o.tag)}伤害` : ''}</small></strong>` +
           `<small>生命 ${o.hp} · 攻击 ${o.atk} · 攻速 ${o.speed} · 护甲 ${o.armor}${o.dodge ? ` · 闪避 ${pct(o.dodge)}` : ''}</small>` +
+          `<small class="codex-affix">等阶词缀：${o.affix || '无'}（击败后奖励高阶权重 +${Math.round((TIER_LUCK[o.tier] || 0) * 100)}%）</small>` +
           `<small>符文：${runeTxt} ｜ 遗物：${relicTxt}</small>` +
           `<small>${o.trait}${formTxt ? ` ${formTxt}。` : ''}</small></span>`
         : `<canvas class="codex-icon" aria-hidden="true"></canvas>` +
@@ -9048,7 +9882,7 @@ function buildCodex() {
     });
     const note = document.createElement('p');
     note.className = 'codex-note';
-    note.textContent = `已遭遇常规对手 ${seenBase}/${OPPONENTS.length}、无尽流派 ${seenEndless}/${ENDLESS_FOES.length}。常规 12 场分三段，每段末为精英/小首领；无尽第 13 层起 6 种流派轮流出现并持续成长。`;
+    note.textContent = `已遭遇常规对手 ${seenBase}/${OPPONENTS.length}、无尽流派 ${seenEndless}/${ENDLESS_FOES.length}。常规 12 场分三段，每段末为带等阶词缀的精英/首领（第 12 场红阶竞技场之主）；击败金/红/彩等阶对手会提高下一场奖励高阶权重；无尽第 13 层起 6 种流派轮流出现并每 4 层提升对手等阶（最高彩阶）。`;
     ui.codexList.appendChild(note);
   } else {
     const titleBox = document.createElement('div');
@@ -9113,24 +9947,50 @@ function closeShop() {
   sfx('click');
 }
 
+function shopOddsText(item) {
+  if (!item) return '';
+  if (item.id === 'extraReroll') return '紫阶礼品 · 每局初始祝福重选次数 +1（可用时 100% 生效，重选重抽 2 个祝福）';
+  const pool = activeBlessingIds(profile).slice();
+  if (!pool.includes(item.id)) pool.push(item.id);
+  const n = Math.max(2, pool.length);
+  return `解锁后 100% 进入初始祝福池（池 ${n} 项）· 开局 2 选 1 出现概率约 ${probPct(2 / n)}`;
+}
+
+function payloadShop(item) {
+  if (!item) return null;
+  const td = tierDef(item.tier);
+  const html =
+    infoHeroHtml(item.id === 'extraReroll' ? 'hourglass' : item.id, '#c98a12', `星辉兑换 · ${td.name}阶·${td.title}`, item.desc, 42, td.bg) +
+    `<div class="info-section"><b>等阶与概率</b><div>${tierBadge(item.tier)} ${td.name}·${td.title}：${td.desc}</div><div>${shopOddsText(item)}</div></div>` +
+    `<div class="info-section"><b>兑换条件</b><div>花费 ${item.cost} 星辉；${item.id === 'extraReroll' ? '需先解锁「重选祝福」（通关 1 次自动解锁）' : '不卖直接战斗数值，只扩充祝福池'}。</div></div>` +
+    `<div class="info-section"><b>来源</b><div>每日首次完成 +1 星辉；第 4/8/12 场段末各 +1 星辉。</div></div>`;
+  return { title: item.name, eyebrow: '星辉商品详情', html };
+}
+
 function buildShop() {
   if (!ui.shopBalance || !ui.shopList) return;
-  ui.shopBalance.textContent = `当前星辉：${profile.totals.starglow} · 解锁的祝福会进入初始祝福池（不占额外槽位）。`;
+  ui.shopBalance.textContent = `当前星辉：${profile.totals.starglow} · 商品带等阶与概率；解锁的祝福会进入初始祝福池（不占额外槽位）。`;
   ui.shopList.innerHTML = '';
   STARGLOW_SHOP.forEach((item) => {
     const owned = !!profile.unlocks[item.id];
     const needRerollBase = item.id === 'extraReroll' && !profile.unlocks.blessingReroll;
     const canBuy = !owned && !needRerollBase && profile.totals.starglow >= item.cost;
+    const td = tierDef(item.tier);
     const card = document.createElement('div');
-    card.className = 'shop-card';
+    card.className = 'shop-card ' + tierClass(item.tier);
     card.dataset.id = item.id;
+    card.dataset.tier = td.id;
     let btnLabel = `兑换 ${item.cost} 星辉`;
     if (owned) btnLabel = '已解锁';
     else if (needRerollBase) btnLabel = '需先解锁重选';
     card.innerHTML =
-      `<div class="shop-body"><strong>${item.name} <span class="shop-cost">${owned ? '已解锁' : `${item.cost} 星辉`}</span></strong><small>${item.desc}</small></div>` +
+      `<div class="shop-body"><strong>${item.name} ${tierBadge(item.tier)} <span class="shop-cost">${owned ? '已解锁' : `${item.cost} 星辉`}</span></strong>` +
+      `<small>${item.desc}</small>` +
+      `<small class="shop-odds">${shopOddsText(item)}</small>` +
+      `<small class="shop-tierdesc">${td.name}·${td.title}：${td.desc}</small></div>` +
       `<button type="button" class="shop-btn" data-buy="${item.id}" ${canBuy ? '' : 'disabled'}>${btnLabel}</button>`;
     ui.shopList.appendChild(card);
+    bindLongPress(card, () => payloadShop(item));
     const btn = card.querySelector('.shop-btn');
     btn.addEventListener('click', () => {
       if (unlockWithStarglow(profile, item.id)) {
@@ -9164,10 +10024,11 @@ function syncUI(force = false) {
   ui.btnSound.textContent = snd.on ? '♪ 开' : '♪ 关';
   ui.btnSound.setAttribute('aria-pressed', snd.on ? 'true' : 'false');
 
+  if (screen !== 'reward' && screen !== 'blessing') hideTierReveal();
   let key = screen;
-  if (screen === 'reward') key += `|${g.round}|${g.pendingEndless}|${g.endless}|${g.rewardOptions.map((o) => o.kind + o.id).join(',')}|${g.player.hp}|${g.rewardGuaranteed}`;
-  if (screen === 'blessing') key += `|${g.player.cls}|${g.daily ? g.daily.date : ''}|${g.blessings.map((o) => o.key).join(',')}|${g.rerollsLeft}|${profile.unlocks.blessingReroll}|${profile.unlocks.extraReroll}`;
-  if (screen === 'awaken') key += `|${g.round}|${g.player.cls}|${(g.awakenOptions || []).map((o) => o.id + o.to).join(',')}`;
+  if (screen === 'reward') key += `|${g.round}|${g.pendingEndless}|${g.endless}|${g.rewardOptions.map((o) => o.kind + o.id + (o.tier || 'white') + (o.tierPity ? 'P' : '')).join(',')}|${g.player.hp}|${g.rewardGuaranteed}`;
+  if (screen === 'blessing') key += `|${g.player.cls}|${g.daily ? g.daily.date : ''}|${g.blessings.map((o) => o.key + (o.tier || 'white')).join(',')}|${g.rerollsLeft}|${profile.unlocks.blessingReroll}|${profile.unlocks.extraReroll}`;
+  if (screen === 'awaken') key += `|${g.round}|${g.player.cls}|${(g.awakenOptions || []).map((o) => o.id + o.to + (o.tier || '')).join(',')}`;
   if (screen === 'over' || screen === 'won') key += `|${g.mode}|${g.endless}|${g.floor}|${g.score}|${g.wins}|${g.round}|${g.player.cls}|${g.newBest}|${(g.unlockedAchievements || []).join(',')}|${g.stats.damageDealt}|${g.stats.battleTime}`;
   if (screen === 'select') {
     const date = dateKey();
@@ -9442,6 +10303,9 @@ window.__rune = {
   },
   get auto() {
     return autoCast;
+  },
+  get lastReveal() {
+    return lastRevealInfo;
   },
   get view() {
     return view;

@@ -3018,6 +3018,244 @@ button.tb-pile:hover {
     padding: 5px 6px 20px;
   }
 }
+
+/* ============ 1.3 通用七阶等阶视觉 ============ */
+:root {
+  --tier-white: #8a94a0;
+  --tier-green: #2f9e5b;
+  --tier-blue: #1f74c8;
+  --tier-purple: #8657c9;
+  --tier-gold: #c78a10;
+  --tier-red: #e2402f;
+  --tier-rainbow: #b7791f;
+}
+.tier-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1.5px solid currentColor;
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1.35;
+  white-space: nowrap;
+  vertical-align: middle;
+  background: #f4f2ec;
+  color: #5c6570;
+}
+.tier-chip.tier-white { color: #5c6570; border-color: #8a94a0; background: #f4f2ec; }
+.tier-chip.tier-green { color: #1f7340; border-color: #2f9e5b; background: #e4f4ea; }
+.tier-chip.tier-blue { color: #15579c; border-color: #1f74c8; background: #e6f0fb; }
+.tier-chip.tier-purple { color: #5f3aa0; border-color: #8657c9; background: #f1e9fb; }
+.tier-chip.tier-gold { color: #8a5c00; border-color: #c78a10; background: #fdf3d8; box-shadow: 0 0 0 2px rgba(240,179,34,0.22); }
+.tier-chip.tier-red { color: #a82218; border-color: #e2402f; background: #fdebe7; box-shadow: 0 0 0 2px rgba(226,64,47,0.2); }
+.tier-chip.tier-rainbow {
+  color: #7a4400;
+  border-color: #b7791f;
+  background: linear-gradient(100deg, #ffe7d6, #fff4c9, #dff5e3, #dfeafb, #efe2fb);
+  box-shadow: 0 0 0 2px rgba(183,121,31,0.25);
+}
+
+/* 奖励三选一：等阶 / 概率 / 重随 */
+.sheet-reward .loot-line { margin: 2px 0 4px; line-height: 1.45; }
+.reward-odds-line {
+  margin: 0 0 4px;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  line-height: 1.55;
+}
+.reward-odds-line b { color: var(--ink); }
+.reward-options { margin: 8px 0 6px; gap: 10px; }
+.reward-slot { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.reward-card { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.reward-card canvas { display: block; }
+.reward-tier-row { display: inline-flex; align-items: center; gap: 4px; }
+.reward-prob { font-style: normal; font-size: 9px; font-weight: 800; color: var(--ink-soft); white-space: nowrap; }
+.reward-slot .reward-info { top: -2px; right: -3px; }
+.reward-slot.tier-gold .reward-card canvas,
+.reward-slot.tier-red .reward-card canvas,
+.reward-slot.tier-rainbow .reward-card canvas { filter: drop-shadow(0 0 6px rgba(240,179,34,0.45)); }
+.reward-slot.tier-red .reward-card canvas { filter: drop-shadow(0 0 6px rgba(226,64,47,0.45)); }
+.reward-slot.tier-rainbow .reward-card canvas { filter: drop-shadow(0 0 7px rgba(183,121,31,0.5)); }
+.sheet-reward .actions { gap: 8px; align-items: center; }
+.sheet-reward .actions .link-btn { font-size: 10.5px; }
+.sheet-reward .actions .ghost { padding: 5px 11px; font-size: 10.5px; }
+
+/* 祝福 / 试炼等阶 */
+.blessing-meta { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.blessing-card[data-tier="gold"] { border-color: #c78a10; box-shadow: 3px 3px 0 #c78a10; }
+.blessing-card[data-tier="purple"] { border-color: #8657c9; box-shadow: 3px 3px 0 #8657c9; }
+.blessing-card[data-tier="blue"] { border-color: #1f74c8; }
+.trial-tier { display: inline-flex; align-items: center; gap: 3px; }
+.trial-tier em { font-style: normal; font-size: 8.5px; font-weight: 800; color: #8a5c00; }
+.trial-card[data-tier="gold"] { border-color: #c78a10; background: #fff9e8; box-shadow: 2.5px 2.5px 0 #c78a10; }
+.trial-card[data-tier="purple"] { border-color: #8657c9; background: #faf5ff; }
+.trial-card[data-tier="blue"] { border-color: #1f74c8; }
+.trial-card[data-tier="green"] { border-color: #2f9e5b; }
+
+/* 事件等阶 */
+.event-opt .opt-title { display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.event-opt[data-option-tier="gold"] { border-color: #c78a10; }
+.event-opt[data-option-tier="purple"] { border-color: #8657c9; }
+.event-opt[data-option-tier="blue"] { border-color: #1f74c8; }
+.event-opt[data-option-tier="green"] { border-color: #2f9e5b; }
+.sheet-event h2 .tier-chip, .sheet-carddetail h2 .tier-chip, .sheet-detail h2 .tier-chip { margin-left: 4px; }
+
+/* 商店 / 宝箱等阶 */
+.shop-slot.tier-gold canvas,
+.shop-slot.tier-red canvas,
+.shop-slot.tier-rainbow canvas { filter: drop-shadow(0 0 5px rgba(240,179,34,0.4)); }
+.shop-item .rtxt strong { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.treasure-box[data-tier="gold"] .big-icon { border-color: #c78a10; background: #fdf3d8; }
+.treasure-box[data-tier="red"] .big-icon { border-color: #e2402f; background: #fdebe7; }
+.treasure-box[data-tier="rainbow"] .big-icon { border-color: #b7791f; background: linear-gradient(120deg, #fff1dc, #e4f4ea, #e6f0fb, #f1e9fb); }
+
+/* 卡牌详情 overlay */
+.cd-tier-desc {
+  margin: 0 0 6px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  line-height: 1.4;
+}
+
+/* 图鉴等阶表 */
+.comp-card-tier {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  padding: 0 4px;
+  border-radius: 5px;
+  font-size: 8px;
+  font-weight: 800;
+  line-height: 1.35;
+  border: 1px solid currentColor;
+  background: rgba(251,250,245,0.94);
+  pointer-events: none;
+}
+.comp-card-tier.tier-white { color: #5c6570; }
+.comp-card-tier.tier-green { color: #1f7340; }
+.comp-card-tier.tier-blue { color: #15579c; }
+.comp-card-tier.tier-purple { color: #5f3aa0; }
+.comp-card-tier.tier-gold { color: #8a5c00; }
+.comp-card-tier.tier-red { color: #a82218; }
+.comp-card-tier.tier-rainbow { color: #7a4400; }
+.comp-grid .mini-card { position: relative; }
+.tier-table { display: flex; flex-direction: column; gap: 5px; margin-bottom: 9px; }
+.tier-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1.6px solid var(--ink);
+  border-radius: 10px;
+  background: var(--paper);
+  text-align: left;
+  cursor: pointer;
+}
+.tier-row.tier-gold { border-color: #c78a10; background: #fff9e8; }
+.tier-row.tier-red { border-color: #e2402f; background: #fff4f1; }
+.tier-row.tier-rainbow { border-color: #b7791f; background: linear-gradient(100deg, #fff6e6, #f4fbf5, #f1f6ff, #faf3ff); }
+.tier-row.tier-purple { border-color: #8657c9; }
+.tier-row.tier-blue { border-color: #1f74c8; }
+.tier-row.tier-green { border-color: #2f9e5b; }
+.tier-row-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.tier-row-head b { font-size: 10.5px; }
+.tier-row-head em { font-style: normal; font-size: 9.5px; font-weight: 800; color: var(--ink-soft); }
+.tier-row-desc { font-size: 9.8px; font-weight: 700; color: var(--ink-soft); line-height: 1.35; }
+.comp-row .cr-name .tier-chip { margin-right: 3px; }
+
+/* 统一详情卡等阶色边框 */
+.sheet-detail.tier-green { border-color: #2f9e5b; box-shadow: 5px 5px 0 #2f9e5b; }
+.sheet-detail.tier-blue { border-color: #1f74c8; box-shadow: 5px 5px 0 #1f74c8; }
+.sheet-detail.tier-purple { border-color: #8657c9; box-shadow: 5px 5px 0 #8657c9; }
+.sheet-detail.tier-gold { border-color: #c78a10; box-shadow: 5px 5px 0 #c78a10, 0 0 0 5px rgba(240,179,34,0.22); }
+.sheet-detail.tier-red { border-color: #e2402f; box-shadow: 5px 5px 0 #e2402f, 0 0 0 5px rgba(226,64,47,0.2); }
+.sheet-detail.tier-rainbow {
+  border-color: #b7791f;
+  box-shadow: 5px 5px 0 #b7791f, 0 0 0 5px rgba(183,121,31,0.2);
+  background: linear-gradient(160deg, #fffdf6 0%, #fff6e4 45%, #f4f8ff 100%);
+}
+
+/* 金 / 红 / 彩 揭示大横幅 + 粒子（不阻塞点击） */
+.reveal-banner {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  transform: translate(-50%, -50%);
+  z-index: 60;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: min(430px, 86vw);
+  padding: 10px 22px 11px;
+  border-radius: 18px;
+  border: 3px solid #c78a10;
+  background: linear-gradient(100deg, #fff7dd, #ffe6b8 55%, #fff2cf);
+  box-shadow: 0 8px 0 rgba(32,36,42,0.85), 0 0 0 5px rgba(240,179,34,0.35), 0 12px 30px rgba(199,138,16,0.35);
+  animation: reveal-in 2.35s cubic-bezier(0.2, 0.9, 0.25, 1.15) forwards;
+  overflow: visible;
+}
+.reveal-banner[hidden] { display: none; }
+.reveal-banner.tier-red {
+  border-color: #e2402f;
+  background: linear-gradient(100deg, #fff0ec, #ffd7cf 55%, #ffe9e3);
+  box-shadow: 0 8px 0 rgba(32,36,42,0.85), 0 0 0 5px rgba(226,64,47,0.35), 0 12px 34px rgba(226,64,47,0.35);
+}
+.reveal-banner.tier-rainbow {
+  border-color: #b7791f;
+  background: linear-gradient(105deg, #ffe9d8, #fff6c8 28%, #dcf6e4 52%, #dcecff 74%, #f0e2ff);
+  box-shadow: 0 8px 0 rgba(32,36,42,0.85), 0 0 0 5px rgba(183,121,31,0.32), 0 12px 38px rgba(134,87,201,0.32);
+}
+.reveal-body { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1px; position: relative; z-index: 2; }
+.reveal-tier { font-size: 10px; font-weight: 800; letter-spacing: 0.18em; color: #8a5c00; }
+.reveal-banner.tier-red .reveal-tier { color: #a82218; }
+.reveal-banner.tier-rainbow .reveal-tier { color: #7a4400; }
+.reveal-body strong { font-size: 20px; font-weight: 800; color: var(--ink); line-height: 1.15; }
+.reveal-body small { font-size: 10px; font-weight: 700; color: var(--ink-soft); }
+.reveal-sparks { position: absolute; inset: -22px; pointer-events: none; }
+.reveal-sparks i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px;
+  border-radius: 50%;
+  background: #f0b322;
+  transform: rotate(var(--a)) translateY(-14px);
+  animation: reveal-spark 1.1s ease-out infinite;
+  animation-delay: calc(var(--i) * 0.045s);
+}
+.reveal-banner.tier-red .reveal-sparks i { background: #e2402f; }
+.reveal-banner.tier-rainbow .reveal-sparks i:nth-child(3n) { background: #e2402f; }
+.reveal-banner.tier-rainbow .reveal-sparks i:nth-child(3n+1) { background: #2f9e5b; }
+.reveal-banner.tier-rainbow .reveal-sparks i:nth-child(3n+2) { background: #8657c9; }
+@keyframes reveal-in {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.72) rotate(-2deg); }
+  10% { opacity: 1; transform: translate(-50%, -50%) scale(1.06) rotate(0.6deg); }
+  18% { transform: translate(-50%, -50%) scale(1); }
+  82% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -56%) scale(0.96); }
+}
+@keyframes reveal-spark {
+  0% { opacity: 0; transform: rotate(var(--a)) translateY(-18px) scale(0.4); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--a)) translateY(-92px) scale(1.1); }
+}
+
+@media (max-height: 370px) {
+  .reward-options { margin: 6px 0 4px; gap: 8px; }
+  .reward-odds-line { font-size: 9px; }
+  .reveal-body strong { font-size: 17px; }
+  .reveal-banner { padding: 8px 16px 9px; }
+}
 </style>
 </head>
 <body>
@@ -3118,6 +3356,7 @@ button.tb-pile:hover {
   </section>
   <div id="intent-tip" class="intent-tip" hidden></div>
   <div id="hover-tip" class="hover-tip" hidden></div>
+  <div id="reveal-banner" class="reveal-banner" hidden aria-live="polite"></div>
 </main>
 <script>
 (function () {
@@ -3128,8 +3367,8 @@ button.tb-pile:hover {
 // 战斗：能量 3/回合、抽 5 张、手牌上限 8、弃牌堆洗回；格挡 / 力量 / 易伤 / 毒；敌人意图预告循环。
 // 所有随机性来自 g.rng（同种子可完全复现）；所有状态都是可 JSON 序列化的纯数据。
 
-const APP_VERSION = '1.2.0';
-const APP_VERSION_CODE = 5;
+const APP_VERSION = '1.3.0';
+const APP_VERSION_CODE = 6;
 const SAVE_KEY = 'ember-spire-save-v1';
 const BEST_KEY = 'ember-spire-best-v1';
 const META_KEY = 'ember-spire-meta-v1';
@@ -3154,7 +3393,57 @@ const COMBO_SKILL_BLOCK = 1;
 const TRIAL_SKIP_GOLD = 6;
 
 // ============================================================
-// 卡牌数据表（65 张：9 初始牌 + 38 职业/中立池新增 + 原有 + 3 状态/诅咒）
+// 1.3 通用等阶体系：白 < 绿 < 蓝 < 紫 < 金 < 红 < 彩
+// 每阶都有实际玩法差异：
+// - weight：掉落/奖励/事件/商店的权重（红/彩极稀有）
+// - priceMult：商店定价倍率（高阶更贵）
+// - floor：卡牌奖励保底（普通战 ≥绿，精英/Boss ≥蓝；试炼/词缀进一步提升金以上权重）
+// - reveal：金/红/彩 揭示时触发大横幅 + 粒子 + 专属音效
+// - 高阶卡牌/遗物/事件带独特机制；试炼按等阶提高奖励倍率
+// ============================================================
+const TIER_ORDER = ['white', 'green', 'blue', 'purple', 'gold', 'red', 'rainbow'];
+const TIERS = {
+  white: { id: 'white', name: '白', label: '白阶', rank: 0, color: '#8a94a0', bg: '#f4f2ec', weight: 100, priceMult: 0.7, reveal: false, desc: '基础阶：常规数值与稳定产出，是卡牌奖励的下限之外的起步阶。' },
+  green: { id: 'green', name: '绿', label: '绿阶', rank: 1, color: '#2f9e5b', bg: '#e4f4ea', weight: 40, priceMult: 0.9, reveal: false, desc: '普通阶：普通战斗卡牌奖励的保底下限，稳定可靠。' },
+  blue: { id: 'blue', name: '蓝', label: '蓝阶', rank: 2, color: '#1f74c8', bg: '#e6f0fb', weight: 34, priceMult: 1.1, reveal: false, desc: '罕见阶：精英 / Boss 卡牌奖励保底下限，机制更完整。' },
+  purple: { id: 'purple', name: '紫', label: '紫阶', rank: 3, color: '#8657c9', bg: '#f1e9fb', weight: 15, priceMult: 1.35, reveal: false, desc: '史诗阶：强力机制与数值，事件/试炼高奖常见。' },
+  gold: { id: 'gold', name: '金', label: '金阶', rank: 4, color: '#c78a10', bg: '#fdf3d8', weight: 4.5, priceMult: 1.7, reveal: true, desc: '传说阶：机制质变的高阶牌/遗物/事件；揭示时触发大横幅 + 粒子 + 专属音效。' },
+  red: { id: 'red', name: '红', label: '红阶', rank: 5, color: '#e2402f', bg: '#fdebe7', weight: 1.1, priceMult: 2.1, reveal: true, desc: '神话阶：极稀有，独特强力机制；揭示时触发专属红色演出。' },
+  rainbow: { id: 'rainbow', name: '彩', label: '彩阶', rank: 6, color: '#b7791f', bg: '#fff1dc', weight: 0.32, priceMult: 2.6, reveal: true, desc: '彩阶：最稀有，拥有独特机制（如双重施放 / 稀有祝福），揭示时触发彩虹演出。' },
+};
+function tierInfo(t) {
+  return TIERS[t] || TIERS.white;
+}
+function tierRank(t) {
+  return tierInfo(t).rank;
+}
+function tierLabel(t) {
+  return `${tierInfo(t).name}阶`;
+}
+function tierOfItem(kind, id) {
+  const tables = { card: CARDS, relic: RELICS, potion: POTIONS, blessing: BLESSINGS, trial: TRIALS, event: EVENTS, affix: AFFIXES, bossVariant: BOSS_VARIANTS };
+  const table = tables[kind];
+  if (!table || !table[id]) return 'white';
+  return table[id].tier || 'white';
+}
+function tierRevealNeeded(t) {
+  return !!tierInfo(t).reveal;
+}
+function tierScale(weights, factor) {
+  const out = {};
+  let total = 0;
+  for (const t of TIER_ORDER) {
+    let w = weights[t] || 0;
+    if (tierRank(t) >= 3) w *= factor;
+    out[t] = w;
+    total += w;
+  }
+  for (const t of TIER_ORDER) out[t] = total > 0 ? out[t] / total : 0;
+  return out;
+}
+
+// ============================================================
+// 卡牌数据表（71 张：9 初始牌 + 59 职业/中立池 + 3 状态/诅咒）
 // ops: dmg{n,times?} block{n} strength{n} vuln{n} poison{n} draw{n} energy{n} heal{n} selfDmg{n}
 //      weak{n} charge{n} burstDmg{n} burstBlock{n} comboDmg{n}
 // 牌面关键字：exhaust: true（打出后进入消耗堆，本场不再洗回）；retain: true（回合结束不弃掉）
@@ -3175,22 +3464,22 @@ const CARDS = {
   tinker: { name: '改装', cost: 1, type: 'skill', cls: 'artisan', glyph: 'wrench', starterOnly: true, ops: [{ op: 'charge', n: 2 }, { op: 'block', n: 2 }] },
 
   // ---- 剑士职业牌（9 张 + 3 初始 = 12）----
-  sunder: { name: '破甲', cost: 1, type: 'attack', cls: 'sword', glyph: 'eye', ops: [{ op: 'dmg', n: 6 }, { op: 'vuln', n: 2 }] },
+  sunder: { name: '破甲', cost: 1, type: 'attack', cls: 'sword', glyph: 'eye', ops: [{ op: 'dmg', n: 7 }, { op: 'vuln', n: 2 }] },
   heavy: { name: '重斩', cost: 2, type: 'attack', cls: 'sword', glyph: 'slash', ops: [{ op: 'dmg', n: 16 }] },
   double: { name: '连斩', cost: 1, type: 'attack', cls: 'sword', glyph: 'slash', ops: [{ op: 'dmg', n: 4, times: 2 }] },
   bash: { name: '盾击', cost: 1, type: 'attack', cls: 'sword', glyph: 'shield', ops: [{ op: 'dmg', n: 5 }, { op: 'block', n: 5 }] },
   ironwall: { name: '铁壁', cost: 2, type: 'skill', cls: 'sword', glyph: 'shield', ops: [{ op: 'block', n: 14 }] },
-  whet: { name: '磨刀', cost: 1, type: 'skill', cls: 'sword', glyph: 'fist', ops: [{ op: 'strength', n: 1 }, { op: 'draw', n: 1 }] },
+  whet: { name: '磨刀', cost: 1, type: 'skill', cls: 'sword', glyph: 'fist', ops: [{ op: 'strength', n: 1 }, { op: 'draw', n: 1 }, { op: 'block', n: 2 }] },
   berserk: { name: '狂暴', cost: 2, type: 'skill', cls: 'sword', glyph: 'fist', ops: [{ op: 'strength', n: 4 }] },
   flurry: { name: '飞刃', cost: 1, type: 'attack', cls: 'sword', glyph: 'slash', ops: [{ op: 'dmg', n: 3, times: 3 }] },
-  breaker: { name: '破盾', cost: 2, type: 'attack', cls: 'sword', glyph: 'slash', ops: [{ op: 'dmg', n: 11 }, { op: 'vuln', n: 2 }] },
+  breaker: { name: '破盾', cost: 2, type: 'attack', cls: 'sword', glyph: 'slash', ops: [{ op: 'dmg', n: 12 }, { op: 'vuln', n: 2 }] },
   bloodlust: { name: '嗜血', cost: 1, type: 'skill', cls: 'sword', glyph: 'fang', ops: [{ op: 'strength', n: 2 }, { op: 'draw', n: 1 }] },
-  brace: { name: '架势', cost: 1, type: 'skill', cls: 'sword', glyph: 'stance', retain: true, ops: [{ op: 'block', n: 10 }, { op: 'draw', n: 1 }] },
+  brace: { name: '架势', cost: 1, type: 'skill', cls: 'sword', glyph: 'stance', retain: true, ops: [{ op: 'block', n: 11 }, { op: 'draw', n: 1 }] },
 
   // ---- 毒师职业牌（9 张 + 短匕/淬毒 + 共用格挡 = 12）----
   toxin: { name: '剧毒', cost: 1, type: 'skill', cls: 'venom', glyph: 'drop', ops: [{ op: 'poison', n: 5 }] },
-  toxiccloud: { name: '毒雾', cost: 2, type: 'skill', cls: 'venom', glyph: 'drop', ops: [{ op: 'poison', n: 8 }] },
-  venomstrike: { name: '毒牙', cost: 1, type: 'attack', cls: 'venom', glyph: 'drop', ops: [{ op: 'dmg', n: 5 }, { op: 'poison', n: 5 }] },
+  toxiccloud: { name: '毒雾', cost: 2, type: 'skill', cls: 'venom', glyph: 'drop', ops: [{ op: 'poison', n: 9 }] },
+  venomstrike: { name: '毒牙', cost: 1, type: 'attack', cls: 'venom', glyph: 'drop', ops: [{ op: 'dmg', n: 6 }, { op: 'poison', n: 5 }] },
   spread: { name: '扩散', cost: 1, type: 'skill', cls: 'venom', glyph: 'drop', ops: [{ op: 'poison', n: 4 }, { op: 'draw', n: 1 }] },
   corrode: { name: '腐蚀', cost: 2, type: 'attack', cls: 'venom', glyph: 'drop', ops: [{ op: 'dmg', n: 8 }, { op: 'poison', n: 6 }] },
   serpent: { name: '蛇吻', cost: 0, type: 'attack', cls: 'venom', glyph: 'drop', ops: [{ op: 'dmg', n: 3 }, { op: 'poison', n: 2 }] },
@@ -3237,16 +3526,54 @@ const CARDS = {
   combostrike: { name: '连打', cost: 0, type: 'attack', cls: 'neutral', glyph: 'triple', ops: [{ op: 'comboDmg', n: 2 }] },
   weaken: { name: '挫志', cost: 1, type: 'skill', cls: 'neutral', glyph: 'down', retain: true, ops: [{ op: 'weak', n: 2 }, { op: 'block', n: 3 }] },
 
+  // ---- 1.3 高阶牌：金 / 红 / 彩（机制差异，不只是数值）----
+  // 金：剑士「裂空斩」处决；毒师「疫爆」引爆全部毒层
+  skyrend: { name: '裂空斩', cost: 2, type: 'attack', cls: 'sword', glyph: 'skycut', ops: [{ op: 'dmg', n: 13 }, { op: 'execute', n: 13 }] },
+  plagueBurst: { name: '疫爆', cost: 1, type: 'skill', cls: 'venom', glyph: 'plagueburst', ops: [{ op: 'poisonDetonate', n: 2 }] },
+  // 红：咒术师「引力井」眩晕跳过敌方行动；机匠「超频」爆发充能
+  gravityWell: { name: '引力井', cost: 2, type: 'attack', cls: 'arcane', glyph: 'gravitywell', exhaust: true, ops: [{ op: 'dmg', n: 6, times: 2 }, { op: 'stun', n: 1 }] },
+  overclock: { name: '超频', cost: 1, type: 'skill', cls: 'artisan', glyph: 'overclock', ops: [{ op: 'charge', n: 3 }, { op: 'energy', n: 1 }, { op: 'empower', n: 2 }] },
+  // 彩：中立「双重奏」本回合下一张牌双重施放；「涅槃」消耗回复 + 能量 + 力量
+  duet: { name: '双重奏', cost: 1, type: 'skill', cls: 'neutral', glyph: 'duet', ops: [{ op: 'doubleNext', n: 1 }, { op: 'draw', n: 1 }] },
+  rebirth: { name: '涅槃', cost: 2, type: 'skill', cls: 'neutral', glyph: 'phoenix', exhaust: true, ops: [{ op: 'heal', n: 10 }, { op: 'strength', n: 2 }, { op: 'draw', n: 2 }] },
+
   // ---- 特殊牌（诅咒 / 状态，只由事件/敌人给予，不在卡池中，不可升级）----
   curse: { name: '灰烬诅咒', cost: 1, type: 'skill', cls: 'special', glyph: 'mask', special: true, ops: [{ op: 'selfDmg', n: 2 }] },
   wound: { name: '伤口', cost: 1, type: 'skill', cls: 'special', glyph: 'gash', special: true, ops: [{ op: 'selfDmg', n: 1 }] },
   burn: { name: '灼伤', cost: 1, type: 'skill', cls: 'special', glyph: 'ember', special: true, ops: [{ op: 'selfDmg', n: 2 }] },
 };
 
+// 1.3 卡牌等阶映射：基础/状态牌 → 白；普通 → 绿；罕见 → 蓝 / 紫；稀有 → 金 / 红 / 彩
+const CARD_TIERS = {
+  // 剑士
+  sunder: 'green', double: 'green', bash: 'green', whet: 'green', ironwall: 'green',
+  heavy: 'blue', breaker: 'blue', brace: 'blue',
+  berserk: 'purple', flurry: 'purple', bloodlust: 'purple', skyrend: 'gold',
+  // 注：剑士 gold 为 skyrend；heavy/berserk 维持在蓝阶保证下限
+  // 毒师
+  toxin: 'green', spread: 'green', serpent: 'green', coil: 'green', nightshade: 'green',
+  venomstrike: 'blue', flask: 'blue', miasma: 'blue',
+  toxiccloud: 'purple', corrode: 'purple', catalyst: 'purple', plagueBurst: 'gold',
+  // 咒术师
+  hex: 'green', starfall: 'green', insight: 'green', mirror: 'green', frost: 'green',
+  soulbolt: 'blue', overload: 'blue', hexblast: 'blue',
+  fireball: 'purple', nova: 'purple', mana: 'gold', gravityWell: 'red',
+  // 机匠
+  rivet: 'green', piston: 'green', plate: 'green', steam: 'green', scrap: 'green',
+  vent: 'blue', barrier: 'blue',
+  boiler: 'purple', blast: 'gold', overclock: 'red',
+  // 中立
+  resolve: 'green', quick: 'green', regen: 'green', taunt: 'green', weaken: 'green',
+  drain: 'blue', guard: 'blue', firstaid: 'blue', combostrike: 'blue', focus: 'blue',
+  bloodrite: 'purple', duet: 'rainbow', rebirth: 'rainbow',
+};
+for (const id of Object.keys(CARDS)) CARDS[id].tier = CARD_TIERS[id] || 'white';
+
 const BUMP = (n) => Math.ceil((n * 13) / 10);
 
 function upgradeOps(ops) {
-  return ops.map((o) => ({ ...o, n: BUMP(o.n) }));
+  // doubleNext 是开关型 unique 机制，不随升级叠加次数；其余 op 按 +30% 放大
+  return ops.map((o) => (o.op === 'doubleNext' ? { ...o } : { ...o, n: BUMP(o.n) }));
 }
 
 function describeOps(ops) {
@@ -3296,6 +3623,21 @@ function describeOps(ops) {
       case 'comboDmg':
         out += `本回合每打出过一张牌，造成 ${o.n} 点伤害。`;
         break;
+      case 'execute':
+        out += `若目标生命低于一半，再造成 ${o.n} 点伤害。`;
+        break;
+      case 'poisonDetonate':
+        out += `消耗目标全部毒层，每层造成 ${o.n} 点伤害。`;
+        break;
+      case 'stun':
+        out += `眩晕敌人 ${o.n} 回合（跳过其下次行动）。`;
+        break;
+      case 'doubleNext':
+        out += `本回合下一张牌额外结算一次（不额外支付费用）。`;
+        break;
+      case 'empower':
+        out += `本回合下一张攻击牌伤害 ×${o.n}（与力量、易伤乘算）。`;
+        break;
       default:
         break;
     }
@@ -3311,14 +3653,16 @@ function cardDef(id) {
   const baseId = upgraded ? id.slice(0, -1) : id;
   const base = CARDS[baseId];
   if (!base) return null;
+  const tier = base.tier || 'white';
   let def;
   if (!upgraded) {
-    def = { ...base, id: baseId, baseId, upgraded: false, desc: describeOps(base.ops) };
+    def = { ...base, tier, id: baseId, baseId, upgraded: false, desc: describeOps(base.ops) };
   } else {
     const costDrop = base.cost >= 2;
     const ops = costDrop ? base.ops.map((o) => ({ ...o })) : upgradeOps(base.ops);
     def = {
       ...base,
+      tier,
       id,
       baseId,
       upgraded: true,
@@ -3339,6 +3683,7 @@ const OP_LABEL = {
   dmg: '伤害', block: '格挡', strength: '力量', vuln: '易伤', poison: '毒', draw: '抽牌',
   energy: '能量', heal: '治疗', selfDmg: '失去生命', weak: '虚弱', charge: '蓄能',
   burstDmg: '每点蓄能伤害', burstBlock: '每点蓄能格挡', comboDmg: '每张牌伤害',
+  execute: '处决伤害', poisonDetonate: '每层毒伤害', stun: '眩晕回合', empower: '乘算倍率',
 };
 
 // 返回某张牌升到「+」后的差异列表（用于牌面高亮与卡牌详情）
@@ -3455,6 +3800,16 @@ const RELICS = {
 };
 const RELIC_POOL = Object.keys(RELICS).filter((id) => !RELICS[id].starter);
 
+// 1.3 遗物等阶：白/绿/蓝/紫/金/红/彩（全部 7 阶均实际存在）
+const RELIC_TIERS = {
+  gearCore: 'white', bandage: 'white', wayfarerCharm: 'white',
+  whetstone: 'green', aegis: 'green', venomSac: 'green', bloodVial: 'green', gambler: 'green', armorPlate: 'green', campKettle: 'green', haggle: 'green',
+  thorns: 'blue', eagle: 'blue', snakeRing: 'blue', obsidian: 'blue', emberStone: 'blue', recycleCoil: 'blue', comboCharm: 'blue', oathSeal: 'blue', chainBracer: 'blue',
+  mask: 'purple', battery: 'purple', hourglass: 'purple',
+  ring: 'gold', echo: 'red', scholar: 'rainbow',
+};
+for (const [id, t] of Object.entries(RELIC_TIERS)) if (RELICS[id]) RELICS[id].tier = t;
+
 // ============================================================
 // 启程祝福（1.2 新增）：每局开局三选一，攻击 / 防御 / 技能 / 经济 / 补给 / 生存 / 抽牌 / 牌组
 // ============================================================
@@ -3467,14 +3822,69 @@ const BLESSINGS = {
   alchemyOath: { id: 'alchemyOath', name: '炼金誓约', category: '补给', glyph: 'vial', color: '#8657c9', desc: '开局额外获得 1 瓶随机药水与 15 金（药水槽已满时改为 30 金）。' },
   vitalityOath: { id: 'vitalityOath', name: '生机誓约', category: '生存', glyph: 'heart', color: '#2f9e5b', desc: '最大生命 +6，并回复 6 点生命。' },
   swiftOath: { id: 'swiftOath', name: '疾风誓约', category: '抽牌', glyph: 'ring', color: '#1b9aaa', desc: '获得遗物「蛇之戒」：每场战斗第一回合多抽 1 张牌。' },
-  craftOath: { id: 'craftOath', name: '淬炼誓约', category: '牌组', glyph: 'flame', color: '#ee7d1f', desc: '随机升级起始牌组中的 1 张可升级牌（变为「+」）。' },
-  insightOath: { id: 'insightOath', name: '领悟誓约', category: '牌组', glyph: 'star', color: '#8657c9', desc: '随机获得 1 张本职业卡池牌加入牌组。' },
+  craftOath: { id: 'craftOath', name: '淬炼誓约', category: '牌组', glyph: 'flame', color: '#ee7d1f', desc: '随机升级起始牌组中的 1 张可升级牌（变为「+」），并额外获得 10 金。' },
+  insightOath: { id: 'insightOath', name: '领悟誓约', category: '牌组', glyph: 'star', color: '#8657c9', desc: '随机获得 1 张本职业卡池的蓝色及以上等阶卡牌加入牌组。' },
   luckyOath: { id: 'luckyOath', name: '幸运誓约', category: '经济', glyph: 'flipcoin', color: '#d99a15', desc: '获得 15 金，并额外获得 1 瓶随机药水（药水槽已满时改为 15 金）。' },
 };
+
+// 1.3 启程祝福等阶：白/绿/蓝/紫/金（金阶有更强效果）
+const BLESSING_TIERS = {
+  luckyOath: 'white',
+  ironOath: 'green', emberOath: 'green',
+  bladeOath: 'blue', goldOath: 'blue', vitalityOath: 'blue',
+  alchemyOath: 'purple', swiftOath: 'purple',
+  craftOath: 'gold', insightOath: 'gold',
+};
+for (const [id, t] of Object.entries(BLESSING_TIERS)) if (BLESSINGS[id]) BLESSINGS[id].tier = t;
 const BLESSING_IDS = Object.keys(BLESSINGS);
 
+function blessingWeight(id) {
+  const t = BLESSINGS[id] && BLESSINGS[id].tier ? BLESSINGS[id].tier : 'white';
+  let w = TIERS[t].weight * (t === 'white' ? 0.25 : 1);
+  if (t === 'purple') w *= 1.2;
+  if (t === 'gold') w *= 2.4;
+  return w;
+}
+
+function weightedPickIds(g, ids, weightFn, exclude = []) {
+  const cands = ids.filter((id) => !exclude.includes(id));
+  if (!cands.length) return null;
+  const ws = cands.map((id) => Math.max(0, weightFn(id)));
+  const total = ws.reduce((a, b) => a + b, 0);
+  if (total <= 0) return cands[Math.floor(rnd(g) * cands.length)];
+  let roll = rnd(g) * total;
+  for (let i = 0; i < cands.length; i++) {
+    roll -= ws[i];
+    if (roll < 0) return cands[i];
+  }
+  return cands[cands.length - 1];
+}
+
+// 加权抽取 3 张不同启程祝福；至少保证 1 个绿阶及以上（金/紫概率低但可查）
 function rollBlessings(g) {
-  return shuffle(g, BLESSING_IDS.slice()).slice(0, 3);
+  const picked = [];
+  for (let i = 0; i < 3; i++) {
+    const id = weightedPickIds(g, BLESSING_IDS, blessingWeight, picked);
+    if (!id) break;
+    picked.push(id);
+  }
+  if (picked.length && !picked.some((id) => tierRank(BLESSINGS[id].tier) >= 1)) {
+    const up = weightedPickIds(g, BLESSING_IDS.filter((id) => tierRank(BLESSINGS[id].tier) >= 1), blessingWeight, picked.slice(0, 2));
+    if (up) picked[picked.length - 1] = up;
+  }
+  return picked;
+}
+
+function blessingOdds() {
+  const per = {};
+  let total = 0;
+  for (const id of BLESSING_IDS) {
+    per[id] = blessingWeight(id);
+    total += per[id];
+  }
+  const out = {};
+  for (const id of BLESSING_IDS) out[id] = total ? per[id] / total : 0;
+  return out;
 }
 
 function applyBlessing(g, id) {
@@ -3525,11 +3935,15 @@ function applyBlessing(g, id) {
     case 'swiftOath': giveRelic('snakeRing'); break;
     case 'craftOath':
       if (!upgradeIf(() => true)) { p.gold += 15; g.stats.goldEarned += 15; }
+      p.gold += 10;
+      g.stats.goldEarned += 10;
       break;
     case 'insightOath': {
       const pool = cardPool(g.cls);
-      if (pool.length && p.deck.length < MAX_DECK) {
-        const cid = pool[Math.floor(rnd(g) * pool.length)];
+      const high = pool.filter((id) => tierRank(cardDef(id).tier) >= 2);
+      const use = high.length ? high : pool;
+      if (use.length && p.deck.length < MAX_DECK) {
+        const cid = use[Math.floor(rnd(g) * use.length)];
         p.deck.push(cid);
         g.stats.cardsAdded += 1;
         markSeen(g, 'cards', cid);
@@ -3599,6 +4013,16 @@ const TRIALS = {
 };
 const TRIAL_IDS = Object.keys(TRIALS);
 
+// 1.3 试炼契约等阶：白/绿/蓝/紫/金；奖励倍率按等阶递增（金阶狂怒金币 ×2）
+const TRIAL_TIERS = { none: 'white', blood: 'green', fortress: 'blue', curse: 'purple', fury: 'gold' };
+const TRIAL_TIER_MULT = { white: 0.5, green: 1, blue: 1.25, purple: 1.5, gold: 2 };
+for (const [id, t] of Object.entries(TRIAL_TIERS)) if (TRIALS[id]) TRIALS[id].tier = t;
+function trialTierMult(id) {
+  const t = TRIALS[id];
+  if (!t) return 1;
+  return TRIAL_TIER_MULT[t.tier] || 1;
+}
+
 function trialEnemyText(id) {
   const t = TRIALS[id];
   if (!t) return '';
@@ -3623,6 +4047,8 @@ function trialRewardText(id, kind = 'elite') {
   if (r.extraPotion) seg.push(`额外 ${r.extraPotion} 瓶药水`);
   if (r.extraGold) seg.push(`额外 ${r.extraGold} 金`);
   if (r.healPctAfter) seg.push(`胜利后回复 ${Math.round(r.healPctAfter * 100)}% 最大生命`);
+  const tm = trialTierMult(id);
+  if (id !== 'none') seg.push(`等阶奖励倍率 ×${tm}（高阶卡牌权重）`);
   if (!seg.length) return '无额外奖励';
   return `胜利奖励：${seg.join('、')}`;
 }
@@ -3646,6 +4072,10 @@ const POTIONS = {
   fire: { name: '爆燃药水', glyph: 'fireflask', color: '#e2402f', sym: '✹', desc: '对敌人造成 14 点伤害。' },
 };
 const POTION_IDS = Object.keys(POTIONS);
+
+// 1.3 药水等阶
+const POTION_TIERS = { heal: 'green', block: 'green', draw: 'blue', fire: 'blue', strength: 'purple', weak: 'purple' };
+for (const [id, t] of Object.entries(POTION_TIERS)) if (POTIONS[id]) POTIONS[id].tier = t;
 
 // ============================================================
 // 敌人（12 个普通/精英 + 3 个 Boss；意图循环数据驱动）
@@ -3750,6 +4180,81 @@ const ACTS = [
   { id: 2, name: '锈铁工坊', depth: 7, normals: ['boneKnight', 'viper', 'guard', 'plagueRat'], elite: 'fencer', elites: ['fencer', 'plaguedoc'], boss: 'bulwark' },
   { id: 3, name: '尖塔之巅', depth: 8, normals: ['berserker', 'warlock', 'sentinel', 'golem'], elite: 'abyssGuard', elites: ['abyssGuard', 'summoner'], boss: 'archfiend' },
 ];
+
+// ============================================================
+// 1.3 个体性：精英 / 普通敌人词缀（绿/蓝/紫/金）与 Boss 变体（紫/金/红）
+// 词缀在战斗中可见、改变实际机制，并提高金币与高阶卡牌奖励权重
+// ============================================================
+const AFFIXES = {
+  fierce: { id: 'fierce', name: '凶猛', tier: 'green', desc: '攻击伤害 +3%。', mods: { dmgPct: 0.03 }, goldMult: 1.12, cardBoost: 1.1 },
+  sturdy: { id: 'sturdy', name: '坚甲', tier: 'green', desc: '生命 +3%，开局获得 2 点格挡。', mods: { hpPct: 0.03, startBlock: 2 }, goldMult: 1.12, cardBoost: 1.1 },
+  venomous: { id: 'venomous', name: '剧毒', tier: 'blue', desc: '每次攻击命中额外施加 1 层毒。', mods: { onHitPoison: 1 }, goldMult: 1.22, cardBoost: 1.2 },
+  vampiric: { id: 'vampiric', name: '吸血', tier: 'blue', desc: '攻击造成伤害时回复其中 10% 生命。', mods: { lifesteal: 0.1 }, goldMult: 1.22, cardBoost: 1.2 },
+  thorned: { id: 'thorned', name: '荆棘', tier: 'blue', desc: '受到玩家伤害时反弹 1 点伤害。', mods: { thorns: 1 }, goldMult: 1.22, cardBoost: 1.2 },
+  regenerating: { id: 'regenerating', name: '再生', tier: 'purple', desc: '每回合结束回复 1 点生命。', mods: { regen: 1 }, goldMult: 1.35, cardBoost: 1.35 },
+  arcane: { id: 'arcane', name: '奥术', tier: 'purple', desc: '攻击命中额外施加 1 层易伤。', mods: { onHitVuln: 1 }, goldMult: 1.35, cardBoost: 1.35 },
+  titan: { id: 'titan', name: '泰坦', tier: 'gold', desc: '生命 +5%，初始力量 +1，开局 4 点格挡，攻击命中施加 1 层虚弱。', mods: { hpPct: 0.05, startStrength: 1, startBlock: 4, onHitWeak: 1 }, goldMult: 1.6, cardBoost: 1.55 },
+};
+const AFFIX_IDS = Object.keys(AFFIXES);
+const BOSS_VARIANTS = {
+  ashen: { id: 'ashen', name: '灰烬化身', tier: 'purple', desc: 'Boss 变体：生命 +3%，初始力量 +1。', mods: { hpPct: 0.03, startStrength: 1 }, goldMult: 1.2, cardBoost: 1.25 },
+  frost: { id: 'frost', name: '寒霜主宰', tier: 'gold', desc: 'Boss 变体：生命 +5%，开局 5 点格挡，攻击命中施加 1 层虚弱。', mods: { hpPct: 0.05, startBlock: 5, onHitWeak: 1 }, goldMult: 1.35, cardBoost: 1.45 },
+  abyssal: { id: 'abyssal', name: '深渊终焉', tier: 'red', desc: 'Boss 变体：生命 +6%，初始力量 +1，攻击命中施加 1 层易伤，每回合结束回复 1 点生命。', mods: { hpPct: 0.06, startStrength: 1, onHitVuln: 1, regen: 1 }, goldMult: 1.5, cardBoost: 1.6 },
+};
+const BOSS_VARIANT_IDS = Object.keys(BOSS_VARIANTS);
+
+// 确定性哈希选型（不消耗 g.rng，保证地图/奖励随机序列稳定可复现）
+function hashPick(str, mod) {
+  let h = 2166136261 >>> 0;
+  const s = String(str);
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return mod > 0 ? (h % mod) : 0;
+}
+
+function pickWeightedId(ids, key, weightFn) {
+  const ws = ids.map((id) => Math.max(0, weightFn(id)));
+  const total = ws.reduce((a, b) => a + b, 0);
+  if (total <= 0) return ids[0];
+  let roll = (hashPick(key, 10000) / 10000) * total;
+  for (let i = 0; i < ids.length; i++) {
+    roll -= ws[i];
+    if (roll < 0) return ids[i];
+  }
+  return ids[ids.length - 1];
+}
+
+// 精英词缀：绿/蓝/紫/金按层数加权（1 层偏绿蓝，3 层更易紫金）
+// 精英：约 70% 携带绿/蓝/紫/金词缀（其余为普通精英，仍比普通敌人强）
+function rollEliteAffix(seed, node) {
+  const act = node.act || 1;
+  if (hashPick(`achance|${seed}|${node.id}|${node.enemy}`, 100) >= 70) return null;
+  const w = { green: 46 - act * 8, blue: 32, purple: 14 + act * 4, gold: 4 + act * 4 };
+  return pickWeightedId(AFFIX_IDS, `affix|${seed}|${node.id}|${node.enemy}`, (id) => w[AFFIXES[id].tier] || 0);
+}
+// 普通战斗：约 18% 概率带绿阶词缀（不改变金币基础区间，只增强战斗个体性）
+function rollNormalAffix(seed, node) {
+  const h = hashPick(`naffix|${seed}|${node.id}|${node.enemy}`, 100);
+  if (h >= 18) return null;
+  const greens = AFFIX_IDS.filter((id) => AFFIXES[id].tier === 'green');
+  return greens[h % greens.length];
+}
+// Boss 变体：第 2 层起生效（紫/金/红；第 3 层更易红阶）
+function rollBossVariant(seed, node) {
+  if (!node || (node.act || 1) < 2) return null;
+  const act = node.act || 1;
+  const w = { purple: act >= 3 ? 48 : 62, gold: act >= 3 ? 36 : 28, red: act >= 3 ? 16 : 10 };
+  return pickWeightedId(BOSS_VARIANT_IDS, `bvar|${seed}|${node.id}|${node.enemy}`, (id) => w[BOSS_VARIANTS[id].tier] || 0);
+}
+
+function enemyAffixDef(node) {
+  if (!node) return null;
+  if (node.affix && AFFIXES[node.affix]) return AFFIXES[node.affix];
+  if (node.bossVariant && BOSS_VARIANTS[node.bossVariant]) return BOSS_VARIANTS[node.bossVariant];
+  return null;
+}
 
 // ============================================================
 // 事件（9 个文字二/三选一）
@@ -3987,6 +4492,52 @@ const EVENTS = {
   },
 };
 const EVENT_IDS = Object.keys(EVENTS);
+
+// 1.3 事件等阶：白/绿/蓝/紫/金/红/彩（高阶事件极稀有，金/红/彩带揭示演出）
+const EVENT_TIERS = {
+  fountain: 'white', trap: 'white', abandonedCamp: 'white',
+  spring: 'green', smith: 'green', wanderer: 'green', thorns: 'green', performer: 'green',
+  swordShrine: 'green', venomTrial: 'green', arcaneLibrary: 'green', gearWorkshop: 'green',
+  shrine: 'blue', forge: 'blue', library: 'blue', hermit: 'blue', chainShrine: 'blue',
+  merchant: 'purple', coinflip: 'purple', ancestorAltar: 'purple', ghost: 'purple', trialCamp: 'purple',
+  dice: 'gold', mirror: 'red', oathStone: 'rainbow',
+};
+for (const [id, t] of Object.entries(EVENT_TIERS)) if (EVENTS[id]) EVENTS[id].tier = t;
+
+// 事件选项等阶：可由 opt.tier 显式指定，否则按后果类型/成本推导（白/绿/蓝/紫/金）
+function eventOptionTier(opt) {
+  if (!opt) return 'white';
+  if (opt.tier && TIERS[opt.tier]) return opt.tier;
+  const ops = opt.effect || [];
+  const flat = [];
+  const walk = (list) => {
+    for (const o of list || []) {
+      flat.push(o);
+      if (o.op === 'chance') {
+        walk(o.yes);
+        walk(o.no);
+      }
+    }
+  };
+  walk(ops);
+  if (!flat.length) return 'white';
+  const has = (name) => flat.some((o) => o.op === name);
+  let rank = 0;
+  if (has('heal') || has('healPct') || has('gold') || has('maxHp') || has('potion')) rank = Math.max(rank, 1);
+  if (has('upgrade') || has('remove') || has('duplicate')) rank = Math.max(rank, 1);
+  if ((opt.cost || 0) >= 30 || has('takeDmg') || has('curse') || has('addCard')) rank = Math.max(rank, 1);
+  if (has('relic')) rank = Math.max(rank, 2);
+  if (has('gamble') || has('chance')) rank = Math.max(rank, 2);
+  if (has('duplicate') && has('relic')) rank = Math.max(rank, 3);
+  if (has('blessing')) rank = Math.max(rank, 3);
+  if ((opt.cost || 0) >= 45 && has('relic')) rank = Math.max(rank, 3);
+  return TIER_ORDER[Math.min(6, rank)];
+}
+
+function eventTierWeight(t) {
+  const w = TIERS[t] ? TIERS[t].weight : 100;
+  return w / 100;
+}
 
 // 事件池：按层数 / 职业过滤与加权（可复现，基于 g.rng）
 function eventEligible(g, def) {
@@ -4482,7 +5033,7 @@ function genAct(g, act) {
     for (let i = 0; i < n; i++) {
       const id = `a${act}c${c}i${i}`;
       const type = c === depth - 1 ? 'boss' : pickNodeType(g, c);
-      const node = { id, act, col: c, idx: i, type, to: [], y: 0.5, enemy: null };
+      const node = { id, act, col: c, idx: i, type, to: [], y: 0.5, enemy: null, affix: null, bossVariant: null };
       if (type === 'battle') node.enemy = pickNormal(g, act);
       else if (type === 'elite') node.enemy = pickElite(def, c, i);
       else if (type === 'boss') node.enemy = def.boss;
@@ -4522,6 +5073,14 @@ function genAct(g, act) {
       if (!cands.length) continue;
       assign(cands[Math.floor(rnd(g) * cands.length)], t);
     }
+  }
+  // 1.3 个体性：精英词缀 / 普通战斗小概率词缀 / Boss 变体（确定性哈希，不消耗 g.rng）
+  for (const nd of all) {
+    nd.affix = null;
+    nd.bossVariant = null;
+    if (nd.type === 'elite') nd.affix = rollEliteAffix(g.seed, nd);
+    else if (nd.type === 'battle') nd.affix = rollNormalAffix(g.seed, nd);
+    else if (nd.type === 'boss') nd.bossVariant = rollBossVariant(g.seed, nd);
   }
   // 边：每个节点连向下一列 2 个（或 3 个）节点；列内每个节点都有入边 → 全图可达且 Boss 可达
   for (let c = 0; c < depth - 1; c++) {
@@ -4737,22 +5296,44 @@ function healPlayer(g, n) {
   return healed;
 }
 
-function grantRandomRelic(g) {
-  const pool = RELIC_POOL.filter((id) => !g.relics.includes(id));
+// 1.3 按等阶权重掉落遗物/药水（同种子确定性）；opts.floor 可指定最低等阶（精英掉落绿+）
+function grantRandomRelic(g, opts = {}) {
+  let pool = RELIC_POOL.filter((id) => !g.relics.includes(id));
   if (!pool.length) return null;
-  const id = pool[Math.floor(rnd(g) * pool.length)];
+  const floor = opts.floor || 0;
+  const high = pool.filter((id) => tierRank(RELICS[id].tier) >= floor);
+  if (high.length) pool = high;
+  const id = weightedPickIds(g, pool, (rid) => TIERS[tierInfo(RELICS[rid].tier).id].weight);
+  if (!id) return null;
   g.relics.push(id);
   markSeen(g, 'relics', id);
-  ev(g, { type: 'relic', id });
+  ev(g, { type: 'relic', id, tier: RELICS[id].tier });
   return id;
 }
 
 function grantRandomPotion(g) {
   const slot = g.potions.findIndex((p) => !p);
   if (slot < 0) return null;
-  const id = POTION_IDS[Math.floor(rnd(g) * POTION_IDS.length)];
+  const id = weightedPickIds(g, POTION_IDS, (pid) => TIERS[tierInfo(POTIONS[pid].tier).id].weight);
+  if (!id) return null;
   g.potions[slot] = id;
   return id;
+}
+
+function relicOdds(g, floor = 0) {
+  const pool = RELIC_POOL.filter((id) => !g.relics.includes(id));
+  const high = pool.filter((id) => tierRank(RELICS[id].tier) >= floor);
+  const use = high.length ? high : pool;
+  let total = 0;
+  const tiers = {};
+  for (const t of TIER_ORDER) tiers[t] = 0;
+  for (const id of use) {
+    const t = tierInfo(RELICS[id].tier).id;
+    tiers[t] += TIERS[t].weight;
+    total += TIERS[t].weight;
+  }
+  if (total > 0) for (const t of TIER_ORDER) tiers[t] /= total;
+  return tiers;
 }
 
 function drawCards(g, who, fighter, n) {
@@ -4773,19 +5354,22 @@ function scaleIntents(intents, dmgPct) {
   return intents.map((it) => (it.type === 'attack' && it.n ? { ...it, n: Math.round(it.n * (1 + dmgPct)) } : { ...it }));
 }
 
-function enemyBuild(g, def, kind, trial) {
+function enemyBuild(g, def, kind, trial, node) {
   const mods = ascensionMods(g.ascension || 0);
   const isBoss = !!def.boss;
   const tr = trial && trial.id && TRIALS[trial.id] ? TRIALS[trial.id].enemy || {} : {};
-  const hpMult = 1 + mods.enemyHpPct + (isBoss ? mods.bossHpPct : 0) + (kind === 'elite' && !isBoss ? mods.eliteHpPct : 0) + (tr.hpPct || 0);
+  const affixDef = node ? enemyAffixDef(node) : null;
+  const am = affixDef && affixDef.mods ? affixDef.mods : {};
+  const hpMult = 1 + mods.enemyHpPct + (isBoss ? mods.bossHpPct : 0) + (kind === 'elite' && !isBoss ? mods.eliteHpPct : 0) + (tr.hpPct || 0) + (am.hpPct || 0);
   const hp = Math.max(1, Math.round(def.hp * hpMult));
   return {
-    id: def.id, name: def.name, tag: def.tag, hp, maxHp: hp, block: tr.startBlock || 0,
-    strength: (def.startStrength || 0) + (isBoss ? mods.bossStrength : 0) + (tr.startStrength || 0),
-    vulnerable: 0, poison: 0, weak: 0,
+    id: def.id, name: def.name, tag: def.tag, hp, maxHp: hp, block: (tr.startBlock || 0) + (am.startBlock || 0),
+    strength: (def.startStrength || 0) + (isBoss ? mods.bossStrength : 0) + (tr.startStrength || 0) + (am.startStrength || 0),
+    vulnerable: 0, poison: 0, weak: 0, stun: 0,
     minions: [], chargeBonus: 0, stolenGold: 0, stolenPotions: [],
     sigil: def.sigil, color: def.color,
-    intents: scaleIntents(def.intents, mods.enemyDmgPct + (tr.dmgPct || 0)),
+    affix: affixDef ? { id: affixDef.id, name: affixDef.name, tier: affixDef.tier, desc: affixDef.desc, mods: { ...(affixDef.mods || {}) }, goldMult: affixDef.goldMult || 1, cardBoost: affixDef.cardBoost || 1 } : null,
+    intents: scaleIntents(def.intents, mods.enemyDmgPct + (tr.dmgPct || 0) + (am.dmgPct || 0)),
     intentIndex: 0, kind,
   };
 }
@@ -4802,7 +5386,7 @@ function startBattle(g, node, trial) {
   const trialDef = trialId && trialId !== 'none' ? TRIALS[trialId] : null;
   g.lastEnemy = def.id;
   markSeen(g, 'enemies', def.id);
-  const e = enemyBuild(g, def, kind, trialDef ? { id: trialId } : null);
+  const e = enemyBuild(g, def, kind, trialDef ? { id: trialId } : null, node);
   const p = g.player;
   p.block = 0;
   p.strength = 0;
@@ -4822,10 +5406,10 @@ function startBattle(g, node, trial) {
   }
   g.trial = null;
   g.flags = { whetUsed: false, obsidianUsed: false, echoUsed: false, emberUsed: false, comboCharmUsed: false };
-  g.battle = { enemy: e, kind, nodeId: node.id, turn: 'player', turnCount: 0, cardsThisTurn: 0, energyDrain: 0, ended: false, trial: trialId, combo: makeCombo() };
+  g.battle = { enemy: e, kind, nodeId: node.id, turn: 'player', turnCount: 0, cardsThisTurn: 0, energyDrain: 0, doubleNext: 0, nextAtkMult: 1, ended: false, trial: trialId, combo: makeCombo() };
   g.screen = 'battle';
   if (hasRelic(g, 'bloodVial')) healPlayer(g, 3);
-  ev(g, { type: 'battleStart', kind, enemy: def.id, name: def.name, act: g.act, trial: trialId });
+  ev(g, { type: 'battleStart', kind, enemy: def.id, name: def.name, act: g.act, trial: trialId, affix: e.affix ? e.affix.id : null, affixTier: e.affix ? e.affix.tier : null, affixName: e.affix ? e.affix.name : null });
   startPlayerTurn(g, true);
 }
 
@@ -4835,6 +5419,8 @@ function startPlayerTurn(g, first) {
   b.turn = 'player';
   b.turnCount += 1;
   b.cardsThisTurn = 0;
+  b.doubleNext = 0;
+  b.nextAtkMult = 1;
   b.combo = makeCombo();
   g.stats.turns += 1;
   p.block = hasRelic(g, 'aegis') ? 2 : 0;
@@ -4861,6 +5447,7 @@ function startPlayerTurn(g, first) {
   g.flags.obsidianUsed = false;
   g.flags.emberUsed = false;
   g.flags.comboCharmUsed = false;
+  g.flags.affixThornsUsed = false;
   if (hasRelic(g, 'gearCore')) {
     p.charge = (p.charge || 0) + 1;
     g.stats.maxCharge = Math.max(g.stats.maxCharge || 0, p.charge);
@@ -4895,8 +5482,18 @@ function playCard(g, handIndex) {
   p.hand.splice(handIndex, 1);
   p.energy -= def.cost;
   g.stats.cardsPlayed += 1;
+  // 1.3 彩阶「双重奏」：本回合下一张牌额外结算一次（不额外支付费用）
+  let doubleCast = false;
+  if (g.battle && g.battle.doubleNext > 0) {
+    g.battle.doubleNext -= 1;
+    doubleCast = true;
+  }
   ev(g, { type: 'play', who: 'player', card: id });
   resolveCard(g, 'player', p, g.battle ? g.battle.enemy : null, def);
+  if (doubleCast && g.screen === 'battle' && g.battle) {
+    ev(g, { type: 'doubleCast', card: id });
+    resolveCard(g, 'player', p, g.battle.enemy, def);
+  }
   // 牌堆去向：消耗牌进入消耗堆（本场不再洗回），其余进入弃牌堆
   if (def.exhaust) {
     if (!p.exhaustPile) p.exhaustPile = [];
@@ -4964,6 +5561,14 @@ function resolveCard(g, who, actor, foe, def) {
   if (!foe) return;
   const echoReady = isPlayer && def.type === 'attack' && hasRelic(g, 'echo') && !g.flags.echoUsed;
   if (echoReady) g.flags.echoUsed = true;
+  // 1.3 红阶乘算核心：本回合下一张攻击牌伤害 ×nextAtkMult（与力量、易伤相乘）
+  let atkMult = 1;
+  if (isPlayer && def.type === 'attack' && g.battle && (g.battle.nextAtkMult || 1) > 1) {
+    atkMult = g.battle.nextAtkMult;
+    g.battle.nextAtkMult = 1;
+    ev(g, { type: 'empowerUsed', n: atkMult });
+  }
+  const withMult = (dmg) => Math.floor(dmg * atkMult);
   const flatBonus = (opts = {}) => {
     let flat = actor.strength;
     if (isPlayer) {
@@ -4988,8 +5593,8 @@ function resolveCard(g, who, actor, foe, def) {
       const times = op.times || 1;
       for (let hit = 0; hit < times; hit++) {
         if (g.screen !== 'battle') return;
-        const dmg = scaled(op.n, flatBonus({ whet: true }));
-        dealDamage(g, foeSide, dmg, 'attack');
+        const dmg = withMult(scaled(op.n, flatBonus({ whet: true })));
+        dealDamage(g, foeSide, dmg, atkMult > 1 ? 'attackMult' : 'attack');
         if (g.screen !== 'battle') return;
       }
       // 回响水晶：第一张攻击牌每段伤害额外再造成基础伤害一半的伤害
@@ -5006,7 +5611,7 @@ function resolveCard(g, who, actor, foe, def) {
       const charge = Math.max(0, actor.charge || 0);
       actor.charge = 0;
       if (charge > 0) {
-        const dmg = scaled(charge * op.n, flatBonus());
+        const dmg = withMult(scaled(charge * op.n, flatBonus()));
         dealDamage(g, foeSide, dmg, 'burst');
         ev(g, { type: 'chargeSpend', n: charge });
         if (g.screen !== 'battle') return;
@@ -5015,9 +5620,45 @@ function resolveCard(g, who, actor, foe, def) {
       // 连击：本回合在此牌之前已打出的牌数 × n
       const prior = isPlayer && g.battle ? g.battle.cardsThisTurn || 0 : 0;
       if (prior > 0) {
-        const dmg = scaled(prior * op.n, flatBonus());
+        const dmg = withMult(scaled(prior * op.n, flatBonus()));
         dealDamage(g, foeSide, dmg, 'combo');
         if (g.screen !== 'battle') return;
+      }
+    } else if (op.op === 'execute') {
+      // 1.3 金阶处决：目标生命低于一半时追加伤害
+      if (foe.hp * 2 <= foe.maxHp) {
+        const dmg = withMult(scaled(op.n, flatBonus()));
+        dealDamage(g, foeSide, dmg, 'execute');
+        ev(g, { type: 'execute', n: dmg });
+        if (g.screen !== 'battle') return;
+      }
+    } else if (op.op === 'poisonDetonate') {
+      // 1.3 金阶毒爆：消耗目标全部毒层，每层造成 n 点伤害
+      const stacks = Math.max(0, foe.poison || 0);
+      foe.poison = 0;
+      if (stacks > 0) {
+        const dmg = withMult(scaled(stacks * op.n, flatBonus()));
+        ev(g, { type: 'detonate', stacks, n: dmg });
+        dealDamage(g, foeSide, dmg, 'detonate');
+        if (g.screen !== 'battle') return;
+      }
+    } else if (op.op === 'empower') {
+      // 1.3 红阶乘算核心：下一张攻击牌伤害 ×n
+      if (isPlayer && g.battle) {
+        g.battle.nextAtkMult = (g.battle.nextAtkMult || 1) * op.n;
+        ev(g, { type: 'empower', n: op.n, total: g.battle.nextAtkMult });
+      }
+    } else if (op.op === 'stun') {
+      // 1.3 红阶眩晕：敌人跳过下一次行动
+      if (isPlayer && foeSide === 'enemy') {
+        foe.stun = (foe.stun || 0) + op.n;
+        ev(g, { type: 'status', target: foeSide, status: 'stun', n: op.n });
+      }
+    } else if (op.op === 'doubleNext') {
+      // 1.3 彩阶独特机制：本回合下一张牌双重施放（由 playCard 消耗标记）
+      if (isPlayer && g.battle) {
+        g.battle.doubleNext = (g.battle.doubleNext || 0) + 1;
+        ev(g, { type: 'doubleNext', n: 1 });
       }
     } else if (op.op === 'block') {
       let n = op.n;
@@ -5084,10 +5725,21 @@ function dealDamage(g, targetSide, amount, source) {
   if (targetSide === 'player') g.stats.damageTaken += dealt;
   else {
     g.stats.damageDealt += dealt;
-    if (source !== 'enemyAttack' && dealt > 0) g.stats.maxHit = Math.max(g.stats.maxHit || 0, dealt);
+    if (source !== 'enemyAttack' && source !== 'affixThorns' && dealt > 0) g.stats.maxHit = Math.max(g.stats.maxHit || 0, dealt);
   }
   ev(g, { type: 'damage', target: targetSide, amount: dealt, blocked: absorbed, raw: amount, source });
-  if (target.hp <= 0) battleEnd(g, targetSide === 'player' ? 'enemy' : 'player');
+  if (target.hp <= 0) {
+    battleEnd(g, targetSide === 'player' ? 'enemy' : 'player');
+    return dealt;
+  }
+  // 1.3 精英词缀「荆棘」：每回合首次受到玩家伤害时反弹（避免多段攻击被过度惩罚）
+  if (targetSide === 'enemy' && g.battle && g.battle.enemy && g.battle.enemy.affix && g.battle.enemy.affix.mods && g.battle.enemy.affix.mods.thorns > 0 && source !== 'affixThorns' && source !== 'thorns' && source !== 'enemyAttack' && source !== 'minionAttack' && dealt > 0) {
+    if (!g.flags.affixThornsUsed) {
+      g.flags.affixThornsUsed = true;
+      dealDamage(g, 'player', g.battle.enemy.affix.mods.thorns, 'affixThorns');
+    }
+  }
+  return dealt;
 }
 
 function discardHand(g, fighter) {
@@ -5247,8 +5899,33 @@ function execIntent(g, e, p, intent) {
       if (e.weak > 0) dmg = Math.floor(dmg * 0.75);
       if (p.vulnerable > 0) dmg = Math.floor(dmg * 1.5);
       if (dmg < 0) dmg = 0;
-      dealDamage(g, 'player', dmg, 'enemyAttack');
+      const dealtToPlayer = dealDamage(g, 'player', dmg, 'enemyAttack');
       if (g.screen !== 'battle') return;
+      // 1.3 精英/Boss 词缀命中效果：毒 / 易伤 / 虚弱 / 吸血
+      const am = e.affix && e.affix.mods ? e.affix.mods : null;
+      if (am) {
+        if (am.onHitPoison && (p.poison || 0) < 6) {
+          p.poison += am.onHitPoison;
+          ev(g, { type: 'status', target: 'player', status: 'poison', n: am.onHitPoison, affix: true });
+        }
+        // 易伤 / 虚弱：仅隔回合施加且不叠层，避免永久覆盖
+        const onHitOk = ((g.battle && g.battle.turnCount) || 1) % 2 === 1;
+        if (onHitOk && am.onHitVuln && (p.vulnerable || 0) <= 0) {
+          p.vulnerable += am.onHitVuln;
+          ev(g, { type: 'status', target: 'player', status: 'vulnerable', n: am.onHitVuln, affix: true });
+        }
+        if (onHitOk && am.onHitWeak && (p.weak || 0) <= 0) {
+          p.weak = (p.weak || 0) + am.onHitWeak;
+          ev(g, { type: 'status', target: 'player', status: 'weak', n: am.onHitWeak, affix: true });
+        }
+        if (am.lifesteal && dealtToPlayer > 0 && e.hp > 0) {
+          const h = Math.min(Math.floor(dealtToPlayer * am.lifesteal), e.maxHp - e.hp);
+          if (h > 0) {
+            e.hp += h;
+            ev(g, { type: 'heal', who: 'enemy', n: h, affix: true });
+          }
+        }
+      }
       if (hasRelic(g, 'thorns')) {
         const dealt = Math.min(2, e.hp);
         e.hp = Math.max(0, e.hp - 2);
@@ -5353,6 +6030,13 @@ function enemyTurn(g) {
   const b = g.battle;
   const e = b.enemy;
   const p = g.player;
+  // 1.3 眩晕：跳过本次敌方行动
+  if (e.stun > 0) {
+    e.stun -= 1;
+    ev(g, { type: 'stun', enemy: e.id, left: e.stun });
+    startPlayerTurn(g, false);
+    return;
+  }
   e.block = 0;
   const intent = e.intents[e.intentIndex % e.intents.length];
   e.intentIndex = (e.intentIndex + 1) % e.intents.length;
@@ -5372,6 +6056,15 @@ function enemyTurn(g) {
     if (g.screen !== 'battle') return;
     e.minions = e.minions.map((m) => ({ ...m, ttl: m.ttl - 1 })).filter((m) => m.ttl > 0);
   }
+  // 1.3 词缀「再生」：敌方回合结束回复生命
+  const am = e.affix && e.affix.mods ? e.affix.mods : null;
+  if (am && am.regen && e.hp > 0) {
+    const h = Math.min(am.regen, e.maxHp - e.hp);
+    if (h > 0) {
+      e.hp += h;
+      ev(g, { type: 'heal', who: 'enemy', n: h, affix: true });
+    }
+  }
   startPlayerTurn(g, false);
 }
 
@@ -5379,21 +6072,99 @@ function enemyTurn(g) {
 // 奖励 / 战斗结束 / 结算
 // ============================================================
 
-function rollCardRewards(g, n) {
+// 1.3 卡牌奖励概率（纯函数，可查）：普通战保底绿+，精英/Boss 保底蓝+
+// 金/红/彩为高阶倍率：精英/Boss ×1.3/×1.5，词缀 cardBoost 与试炼等阶倍率再乘
+function cardRewardOdds(g, kind = 'battle', opts = {}) {
+  const floor = kind === 'elite' || kind === 'boss' ? 2 : 1;
+  const mult = ((opts.affix && opts.affix.cardBoost) || 1) * (kind === 'boss' ? 1.5 : kind === 'elite' ? 1.3 : 1) * (opts.trial && opts.trial !== 'none' ? trialTierMult(opts.trial) : 1);
+  const pool = cardPool(g.cls);
+  const slots = opts.slots || 3;
+  const tierCards = {};
+  for (const t of TIER_ORDER) tierCards[t] = [];
+  for (const id of pool) {
+    const t = cardDef(id).tier;
+    if (tierRank(t) >= floor) tierCards[t].push(id);
+  }
+  // 先按等阶权重抽阶，再在阶内等概率抽牌（不同阶卡牌数量不影响等阶概率）
+  const tierW = {};
+  let total = 0;
+  for (const t of TIER_ORDER) {
+    if (!tierCards[t].length) {
+      tierW[t] = 0;
+      continue;
+    }
+    let w = TIERS[t].weight;
+    if (tierRank(t) >= 3) w *= mult;
+    tierW[t] = w;
+    total += w;
+  }
+  const tiers = {};
+  const perCard = {};
+  for (const id of pool) perCard[id] = 0;
+  for (const t of TIER_ORDER) {
+    const prob = total > 0 ? tierW[t] / total : 0;
+    tiers[t] = { prob, count: tierCards[t].length, name: TIERS[t].name, tier: t };
+    for (const id of tierCards[t]) perCard[id] = tiers[t].count ? prob / tiers[t].count : 0;
+  }
+  const any = {};
+  for (const id of pool) any[id] = 1 - Math.pow(1 - (perCard[id] || 0), slots);
+  return { floor, floorLabel: tierLabel(TIER_ORDER[floor]), slots, tiers, perCard, any, mult, kind };
+}
+
+function rollCardRewards(g, n, opts = {}) {
+  const kind = opts.kind || 'battle';
+  const floor = kind === 'elite' || kind === 'boss' ? 2 : 1;
   const pool = cardPool(g.cls);
   const picked = [];
   const ok = (id) => {
     const copies = g.player.deck.filter((c) => c === id || c === id + '+').length;
     return copies < 2;
   };
-  const primary = shuffle(g, pool.filter(ok));
-  while (picked.length < n && primary.length) picked.push(primary.pop());
-  if (picked.length < n) {
-    const backup = shuffle(g, pool.filter((id) => !picked.includes(id)));
-    while (picked.length < n && backup.length) picked.push(backup.pop());
+  const mult = ((opts.affix && opts.affix.cardBoost) || 1) * (kind === 'boss' ? 1.5 : kind === 'elite' ? 1.3 : 1) * (opts.trial && opts.trial !== 'none' ? trialTierMult(opts.trial) : 1);
+  while (picked.length < n) {
+    let cands = pool.filter((id) => !picked.includes(id) && ok(id));
+    if (!cands.length) cands = pool.filter((id) => !picked.includes(id));
+    if (!cands.length) break;
+    let eligible = cands.filter((id) => tierRank(cardDef(id).tier) >= floor);
+    if (!eligible.length) eligible = cands;
+    // 按等阶权重选阶（同阶内等概率），阶内无可用牌时跳过该阶
+    const byTier = {};
+    for (const id of eligible) {
+      const t = cardDef(id).tier;
+      (byTier[t] || (byTier[t] = [])).push(id);
+    }
+    const tierIds = TIER_ORDER.filter((t) => byTier[t] && byTier[t].length);
+    const tw = tierIds.map((t) => {
+      let w = TIERS[t].weight;
+      if (tierRank(t) >= 3) w *= mult;
+      return w;
+    });
+    const total = tw.reduce((a, b) => a + b, 0);
+    let roll = rnd(g) * total;
+    let chosenTier = tierIds[tierIds.length - 1];
+    for (let i = 0; i < tierIds.length; i++) {
+      roll -= tw[i];
+      if (roll < 0) {
+        chosenTier = tierIds[i];
+        break;
+      }
+    }
+    const inTier = byTier[chosenTier];
+    const chosen = inTier[Math.floor(rnd(g) * inTier.length)];
+    picked.push(chosen);
   }
+  // 保底：确保至少一张达到下限（普通绿+ / 精英与 Boss 蓝+）
+  if (picked.length && !picked.some((id) => tierRank(cardDef(id).tier) >= floor)) {
+    const up = shuffle(g, pool.filter((id) => tierRank(cardDef(id).tier) >= floor && !picked.includes(id)));
+    if (up.length) picked[picked.length - 1] = up.pop();
+  }
+  const odds = cardRewardOdds(g, kind, opts);
+  const info = picked.map((id) => {
+    const t = cardDef(id).tier;
+    return { id, tier: t, tierName: TIERS[t].name, prob: odds.perCard[id] || 0, tierProb: (odds.tiers[t] && odds.tiers[t].prob) || 0 };
+  });
   for (const id of picked) markSeen(g, 'cards', id);
-  return picked;
+  return { cards: picked, info, odds };
 }
 
 function computeScore(g, won) {
@@ -5432,20 +6203,22 @@ function battleEnd(g, winner) {
     let goldBase = b.kind === 'elite' ? 25 : b.kind === 'boss' ? 30 : 10 + Math.floor(rnd(g) * 16);
     if (hasRelic(g, 'gambler')) goldBase += 10;
     if (hasRelic(g, 'wayfarerCharm')) goldBase += 2;
-    
+    // 1.3 精英词缀 / Boss 变体：奖励更高（仅精英与 Boss 乘算，普通战保持 10–25 金区间）
+    const affix = foe && foe.affix ? foe.affix : null;
+    if (affix && (b.kind === 'elite' || b.kind === 'boss')) goldBase = Math.round(goldBase * (affix.goldMult || 1));
     if (tr.goldMult) goldBase = Math.round(goldBase * tr.goldMult);
     if (tr.gold) goldBase += tr.gold;
     if (tr.extraGold) goldBase += tr.extraGold;
     const relics = [];
     let fallbackGold = 0;
     if (b.kind === 'elite') {
-      const rid = grantRandomRelic(g);
+      const rid = grantRandomRelic(g, { floor: 1 });
       if (rid) relics.push(rid);
       else fallbackGold += 30;
     }
     const extraRelic = tr.extraRelic || 0;
     for (let i = 0; i < extraRelic; i++) {
-      const rid = grantRandomRelic(g);
+      const rid = grantRandomRelic(g, { floor: 1 });
       if (rid) relics.push(rid);
       else fallbackGold += 30;
     }
@@ -5478,11 +6251,20 @@ function battleEnd(g, winner) {
     if (tr.healPctAfter) healed += healPlayer(g, Math.round(g.player.maxHp * tr.healPctAfter));
     const relic = relics[0] || null;
     const potion = potions[0] || null;
-    const cards = rollCardRewards(g, 3 + (hasRelic(g, 'scholar') ? 1 : 0));
-    g.reward = { kind: b.kind, cards, gold, relic, relic2: relics[1] || null, relics, potion, potion2: potions[1] || null, potions, healed, bossHeal, act: g.act, trial: trialId };
+    const slots = 3 + (hasRelic(g, 'scholar') ? 1 : 0);
+    const rewardOpts = { kind: b.kind, affix, trial: trialId };
+    const cardRes = rollCardRewards(g, slots, rewardOpts);
+    const cards = cardRes.cards;
+    const cardOdds = cardRewardOdds(g, b.kind, rewardOpts);
+    g.reward = {
+      kind: b.kind, cards, cardInfo: cardRes.info, cardOdds, cardFloor: cardOdds.floorLabel,
+      gold, relic, relic2: relics[1] || null, relics, potion, potion2: potions[1] || null, potions,
+      healed, bossHeal, act: g.act, trial: trialId, rerolled: false,
+      affix: affix ? { id: affix.id, name: affix.name, tier: affix.tier, cardBoost: affix.cardBoost || 1, goldMult: affix.goldMult || 1 } : null,
+    };
     g.rewardOptions = cards;
     g.screen = 'reward';
-    ev(g, { type: 'win', kind: b.kind, gold, relic, relic2: relics[1] || null, relics, potion, potion2: potions[1] || null, potions, cards, healed, trial: trialId });
+    ev(g, { type: 'win', kind: b.kind, gold, relic, relic2: relics[1] || null, relics, potion, potion2: potions[1] || null, potions, cards, cardInfo: cardRes.info, healed, trial: trialId, affix: affix ? affix.id : null });
     ev(g, { type: 'battleEnd', winner: 'player', kind: b.kind, trial: trialId });
   } else {
     g.over = true;
@@ -5492,6 +6274,22 @@ function battleEnd(g, winner) {
     ev(g, { type: 'battleEnd', winner: 'enemy', kind: b.kind });
     ev(g, { type: 'runEnd', won: false });
   }
+}
+
+// 1.3 奖励重随：每场战斗奖励可免费重随一次（跳过奖励仍保留；重随不改变金币/遗物/药水）
+function rerollReward(g) {
+  if (!g || g.screen !== 'reward' || !g.reward || g.reward.rerolled) return false;
+  const r = g.reward;
+  const opts = { kind: r.kind, affix: r.affix, trial: r.trial };
+  const res = rollCardRewards(g, r.cards.length, opts);
+  r.cards = res.cards;
+  r.cardInfo = res.info;
+  r.cardOdds = cardRewardOdds(g, r.kind, opts);
+  r.cardFloor = r.cardOdds.floorLabel;
+  r.rerolled = true;
+  g.rewardOptions = r.cards;
+  ev(g, { type: 'rewardReroll', cards: r.cards, cardInfo: res.info });
+  return true;
 }
 
 function chooseReward(g, index) {
@@ -5594,7 +6392,8 @@ function enterEvent(g) {
     g.seenEvents = [];
     pool = eligibleEventIds(g);
   }
-  const weights = pool.map((id) => eventWeight(g, id));
+  // 1.3：事件等阶权重（白常见、金/红/彩极稀有）；eventWeight 保留职业/层数原始权重
+  const weights = pool.map((id) => eventWeight(g, id) * eventTierWeight(EVENTS[id].tier || 'white'));
   const total = weights.reduce((a, b) => a + b, 0);
   let roll = rnd(g) * total;
   let id = pool[0];
@@ -5752,8 +6551,9 @@ function chooseEvent(g, idx) {
     return true;
   }
   g.event.resolved = true;
-  g.event.result = { title: def.name, lines: lines.length ? lines : ['什么也没有发生。'] };
-  ev(g, { type: 'eventDone', id: g.event.id, lines: g.event.result.lines });
+  const optTier = eventOptionTier(opt);
+  g.event.result = { title: def.name, lines: lines.length ? lines : ['什么也没有发生。'], eventTier: def.tier || 'white', optionTier: optTier };
+  ev(g, { type: 'eventDone', id: g.event.id, lines: g.event.result.lines, tier: def.tier || 'white', optionTier: optTier });
   return true;
 }
 
@@ -5856,7 +6656,7 @@ function choosePick(g, deckIndex) {
   } else if (pick.source === 'event' && g.event) {
     const prev = g.event.result && g.event.result.lines ? g.event.result.lines : pick.resultLines || [];
     g.event.resolved = true;
-    g.event.result = { title: EVENTS[g.event.id].name, lines: [...prev, line] };
+    g.event.result = { title: EVENTS[g.event.id].name, lines: [...prev, line], eventTier: EVENTS[g.event.id].tier || 'white' };
     g.pick = null;
     g.screen = 'event';
     ev(g, { type: 'eventDone', id: g.event.id, lines: g.event.result.lines });
@@ -5872,21 +6672,29 @@ function shopPriceMult(g) {
 }
 
 function genShop(g) {
-  const pool = shuffle(g, cardPool(g.cls));
+  // 1.3：商店卡牌/遗物按等阶加权抽取，价格按等阶倍率（白最便宜，金/红/彩更贵更强）
+  const pool = cardPool(g.cls);
   const pm = shopPriceMult(g);
   const cards = [];
+  const picked = [];
   for (let i = 0; i < 3 && pool.length; i++) {
-    const id = pool.pop();
+    const id = weightedPickIds(g, pool, (cid) => TIERS[cardDef(cid).tier].weight, picked);
+    if (!id) break;
+    picked.push(id);
     const c = cardDef(id);
-    const base = (c.cost === 0 ? 45 : c.cost === 1 ? 55 : 70) + Math.floor(rnd(g) * 3) * 5;
-    cards.push({ id, price: Math.round(base * pm), sold: false });
+    const tier = tierInfo(c.tier);
+    const base = Math.round(((c.cost === 0 ? 45 : c.cost === 1 ? 55 : 70) + Math.floor(rnd(g) * 3) * 5) * tier.priceMult);
+    cards.push({ id, tier: tier.id, price: Math.round(base * pm), sold: false });
     markSeen(g, 'cards', id);
   }
-  const rpool = shuffle(g, RELIC_POOL.filter((id) => !g.relics.includes(id)));
+  const rpool = RELIC_POOL.filter((id) => !g.relics.includes(id));
   const relics = [];
   for (let i = 0; i < 2 && rpool.length; i++) {
-    const id = rpool.pop();
-    relics.push({ id, price: Math.round((90 + Math.floor(rnd(g) * 8) * 5) * pm), sold: false });
+    const id = weightedPickIds(g, rpool, (rid) => TIERS[tierInfo(RELICS[rid].tier).id].weight, relics.map((r) => r.id));
+    if (!id) break;
+    const tier = tierInfo(RELICS[id].tier);
+    const base = Math.round((90 + Math.floor(rnd(g) * 8) * 5) * tier.priceMult);
+    relics.push({ id, tier: tier.id, price: Math.round(base * pm), sold: false });
     markSeen(g, 'relics', id);
   }
   return { cards, relics, removeUsed: false, removePrice: Math.round(REMOVE_COST * pm) };
@@ -5955,17 +6763,18 @@ function openTreasure(g) {
   if (g.screen !== 'treasure' || !g.treasure || g.treasure.opened) return false;
   const pool = RELIC_POOL.filter((id) => !g.relics.includes(id));
   if (pool.length && rnd(g) < 0.65) {
-    const id = pool[Math.floor(rnd(g) * pool.length)];
-    g.relics.push(id);
-    markSeen(g, 'relics', id);
-    g.treasure = { opened: true, kind: 'relic', id };
-    ev(g, { type: 'treasure', kind: 'relic', id });
-  } else {
-    g.player.gold += 40;
-    g.stats.goldEarned += 40;
-    g.treasure = { opened: true, kind: 'gold', amount: 40 };
-    ev(g, { type: 'treasure', kind: 'gold', amount: 40 });
+    const id = grantRandomRelic(g);
+    if (id) {
+      g.treasure = { opened: true, kind: 'relic', id, tier: RELICS[id].tier };
+      ev(g, { type: 'treasure', kind: 'relic', id, tier: RELICS[id].tier });
+      return true;
+    }
   }
+  g.player.gold += 40;
+  g.stats.goldEarned += 40;
+  g.stats.maxGold = Math.max(g.stats.maxGold || 0, g.player.gold);
+  g.treasure = { opened: true, kind: 'gold', amount: 40, tier: 'white' };
+  ev(g, { type: 'treasure', kind: 'gold', amount: 40, tier: 'white' });
   return true;
 }
 
@@ -6017,8 +6826,12 @@ function normalizeLoadedGame(g) {
     if (!Number.isFinite(en.chargeBonus)) en.chargeBonus = 0;
     if (!Number.isFinite(en.stolenGold)) en.stolenGold = 0;
     if (!Array.isArray(en.stolenPotions)) en.stolenPotions = [];
+    if (!Number.isFinite(en.stun)) en.stun = 0;
+    if (en.affix === undefined) en.affix = null;
     if (!Number.isFinite(g.battle.cardsThisTurn)) g.battle.cardsThisTurn = 0;
     if (!Number.isFinite(g.battle.energyDrain)) g.battle.energyDrain = 0;
+    if (!Number.isFinite(g.battle.doubleNext)) g.battle.doubleNext = 0;
+    if (!Number.isFinite(g.battle.nextAtkMult) || g.battle.nextAtkMult <= 0) g.battle.nextAtkMult = 1;
     if (!g.battle.trial) g.battle.trial = null;
     if (!g.battle.combo || typeof g.battle.combo !== 'object') g.battle.combo = makeCombo();
     else {
@@ -6031,8 +6844,29 @@ function normalizeLoadedGame(g) {
     }
   }
   if (!g.flags || typeof g.flags !== 'object') g.flags = {};
-  for (const k of ['whetUsed', 'obsidianUsed', 'echoUsed', 'emberUsed', 'comboCharmUsed']) {
+  for (const k of ['whetUsed', 'obsidianUsed', 'echoUsed', 'emberUsed', 'comboCharmUsed', 'affixThornsUsed']) {
     if (typeof g.flags[k] !== 'boolean') g.flags[k] = false;
+  }
+  // 1.3 奖励界面旧快照补齐等阶/概率/重随字段
+  if (g.reward && Array.isArray(g.reward.cards)) {
+    if (typeof g.reward.rerolled !== 'boolean') g.reward.rerolled = false;
+    if (!g.reward.affix) g.reward.affix = null;
+    if (!g.reward.cardOdds || !g.reward.cardOdds.tiers) {
+      try {
+        g.reward.cardOdds = cardRewardOdds(g, g.reward.kind || 'battle', { affix: g.reward.affix, trial: g.reward.trial || null, slots: g.reward.cards.length });
+        g.reward.cardFloor = g.reward.cardOdds.floorLabel;
+      } catch {
+        g.reward.cardOdds = null;
+      }
+    }
+    if (!Array.isArray(g.reward.cardInfo) || g.reward.cardInfo.length !== g.reward.cards.length) {
+      const odds = g.reward.cardOdds;
+      g.reward.cardInfo = g.reward.cards.map((id) => {
+        const d = cardDef(id);
+        const t = d ? d.tier : 'white';
+        return { id, tier: t, tierName: tierInfo(t).name, prob: odds && odds.perCard ? odds.perCard[id] || 0 : 0, tierProb: odds && odds.tiers && odds.tiers[t] ? odds.tiers[t].prob : 0 };
+      });
+    }
   }
   const defaults = makeStats();
   if (!g.stats || typeof g.stats !== 'object') g.stats = defaults;
@@ -6113,6 +6947,8 @@ function debugSetEnemy(g, enemyId) {
   e.vulnerable = 0;
   e.poison = 0;
   e.weak = 0;
+  e.stun = 0;
+  e.affix = null;
   e.minions = [];
   e.chargeBonus = 0;
   e.stolenGold = 0;
@@ -6189,6 +7025,9 @@ const GLYPH_COLOR = {
   chargeup: '#c2410c',
   oathseal: '#8657c9', bracer: '#b7791f', compass: '#1b9aaa', oathstone: '#7a4fb0',
   trialflag: '#e2402f', chainlinks: '#c78a10', curseknot: '#6d28d9',
+  // 1.3 高阶牌图标配色
+  skycut: '#c78a10', plagueburst: '#7a3fa8', gravitywell: '#e2402f', overclock: '#d93025',
+  duet: '#b7791f', phoenix: '#ee7d1f',
 };
 
 function cardGlyphColor(id) {
@@ -7398,6 +8237,116 @@ function drawGlyph(ctx, glyph, size, color) {
       ctx.fill();
       break;
     }
+    case 'skycut': {
+      // 裂空斩：金色裂空弧光 + 十字斩
+      ctx.beginPath();
+      ctx.arc(0, s * 0.2, s * 0.82, Math.PI * 1.15, Math.PI * 1.85);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.78, s * 0.62);
+      ctx.lineTo(s * 0.62, -s * 0.72);
+      ctx.moveTo(-s * 0.5, s * 0.2);
+      ctx.lineTo(s * 0.28, -s * 0.86);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(0, -s * 0.5);
+      ctx.lineTo(s * 0.2, -s * 0.2);
+      ctx.lineTo(0, s * 0.1);
+      ctx.lineTo(-s * 0.2, -s * 0.2);
+      ctx.closePath();
+      ctx.fill();
+      break;
+    }
+    case 'plagueburst': {
+      // 疫爆：毒环爆裂 + 核心
+      ctx.beginPath();
+      ctx.arc(0, 0, s * 0.34, 0, Math.PI * 2);
+      ctx.fill();
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * s * 0.5, Math.sin(a) * s * 0.5);
+        ctx.lineTo(Math.cos(a) * s * 0.9, Math.sin(a) * s * 0.9);
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.arc(0, 0, s * 0.68, 0, Math.PI * 2);
+      ctx.stroke();
+      break;
+    }
+    case 'gravitywell': {
+      // 引力井：旋涡 + 轨迹环
+      for (let r = 0.28; r <= 0.86; r += 0.29) {
+        ctx.beginPath();
+        ctx.arc(0, 0, s * r, 0.3, Math.PI * 1.75);
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.arc(0, 0, s * 0.16, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(s * 0.58, -s * 0.1);
+      ctx.lineTo(s * 0.88, -s * 0.1);
+      ctx.moveTo(s * 0.74, -s * 0.26);
+      ctx.lineTo(s * 0.88, -s * 0.1);
+      ctx.lineTo(s * 0.74, s * 0.06);
+      ctx.stroke();
+      break;
+    }
+    case 'overclock': {
+      // 超频：闪电 + 双箭头乘算
+      ctx.beginPath();
+      ctx.moveTo(s * 0.12, -s * 0.86);
+      ctx.lineTo(-s * 0.34, -s * 0.04);
+      ctx.lineTo(s * 0.06, -s * 0.04);
+      ctx.lineTo(-s * 0.12, s * 0.86);
+      ctx.lineTo(s * 0.38, 0);
+      ctx.lineTo(-s * 0.02, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(0, 0, s * 0.84, -Math.PI * 0.2, Math.PI * 1.25);
+      ctx.stroke();
+      break;
+    }
+    case 'duet': {
+      // 双重奏：两枚交叠菱形 + 双星
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.42, -s * 0.58);
+      ctx.lineTo(-s * 0.1, 0);
+      ctx.lineTo(-s * 0.42, s * 0.58);
+      ctx.lineTo(-s * 0.74, 0);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(s * 0.32, -s * 0.58);
+      ctx.lineTo(s * 0.64, 0);
+      ctx.lineTo(s * 0.32, s * 0.58);
+      ctx.lineTo(0, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(s * 0.78, -s * 0.62, s * 0.14, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+    }
+    case 'phoenix': {
+      // 涅槃：展翼火鸟
+      ctx.beginPath();
+      ctx.moveTo(0, -s * 0.78);
+      ctx.quadraticCurveTo(s * 0.3, -s * 0.2, s * 0.92, -s * 0.36);
+      ctx.quadraticCurveTo(s * 0.5, s * 0.1, s * 0.34, s * 0.62);
+      ctx.lineTo(0, s * 0.26);
+      ctx.lineTo(-s * 0.34, s * 0.62);
+      ctx.quadraticCurveTo(-s * 0.5, s * 0.1, -s * 0.92, -s * 0.36);
+      ctx.quadraticCurveTo(-s * 0.3, -s * 0.2, 0, -s * 0.78);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, -s * 0.06, s * 0.14, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+    }
     case 'crown':
     default: {
       ctx.beginPath();
@@ -7468,16 +8417,44 @@ function drawCard(ctx, x, y, w, h, id, opts = {}) {
     ctx.fillStyle = PAL.ink;
     ctx.fill();
   }
+  // 1.3 等阶色框：白/绿/蓝/紫/金/红/彩（金/红/彩带发光与专属双框）
+  const ti = tierInfo(def.tier || 'white');
+  const highTier = ti.rank >= 4;
+  const tierStroke = () => {
+    if (ti.id === 'rainbow') {
+      const grd = ctx.createLinearGradient(bx, by, bx + bw, by + bh);
+      grd.addColorStop(0, '#e2402f');
+      grd.addColorStop(0.25, '#ee7d1f');
+      grd.addColorStop(0.5, '#c78a10');
+      grd.addColorStop(0.72, '#2f9e5b');
+      grd.addColorStop(1, '#8657c9');
+      return grd;
+    }
+    return ti.color;
+  };
   roundRect(ctx, bx, by, bw, bh, 9);
-  ctx.fillStyle = def.upgraded ? '#fffdf2' : PAL.paper;
+  ctx.fillStyle = def.upgraded ? '#fffdf2' : (ti.rank >= 4 ? ti.bg : PAL.paper);
   ctx.fill();
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = PAL.ink;
+  ctx.lineWidth = ti.rank >= 2 ? 2.6 : 2;
+  ctx.strokeStyle = ti.rank >= 1 ? tierStroke() : PAL.ink;
   ctx.stroke();
-  // 升级差异高亮：内嵌金色细框 + 右上金色上箭头角标
+  if (highTier) {
+    ctx.save();
+    roundRect(ctx, bx - 1.5, by - 1.5, bw + 3, bh + 3, 10);
+    ctx.lineWidth = 2.2;
+    ctx.strokeStyle = tierStroke();
+    ctx.globalAlpha *= 0.85;
+    ctx.stroke();
+    ctx.restore();
+    roundRect(ctx, bx + 2.5, by + 2.5, bw - 5, bh - 5, 7);
+    ctx.lineWidth = 1.1;
+    ctx.strokeStyle = ti.color === '#e2402f' ? 'rgba(226,64,47,0.55)' : 'rgba(199,138,16,0.7)';
+    ctx.stroke();
+  }
+  // 升级差异高亮：内嵌金色细框
   if (def.upgraded) {
-    roundRect(ctx, bx + 3, by + 3, bw - 6, bh - 6, 7);
-    ctx.lineWidth = 1.2;
+    roundRect(ctx, bx + 4.5, by + 4.5, bw - 9, bh - 9, 6);
+    ctx.lineWidth = 1.1;
     ctx.strokeStyle = 'rgba(199,138,16,0.75)';
     ctx.stroke();
   }
@@ -7507,19 +8484,37 @@ function drawCard(ctx, x, y, w, h, id, opts = {}) {
   ctx.textBaseline = 'middle';
   ctx.fillText(String(def.cost), cx0, cy0 + 0.6);
 
-  // 牌名
-  ctx.font = `800 ${def.name.length >= 5 ? 11 : 12.5}px ${FONT}`;
+  // 牌名（给右上等阶徽章留出空间）
+  ctx.font = `800 ${def.name.length >= 5 ? 10.5 : def.name.length === 4 ? 11 : 12}px ${FONT}`;
   ctx.fillStyle = def.upgraded ? '#9a5a00' : PAL.ink;
   ctx.textAlign = 'center';
-  ctx.fillText(def.name, bx + bw / 2 + 5, by + 12.8);
+  ctx.fillText(def.name, bx + bw / 2 - 1, by + 12.8);
 
-  // 升级角标
+  // 等阶徽章（右上）：白/绿/蓝/紫/金/红/彩
+  const pillW = 16;
+  const pillH = 11;
+  const pillX = bx + bw - pillW - 4;
+  const pillY = by + 6.5;
+  roundRect(ctx, pillX, pillY, pillW, pillH, 4);
+  ctx.fillStyle = ti.bg;
+  ctx.fill();
+  ctx.lineWidth = 1.2;
+  ctx.strokeStyle = ti.id === 'rainbow' ? '#b7791f' : ti.color;
+  ctx.stroke();
+  ctx.fillStyle = ti.id === 'gold' ? '#8a5c00' : ti.color;
+  ctx.font = `800 8px ${FONT}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(ti.name, pillX + pillW / 2, pillY + pillH / 2 + 0.4);
+  ctx.textBaseline = 'alphabetic';
+
+  // 升级角标（牌面右下内嵌小星）
   if (def.upgraded) {
     ctx.beginPath();
-    ctx.arc(bx + bw - 9, by + 12.5, 4.2, 0, Math.PI * 2);
+    ctx.arc(bx + bw - 9, by + bh - 10, 4, 0, Math.PI * 2);
     ctx.fillStyle = PAL.gold;
     ctx.fill();
-    ctx.lineWidth = 1.2;
+    ctx.lineWidth = 1.1;
     ctx.strokeStyle = PAL.ink;
     ctx.stroke();
   }
@@ -8178,6 +9173,7 @@ function statusChipRects(ctx, fighter, cy, align, W) {
   if (fighter.vulnerable > 0) items.push({ key: 'vulnerable', text: `易伤 ${fighter.vulnerable}`, value: fighter.vulnerable, color: PAL.purple });
   if (fighter.poison > 0) items.push({ key: 'poison', text: `毒 ${fighter.poison}`, value: fighter.poison, color: PAL.green });
   if (fighter.weak > 0) items.push({ key: 'weak', text: `虚弱 ${fighter.weak}`, value: fighter.weak, color: '#4a6572' });
+  if (fighter.stun > 0) items.push({ key: 'stun', text: `眩晕 ${fighter.stun}`, value: fighter.stun, color: '#c78a10' });
   if (!items.length) return [];
   ctx.save();
   ctx.font = `700 10.5px ${FONT}`;
@@ -8316,10 +9312,11 @@ function drawRelicStrip(ctx, g, x0, y, W, limitRight) {
     const cx = it.cx;
     ctx.beginPath();
     ctx.arc(cx, y, 10, 0, Math.PI * 2);
-    ctx.fillStyle = PAL.paper;
+    const rt = tierInfo(rel.tier || 'white');
+    ctx.fillStyle = rt.rank >= 4 ? rt.bg : PAL.paper;
     ctx.fill();
-    ctx.lineWidth = 1.7;
-    ctx.strokeStyle = PAL.ink;
+    ctx.lineWidth = rt.rank >= 2 ? 2.1 : 1.7;
+    ctx.strokeStyle = rt.rank >= 1 ? rt.color : PAL.ink;
     ctx.stroke();
     ctx.save();
     ctx.translate(cx, y);
@@ -8433,6 +9430,27 @@ function drawBattle(ctx, g, fx, W, H) {
   ctx.font = `700 10.5px ${FONT}`;
   ctx.fillText(e.tag, L.enemy.x - L.enemy.r - 12, L.enemy.y + 10);
   ctx.restore();
+  // 1.3 个体词缀 / Boss 变体等阶徽章（战斗中可见）
+  if (e.affix) {
+    const at = tierInfo(e.affix.tier);
+    ctx.save();
+    ctx.font = `800 9.5px ${FONT}`;
+    const txt = `${at.name}阶 · ${e.affix.name}`;
+    const tw = Math.max(46, ctx.measureText(txt).width + 16);
+    const px = L.enemy.x - L.enemy.r - 12 - tw;
+    const py = L.enemy.y + 20;
+    roundRect(ctx, px, py, tw, 17, 9);
+    ctx.fillStyle = at.bg;
+    ctx.fill();
+    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = at.id === 'rainbow' ? '#b7791f' : at.color;
+    ctx.stroke();
+    ctx.fillStyle = at.id === 'gold' ? '#8a5c00' : at.id === 'white' ? '#5c6570' : at.color;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(txt, px + tw / 2, py + 9);
+    ctx.restore();
+  }
   drawBar(ctx, L.eBar, e.hp, e.maxHp, PAL.red);
   drawBlockBadge(ctx, L.eBar.x - 15, L.eBar.y + L.eBar.h / 2, e.block);
   drawStatusChips(ctx, e, L.statusY, 'right', W);
@@ -8887,6 +9905,7 @@ function createSpireAudio() {
     block: 0.05, enemyDie: 0.15, deny: 0.12, relic: 0.12, potion: 0.1, gold: 0.07,
     map: 0.08, battle: 0.3, elite: 0.4, boss: 0.5, battleWin: 0.3, win: 0.5, lose: 0.5,
     upgrade: 0.12, heal: 0.1, combo: 0.18, blessing: 0.2, trial: 0.25,
+    revealGold: 0.35, revealRed: 0.45, revealRainbow: 0.55, reroll: 0.12, tierCast: 0.12,
   };
 
   let ctx = null;
@@ -9307,6 +10326,40 @@ function createSpireAudio() {
           tone({ t: t + 0.04, freq: 146.83, type: 'triangle', dur: 0.42, gain: 0.045 });
           noise({ t: t + 0.02, dur: 0.28, gain: 0.04, type: 'bandpass', freq: 360, freqEnd: 900, q: 0.8 });
           break;
+        case 'revealGold':
+          // 金阶揭示：上行大三和弦 + 清脆铃音
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            tone({ t: t + i * 0.075, freq: f, type: 'triangle', dur: 0.42, gain: 0.065 });
+            tone({ t: t + i * 0.075, freq: f * 2, type: 'sine', dur: 0.24, gain: 0.022 });
+          });
+          noise({ t: t + 0.05, dur: 0.34, gain: 0.022, type: 'highpass', freq: 5200, q: 0.6 });
+          break;
+        case 'revealRed':
+          // 红阶揭示：低沉冲击 + 高亮小号跃迁
+          tone({ t, freq: 130.81, freqEnd: 65.41, type: 'sawtooth', dur: 0.5, gain: 0.055, attack: 0.01 });
+          [440, 554.37, 659.25, 880, 1108.73].forEach((f, i) =>
+            tone({ t: t + 0.05 + i * 0.065, freq: f, type: 'square', dur: 0.26, gain: 0.03 })
+          );
+          noise({ t: t + 0.04, dur: 0.45, gain: 0.03, type: 'bandpass', freq: 1400, freqEnd: 4200, q: 0.7 });
+          break;
+        case 'revealRainbow':
+          // 彩阶揭示：七色音阶 + 和声光晕
+          [392, 440, 493.88, 523.25, 587.33, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            tone({ t: t + i * 0.055, freq: f, type: 'triangle', dur: 0.46, gain: 0.055 });
+            tone({ t: t + i * 0.055, freq: f * 1.5, type: 'sine', dur: 0.3, gain: 0.018 });
+          });
+          noise({ t: t + 0.08, dur: 0.6, gain: 0.026, type: 'highpass', freq: 4600, q: 0.5 });
+          break;
+        case 'reroll':
+          tone({ t, freq: 620, freqEnd: 880, type: 'triangle', dur: 0.16, gain: 0.04 });
+          tone({ t: t + 0.07, freq: 880, freqEnd: 1100, type: 'sine', dur: 0.18, gain: 0.035 });
+          break;
+        case 'tierCast':
+          [783.99, 1046.5, 1318.51].forEach((f, i) =>
+            tone({ t: t + i * 0.035, freq: f, type: 'triangle', dur: 0.22, gain: 0.045 })
+          );
+          noise({ t, dur: 0.1, gain: 0.02, type: 'highpass', freq: 4200, q: 0.6 });
+          break;
         case 'win':
           [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((f, i) => {
             tone({ t: t + i * 0.11, freq: f, type: 'triangle', dur: 0.45, gain: 0.06 });
@@ -9456,14 +10509,14 @@ const NODE_DETAILS = {
     name: '战斗节点', type: '战斗', glyph: 'slash', color: '#e2402f',
     desc: '普通敌人战斗。该层 4 种普通敌人之一（不会连续重复同一只）。',
     rules: ['进入后立刻开战：每回合 3 点能量、抽 5 张牌、手牌上限 8。', '敌人头顶会预告下一行动，点击或长按意图气泡可看完整循环。', '击败敌人后进入三选一卡牌奖励。'],
-    rewards: ['金币 10–25', '三选一职业 / 中立卡牌（可跳过）'],
+    rewards: ['金币 10–25', '三选一职业 / 中立卡牌（白<绿<蓝<紫<金<红<彩；普通战保底绿+，可跳过 / 重随一次）'],
     risks: '失败则本局结束；普通敌人伤害较低，适合稳定推进。',
   },
   elite: {
     name: '精英节点', type: '精英', glyph: 'mask', color: '#8657c9',
     desc: '该层 2 种精英之一（第 3 列及以后出现），生命、伤害与意图都比普通敌人更强。',
     rules: ['精英拥有更长的意图循环与特殊机制（偷取财物 / 叠毒虚弱 / 召唤援军 / 吸能量等）。', '进入精英前会弹出「试炼契约」：可稳妥前行（跳过试炼领 12 金），或接受狂怒 / 铁壁 / 血战 / 诅咒试炼强化敌人来换取双倍或额外奖励。', '可在战斗前长按或点击敌人头像查看特性与完整意图循环。'],
-    rewards: ['必掉 1 件未拥有的随机遗物', '金币 25', '三选一卡牌（遗物全满时改为 +30 金）', '试炼契约：按所选试炼额外增加金币 / 遗物 / 药水'],
+    rewards: ['必掉 1 件未拥有的随机遗物（绿+）', '金币 25（精英词缀按等阶加成更多）', '三选一卡牌：保底蓝+，金/红/彩权重提升（可重随一次）', '试炼契约：按所选试炼额外增加金币 / 遗物 / 药水'],
     risks: '高风险高回报：可能偷走金币与药水（击败可夺回）、塞入状态牌或召唤援军；建议状态良好再挑战。',
   },
   event: {
@@ -9476,7 +10529,7 @@ const NODE_DETAILS = {
   shop: {
     name: '商店节点', type: '商店', glyph: 'coin', color: '#c78a10',
     desc: '流浪商店：3 张卡牌 + 2 件遗物 + 1 次删牌服务。',
-    rules: ['卡牌 45 / 55 / 70 金起（0–10 金浮动），遗物 90–125 金，删牌服务 75 金（每店限 1 次，牌组至少保留 3 张）。', '价格受「讨价还价」遗物（×0.8）与飞升 A7（×1.25）影响。', '长按 / 右键商店条目或点击「i」可先看详情，再决定是否购买。'],
+    rules: ['卡牌 45 / 55 / 70 金起（0–10 金浮动）× 等阶价格倍率（白 0.7 → 彩 2.6），遗物 90–125 金 × 等阶倍率，删牌服务 75 金（每店限 1 次，牌组至少保留 3 张）。', '价格受「讨价还价」遗物（×0.8）与飞升 A7（×1.25）影响。', '长按 / 右键商店条目或点击「i」可先看详情，再决定是否购买。'],
     rewards: ['可购买卡牌、遗物；可移除牌组中的一张牌'],
     risks: '花掉金币后可能买不起后续关键遗物 / 删牌；金币不足时无法购买。',
   },
@@ -9491,14 +10544,14 @@ const NODE_DETAILS = {
     name: '宝箱节点', type: '宝箱', glyph: 'chest', color: '#c78a10',
     desc: '走廊尽头的蒙尘宝箱，打开后获得奖励。',
     rules: ['有未拥有遗物时 65% 概率开出 1 件随机遗物。', '否则获得 40 金（遗物已集满时同样改为 40 金）。', '无战斗、无风险。'],
-    rewards: ['随机遗物 或 40 金'],
+    rewards: ['随机遗物（按等阶权重）或 40 金'],
     risks: '无风险，可直接打开。',
   },
   boss: {
     name: 'Boss 节点', type: 'Boss', glyph: 'crown', color: '#20242a',
     desc: '该层最终首领：第 1 层余烬领主 88 HP（强攻）/ 第 2 层铁壁巨像 118 HP（固守 + 格挡）/ 第 3 层尖塔之主 165 HP（每轮 +3 力量成长）。',
     rules: ['Boss 生命与伤害远高于普通敌人，拥有成长、固守或格挡混合意图。', '进入 Boss 前同样会弹出「试炼契约」：稳妥前行跳过试炼领 12 金，或接受试炼让 Boss 变异并换取额外金币 / 药水 / 遗物。', '击败后回复 15% 最大生命、必掉 1 瓶药水并进入下一层；击败第三层 Boss 即通关。', '飞升 A8 / A10 会进一步强化 Boss 生命与初始力量。'],
-    rewards: ['金币 30', '回复 15% 最大生命', '必掉 1 瓶药水', '三选一卡牌（Boss 讨伐）', '试炼契约：按所选试炼额外增加金币 / 遗物 / 药水'],
+    rewards: ['金币 30（Boss 变体按等阶加成更多）', '回复 15% 最大生命', '必掉 1 瓶药水', '三选一卡牌（Boss 保底蓝+，金/红/彩权重 ×1.5，可重随一次）', '试炼契约：按所选试炼额外增加金币 / 遗物 / 药水'],
     risks: '高风险终局战：失败则本局结束；长按或点击 Boss 头像可查看特性与完整意图循环。',
   },
 };
@@ -9699,6 +10752,19 @@ function parseSpec(spec) {
   return { kind: s.slice(0, i), id: s.slice(i + 1) };
 }
 
+function tierMeta(tierId) {
+  const t = tierInfo(tierId);
+  return { id: t.id, name: t.name, label: t.label, rank: t.rank, color: t.color, bg: t.bg, desc: t.desc, weight: t.weight, priceMult: t.priceMult, reveal: t.reveal };
+}
+
+function pctText(p) {
+  const n = Math.max(0, p || 0) * 100;
+  if (n <= 0) return '0%';
+  if (n >= 10) return `${n.toFixed(1)}%`;
+  if (n >= 1) return `${n.toFixed(2)}%`;
+  return `${n.toFixed(3)}%`;
+}
+
 function detailCard(id, ctx) {
   const def = cardDef(id);
   if (!def) return null;
@@ -9707,6 +10773,15 @@ function detailCard(id, ctx) {
   const baseDef = cardDef(baseId);
   const upDef = canUp ? cardDef(baseId + '+') : null;
   const changes = canUp ? upgradeChanges(baseId) : [];
+  const tm = tierMeta(def.tier);
+  const g = ctx && ctx.game;
+  let oddsText = '';
+  if (g && g.cls && !def.starterOnly && def.cls !== 'special') {
+    const normal = cardRewardOdds(g, 'battle', { slots: 3 });
+    const elite = cardRewardOdds(g, 'elite', { slots: 3 });
+    const boss = cardRewardOdds(g, 'boss', { slots: 3 });
+    oddsText = `出现率：普通战 ${pctText(normal.perCard[baseId])}（${normal.floorLabel}保底）/ 精英 ${pctText(elite.perCard[baseId])} / Boss ${pctText(boss.perCard[baseId])}（每位置）`;
+  }
   const kw = [];
   if (def.exhaust) kw.push('消耗：打出后进入消耗堆，本场战斗不再洗回');
   if (def.retain) kw.push('保留：回合结束时不弃掉');
@@ -9729,15 +10804,21 @@ function detailCard(id, ctx) {
         : '该牌已升级（+），不再重复升级。',
   };
   return {
-    ok: true, kind: 'card', id, cardId: id, title: def.name, subtitle: `${classLabel(def.cls)} · ${def.type === 'attack' ? '攻击牌' : '技能牌'}`,
-    accent: def.cls === 'special' ? '#b2281a' : (CLASSES[def.cls] ? CLASSES[def.cls].color : '#5c6570'),
-    typeLabel: '卡牌', rarity: cardRarity(def),
-    chips: [classLabel(def.cls), def.type === 'attack' ? '攻击' : '技能', `${def.cost} 费`, ...(def.upgraded ? ['已升级'] : [])],
+    ok: true, kind: 'card', id, cardId: id, title: def.name, subtitle: `${tm.label} · ${classLabel(def.cls)} · ${def.type === 'attack' ? '攻击牌' : '技能牌'}`,
+    accent: tm.color,
+    typeLabel: '卡牌', rarity: `${tm.label} · ${cardRarity(def)}`,
+    tier: tm,
+    chips: [`${tm.name}阶`, classLabel(def.cls), def.type === 'attack' ? '攻击' : '技能', `${def.cost} 费`, ...(def.upgraded ? ['已升级'] : [])],
     desc: def.desc,
-    effects: kw.map((k) => ({ label: '关键字', text: k })),
-    values: cardValues(def),
+    effects: [
+      ...kw.map((k) => ({ label: '关键字', text: k })),
+      { label: `${tm.label}机制`, text: tm.desc },
+      ...(def.exhaust || def.retain ? [] : []),
+      ...(oddsText ? [{ label: '奖励出现率', text: oddsText + '；重随可刷新一次，跳过奖励始终可用。' }] : []),
+    ],
+    values: [...cardValues(def), { label: '等阶', value: `${tm.label}（排名 ${tm.rank + 1}/7）` }, ...(oddsText ? [{ label: '出现率', value: oddsText }] : [])],
     keywords: kw,
-    source: cardSource(def),
+    source: cardSource(def) + `；${tm.label}权重 ${tm.weight}`,
     upgrade,
   };
 }
@@ -9746,15 +10827,17 @@ function detailRelic(id, ctx) {
   const r = RELICS[id];
   if (!r) return null;
   const owned = ctx && ctx.game && Array.isArray(ctx.game.relics) ? ctx.game.relics.includes(id) : null;
+  const tm = tierMeta(r.tier || 'white');
   return {
     ok: true, kind: 'relic', id, title: r.name, subtitle: r.starter ? '职业起始' : '掉落 / 商店 / 事件 / 图鉴',
-    accent: r.starter ? '#b7791f' : '#8657c9', glyph: r.glyph,
-    typeLabel: '遗物', rarity: r.starter ? '职业起始遗物（不进随机池）' : '可掉落遗物',
-    chips: ['遗物', r.starter ? '职业起始' : '掉落 / 商店 / 事件', ...(owned === true ? ['已拥有'] : owned === false ? ['未拥有'] : [])],
+    accent: tm.color, glyph: r.glyph,
+    typeLabel: '遗物', rarity: `${tm.label} · ${r.starter ? '职业起始遗物（不进随机池）' : '可掉落遗物'}`,
+    tier: tm,
+    chips: [`${tm.name}阶`, '遗物', r.starter ? '职业起始' : '掉落 / 商店 / 事件', ...(owned === true ? ['已拥有'] : owned === false ? ['未拥有'] : [])],
     desc: r.desc,
-    effects: [{ label: '常驻效果', text: r.desc }],
-    values: [{ label: '触发', value: r.desc }],
-    source: r.starter ? '机匠开局自带（选职业界面）' : '精英必掉 / 宝箱 65% / 商店 / 事件 / 图鉴',
+    effects: [{ label: '常驻效果', text: r.desc }, { label: `${tm.label}机制`, text: tm.desc }],
+    values: [{ label: '触发', value: r.desc }, { label: '等阶', value: `${tm.label}（掉落权重 ${tm.weight}）` }],
+    source: r.starter ? '机匠开局自带（选职业界面）' : '精英必掉（绿+）/ 宝箱 65% / 商店 / 事件 / 图鉴',
   };
 }
 
@@ -9775,14 +10858,16 @@ function detailPotion(id, ctx) {
   if (!p) return null;
   const slot = ctx && ctx.slot != null ? ctx.slot : null;
   const inBattle = !!(ctx && ctx.game && ctx.game.screen === 'battle');
+  const tm = tierMeta(p.tier || 'green');
   return {
-    ok: true, kind: 'potion', id, title: p.name, subtitle: '战斗消耗品 · 3 槽',
-    accent: p.color, glyph: p.glyph, sym: p.sym, color: p.color,
-    typeLabel: '药水', rarity: '战斗消耗品（3 槽）',
-    chips: ['药水', '3 槽', ...(slot != null ? [`槽位 ${slot + 1}`] : []), inBattle ? '战斗中' : '非战斗'],
+    ok: true, kind: 'potion', id, title: p.name, subtitle: `${tm.label} · 战斗消耗品 · 3 槽`,
+    accent: tm.color || p.color, glyph: p.glyph, sym: p.sym, color: p.color,
+    typeLabel: '药水', rarity: `${tm.label} · 战斗消耗品（3 槽）`,
+    tier: tm,
+    chips: [`${tm.name}阶`, '药水', '3 槽', ...(slot != null ? [`槽位 ${slot + 1}`] : []), inBattle ? '战斗中' : '非战斗'],
     desc: p.desc,
-    effects: [{ label: '效果', text: p.desc }, { label: '使用方式', text: '战斗中点击顶栏药水使用；长按 / 右键只查看说明，不会消耗药水。药水槽满时无法获得新药水（改为金币）。' }],
-    values: [{ label: '效果', value: p.desc }, { label: '使用时机', value: '仅玩家回合的战斗中；使用后消耗' }],
+    effects: [{ label: '效果', text: p.desc }, { label: `${tm.label}机制`, text: tm.desc }, { label: '使用方式', text: '战斗中点击顶栏药水使用；长按 / 右键只查看说明，不会消耗药水。药水槽满时无法获得新药水（改为金币）。' }],
+    values: [{ label: '效果', value: p.desc }, { label: '等阶', value: `${tm.label}（掉落权重 ${tm.weight}）` }, { label: '使用时机', value: '仅玩家回合的战斗中；使用后消耗' }],
     source: '开局携带 / 战斗奖励 / Boss 必掉 / 商店 / 事件 / 图鉴',
   };
 }
@@ -9821,19 +10906,32 @@ function detailEnemy(id, ctx) {
   if (e.startStrength) traits.push(`初始力量 +${e.startStrength}（每段攻击 +${e.startStrength} 伤害）。`);
   if (e.boss) traits.push('Boss 战：不可逃跑，击败后进入下一层并回复 15% 最大生命（第三层通关）。');
   const values = [{ label: '生命', value: `${e.hp}` }, { label: '类型', value: kind }, { label: '标签', value: e.tag }, { label: '出现层数', value: enemyActNames(e, id) }];
+  let affix = null;
+  if (cur && cur.affix) {
+    affix = cur.affix;
+    const at = tierInfo(affix.tier);
+    traits.unshift(`${at.label}${kind === 'Boss' ? '变体' : '词缀'}「${affix.name}」：${affix.desc}`);
+    values.push({ label: '个体等阶', value: `${at.label} · ${affix.name}` });
+    values.push({ label: '个体效果', value: affix.desc });
+    values.push({ label: '个体奖励加成', value: `金币 ×${affix.goldMult || 1} · 高阶卡牌权重 ×${affix.cardBoost || 1}` });
+  } else {
+    values.push({ label: '个体词缀', value: kind === 'Boss' ? '第 2 层起可能出现紫/金/红 Boss 变体' : kind === '精英' ? '必带绿/蓝/紫/金精英词缀' : '约 22% 概率带绿阶词缀' });
+  }
   if (cur) {
     values.push({ label: '当前生命', value: `${Math.max(0, cur.hp)} / ${cur.maxHp}` });
+    if (cur.stun > 0) values.push({ label: '当前眩晕', value: `${cur.stun} 回合（跳过下次行动）` });
     for (const r of statusSummary(cur)) values.push({ label: `当前${r.label}`, value: r.value });
   }
   return {
     ok: true, kind: 'enemy', id, title: e.name, subtitle: `${kind} · ${e.tag}`,
-    accent: e.color, sigil: e.sigil, color: e.color,
-    typeLabel: '敌人', rarity: e.tag,
-    chips: [kind, e.tag, `${e.hp} HP`, ...(cur ? [`当前 ${Math.max(0, cur.hp)}/${cur.maxHp}`] : [])],
-    desc: `${enemyTrait(e)} 生命 ${e.hp}，共 ${cycle.length} 步意图循环。`,
+    accent: affix ? tierInfo(affix.tier).color : e.color, sigil: e.sigil, color: e.color,
+    typeLabel: '敌人', rarity: affix ? `${tierLabel(affix.tier)}${affix.name} · ${e.tag}` : e.tag,
+    tier: affix ? tierMeta(affix.tier) : null,
+    chips: [kind, e.tag, `${e.hp} HP`, ...(affix ? [`${tierLabel(affix.tier)} · ${affix.name}`] : []), ...(cur ? [`当前 ${Math.max(0, cur.hp)}/${cur.maxHp}`] : [])],
+    desc: `${enemyTrait(e)} 生命 ${e.hp}，共 ${cycle.length} 步意图循环。${affix ? `当前个体：${tierLabel(affix.tier)}「${affix.name}」——${affix.desc}` : ''}`,
     traits,
     cycle,
-    effects: traits.map((t) => ({ label: kind === 'Boss' ? 'Boss 特性' : kind === '精英' ? '精英特性' : '普通特性', text: t })),
+    effects: traits.map((t, i) => ({ label: i === 0 && affix ? '个体词缀' : kind === 'Boss' ? 'Boss 特性' : kind === '精英' ? '精英特性' : '普通特性', text: t })),
     values,
     source: `${enemyActNames(e, id)} / 图鉴（已遭遇后解锁）`,
   };
@@ -9993,26 +11091,30 @@ function detailEvent(id, ctx) {
   const optionCtx = ctx && ctx.game ? ctx : {};
   const effects = [];
   const values = [];
+  const tm = tierMeta(e.tier || 'white');
   e.options.forEach((o, i) => {
     const cons = describeEventOption(o, optionCtx);
+    const ot = tierInfo(eventOptionTier(o));
     effects.push({
       label: `选项 ${i + 1} · ${o.label}`,
-      text: `${o.desc} ｜ 后果：${cons.tags.map((t) => t.text).join('；')}（${cons.riskText}）`,
+      text: `[${ot.label}] ${o.desc} ｜ 后果：${cons.tags.map((t) => t.text).join('；')}（${cons.riskText}）`,
     });
-    values.push({ label: `选项 ${i + 1}`, value: `${o.label}：${cons.tags.map((t) => t.text).join('；')}` });
+    values.push({ label: `选项 ${i + 1}（${ot.label}）`, value: `${o.label}：${cons.tags.map((t) => t.text).join('；')}` });
   });
   const tags = [];
   if (e.cls) tags.push(`${CLASSES[e.cls] ? CLASSES[e.cls].name : e.cls}专属`);
   if (e.acts) tags.push(`第 ${e.acts.join(' / ')} 层`);
+  values.push({ label: '事件等阶', value: `${tm.label}（抽取权重 ×${eventTierWeight(e.tier || 'white')}）` });
   return {
-    ok: true, kind: 'event', id, title: e.name, subtitle: '文字事件',
-    accent: e.color, glyph: e.glyph,
-    typeLabel: '事件', rarity: tags.length ? tags.join(' · ') : '通用事件',
-    chips: ['事件', ...(tags.length ? tags : ['通用']), `${e.options.length} 个选项`],
+    ok: true, kind: 'event', id, title: e.name, subtitle: `${tm.label} · 文字事件`,
+    accent: tm.color || e.color, glyph: e.glyph,
+    typeLabel: '事件', rarity: `${tm.label} · ${tags.length ? tags.join(' · ') : '通用事件'}`,
+    tier: tm,
+    chips: [`${tm.name}阶`, '事件', ...(tags.length ? tags : ['通用']), `${e.options.length} 个选项`],
     desc: e.text,
     effects,
     values,
-    source: '事件界面 / 图鉴（事件池按层数 / 职业加权，已见不重复）',
+    source: '事件界面 / 图鉴（事件池按等阶 × 层数 / 职业加权，已见不重复）',
   };
 }
 
@@ -10020,15 +11122,18 @@ function detailBlessing(id, ctx) {
   const b = BLESSINGS[id];
   if (!b) return null;
   const owned = !!(ctx && ctx.game && ctx.game.blessing && ctx.game.blessing.chosen === id);
+  const tm = tierMeta(b.tier || 'white');
+  const odds = blessingOdds();
   return {
-    ok: true, kind: 'blessing', id, title: b.name, subtitle: `启程祝福 · ${b.category}系`,
-    accent: b.color, glyph: b.glyph, color: b.color,
-    typeLabel: '启程祝福', rarity: `${b.category}系 · 开局三选一`,
-    chips: ['启程祝福', `${b.category}系`, ...(owned ? ['本局已选'] : [])],
+    ok: true, kind: 'blessing', id, title: b.name, subtitle: `${tm.label} · 启程祝福 · ${b.category}系`,
+    accent: tm.color || b.color, glyph: b.glyph, color: b.color,
+    typeLabel: '启程祝福', rarity: `${tm.label} · ${b.category}系 · 开局三选一`,
+    tier: tm,
+    chips: [`${tm.name}阶`, '启程祝福', `${b.category}系`, ...(owned ? ['本局已选'] : [])],
     desc: b.desc,
-    effects: [{ label: '祝福效果', text: b.desc }, { label: '获取方式', text: '每局开局从 3 个随机启程祝福中选 1 个（飞升 / 每日 / 星尘祝福均兼容）；事件「誓约石碑」也能重新获得 1 个随机祝福。' }],
-    values: [{ label: '类别', value: `${b.category}系` }, { label: '触发时机', value: '开局立即生效' }, { label: '获取限制', value: '开局从 3 个随机祝福中选 1 个；事件「誓约石碑」可再追加 1 个随机祝福' }],
-    source: '开局启程祝福三选一 / 事件「誓约石碑」/ 长按祝福选项查看',
+    effects: [{ label: '祝福效果', text: b.desc }, { label: `${tm.label}机制`, text: tm.desc }, { label: '获取方式', text: '每局开局从 3 个随机启程祝福中选 1 个（按等阶权重，至少 1 个绿+；飞升 / 每日 / 星尘祝福均兼容）；事件「誓约石碑」也能重新获得 1 个随机祝福。' }],
+    values: [{ label: '类别', value: `${b.category}系` }, { label: '等阶', value: tm.label }, { label: '出现概率', value: `${pctText(odds[id] || 0)}（单个选项）` }, { label: '触发时机', value: '开局立即生效' }, { label: '获取限制', value: '开局从 3 个随机祝福中选 1 个；事件「誓约石碑」可再追加 1 个随机祝福' }],
+    source: '开局启程祝福三选一（等阶加权 + 绿+保底） / 事件「誓约石碑」/ 长按祝福选项查看',
   };
 }
 
@@ -10038,8 +11143,10 @@ function detailTrial(id, ctx) {
   const g = ctx && ctx.game;
   const kind = ctx && ctx.kind ? ctx.kind : g && g.trial && g.trial.kind ? g.trial.kind : 'elite';
   const kindLabel = kind === 'boss' ? 'Boss' : '精英';
+  const tm = tierMeta(t.tier || 'white');
   const values = [
     { label: '适用节点', value: kindLabel },
+    { label: '等阶', value: `${tm.label}（奖励倍率 ×${trialTierMult(id)}）` },
     { label: '敌人变化', value: trialEnemyText(id) },
     { label: '奖励说明', value: trialRewardText(id, kind) },
   ];
@@ -10048,14 +11155,16 @@ function detailTrial(id, ctx) {
     if (node && node.enemy && ENEMIES[node.enemy]) values.push({ label: '当前对手', value: `${ENEMIES[node.enemy].name}（${ENEMIES[node.enemy].hp} HP）` });
   }
   return {
-    ok: true, kind: 'trial', id, title: t.name, subtitle: `试炼契约 · ${t.tag}`,
-    accent: t.color, glyph: t.glyph, color: t.color,
-    typeLabel: '试炼契约', rarity: kindLabel === 'Boss' ? 'Boss 战前可选' : '精英战前可选',
-    chips: ['试炼契约', kindLabel, t.tag],
+    ok: true, kind: 'trial', id, title: t.name, subtitle: `${tm.label} · 试炼契约 · ${t.tag}`,
+    accent: tm.color || t.color, glyph: t.glyph, color: t.color,
+    typeLabel: '试炼契约', rarity: `${tm.label} · ${kindLabel === 'Boss' ? 'Boss 战前可选' : '精英战前可选'}`,
+    tier: tm,
+    chips: [`${tm.name}阶`, '试炼契约', kindLabel, t.tag],
     desc: trialDesc(id, kind),
     effects: [
       { label: '敌人变化（预告）', text: trialEnemyText(id) },
       { label: '奖励说明', text: trialRewardText(id, kind) },
+      { label: '等阶倍率', text: `${tm.label}试炼奖励倍率 ×${trialTierMult(id)}（提高金/红/彩卡牌奖励权重）；金阶「狂怒」金币 ×2 并额外掉 1 件遗物。` },
       { label: '如何选择', text: '进入精英 / Boss 节点时从 5 份契约中选 1 份：可稳妥前行跳过试炼领小奖励，或接受试炼换取更多奖励。' },
     ],
     values,
@@ -10087,6 +11196,69 @@ function detailService(id, ctx) {
  * ctx 可带 { game, meta, enemy, preview, cycle, who, value, slot }。
  * 返回 null 表示未知条目。
  */
+function detailTier(id) {
+  const t = TIERS[id];
+  if (!t) return null;
+  const next = TIER_ORDER[t.rank + 1];
+  return {
+    ok: true, kind: 'tier', id, title: `${t.name}阶`, subtitle: '通用等阶体系 · 白 < 绿 < 蓝 < 紫 < 金 < 红 < 彩',
+    accent: t.color, typeLabel: '等阶', rarity: t.label, tier: tierMeta(id),
+    chips: [t.label, `排名 ${t.rank + 1}/7`, t.reveal ? '揭示演出' : '常驻等阶'],
+    desc: t.desc,
+    effects: [
+      { label: '掉落权重', text: `基础权重 ${t.weight}（越高越常见；金/红/彩极稀有）` },
+      { label: '卡牌保底', text: '普通战斗保底绿+；精英 / Boss 保底蓝+；试炼与词缀进一步提高金/红/彩权重。' },
+      { label: '商店定价', text: `等阶价格倍率 ×${t.priceMult}（白最便宜，彩最贵）` },
+      { label: '揭示演出', text: t.reveal ? '金/红/彩揭示时触发大横幅 + 粒子 + 专属音效（不阻塞操作）。' : '无额外揭示演出。' },
+    ],
+    values: [
+      { label: '排名', value: `${t.rank + 1} / 7` },
+      { label: '基础权重', value: String(t.weight) },
+      { label: '价格倍率', value: `×${t.priceMult}` },
+      { label: '揭示演出', value: t.reveal ? '是' : '否' },
+      ...(next ? [{ label: '下一阶', value: TIERS[next].label }] : [{ label: '下一阶', value: '已是最高阶' }]),
+    ],
+    source: '卡面 / 详情 / 奖励三选一 / 商店 / 图鉴等阶表',
+  };
+}
+
+function detailAffix(id) {
+  const a = AFFIXES[id] || BOSS_VARIANTS[id];
+  if (!a) return null;
+  const isBoss = !!BOSS_VARIANTS[id];
+  const tm = tierMeta(a.tier);
+  const mods = a.mods || {};
+  const rows = [];
+  if (mods.hpPct) rows.push(`生命 +${Math.round(mods.hpPct * 100)}%`);
+  if (mods.dmgPct) rows.push(`攻击伤害 +${Math.round(mods.dmgPct * 100)}%`);
+  if (mods.startStrength) rows.push(`初始力量 +${mods.startStrength}`);
+  if (mods.startBlock) rows.push(`开局格挡 +${mods.startBlock}`);
+  if (mods.onHitPoison) rows.push(`命中施加 ${mods.onHitPoison} 层毒`);
+  if (mods.onHitVuln) rows.push(`命中施加 ${mods.onHitVuln} 层易伤`);
+  if (mods.onHitWeak) rows.push(`命中施加 ${mods.onHitWeak} 层虚弱`);
+  if (mods.lifesteal) rows.push(`吸血 ${Math.round(mods.lifesteal * 100)}%`);
+  if (mods.thorns) rows.push(`受击反伤 ${mods.thorns}`);
+  if (mods.regen) rows.push(`回合结束回复 ${mods.regen}`);
+  return {
+    ok: true, kind: 'affix', id, title: a.name, subtitle: `${isBoss ? 'Boss 变体' : '精英 / 敌人词缀'} · ${tm.label}`,
+    accent: tm.color, typeLabel: isBoss ? 'Boss 变体' : '词缀', rarity: `${tm.label} · ${isBoss ? 'Boss 变体' : '精英词缀'}`,
+    tier: tm,
+    chips: [`${tm.name}阶`, isBoss ? 'Boss 变体' : '词缀', `金币 ×${a.goldMult || 1}`, `高阶卡牌 ×${a.cardBoost || 1}`],
+    desc: a.desc,
+    effects: [
+      { label: '机制效果', text: rows.join('、') || a.desc },
+      { label: '奖励加成', text: `击败后金币 ×${a.goldMult || 1}，金/红/彩卡牌奖励权重 ×${a.cardBoost || 1}。` },
+      { label: '出现规则', text: isBoss ? '第 2 / 3 层 Boss 按确定性哈希获得紫/金/红变体（战斗可见）。' : '精英必带绿/蓝/紫/金词缀；普通战斗约 22% 概率带绿阶词缀。' },
+    ],
+    values: [
+      { label: '等阶', value: tm.label },
+      { label: '金币倍率', value: `×${a.goldMult || 1}` },
+      { label: '高阶权重', value: `×${a.cardBoost || 1}` },
+    ],
+    source: '精英 / Boss 战斗前可见（敌人名旁的等阶词缀徽章）/ 图鉴等阶表 / 长按敌人查看详情',
+  };
+}
+
 function buildDetail(spec, ctx = {}) {
   const p = parseSpec(spec);
   if (!p) return null;
@@ -10107,12 +11279,14 @@ function buildDetail(spec, ctx = {}) {
     case 'blessing': return detailBlessing(p.id, ctx);
     case 'trial': return detailTrial(p.id, ctx);
     case 'service': return detailService(p.id || 'remove', ctx);
+    case 'tier': return detailTier(p.id);
+    case 'affix': return detailAffix(p.id);
     default: return null;
   }
 }
 
 // 所有可查看详情的大类清单（供测试 / 文档 / 校验使用）
-const DETAIL_KINDS = ['card', 'relic', 'potion', 'class', 'enemy', 'intent', 'status', 'node', 'pile', 'energy', 'ach', 'event', 'blessing', 'trial', 'service'];
+const DETAIL_KINDS = ['card', 'relic', 'potion', 'class', 'enemy', 'intent', 'status', 'node', 'pile', 'energy', 'ach', 'event', 'blessing', 'trial', 'service', 'tier', 'affix'];
 
 // ---------- src/gesture.js ----------
 // 灰烬尖塔 · 长按手势状态机（纯逻辑，无 DOM，可被 Node 直接测试）
@@ -10366,9 +11540,106 @@ function loadSaved() {
 
 function makeFx() {
   return {
-    floats: [], slashes: [], particles: [], bannerQueue: [], banner: null,
+    floats: [], slashes: [], particles: [], bannerQueue: [], banner: null, reveal: null,
     enemyShake: 0, playerShake: 0, enemyFlash: 0, playerFlash: 0, time: 0,
   };
+}
+
+// ---------- 1.3 等阶工具 / 金·红·彩 揭示演出（不阻塞操作） ----------
+const REVEAL_COLORS = {
+  gold: [PAL.gold, PAL.orange, PAL.paper, '#f7d774'],
+  red: [PAL.red, PAL.orange, PAL.gold, PAL.paper],
+  rainbow: [PAL.red, PAL.orange, PAL.gold, PAL.green, PAL.blue, PAL.purple, PAL.paper],
+};
+let revealSeq = 0;
+let revealShownId = 0;
+
+function tierClass(t) {
+  return `tier-${tierInfo(t).id}`;
+}
+
+function tierChip(t, extra) {
+  const ti = tierInfo(t);
+  const cls = `tier-chip ${tierClass(ti.id)}`;
+  return `<span class="${cls}" data-tier="${ti.id}">${ti.name}阶${extra ? ` · ${extra}` : ''}</span>`;
+}
+
+function tierPctText(p) {
+  const n = Math.max(0, p || 0) * 100;
+  if (n <= 0) return '0%';
+  if (n >= 10) return `${n.toFixed(1)}%`;
+  if (n >= 1) return `${n.toFixed(2)}%`;
+  return `${n.toFixed(3)}%`;
+}
+
+function triggerReveal(tier, title, sub) {
+  const ti = tierInfo(tier);
+  if (!ti.reveal) return false;
+  if (!fx) fx = makeFx();
+  revealSeq += 1;
+  fx.reveal = { id: revealSeq, tier: ti.id, title, sub: sub || '', t: 2.35, life: 2.35 };
+  const colors = REVEAL_COLORS[ti.id] || REVEAL_COLORS.gold;
+  for (let i = 0; i < 40; i++) {
+    fx.particles.push({
+      x: Math.random() * (view.W || 844), y: (view.H || 390) * (0.15 + Math.random() * 0.45),
+      vx: (Math.random() - 0.5) * 150, vy: -40 - Math.random() * 110,
+      t: 0, life: 0.75 + Math.random() * 0.75, delay: Math.random() * 0.28,
+      color: colors[i % colors.length], size: 2.6 + Math.random() * 3.4,
+    });
+  }
+  if (fx.particles.length > 220) fx.particles.splice(0, fx.particles.length - 220);
+  audio.sfx(ti.id === 'rainbow' ? 'revealRainbow' : ti.id === 'red' ? 'revealRed' : 'revealGold');
+  return true;
+}
+
+function syncRevealDom() {
+  const el = $('reveal-banner');
+  if (!el) return;
+  const r = fx && fx.reveal;
+  if (!r || r.t <= 0) {
+    if (!el.hidden) {
+      el.hidden = true;
+      el.innerHTML = '';
+      el.dataset.tier = '';
+    }
+    return;
+  }
+  if (revealShownId === r.id) return;
+  revealShownId = r.id;
+  const ti = tierInfo(r.tier);
+  const sparks = Array.from({ length: 14 }, (_, i) => `<i style="--i:${i};--a:${(i * 360) / 14}deg"></i>`).join('');
+  el.hidden = false;
+  el.dataset.tier = ti.id;
+  el.className = `reveal-banner ${tierClass(ti.id)}`;
+  el.innerHTML =
+    `<span class="reveal-sparks">${sparks}</span>` +
+    `<span class="reveal-body"><span class="reveal-tier">${ti.label} · 揭示演出</span>` +
+    `<strong>${r.title}</strong><small>${r.sub}</small></span>`;
+}
+
+function triggerRewardReveal(r) {
+  if (!r) return;
+  let bestTier = 'white';
+  let title = '';
+  let sub = '';
+  const cards = Array.isArray(r.cardInfo) ? r.cardInfo : [];
+  for (const c of cards) {
+    if (tierRank(c.tier) > tierRank(bestTier)) {
+      bestTier = c.tier;
+      title = cardDef(c.id) ? cardDef(c.id).name : c.id;
+      sub = `奖励三选一 · ${tierLabel(c.tier)}卡牌 · 出现率 ${tierPctText(c.prob || 0)}`;
+    }
+  }
+  const relicList = r.relics && r.relics.length ? r.relics : r.relic ? [r.relic] : [];
+  for (const rid of relicList) {
+    const rel = RELICS[rid];
+    if (rel && tierRank(rel.tier) > tierRank(bestTier)) {
+      bestTier = rel.tier;
+      title = rel.name;
+      sub = `奖励遗物 · ${tierLabel(rel.tier)} · 按等阶权重掉落`;
+    }
+  }
+  if (tierRank(bestTier) >= 4) triggerReveal(bestTier, `${tierInfo(bestTier).name}阶 · ${title}`, sub);
 }
 
 function spawnBurst(target, color, count, delay) {
@@ -10417,6 +11688,7 @@ function freshGame(seedOverride) {
   potionKey = '';
   overlay = null;
   pendingDaily = null;
+  revealSig = '';
 }
 
 function recordRun() {
@@ -10495,7 +11767,8 @@ function drainEvents() {
       fx.bannerQueue = [];
       const title = e.kind === 'boss' ? 'Boss 战' : e.kind === 'elite' ? '精英战' : '战斗开始';
       const trialTxt = e.trial && TRIALS[e.trial] ? ` · 试炼：${TRIALS[e.trial].name}` : '';
-      queueBanner(title, `${e.name} · 第 ${e.act} 层${trialTxt}`, 1.5, 0.12);
+      const affixTxt = e.affixName ? ` · ${tierLabel(e.affixTier)}${e.affixName}` : '';
+      queueBanner(title, `${e.name} · 第 ${e.act} 层${affixTxt}${trialTxt}`, 1.5, 0.12);
       audio.sfx(e.kind === 'boss' ? 'boss' : e.kind === 'elite' ? 'elite' : 'battle');
       if (e.trial && e.trial !== 'none') audio.sfx('trial');
       delay = 0.45;
@@ -10507,12 +11780,42 @@ function drainEvents() {
     } else if (e.type === 'play') {
       const def = cardDef(e.card);
       audio.sfx('card');
+      if (def && tierRank(def.tier) >= 4) {
+        const ti = tierInfo(def.tier);
+        audio.sfx('tierCast');
+        addFloat('player', `${ti.label} · ${def.name}`, ti.color, 14, delay);
+      }
       if (def && def.type === 'attack') {
         fx.slashes.push({ target: 'enemy', t: 0, delay });
         shake('enemy', 0.24);
         audio.sfx('slash');
         delay += 0.05;
       }
+    } else if (e.type === 'doubleCast') {
+      addFloat('enemy', `双重施放 ${cardDef(e.card) ? cardDef(e.card).name : ''}`, '#b7791f', 17, delay);
+      spawnBurst('enemy', ['#b7791f', '#e2402f', '#8657c9', PAL.paper], 20, delay);
+      audio.sfx('tierCast');
+      delay += 0.08;
+    } else if (e.type === 'doubleNext') {
+      addFloat('player', '下一张牌双重施放', '#b7791f', 16, delay);
+      audio.sfx('blessing');
+    } else if (e.type === 'empower') {
+      addFloat('player', `下张攻击 ×${e.total || e.n}`, PAL.red, 17, delay);
+      spawnBurst('player', [PAL.red, PAL.gold, PAL.paper], 12, delay);
+      audio.sfx('blessing');
+    } else if (e.type === 'empowerUsed') {
+      addFloat('enemy', `乘算 ×${e.n}`, PAL.red, 18, delay);
+    } else if (e.type === 'execute') {
+      addFloat('enemy', `处决 -${e.n}`, PAL.goldDark, 19, delay);
+      spawnBurst('enemy', [PAL.gold, PAL.red, PAL.paper], 16, delay);
+    } else if (e.type === 'detonate') {
+      addFloat('enemy', `毒爆 ×${e.stacks}层 -${e.n}`, '#7a3fa8', 19, delay);
+      spawnBurst('enemy', ['#7a3fa8', PAL.green, PAL.paper], 18, delay);
+    } else if (e.type === 'stun') {
+      addFloat('enemy', '眩晕 · 跳过行动', PAL.goldDark, 16, delay);
+      audio.sfx('deny');
+    } else if (e.type === 'rewardReroll') {
+      audio.sfx('reroll');
     } else if (e.type === 'damage') {
       const tgt = e.target;
       if (e.amount > 0) {
@@ -10522,6 +11825,8 @@ function drainEvents() {
         else if (e.source === 'burst') addFloat(tgt, `-${e.amount} 爆发`, PAL.goldDark, 20, delay);
         else if (e.source === 'combo') addFloat(tgt, `-${e.amount} 连击`, PAL.orange, 18, delay);
         else if (e.source === 'minionAttack') addFloat(tgt, `-${e.amount} 援军`, PAL.teal, 17, delay);
+        else if (e.source === 'attackMult') addFloat(tgt, `-${e.amount} 乘算`, PAL.red, 23, delay);
+        else if (e.source === 'affixThorns') addFloat(tgt, `-${e.amount} 荆棘`, PAL.orange, 14, delay);
         else if (e.self) addFloat(tgt, `-${e.amount}`, PAL.inkSoft, 15, delay);
         else addFloat(tgt, `-${e.amount}`, tgt === 'enemy' ? PAL.red : PAL.ink, tgt === 'enemy' ? 22 : 21, delay);
         if (e.source === 'enemyAttack' || e.source === 'minionAttack') audio.sfx('playerHurt');
@@ -10572,7 +11877,8 @@ function drainEvents() {
       else if (e.status === 'poison') addFloat(e.target, `+${e.n} 毒`, PAL.green, 16, delay);
       else if (e.status === 'weak') addFloat(e.target, `+${e.n} 虚弱`, '#4a6572', 15, delay);
       else if (e.status === 'charge') addFloat(e.target, `+${e.n} 蓄能`, PAL.goldDark, 15, delay);
-      spawnBurst(e.target, e.status === 'poison' ? PAL.green : e.status === 'vulnerable' ? PAL.purple : e.status === 'charge' ? PAL.goldDark : PAL.orange, 8, delay);
+      else if (e.status === 'stun') addFloat(e.target, `眩晕 ${e.n}`, PAL.goldDark, 16, delay);
+      spawnBurst(e.target, e.status === 'poison' ? PAL.green : e.status === 'vulnerable' ? PAL.purple : e.status === 'charge' ? PAL.goldDark : e.status === 'stun' ? PAL.gold : PAL.orange, 8, delay);
       audio.sfx(e.status === 'charge' ? 'relic' : 'block');
     } else if (e.type === 'combo') {
       if (e.kind === 'attack') {
@@ -10593,9 +11899,10 @@ function drainEvents() {
       audio.sfx('blessing');
       if (game && game.screen === 'map' && BLESSINGS[e.id]) {
         fx.particles.push({ x: view.W / 2, y: view.H / 2, vx: 0, vy: -18, t: 0, life: 0.6, delay: 0, color: BLESSINGS[e.id].color, size: 4 });
+        if (tierRank(BLESSINGS[e.id].tier) >= 4) triggerReveal(BLESSINGS[e.id].tier, `${tierInfo(BLESSINGS[e.id].tier).name}阶 · ${BLESSINGS[e.id].name}`, '启程祝福 · 高阶效果');
       }
     } else if (e.type === 'heal') {
-      addFloat(e.who, `+${e.n}`, PAL.green, 18, delay);
+      addFloat(e.who === 'enemy' ? 'enemy' : 'player', `+${e.n}`, PAL.green, 18, delay);
       audio.sfx('heal');
     } else if (e.type === 'energy') {
       addFloat(e.who, `+${e.n} 能量`, PAL.goldDark, 15, delay);
@@ -10669,6 +11976,10 @@ function stepFx(dt) {
   if (fx.banner) {
     fx.banner.t -= dt;
     if (fx.banner.t <= 0) fx.banner = null;
+  }
+  if (fx.reveal) {
+    fx.reveal.t -= dt;
+    if (fx.reveal.t <= 0) fx.reveal = null;
   }
   for (const f of fx.floats) {
     if (f.delay > 0) f.delay -= dt;
@@ -10889,8 +12200,8 @@ function buildSelect() {
     );
   }).join('');
   return (
-    `<div class="sheet-head"><div><p class="eyebrow">横屏卡牌肉鸽 · 1.2.0 更好玩版</p><h1>灰烬尖塔</h1></div>` +
-    `<p class="sub">四职业 · 65 牌 · 26 遗物 · 25 事件 · 开局启程祝福三选一 · 精英/Boss 试炼契约 · 飞升 · 每日 · 图鉴与成就。</p></div>` +
+    `<div class="sheet-head"><div><p class="eyebrow">横屏卡牌肉鸽 · 1.3.0 等阶版</p><h1>灰烬尖塔</h1></div>` +
+    `<p class="sub">四职业 · 71 牌 · 七阶等阶（白<绿<蓝<紫<金<红<彩）· 26 遗物 · 25 事件 · 精英词缀/Boss 变体 · 奖励三选一可重随 · 飞升 · 每日 · 图鉴与成就。</p></div>` +
     `<div class="select-controls">` +
       `<div class="asc-box"><span class="ctl-label">飞升难度</span>` +
         `<button class="mini-btn" type="button" data-act="asc-prev" ${selectedAsc <= 0 ? 'disabled' : ''} aria-label="降低飞升">◀</button>` +
@@ -10919,16 +12230,18 @@ function buildBlessing() {
   const b = g.blessing;
   if (!b) return '';
   const cls = CLASSES[g.cls];
+  const odds = blessingOdds();
   const opts = b.options
     .map((id, i) => {
       const bl = BLESSINGS[id];
       if (!bl) return '';
+      const ti = tierInfo(bl.tier || 'white');
       return (
-        `<div class="blessing-slot">` +
-        `<button class="blessing-card" type="button" data-act="blessing" data-index="${i}" data-blessing-id="${id}" data-detail="blessing:${id}" data-longdetail="blessing:${id}" aria-label="选择启程祝福 ${bl.name}（长按查看详情）">` +
+        `<div class="blessing-slot" data-tier="${ti.id}" data-blessing-slot="${id}">` +
+        `<button class="blessing-card ${tierClass(ti.id)}" type="button" data-act="blessing" data-index="${i}" data-blessing-id="${id}" data-tier="${ti.id}" data-detail="blessing:${id}" data-longdetail="blessing:${id}" aria-label="选择启程祝福 ${bl.name}（${ti.label}，长按查看详情）">` +
         `<i class="kbd">${i + 1}</i>` +
-        `<span class="blessing-ico"><canvas data-glyph="${bl.glyph}" data-color="${bl.color}" data-size="28"></canvas></span>` +
-        `<span class="blessing-cat" style="color:${bl.color};border-color:${bl.color}">${bl.category}系</span>` +
+        `<span class="blessing-ico"><canvas data-glyph="${bl.glyph}" data-color="${ti.color}" data-size="28"></canvas></span>` +
+        `<span class="blessing-meta">${tierChip(ti.id)}<span class="blessing-cat" style="color:${ti.color};border-color:${ti.color}">${bl.category}系 · ${tierPctText(odds[id] || 0)}</span></span>` +
         `<strong>${bl.name}</strong><small>${bl.desc}</small>` +
         `<span class="blessing-go">选择祝福</span></button>` +
         `<button class="blessing-info" type="button" data-act="detail" data-detail="blessing:${id}" data-longdetail="blessing:${id}" aria-label="查看${bl.name}详情" title="查看祝福详情（长按卡牌也可）">i</button>` +
@@ -10938,9 +12251,9 @@ function buildBlessing() {
     .join('');
   return (
     `<div class="row-head"><div class="head-left">${iconBadge('star', '#8657c9', '#f1e9fb', 22)}` +
-    `<div><p class="eyebrow">开局 · 启程祝福三选一</p><h2>选择你的启程祝福</h2></div></div>` +
+    `<div><p class="eyebrow">开局 · 启程祝福三选一（等阶加权 · 绿+保底）</p><h2>选择你的启程祝福</h2></div></div>` +
     `<span class="chip gold">${cls.name} · 第 1 层</span></div>` +
-    `<p class="sub">同一职业每局随机三选一（攻击 / 防御 / 技能 / 经济 / 补给 / 生存 / 抽牌 / 牌组）；选定后立即生效并进入第 1 层地图。长按卡牌可查看完整说明。</p>` +
+    `<p class="sub">按等阶权重随机三选一（白<绿<蓝<紫<金，括号内为单选项出现概率），至少 1 个绿阶+；金阶「淬炼 / 领悟」效果更强。选定后立即生效并进入第 1 层地图。</p>` +
     `<div class="blessing-options">${opts}</div>` +
     `<p class="fine">飞升、每日挑战与星尘祝福均兼容；事件「誓约石碑」还能获得额外启程祝福。</p>`
   );
@@ -10959,11 +12272,13 @@ function buildTrial() {
       const t = TRIALS[id];
       if (!t) return '';
       const danger = t.enemy && (t.enemy.hpPct || t.enemy.dmgPct || t.enemy.startStrength || t.enemy.addWound);
+      const ti = tierInfo(t.tier || 'white');
       return (
-        `<div class="trial-slot">` +
-        `<button class="trial-card${id === 'none' ? ' safe' : ''}" type="button" data-act="trial" data-index="${i}" data-trial-id="${id}" data-detail="trial:${id}" data-longdetail="trial:${id}" aria-label="选择试炼契约 ${t.name}（长按查看详情）">` +
+        `<div class="trial-slot" data-tier="${ti.id}">` +
+        `<button class="trial-card${id === 'none' ? ' safe' : ''} ${tierClass(ti.id)}" type="button" data-act="trial" data-index="${i}" data-trial-id="${id}" data-tier="${ti.id}" data-detail="trial:${id}" data-longdetail="trial:${id}" aria-label="选择试炼契约 ${t.name}（${ti.label}，长按查看详情）">` +
         `<i class="kbd">${i + 1}</i>` +
-        `<span class="trial-ico" style="border-color:${t.color}"><canvas data-glyph="${t.glyph}" data-color="${t.color}" data-size="20"></canvas></span>` +
+        `<span class="trial-ico" style="border-color:${ti.color}"><canvas data-glyph="${t.glyph}" data-color="${ti.color}" data-size="20"></canvas></span>` +
+        `<span class="trial-tier">${tierChip(ti.id)}<em>×${trialTierMult(id)}</em></span>` +
         `<strong>${t.name}</strong>` +
         `<em>${t.tag}</em>` +
         `<span class="trial-enemy${danger ? ' danger' : ''}">${trialEnemyText(id)}</span>` +
@@ -10976,9 +12291,9 @@ function buildTrial() {
     .join('');
   return (
     `<div class="row-head"><div class="head-left">${iconBadge('trialflag', '#e2402f', '#fdebe7', 22)}` +
-    `<div><p class="eyebrow">${kindLabel}战前 · 试炼契约</p><h2>选择试炼契约</h2></div></div>` +
+    `<div><p class="eyebrow">${kindLabel}战前 · 试炼契约（白<绿<蓝<紫<金）</p><h2>选择试炼契约</h2></div></div>` +
     `<span class="chip red">${enemy ? enemy.name : kindLabel} · ${enemy ? enemy.hp : '?'} HP</span></div>` +
-    `<p class="sub">${enemy ? enemy.name : '敌人'}（${kindLabel}）：${tr.kind === 'boss' ? '试炼会让 Boss 阶段变异' : '试炼会强化精英'}，但胜利奖励更高；也可「稳妥前行」跳过试炼领小奖励。长按契约可查看完整预告与奖励。</p>` +
+    `<p class="sub">${enemy ? enemy.name : '敌人'}（${kindLabel}）：${tr.kind === 'boss' ? '试炼会让 Boss 阶段变异' : '试炼会强化精英'}，契约等阶越高奖励倍率越高（金阶狂怒金币 ×2 并额外掉 1 件遗物），也提高金/红/彩卡牌奖励权重；也可「稳妥前行」跳过试炼领小奖励。长按契约可查看完整预告与奖励。</p>` +
     `<div class="trial-options">${opts}</div>` +
     `<p class="fine">共 ${tr.options.length} 份契约：稳妥前行 + 4 种试炼（狂怒 / 铁壁 / 血战 / 诅咒），每场精英或 Boss 战前均可选择。</p>`
   );
@@ -10991,29 +12306,45 @@ function buildReward() {
   const kindLabel = r.kind === 'boss' ? 'Boss 讨伐' : r.kind === 'elite' ? '精英战利品' : '战斗胜利';
   const loot = [`<b>+${r.gold} 金</b>`];
   const relicList = r.relics && r.relics.length ? r.relics : r.relic ? [r.relic] : [];
-  for (const rid of relicList) loot.push(`遗物 <b>${RELICS[rid].name}</b>（${RELICS[rid].desc}）`);
+  for (const rid of relicList) loot.push(`${tierChip(RELICS[rid].tier || 'white')} 遗物 <b>${RELICS[rid].name}</b>`);
   const potionList = r.potions && r.potions.length ? r.potions : r.potion ? [r.potion] : [];
-  for (const pid of potionList) loot.push(`药水 <b>${POTIONS[pid].name}</b>`);
+  for (const pid of potionList) loot.push(`${tierChip(POTIONS[pid].tier || 'green')} 药水 <b>${POTIONS[pid].name}</b>`);
   if (r.healed > 0) loot.push(`回复 <b>${r.healed}</b> 生命`);
-  if (r.trial && TRIALS[r.trial]) loot.push(`试炼 <b>${TRIALS[r.trial].name}</b>`);
+  if (r.trial && TRIALS[r.trial]) loot.push(`试炼 <b>${TRIALS[r.trial].name}</b>（${tierLabel(TRIALS[r.trial].tier)} ×${trialTierMult(r.trial)}）`);
+  if (r.affix) loot.push(`${tierChip(r.affix.tier)} 个体 <b>${r.affix.name}</b>（金币/高阶权重加成）`);
   if (r.kind === 'boss') loot.push(g.act >= 3 ? '<b>三层通关！</b>' : `下一层：第 ${g.act + 1} 层`);
+  const odds = r.cardOdds || null;
+  const floorTxt = r.cardFloor || (r.kind === 'elite' || r.kind === 'boss' ? '蓝阶' : '绿阶');
+  const tierProbs = odds
+    ? TIER_ORDER.filter((t) => odds.tiers && odds.tiers[t] && odds.tiers[t].count > 0 && odds.tiers[t].prob > 0)
+        .map((t) => `${tierChip(t)} ${tierPctText(odds.tiers[t].prob)}`)
+        .join(' ')
+    : '';
   const cards = r.cards
-    .map(
-      (id, i) =>
-        `<div class="reward-slot">` +
-        `<button class="reward-card" type="button" data-act="reward" data-index="${i}" data-detail="card:${id}" data-longdetail="card:${id}" aria-label="选择 ${cardDef(id).name}（长按查看完整牌面）">` +
-        `<i class="kbd">${i + 1}</i><canvas data-card="${id}" data-w="112" data-h="152" data-flat="1"></canvas></button>` +
-        `<button class="reward-info" type="button" data-act="detail" data-detail="card:${id}" data-longdetail="card:${id}" aria-label="查看${cardDef(id).name}详情" title="查看完整牌面与升级差异（长按卡牌也可）">i</button>` +
+    .map((id, i) => {
+      const info = (r.cardInfo && r.cardInfo[i]) || { tier: cardDef(id).tier, prob: 0 };
+      const ti = tierInfo(info.tier);
+      return (
+        `<div class="reward-slot ${tierClass(ti.id)}" data-tier="${ti.id}" data-card-id="${id}">` +
+        `<button class="reward-card" type="button" data-act="reward" data-index="${i}" data-card-id="${id}" data-tier="${ti.id}" data-detail="card:${id}" data-longdetail="card:${id}" aria-label="选择 ${cardDef(id).name}（${ti.label}，出现率 ${tierPctText(info.prob)}，长按查看完整牌面）">` +
+        `<i class="kbd">${i + 1}</i><canvas data-card="${id}" data-w="104" data-h="144" data-flat="1"></canvas>` +
+        `<span class="reward-tier-row">${tierChip(ti.id)}<em class="reward-prob">出现率 ${tierPctText(info.prob)}</em></span></button>` +
+        `<button class="reward-info" type="button" data-act="detail" data-detail="card:${id}" data-longdetail="card:${id}" aria-label="查看${cardDef(id).name}详情" title="查看完整牌面、等阶机制与出现概率（长按卡牌也可）">i</button>` +
         `</div>`
-    )
+      );
+    })
     .join('');
+  const rerollBtn = r.rerolled
+    ? '<button class="ghost" type="button" disabled>已重随</button>'
+    : '<button class="ghost" type="button" data-act="reroll-reward" title="每场战斗奖励可免费重随一次（不改变金币 / 遗物 / 药水）">重随奖励（1 次 · R）</button>';
   return (
     `<div class="row-head"><div class="head-left">${iconBadge('chest', '#c78a10', '#fdf3d8', 24)}` +
-    `<div><p class="eyebrow">${kindLabel}</p><h2>选择一张牌加入牌组</h2></div></div>` +
+    `<div><p class="eyebrow">${kindLabel} · 等阶奖励三选一</p><h2>选择一张牌加入牌组</h2></div></div>` +
     `<span class="chip gold">牌组 ${g.player.deck.length} 张</span></div>` +
     `<p class="loot-line">${loot.join(' · ')}</p>` +
+    (tierProbs ? `<p class="reward-odds-line"><b>等阶概率</b>（${floorTxt}保底）：${tierProbs}</p>` : '') +
     `<div class="reward-options">${cards}</div>` +
-    `<div class="actions"><button class="link-btn" type="button" data-act="skip-reward">跳过卡牌，直接前进（0 键）</button></div>`
+    `<div class="actions"><button class="link-btn" type="button" data-act="skip-reward">跳过卡牌，直接前进（0 键）</button>${rerollBtn}</div>`
   );
 }
 
@@ -11035,23 +12366,25 @@ function buildEvent() {
         const lock = optionLocked(g, o);
         const dis = cost > g.player.gold || !!lock;
         const cons = describeEventOption(o, { game: g });
+        const ot = tierInfo(eventOptionTier(o));
         const tags = cons.tags
           .map((t) => `<span class="conseq ${t.tone}">${t.text}</span>`)
           .join('');
         return (
-          `<button class="event-opt" type="button" data-act="event" data-index="${i}" data-longdetail="event:${ev.id}" ${dis ? 'disabled' : ''}>` +
-          `<i class="kbd">${i + 1}</i><span class="opt-main"><strong>${o.label}</strong><small>${o.desc}</small>` +
+          `<button class="event-opt ${tierClass(ot.id)}" type="button" data-act="event" data-index="${i}" data-option-tier="${ot.id}" data-longdetail="event:${ev.id}" ${dis ? 'disabled' : ''}>` +
+          `<i class="kbd">${i + 1}</i><span class="opt-main"><span class="opt-title">${tierChip(ot.id)}<strong>${o.label}</strong></span><small>${o.desc}</small>` +
           `<span class="opt-conseq">${tags}<em class="risk-tag ${cons.riskText === '无风险' ? 'safe' : 'warn'}">${cons.riskText}</em></span></span>` +
           `${lock ? `<span class="cost lock">${lock}</span>` : cost ? `<span class="cost">${cost} 金</span>` : ''}</button>`
         );
       })
       .join('');
     body = `<p class="event-text">${def.text}</p><div class="event-options">${opts}</div>` +
-      `<p class="event-tip">长按选项可查看事件完整说明 · 后果标签按当前生命 / 金币实时计算</p>`;
+      `<p class="event-tip">长按选项可查看事件完整说明 · 后果标签按当前生命 / 金币实时计算 · 选项与事件均带等阶</p>`;
   }
+  const et = tierInfo(def.tier || 'white');
   return (
-    `<div class="row-head"><div class="head-left">${iconBadge(def.glyph, def.color, null, 22, `event:${ev.id}`)}` +
-    `<div><p class="eyebrow">事件 · 第 ${g.act} 层</p><h2>${def.name}</h2></div></div>` +
+    `<div class="row-head"><div class="head-left">${iconBadge(def.glyph, et.color || def.color, null, 22, `event:${ev.id}`)}` +
+    `<div><p class="eyebrow">事件 · 第 ${g.act} 层 · ${et.label}</p><h2>${def.name} ${tierChip(et.id)}</h2></div></div>` +
     `<span class="chip gold">${g.player.gold} 金</span></div>${body}`
   );
 }
@@ -11064,9 +12397,10 @@ function buildShop() {
   const cards = s.cards
     .map((it, i) => {
       const dis = it.sold || it.price > gold;
+      const ct = tierInfo(it.tier || cardDef(it.id).tier);
       return (
-        `<div class="shop-slot">` +
-        `<button class="shop-card" type="button" data-act="shop-card" data-index="${i}" data-detail="card:${it.id}" data-longdetail="card:${it.id}" ${dis ? 'disabled' : ''} aria-label="购买 ${cardDef(it.id).name}（长按查看详情）">` +
+        `<div class="shop-slot tier-frame ${tierClass(ct.id)}" data-tier="${ct.id}">` +
+        `<button class="shop-card" type="button" data-act="shop-card" data-index="${i}" data-tier="${ct.id}" data-detail="card:${it.id}" data-longdetail="card:${it.id}" ${dis ? 'disabled' : ''} aria-label="购买 ${cardDef(it.id).name}（${ct.label}，长按查看详情）">` +
         `<canvas data-card="${it.id}" data-w="92" data-h="128" data-flat="1" data-playable="${it.sold ? '0' : '1'}"></canvas>` +
         `<span class="price-pill">${it.sold ? '已售出' : `${it.price} 金`}</span></button>` +
         `<button class="shop-info" type="button" data-act="detail" data-detail="card:${it.id}" data-longdetail="card:${it.id}" aria-label="查看${cardDef(it.id).name}详情" title="查看卡牌完整说明与升级差异（不购买）">i</button>` +
@@ -11078,11 +12412,12 @@ function buildShop() {
     .map((it, i) => {
       const r = RELICS[it.id];
       const dis = it.sold || it.price > gold;
+      const rt = tierInfo(it.tier || r.tier || 'white');
       return (
-        `<div class="shop-row">` +
-        `<button class="shop-item${it.sold ? ' sold' : ''}" type="button" data-act="shop-relic" data-index="${i}" data-detail="relic:${it.id}" data-longdetail="relic:${it.id}" ${dis ? 'disabled' : ''}>` +
-        `<span class="ri"><canvas data-glyph="${r.glyph}" data-color="${GLYPH_COLOR[r.glyph] || PAL.ink}" data-size="18"></canvas></span>` +
-        `<span class="rtxt"><strong>${r.name}</strong><small>${r.desc}</small></span>` +
+        `<div class="shop-row" data-tier="${rt.id}">` +
+        `<button class="shop-item${it.sold ? ' sold' : ''} ${tierClass(rt.id)}" type="button" data-act="shop-relic" data-index="${i}" data-tier="${rt.id}" data-detail="relic:${it.id}" data-longdetail="relic:${it.id}" ${dis ? 'disabled' : ''}>` +
+        `<span class="ri" style="border-color:${rt.color}"><canvas data-glyph="${r.glyph}" data-color="${GLYPH_COLOR[r.glyph] || PAL.ink}" data-size="18"></canvas></span>` +
+        `<span class="rtxt"><strong>${tierChip(rt.id)} ${r.name}</strong><small>${r.desc}</small></span>` +
         `<span class="price-pill">${it.sold ? '已售出' : `${it.price} 金`}</span></button>` +
         `<button class="shop-info" type="button" data-act="detail" data-detail="relic:${it.id}" data-longdetail="relic:${it.id}" aria-label="查看${r.name}详情" title="查看遗物完整说明（不购买）">i</button>` +
         `</div>`
@@ -11139,14 +12474,15 @@ function buildTreasure() {
       `<button class="primary" type="button" data-act="treasure-open">打开宝箱 ↵</button></div>`;
   } else if (tr.kind === 'relic') {
     const r = RELICS[tr.id];
+    const rt = tierInfo(tr.tier || r.tier || 'white');
     body =
-      `<div class="treasure-box"><span class="big-icon" style="background:#f1e9fb"><canvas data-glyph="${r.glyph}" data-color="${GLYPH_COLOR[r.glyph] || PAL.ink}" data-size="32"></canvas></span>` +
-      `<p>宝箱里躺着 <b>遗物「${r.name}」</b><br>${r.desc}</p>` +
+      `<div class="treasure-box ${tierClass(rt.id)}" data-tier="${rt.id}"><span class="big-icon" style="background:${rt.bg};border-color:${rt.color}"><canvas data-glyph="${r.glyph}" data-color="${GLYPH_COLOR[r.glyph] || PAL.ink}" data-size="32"></canvas></span>` +
+      `<p>宝箱里躺着 ${tierChip(rt.id)} <b>遗物「${r.name}」</b><br>${r.desc}</p>` +
       `<button class="primary" type="button" data-act="treasure-leave">继续前进 ↵</button></div>`;
   } else {
     body =
-      `<div class="treasure-box"><span class="big-icon"><canvas data-glyph="coin" data-color="#c78a10" data-size="32"></canvas></span>` +
-      `<p>宝箱里是 <b>${tr.amount} 金</b>。</p>` +
+      `<div class="treasure-box" data-tier="white"><span class="big-icon"><canvas data-glyph="coin" data-color="#c78a10" data-size="32"></canvas></span>` +
+      `<p>宝箱里是 <b>${tr.amount} 金</b>（按等阶权重未开出遗物）。</p>` +
       `<button class="primary" type="button" data-act="treasure-leave">继续前进 ↵</button></div>`;
   }
   return (
@@ -11229,7 +12565,7 @@ function modalKey() {
     case 'trial':
       return g.trial ? `trial|${g.trial.nodeId}|${g.trial.kind}|${g.trial.options.join(',')}|${g.trial.chosen || ''}|${g.player.hp}|${g.player.gold}` : 'trial|none';
     case 'reward':
-      return g.reward ? `reward|${g.reward.kind}|${g.reward.cards.join(',')}|${g.reward.gold}|${(g.reward.relics || [g.reward.relic]).join(',')}|${(g.reward.potions || [g.reward.potion]).join(',')}|${g.reward.trial || ''}|${g.reward.healed}|${g.act}|${g.player.deck.length}` : 'reward|none';
+      return g.reward ? `reward|${g.reward.kind}|${g.reward.cards.join(',')}|${g.reward.rerolled ? 1 : 0}|${g.reward.gold}|${(g.reward.relics || [g.reward.relic]).join(',')}|${(g.reward.potions || [g.reward.potion]).join(',')}|${g.reward.trial || ''}|${g.reward.healed}|${g.act}|${g.player.deck.length}` : 'reward|none';
     case 'event':
       return g.event ? `event|${g.event.id}|${g.event.resolved ? 1 : 0}|${g.event.result ? g.event.result.lines.join('~') : ''}|${g.player.gold}|${g.act}|${g.player.hp}` : 'event|none';
     case 'shop':
@@ -11260,6 +12596,7 @@ function cardDetailHtml(id) {
   const baseId = def.baseId;
   const canUp = canUpgradeCard(baseId);
   const changes = canUp ? upgradeChanges(baseId) : [];
+  const ti = tierInfo(def.tier || 'white');
   const kw = [];
   if (def.exhaust) kw.push('消耗：打出后进入消耗堆，本场战斗不再洗回');
   if (def.retain) kw.push('保留：回合结束时不弃掉');
@@ -11268,11 +12605,12 @@ function cardDetailHtml(id) {
     .map((r) => `<tr><td>${r.label}</td><td>${r.from}</td><td><b class="up-new">${r.to}</b></td></tr>`)
     .join('');
   return (
-    `<div class="row-head"><div class="head-left"><div><p class="eyebrow">卡牌详情</p><h2>${def.name}</h2></div></div>` +
+    `<div class="row-head"><div class="head-left"><div><p class="eyebrow">卡牌详情 · ${ti.label}</p><h2>${def.name} ${tierChip(ti.id)}</h2></div></div>` +
     `<div style="display:flex;gap:6px;align-items:center"><button class="ghost" type="button" data-act="card-back">返回</button>` +
     `<button class="ghost" type="button" data-act="close-overlay">关闭</button></div></div>` +
+    `<p class="cd-tier-desc">${ti.desc}</p>` +
     `<div class="cd-wrap"><canvas data-card="${id}" data-w="150" data-h="208" data-flat="1"></canvas>` +
-    `<div class="cd-info"><div class="cd-chips"><span class="chip">${clsName}</span><span class="chip">${def.type === 'attack' ? '攻击' : '技能'}</span>` +
+    `<div class="cd-info"><div class="cd-chips">${tierChip(ti.id)}<span class="chip">${clsName}</span><span class="chip">${def.type === 'attack' ? '攻击' : '技能'}</span>` +
     `<span class="chip gold">${def.cost} 费</span>${def.upgraded ? '<span class="chip red">已升级</span>' : ''}</div>` +
     `<p class="cd-desc">${def.desc}</p>` +
     (kw.length ? `<p class="cd-kw">${kw.map((k) => `<b>${k}</b>`).join('<br>')}</p>` : '') +
@@ -11298,13 +12636,14 @@ function buildDeckOverlay() {
     g.relics
       .map((id) => {
         const r = RELICS[id];
-        return `<button class="li li-btn" type="button" data-act="detail" data-detail="relic:${id}" data-longdetail="relic:${id}"><canvas data-glyph="${r.glyph}" data-color="${GLYPH_COLOR[r.glyph] || PAL.ink}" data-size="14"></canvas><b>${r.name}</b><span>${r.desc}</span></button>`;
+        const rt = r.tier || 'white';
+        return `<button class="li li-btn ${tierClass(rt)}" type="button" data-act="detail" data-detail="relic:${id}" data-longdetail="relic:${id}"><canvas data-glyph="${r.glyph}" data-color="${GLYPH_COLOR[r.glyph] || PAL.ink}" data-size="14"></canvas>${tierChip(rt)}<b>${r.name}</b><span>${r.desc}</span></button>`;
       })
       .join('') || '<div class="li"><span>还没有遗物。精英、宝箱、商店和事件都会给。</span></div>';
   const potions = g.potions
     .map((id, i) =>
       id
-        ? `<button class="li li-btn" type="button" data-act="detail" data-detail="potion:${id}" data-longdetail="potion:${id}"><b style="color:${POTIONS[id].color}">${POTIONS[id].sym}</b><b>${POTIONS[id].name}</b><span>${POTIONS[id].desc}</span></button>`
+        ? `<button class="li li-btn" type="button" data-act="detail" data-detail="potion:${id}" data-longdetail="potion:${id}">${tierChip(POTIONS[id].tier || 'green')}<b style="color:${POTIONS[id].color}">${POTIONS[id].sym}</b><b>${POTIONS[id].name}</b><span>${POTIONS[id].desc}</span></button>`
         : `<button class="li li-btn" type="button" data-act="detail" data-detail="potion:__empty" data-longdetail="potion:__empty"><span>空药水槽 ${i + 1}（点击查看药水规则）</span></button>`
     )
     .join('');
@@ -11358,31 +12697,33 @@ function buildCompendium() {
     ['relics', `遗物 ${seen.relics.length}/${Object.keys(RELICS).length}`],
     ['enemies', `敌人 ${seen.enemies.length}/${Object.keys(ENEMIES).length}`],
     ['events', `事件 ${seen.events.length}/${Object.keys(EVENTS).length}`],
+    ['tiers', '等阶表'],
     ['ach', `成就 ${Object.keys(meta.ach || {}).length}/${ACHIEVEMENTS.length}`],
   ]
     .map(([k, label]) => `<button class="tab-btn${compTab === k ? ' active' : ''}" type="button" data-act="comp-tab" data-tab="${k}">${label}</button>`)
     .join('');
   let body = '';
   if (compTab === 'cards') {
-    body = `<p class="comp-note">点击或长按已见卡牌查看完整牌面、升级前后差异与来源（未见以 ? 占位）</p>` +
+    body = `<p class="comp-note">白 &lt; 绿 &lt; 蓝 &lt; 紫 &lt; 金 &lt; 红 &lt; 彩 · 卡面右上角为等阶色标，点击或长按已见卡牌查看完整牌面、等阶机制、出现概率与升级差异（未见以 ? 占位）</p>` +
       `<div class="comp-grid">${Object.keys(CARDS)
-      .map((id) =>
-        seen.cards.includes(id)
-          ? `<button class="mini-card" type="button" data-act="detail" data-detail="card:${id}" data-longdetail="card:${id}" data-card-id="${id}" aria-label="${cardDef(id).name}（查看详情）"><canvas data-card="${id}" data-w="64" data-h="88" data-flat="1"></canvas></button>`
-          : `<span class="comp-unknown" title="尚未见过的卡牌"><b>?</b><small>未发现</small></span>`
-      )
+      .map((id) => {
+        if (!seen.cards.includes(id)) return `<span class="comp-unknown" title="尚未见过的卡牌"><b>?</b><small>未发现</small></span>`;
+        const def = cardDef(id);
+        const ti = tierInfo(def.tier);
+        return `<button class="mini-card ${tierClass(ti.id)}" type="button" data-act="detail" data-detail="card:${id}" data-longdetail="card:${id}" data-card-id="${id}" data-tier="${ti.id}" aria-label="${def.name}（${ti.label}，查看详情）"><canvas data-card="${id}" data-w="64" data-h="88" data-flat="1"></canvas><span class="comp-card-tier ${tierClass(ti.id)}">${ti.name}</span></button>`;
+      })
       .join('')}</div>`;
   } else if (compTab === 'relics') {
-    body = `<p class="comp-note">点击或长按已见遗物查看效果、稀有度与来源</p>` +
+    body = `<p class="comp-note">点击或长按已见遗物查看效果、等阶（白/绿/蓝/紫/金/红/彩）与来源</p>` +
       `<div class="comp-list">${Object.keys(RELICS)
       .map((id) => {
         if (!seen.relics.includes(id)) return `<div class="comp-row locked"><span class="comp-ico">?</span><span class="cr-name">？？？</span><span class="cr-desc">尚未发现的遗物</span></div>`;
         const r = RELICS[id];
-        return `<button class="comp-row comp-btn" type="button" data-act="detail" data-detail="relic:${id}" data-longdetail="relic:${id}"><span class="comp-ico"><canvas data-glyph="${r.glyph}" data-color="${GLYPH_COLOR[r.glyph] || PAL.ink}" data-size="20"></canvas></span><span class="cr-name">${r.name}</span><span class="cr-desc">${r.desc}</span></button>`;
+        return `<button class="comp-row comp-btn" type="button" data-act="detail" data-detail="relic:${id}" data-longdetail="relic:${id}"><span class="comp-ico" style="border-color:${tierInfo(r.tier).color}"><canvas data-glyph="${r.glyph}" data-color="${GLYPH_COLOR[r.glyph] || PAL.ink}" data-size="20"></canvas></span><span class="cr-name">${tierChip(r.tier || 'white')} ${r.name}</span><span class="cr-desc">${r.desc}</span></button>`;
       })
       .join('')}</div>`;
   } else if (compTab === 'enemies') {
-    body = `<p class="comp-note">点击或长按已见敌人查看生命、意图循环与 Boss / 精英特性</p>` +
+    body = `<p class="comp-note">点击或长按已见敌人查看生命、意图循环与 Boss / 精英特性；战斗前可看到个体词缀等阶（绿/蓝/紫/金精英，紫/金/红 Boss 变体）</p>` +
       `<div class="comp-list">${Object.keys(ENEMIES)
       .map((id) => {
         if (!seen.enemies.includes(id)) return `<div class="comp-row locked"><span class="comp-ico">?</span><span class="cr-name">？？？</span><span class="cr-desc">尚未遭遇的敌人</span></div>`;
@@ -11392,14 +12733,28 @@ function buildCompendium() {
       })
       .join('')}</div>`;
   } else if (compTab === 'events') {
-    body = `<p class="comp-note">点击或长按已见事件查看完整文本与每个选项的后果</p>` +
+    body = `<p class="comp-note">点击或长按已见事件查看完整文本、事件/选项等阶与每个选项的后果</p>` +
       `<div class="comp-list">${Object.keys(EVENTS)
       .map((id) => {
         if (!seen.events.includes(id)) return `<div class="comp-row locked"><span class="comp-ico">?</span><span class="cr-name">？？？</span><span class="cr-desc">尚未经历的事件</span></div>`;
         const e = EVENTS[id];
-        return `<button class="comp-row comp-btn" type="button" data-act="detail" data-detail="event:${id}" data-longdetail="event:${id}"><span class="comp-ico"><canvas data-glyph="${e.glyph}" data-color="${e.color}" data-size="20"></canvas></span><span class="cr-name">${e.name}</span><span class="cr-desc">${e.text}</span></button>`;
+        return `<button class="comp-row comp-btn" type="button" data-act="detail" data-detail="event:${id}" data-longdetail="event:${id}"><span class="comp-ico" style="border-color:${tierInfo(e.tier).color}"><canvas data-glyph="${e.glyph}" data-color="${e.color}" data-size="20"></canvas></span><span class="cr-name">${tierChip(e.tier || 'white')} ${e.name}</span><span class="cr-desc">${e.text}</span></button>`;
       })
       .join('')}</div>`;
+  } else if (compTab === 'tiers') {
+    const tierRows = TIER_ORDER.map((t) => {
+      const ti = TIERS[t];
+      return `<button class="tier-row comp-btn ${tierClass(t)}" type="button" data-act="detail" data-detail="tier:${t}" data-longdetail="tier:${t}" data-tier="${t}">` +
+        `<span class="tier-row-head">${tierChip(t)}<b>排名 ${ti.rank + 1}/7</b><em>权重 ${ti.weight} · 价格 ×${ti.priceMult}${ti.reveal ? ' · 揭示演出' : ''}</em></span>` +
+        `<span class="tier-row-desc">${ti.desc}</span></button>`;
+    }).join('');
+    const affixRows = [...AFFIX_IDS.map((id) => ({ ...AFFIXES[id], boss: false })), ...BOSS_VARIANT_IDS.map((id) => ({ ...BOSS_VARIANTS[id], boss: true }))]
+      .map((a) => `<button class="comp-row comp-btn ${tierClass(a.tier)}" type="button" data-act="detail" data-detail="affix:${a.id}" data-longdetail="affix:${a.id}"><span class="comp-ico" style="border-color:${tierInfo(a.tier).color}"><b style="font-size:12px;color:${tierInfo(a.tier).color}">${tierInfo(a.tier).name}</b></span><span class="cr-name">${tierChip(a.tier)} ${a.name} <small>${a.boss ? 'Boss 变体' : '精英词缀'}</small></span><span class="cr-desc">${a.desc}（金币 ×${a.goldMult}）</span></button>`)
+      .join('');
+    body = `<p class="comp-note">通用七阶：白 &lt; 绿 &lt; 蓝 &lt; 紫 &lt; 金 &lt; 红 &lt; 彩。卡牌奖励普通战保底绿+、精英/Boss 保底蓝+；金/红/彩揭示时触发大横幅 + 粒子 + 专属音效；重随奖励每场 1 次、可跳过。</p>` +
+      `<div class="tier-table">${tierRows}</div>` +
+      `<h3 class="deck-sec-title">精英词缀 / Boss 变体（个体性）</h3>` +
+      `<div class="comp-list">${affixRows}</div>`;
   } else {
     const achCount = Object.keys(meta.ach || {}).length;
     const okBonus = bonusUnlocked(meta);
@@ -11568,6 +12923,7 @@ function renderDetailHtml(d) {
             : `<p class="dt-up-note">升级后费用 -1</p>`)
         : `<div class="dt-up-versions"><div><span>${u.isUpgraded ? '当前已升级' : '当前'}</span><p>${u.fromName}：${u.fromDesc}</p></div></div><p class="dt-up-note">${u.note}</p>`)
       + `</div>` +
+      effects +
       values +
       `</div></div>`;
     upgradeBlock = '';
@@ -11580,10 +12936,11 @@ function renderDetailHtml(d) {
         : '') +
       values;
   }
+  const tierHtml = d.tier ? tierChip(d.tier.id) : '';
   return (
     `<div class="dt-head">` +
     `<div class="dt-head-left">${d.kind === 'card' ? '' : detailIconHtml(d)}` +
-    `<div><p class="eyebrow">${d.typeLabel || '详情'}${d.subtitle ? ' · ' + d.subtitle : ''}</p><h2>${d.title}</h2></div></div>` +
+    `<div><p class="eyebrow">${d.typeLabel || '详情'}${d.subtitle ? ' · ' + d.subtitle : ''}</p><h2>${d.title} ${tierHtml}</h2></div></div>` +
     `<button class="dt-close" type="button" data-act="close-detail" aria-label="关闭详情" title="关闭（Esc / 点击空白）">×</button>` +
     `</div>` +
     cardBlock +
@@ -11601,6 +12958,8 @@ function openDetail(spec, ctxOverride) {
   detailOpen = d;
   detailOpenedAt = performance.now();
   const sheet = $('detail-sheet');
+  sheet.dataset.tier = d.tier ? d.tier.id : '';
+  sheet.className = `sheet sheet-detail${d.tier ? ' ' + tierClass(d.tier.id) : ''}`;
   sheet.innerHTML = renderDetailHtml(d);
   hydrate(sheet);
   const modal = $('detail');
@@ -11616,7 +12975,11 @@ function closeDetail() {
   const modal = $('detail');
   if (modal) modal.hidden = true;
   const sheet = $('detail-sheet');
-  if (sheet) sheet.innerHTML = '';
+  if (sheet) {
+    sheet.innerHTML = '';
+    sheet.dataset.tier = '';
+    sheet.className = 'sheet sheet-detail';
+  }
   return true;
 }
 
@@ -11646,7 +13009,38 @@ function detailHoverText(spec) {
   const d = buildDetail(spec, { game, meta });
   if (!d) return '';
   const extra = d.kind === 'card' && d.upgrade && d.upgrade.diff ? ` · 升级：${d.upgrade.diff}` : '';
-  return `${d.title} · ${d.rarity || d.typeLabel}：${d.desc}${extra}`;
+  const tier = d.tier ? `${d.tier.label} · ` : '';
+  return `${tier}${d.title} · ${d.rarity || d.typeLabel}：${d.desc}${extra}`;
+}
+
+let revealSig = '';
+
+function checkTierReveal(g) {
+  if (!g) return;
+  if (g.screen === 'reward' && g.reward) {
+    const r = g.reward;
+    const sig = `reward|${g.seed}|${g.act}|${r.kind}|${r.cards.join(',')}|${r.rerolled ? 1 : 0}|${(r.relics || [r.relic]).join(',')}`;
+    if (sig !== revealSig) {
+      revealSig = sig;
+      triggerRewardReveal(r);
+    }
+  } else if (g.screen === 'event' && g.event && g.event.resolved && g.event.result) {
+    const res = g.event.result;
+    const sig = `event|${g.seed}|${g.event.id}|${res.eventTier || ''}|${res.optionTier || ''}|${(res.lines || []).join('~')}`;
+    if (sig !== revealSig) {
+      revealSig = sig;
+      const hi = [res.eventTier || 'white', res.optionTier || 'white'].sort((a, b) => tierRank(b) - tierRank(a))[0];
+      if (tierRank(hi) >= 4) triggerReveal(hi, `${tierLabel(hi)}事件 · ${res.title || EVENTS[g.event.id].name}`, '事件结果揭示演出');
+    }
+  } else if (g.screen === 'treasure' && g.treasure && g.treasure.opened) {
+    const sig = `treasure|${g.seed}|${g.act}|${g.treasure.kind}|${g.treasure.id || ''}|${g.treasure.tier || ''}`;
+    if (sig !== revealSig) {
+      revealSig = sig;
+      if (g.treasure.kind === 'relic' && tierRank(g.treasure.tier) >= 4) {
+        triggerReveal(g.treasure.tier, `${tierLabel(g.treasure.tier)}遗物 · ${RELICS[g.treasure.id].name}`, '宝箱按等阶权重开出稀有遗物');
+      }
+    }
+  }
 }
 
 function syncUI(force) {
@@ -11654,6 +13048,8 @@ function syncUI(force) {
   if (!g) return;
   const screen = g.screen;
   app.dataset.screen = screen;
+  checkTierReveal(g);
+  syncRevealDom();
   $('topbar').hidden = screen === 'select';
   const wantScene = screen === 'battle' && g.battle ? 'battle' : 'calm';
   if (audio.scene !== wantScene) audio.setScene(wantScene);
@@ -11858,6 +13254,9 @@ app.addEventListener('click', (e) => {
       break;
     case 'reward': chooseRewardAt(Number(t.dataset.index)); break;
     case 'skip-reward': chooseRewardAt(-1); break;
+    case 'reroll-reward':
+      if (apply(() => rerollReward(game))) audio.sfx('reroll');
+      break;
     case 'event': chooseEventAt(Number(t.dataset.index)); break;
     case 'event-continue': apply(() => ackEvent(game)); break;
     case 'shop-card': buyCardAt(Number(t.dataset.index)); break;
@@ -11952,11 +13351,23 @@ app.addEventListener('change', (e) => {
 });
 
 function buyCardAt(i) {
-  return apply(() => buyCard(game, i));
+  const item = game.shop && game.shop.cards ? game.shop.cards[i] : null;
+  const ok = apply(() => buyCard(game, i));
+  if (ok && item) {
+    const def = cardDef(item.id);
+    if (def && tierRank(def.tier) >= 4) triggerReveal(def.tier, `${tierLabel(def.tier)}卡牌 · ${def.name}`, '商店购入揭示演出');
+  }
+  return ok;
 }
 
 function buyRelicAt(i) {
-  return apply(() => buyRelic(game, i));
+  const item = game.shop && game.shop.relics ? game.shop.relics[i] : null;
+  const ok = apply(() => buyRelic(game, i));
+  if (ok && item) {
+    const r = RELICS[item.id];
+    if (r && tierRank(r.tier) >= 4) triggerReveal(r.tier, `${tierLabel(r.tier)}遗物 · ${r.name}`, '商店购入揭示演出');
+  }
+  return ok;
 }
 
 function canvasPoint(e) {
@@ -12374,6 +13785,11 @@ window.addEventListener('keydown', (e) => {
       e.preventDefault();
       return;
     }
+    if (e.key === 'r' || e.key === 'R') {
+      if (apply(() => rerollReward(game))) audio.sfx('reroll');
+      e.preventDefault();
+      return;
+    }
     const n = Number(e.key);
     if (n >= 1 && n <= 9) {
       chooseRewardAt(n - 1);
@@ -12439,6 +13855,7 @@ function frame(ts) {
   if (game) tickToast(game, dt);
   render();
   syncUI(false);
+  syncRevealDom();
   requestAnimationFrame(frame);
 }
 
@@ -12470,6 +13887,10 @@ window.__spire = {
   get overlay() { return overlay; },
   get audio() { return audio; },
   get detail() { return detailOpen; },
+  get reveal() { return fx.reveal; },
+  tierOf: (id) => (cardDef(id) ? cardDef(id).tier : 'white'),
+  cardOdds: (kind) => (game && game.cls ? cardRewardOdds(game, kind || 'battle', { affix: game.reward && game.reward.affix, trial: game.reward && game.reward.trial }) : null),
+  rerollReward: () => apply(() => rerollReward(game)),
   longPressMs: LONG_PRESS_MS,
   longPressMovePx: LONG_PRESS_MOVE_PX,
   openDetail: (spec, ctx) => openDetail(spec, ctx),

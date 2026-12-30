@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
   <meta name="theme-color" content="#f2efe6">
-  <title>灵宠师 2.1.0 · 野外探索 + 野生遭遇捕捉 · 1025 宝可梦图鉴</title>
+  <title>灵宠师 2.2.0 · 七等阶系统 + 野外探索 + 野生遭遇捕捉 · 1025 宝可梦图鉴</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f2efe6'/%3E%3Cpath d='M32 12 50 24 46 46 32 54 18 46 14 24Z' fill='%23e2402f' stroke='%2320242a' stroke-width='4' stroke-linejoin='round'/%3E%3Ccircle cx='24' cy='30' r='5' fill='%23fbfaf5' stroke='%2320242a' stroke-width='2.5'/%3E%3Ccircle cx='40' cy='30' r='5' fill='%23fbfaf5' stroke='%2320242a' stroke-width='2.5'/%3E%3Cpath d='M24 42l8 6 8-6' fill='none' stroke='%2320242a' stroke-width='3.5' stroke-linejoin='round'/%3E%3C/svg%3E">
   <style>
 :root {
@@ -4031,6 +4031,283 @@ button:disabled {
   .res-stamina { display: none; }
   .daily-wrap { gap: 6px; }
 }
+
+/* ============================ 2.2.0 七等阶系统（白<绿<蓝<紫<金<红<彩） ============================ */
+.tier-white { --tc: #7b828c; --ts: #f1f2f4; --tb: #b9bec6; }
+.tier-green { --tc: #2f9e5b; --ts: #e0f3e7; --tb: #2f9e5b; }
+.tier-blue { --tc: #1f74c8; --ts: #e0edfa; --tb: #1f74c8; }
+.tier-purple { --tc: #8657c9; --ts: #eee5f9; --tb: #8657c9; }
+.tier-gold { --tc: #b47b00; --ts: #fbf0d2; --tb: #e0a800; }
+.tier-red { --tc: #d63a2f; --ts: #fbe4df; --tb: #d63a2f; }
+.tier-rainbow { --tc: #a03fc4; --ts: #f6e4fb; --tb: #ff6ec7; }
+
+.tier-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 9px;
+  font-weight: 900;
+  line-height: 1.15;
+  padding: 1px 5px;
+  border-radius: 999px;
+  color: var(--tc);
+  background: var(--ts);
+  border: 1.4px solid var(--tb);
+  white-space: nowrap;
+  vertical-align: middle;
+  cursor: pointer;
+  font-style: normal;
+  flex-shrink: 0;
+}
+.tier-chip.sm { font-size: 8px; padding: 0 4px; border-width: 1px; gap: 1.5px; }
+.tier-chip.tier-rainbow { background: linear-gradient(90deg, #fde7ef, #eef6ff, #f6ecff, #fff3d8); border-color: #d95fc9; color: #7b2a9c; }
+.tier-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--tc); box-shadow: 0 0 0 1px #fff; flex-shrink: 0; }
+.tier-chip.tier-gold .tier-dot { background: #e0a800; }
+.tier-chip.tier-red .tier-dot { background: #d63a2f; }
+.tier-chip.tier-rainbow .tier-dot { background: linear-gradient(135deg, #ff4f8b, #ffb300, #43c6ff); }
+
+.tier-stars { color: var(--tc); font-size: 9px; letter-spacing: 0.5px; line-height: 1; font-style: normal; white-space: nowrap; }
+.tier-stars.tier-gold { text-shadow: 0 0 4px rgba(224, 168, 0, 0.55); }
+.tier-stars.tier-red { text-shadow: 0 0 4px rgba(214, 58, 47, 0.55); }
+.tier-stars.tier-rainbow { background: linear-gradient(90deg, #ff4f8b, #ffb300, #43c6ff, #b44bd6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* 等阶描边：头像 / 灵宠徽记 */
+.emblem-canvas.tier-emblem { border-radius: 11px; box-shadow: 0 0 0 2px var(--tb); }
+.emblem-canvas.tier-emblem.tier-gold { box-shadow: 0 0 0 2px #e0a800, 0 0 7px rgba(224, 168, 0, 0.55); }
+.emblem-canvas.tier-emblem.tier-red { box-shadow: 0 0 0 2px #d63a2f, 0 0 8px rgba(214, 58, 47, 0.55); }
+.emblem-canvas.tier-emblem.tier-rainbow { box-shadow: 0 0 0 2px #ff6ec7, 0 0 0 3.5px #66d9ff, 0 0 9px rgba(180, 75, 214, 0.6); }
+
+/* 等阶概率条：抽卡 / 野外 / 奖励 / 图鉴详情通用 */
+.tier-rates { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; width: 100%; }
+.tier-prob {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  font-size: 7.4px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--tc);
+  background: var(--ts);
+  border: 1px solid var(--tb);
+  border-radius: 5px;
+  padding: 1px 0;
+  cursor: pointer;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.tier-prob b { font-size: 8.2px; font-weight: 900; line-height: 1.1; }
+.tier-prob.tier-rainbow { background: linear-gradient(90deg, #fde7ef, #eef6ff, #f6ecff); }
+.summon-tier-rates { flex-shrink: 0; }
+.summon-tier-rates .tier-prob { padding: 2px 0; font-size: 7.8px; }
+.wild-tier-rates .tier-prob { padding: 1px 0; font-size: 7px; }
+.wild-tier-rates .tier-prob b { font-size: 7.6px; }
+.wtier-head { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 8px; font-weight: 800; color: var(--soft); margin-top: 1px; }
+.wtier-head b { font-size: 8.6px; color: var(--ink); }
+.wtier-head span { font-size: 7.4px; color: var(--tc); }
+
+/* 抽卡保底三档 */
+.pity-box { padding: 3px 6px; }
+.tp-list { display: flex; flex-direction: column; gap: 1px; margin-top: 2px; }
+.tp-row { display: flex; align-items: center; gap: 3px; font-size: 7.8px; font-weight: 800; color: var(--tc); line-height: 1.25; }
+.tp-row .tp-lab { width: 40px; flex-shrink: 0; font-weight: 900; }
+.tp-row .tp-bar { flex: 1; height: 4px; margin: 0; background: var(--paper-deep); border-radius: 999px; overflow: hidden; }
+.tp-row .tp-bar i { display: block; height: 100%; background: var(--tb); border-radius: 999px; }
+.tp-row b { font-size: 7.6px; flex-shrink: 0; }
+.tp-row em { font-style: normal; font-size: 7.4px; color: var(--soft); flex-shrink: 0; }
+.summon-left { overflow-y: auto; scrollbar-width: none; }
+.summon-left::-webkit-scrollbar { display: none; }
+.summon-desc { font-size: 9.2px; line-height: 1.3; }
+
+/* 召唤结果卡按等阶揭示 */
+.pull-card.tier-card { border-width: 2px; border-color: var(--tb); box-shadow: 1.5px 1.5px 0 rgba(32, 36, 42, 0.55); }
+.pull-card.tier-gold { background: linear-gradient(180deg, #fff8e1, #fbe9b8); border-color: #e0a800; box-shadow: 0 0 0 1.5px rgba(224, 168, 0, 0.5), 0 0 10px rgba(224, 168, 0, 0.35), 1.5px 1.5px 0 rgba(32, 36, 42, 0.55); }
+.pull-card.tier-red { background: linear-gradient(180deg, #fff0ed, #fbd6d0); border-color: #d63a2f; box-shadow: 0 0 0 1.5px rgba(214, 58, 47, 0.5), 0 0 11px rgba(214, 58, 47, 0.4), 1.5px 1.5px 0 rgba(32, 36, 42, 0.55); }
+.pull-card.tier-rainbow { background: linear-gradient(135deg, #fde7f3, #e8f2ff, #f4e6ff, #fff4d8); border-color: #ff6ec7; box-shadow: 0 0 0 2px #ff6ec7, 0 0 0 3.5px #66d9ff, 0 0 12px rgba(180, 75, 214, 0.45); animation: rbPulse 1.8s ease-in-out infinite; }
+@keyframes rbPulse { 0%,100% { filter: saturate(1.05); } 50% { filter: saturate(1.35); } }
+.pull-card.tier-hi .pc-em { position: relative; }
+.pc-aura { position: absolute; inset: -5px; border-radius: 14px; pointer-events: none; z-index: 0; opacity: 0.85; }
+.pc-aura:after { content: ''; position: absolute; inset: 0; border-radius: 14px; border: 2px dotted var(--tb); animation: auraSpin 5s linear infinite; }
+.pull-card.tier-gold .pc-aura { background: radial-gradient(circle, rgba(255, 214, 64, 0.45), transparent 70%); }
+.pull-card.tier-red .pc-aura { background: radial-gradient(circle, rgba(255, 92, 74, 0.42), transparent 70%); }
+.pull-card.tier-rainbow .pc-aura { background: conic-gradient(#ff6ec7, #ffd23f, #43c6ff, #b44bd6, #ff6ec7); filter: blur(4px); opacity: 0.55; }
+@keyframes auraSpin { to { transform: rotate(360deg); } }
+.pull-card.tier-hi .pc-em canvas { position: relative; z-index: 1; }
+.pc-b.tier-b { background: var(--ts); color: var(--tc); border-color: var(--tb); }
+
+/* 野生遭遇等阶光环 */
+.we-aura-ring { position: absolute; inset: -9px; border-radius: 50%; pointer-events: none; border: 2px dashed var(--tb); animation: auraSpin 6s linear infinite; }
+.we-aura-ring.tier-gold { box-shadow: 0 0 18px 4px rgba(255, 206, 64, 0.45); }
+.we-aura-ring.tier-red { box-shadow: 0 0 18px 4px rgba(255, 86, 70, 0.45); }
+.we-aura-ring.tier-rainbow { border-color: #ff6ec7; box-shadow: 0 0 20px 5px rgba(180, 75, 214, 0.45), inset 0 0 12px rgba(102, 217, 255, 0.35); }
+.wild-enc.tier-frame-gold { box-shadow: inset 0 0 0 2px rgba(224, 168, 0, 0.35); }
+.wild-enc.tier-frame-red { box-shadow: inset 0 0 0 2px rgba(214, 58, 47, 0.35); }
+.wild-enc.tier-frame-rainbow { box-shadow: inset 0 0 0 2px rgba(180, 75, 214, 0.35); }
+
+/* 灵宠页等阶 */
+.team-slot.tier-gold, .roster-pet.tier-gold { border-color: #e0a800; }
+.team-slot.tier-red, .roster-pet.tier-red { border-color: #d63a2f; }
+.team-slot.tier-rainbow, .roster-pet.tier-rainbow { border-color: #ff6ec7; background: linear-gradient(135deg, #fdf3fb, #eef7ff 55%, #fff8e8); }
+.ts-tier { font-style: normal; font-weight: 900; color: var(--tc, #7b828c); }
+.team-slot .ts-info, .roster-pet > span { min-width: 0; }
+.roster-pet > span { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; }
+.pd-em-wrap { position: relative; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; border-radius: 13px; }
+.pd-em-wrap.tier-frame { padding: 2px; border: 2px solid var(--tb); }
+.pd-em-wrap.tier-frame-gold { box-shadow: 0 0 10px rgba(224, 168, 0, 0.4); }
+.pd-em-wrap.tier-frame-red { box-shadow: 0 0 10px rgba(214, 58, 47, 0.4); }
+.pd-em-wrap.tier-frame-rainbow { border-color: #ff6ec7; box-shadow: 0 0 0 1.5px #66d9ff, 0 0 11px rgba(180, 75, 214, 0.45); }
+.pd-em-wrap .emblem-canvas { display: block; }
+.pd-aura-ic { position: absolute; inset: -5px; border-radius: 15px; pointer-events: none; opacity: 0.7; }
+.pd-aura-ic.tier-gold { background: radial-gradient(circle, rgba(255, 214, 64, 0.4), transparent 70%); }
+.pd-aura-ic.tier-red { background: radial-gradient(circle, rgba(255, 92, 74, 0.38), transparent 70%); }
+.pd-aura-ic.tier-rainbow { background: conic-gradient(#ff6ec7, #ffd23f, #43c6ff, #b44bd6, #ff6ec7); filter: blur(4px); opacity: 0.5; }
+.pd-tier-line { font-size: 9px; font-weight: 700; color: var(--soft); line-height: 1.3; background: var(--ts); border: 1px solid var(--tb); border-radius: 7px; padding: 1px 6px; }
+.pd-tier-line b { color: var(--tc); font-weight: 900; }
+.pet-detail.tier-gold { box-shadow: inset 3px 0 0 #e0a800; }
+.pet-detail.tier-red { box-shadow: inset 3px 0 0 #d63a2f; }
+.pet-detail.tier-rainbow { box-shadow: inset 3px 0 0 #ff6ec7, inset 6px 0 0 #66d9ff; }
+
+/* 图鉴等阶 */
+.dex-cell.tier-cell { position: relative; }
+.dex-cell.tier-gold { border-color: #e0a800; }
+.dex-cell.tier-red { border-color: #d63a2f; }
+.dex-cell.tier-rainbow { border-color: #ff6ec7; background: linear-gradient(135deg, #fdf3fb, #eef7ff 55%, #fff8e8); }
+.dc-tags .tier-chip.sm { font-size: 7px; padding: 0 3px; }
+.cd-tier-rates { margin: 2px 0; }
+.cd-tier-rates .tier-prob { font-size: 6.8px; padding: 1px 0; }
+.cd-tier-rates .tier-prob b { font-size: 7.2px; }
+.tier-prob-table td, .tier-prob-table th { font-size: 8px; padding: 1px 3px; white-space: nowrap; }
+.tier-prob-table tr.cur { background: #fff6d8; }
+.tier-prob-table .tier-chip.sm { font-size: 7px; }
+
+/* 道具等阶 */
+.shop-card.tier-gold { border-top-color: #e0a800 !important; }
+.shop-card.tier-red { border-top-color: #d63a2f !important; }
+.shop-card.tier-rainbow { border-top-color: #ff6ec7 !important; }
+.sh-top { gap: 3px; }
+.sh-top .tier-chip.sm { margin-left: auto; }
+.sh-top .sh-own { margin-left: 0; }
+
+/* 初始三选一显示真实等阶 */
+.so-tier { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; font-size: 8.5px; font-weight: 700; color: var(--soft); line-height: 1.25; padding: 2px 5px; border-radius: 7px; background: var(--ts); border: 1px solid var(--tb); }
+.so-tier > span { color: var(--tc); font-weight: 800; }
+.so-tier em { font-style: normal; font-size: 8px; color: var(--soft); font-weight: 600; }
+.so-tier[data-tier="gold"], .so-tier[data-tier="red"] { box-shadow: 0 0 8px rgba(224, 168, 0, 0.35); }
+.so-tier[data-tier="rainbow"] { background: linear-gradient(135deg, #fde7f3, #e8f2ff, #fff4d8); }
+.starter-opt { gap: 3px; }
+
+/* 每日三选一补给 */
+.daily-side { overflow-y: auto; scrollbar-width: none; }
+.daily-side::-webkit-scrollbar { display: none; }
+.daily-choice-card { flex: 0 0 auto !important; gap: 3px !important; }
+.daily-offers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.daily-offer { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 3px 4px; border: 1.6px solid var(--tb); border-radius: 8px; background: var(--ts); text-align: left; min-width: 0; line-height: 1.15; box-shadow: 1px 1px 0 rgba(32, 36, 42, 0.45); }
+.daily-offer.tier-gold { box-shadow: 0 0 0 1.5px #e0a800, 0 0 8px rgba(224, 168, 0, 0.35); }
+.daily-offer.tier-red { box-shadow: 0 0 0 1.5px #d63a2f, 0 0 8px rgba(214, 58, 47, 0.35); }
+.daily-offer.tier-rainbow { background: linear-gradient(135deg, #fde7f3, #e8f2ff, #fff4d8); box-shadow: 0 0 0 1.5px #ff6ec7, 0 0 8px rgba(180, 75, 214, 0.35); }
+.daily-offer.taken { opacity: 0.55; filter: grayscale(0.3); }
+.do-top { display: flex; align-items: center; gap: 2px; flex-wrap: wrap; }
+.do-top b { font-size: 8.4px; font-weight: 900; color: var(--ink); white-space: nowrap; }
+.do-rw { display: flex; flex-wrap: wrap; gap: 1px; }
+.do-rw .rw { font-size: 7.2px; padding: 0 3px; border-width: 1px; }
+.daily-choice-card .fine { font-size: 7.6px; line-height: 1.2; padding: 0; }
+.task-side .tier-chip.sm { align-self: flex-end; }
+
+/* 金/红/彩揭示横幅 + 粒子 */
+.tier-reveal { position: absolute; inset: 0; z-index: 70; display: none; align-items: center; justify-content: center; pointer-events: none; overflow: hidden; }
+.tier-reveal.show { display: flex; }
+.tr-burst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+.tr-p { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--tc); opacity: 0; transform: rotate(var(--a)) translateY(0); animation: trBurst 1.5s ease-out var(--d, 0s) both; box-shadow: 0 0 6px var(--tc); }
+.tr-p.p0 { background: #ffd23f; }
+.tr-p.p1 { background: #ff5c4a; }
+.tr-p.p2 { background: #43c6ff; }
+.tr-p.p3 { background: #b44bd6; }
+.tr-p.p4 { background: #2f9e5b; }
+.tr-p.p5 { background: #ff6ec7; }
+.tr-p.p6 { background: #e0a800; }
+@keyframes trBurst {
+  0% { opacity: 0; transform: rotate(var(--a)) translateY(0) scale(0.4); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(-1 * var(--r, 90px) - 40px)) scale(1.15); }
+}
+.tr-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 22px 9px; border-radius: 14px; border: 2.5px solid var(--tb); background: linear-gradient(180deg, #fffdf6, var(--ts)); box-shadow: 0 6px 22px rgba(32, 36, 42, 0.32), 0 0 0 3px rgba(255, 255, 255, 0.7) inset; animation: trPop 0.38s cubic-bezier(0.2, 1.4, 0.4, 1) both; max-width: 78%; }
+.tier-reveal.tier-rainbow .tr-card { background: linear-gradient(135deg, #fff0f8, #eef8ff 35%, #fff6e0 70%, #f7ecff); box-shadow: 0 0 0 3px #ff6ec7, 0 0 0 6px #66d9ff, 0 6px 24px rgba(180, 75, 214, 0.4); }
+.tier-reveal.tier-red .tr-card { box-shadow: 0 0 0 2px #d63a2f, 0 0 20px rgba(214, 58, 47, 0.45), 0 6px 20px rgba(32, 36, 42, 0.3); }
+.tier-reveal.tier-gold .tr-card { box-shadow: 0 0 0 2px #e0a800, 0 0 20px rgba(224, 168, 0, 0.5), 0 6px 20px rgba(32, 36, 42, 0.3); }
+@keyframes trPop { from { transform: scale(0.72) translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+.tr-badge { font-size: 9px; font-weight: 900; color: #fff; background: var(--tb); border-radius: 999px; padding: 1px 9px; letter-spacing: 1px; }
+.tier-reveal.tier-rainbow .tr-badge { background: linear-gradient(90deg, #ff4f8b, #ffb300, #43c6ff, #b44bd6); }
+.tr-title { font-size: 15px; font-weight: 900; color: var(--ink); text-align: center; line-height: 1.15; }
+.tr-sub { font-style: normal; font-size: 9.5px; font-weight: 800; color: var(--tc); }
+.tr-aura { font-style: normal; font-size: 8px; font-weight: 700; color: var(--soft); }
+
+/* 紧凑横屏 667×360 适配 */
+@media (max-width: 730px), (max-height: 376px) {
+  .tier-chip { font-size: 7.6px; padding: 0 3px; }
+  .tier-chip.sm { font-size: 6.8px; }
+  .tier-prob { font-size: 6.4px; }
+  .tier-prob b { font-size: 7px; }
+  .summon-tier-rates .tier-prob { padding: 1px 0; font-size: 6.6px; }
+  .tp-row { font-size: 6.8px; }
+  .tp-row .tp-lab { width: 34px; }
+  .tp-row em { display: none; }
+  .summon-desc { font-size: 8.4px; }
+  .pd-em-wrap .emblem-canvas, .pd-head > canvas { width: 40px !important; height: 40px !important; }
+  .pd-tier-line { font-size: 8px; padding: 0 4px; }
+  .daily-offer { padding: 2px 3px; }
+  .do-top b { font-size: 7.6px; }
+  .daily-choice-card .fine { display: none; }
+  .tr-title { font-size: 13px; }
+  .tr-card { padding: 5px 14px 6px; }
+  .tier-prob-table td, .tier-prob-table th { font-size: 7px; }
+  .so-tier { font-size: 7.6px; padding: 1px 4px; }
+  .so-tier em { font-size: 7px; }
+}
+
+/* 召唤页紧凑排版：844×390 与 667×360 都让按钮完整可见 */
+.summon-left { padding: 6px 8px; gap: 4px; }
+.summon-left h3 { font-size: 14px; }
+.summon-desc { font-size: 8.8px; line-height: 1.28; }
+.pity-box { padding: 3px 6px; }
+.pity-row { font-size: 9.5px; }
+.pity-bar { height: 5px; margin: 1px 0; }
+.pity-note { font-size: 8.4px; line-height: 1.2; }
+.tp-list { gap: 0; margin-top: 1px; }
+.tp-row { font-size: 7px; line-height: 1.15; }
+.tp-row .tp-lab { width: 36px; }
+.tp-row b { font-size: 7px; }
+.tp-row em { font-size: 6.6px; }
+.summon-tier-rates .tier-prob { padding: 1px 0; font-size: 7px; }
+.summon-tier-rates .tier-prob b { font-size: 7.4px; }
+.summon-btns { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 2px; }
+.pull-btn { padding: 3px 5px; }
+.pull-btn b { font-size: 9.6px; }
+.pull-btn i { font-size: 8px; }
+@media (max-width: 730px), (max-height: 376px) {
+  .summon-desc { display: none; }
+  .summon-left { gap: 3px; padding: 5px 7px; }
+  .summon-left h3 { font-size: 12.5px; }
+  .gen-row { gap: 2px; }
+  .gen-chip { padding: 1px 4px; font-size: 8px; }
+  .summon-btns { gap: 3px; margin-top: 1px; }
+  .pull-btn { padding: 2px 4px; }
+  .pull-btn b { font-size: 8.6px; }
+  .pull-btn i { font-size: 7px; }
+  .pity-row { font-size: 8.4px; }
+  .pity-note { font-size: 7.6px; }
+  .tp-row { font-size: 6.4px; }
+  .summon-tier-rates .tier-prob { font-size: 6.4px; }
+}
+
+/* 召唤按钮 3 列排布：免费单抽不再整行占位 */
+#btn-pull-free { grid-column: auto; }
+.daily-side { gap: 4px; }
+.daily-side .card { padding: 5px 8px; gap: 2px; flex: 0 0 auto; }
+.daily-side .card .fine { font-size: 8px; line-height: 1.25; }
+.daily-side .card-h b { font-size: 10.5px; }
+.daily-side .primary.sm { padding: 3px 8px; font-size: 9.5px; }
 </style>
 </head>
 <body>
@@ -4040,7 +4317,7 @@ button:disabled {
   <!-- ================= 大厅 ================= -->
   <div id="lobby" class="lobby" hidden>
     <header class="topbar">
-      <div class="brand"><i class="brand-dot"></i>灵宠师<em>2.1.0 野外探索 · 1025 种 · 6v6</em></div>
+      <div class="brand"><i class="brand-dot"></i>灵宠师<em>2.2.0 七等阶 · 1025 种 · 6v6</em></div>
       <div class="res" id="res-bar">
         <span class="chip res-coins" id="res-coins" title="金币：升级、特训、商店">金币 0</span>
         <span class="chip res-stones" id="res-stones" title="星石：召唤灵宠">星石 0</span>
@@ -4119,7 +4396,7 @@ button:disabled {
   <!-- ================= 弹窗 ================= -->
   <section id="starter" class="overlay" hidden aria-labelledby="starter-title">
     <div class="card starter-card">
-      <p class="eyebrow">2.1.0 野外探索 · 18 系 · 1025 物种 · 954 招式 · 322 特性</p>
+      <p class="eyebrow">2.2.0 七等阶 白·绿·蓝·紫·金·红·彩 · 18 系 · 1025 物种 · 954 招式 · 322 特性</p>
       <h1 id="starter-title">灵宠师</h1>
       <p class="sub">选择你的第一只灵宠（草 / 火 / 水经典御三家三选一）。之后通过召唤、金币捕获或「野外」探索与野生遭遇捕捉集齐 1025 种图鉴，组一支 6 只的队伍，挑战 8 个地区 32 场（8 位道馆馆主 + 帕底亚冠军），再向 50 层无尽塔进发。</p>
       <div class="starter-options">
@@ -4127,18 +4404,21 @@ button:disabled {
           <canvas class="emblem-canvas" data-species="bulbasaur" data-size="74" style="width:74px;height:74px"></canvas>
           <span class="so-name">妙蛙种子 <em class="el-chip" data-el="grass">草</em></span>
           <span class="so-role">普通 · 均衡 · 16 级进化为妙蛙草</span>
+          <span class="so-tier" data-starter-tier="bulbasaur"></span>
           <span class="so-desc">草 / 毒双属性，特性茂盛（残血草系增伤）；寄生种子 + 生长 + 飞叶快刀，攻守兼备。</span>
         </button>
         <button class="starter-opt" type="button" data-starter="charmander">
           <canvas class="emblem-canvas" data-species="charmander" data-size="74" style="width:74px;height:74px"></canvas>
           <span class="so-name">小火龙 <em class="el-chip" data-el="fire">火</em></span>
           <span class="so-role">普通 · 速攻 · 16 级进化为火恐龙</span>
+          <span class="so-tier" data-starter-tier="charmander"></span>
           <span class="so-desc">火系单属性，特性猛火（残血火系增伤）；龙之舞强化 + 火花 + 火焰拳，36 级进化为喷火龙。</span>
         </button>
         <button class="starter-opt" type="button" data-starter="squirtle">
           <canvas class="emblem-canvas" data-species="squirtle" data-size="74" style="width:74px;height:74px"></canvas>
           <span class="so-name">杰尼龟 <em class="el-chip" data-el="water">水</em></span>
           <span class="so-role">普通 · 坚盾 · 16 级进化为卡咪龟</span>
+          <span class="so-tier" data-starter-tier="squirtle"></span>
           <span class="so-desc">水系单属性，特性激流（残血水系增伤）；缩入壳中强化防御，水流喷射先制补刀。</span>
         </button>
       </div>
@@ -4209,7 +4489,7 @@ const POKEDEX_META = D.meta;
 const SAVE_KEY = 'spirit-pets-save-v2';
 const LEGACY_SAVE_KEY = 'spirit-pets-save-v1';
 const VERSION = 3; // 存档 schema 保持 v3：2.0.1 与 2.0.0 / 1.x 旧存档完全兼容
-const GAME_VERSION = '2.1.0';
+const GAME_VERSION = '2.2.0';
 const MAX_TOWER_FLOOR = 50;
 
 // ---------- 全局数值 ----------
@@ -4258,6 +4538,10 @@ const GACHA = {
   shiny: 0.05,
   hiddenAbility: 0.08, // 隐藏特性出现率
 };
+// 2.2.0 抽卡等阶：白/绿/蓝/紫/金/红/彩；金 50 抽、红 120 抽、彩 400 抽保底
+const GACHA_TIER_RATES = { white: 0.4452, green: 0.295, blue: 0.142, purple: 0.074, gold: 0.035, red: 0.008, rainbow: 0.0008 };
+const GACHA_TIER_PITY = { gold: 50, red: 120, rainbow: 400 };
+const GACHA_TEN_TIER_FLOOR = 'purple';
 const CAPTURE_COST = 2000;
 const START = {
   coins: 3000,
@@ -4321,22 +4605,107 @@ const RARITY = {
   legendary: { id: 'legendary', name: '传说', order: 3, color: '#c98a00', soft: '#fbf0d2' },
 };
 const RARITY_IDS = ['common', 'rare', 'epic', 'legendary'];
+
+// ========== 2.2.0 通用等阶系统：白 < 绿 < 蓝 < 紫 < 金 < 红 < 彩 ==========
+// 通用于灵宠个体、抽卡、野外遭遇、奖励/宝箱/委托、每日三选一与道具等阶。
+const TIERS = {
+  white: { id: 'white', name: '白', order: 0, color: '#7b828c', soft: '#f1f2f4', border: '#b9bec6', bonus: 0, rewardMult: 1, catchMod: 1, aura: '素白', desc: '基础等阶，无额外战斗加成' },
+  green: { id: 'green', name: '绿', order: 1, color: '#2f9e5b', soft: '#e0f3e7', border: '#2f9e5b', bonus: 0.02, rewardMult: 1.05, catchMod: 1, aura: '青叶', desc: '全能力 +2%' },
+  blue: { id: 'blue', name: '蓝', order: 2, color: '#1f74c8', soft: '#e0edfa', border: '#1f74c8', bonus: 0.04, rewardMult: 1.12, catchMod: 0.95, aura: '澄流', desc: '全能力 +4%' },
+  purple: { id: 'purple', name: '紫', order: 3, color: '#8657c9', soft: '#eee5f9', border: '#8657c9', bonus: 0.06, rewardMult: 1.22, catchMod: 0.9, aura: '紫电', desc: '全能力 +6%' },
+  gold: { id: 'gold', name: '金', order: 4, color: '#c98a00', soft: '#fbf0d2', border: '#e0a800', bonus: 0.09, rewardMult: 1.35, catchMod: 0.82, aura: '金辉', desc: '全能力 +9% · 专属金辉光环' },
+  red: { id: 'red', name: '红', order: 5, color: '#d63a2f', soft: '#fbe4df', border: '#d63a2f', bonus: 0.12, rewardMult: 1.5, catchMod: 0.72, aura: '赤焰', desc: '全能力 +12% · 专属赤焰光环' },
+  rainbow: { id: 'rainbow', name: '彩', order: 6, color: '#b44bd6', soft: '#f6e4fb', border: '#ff6ec7', bonus: 0.16, rewardMult: 1.8, catchMod: 0.6, aura: '虹光', desc: '全能力 +16% · 专属虹光光环（极稀有）' },
+};
+const TIER_IDS = ['white', 'green', 'blue', 'purple', 'gold', 'red', 'rainbow'];
+const TIER_QUALITY = { rarity: { common: 0, rare: 8, epic: 18, legendary: 34 }, shiny: 28, hiddenAbility: 8, naturePlus: 4, thresholds: [66, 92, 118, 142, 164, 190] };
+const TIER_CATCH_MOD = Object.fromEntries(TIER_IDS.map((t) => [t, TIERS[t].catchMod]));
+function tierInfo(id) {
+  return TIERS[id] || TIERS.white;
+}
+function tierOrder(id) {
+  return TIERS[id] ? TIERS[id].order : 0;
+}
+function maxTier(a, b) {
+  return tierOrder(a) >= tierOrder(b) ? tierInfo(a).id : tierInfo(b).id;
+}
+function tierBonus(id) {
+  return tierInfo(id).bonus;
+}
+function tierMult(id) {
+  return 1 + tierBonus(id);
+}
+function tierCatchMod(id) {
+  return tierInfo(id).catchMod;
+}
+function tierByWeights(roll, weights) {
+  const r = Math.max(0, Math.min(0.9999999, Number(roll) || 0));
+  let acc = 0;
+  let last = 'white';
+  for (const id of TIER_IDS) {
+    const w = Number(weights && weights[id]) || 0;
+    if (w <= 0) continue;
+    last = id;
+    acc += w;
+    if (r < acc) return id;
+  }
+  return last;
+}
+// 灵宠个体等阶评分：总个体 + 稀有度 + 异色 + 隐藏特性 + 正向性格
+function petTierScore(pet, sp) {
+  if (!pet) return 0;
+  const species = sp || SPECIES[pet.id] || SPECIES[pet.species];
+  let score = ivTotalOf(pet.iv);
+  if (species) score += TIER_QUALITY.rarity[species.rarity] || 0;
+  if (pet.shiny) score += TIER_QUALITY.shiny;
+  if (species && species.hiddenAbility && pet.ability === species.hiddenAbility) score += TIER_QUALITY.hiddenAbility;
+  const nat = NATURES[pet.nature];
+  if (nat && nat.plus) score += TIER_QUALITY.naturePlus;
+  return score;
+}
+function qualityTierOf(pet, sp) {
+  const score = petTierScore(pet, sp);
+  const th = TIER_QUALITY.thresholds;
+  if (score < th[0]) return 'white';
+  if (score < th[1]) return 'green';
+  if (score < th[2]) return 'blue';
+  if (score < th[3]) return 'purple';
+  if (score < th[4]) return 'gold';
+  if (score < th[5]) return 'red';
+  return 'rainbow';
+}
+function computePetTier(pet, sp) {
+  return qualityTierOf(pet, sp);
+}
+function petTierOf(g, id) {
+  const p = g && g.pets ? g.pets[id] : null;
+  if (!p) return 'white';
+  if (!TIERS[p.tier]) p.tier = qualityTierOf(p, SPECIES[id]);
+  return p.tier;
+}
+function updateDexTier(dex, tier) {
+  if (!dex || !TIERS[tier]) return;
+  if (!dex.bestTier || tierOrder(tier) > tierOrder(dex.bestTier)) dex.bestTier = tier;
+}
+function tierList() {
+  return TIER_IDS.map((id) => TIERS[id]);
+}
 const ITEMS = {
-  potion: { id: 'potion', name: '伤药', price: 80, qty: 1, color: '#2f9e5b', desc: '战斗中回复出战灵宠 30% 生命（消耗本回合行动）' },
-  revive: { id: 'revive', name: '复苏羽', price: 150, qty: 1, color: '#e8a417', desc: '战斗中复活 1 只倒下的灵宠并回复 40% 生命（消耗本回合行动）' },
-  cure: { id: 'cure', name: '净化露', price: 120, qty: 1, color: '#2a9d8f', desc: '战斗中解除出战灵宠的异常状态与负面能力，并回复 15% 生命（消耗本回合行动）' },
-  ether: { id: 'ether', name: '能量露', price: 160, qty: 1, color: '#1f74c8', desc: '战斗中为出战灵宠的全部技能各回复 5 PP（消耗本回合行动）' },
-  ward: { id: 'ward', name: '守护符', price: 180, qty: 1, color: '#e8a417', desc: '战斗中为出战灵宠附加 25% 生命护盾，防御与特防 +1 档（消耗本回合行动）' },
-  fruit: { id: 'fruit', name: '升级果', price: 400, qty: 1, color: '#e2601f', desc: '在灵宠页使用：等级 +1（不超过当前星级上限）' },
-  evostone: { id: 'evostone', name: '通用进化石', price: 650, qty: 1, color: '#8657c9', desc: '需道具 / 交换进化的灵宠达到 20 级后，消耗 1 枚完成进化（等级进化不需要）' },
-  tm: { id: 'tm', name: '技能机', price: 900, qty: 1, color: '#1f74c8', desc: '在灵宠页让灵宠学习新技能：3 个技能可扩为第 4 个，已满 4 个则替换指定技能位' },
-  stardust: { id: 'stardust', name: '万能星屑', price: 300, qty: 5, color: '#2a9d8f', desc: '升星时可当任意灵宠的碎片使用（每份 5 个）' },
-  ticket: { id: 'ticket', name: '灵宠券', price: 280, qty: 1, color: '#c0426a', desc: '在召唤页免费单抽 1 次（同样计入保底）' },
-  pokeball: { id: 'pokeball', name: '精灵球', price: 120, qty: 3, color: '#e2402f', ball: true, rate: 1, desc: '野外投掷捕捉野生灵宠：基础捕获率 ×1（每次购买 3 个；体力探索与奖励也会获得）' },
-  greatball: { id: 'greatball', name: '高级球', price: 360, qty: 2, color: '#1f74c8', ball: true, rate: 1.6, desc: '野外投掷捕捉：捕获率 ×1.6（每次购买 2 个；适合稀有 / 史诗野生灵宠）' },
-  masterball: { id: 'masterball', name: '大师球', price: 1600, qty: 1, color: '#8657c9', ball: true, rate: 6, desc: '野外投掷必中：野生灵宠未濒死时必定捕获（每次购买 1 个；留给传说与异色）' },
-  bait: { id: 'bait', name: '安抚果', price: 100, qty: 2, color: '#2f9e5b', desc: '野外遭遇时喂食：安抚野生灵宠，捕获率 ×1.4 且更不容易逃跑（每次购买 2 个）' },
-  stamina: { id: 'stamina', name: '活力饮', price: 180, qty: 1, color: '#e8a417', desc: '在野外页使用：恢复 3 点探索体力（体力上限 10，每日自动补满，训练师升级也回复）' },
+  potion: { id: 'potion', tier: 'green', name: '伤药', price: 80, qty: 1, color: '#2f9e5b', desc: '战斗中回复出战灵宠 30% 生命（消耗本回合行动）' },
+  revive: { id: 'revive', tier: 'blue', name: '复苏羽', price: 150, qty: 1, color: '#e8a417', desc: '战斗中复活 1 只倒下的灵宠并回复 40% 生命（消耗本回合行动）' },
+  cure: { id: 'cure', tier: 'green', name: '净化露', price: 120, qty: 1, color: '#2a9d8f', desc: '战斗中解除出战灵宠的异常状态与负面能力，并回复 15% 生命（消耗本回合行动）' },
+  ether: { id: 'ether', tier: 'blue', name: '能量露', price: 160, qty: 1, color: '#1f74c8', desc: '战斗中为出战灵宠的全部技能各回复 5 PP（消耗本回合行动）' },
+  ward: { id: 'ward', tier: 'blue', name: '守护符', price: 180, qty: 1, color: '#e8a417', desc: '战斗中为出战灵宠附加 25% 生命护盾，防御与特防 +1 档（消耗本回合行动）' },
+  fruit: { id: 'fruit', tier: 'blue', name: '升级果', price: 400, qty: 1, color: '#e2601f', desc: '在灵宠页使用：等级 +1（不超过当前星级上限）' },
+  evostone: { id: 'evostone', tier: 'purple', name: '通用进化石', price: 650, qty: 1, color: '#8657c9', desc: '需道具 / 交换进化的灵宠达到 20 级后，消耗 1 枚完成进化（等级进化不需要）' },
+  tm: { id: 'tm', tier: 'purple', name: '技能机', price: 900, qty: 1, color: '#1f74c8', desc: '在灵宠页让灵宠学习新技能：3 个技能可扩为第 4 个，已满 4 个则替换指定技能位' },
+  stardust: { id: 'stardust', tier: 'blue', name: '万能星屑', price: 300, qty: 5, color: '#2a9d8f', desc: '升星时可当任意灵宠的碎片使用（每份 5 个）' },
+  ticket: { id: 'ticket', tier: 'gold', name: '灵宠券', price: 280, qty: 1, color: '#c0426a', desc: '在召唤页免费单抽 1 次（同样计入保底）' },
+  pokeball: { id: 'pokeball', tier: 'white', name: '精灵球', price: 120, qty: 3, color: '#e2402f', ball: true, rate: 1, desc: '野外投掷捕捉野生灵宠：基础捕获率 ×1（每次购买 3 个；体力探索与奖励也会获得）' },
+  greatball: { id: 'greatball', tier: 'blue', name: '高级球', price: 360, qty: 2, color: '#1f74c8', ball: true, rate: 1.6, desc: '野外投掷捕捉：捕获率 ×1.6（每次购买 2 个；适合稀有 / 史诗野生灵宠）' },
+  masterball: { id: 'masterball', tier: 'red', name: '大师球', price: 1600, qty: 1, color: '#8657c9', ball: true, rate: 6, desc: '野外投掷必中：野生灵宠未濒死时必定捕获（每次购买 1 个；留给传说与异色）' },
+  bait: { id: 'bait', tier: 'green', name: '安抚果', price: 100, qty: 2, color: '#2f9e5b', desc: '野外遭遇时喂食：安抚野生灵宠，捕获率 ×1.4 且更不容易逃跑（每次购买 2 个）' },
+  stamina: { id: 'stamina', tier: 'green', name: '活力饮', price: 180, qty: 1, color: '#e8a417', desc: '在野外页使用：恢复 3 点探索体力（体力上限 10，每日自动补满，训练师升级也回复）' },
 };
 const ITEM_IDS = ['potion', 'revive', 'cure', 'ether', 'ward', 'fruit', 'evostone', 'tm', 'stardust', 'ticket', 'pokeball', 'greatball', 'masterball', 'bait', 'stamina'];
 const BALL_IDS = ['pokeball', 'greatball', 'masterball'];
@@ -5033,7 +5402,7 @@ function petStats(g, id) {
 function powerOf(g, id) {
   const s = petStats(g, id);
   if (!s) return 0;
-  return Math.round(s.hp * 0.5 + s.atk * 2.0 + s.def * 1.4 + s.spa * 2.0 + s.spf * 1.4 + s.spe * 1.3);
+  return Math.round((s.hp * 0.5 + s.atk * 2.0 + s.def * 1.4 + s.spa * 2.0 + s.spf * 1.4 + s.spe * 1.3) * tierMult(petTierOf(g, id)));
 }
 function teamPower(g) {
   return g.team.reduce((a, id) => a + powerOf(g, id), 0);
@@ -5243,17 +5612,19 @@ function towerEnemyStar() {
 }
 function stageRewards(n, first) {
   const st = STAGES[n - 1];
-  if (!st) return { coins: 0, stones: 0, items: [] };
+  if (!st) return { coins: 0, stones: 0, items: [], tier: 'white' };
+  const tier = deterministicTier(`stage#${n}#${first ? 'first' : 'repeat'}`, n);
   if (first) {
     const items = (st.firstItems || []).map((x) => x.slice());
     // 首通送万能星屑（可用于升星）：普通关 3、道馆 8、冠军 15
     items.push(['stardust', st.champion ? 15 : st.gym ? 8 : 3]);
-    return { coins: 450 + 180 * n, stones: 15 + 2 * n, items };
+    return scaleRewards({ coins: 450 + 180 * n, stones: 15 + 2 * n, items }, tier);
   }
-  return { coins: 180 + 60 * n, stones: 0, items: [] };
+  return scaleRewards({ coins: 180 + 60 * n, stones: 0, items: [] }, tier);
 }
 function towerRewards(floor, first) {
   const f = Math.max(1, Math.floor(floor));
+  const tier = deterministicTier(`tower#${f}#${first ? 'first' : 'repeat'}`, Math.min(32, f * 0.64));
   if (first) {
     const items = [];
     if (f % 10 === 0) items.push(['tm', 1]);
@@ -5264,9 +5635,9 @@ function towerRewards(floor, first) {
     if (f === 30) items.push(['tm', 1], ['evostone', 1], ['stardust', 5]);
     if (f === 40) items.push(['stardust', 15], ['ticket', 1]);
     if (f === 50) items.push(['ticket', 2], ['evostone', 2], ['tm', 2], ['stardust', 20]);
-    return { coins: 240 + 70 * f, stones: 12 + 2 * f, items, milestone: f % 10 === 0 || f === 25 };
+    return scaleRewards({ coins: 240 + 70 * f, stones: 12 + 2 * f, items, milestone: f % 10 === 0 || f === 25 }, tier);
   }
-  return { coins: 120 + 40 * f, stones: 0, items: [] };
+  return scaleRewards({ coins: 120 + 40 * f, stones: 0, items: [] }, tier);
 }
 
 // ---------- 敌方 AI 等级与训练师等级 ----------
@@ -5344,9 +5715,124 @@ function dailyInfo(g) {
     reward: dailyRewards(g),
   };
 }
+// ---------- 2.2.0 奖励等阶（每日/委托/宝箱/掉落） ----------
+const REWARD_TIER_BASE = { white: 56, green: 27, blue: 11.5, purple: 4.2, gold: 0.95, red: 0.14, rainbow: 0.015 };
+function rewardTierWeights(progress = 0) {
+  const p = Math.max(0, Math.min(1, (Number(progress) || 0) / 32));
+  const b = REWARD_TIER_BASE;
+  const raw = {
+    white: b.white * (1 - 0.5 * p),
+    green: b.green * (1 - 0.12 * p),
+    blue: b.blue * (1 + 0.3 * p),
+    purple: b.purple * (1 + 1.3 * p),
+    gold: b.gold * (1 + 4.2 * p),
+    red: b.red * (1 + 6.5 * p),
+    rainbow: b.rainbow * (1 + 10 * p),
+  };
+  const total = TIER_IDS.reduce((a, k) => a + raw[k], 0);
+  const out = {};
+  for (const k of TIER_IDS) out[k] = raw[k] / total;
+  return out;
+}
+function rewardTierRates(progress = 0) {
+  return rewardTierWeights(progress);
+}
+function deterministicTier(key, progress = 0) {
+  const r = (hashStr(String(key)) >>> 0) / 4294967296;
+  return tierByWeights(r, rewardTierWeights(progress));
+}
+function scaleRewards(rw, tier) {
+  const t = tierInfo(tier);
+  return {
+    ...rw,
+    coins: Math.round((rw.coins || 0) * t.rewardMult),
+    stones: Math.round((rw.stones || 0) * t.rewardMult),
+    items: (rw.items || []).map((x) => x.slice()),
+    tier: t.id,
+    tierMult: t.rewardMult,
+  };
+}
+function grantRewardBundle(g, rw) {
+  const out = [];
+  if (rw.coins) {
+    g.coins += rw.coins;
+    g.stats.totalCoins += rw.coins;
+    out.push({ t: 'coins', n: rw.coins });
+  }
+  if (rw.stones) {
+    g.stones += rw.stones;
+    out.push({ t: 'stones', n: rw.stones });
+  }
+  for (const [id, n] of rw.items || []) {
+    g.items[id] = (g.items[id] || 0) + n;
+    out.push({ t: 'item', id, n });
+  }
+  return out;
+}
 function dailyRewards(g) {
   const cl = g.progress.maxCleared;
-  return { coins: 1000 + 80 * cl, stones: 80 + 2 * cl, items: [['fruit', 1], ['stardust', 2], ['greatball', 1], ['bait', 1]] };
+  const tier = deterministicTier(`daily#${g.seed}#${dailyKeyOf(g)}#${cl}`, cl);
+  return scaleRewards({ coins: 1000 + 80 * cl, stones: 80 + 2 * cl, items: [['fruit', 1], ['stardust', 2], ['greatball', 1], ['bait', 1]] }, tier);
+}
+function taskRewardInfo(g, id) {
+  const task = TASKS.find((t) => t.id === id);
+  if (!task) return null;
+  const cl = g.progress.maxCleared || 0;
+  const tier = deterministicTier(`task#${g.seed}#${dailyKeyOf(g)}#${id}#${cl}`, cl);
+  return scaleRewards(task.reward, tier);
+}
+// 每日免费三选一补给：三种不同补给，每种带等阶（高阶数量/价值更高），每天一次
+const DAILY_OFFER_TEMPLATES = [
+  { id: 'coins', name: '金币袋', icon: 'coins', reward: { coins: 360 } },
+  { id: 'stones', name: '星石匣', icon: 'stones', reward: { stones: 36 } },
+  { id: 'potion', name: '伤药包', icon: 'potion', reward: { items: [['potion', 2]] } },
+  { id: 'balls', name: '捕获球组', icon: 'pokeball', reward: { items: [['pokeball', 3], ['greatball', 1]] } },
+  { id: 'bait', name: '安抚补给', icon: 'bait', reward: { items: [['bait', 2], ['stamina', 1]] } },
+  { id: 'rare', name: '星屑礼盒', icon: 'stardust', reward: { items: [['stardust', 3]], coins: 120 } },
+];
+function dailyOffers(g) {
+  const cl = g.progress.maxCleared || 0;
+  const key = `offers#${g.seed}#${dailyKeyOf(g)}#${cl}`;
+  let x = (hashStr(key) >>> 0) || 1;
+  const rnd = () => {
+    x = (Math.imul(x, 1664525) + 1013904223) >>> 0;
+    return x / 4294967296;
+  };
+  const idx = DAILY_OFFER_TEMPLATES.map((_, i) => i);
+  for (let i = idx.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [idx[i], idx[j]] = [idx[j], idx[i]];
+  }
+  const weights = rewardTierWeights(cl);
+  const offers = [];
+  for (let i = 0; i < 3; i++) {
+    const tpl = DAILY_OFFER_TEMPLATES[idx[i]];
+    const tier = tierByWeights(rnd(), weights);
+    const scaled = scaleRewards(tpl.reward, tier);
+    offers.push({ idx: i, id: tpl.id, name: tpl.name, icon: tpl.icon, tier, tierName: tierInfo(tier).name, rewards: scaled, desc: TIERS[tier].desc + ` · 奖励 ×${TIERS[tier].rewardMult}` });
+  }
+  // 保底：三选一至少出现一个蓝阶以上，避免每日全是白绿
+  if (offers.every((o) => tierOrder(o.tier) < 2)) {
+    const o = offers[0];
+    const tier = 'blue';
+    const tpl = DAILY_OFFER_TEMPLATES.find((t) => t.id === o.id);
+    const scaled = scaleRewards(tpl.reward, tier);
+    offers[0] = { ...o, tier, tierName: tierInfo(tier).name, rewards: scaled, desc: TIERS[tier].desc + ` · 奖励 ×${TIERS[tier].rewardMult}` };
+  }
+  return offers;
+}
+function dailyChoiceAvailable(g) {
+  return g.daily.choiceDay !== dailyKeyOf(g);
+}
+function chooseDailyOffer(g, idx) {
+  if (!dailyChoiceAvailable(g)) return { ok: false, reason: '今日三选一补给已领取' };
+  const offers = dailyOffers(g);
+  const offer = offers[Number(idx)];
+  if (!offer) return { ok: false, reason: '无效的补给选项' };
+  const rewards = grantRewardBundle(g, offer.rewards);
+  g.daily.choiceDay = dailyKeyOf(g);
+  g.flags.dailyChoices = (g.flags.dailyChoices || 0) + 1;
+  return { ok: true, offer, tier: offer.tier, rewards };
 }
 
 // ---------- 对局外状态 ----------
@@ -5358,6 +5844,9 @@ function freshTasks() {
   for (const t of TASKS) tasks[t.id] = { n: 0, claimed: false };
   return tasks;
 }
+function freshTierTotal() {
+  return Object.fromEntries(TIER_IDS.map((t) => [t, 0]));
+}
 function ensureMinMoves(id, list) {
   const valid = (Array.isArray(list) ? list : []).filter((m) => MOVES[m]);
   const uniq = [...new Set(valid)].slice(0, 4);
@@ -5368,6 +5857,13 @@ function ensureMinMoves(id, list) {
   }
   return uniq;
 }
+// 等阶专用随机源：独立于 g.rng，保持原有抽卡/战斗/野外序列与统计不变
+function tierRand(g) {
+  let x = Number.isFinite(g && g.tierRng) ? g.tierRng >>> 0 : (((g && g.seed) || 1) >>> 0) ^ 0x85ebca6b;
+  x = (Math.imul(x, 1664525) + 1013904223) >>> 0;
+  if (g) g.tierRng = x;
+  return x / 4294967296;
+}
 function newPet(id, opts = {}) {
   const sp = SPECIES[id];
   if (!sp) return null;
@@ -5377,7 +5873,9 @@ function newPet(id, opts = {}) {
   let ability = sp.ability;
   if (opts.ability && ABILITIES[opts.ability] && sp.abilities.includes(opts.ability)) ability = opts.ability;
   else if (opts.hidden && sp.hiddenAbility) ability = sp.hiddenAbility;
-  return { id, level: opts.level || 1, star: opts.star || 1, bond: opts.bond || 0, moves, shiny: !!opts.shiny, nature, ability, iv };
+  const pet = { id, level: opts.level || 1, star: opts.star || 1, bond: opts.bond || 0, moves, shiny: !!opts.shiny, nature, ability, iv };
+  pet.tier = TIERS[opts.tier] ? opts.tier : qualityTierOf(pet, sp);
+  return pet;
 }
 function createGame(seed = 1) {
   const s = (Number(seed) >>> 0) || 1;
@@ -5385,6 +5883,7 @@ function createGame(seed = 1) {
     v: VERSION,
     seed: s,
     rng: (s ^ 0x9e3779b9) >>> 0,
+    tierRng: ((s ^ 0x85ebca6b) >>> 0) || 1,
     day: 1,
     dayKey: null,
     coins: START.coins,
@@ -5394,8 +5893,8 @@ function createGame(seed = 1) {
     shards: {},
     team: [],
     starterChosen: null,
-    gacha: { pity: 0, total: 0, last: null },
-    daily: { free: true, tasks: freshTasks(), challengeDone: false },
+    gacha: { pity: 0, total: 0, last: null, tierPity: { gold: 0, red: 0, rainbow: 0 }, tierTotal: freshTierTotal() },
+    daily: { free: true, tasks: freshTasks(), challengeDone: false, choiceDay: null },
     progress: { cleared: {}, maxCleared: 0, repeats: {} },
     tower: { best: 0, tries: 0 },
     dex: {},
@@ -5445,6 +5944,7 @@ function migrateLegacy(raw) {
   const g = createGame(Number(raw.seed) || 1);
   g.seed = Number(raw.seed) || 1;
   g.rng = Number.isFinite(raw.rng) ? raw.rng >>> 0 : g.rng;
+  g.tierRng = ((g.seed ^ 0x85ebca6b) >>> 0) || 1;
   g.day = Math.max(1, Number(raw.day) || 1);
   g.dayKey = raw.dayKey == null ? null : raw.dayKey;
   g.coins = (Number.isFinite(raw.coins) ? raw.coins : 0) + MIGRATION_COMPENSATION.coins;
@@ -5454,7 +5954,7 @@ function migrateLegacy(raw) {
   for (const [iid, n] of MIGRATION_COMPENSATION.items) g.items[iid] = (g.items[iid] || 0) + n;
   g.achievements = { ...(raw.achievements || {}) };
   g.stats = { wins: 0, battles: 0, totalPulls: 0, totalCoins: 0, daysPlayed: g.day, ...(raw.stats || {}) };
-  g.flags = { evolves: 0, tmLearned: 0, dailiesDone: 0, wildCaptures: 0, wildCaught: 0, wildShinyMet: 0, wildShinyCaught: 0, wildLegendaryMet: 0, wildLegendaryCaught: 0, ...(raw.flags || {}) };
+  g.flags = { evolves: 0, tmLearned: 0, dailiesDone: 0, wildCaptures: 0, wildCaught: 0, wildShinyMet: 0, wildShinyCaught: 0, wildLegendaryMet: 0, wildLegendaryCaught: 0, dailyChoices: 0, ...(raw.flags || {}) };
   g.wild = freshWild();
   g.wild.dayKey = exploreDayKey(g);
   // 旧存档迁移附赠野外探索补给
@@ -5463,9 +5963,9 @@ function migrateLegacy(raw) {
   g.trainer = raw.trainer
     ? { xp: Math.max(0, Number(raw.trainer.xp) || 0), catches: Number(raw.trainer.catches) || 0 }
     : { xp: (g.stats.wins || 0) * 20 + (g.stats.totalPulls || 0), catches: g.stats.totalPulls || 0 };
-  g.gacha = { pity: 0, total: Number(raw.gacha && raw.gacha.total) || 0, last: null };
+  g.gacha = { pity: 0, total: Number(raw.gacha && raw.gacha.total) || 0, last: null, tierPity: { gold: 0, red: 0, rainbow: 0 }, tierTotal: freshTierTotal() };
   g.progress = { cleared: {}, maxCleared: 0, repeats: {} };
-  g.daily = { free: true, tasks: freshTasks(), challengeDone: false };
+  g.daily = { free: true, tasks: freshTasks(), challengeDone: false, choiceDay: null };
   g.pets = {};
   g.team = [];
   g.dex = {};
@@ -5495,6 +5995,7 @@ function migrateLegacy(raw) {
     d.shiny = d.shiny || !!p.shiny || !!(oldDex && oldDex.shiny);
     d.bestIv = Math.max(d.bestIv, ivTotalOf(iv), Number(oldDex && oldDex.bestIv) || 0);
     d.bestIvGrade = ivTotalGrade(d.bestIv);
+    updateDexTier(d, pet.tier);
     if (sp.evolvesFrom) d.evolved = true;
   }
   // 队伍：映射原队伍（去重、限制 6 只），否则按原宠物表顺序补
@@ -5540,6 +6041,7 @@ function hydrate(raw) {
     for (const [iid, n] of [['pokeball', 5], ['greatball', 1], ['bait', 2], ['stamina', 1]]) g.items[iid] = Math.max(g.items[iid] || 0, n);
   }
   g.v = VERSION;
+  if (!Number.isFinite(g.tierRng)) g.tierRng = (((g.seed || 1) >>> 0) ^ 0x85ebca6b) >>> 0 || 1;
   g.day = g.day || 1;
   g.dayKey = g.dayKey == null ? null : g.dayKey;
   g.coins = Number.isFinite(g.coins) ? g.coins : START.coins;
@@ -5562,6 +6064,8 @@ function hydrate(raw) {
     p.iv = normalizeIV(p.iv, id);
     if (!NATURES[p.nature]) p.nature = sp.defaultNature || 'hardy';
     if (!ABILITIES[p.ability] || !sp.abilities.includes(p.ability)) p.ability = sp.ability;
+    // 2.2.0 旧档自动补等阶（按个体/异色/稀有度/特性/性格综合评定）
+    if (!TIERS[p.tier]) p.tier = qualityTierOf(p, sp);
     // 拥有灵宠即保证图鉴有对应记录（旧 v3 存档缺 dex 时补齐）
     const d = ensureDexEntry(g, id);
     d.caught = true;
@@ -5569,6 +6073,7 @@ function hydrate(raw) {
     d.count = Math.max(1, d.count || 0);
     const tot = ivTotalOf(p.iv);
     if (tot > (d.bestIv || 0)) { d.bestIv = tot; d.bestIvGrade = ivTotalGrade(tot); }
+    updateDexTier(d, p.tier);
     if (sp.evolved) ensureDexEntry(g, sp.lineBase).evolved = true;
   }
   g.shards = g.shards || {};
@@ -5600,13 +6105,25 @@ function hydrate(raw) {
     }
     d.bestIv = Math.max(0, Math.min(IV_MAX * 6, Math.round(d.bestIv || 0)));
     d.bestIvGrade = ivTotalGrade(d.bestIv);
+    if (!TIERS[d.bestTier]) {
+      const ownedPet = g.pets[k];
+      if (ownedPet) d.bestTier = petTierOf(g, k);
+      else if (d.caught) {
+        // 仅图鉴记录的旧档：按物种稀有度与最高个体近似补等阶
+        const spx = SPECIES[k];
+        const approx = qualityTierOf({ id: k, iv: { hp: Math.floor(d.bestIv / 6), atk: Math.floor(d.bestIv / 6), def: Math.floor(d.bestIv / 6), spa: Math.ceil(d.bestIv / 6), spf: Math.ceil(d.bestIv / 6), spe: Math.ceil(d.bestIv / 6) }, shiny: !!d.shiny, nature: spx.defaultNature, ability: spx.ability }, spx);
+        d.bestTier = approx;
+      } else d.bestTier = null;
+    }
   }
   g.achievements = g.achievements || {};
-  g.flags = { evolves: 0, tmLearned: 0, dailiesDone: 0, wildCaptures: 0, wildCaught: 0, wildShinyMet: 0, wildShinyCaught: 0, wildLegendaryMet: 0, wildLegendaryCaught: 0, ...(g.flags || {}) };
+  g.flags = { evolves: 0, tmLearned: 0, dailiesDone: 0, wildCaptures: 0, wildCaught: 0, wildShinyMet: 0, wildShinyCaught: 0, wildLegendaryMet: 0, wildLegendaryCaught: 0, dailyChoices: 0, ...(g.flags || {}) };
   ensureWild(g);
   if (!hadWild) g.wild.dayKey = exploreDayKey(g);
   g.stats = { wins: 0, battles: 0, totalPulls: 0, totalCoins: 0, daysPlayed: 1, ...(g.stats || {}) };
   g.gacha = { pity: 0, total: 0, last: null, ...(g.gacha || {}) };
+  ensureGacha(g);
+  g.daily.choiceDay = g.daily.choiceDay == null ? null : g.daily.choiceDay;
   if (!g.trainer) {
     g.trainer = { xp: (g.stats.wins || 0) * 20 + countCleared(g) * 30 + (g.stats.totalPulls || 0), catches: g.stats.totalPulls || 0 };
   } else {
@@ -5634,9 +6151,9 @@ function hydrate(raw) {
 function nextDay(g) {
   g.day += 1;
   g.stats.daysPlayed = g.day;
-  g.daily = { free: true, tasks: freshTasks(), challengeDone: false };
-  // 野外探索：每日体力补满（探索进度/路线记录保留）
+  g.daily = { free: true, tasks: freshTasks(), challengeDone: false, choiceDay: null };
   ensureWild(g);
+  // 野外探索：每日体力补满（探索进度/路线记录保留）
   g.wild.stamina = STAMINA_MAX;
   g.wild.dayKey = exploreDayKey(g);
   return g.day;
@@ -5672,23 +6189,10 @@ function claimTask(g, id) {
   if (st.claimed) return { ok: false, reason: '已领取' };
   if (st.n < task.need) return { ok: false, reason: '尚未完成' };
   st.claimed = true;
-  const r = task.reward;
-  const rewards = [];
-  if (r.coins) {
-    g.coins += r.coins;
-    g.stats.totalCoins += r.coins;
-    rewards.push({ t: 'coins', n: r.coins });
-  }
-  if (r.stones) {
-    g.stones += r.stones;
-    rewards.push({ t: 'stones', n: r.stones });
-  }
-  for (const [iid, n] of r.items || []) {
-    g.items[iid] = (g.items[iid] || 0) + n;
-    rewards.push({ t: 'item', id: iid, n });
-  }
+  const r = taskRewardInfo(g, id) || task.reward;
+  const rewards = grantRewardBundle(g, r);
   g.flags.dailiesDone += 1;
-  return { ok: true, rewards };
+  return { ok: true, rewards, tier: r.tier || 'white' };
 }
 
 // ---------- 初始三选一：经典御三家 ----------
@@ -5702,10 +6206,32 @@ function rollAbility(g, sp) {
   return pool[Math.floor(rand(g) * pool.length)] || sp.ability;
 }
 function ensureDexEntry(g, id) {
-  const dex = g.dex[id] || (g.dex[id] = { caught: false, shiny: false, count: 0, evolved: false, firstDay: 0, bestIv: 0, bestIvGrade: 0 });
+  const dex = g.dex[id] || (g.dex[id] = { caught: false, shiny: false, count: 0, evolved: false, firstDay: 0, bestIv: 0, bestIvGrade: 0, bestTier: null });
   if (dex.bestIv == null) dex.bestIv = 0;
   if (dex.bestIvGrade == null) dex.bestIvGrade = ivTotalGrade(dex.bestIv);
+  if (dex.bestTier === undefined) dex.bestTier = null;
   return dex;
+}
+// 初始三选一预览：按与 chooseStarter 完全相同的掷骰顺序在副本上预演，显示真实等阶
+function starterOffers(g) {
+  const saved = g.rng;
+  const out = {};
+  for (const id of STARTERS) {
+    g.rng = saved;
+    const sp = SPECIES[id];
+    const iv = rollIV(g);
+    const nature = rollNature(g);
+    const ability = rollAbility(g, sp);
+    const tot = ivTotalOf(iv);
+    const tier = qualityTierOf({ id, iv, nature, ability, shiny: false }, sp);
+    out[id] = {
+      id, iv, ivTotal: tot, ivGrade: ivTotalGrade(tot), nature, ability, tier,
+      natureName: (NATURES[nature] || {}).name || '', abilityName: (ABILITIES[ability] || {}).name || '',
+      tierName: TIERS[tier].name, tierDesc: TIERS[tier].desc,
+    };
+  }
+  g.rng = saved;
+  return out;
 }
 function chooseStarter(g, id) {
   if (g.starterChosen) return { ok: false, reason: '已经选择过初始灵宠' };
@@ -5726,8 +6252,9 @@ function chooseStarter(g, id) {
     dex.bestIv = tot;
     dex.bestIvGrade = ivTotalGrade(tot);
   }
+  updateDexTier(dex, g.pets[id].tier);
   markTutorial(g, 1);
-  return { ok: true, id, pet: g.pets[id] };
+  return { ok: true, id, pet: g.pets[id], tier: g.pets[id].tier };
 }
 
 // ---------- 抽卡 / 捕获 ----------
@@ -5745,7 +6272,7 @@ function poolFor(rarity, gen = 0, regionId = null) {
   return GACHA_POOLS[rarity];
 }
 function resolvePull(g, rarity, opts = {}) {
-  const r = { rarity, shiny: false, isNew: false, gotPet: false, newShiny: false, shards: 0, species: null, guaranteed: false, pity: false, iv: null, ivTotal: 0, ivGrade: 0, nature: null, upgraded: false, stardust: 0, ability: null, hiddenAbility: false, gen: 0, region: null };
+  const r = { rarity, shiny: false, isNew: false, gotPet: false, newShiny: false, shards: 0, species: null, guaranteed: false, pity: false, iv: null, ivTotal: 0, ivGrade: 0, nature: null, upgraded: false, stardust: 0, ability: null, hiddenAbility: false, gen: 0, region: null, tier: 'white', qualityTier: 'white', tierRolled: null, tierUpgraded: false };
   r.shiny = rand(g) < GACHA.shiny;
   const pool = poolFor(rarity, opts.gen || 0, opts.regionId == null ? null : opts.regionId);
   const id = pool[Math.floor(rand(g) * pool.length)];
@@ -5765,8 +6292,15 @@ function resolvePull(g, rarity, opts = {}) {
   r.nature = nature;
   r.ability = ability;
   r.hiddenAbility = ability === sp.hiddenAbility;
+  const qualityTier = qualityTierOf({ id, iv, shiny: r.shiny, nature, ability }, sp);
+  const rolledTier = opts.tier && TIERS[opts.tier] ? opts.tier : null;
+  // 抽卡/金币捕获使用明确的等阶概率表与金/红/彩保底；旧档/野外/初始按综合品质评分
+  const finalTier = rolledTier || qualityTier;
+  r.qualityTier = qualityTier;
+  r.tierRolled = rolledTier;
+  r.tier = finalTier;
   if (!g.pets[id]) {
-    g.pets[id] = newPet(id, { shiny: r.shiny, iv, nature, ability });
+    g.pets[id] = newPet(id, { shiny: r.shiny, iv, nature, ability, tier: finalTier });
     r.gotPet = true;
     if (r.shiny) dex.shiny = true;
     if (g.team.length < TEAM_SIZE) g.team.push(id);
@@ -5784,6 +6318,11 @@ function resolvePull(g, rarity, opts = {}) {
       owned.ability = ability;
       r.upgraded = true;
     }
+    const oldTier = petTierOf(g, id);
+    if (tierOrder(finalTier) > tierOrder(oldTier)) {
+      owned.tier = finalTier;
+      r.tierUpgraded = true;
+    }
     r.shards = DUP_SHARDS[rarity] * (r.shiny ? 2 : 1);
     const root = sp.lineBase;
     g.shards[root] = (g.shards[root] || 0) + r.shards;
@@ -5796,12 +6335,71 @@ function resolvePull(g, rarity, opts = {}) {
     dex.bestIv = tot;
     dex.bestIvGrade = ivTotalGrade(tot);
   }
+  updateDexTier(dex, finalTier);
   if (!dex.caught) {
     dex.caught = true;
     dex.firstDay = g.day;
   }
   dex.count += 1;
   return r;
+}
+function ensureGacha(g) {
+  if (!g.gacha || typeof g.gacha !== 'object') g.gacha = { pity: 0, total: 0, last: null };
+  const ga = g.gacha;
+  if (!ga.tierPity || typeof ga.tierPity !== 'object') ga.tierPity = { gold: 0, red: 0, rainbow: 0 };
+  for (const k of ['gold', 'red', 'rainbow']) ga.tierPity[k] = Math.max(0, Math.floor(Number(ga.tierPity[k]) || 0));
+  if (!ga.tierTotal || typeof ga.tierTotal !== 'object') ga.tierTotal = freshTierTotal();
+  for (const t of TIER_IDS) ga.tierTotal[t] = Math.max(0, Math.floor(Number(ga.tierTotal[t]) || 0));
+  return ga;
+}
+function gachaTierInfo(g) {
+  const ga = ensureGacha(g);
+  const counters = { ...ga.tierPity };
+  const left = {
+    gold: Math.max(0, GACHA_TIER_PITY.gold - counters.gold),
+    red: Math.max(0, GACHA_TIER_PITY.red - counters.red),
+    rainbow: Math.max(0, GACHA_TIER_PITY.rainbow - counters.rainbow),
+  };
+  return {
+    rates: { ...GACHA_TIER_RATES },
+    pity: { ...GACHA_TIER_PITY },
+    counters,
+    left,
+    total: { ...ga.tierTotal },
+    tenFloor: GACHA_TEN_TIER_FLOOR,
+  };
+}
+// 抽卡等阶掷骰与金/红/彩三档保底（同一次计数的金/红/彩计数器各自累计）
+function rollGachaTier(g) {
+  const ga = ensureGacha(g);
+  const tp = ga.tierPity;
+  tp.gold += 1;
+  tp.red += 1;
+  tp.rainbow += 1;
+  let tier = null;
+  let forced = false;
+  if (tp.rainbow >= GACHA_TIER_PITY.rainbow) {
+    tier = 'rainbow';
+    forced = true;
+    tp.rainbow = 0;
+    tp.red = 0;
+    tp.gold = 0;
+  } else if (tp.red >= GACHA_TIER_PITY.red) {
+    tier = 'red';
+    forced = true;
+    tp.red = 0;
+    tp.gold = 0;
+  } else if (tp.gold >= GACHA_TIER_PITY.gold) {
+    tier = 'gold';
+    forced = true;
+    tp.gold = 0;
+  } else {
+    tier = tierByWeights(tierRand(g), GACHA_TIER_RATES);
+    if (tierOrder(tier) >= 4) tp.gold = 0;
+    if (tierOrder(tier) >= 5) tp.red = 0;
+    if (tierOrder(tier) >= 6) tp.rainbow = 0;
+  }
+  return { tier, forced };
 }
 function gachaCost(n) {
   return n === 10 ? GACHA.ten : GACHA.single * n;
@@ -5826,7 +6424,7 @@ function gacha(g, n = 10, opts = {}) {
   if (free) g.daily.free = false;
   else if (ticket) g.items.ticket -= 1;
   else g.stones -= cost;
-
+  ensureGacha(g);
   const startPity = g.gacha.pity;
   const rolls = [];
   for (let i = 0; i < n; i++) {
@@ -5834,17 +6432,28 @@ function gacha(g, n = 10, opts = {}) {
     const forced = g.gacha.pity >= GACHA.pity;
     const rarity = forced ? 'legendary' : rollRarity(g);
     if (rarity === 'legendary') g.gacha.pity = 0;
-    rolls.push({ rarity, forced, guaranteed: forced });
+    const tr = rollGachaTier(g);
+    rolls.push({ rarity, forced, guaranteed: forced, tier: tr.tier, tierForced: tr.forced, tierGuaranteed: false });
   }
   if (n === 10 && !rolls.some((x) => RARITY[x.rarity].order >= RARITY[GACHA.guarantee].order)) {
     rolls[n - 1].rarity = GACHA.guarantee;
     rolls[n - 1].guaranteed = true;
   }
+  if (n === 10 && !rolls.some((x) => tierOrder(x.tier) >= tierOrder(GACHA_TEN_TIER_FLOOR))) {
+    rolls[n - 1].tier = GACHA_TEN_TIER_FLOOR;
+    rolls[n - 1].tierGuaranteed = true;
+  }
   const results = rolls.map((x) => {
-    const r = resolvePull(g, x.rarity, { gen });
+    const r = resolvePull(g, x.rarity, { gen, tier: x.tier });
     r.guaranteed = x.guaranteed;
+    r.tierForced = x.tierForced;
+    r.tierGuaranteed = x.tierGuaranteed;
+    if (x.tierForced) r.tier = maxTier(r.tier, x.tier);
+    if (x.tierGuaranteed) r.tier = maxTier(r.tier, x.tier);
+    g.gacha.tierTotal[r.tier] = (g.gacha.tierTotal[r.tier] || 0) + 1;
     return r;
   });
+  // 若品质/保底使等阶高于掷骰结果，抽到的灵宠也要保持同一等阶
   g.gacha.total += n;
   g.stats.totalPulls += n;
   g.gacha.last = results;
@@ -5864,8 +6473,12 @@ function capture(g) {
   const forced = g.gacha.pity >= GACHA.pity;
   const rarity = forced ? 'legendary' : rollRarity(g);
   const regionId = regionForProgress(g.progress.maxCleared);
-  const r = resolvePull(g, rarity, { regionId });
+  ensureGacha(g);
+  const tr = rollGachaTier(g);
+  const r = resolvePull(g, rarity, { regionId, tier: tr.tier });
   r.guaranteed = forced;
+  r.tierForced = tr.forced;
+  g.gacha.tierTotal[r.tier] = (g.gacha.tierTotal[r.tier] || 0) + 1;
   r.regionName = REGIONS[regionId].name;
   if (rarity === 'legendary') g.gacha.pity = 0;
   g.gacha.total += 1;
@@ -5889,6 +6502,40 @@ const BALL_RATES = { pokeball: 1, greatball: 1.6, masterball: 6 };
 const CATCH_BASE = { common: 0.45, rare: 0.3, epic: 0.17, legendary: 0.07 };
 const WILD_RARITY_RATES = { common: 0.66, rare: 0.24, epic: 0.075, legendary: 0.025 };
 const RARE_SCENT_RATES = { common: 0.35, rare: 0.4, epic: 0.15, legendary: 0.1 };
+// 2.2.0 野生遭遇等阶权重：地区越深（0 关都 → 7 帕底亚）高阶权重越高，稀有气息额外提升高阶
+const WILD_TIER_BASE = { white: 56, green: 28, blue: 11, purple: 4, gold: 0.8, red: 0.12, rainbow: 0.006 };
+function wildTierWeights(regionId = 0, boost = false) {
+  const s = Math.max(0, Math.min(7, Number(regionId) || 0)) / 7;
+  const b = WILD_TIER_BASE;
+  const raw = {
+    white: b.white * (1 - 0.5 * s),
+    green: b.green * (1 - 0.12 * s),
+    blue: b.blue * (1 + 0.35 * s),
+    purple: b.purple * (1 + 1.3 * s),
+    gold: b.gold * (1 + 3.6 * s),
+    red: b.red * (1 + 5.5 * s),
+    rainbow: b.rainbow * (1 + 7 * s),
+  };
+  if (boost) {
+    raw.white *= 0.55;
+    raw.green *= 0.85;
+    raw.blue *= 1.05;
+    raw.purple *= 1.6;
+    raw.gold *= 2.6;
+    raw.red *= 3.2;
+    raw.rainbow *= 3.5;
+  }
+  const total = TIER_IDS.reduce((a, k) => a + raw[k], 0);
+  const out = {};
+  for (const k of TIER_IDS) out[k] = raw[k] / total;
+  return out;
+}
+function wildTierRates(regionId = 0, boost = false) {
+  return wildTierWeights(regionId, boost);
+}
+function rollWildTier(g, regionId, boost) {
+  return tierByWeights(tierRand(g), wildTierWeights(regionId, boost));
+}
 const WILD_BIOMES = {
   grass: { id: 'grass', name: '草丛', color: '#2f9e5b', soft: '#e0f3e7', note: '草叶摇动，草 / 虫 / 一般系灵宠在草丛里探头' },
   cave: { id: 'cave', name: '洞窟', color: '#7a5c3e', soft: '#f0e8dc', note: '洞壁回响，岩石 / 地面 / 毒系灵宠潜伏在阴影中' },
@@ -5967,7 +6614,10 @@ function ensureWild(g) {
     enc.iv = normalizeIV(enc.iv, enc.species);
     enc.ivTotal = ivTotalOf(enc.iv);
     enc.ivGrade = ivTotalGrade(enc.ivTotal);
+    if (!TIERS[enc.tier]) enc.tier = qualityTierOf(enc, SPECIES[enc.species]);
   }
+  if (!w.tierCounts || typeof w.tierCounts !== 'object') w.tierCounts = {};
+  for (const t of TIER_IDS) w.tierCounts[t] = Math.max(0, Math.floor(Number(w.tierCounts[t]) || 0));
   const key = exploreDayKey(g);
   if (!w.dayKey) w.dayKey = key;
   else if (w.dayKey !== key) {
@@ -6026,6 +6676,7 @@ function generateWild(g, routeOrId, opts = {}) {
   const w = ensureWild(g);
   const rt = typeof routeOrId === 'object' && routeOrId ? routeOrId : ROUTE_BY_ID[routeOrId] || exploreRouteOf(routeOrId || 0);
   if (!rt) return null;
+  const scented = !!(opts.boost || w.scent);
   const rarity = opts.rarity && RARITY[opts.rarity] ? opts.rarity : wildRollRarity(g, !!opts.boost);
   const pool = explorePoolFor(rt, rarity);
   const rareId = exploreRareOf(rt);
@@ -6042,12 +6693,20 @@ function generateWild(g, routeOrId, opts = {}) {
   const stats = statsWithIV(sp, powerMult(level, star, 0), iv, nature, ability);
   const maxHp = Math.max(24, Math.round(stats.hp * 0.5));
   const tot = ivTotalOf(iv);
+  const forcedTier = opts.tier && TIERS[opts.tier] ? opts.tier : null;
+  const rolledTier = forcedTier || rollWildTier(g, rt.region, scented);
+  const qualityTier = qualityTierOf({ id, iv, shiny, nature, ability }, sp);
+  const tier = forcedTier || maxTier(rolledTier, qualityTier);
   w.uid = (w.uid || 0) + 1;
   return {
     uid: w.uid,
     species: id,
     name: sp.name,
     rarity,
+    tier,
+    rolledTier,
+    qualityTier,
+    tierName: TIERS[tier].name,
     gen: sp.gen,
     types: sp.types.slice(),
     level,
@@ -6117,24 +6776,28 @@ function exploreStep(g, regionId, routeId = null) {
       w.shinySeen = (w.shinySeen || 0) + 1;
       g.flags.wildShinyMet = (g.flags.wildShinyMet || 0) + 1;
     }
+    w.tierCounts = w.tierCounts || {};
+    w.tierCounts[wild.tier] = (w.tierCounts[wild.tier] || 0) + 1;
     // 图鉴记录「已遇见」
     const dex = ensureDexEntry(g, wild.species);
     dex.seen = (dex.seen || 0) + 1;
     return { ...base, event: 'encounter', wild };
   }
   if (r < 0.68) {
-    // 拾取：金币或野外道具
+    // 拾取：金币或野外道具（2.2.0 掉落带等阶，高阶数量/价值更高）
+    const pTier = tierByWeights(tierRand(g), rewardTierWeights(rt.region * 4 + 2));
     if (rand(g) < 0.55) {
-      const coins = Math.round(60 + rt.levelBase * 12 + rand(g) * 60);
+      const coins = Math.round((60 + rt.levelBase * 12 + rand(g) * 60) * tierInfo(pTier).rewardMult);
       g.coins += coins;
       g.stats.totalCoins += coins;
-      return { ...base, event: 'pickup', pickup: { t: 'coins', n: coins } };
+      return { ...base, event: 'pickup', pickup: { t: 'coins', n: coins, tier: pTier } };
     }
     const table = rand(g);
     const iid = table < 0.38 ? 'pokeball' : table < 0.62 ? 'bait' : table < 0.78 ? 'stamina' : table < 0.9 ? 'greatball' : 'fruit';
-    const n = iid === 'greatball' || iid === 'fruit' ? 1 : iid === 'bait' ? 2 : 1;
+    const baseN = iid === 'greatball' || iid === 'fruit' ? 1 : iid === 'bait' ? 2 : 1;
+    const n = tierOrder(pTier) >= 4 ? baseN + 1 : baseN;
     g.items[iid] = (g.items[iid] || 0) + n;
-    return { ...base, event: 'pickup', pickup: { t: 'item', id: iid, n } };
+    return { ...base, event: 'pickup', pickup: { t: 'item', id: iid, n, tier: pTier } };
   }
   // 环境事件：天气 / 恢复 / 陷阱 / 稀有气息
   const ev = rand(g);
@@ -6174,7 +6837,8 @@ function wildCaptureChance(g, wild, ballId = 'pokeball') {
   const hpFactor = 1 + (1 - hpRatio) * 0.9;
   const statusFactor = wild.status ? 1.25 : 1;
   const feedFactor = wild.fed ? 1.4 : 1;
-  return Math.max(0.02, Math.min(0.98, base * rate * hpFactor * statusFactor * feedFactor));
+  const tierFactor = TIERS[wild.tier] ? TIERS[wild.tier].catchMod : 1;
+  return Math.max(0.02, Math.min(0.98, base * rate * hpFactor * statusFactor * feedFactor * tierFactor));
 }
 // 战斗削弱：队伍首发自动选克制招式攻击野生灵宠；可打到残血，也可能打到濒死
 function wildFight(g) {
@@ -6200,8 +6864,8 @@ function wildFight(g) {
   }
   const fallback = { name: '撞击', type: sp.types[0] || 'normal', bp: 40 };
   const mv = best || moves[0] || fallback;
-  const leadPower = (sp.total || 300) * powerMult(p.level, p.star, p.bond || 0);
-  const wildPower = (wsp.total || 300) * powerMult(wild.level, wild.star || 1, 0) * 0.9;
+  const leadPower = (sp.total || 300) * powerMult(p.level, p.star, p.bond || 0) * tierMult(petTierOf(g, leadId));
+  const wildPower = (wsp.total || 300) * powerMult(wild.level, wild.star || 1, 0) * 0.9 * tierMult(wild.tier);
   const ratio = Math.max(0.3, Math.min(2.2, leadPower / Math.max(1, wildPower)));
   const eff = Math.max(0.25, typeMult(mv.type, wild.types));
   const stab = sp.types.includes(mv.type) ? STAB : 1;
@@ -6252,15 +6916,16 @@ function wildFeed(g) {
 function grantWildCapture(g, wild, ballId) {
   const sp = SPECIES[wild.species];
   const dex = ensureDexEntry(g, sp.id);
+  const wTier = TIERS[wild.tier] ? wild.tier : qualityTierOf(wild, sp);
   const r = {
-    wild: true, ball: ballId, rarity: wild.rarity, shiny: wild.shiny, isNew: !dex.caught,
+    wild: true, ball: ballId, rarity: wild.rarity, tier: wTier, tierName: TIERS[wTier].name, shiny: wild.shiny, isNew: !dex.caught,
     gotPet: false, newShiny: false, shards: 0, stardust: 0, upgraded: false, inTeam: false,
     species: sp.id, gen: sp.gen, iv: wild.iv, ivTotal: wild.ivTotal, ivGrade: wild.ivGrade,
     nature: wild.nature, ability: wild.ability, hiddenAbility: wild.hiddenAbility,
     level: wild.level, star: wild.star, region: wild.region, regionName: wild.regionName, routeName: wild.routeName,
   };
   if (!g.pets[sp.id]) {
-    g.pets[sp.id] = newPet(sp.id, { level: wild.level, star: wild.star, iv: wild.iv, nature: wild.nature, ability: wild.ability, shiny: wild.shiny });
+    g.pets[sp.id] = newPet(sp.id, { level: wild.level, star: wild.star, iv: wild.iv, nature: wild.nature, ability: wild.ability, shiny: wild.shiny, tier: wTier });
     r.gotPet = true;
     if (wild.shiny) dex.shiny = true;
     if (g.team.length < TEAM_SIZE) {
@@ -6283,6 +6948,11 @@ function grantWildCapture(g, wild, ballId) {
       if (wild.level > owned.level) owned.level = Math.min(maxLevelOf(owned.star), wild.level);
       r.upgraded = true;
     }
+    const oldTier = petTierOf(g, sp.id);
+    if (tierOrder(wTier) > tierOrder(oldTier)) {
+      owned.tier = wTier;
+      r.tierUpgraded = true;
+    }
     r.shards = DUP_SHARDS[wild.rarity] * (wild.shiny ? 2 : 1);
     const root = sp.lineBase;
     g.shards[root] = (g.shards[root] || 0) + r.shards;
@@ -6295,6 +6965,7 @@ function grantWildCapture(g, wild, ballId) {
     dex.bestIv = wild.ivTotal;
     dex.bestIvGrade = ivTotalGrade(wild.ivTotal);
   }
+  updateDexTier(dex, wTier);
   if (!dex.caught) {
     dex.caught = true;
     dex.firstDay = g.day;
@@ -6393,11 +7064,17 @@ function exploreInfo(g) {
     region: w.region, route: w.route,
     items: { pokeball: g.items.pokeball || 0, greatball: g.items.greatball || 0, masterball: g.items.masterball || 0, bait: g.items.bait || 0, stamina: g.items.stamina || 0 },
     regions: REGIONS.map((r) => ({ id: r.id, name: r.name, color: r.color, unlocked: exploreRegionUnlocked(g, r.id), need: r.id * 4 })),
+    tierCounts: { ...(w.tierCounts || {}) },
+    tierRates: wildTierWeights(w.region, w.scent),
+    tierRatesNormal: wildTierWeights(w.region, false),
+    tierRatesBoost: wildTierWeights(w.region, true),
     routeList: EXPLORE_ROUTES.map((rt) => ({
       ...rt, regionName: REGIONS[rt.region].name, biomeName: WILD_BIOMES[rt.biome].name, biomeColor: WILD_BIOMES[rt.biome].color,
       unlocked: exploreRegionUnlocked(g, rt.region), rare: exploreRareOf(rt), rareName: exploreRareOf(rt) ? SPECIES[exploreRareOf(rt)].name : '',
       progress: w.routes[rt.id] || { steps: 0, encounters: 0, captures: 0 },
       levels: [rt.levelBase, rt.levelBase + WILD_LEVEL_SPAN - 1],
+      tierRates: wildTierWeights(rt.region, false),
+      tierRatesBoost: wildTierWeights(rt.region, true),
     })),
   };
 }
@@ -6782,6 +7459,7 @@ function codexList(g, opts = {}) {
   const ability = opts.ability && opts.ability !== 'all' ? opts.ability : null;
   const move = opts.move && opts.move !== 'all' ? opts.move : null;
   const moveQuery = String(opts.moveQuery || '').trim().toLowerCase();
+  const tierFilter = opts.tier && TIERS[opts.tier] ? opts.tier : null;
   const minRaw = opts.min != null && opts.min !== '' ? Number(opts.min) : null;
   const maxRaw = opts.max != null && opts.max !== '' ? Number(opts.max) : null;
   const min = minRaw != null && Number.isFinite(minRaw) ? Math.max(1, Math.floor(minRaw)) : null;
@@ -6807,12 +7485,38 @@ function codexList(g, opts = {}) {
       const d = g.dex[id];
       if (!(d && d.caught)) return false;
     }
+    if (tierFilter) {
+      const d = g.dex[id];
+      if (!(d && d.caught)) return false;
+      const dt = d.bestTier || (g.pets[id] ? petTierOf(g, id) : qualityTierOf({ id, iv: { hp: 10, atk: 10, def: 10, spa: 10, spf: 10, spe: 10 }, shiny: !!d.shiny, nature: sp.defaultNature, ability: sp.ability }, sp));
+      if (dt !== tierFilter) return false;
+    }
     if (!q) return true;
-    return sp.name.includes(q) || sp.en.toLowerCase().includes(q) || id.includes(q) || String(sp.dex) === q || '#' + sp.dex === q;
+    if (sp.name.includes(q) || sp.en.toLowerCase().includes(q) || id.includes(q) || String(sp.dex) === q || '#' + sp.dex === q) return true;
+    // 搜索等阶：如「金阶」「等阶彩」「红阶」
+    if (q.includes('阶') || q.startsWith('等阶')) {
+      const name = q.replace(/^等阶/, '').replace(/阶$/, '').trim();
+      const ti = TIER_IDS.find((t) => TIERS[t].name === name || t === name);
+      if (ti) {
+        const d = g.dex[id];
+        if (!(d && d.caught)) return false;
+        return (d.bestTier || (g.pets[id] ? petTierOf(g, id) : null)) === ti;
+      }
+    }
+    return false;
   });
   const ivOf = (id) => (g.dex[id] && g.dex[id].caught ? g.dex[id].bestIv || 0 : 0);
+  const tierOfDex = (id) => {
+    const d = g.dex[id];
+    if (d && d.caught) {
+      if (d.bestTier && TIERS[d.bestTier]) return tierOrder(d.bestTier);
+      if (g.pets[id]) return tierOrder(petTierOf(g, id));
+    }
+    return -1;
+  };
   if (sort === 'total') list.sort((a, b) => SPECIES[b].total - SPECIES[a].total || SPECIES[a].dex - SPECIES[b].dex);
   else if (sort === 'iv') list.sort((a, b) => ivOf(b) - ivOf(a) || SPECIES[b].total - SPECIES[a].total || SPECIES[a].dex - SPECIES[b].dex);
+  else if (sort === 'tier') list.sort((a, b) => tierOfDex(b) - tierOfDex(a) || ivOf(b) - ivOf(a) || SPECIES[a].dex - SPECIES[b].dex);
   else if (sort === 'name') list.sort((a, b) => SPECIES[a].name.localeCompare(SPECIES[b].name, 'zh') || SPECIES[a].dex - SPECIES[b].dex);
   else list.sort((a, b) => SPECIES[a].dex - SPECIES[b].dex);
   return list;
@@ -6879,6 +7583,11 @@ function makeCombatant(species, level, star, index, mul, opts = {}) {
   let abilityId = opts.ability && ABILITIES[opts.ability] ? opts.ability : sp.ability;
   if (!sp.abilities.includes(abilityId)) abilityId = sp.ability;
   const stats = statsWithIV(sp, m, iv, nature, abilityId);
+  const tier = TIERS[opts.tier] ? opts.tier : 'white';
+  if (tier !== 'white') {
+    const tm = tierMult(tier);
+    for (const k of IV_STATS) stats[k] = Math.max(1, Math.round(stats[k] * tm));
+  }
   const moves = opts.moves ? ensureMinMoves(species, opts.moves) : sp.movesDefault.slice(0, 3);
   const pp = moves.map((mid) => MOVES[mid].pp);
   return {
@@ -6887,6 +7596,8 @@ function makeCombatant(species, level, star, index, mul, opts = {}) {
     el: sp.el,
     types: sp.types.slice(),
     shiny: !!opts.shiny,
+    tier,
+    tierMult: tierMult(tier),
     ability: abilityId,
     nature: nature || sp.defaultNature || 'hardy',
     iv,
@@ -6952,7 +7663,7 @@ function beginBattle(g, kind, n, floor, enemyDefs, playerDefs, name, aiTier = 'n
 function playerCombatants(g) {
   return g.team.filter((id) => g.pets[id]).map((id, i) => {
     const p = g.pets[id];
-    return makeCombatant(id, p.level, p.star, i, null, { shiny: p.shiny, bond: p.bond || 0, moves: p.moves, nature: p.nature, iv: p.iv, ability: p.ability });
+    return makeCombatant(id, p.level, p.star, i, null, { shiny: p.shiny, bond: p.bond || 0, moves: p.moves, nature: p.nature, iv: p.iv, ability: p.ability, tier: petTierOf(g, id) });
   });
 }
 function startLevel(g, n) {
@@ -8466,6 +9177,7 @@ function finalizeBattle(g, ev) {
   if (b.kind === 'tower' || b.kind === 'daily') markTask(g, 'tower', 1);
   let rewards = [];
   let first = false;
+  let rewardTier = null;
   if (win) {
     g.stats.wins += 1;
     if (b.kind === 'level') {
@@ -8473,6 +9185,7 @@ function finalizeBattle(g, ev) {
       const stx = stageInfo(b.n);
       if (stx && (stx.gym || stx.champion)) markTask(g, 'gym', 1);
       const rw = stageRewards(b.n, first);
+      rewardTier = rw.tier || null;
       grantRewards(g, rewards, rw);
       if (first) {
         g.progress.cleared[b.n] = true;
@@ -8483,6 +9196,7 @@ function finalizeBattle(g, ev) {
     } else if (b.kind === 'tower') {
       first = b.floor > g.tower.best;
       const rw = towerRewards(b.floor, first);
+      rewardTier = rw.tier || null;
       grantRewards(g, rewards, rw);
       if (first) g.tower.best = b.floor;
       addTrainerXp(g, 10 + Math.min(20, b.floor));
@@ -8490,7 +9204,9 @@ function finalizeBattle(g, ev) {
       if (!g.daily.challengeDone) {
         g.daily.challengeDone = true;
         first = true;
-        grantRewards(g, rewards, dailyRewards(g));
+        const rw = dailyRewards(g);
+        rewardTier = rw.tier || null;
+        grantRewards(g, rewards, rw);
       }
       addTrainerXp(g, 15);
     }
@@ -8518,7 +9234,7 @@ function finalizeBattle(g, ev) {
   const coinsGain = rewards.filter((r) => r.t === 'coins').reduce((a, r) => a + r.n, 0);
   g.lastBattle = {
     kind: b.kind, n: b.n, floor: b.floor, win, status: b.status, rounds: b.round, first, rewards, name: b.name,
-    xp: xpGain, coins: coinsGain,
+    tier: rewardTier, xp: xpGain, coins: coinsGain,
     stage: b.kind === 'level' ? stageInfo(b.n) : null,
     playerLeft: b.player.team.filter((c) => c.hp > 0).length,
     enemyLeft: b.enemy.team.filter((c) => c.hp > 0).length,
@@ -10704,7 +11420,7 @@ function drawBattle(ctx, W, H, view, fx, time) {
 }
 
 // ---------- src/main.js ----------
-const M = { POKEDEX_META, SAVE_KEY, LEGACY_SAVE_KEY, VERSION, GAME_VERSION, MAX_TOWER_FLOOR, TEAM_SIZE, MAX_STAR, STAR_MAX, MAX_LEVEL_BY_STAR, STAR_COST, DUP_SHARDS, EVOLVE_LEVEL, LEVEL_MULT, STAR_MULT, EVOLVE_MULT, BOND_MAX, BOND_STEP, BOND_COST, DMG_K, STAB, CRIT_RATE, CRIT_MULT, STAGE_MAX, ATK_DEF_STEP, SPD_STEP, EVA_STEP, STAGE_MULTS, BURN_PCT, BURN_TURNS, POISON_PCT, POISON_TURNS, POISON_MAX, PARA_SKIP, PARA_TURNS, SLEEP_TURNS, FREEZE_TURNS, FREEZE_THAW, CONFUSE_TURNS, CONFUSE_SELF, MAX_ROUNDS, FIELD_TURNS, GACHA, CAPTURE_COST, START, ATTACK_HEAL_PCT, REVIVE_PCT, CURE_HEAL_PCT, ETHER_PP, WARD_SHIELD_PCT, ELEMENTS, ELEMENT_IDS, TYPE_ADV, TYPE_DIS, typeMult, typeEffectText, FIELD_INFO, RARITY, RARITY_IDS, ITEMS, ITEM_IDS, BALL_IDS, BATTLE_ITEMS, BATTLE_ITEM_NAMES, TASKS, SKILL_KIND_NAMES, SKILL_CAT_NAMES, STAT_NAMES, STAT_KEYS, STAGE_STATS, STAGE_NAMES, STATUS_NAMES, STATUS_IDS, STATUS_EMOJI, STATUS_INFO, SHIELD_INFO, statusInfoOf, stageInfoOf, typeMatchup, compareMoves, ABILITIES, ABILITY_IDS, abilityFx, NATURES, NATURE_IDS, IV_MAX, IV_STATS, IV_GRADE_NAMES, ivStatGrade, ivTotalOf, ivTotalGrade, ivGradeName, rollIV, stableIV, normalizeIV, ivTrainCost, natureMult, STYLE_ARCHETYPES, STYLE_IDS, MOVES, MOVE_IDS, MOVE_INDEX, describeFxList, describeMoveInfo, SPECIES, SPECIES_IDS, POKEDEX, BASE_IDS, poolRarityOf, familyOf, lineOf, getSpecies, getMove, getAbility, allSkills, evolutionsOf, GACHA_IDS, GACHA_POOLS, GACHA_BY_GEN, TM_POOL, rand, makeRng, hashStr, levelMult, starMult, bondMult, powerMult, maxLevelOf, LEVEL_COST_K, levelCost, totalLevelCost, trainCost, statsWithIV, speciesStats, petStats, powerOf, teamPower, shardFamily, ownShards, shardsOf, REGIONS, GYM_STAGES, STAGE_STRENGTHS, STAGES, LEVEL_COUNT, CHAMPION_STAGE, FINAL_CHAMPION_STAGE, STAGE_THEMES, stageThemeOf, trainerProfile, regionForProgress, wildPoolFor, wildTeamFor, TOWER_UNLOCK, TOWER_BASE, TOWER_STEP, DAILY_UNLOCK, stageInfo, enemyStar, towerStrength, towerEnemyLevel, towerEnemyStar, stageRewards, towerRewards, AI_TIERS, aiTierOf, TRAINER_LEVEL_XP, trainerLevel, trainerInfo, towerTeamFor, dailyKeyOf, dailyInfo, dailyRewards, newPet, createGame, LEGACY_SPECIES_MAP, migrateLegacy, nextDay, syncDay, markTutorial, tutorialDone, claimTask, STARTERS, chooseStarter, gachaCost, gacha, capture, STAMINA_MAX, STAMINA_ITEM_RESTORE, WILD_SHINY_RATE, WILD_LEVEL_SPAN, EXPLORE_DAILY_BONUS, BALL_RATES, CATCH_BASE, WILD_RARITY_RATES, RARE_SCENT_RATES, WILD_BIOMES, EXPLORE_ROUTES, exploreRouteOf, exploreRoutesOfRegion, exploreDayKey, exploreRegionUnlocked, ensureWild, explorePoolFor, exploreRareOf, wildRollRarity, generateWild, exploreStep, wildCaptureChance, wildFight, wildFeed, wildThrow, wildFlee, useStaminaItem, exploreInfo, levelUp, quickLevelTeam, useFruit, train, trainIV, appraisePet, starUp, canEvolve, evolve, learnableMoves, learnSkill, buyItem, buildTeam, autoTeam, toggleTeam, moveInTeam, ACHIEVEMENTS, ACHIEVEMENT_IDS, achievementState, achievementList, claimableAchievements, claimAchievement, dexSummary, codexList, nextStepAdvice, startLevel, towerAiTier, startTower, startDaily, stageMul, spdStageMul, effStat, effSpe, skillOf, accMul, calcDamage, abilityModFor, abilityDefenseMod, fieldModFor, skillHint, aiScore, aiSwitchReason, aiItemReason, aiChoose, canUseBattleItem, resolveRound, chooseSkill, switchPet, useBattleItem, autoBattle, advance, forfeitBattle, endBattle, snapshotBattle, applyBattleEvent, serialize, restore, describeReward, activeOfBattle };
+const M = { POKEDEX_META, SAVE_KEY, LEGACY_SAVE_KEY, VERSION, GAME_VERSION, MAX_TOWER_FLOOR, TEAM_SIZE, MAX_STAR, STAR_MAX, MAX_LEVEL_BY_STAR, STAR_COST, DUP_SHARDS, EVOLVE_LEVEL, LEVEL_MULT, STAR_MULT, EVOLVE_MULT, BOND_MAX, BOND_STEP, BOND_COST, DMG_K, STAB, CRIT_RATE, CRIT_MULT, STAGE_MAX, ATK_DEF_STEP, SPD_STEP, EVA_STEP, STAGE_MULTS, BURN_PCT, BURN_TURNS, POISON_PCT, POISON_TURNS, POISON_MAX, PARA_SKIP, PARA_TURNS, SLEEP_TURNS, FREEZE_TURNS, FREEZE_THAW, CONFUSE_TURNS, CONFUSE_SELF, MAX_ROUNDS, FIELD_TURNS, GACHA, GACHA_TIER_RATES, GACHA_TIER_PITY, GACHA_TEN_TIER_FLOOR, CAPTURE_COST, START, ATTACK_HEAL_PCT, REVIVE_PCT, CURE_HEAL_PCT, ETHER_PP, WARD_SHIELD_PCT, ELEMENTS, ELEMENT_IDS, TYPE_ADV, TYPE_DIS, typeMult, typeEffectText, FIELD_INFO, RARITY, RARITY_IDS, TIERS, TIER_IDS, TIER_QUALITY, TIER_CATCH_MOD, tierInfo, tierOrder, maxTier, tierBonus, tierMult, tierCatchMod, tierByWeights, petTierScore, qualityTierOf, computePetTier, petTierOf, tierList, ITEMS, ITEM_IDS, BALL_IDS, BATTLE_ITEMS, BATTLE_ITEM_NAMES, TASKS, SKILL_KIND_NAMES, SKILL_CAT_NAMES, STAT_NAMES, STAT_KEYS, STAGE_STATS, STAGE_NAMES, STATUS_NAMES, STATUS_IDS, STATUS_EMOJI, STATUS_INFO, SHIELD_INFO, statusInfoOf, stageInfoOf, typeMatchup, compareMoves, ABILITIES, ABILITY_IDS, abilityFx, NATURES, NATURE_IDS, IV_MAX, IV_STATS, IV_GRADE_NAMES, ivStatGrade, ivTotalOf, ivTotalGrade, ivGradeName, rollIV, stableIV, normalizeIV, ivTrainCost, natureMult, STYLE_ARCHETYPES, STYLE_IDS, MOVES, MOVE_IDS, MOVE_INDEX, describeFxList, describeMoveInfo, SPECIES, SPECIES_IDS, POKEDEX, BASE_IDS, poolRarityOf, familyOf, lineOf, getSpecies, getMove, getAbility, allSkills, evolutionsOf, GACHA_IDS, GACHA_POOLS, GACHA_BY_GEN, TM_POOL, rand, makeRng, hashStr, levelMult, starMult, bondMult, powerMult, maxLevelOf, LEVEL_COST_K, levelCost, totalLevelCost, trainCost, statsWithIV, speciesStats, petStats, powerOf, teamPower, shardFamily, ownShards, shardsOf, REGIONS, GYM_STAGES, STAGE_STRENGTHS, STAGES, LEVEL_COUNT, CHAMPION_STAGE, FINAL_CHAMPION_STAGE, STAGE_THEMES, stageThemeOf, trainerProfile, regionForProgress, wildPoolFor, wildTeamFor, TOWER_UNLOCK, TOWER_BASE, TOWER_STEP, DAILY_UNLOCK, stageInfo, enemyStar, towerStrength, towerEnemyLevel, towerEnemyStar, stageRewards, towerRewards, AI_TIERS, aiTierOf, TRAINER_LEVEL_XP, trainerLevel, trainerInfo, towerTeamFor, dailyKeyOf, dailyInfo, REWARD_TIER_BASE, rewardTierWeights, rewardTierRates, deterministicTier, dailyRewards, taskRewardInfo, dailyOffers, dailyChoiceAvailable, chooseDailyOffer, newPet, createGame, LEGACY_SPECIES_MAP, migrateLegacy, nextDay, syncDay, markTutorial, tutorialDone, claimTask, STARTERS, starterOffers, chooseStarter, ensureGacha, gachaTierInfo, rollGachaTier, gachaCost, gacha, capture, STAMINA_MAX, STAMINA_ITEM_RESTORE, WILD_SHINY_RATE, WILD_LEVEL_SPAN, EXPLORE_DAILY_BONUS, BALL_RATES, CATCH_BASE, WILD_RARITY_RATES, RARE_SCENT_RATES, WILD_TIER_BASE, wildTierWeights, wildTierRates, WILD_BIOMES, EXPLORE_ROUTES, exploreRouteOf, exploreRoutesOfRegion, exploreDayKey, exploreRegionUnlocked, ensureWild, explorePoolFor, exploreRareOf, wildRollRarity, generateWild, exploreStep, wildCaptureChance, wildFight, wildFeed, wildThrow, wildFlee, useStaminaItem, exploreInfo, levelUp, quickLevelTeam, useFruit, train, trainIV, appraisePet, starUp, canEvolve, evolve, learnableMoves, learnSkill, buyItem, buildTeam, autoTeam, toggleTeam, moveInTeam, ACHIEVEMENTS, ACHIEVEMENT_IDS, achievementState, achievementList, claimableAchievements, claimAchievement, dexSummary, codexList, nextStepAdvice, startLevel, towerAiTier, startTower, startDaily, stageMul, spdStageMul, effStat, effSpe, skillOf, accMul, calcDamage, abilityModFor, abilityDefenseMod, fieldModFor, skillHint, aiScore, aiSwitchReason, aiItemReason, aiChoose, canUseBattleItem, resolveRound, chooseSkill, switchPet, useBattleItem, autoBattle, advance, forfeitBattle, endBattle, snapshotBattle, applyBattleEvent, serialize, restore, describeReward, activeOfBattle };
 // 灵宠师 · 页面胶水层：状态、页签、弹窗、战斗动画时间线、音效与 Canvas 循环
 
 
@@ -10719,6 +11435,7 @@ const SP = M.SPECIES;
 const EL = M.ELEMENTS;
 const IT = M.ITEMS;
 const RA = M.RARITY;
+const TIE = M.TIERS;
 
 
 let game = null;
@@ -10758,6 +11475,7 @@ const ui = {
   dexGen: 0,
   dexOwned: false,
   dexAbility: 'all',
+  dexTier: 'all',
   dexMove: '',
   dexSort: 'dex',
   dexMin: '',
@@ -10801,7 +11519,8 @@ function fmtStar(n) {
 function emblem(id, size, opts = {}) {
   const o = opts || {};
   const detailKey = o.detail || `species:${id}`;
-  return `<canvas class="emblem-canvas" data-species="${id}" data-shiny="${o.shiny ? 1 : 0}" data-dim="${o.dim ? 1 : 0}" data-bg="${o.bg === false ? 0 : 1}" data-size="${size}" data-detail="${escAttr(detailKey)}" style="width:${size}px;height:${size}px"></canvas>`;
+  const tierCls = o.tier && TIE[o.tier] ? ` tier-emblem tier-${o.tier}` : '';
+  return `<canvas class="emblem-canvas${tierCls}" data-species="${id}" data-shiny="${o.shiny ? 1 : 0}" data-dim="${o.dim ? 1 : 0}" data-bg="${o.bg === false ? 0 : 1}" data-size="${size}" data-detail="${escAttr(detailKey)}"${o.tier && TIE[o.tier] ? ` data-tier="${o.tier}"` : ''} style="width:${size}px;height:${size}px"></canvas>`;
 }
 function elChip(el, small) {
   const e = EL[el] || EL.normal;
@@ -10814,6 +11533,50 @@ function typeChips(types, small) {
 function rarChip(r) {
   const x = RA[r];
   return `<span class="rar-chip" style="--rc:${x.color};--rs:${x.soft}">${x.name}</span>`;
+}
+function tierChip(tier, small) {
+  const t = TIE[tier] || TIE.white;
+  return `<span class="tier-chip tier-${t.id}${small ? ' sm' : ''}" data-detail="tier:${t.id}" title="${t.name}阶：${escAttr(t.desc)}（点击/长按查看等阶规则与概率）" style="--tc:${t.color};--ts:${t.soft};--tb:${t.border}"><i class="tier-dot"></i>${t.name}阶</span>`;
+}
+function tierStarsHtml(tier) {
+  const t = TIE[tier] || TIE.white;
+  return `<span class="tier-stars tier-${t.id}" title="${t.name}阶">${'✦'.repeat(t.order + 1)}</span>`;
+}
+function tierProbChips(rates, opts = {}) {
+  const show = opts.show !== false;
+  return M.TIER_IDS.map((id) => {
+    const t = TIE[id];
+    const v = rates && Number.isFinite(Number(rates[id])) ? Number(rates[id]) : 0;
+    const p = v >= 0.001 ? (v * 100).toFixed(v < 0.01 ? 2 : 1).replace(/\.0$/, '') + '%' : (v * 100).toFixed(2) + '%';
+    return `<span class="tier-prob tier-${id}" data-detail="tier:${id}" title="${t.name}阶概率 ${p}：${escAttr(t.desc)}（点击查看等阶规则与概率）" style="--tc:${t.color};--ts:${t.soft};--tb:${t.border}" ${show ? '' : 'hidden'}><b>${t.name}</b>${p}</span>`;
+  }).join('');
+}
+function tierFrameHtml(tier, extraClass = '') {
+  const t = TIE[tier] || TIE.white;
+  return `tier-frame tier-frame-${t.id}${extraClass ? ' ' + extraClass : ''}`;
+}
+function showTierReveal(tier, title, sub) {
+  const t = TIE[tier] || TIE.white;
+  if (t.order < 4) return;
+  let el = $id('tier-reveal');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'tier-reveal';
+    el.className = 'tier-reveal';
+    el.setAttribute('role', 'status');
+    appRoot.appendChild(el);
+  }
+  const parts = Array.from({ length: t.order >= 6 ? 28 : t.order >= 5 ? 20 : 14 }, (_, i) => `<i class="tr-p p${i % 7}" style="--a:${(i * 360) / (t.order >= 6 ? 28 : t.order >= 5 ? 20 : 14)}deg;--d:${(i % 5) * 0.05}s;--r:${60 + (i % 4) * 18}px"></i>`).join('');
+  el.className = `tier-reveal show tier-${t.id}`;
+  el.style.setProperty('--tc', t.color);
+  el.style.setProperty('--ts', t.soft);
+  el.style.setProperty('--tb', t.border);
+  el.innerHTML = `<div class="tr-burst" aria-hidden="true">${parts}</div><div class="tr-card"><span class="tr-badge">${t.name}阶降临</span><b class="tr-title">${escHtml(title || '')}</b>${sub ? `<i class="tr-sub">${escHtml(sub)}</i>` : ''}<em class="tr-aura">${escHtml(t.aura)} · ${escHtml(t.desc)}</em></div>`;
+  clearTimeout(showTierReveal._timer);
+  showTierReveal._timer = setTimeout(() => {
+    if (el) el.classList.remove('show');
+  }, 2400);
+  sfx(t.order >= 6 ? 'tierRainbow' : t.order >= 5 ? 'tierRed' : 'tierGold');
 }
 function rewardChip(rw) {
   if (!rw) return '';
@@ -10904,6 +11667,9 @@ function sfx(kind) {
     case 'escape': [520, 390, 280, 190].forEach((f, i) => tone(f, 0.12, 'sine', 0.045, i * 0.08)); break;
     case 'pickup': tone(660, 0.07, 'triangle', 0.045, 0); tone(880, 0.1, 'triangle', 0.045, 0.06); break;
     case 'scent': [392, 523, 784, 1047].forEach((f, i) => tone(f, 0.16, 'sine', 0.045, i * 0.08)); break;
+    case 'tierGold': [659, 784, 988, 1175, 1319].forEach((f, i) => tone(f, 0.18, 'triangle', 0.05, i * 0.08)); tone(1568, 0.3, 'sine', 0.04, 0.42); break;
+    case 'tierRed': [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, 0.18, 'sawtooth', 0.04, i * 0.075)); tone(2093, 0.34, 'triangle', 0.04, 0.48); break;
+    case 'tierRainbow': [523, 659, 784, 988, 1175, 1319, 1568, 2093].forEach((f, i) => tone(f, 0.2, i % 2 ? 'triangle' : 'sine', 0.05, i * 0.07)); tone(2637, 0.4, 'sine', 0.045, 0.62); break;
     default: break;
   }
 }
@@ -10992,7 +11758,7 @@ function renderHud() {
     const st = g.daily.tasks[t.id];
     return st && !st.claimed && st.n >= t.need;
   }).length;
-  const dailyReady = taskReady + (!g.daily.challengeDone && g.progress.maxCleared >= M.DAILY_UNLOCK ? 1 : 0);
+  const dailyReady = taskReady + (!g.daily.challengeDone && g.progress.maxCleared >= M.DAILY_UNLOCK ? 1 : 0) + (M.dailyChoiceAvailable(g) ? 1 : 0);
   setBadge('daily', dailyReady);
   setBadge('adventure', 0);
   setBadge('pets', 0);
@@ -11255,8 +12021,10 @@ function renderWildRouteView(g, info) {
       </div>
       <div class="card w-stat-card">
         <div class="card-h"><b>探索记录</b><span class="tag">共 ${info.steps} 步 · 捕获 ${info.captures}</span></div>
-        <p class="ws-stats">遭遇 ${info.encounters} · 异色遭遇 ${info.shinySeen} · 传说遭遇 ${info.legendarySeen}</p>
-        <p class="fine">先「战斗削弱」把野生灵宠打到残血（或异常/喂食安抚）再投球，捕获率更高；打至濒死不能捕获。大师球必中，留给传说与异色。</p>
+        <p class="ws-stats">遭遇 ${info.encounters} · 异色 ${info.shinySeen} · 传说 ${info.legendarySeen}</p>
+        <div class="wtier-head"><b>野生等阶权重 · ${M.REGIONS[route.region].name}</b><span>${info.scent ? '稀有气息提升中' : '稀有气息时高阶↑'}</span></div>
+        <div class="tier-rates wild-tier-rates" data-tier-rates="wild">${tierProbChips(M.wildTierWeights(route.region, false))}</div>
+        <p class="fine">等阶越高越稀有（红/彩极稀有），战斗加成更高但更难捕获；高难度地区与稀有气息会提升高阶权重。先削弱/安抚再投球，大师球必中。</p>
       </div>
     </aside>
   </div>`;
@@ -11274,6 +12042,7 @@ function renderWildEncounterView(g, wild) {
   const resolved = !!wild.resolved || caught || fled || fainted;
   const nat = M.NATURES[wild.nature] || M.NATURES.hardy;
   const ab = M.ABILITIES[wild.ability] || M.ABILITIES[sp.ability];
+  const wtier = TIE[wild.tier] || TIE.white;
   const dex = g.dex[wild.species] || { caught: false, count: 0, seen: 0 };
   const ballBtns = ['pokeball', 'greatball', 'masterball']
     .map((id) => {
@@ -11318,9 +12087,9 @@ function renderWildEncounterView(g, wild) {
   if (caught && wild.result) {
     const r = wild.result;
     const dex2 = g.dex[wild.species] || { count: 1 };
-    resultCard = `<div class="we-caught-card">
-      <b>✦ 捕获成功！${wild.shiny ? '异色 ' : ''}${sp.name}${r.gotPet ? (r.inTeam ? ' 加入了出战队伍' : ' 收入了箱子/花名册') : r.upgraded ? '（同种个体更优，已替换！）' : `（重复，碎片 +${r.shards}）`}</b>
-      <span>Lv ${wild.level} · ${ra.name} · 个体 ${wild.ivTotal}（${M.IV_GRADE_NAMES[wild.ivGrade]}）· 性格 ${nat.name} · 特性 ${ab.name} · 图鉴 ${dex2.caught ? '已记录' : '—'}（第 ${dex2.count || 1} 次获得${dex2.shiny ? ' · ✦ 异色' : ''}）</span>
+    resultCard = `<div class="we-caught-card tier-frame tier-frame-${wtier.id}">
+      <b>✦ 捕获成功！${wild.shiny ? '异色 ' : ''}${sp.name} ${tierChip(wtier.id, true)}${r.gotPet ? (r.inTeam ? ' 加入了出战队伍' : ' 收入了箱子/花名册') : r.upgraded ? '（同种个体更优，已替换！）' : `（重复，碎片 +${r.shards}）`}</b>
+      <span>Lv ${wild.level} · ${ra.name} · ${wtier.name}阶（${wtier.desc}）· 个体 ${wild.ivTotal}（${M.IV_GRADE_NAMES[wild.ivGrade]}）· 性格 ${nat.name} · 特性 ${ab.name} · 图鉴 ${dex2.caught ? '已记录' : '—'}（第 ${dex2.count || 1} 次获得${dex2.shiny ? ' · ✦ 异色' : ''}）</span>
       ${r.stardust ? '<span>总个体 ≥120：额外获得 万能星屑 ×1</span>' : ''}
     </div>`;
   } else if (fled) {
@@ -11343,24 +12112,25 @@ function renderWildEncounterView(g, wild) {
       <button type="button" id="btn-wild-flee" class="wild-act wflee" data-act="wild-flee">逃跑</button>
     </div>`;
   }
-  return `<div class="wild-enc" data-rarity="${wild.rarity}" data-shiny="${wild.shiny ? 1 : 0}" data-uid="${wild.uid}" style="--wc:${ra.color};--ws:${ra.soft};--bc:${biome.color};--bs:${biome.soft}">
+  return `<div class="wild-enc tier-frame tier-frame-${wtier.id}" data-rarity="${wild.rarity}" data-tier="${wtier.id}" data-shiny="${wild.shiny ? 1 : 0}" data-uid="${wild.uid}" style="--wc:${ra.color};--ws:${ra.soft};--bc:${biome.color};--bs:${biome.soft};--tc:${wtier.color};--ts:${wtier.soft};--tb:${wtier.border}">
     <div class="we-head">
       <span class="we-route">${M.REGIONS[wild.region].name} · ${wild.routeName}（${wild.biomeName}）</span>
-      <span class="we-badges">${rarChip(wild.rarity)}${shinyFlag}${wildRank}${statusFlag}${fedFlag}</span>
+      <span class="we-badges">${tierChip(wtier.id)}${rarChip(wild.rarity)}${shinyFlag}${wildRank}${statusFlag}${fedFlag}</span>
       <span class="we-bag">${bagLine}</span>
     </div>
     <div class="we-stage ${biomeBgClass(wild.biome)}${wild.shiny ? ' shiny' : ''}">
       ${grassBladesHtml(12)}
       <div class="we-sun"></div>
       <div class="we-aura"></div>
-      <div class="we-mon${resolved && !caught ? ' gone' : ''}">
-        ${emblem(wild.species, 78, { shiny: wild.shiny, bg: false, detail: `species:${wild.species}` })}
+      <div class="we-mon we-tone-${wtier.id}${resolved && !caught ? ' gone' : ''}">
+        ${emblem(wild.species, 78, { shiny: wild.shiny, bg: false, detail: `species:${wild.species}`, tier: wtier.id })}
+        ${wtier.order >= 4 ? `<span class="we-aura-ring tier-${wtier.id}" aria-hidden="true"></span>` : ''}
       </div>
       ${throwFx}
       ${burst}
       <div class="we-plate">
-        <div class="we-name-row"><b class="we-name">${sp.name}</b><span class="we-lv">Lv ${wild.level} · ${ra.name}${wild.shiny ? ' · ✦异色' : ''}</span>${typeChips(sp.types, true)}</div>
-        <span class="we-meta">个体 ${wild.ivTotal}（${M.IV_GRADE_NAMES[wild.ivGrade]}）· 性格 ${nat.name} · 特性 ${ab.name}${wild.hiddenAbility ? '（隐藏）' : ''} · 区域专属：${SP[M.exploreRareOf({ region: wild.region })] ? SP[M.exploreRareOf({ region: wild.region })].name : '—'}</span>
+        <div class="we-name-row"><b class="we-name">${sp.name}</b><span class="we-lv">Lv ${wild.level} · ${wtier.name}阶${tierStarsHtml(wtier.id)} · ${ra.name}${wild.shiny ? ' · ✦异色' : ''}</span>${typeChips(sp.types, true)}</div>
+        <span class="we-meta">等阶 ${wtier.name}阶（${wtier.desc}，捕获修正 ×${wtier.catchMod}）· 个体 ${wild.ivTotal}（${M.IV_GRADE_NAMES[wild.ivGrade]}）· 性格 ${nat.name} · 特性 ${ab.name}${wild.hiddenAbility ? '（隐藏）' : ''} · 区域专属：${SP[M.exploreRareOf({ region: wild.region })] ? SP[M.exploreRareOf({ region: wild.region })].name : '—'}</span>
         <div class="we-hp-row">
           <div class="we-hp-bar"><i style="width:${hpPct}%"></i></div>
           <span class="we-hp-num">HP ${wild.hp}/${wild.maxHp}</span>
@@ -11387,43 +12157,55 @@ function renderSummon(panel) {
   const left = M.GACHA.pity - pity;
   const last = g.gacha.last;
   const pct = (k) => Math.round(M.GACHA.rates[k] * 100) + '%';
+  const tinfo = M.gachaTierInfo(g);
   const cards = last
     ? last
         .map((r, i) => {
           const sp = SP[r.species];
+          const rtier = TIE[r.tier] || TIE.white;
           const badges = [];
           if (r.isNew) badges.push('<i class="pc-b new">NEW</i>');
           if (r.newShiny) badges.push('<i class="pc-b shiny">异色解锁</i>');
           else if (r.shiny) badges.push('<i class="pc-b shiny">异色</i>');
-          if (r.guaranteed && r.rarity === 'legendary') badges.push('<i class="pc-b pity">保底</i>');
+          if (r.tierForced) badges.push(`<i class="pc-b pity tier-b">${rtier.name}阶保底</i>`);
+          if (r.tierGuaranteed) badges.push('<i class="pc-b pity tier-b">十连紫阶保底</i>');
+          if (r.guaranteed && r.rarity === 'legendary') badges.push('<i class="pc-b pity">传说保底</i>');
           else if (r.guaranteed) badges.push('<i class="pc-b pity">十连保底</i>');
+          if (r.tierUpgraded) badges.push(`<i class="pc-b up">${rtier.name}阶提升!</i>`);
           if (r.ivTotal != null) badges.push(`<i class="pc-b iv iv-g${r.ivGrade || 0}">个体 ${r.ivTotal} ${M.IV_GRADE_NAMES[r.ivGrade || 0]}</i>`);
           if (r.upgraded) badges.push('<i class="pc-b up">更优个体替换!</i>');
           if (r.shards) badges.push(`<i class="pc-b shard">碎片 +${r.shards}</i>`);
           if (r.stardust) badges.push('<i class="pc-b shard">星屑 +1</i>');
-          return `<div class="pull-card rarity-${r.rarity}${r.shiny ? ' shiny' : ''}${ui.animatePull ? ' reveal' : ''}" style="--d:${i * 70}ms;--rc:${RA[r.rarity].color};--rs:${RA[r.rarity].soft}">
-            <div class="pc-em">${emblem(r.species, 44, { shiny: r.shiny, bg: false })}</div>
+          const hi = rtier.order >= 4 ? ` tier-hi tier-${rtier.id}` : '';
+          return `<div class="pull-card rarity-${r.rarity} tier-card tier-${rtier.id}${hi}${r.shiny ? ' shiny' : ''}${ui.animatePull ? ' reveal' : ''}" data-tier="${rtier.id}" style="--d:${i * 70}ms;--rc:${RA[r.rarity].color};--rs:${RA[r.rarity].soft};--tc:${rtier.color};--ts:${rtier.soft};--tb:${rtier.border}">
+            <div class="pc-em tier-frame tier-frame-${rtier.id}">${rtier.order >= 4 ? '<i class="pc-aura" aria-hidden="true"></i>' : ''}${emblem(r.species, 44, { shiny: r.shiny, bg: false, tier: rtier.id })}</div>
             <b class="pc-name">${sp.name}</b>
-            <span class="pc-meta">${typeChips(sp.types, true)}${rarChip(r.rarity)}</span>
+            <span class="pc-meta">${tierChip(rtier.id, true)}${typeChips(sp.types, true)}${rarChip(r.rarity)}</span>
             <span class="pc-badges">${badges.join('')}</span>
           </div>`;
         })
         .join('')
-    : `<div class="summon-empty"><b>还没有召唤记录</b><p class="fine">单抽 30 星石，十连 270 星石（必得史诗以上）；累计 50 抽必得传说；金币捕获 2000 金币同样计入保底；每次召唤有 5% 概率出现异色。</p></div>`;
+    : `<div class="summon-empty"><b>还没有召唤记录</b><p class="fine">单抽 30 星石，十连 270 星石（必得史诗以上 + 紫阶以上）；累计 50 抽必得传说；金币捕获 2000 金币同样计入保底；每次召唤有 5% 概率出现异色。结果按等阶（白/绿/蓝/紫/金/红/彩）揭示。</p></div>`;
   const genChips = `<div class="gen-row" aria-label="世代卡池">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((gg) => `<button type="button" class="gen-chip${ui.summonGen === gg ? ' on' : ''}" data-act="summon-gen" data-gen="${gg}">${gg === 0 ? '全世代' : gg + ' 代'}</button>`).join('')}</div>`;
   const poolInfo = ui.summonGen ? M.GACHA_BY_GEN[ui.summonGen] : M.GACHA_POOLS;
+  const tierPityRow = (key, label) => {
+    const t = TIE[key];
+    const cur = tinfo.counters[key];
+    const max = tinfo.pity[key];
+    const lf = tinfo.left[key];
+    return `<div class="tp-row tier-${key}" style="--tc:${t.color};--ts:${t.soft};--tb:${t.border}"><span class="tp-lab">${t.name}阶保底</span><div class="tp-bar"><i style="width:${Math.round((cur / max) * 100)}%"></i></div><b id="tp-count-${key}">${cur}/${max}</b><em>再 ${lf} 抽</em></div>`;
+  };
   panel.innerHTML = `<div class="summon-wrap">
     <aside class="summon-left card">
       <h3>灵宠召唤</h3>
       ${genChips}
-      <p class="summon-desc">全量 ${M.GACHA_IDS.length} 种宝可梦数据，按稀有度 / 世代 / tier 分层：${poolInfo.common.length} 普通 / ${poolInfo.rare.length} 稀有 / ${poolInfo.epic.length} 史诗 / ${poolInfo.legendary.length} 传说。每只随机生成 6 项个体值（0–31）、25 种性格之一与普通/隐藏特性；重复转碎片，更高个体替换。</p>
+      <p class="summon-desc">${M.GACHA_IDS.length} 种 · 传${Math.round(M.GACHA.rates.legendary * 100)}/史${Math.round(M.GACHA.rates.epic * 100)}/稀${Math.round(M.GACHA.rates.rare * 100)}/普${Math.round(M.GACHA.rates.common * 100)}% · 异色5%；结果按七等阶揭示，更优替换。</p>
+      <div class="tier-rates summon-tier-rates" data-tier-rates="gacha">${tierProbChips(tinfo.rates)}</div>
       <div class="pity-box">
-        <div class="pity-row"><span>传说保底进度</span><b id="pity-count">${pity} / ${M.GACHA.pity}</b></div>
+        <div class="pity-row"><span>传说保底 ${pct('legendary')}</span><b id="pity-count">${pity} / ${M.GACHA.pity}</b></div>
         <div class="pity-bar"><i style="width:${Math.round((pity / M.GACHA.pity) * 100)}%"></i></div>
-        <div class="pity-note">再抽 <b>${left}</b> 次必得传说 · 十连必得史诗以上</div>
-      </div>
-      <div class="rate-row">
-        <span class="rate r-legendary">传说 ${pct('legendary')}</span><span class="rate r-epic">史诗 ${pct('epic')}</span><span class="rate r-rare">稀有 ${pct('rare')}</span><span class="rate r-common">普通 ${pct('common')}</span><span class="rate r-shiny">异色 5%</span>
+        <div class="pity-note">再抽 <b>${left}</b> 次必得传说 · 十连必得史诗以上/紫阶以上</div>
+        <div class="tp-list">${tierPityRow('gold', '金')}${tierPityRow('red', '红')}${tierPityRow('rainbow', '彩')}</div>
       </div>
       <div class="summon-btns">
         <button type="button" class="pull-btn" id="btn-pull-1" data-act="pull" data-n="1"><b>单抽</b><i>30 星石</i></button>
@@ -11469,20 +12251,22 @@ function renderPets(panel) {
     if (!id || !g.pets[id]) return `<div class="team-slot empty"><span>${i + 1}</span><i>空位</i></div>`;
     const p = g.pets[id];
     const sp = SP[id];
-    return `<button type="button" class="team-slot${ui.selectedPet === id ? ' selected' : ''}" data-act="pet-select" data-pet="${id}" data-detail="pet:${id}" title="${sp.name} Lv${p.level}（长按/右键查看完整详情）">
-      <span class="ts-no">${i + 1}</span>${emblem(id, 30, { shiny: p.shiny, bg: false, detail: `pet:${id}` })}<span class="ts-info"><b>${sp.name}</b><i>Lv ${p.level}${p.shiny ? ' ✦' : ''}</i></span>
+    const tier = M.petTierOf(g, id);
+    return `<button type="button" class="team-slot tier-${tier}${ui.selectedPet === id ? ' selected' : ''}" data-act="pet-select" data-pet="${id}" data-tier="${tier}" data-detail="pet:${id}" title="${sp.name} Lv${p.level} · ${TIE[tier].name}阶（长按/右键查看完整详情）">
+      <span class="ts-no">${i + 1}</span>${emblem(id, 30, { shiny: p.shiny, bg: false, detail: `pet:${id}`, tier })}<span class="ts-info"><b>${sp.name}</b><i>Lv ${p.level}${p.shiny ? ' ✦' : ''} · <em class="ts-tier">${TIE[tier].name}阶</em></i></span>
     </button>`;
   }).join('');
   const roster = ids
     .map((id) => {
       const p = g.pets[id];
       const sp = SP[id];
+      const tier = M.petTierOf(g, id);
       const teamIdx = g.team.indexOf(id);
-      return `<button type="button" class="roster-pet${ui.selectedPet === id ? ' selected' : ''}" data-act="pet-select" data-pet="${id}" data-detail="pet:${id}">
+      return `<button type="button" class="roster-pet tier-${tier}" data-act="pet-select" data-pet="${id}" data-tier="${tier}" data-detail="pet:${id}">
         ${teamIdx >= 0 ? `<i class="rp-team">${teamIdx + 1}</i>` : ''}
-        ${emblem(id, 38, { shiny: p.shiny, detail: `pet:${id}` })}
+        ${emblem(id, 38, { shiny: p.shiny, detail: `pet:${id}`, tier })}
         <b>${sp.name}${p.shiny ? ' <em class="shiny-mark">✦</em>' : ''}</b>
-        <span>Lv ${p.level} · <b class="stars">${fmtStar(p.star)}</b></span>
+        <span>Lv ${p.level} · <b class="stars">${fmtStar(p.star)}</b> ${tierChip(tier, true)}</span>
         <i class="el-chip sm" style="--ec:${EL[sp.el].dark};--eb:${EL[sp.el].soft};--ebc:${EL[sp.el].color}">${EL[sp.el].name}${sp.types[1] ? '/' + EL[sp.types[1]].name : ''}</i>
       </button>`;
     })
@@ -11492,6 +12276,8 @@ function renderPets(panel) {
     const id = ui.selectedPet;
     const p = g.pets[id];
     const sp = SP[id];
+    const pTier = M.petTierOf(g, id);
+    const pT = TIE[pTier];
     const cap = M.maxLevelOf(p.star);
     const stats = M.petStats(g, id);
     const inTeam = g.team.includes(id);
@@ -11540,12 +12326,13 @@ function renderPets(panel) {
     const canExpand = p.moves.length < 4;
     const learnLabel = canExpand ? '扩展第 4 技能位' : '替换第 3 技能位（自动选招）';
     const firstCmp = firstLearn && firstBase ? M.compareMoves(firstBase.id, firstLearn.id).text : '';
-    detail = `<div class="pet-detail card">
+    detail = `<div class="pet-detail card tier-pet tier-${pTier}" data-tier="${pTier}">
       <div class="pd-head">
-        ${emblem(id, 62, { shiny: p.shiny, detail: `pet:${id}` })}
+        <div class="pd-em-wrap tier-frame tier-frame-${pTier}">${emblem(id, 62, { shiny: p.shiny, detail: `pet:${id}`, tier: pTier })}${pT.order >= 4 ? `<i class="pd-aura-ic tier-${pTier}" aria-hidden="true"></i>` : ''}</div>
         <div class="pd-title">
-          <div class="pd-name"><b>${sp.name}</b>${p.shiny ? '<em class="shiny-tag">✦ 异色</em>' : ''}${rarChip(sp.rarity)}${typeChips(sp.types, true)}<span class="pd-role">#${String(sp.dex).padStart(3, '0')} · ${sp.role}</span></div>
+          <div class="pd-name"><b>${sp.name}</b>${p.shiny ? '<em class="shiny-tag">✦ 异色</em>' : ''}${tierChip(pTier)}${tierStarsHtml(pTier)}${rarChip(sp.rarity)}${typeChips(sp.types, true)}<span class="pd-role">#${String(sp.dex).padStart(3, '0')} · ${sp.role}</span></div>
           <div class="pd-sub">Lv <b>${p.level}</b> / ${cap} · <span class="stars">${fmtStar(p.star)}</span> · 默契 <b>${p.bond}</b>/${M.BOND_MAX}（+${Math.round((M.bondMult(p.bond) - 1) * 100)}%）</div>
+          <div class="pd-tier-line tier-${pTier}" style="--tc:${pT.color};--ts:${pT.soft};--tb:${pT.border}"><b>${pT.name}阶 · ${pT.aura}</b> ${pT.desc}（评分 ${M.petTierScore(p, sp)}：个体 ${app.total} + 稀有度/异色/特性/性格；战斗全能力 ×${M.tierMult(pTier).toFixed(2)}）</div>
           <div class="pd-ability">特性 <b class="detail-link" data-detail="ability:${ab.id}" title="点击/长按/右键查看特性详情">${ab.name}</b>${hidden ? '（隐藏特性）' : ''}：${ab.desc} · 性格 <b class="detail-link" data-detail="nature:${nat.id}" title="点击/长按/右键查看性格详情">${nat.name}</b>（${nat.desc}）</div>
           <div class="pd-appraise">个体鉴定：总个体 <b>${app.total}</b>/186 · <b class="iv-g${app.grade}">${app.gradeName}</b> · 图鉴最高 ${app.bestRecord}（${M.IV_GRADE_NAMES[app.bestRecordGrade]}）</div>
         </div>
@@ -11604,7 +12391,7 @@ function maxBaseStats() {
   return m;
 }
 function filteredDex(g) {
-  return M.codexList(g, { query: ui.dexQuery, type: ui.dexType, gen: ui.dexGen, owned: ui.dexOwned, ability: ui.dexAbility, moveQuery: ui.dexMove, min: ui.dexMin, max: ui.dexMax, sort: ui.dexSort });
+  return M.codexList(g, { query: ui.dexQuery, type: ui.dexType, gen: ui.dexGen, owned: ui.dexOwned, ability: ui.dexAbility, tier: ui.dexTier, moveQuery: ui.dexMove, min: ui.dexMin, max: ui.dexMax, sort: ui.dexSort });
 }
 let ABILITY_OPTIONS_CACHE = null;
 function abilityOptionsHtml() {
@@ -11655,11 +12442,12 @@ function renderCodex(panel) {
       const dd = g.dex[bid] || {};
       const caught = !!dd.caught;
       const spx = SP[bid];
-      return `<button type="button" class="dex-cell${ui.selectedDex === bid ? ' selected' : ''}${caught ? '' : ' locked'}" data-act="dex-select" data-id="${bid}" data-detail="species:${bid}" title="${spx.name} #${String(spx.dex).padStart(3, '0')}（长按/右键查看完整详情）">
+      const dtier = caught ? dd.bestTier || (g.pets[bid] ? M.petTierOf(g, bid) : '') : '';
+      return `<button type="button" class="dex-cell${ui.selectedDex === bid ? ' selected' : ''}${caught ? '' : ' locked'}${dtier ? ' tier-cell tier-' + dtier : ''}" data-act="dex-select" data-id="${bid}"${dtier ? ` data-tier="${dtier}"` : ''} data-detail="species:${bid}" title="${spx.name} #${String(spx.dex).padStart(3, '0')}${dtier ? ' · 图鉴最高 ' + TIE[dtier].name + '阶' : ''}（长按/右键查看完整详情）">
         <span class="dc-no">#${String(spx.dex).padStart(3, '0')}</span>
-        ${emblem(bid, 38, { dim: !caught, shiny: false, bg: caught })}
+        ${emblem(bid, 38, { dim: !caught, shiny: false, bg: caught, tier: dtier || undefined })}
         <b>${spx.name}</b>
-        <span class="dc-tags">${typeChips(spx.types, true)}${ui.dexSort === 'iv' && caught ? `<i class="dc-iv">${dd.bestIv || 0}</i>` : ''}${dd.shiny ? '<i class="dc-shiny">✦ 异色</i>' : ''}${dd.evolved ? '<i class="dc-evo">已进化</i>' : ''}</span>
+        <span class="dc-tags">${dtier ? tierChip(dtier, true) : ''}${typeChips(spx.types, true)}${ui.dexSort === 'iv' && caught ? `<i class="dc-iv">${dd.bestIv || 0}</i>` : ''}${dd.shiny ? '<i class="dc-shiny">✦ 异色</i>' : ''}${dd.evolved ? '<i class="dc-evo">已进化</i>' : ''}</span>
       </button>`;
     })
     .join('');
@@ -11692,7 +12480,7 @@ function renderCodex(panel) {
   const detail = `<div class="cd-head">
       <div class="cd-em">${emblem(id, 78, { shiny: showShiny, dim: !caught })}</div>
       <div class="cd-info">
-        <div class="cd-name"><b>${sp.name}</b>${rarChip(sp.rarity)}${typeChips(sp.types)}<span class="pd-role">#${String(sp.dex).padStart(3, '0')} · ${sp.en} · ${sp.role}</span></div>
+        <div class="cd-name"><b>${sp.name}</b>${d.bestTier && TIE[d.bestTier] ? tierChip(d.bestTier) : ''}${rarChip(sp.rarity)}${typeChips(sp.types)}<span class="pd-role">#${String(sp.dex).padStart(3, '0')} · ${sp.en} · ${sp.role}</span></div>
         <p class="cd-blurb">${sp.blurb}${sp.tier && sp.tier !== 'Unranked' ? ` · 分级 ${sp.tier}` : ''}${caught ? '' : ' · 尚未捕获（在「召唤」页召唤，或用金币在「召唤」页按当前地区生态捕获）'}</p>
         <p class="cd-ability">普通特性：${abNormal} · 隐藏特性：${abHidden}</p>
         <p class="cd-ability">推荐性格：<b>${M.NATURES[sp.defaultNature].name}</b>（${M.NATURES[sp.defaultNature].desc}）${formsTxt ? ` · 图鉴形态：${formsTxt}` : ''}</p>
@@ -11708,6 +12496,8 @@ function renderCodex(panel) {
         <li>捕获次数：<b>${d.count || 0}</b></li>
         <li>首次获得：<b>${caught ? '第 ' + (d.firstDay || 1) + ' 天' : '—'}</b></li>
         <li>最高个体：<b>${caught ? `${d.bestIv || 0}（${M.IV_GRADE_NAMES[d.bestIvGrade || 0]}）` : '—'}</b></li>
+        <li>最高等阶：<b>${d.bestTier && TIE[d.bestTier] ? `${tierChip(d.bestTier, true)}（${TIE[d.bestTier].desc}）` : caught ? '—' : '待捕获'}</b></li>
+        <li>等阶概率：<div class="tier-rates cd-tier-rates">${tierProbChips(M.GACHA_TIER_RATES)}</div><i class="rec-form">抽卡等阶概率 · 金50/红120/彩400 抽保底 · 点击任一阶查看规则</i></li>
         <li>异色记录：<b>${d.shiny ? '✦ 已解锁' : '未解锁'}</b></li>
         <li>进化记录：${evoChainHtml}${evoCond ? `<i class="rec-form">${evoCond}</i>` : ''}</li>
       </ul></div>
@@ -11715,8 +12505,9 @@ function renderCodex(panel) {
     <div class="cd-skills"><h4>可学招式（共 ${sp.learnset.length} 个）</h4>${learnHtml}</div>`;
   const typeOpts = ['<option value="all">全部属性</option>'].concat(M.ELEMENT_IDS.map((t) => `<option value="${t}"${ui.dexType === t ? ' selected' : ''}>${EL[t].name}系</option>`)).join('');
   const genOpts = ['<option value="0">全部世代</option>'].concat([1, 2, 3, 4, 5, 6, 7, 8, 9].map((gn) => `<option value="${gn}"${ui.dexGen === gn ? ' selected' : ''}>第 ${gn} 世代</option>`)).join('');
-  const sortOpts = [['dex', '排序：编号'], ['total', '排序：种族值'], ['iv', '排序：个体值']].map(([v, t]) => `<option value="${v}"${ui.dexSort === v ? ' selected' : ''}>${t}</option>`).join('');
-  const hasFilter = ui.dexQuery || ui.dexType !== 'all' || ui.dexGen || ui.dexOwned || ui.dexAbility !== 'all' || ui.dexMove || ui.dexMin !== '' || ui.dexMax !== '';
+  const sortOpts = [['dex', '排序：编号'], ['total', '排序：种族值'], ['iv', '排序：个体值'], ['tier', '排序：等阶']].map(([v, t]) => `<option value="${v}"${ui.dexSort === v ? ' selected' : ''}>${t}</option>`).join('');
+  const tierOpts = ['<option value="all">全部等阶</option>'].concat(M.TIER_IDS.map((tid) => `<option value="${tid}"${ui.dexTier === tid ? ' selected' : ''}>${TIE[tid].name}阶</option>`)).join('');
+  const hasFilter = ui.dexQuery || ui.dexType !== 'all' || ui.dexGen || ui.dexOwned || ui.dexAbility !== 'all' || ui.dexTier !== 'all' || ui.dexMove || ui.dexMin !== '' || ui.dexMax !== '';
   panel.innerHTML = `<div class="codex-wrap">
     <aside class="codex-left">${subtabs}
       <div class="dex-meta"><span>✦ 异色图鉴 <b>${ds.shinies}/${ds.total}</b></span><span>训练师 <b>Lv ${ti.level}</b></span><span>捕获 <b>${ti.catches}</b></span></div>
@@ -11732,6 +12523,7 @@ function renderCodex(panel) {
         <select id="dex-sort" title="排序方式">${sortOpts}</select>
       </div>
       <div class="dex-tools dex-tools3">
+        <select id="dex-tier" title="按等阶筛选（已捕获图鉴最高等阶）">${tierOpts}</select>
         <label class="dex-range-lab">编号 <input id="dex-min" type="number" min="1" max="1025" placeholder="1" value="${escAttr(ui.dexMin)}"> – <input id="dex-max" type="number" min="1" max="1025" placeholder="1025" value="${escAttr(ui.dexMax)}"></label>
         <button type="button" id="btn-dex-reset" class="mini-btn" data-act="dex-reset" ${hasFilter ? '' : 'disabled'}>重置筛选</button>
       </div>
@@ -11753,8 +12545,8 @@ function renderShop(panel) {
   const g = game;
   const cards = M.ITEM_IDS.map((id) => {
     const it = IT[id];
-    return `<div class="shop-card" data-detail="item:${id}" title="点击/长按/右键查看道具详情">
-      <div class="sh-top">${itemIconCanvas(id, 30)}<b>${it.name}</b><i class="sh-own">持有 ${g.items[id] || 0}</i></div>
+    return `<div class="shop-card tier-card tier-${it.tier || 'white'}" data-tier="${it.tier || 'white'}" data-detail="item:${id}" title="点击/长按/右键查看道具详情">
+      <div class="sh-top">${itemIconCanvas(id, 30)}<b>${it.name}</b>${tierChip(it.tier || 'white', true)}<i class="sh-own">持有 ${g.items[id] || 0}</i></div>
       <p class="sh-desc">${it.desc}</p>
       <div class="sh-buy"><span class="sh-price">${it.price} 金币${it.qty > 1 ? ` · ${it.qty} 个` : ''}</span><button type="button" class="shop-buy" data-act="shop-buy" data-id="${id}" ${g.coins >= it.price ? '' : 'disabled'}>购买</button></div>
     </div>`;
@@ -11787,28 +12579,45 @@ function renderDaily(panel) {
   const rows = M.TASKS.map((t) => {
     const st = g.daily.tasks[t.id] || { n: 0, claimed: false };
     const ready = !st.claimed && st.n >= t.need;
-    const rew = rewardChipsOf(t.reward);
-    return `<div class="task-row${st.claimed ? ' claimed' : ready ? ' ready' : ''}">
+    const rinfo = M.taskRewardInfo(g, t.id) || t.reward;
+    const rew = rewardChipsOf(rinfo);
+    return `<div class="task-row tier-row-${rinfo.tier || 'white'}${st.claimed ? ' claimed' : ready ? ' ready' : ''}" data-tier="${rinfo.tier || 'white'}">
       <div class="task-main"><b>${t.name}</b><span>${t.npc ? `<em class="task-npc">${t.npc}</em> · ` : ''}${t.desc}</span>
         <div class="task-prog"><i style="width:${Math.round((Math.min(st.n, t.need) / t.need) * 100)}%"></i><em>${Math.min(st.n, t.need)} / ${t.need}</em></div>
       </div>
-      <div class="task-side">${rew}<button type="button" class="task-claim" data-act="task-claim" data-task="${t.id}" ${ready ? '' : 'disabled'}>${st.claimed ? '已领取' : ready ? '领取' : '进行中'}</button></div>
+      <div class="task-side">${tierChip(rinfo.tier || 'white', true)}${rew}<button type="button" class="task-claim" data-act="task-claim" data-task="${t.id}" ${ready ? '' : 'disabled'}>${st.claimed ? '已领取' : ready ? '领取' : '进行中'}</button></div>
     </div>`;
   }).join('');
+  const offers = M.dailyOffers(g);
+  const choiceReady = M.dailyChoiceAvailable(g);
+  const offerHtml = offers
+    .map((o) => {
+      const t = TIE[o.tier] || TIE.white;
+      return `<button type="button" class="daily-offer tier-card tier-${t.id}${choiceReady ? '' : ' taken'}" data-act="daily-choice" data-idx="${o.idx}" data-tier="${t.id}" ${choiceReady ? '' : 'disabled'} style="--tc:${t.color};--ts:${t.soft};--tb:${t.border}" title="${escAttr(`${t.name}阶 ${o.name}：${t.desc}`)}">
+        <span class="do-top">${tierChip(t.id, true)}<b>${o.name}</b></span>
+        <span class="do-rw">${rewardListChips(o.rewards)}</span>
+      </button>`;
+    })
+    .join('');
   panel.innerHTML = `<div class="daily-wrap">
     <section class="card daily-tasks"><div class="card-h"><b>每日委托</b><span class="tag">第 ${g.day} 天 · 每天 0 点刷新</span></div>${rows}
-      <p class="fine pad">完成委托后记得点「领取」。累计完成 5 次委托可解锁成就「持之以恒」。</p>
+      <p class="fine pad">完成委托后记得点「领取」。委托奖励带等阶（白/绿/蓝/紫/金/红/彩），进度越高越容易出高阶。累计完成 5 次委托可解锁成就「持之以恒」。</p>
     </section>
     <aside class="daily-side">
+      <div class="card daily-choice-card">
+        <div class="card-h"><b>每日三选一补给</b><span class="tag">${choiceReady ? '免费 1 次' : '今日已选'}</span></div>
+        <div class="daily-offers" data-tier-offers="daily">${offerHtml}</div>
+        <p class="fine pad">三选一补给各带等阶，高阶奖励更多；高难度进度更容易出现高阶。</p>
+      </div>
       <div class="card">
         <div class="card-h"><b>训练师等级 Lv ${ti.level}</b><span class="tag">${ti.next != null ? `${ti.xp}/${ti.next} 经验` : '已满级'}</span></div>
         <div class="pity-bar daily-xp"><i style="width:${ti.pct}%"></i></div>
-        <p class="fine pad">✦ 异色图鉴 <b>${ds.shinies}/${ds.total}</b> · 捕获 <b>${ti.catches}</b> 次 · 胜利与首通累计经验</p>
+        <p class="fine pad">✦ 异色图鉴 <b>${ds.shinies}/${ds.total}</b> · 捕获 <b>${ti.catches}</b> 次 · 胜利/首通累计经验</p>
         <button type="button" id="btn-daily-free" class="primary sm" data-act="goto-summon">${g.daily.free ? '每日免费单抽可用' : '今日免费已用'} · 去召唤页</button>
       </div>
       <div class="card">
         <div class="card-h"><b>每日挑战</b><span class="tag">${daily.done ? '已完成' : '每日 1 次'}</span></div>
-        <p class="fine pad">对手随日期变化，强度按已通关进度成长。奖励：${rewardListChips(daily.reward)}</p>
+        <p class="fine pad">每日奖励 ${tierChip(daily.reward.tier || 'white', true)}：${rewardListChips(daily.reward)}</p>
         <button type="button" id="btn-daily-tab-challenge" class="primary sm" data-act="goto-adventure">前往冒险页</button>
       </div>
     </aside>
@@ -11832,9 +12641,14 @@ function doPull(n, opts) {
   }
   ui.animatePull = true;
   if (game.tutorial && game.tutorial.step === 1) M.markTutorial(game, 2);
+  const topRes = r.results.slice().sort((a, b) => M.tierOrder(b.tier) - M.tierOrder(a.tier))[0];
+  const topTier = M.tierInfo(topRes ? topRes.tier : 'white');
   const special = r.results.filter((x) => x.shiny || (x.rarity === 'legendary'));
-  sfx(special.length ? 'gold' : 'pull');
-  if (r.results.some((x) => x.newShiny || (x.isNew && x.shiny))) toast('✦ 异色灵宠降临！', 'good');
+  if (topTier.order >= 4) {
+    showTierReveal(topTier.id, `${topTier.name}阶灵宠降临！${SP[topRes.species].name}`, `${topTier.desc} · ${r.results.filter((x) => (x.tier || 'white') === topTier.id).length} 只`);
+  } else sfx(special.length ? 'gold' : 'pull');
+  if (r.results.some((x) => M.tierOrder(x.tier) >= 4)) toast(`${topTier.name}阶灵宠出现！${SP[topRes.species].name}（${topTier.aura}）`, 'good');
+  else if (r.results.some((x) => x.newShiny || (x.isNew && x.shiny))) toast('✦ 异色灵宠降临！', 'good');
   else if (r.results.some((x) => x.rarity === 'legendary')) toast('传说灵宠出现！', 'good');
   else if (n === 10) toast('召唤完成！', 'good');
   afterChange();
@@ -11849,8 +12663,10 @@ function doCapture() {
   }
   ui.animatePull = true;
   if (game.tutorial && game.tutorial.step === 1) M.markTutorial(game, 2);
-  sfx(r.result.shiny || r.result.rarity === 'legendary' ? 'gold' : 'pull');
-  toast(`在 ${M.REGIONS[r.result.region].name} 捕获到 ${SP[r.result.species].name}！${r.result.shiny ? '（异色）' : ''}`, 'good');
+  const ct = M.tierInfo(r.result.tier);
+  if (ct.order >= 4) showTierReveal(ct.id, `${ct.name}阶灵宠降临！${SP[r.result.species].name}`, `${ct.desc} · 地区捕获`);
+  else sfx(r.result.shiny || r.result.rarity === 'legendary' ? 'gold' : 'pull');
+  toast(`在 ${M.REGIONS[r.result.region].name} 捕获到 ${ct.name}阶 ${SP[r.result.species].name}！${r.result.shiny ? '（异色）' : ''}`, 'good');
   ui.tab = 'summon';
   afterChange();
   ui.animatePull = false;
@@ -11921,13 +12737,15 @@ function onLobbyAction(act, elm) {
       let notice = '';
       if (r.dailyBonus) notice += `每日首次探索奖励：金币 +${r.dailyBonus.coins} · 星石 +${r.dailyBonus.stones} · 精灵球×2 · 安抚果×1。`;
       if (r.event === 'pickup') {
+        const pt = M.tierInfo(r.pickup.tier || 'white');
         if (r.pickup.t === 'coins') {
-          notice += `拾取金币 +${r.pickup.n}！`;
-          sfx('pickup');
+          notice += `${pt.name}阶掉落 · 拾取金币 +${r.pickup.n}！`;
+          sfx(pt.order >= 4 ? (pt.order >= 5 ? 'tierRed' : 'tierGold') : 'pickup');
         } else {
-          notice += `拾取道具：${IT[r.pickup.id].name} ×${r.pickup.n}！`;
-          sfx('pickup');
+          notice += `${pt.name}阶掉落 · 拾取道具：${IT[r.pickup.id].name} ×${r.pickup.n}！`;
+          sfx(pt.order >= 4 ? (pt.order >= 5 ? 'tierRed' : 'tierGold') : 'pickup');
         }
+        if (pt.order >= 4) showTierReveal(pt.id, `${pt.name}阶掉落！`, r.pickup.t === 'coins' ? `金币 +${r.pickup.n}` : `${IT[r.pickup.id].name} ×${r.pickup.n}`);
       } else if (r.event === 'env') {
         notice += r.env.text;
         if (r.env.kind === 'scent') sfx('scent');
@@ -11935,10 +12753,13 @@ function onLobbyAction(act, elm) {
         else if (r.env.kind === 'rest') sfx('heal');
         else sfx('click');
       } else if (r.event === 'encounter') {
-        notice += `草丛摇动，野生 ${r.wild.name} 出现了！`;
-        sfx('encounter');
-        if (r.wild.shiny) toast(`✦ 野遇异色！${r.wild.name} 出现了！`, 'good');
-        else if (r.wild.rarity === 'legendary') toast(`★ 传说灵宠 ${r.wild.name} 现身！`, 'good');
+        const wt = M.tierInfo(r.wild.tier);
+        notice += `草丛摇动，野生 ${r.wild.name} 出现了！（${wt.name}阶 · ${wt.aura}）`;
+        if (wt.order >= 4) showTierReveal(wt.id, `野生 ${wt.name}阶 ${r.wild.name} 现身！`, `${wt.desc} · 捕获修正 ×${wt.catchMod}`);
+        else sfx('encounter');
+        if (r.wild.shiny) toast(`✦ 野遇${wt.name}阶异色！${r.wild.name} 出现了！`, 'good');
+        else if (r.wild.rarity === 'legendary') toast(`★ 传说灵宠 ${r.wild.name}（${wt.name}阶）现身！`, 'good');
+        else if (wt.order >= 4) toast(`${wt.name}阶野生灵宠 ${r.wild.name} 出现！`, 'good');
         else if (r.wild.rarity === 'epic') toast(`史诗灵宠 ${r.wild.name} 出现！`, 'good');
       }
       ui.wildNotice = notice;
@@ -11975,8 +12796,13 @@ function onLobbyAction(act, elm) {
         }
       }, 560);
       if (r.caught) {
-        toast(`捕获成功！${r.result.shiny ? '✦ 异色 ' : ''}${SP[r.result.species].name}`, 'good');
-        showGrowth('gold', `捕获成功！${r.result.shiny ? '✦ 异色 ' : ''}${SP[r.result.species].name}`, r.result.gotPet ? (r.result.inTeam ? '已加入出战队伍' : '已收入箱子 / 花名册') : r.result.upgraded ? '同种个体更优，已替换' : `重复捕获，碎片 +${r.result.shards}`, `Lv ${r.result.level} · ${RA[r.result.rarity].name} · 个体 ${r.result.ivTotal}（${M.IV_GRADE_NAMES[r.result.ivGrade]}）· 图鉴已记录`);
+        const ct = M.tierInfo(r.result.tier || 'white');
+        toast(`捕获成功！${ct.name}阶 ${r.result.shiny ? '✦ 异色 ' : ''}${SP[r.result.species].name}`, 'good');
+        if (ct.order >= 4) {
+          showTierReveal(ct.id, `捕获 ${ct.name}阶 ${SP[r.result.species].name}！`, `${ct.desc} · ${r.result.gotPet ? '新伙伴入队/入箱' : r.result.upgraded ? '同种更优替换' : '转化碎片'}`);
+          sfx('catch');
+        }
+        showGrowth('gold', `捕获成功！${ct.name}阶 ${r.result.shiny ? '✦ 异色 ' : ''}${SP[r.result.species].name}`, r.result.gotPet ? (r.result.inTeam ? '已加入出战队伍' : '已收入箱子 / 花名册') : r.result.upgraded ? '同种个体更优，已替换' : `重复捕获，碎片 +${r.result.shards}`, `Lv ${r.result.level} · ${ct.name}阶（${ct.desc}）· ${RA[r.result.rarity].name} · 个体 ${r.result.ivTotal}（${M.IV_GRADE_NAMES[r.result.ivGrade]}）· 图鉴已记录`);
       } else if (r.fled) toast(r.msg, 'bad');
       return afterChange();
     }
@@ -12135,6 +12961,7 @@ function onLobbyAction(act, elm) {
       ui.dexGen = 0;
       ui.dexOwned = false;
       ui.dexAbility = 'all';
+      ui.dexTier = 'all';
       ui.dexMove = '';
       ui.dexSort = 'dex';
       ui.dexMin = '';
@@ -12142,6 +12969,16 @@ function onLobbyAction(act, elm) {
       ui.dexPage = 0;
       sfx('click');
       return renderTab();
+    case 'daily-choice': {
+      const r = M.chooseDailyOffer(g, Number(elm.dataset.idx));
+      if (!r.ok) return toast(r.reason, 'bad');
+      const t = TIE[r.tier] || TIE.white;
+      toast(`三选一补给：${t.name}阶 ${r.offer ? r.offer.name : ''} · ${r.rewards.map(M.describeReward).join('、')}`, 'good');
+      if (t.order >= 4) showTierReveal(t.id, `${t.name}阶补给 · ${r.offer ? r.offer.name : ''}`, r.rewards.map(M.describeReward).join(' · '));
+      else sfx(t.order >= 2 ? 'gold' : 'pickup');
+      showGrowth(t.order >= 4 ? 'gold' : 'train', `${t.name}阶补给 · ${r.offer ? r.offer.name : ''}`, `${t.aura} · 奖励 ×${t.rewardMult}`, r.rewards.map(M.describeReward).join(' · '));
+      return afterChange();
+    }
     case 'next-go':
       ui.tab = elm.dataset.tab || 'adventure';
       sfx('click');
@@ -13045,14 +13882,36 @@ function speciesDetailHtml(id) {
     const st = M.petStats(game, id);
     const ivHtml = M.IV_STATS.map((k) => `${M.STAT_NAMES[k]} ${pet.iv[k]}/31`).join(' · ');
     const movesHtml = (pet.moves || []).map((m) => detailLink('move', m, M.MOVES[m].name)).join('、') || '—';
-    petBlock = detailRow('当前灵宠', `<b>Lv ${pet.level}</b> / ${M.maxLevelOf(pet.star)} · ${pet.star}★ · 默契 ${pet.bond || 0}/${M.BOND_MAX} · 战力 <b>${M.powerOf(game, id)}</b>${pet.shiny ? ' · ✦ 异色' : ''}<br>实数值：${statLine(st, M.STAT_KEYS)}<br>个体值：${ivHtml}（总 ${M.ivTotalOf(pet.iv)}/186 ${M.ivTotalGrade(M.ivTotalOf(pet.iv)) ? M.IV_GRADE_NAMES[M.ivTotalGrade(M.ivTotalOf(pet.iv))] : '普通'}）<br>特性 ${detailLink('ability', pet.ability, M.ABILITIES[pet.ability].name)} · 性格 ${detailLink('nature', pet.nature, M.NATURES[pet.nature].name)}<br>已学招式：${movesHtml}`);
+    const ptier = M.petTierOf(game, id);
+    petBlock = detailRow('当前灵宠', `<b>Lv ${pet.level}</b> / ${M.maxLevelOf(pet.star)} · ${pet.star}★ · 默契 ${pet.bond || 0}/${M.BOND_MAX} · 战力 <b>${M.powerOf(game, id)}</b>${pet.shiny ? ' · ✦ 异色' : ''} · 等阶 ${tierChip(ptier, true)}（${TIE[ptier].desc}）<br>实数值：${statLine(st, M.STAT_KEYS)}<br>个体值：${ivHtml}（总 ${M.ivTotalOf(pet.iv)}/186 ${M.ivTotalGrade(M.ivTotalOf(pet.iv)) ? M.IV_GRADE_NAMES[M.ivTotalGrade(M.ivTotalOf(pet.iv))] : '普通'} · 等阶评分 ${M.petTierScore(pet, sp)}）<br>特性 ${detailLink('ability', pet.ability, M.ABILITIES[pet.ability].name)} · 性格 ${detailLink('nature', pet.nature, M.NATURES[pet.nature].name)}<br>已学招式：${movesHtml}`);
   }
-  return `<div class="dc-head">${emblem(id, 46, { shiny: pet && pet.shiny, detail: `species:${id}` })}<div class="dc-title"><div class="dc-name"><b>${sp.name}</b>${rarChip(sp.rarity)}${typeChips(sp.types, true)}</div><div class="dc-sub">#${String(sp.dex).padStart(3, '0')} · ${sp.en} · 第 ${sp.gen} 世代 · ${sp.role}型</div></div></div>
-    ${detailRow('类型', `属性：${sp.types.map((t) => detailLink('type', t, EL[t].name + '系')).join(' / ')} · 稀有度：${poolName} · 分级：${sp.tier && sp.tier !== 'Unranked' ? sp.tier : '未分级'}`)}
-    ${detailRow('数值/公式', `种族值总和 <b>${sp.total}</b>：${statLine(sp.base, M.STAT_KEYS)}<br><i class="dc-note">最终属性 =（种族值 + 个体×0.1）× 等级倍率(1+0.08×(Lv-1)) × 星级倍率(1+0.22×(★-1)) × 默契(1+0.03×bond) × 性格(±10%) × 特性修正</i>`)}
+  return `<div class="dc-head">${emblem(id, 46, { shiny: pet && pet.shiny, detail: `species:${id}`, tier: pet ? M.petTierOf(game, id) : (d.bestTier || undefined) })}<div class="dc-title"><div class="dc-name"><b>${sp.name}</b>${d.bestTier && TIE[d.bestTier] ? tierChip(d.bestTier) : ''}${rarChip(sp.rarity)}${typeChips(sp.types, true)}</div><div class="dc-sub">#${String(sp.dex).padStart(3, '0')} · ${sp.en} · 第 ${sp.gen} 世代 · ${sp.role}型</div></div></div>
+    ${detailRow('类型', `属性：${sp.types.map((t) => detailLink('type', t, EL[t].name + '系')).join(' / ')} · 稀有度：${poolName} · 分级：${sp.tier && sp.tier !== 'Unranked' ? sp.tier : '未分级'} · 等阶：${tierChip(pet ? M.petTierOf(game, id) : d.bestTier || 'white', true)}`)}
+    ${detailRow('数值/公式', `种族值总和 <b>${sp.total}</b>：${statLine(sp.base, M.STAT_KEYS)}<br><i class="dc-note">最终属性 =（种族值 + 个体×0.1）× 等级倍率(1+0.08×(Lv-1)) × 星级倍率(1+0.22×(★-1)) × 默契(1+0.03×bond) × 性格(±10%) × 特性修正 × 等阶加成(白0% 绿+2% 蓝+4% 紫+6% 金+9% 红+12% 彩+16%)</i>`)}
     ${petBlock}
+    ${detailRow('等阶与概率', `个体等阶评分 = 总个体 + 稀有度(普通0/稀有8/史诗18/传说34) + 异色28 + 隐藏特性8 + 正向性格4；阈值：白 &lt;66 ≤ 绿 &lt;92 ≤ 蓝 &lt;118 ≤ 紫 &lt;142 ≤ 金 &lt;164 ≤ 红 &lt;190 ≤ 彩。${d.bestTier && TIE[d.bestTier] ? `图鉴最高等阶：${tierChip(d.bestTier, true)}（${TIE[d.bestTier].desc}）。` : ''}<br>召唤等阶概率：${M.TIER_IDS.map((tid) => `${M.TIERS[tid].name} ${(M.GACHA_TIER_RATES[tid] * 100).toFixed(tid === 'rainbow' || tid === 'red' ? 2 : 1)}%`).join(' / ')}；保底：金 50 抽 / 红 120 抽 / 彩 400 抽，十连必得紫阶以上。<br>野外/奖励各阶概率随地区与难度提升，点击任意等阶标签查看完整规则。`)}
     ${detailRow('完整说明', `${escHtml(sp.blurb)}<br>普通特性：${abHtml} · 隐藏特性：${hidHtml}<br>推荐性格：${detailLink('nature', sp.defaultNature, nat.name)}（${nat.desc}）<br>进化：${evoHtml}<br>可学招式：共 ${sp.learnset.length} 个（${sp.learnset.slice(0, 6).map((m) => detailLink('move', m, M.MOVES[m].name)).join('、')}${sp.learnset.length > 6 ? ' 等' : ''}）${sp.forms && sp.forms.length ? `<br>图鉴形态：${sp.forms.map((f) => f[0]).join(' / ')}` : ''}`)}
-    ${detailRow('来源/解锁', `获取池：${poolName}池（召唤 / 世代卡池 / 当前地区金币捕获${['bulbasaur', 'charmander', 'squirtle'].includes(id) ? ' / 初始御三家' : ''}）<br>图鉴状态：${caught ? `已捕获 · 捕获 ${d.count || 0} 次 · 首次第 ${d.firstDay || 1} 天 · 最高个体 ${d.bestIv || 0}（${M.IV_GRADE_NAMES[d.bestIvGrade || 0]}）${d.shiny ? ' · ✦ 异色已解锁' : ''}` : '尚未捕获（捕获后解锁可学招式详情）'}<br>持有灵宠：${pet ? '已拥有（可编队/培养）' : '未拥有'}`)}`;
+    ${detailRow('来源/解锁', `获取池：${poolName}池（召唤 / 世代卡池 / 当前地区金币捕获${['bulbasaur', 'charmander', 'squirtle'].includes(id) ? ' / 初始御三家' : ''}）<br>图鉴状态：${caught ? `已捕获 · 捕获 ${d.count || 0} 次 · 首次第 ${d.firstDay || 1} 天 · 最高个体 ${d.bestIv || 0}（${M.IV_GRADE_NAMES[d.bestIvGrade || 0]}）${d.bestTier ? ` · 最高等阶 ${TIE[d.bestTier].name}阶` : ''}${d.shiny ? ' · ✦ 异色已解锁' : ''}` : '尚未捕获（捕获后解锁可学招式详情）'}<br>持有灵宠：${pet ? '已拥有（可编队/培养）' : '未拥有'}`)}`;
+}
+function tierDetailHtml(id) {
+  const t = TIE[id];
+  if (!t) return '';
+  const wildEarly = M.wildTierWeights(0, false);
+  const wildDeep = M.wildTierWeights(7, false);
+  const wildBoost = M.wildTierWeights(7, true);
+  const rwEarly = M.rewardTierWeights(0);
+  const rwDeep = M.rewardTierWeights(32);
+  const pct = (v) => (v * 100).toFixed(v < 0.01 ? 2 : 1) + '%';
+  const rows = M.TIER_IDS.map((tid) => {
+    const x = TIE[tid];
+    const cur = tid === id ? ' class="cur"' : '';
+    return `<tr${cur}><td>${tierChip(tid, true)}</td><td>${pct(M.GACHA_TIER_RATES[tid])}</td><td>${pct(wildEarly[tid])} / ${pct(wildDeep[tid])}</td><td>${pct(rwEarly[tid])} / ${pct(rwDeep[tid])}</td><td>+${Math.round(x.bonus * 100)}%</td><td>×${x.rewardMult} / 捕获×${x.catchMod}</td></tr>`;
+  }).join('');
+  return `<div class="dc-head"><div class="dc-title"><div class="dc-name"><b>${t.name}阶 · ${t.aura}</b>${tierChip(id)}${tierStarsHtml(id)}</div><div class="dc-sub">通用等阶 ${t.order + 1}/7 · 白 &lt; 绿 &lt; 蓝 &lt; 紫 &lt; 金 &lt; 红 &lt; 彩</div></div></div>
+    ${detailRow('类型', `等阶：${t.name}阶（${id}）· 战斗全能力 +${Math.round(t.bonus * 100)}% · 奖励倍率 ×${t.rewardMult} · 野外捕获修正 ×${t.catchMod}（等阶越高越难捕）· 专属光环：${t.aura}`)}
+    ${detailRow('数值/公式', `${t.desc}；灵宠等阶评分 = 总个体(0–186) + 稀有度(普通0/稀有8/史诗18/传说34) + 异色28 + 隐藏特性8 + 正向性格4；阈值：<66 白 / <92 绿 / <118 蓝 / <142 紫 / <164 金 / <190 红 / ≥190 彩。<br>抽卡保底：金 50 抽、红 120 抽、彩 400 抽；十连必得紫阶以上；金/红/彩揭示有专属横幅+粒子+音效。`)}
+    ${detailRow('完整说明', `<div class="dc-type-table-wrap"><table class="dc-type-table tier-prob-table"><thead><tr><th>等阶</th><th>抽卡</th><th>野外(关都/帕底亚)</th><th>奖励(前期/冠军)</th><th>战斗</th><th>奖励×/捕获×</th></tr></thead><tbody>${rows}</tbody></table></div><i class="dc-note">野外稀有气息时高阶权重额外提升（帕底亚+气息：金 ${pct(wildBoost.gold)} / 红 ${pct(wildBoost.red)} / 彩 ${pct(wildBoost.rainbow)}）；高难度地区与进度会提升高阶掉率。每日三选一补给、委托奖励、关卡/塔/每日宝箱奖励均按等阶加成金币/星石。</i>`)}
+    ${detailRow('来源/解锁', `灵宠个体（召唤/金币捕获/野外捕捉/初始御三家）、野生遭遇、每日奖励、委托奖励、商店道具（固定等阶）、探索掉落、每日三选一补给；图鉴可筛选最高等阶，详情/长按卡可查看本表。`)}`;
 }
 function moveDetailHtml(id) {
   const mv = M.MOVES[id];
@@ -13127,8 +13986,8 @@ function typeDetailHtml(el) {
 function itemDetailHtml(id) {
   const it = IT[id];
   if (!it) return '';
-  return `<div class="dc-head">${itemIconCanvas(id, 42)}<div class="dc-title"><div class="dc-name"><b>${it.name}</b><span class="kchip cat">${M.BATTLE_ITEMS.includes(id) ? '战斗道具' : ['fruit', 'evostone', 'tm'].includes(id) ? '养成道具' : '资源'}</span></div><div class="dc-sub">${id}</div></div></div>
-    ${detailRow('类型', `${M.BATTLE_ITEMS.includes(id) ? '战斗道具（战斗中消耗本回合行动）' : '持有道具（在大厅灵宠/召唤/升星页使用）'}`)}
+  return `<div class="dc-head">${itemIconCanvas(id, 42)}<div class="dc-title"><div class="dc-name"><b>${it.name}</b>${tierChip(it.tier || 'white')}<span class="kchip cat">${M.BATTLE_ITEMS.includes(id) ? '战斗道具' : ['fruit', 'evostone', 'tm'].includes(id) ? '养成道具' : '资源'}</span></div><div class="dc-sub">${id}</div></div></div>
+    ${detailRow('类型', `${M.BATTLE_ITEMS.includes(id) ? '战斗道具（战斗中消耗本回合行动）' : '持有道具（在大厅灵宠/召唤/升星页使用）'} · 道具等阶：${tierChip(it.tier || 'white', true)}（${TIE[it.tier || 'white'].desc}）`)}
     ${detailRow('数值/公式', `价格 <b>${it.price}</b> 金币 · 每次购买 ${it.qty} 个 · 当前持有 <b>${game.items[id] || 0}</b>`)}
     ${detailRow('完整说明', escHtml(it.desc))}
     ${detailRow('来源/解锁', `${ITEM_SOURCE[id] || '商店购买'}。${id === 'ward' ? '护盾上限为最大生命 60%，防御/特防各 +1 档。' : id === 'revive' ? '复活后回复 40% 最大生命并清除护盾。' : id === 'tm' ? '3 技能灵宠可扩为第 4 技能，4 技能则替换指定技能位（学习前可对比完整说明）。' : ''}`)}`;
@@ -13144,8 +14003,8 @@ function battleUnitDetailHtml(side) {
   const statusTxt = M.STATUS_IDS.filter((s) => u[s]).map((s) => `${M.STATUS_NAMES[s]}${s === 'poison' ? `×${u.poison.stacks}` : ''}${u[s].turns ? `（${u[s].turns}回合）` : ''}`).join('、') || '无';
   const stageTxt = M.STAGE_STATS.filter((k) => u.stages[k]).map((k) => `${M.STAGE_NAMES[k]} ${u.stages[k] > 0 ? '+' : ''}${u.stages[k]}`).join('、') || '无';
   const moves = u.moves.map((m) => detailLink('move', m, M.MOVES[m].name)).join('、');
-  return `<div class="dc-head">${emblem(u.species, 46, { shiny: u.shiny, detail: `species:${u.species}` })}<div class="dc-title"><div class="dc-name"><b>${sp.name}</b>${typeChips(sp.types, true)}<span class="kchip cat">${side === 'player' ? '我方出战' : '对手出战'}</span></div><div class="dc-sub">Lv ${u.level} · ${u.star}★ · 本场战斗单位</div></div></div>
-    ${detailRow('类型', `属性：${sp.types.map((t) => detailLink('type', t, EL[t].name + '系')).join(' / ')} · 特性：${detailLink('ability', ab.id, ab.name)} · 性格：${detailLink('nature', nat.id, nat.name)}`)}
+  return `<div class="dc-head">${emblem(u.species, 46, { shiny: u.shiny, detail: `species:${u.species}`, tier: u.tier || 'white' })}<div class="dc-title"><div class="dc-name"><b>${sp.name}</b>${u.tier && TIE[u.tier] ? tierChip(u.tier, true) : ''}${typeChips(sp.types, true)}<span class="kchip cat">${side === 'player' ? '我方出战' : '对手出战'}</span></div><div class="dc-sub">Lv ${u.level} · ${u.star}★${u.tier && TIE[u.tier] ? ` · ${TIE[u.tier].name}阶（全能力 +${Math.round(TIE[u.tier].bonus * 100)}%）` : ''} · 本场战斗单位</div></div></div>
+    ${detailRow('类型', `属性：${sp.types.map((t) => detailLink('type', t, EL[t].name + '系')).join(' / ')} · 特性：${detailLink('ability', ab.id, ab.name)} · 性格：${detailLink('nature', nat.id, nat.name)} · 等阶：${u.tier && TIE[u.tier] ? tierChip(u.tier, true) + ' ' + TIE[u.tier].desc : '白阶'}`)}
     ${detailRow('数值/公式', `生命 <b>${u.hp}/${u.maxHp}</b>${u.shield ? ` · 护盾 ${u.shield}` : ''} · 攻击 ${u.atk} · 防御 ${u.def} · 特攻 ${u.spa} · 特防 ${u.spf} · 速度 ${u.spe}<br>状态：${statusTxt} · 能力变化：${stageTxt}`)}
     ${detailRow('完整说明', `特性 <b>${ab.name}</b>：${escHtml(ab.desc)}<br>性格 <b>${nat.name}</b>：${nat.desc}<br>已学招式：${moves}<br>${escHtml(sp.blurb)}`)}
     ${detailRow('来源/解锁', `种族值总和 ${sp.total}（${M.STAT_KEYS.map((k) => `${M.STAT_NAMES[k]} ${sp.base[k]}`).join(' · ')}）<br>图鉴状态：${game.dex[u.species] && game.dex[u.species].caught ? '已捕获' : '未捕获'} · 详情可继续查看种族值与获取池`)}`;
@@ -13161,6 +14020,7 @@ function buildDetailHtml(key) {
   if (kind === 'nature') return natureDetailHtml(a);
   if (kind === 'type') return typeDetailHtml(a);
   if (kind === 'item') return itemDetailHtml(a);
+  if (kind === 'tier') return tierDetailHtml(a);
   if (kind === 'status') {
     const info = M.STATUS_INFO[a];
     if (!info) return '';
@@ -13407,6 +14267,7 @@ function bindEvents() {
         appRoot.dataset.screen = 'starter';
         $id('lobby').hidden = true;
         $id('starter').hidden = false;
+        renderStarterTiers();
         paintEmblems($id('starter'));
         save();
       }
@@ -13510,7 +14371,7 @@ function bindEvents() {
   });
   appRoot.addEventListener('change', (e) => {
     if (!e.target) return;
-    if (['dex-type', 'dex-gen', 'dex-ability', 'dex-sort', 'dex-min', 'dex-max'].includes(e.target.id)) {
+    if (['dex-type', 'dex-gen', 'dex-ability', 'dex-tier', 'dex-sort', 'dex-min', 'dex-max'].includes(e.target.id)) {
       if (document.activeElement === e.target) e.target.blur();
     }
     if (e.target.id === 'dex-type') {
@@ -13523,6 +14384,10 @@ function bindEvents() {
       renderTab();
     } else if (e.target.id === 'dex-ability') {
       ui.dexAbility = e.target.value || 'all';
+      ui.dexPage = 0;
+      renderTab();
+    } else if (e.target.id === 'dex-tier') {
+      ui.dexTier = e.target.value || 'all';
       ui.dexPage = 0;
       renderTab();
     } else if (e.target.id === 'dex-sort') {
@@ -13549,6 +14414,30 @@ function bindEvents() {
   });
 }
 
+function renderStarterTiers() {
+  if (!game) return;
+  if (!game.starterChosen) {
+    let offers = null;
+    try {
+      offers = M.starterOffers(game);
+    } catch {
+      offers = null;
+    }
+    if (offers) {
+      for (const id of M.STARTERS) {
+        const el = document.querySelector(`.so-tier[data-starter-tier="${id}"]`);
+        const o = offers[id];
+        if (!el || !o) continue;
+        el.dataset.tier = o.tier;
+        el.className = `so-tier tier-${o.tier}`;
+        el.style.setProperty('--tc', TIE[o.tier].color);
+        el.style.setProperty('--ts', TIE[o.tier].soft);
+        el.style.setProperty('--tb', TIE[o.tier].border);
+        el.innerHTML = `${tierChip(o.tier, true)}<span>个体 ${o.ivTotal} · ${o.natureName} · ${o.abilityName}</span><em>${TIE[o.tier].aura}：${TIE[o.tier].desc}</em>`;
+      }
+    }
+  }
+}
 function boot() {
   game = loadGame();
   resizeStage();
@@ -13556,6 +14445,7 @@ function boot() {
   if (!game.starterChosen) {
     appRoot.dataset.screen = 'starter';
     $id('starter').hidden = false;
+    renderStarterTiers();
     $id('lobby').hidden = true;
     $id('battle-ui').hidden = true;
     paintEmblems($id('starter'));

@@ -2058,6 +2058,180 @@ button.ghost:hover {
     font-size: 9px;
   }
 }
+
+/* ---------- 1.5.0 通用等阶：白 < 绿 < 蓝 < 紫 < 金 < 红 < 彩 ---------- */
+.tier-white { --tier: #7c848f; --tier-soft: #f1f3f5; }
+.tier-green { --tier: #2f9e5b; --tier-soft: #e6f4ec; }
+.tier-blue { --tier: #1f74c8; --tier-soft: #e6f0fb; }
+.tier-purple { --tier: #8657c9; --tier-soft: #f0e9fa; }
+.tier-gold { --tier: #c98915; --tier-soft: #fbf1da; }
+.tier-red { --tier: #d23b2f; --tier-soft: #fbe6e4; }
+.tier-rainbow { --tier: #b44ed1; --tier-soft: #f6e6fb; }
+
+.tier-tag {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--tier, var(--ink));
+  background: var(--tier-soft, #f1f3f5);
+  color: var(--tier, var(--ink));
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tier-tag.tier-gold { background: #c98915; color: #fff; }
+.tier-tag.tier-red { background: #d23b2f; color: #fff; }
+.tier-tag.tier-rainbow {
+  color: #fff;
+  border-color: transparent;
+  background: linear-gradient(100deg, #e2402f, #f0b322, #2f9e5b, #1f74c8, #8657c9);
+}
+
+.contract-card.tier-white,
+.contract-card.tier-green,
+.contract-card.tier-blue,
+.contract-card.tier-purple,
+.contract-card.tier-gold,
+.contract-card.tier-red,
+.upgrade-card.tier-white,
+.upgrade-card.tier-green,
+.upgrade-card.tier-blue,
+.upgrade-card.tier-purple,
+.upgrade-card.tier-gold,
+.upgrade-card.tier-red {
+  border-color: var(--tier, var(--ink));
+}
+.contract-card.tier-gold,
+.upgrade-card.tier-gold { background: linear-gradient(180deg, #fffaf0, var(--paper)); }
+.contract-card.tier-red,
+.upgrade-card.tier-red { background: linear-gradient(180deg, #fff4f2, var(--paper)); }
+.contract-card.tier-rainbow,
+.upgrade-card.tier-rainbow {
+  border: 2.5px solid transparent;
+  background:
+    linear-gradient(var(--paper), var(--paper)) padding-box,
+    linear-gradient(115deg, #e2402f, #f0b322, #2f9e5b, #1f74c8, #8657c9, #e2402f) border-box;
+}
+.contract-card.tier-rainbow:hover,
+.contract-card.tier-rainbow:focus-visible,
+.upgrade-card.tier-rainbow:hover,
+.upgrade-card.tier-rainbow:focus-visible {
+  background:
+    linear-gradient(#fffdf6, #fffdf6) padding-box,
+    linear-gradient(115deg, #e2402f, #f0b322, #2f9e5b, #1f74c8, #8657c9, #e2402f) border-box;
+}
+.contract-body .tier-tag,
+.upgrade-text .tier-tag {
+  margin-bottom: 2px;
+  font-size: 9.5px;
+  padding: 0 6px;
+}
+.upgrade-bonus {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--tier, var(--ink-soft));
+  line-height: 1.3;
+}
+
+.tier-odds {
+  margin: 6px 0 2px;
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.reveal-banner {
+  position: absolute;
+  left: 50%;
+  top: calc(88px + var(--safe-top));
+  transform: translateX(-50%);
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(92vw, 560px);
+  padding: 7px 16px;
+  border-radius: 999px;
+  border: 2px solid var(--tier, #c98915);
+  background: rgba(251, 250, 245, 0.97);
+  color: var(--tier, #c98915);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: 0 6px 18px rgba(32, 36, 42, 0.22);
+}
+.reveal-banner.show {
+  opacity: 1;
+  animation: reveal-pop 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.25);
+}
+.reveal-banner.tier-gold { background: linear-gradient(90deg, #fff7e0, #fbf1da); }
+.reveal-banner.tier-red { background: linear-gradient(90deg, #fff1ef, #fbe6e4); }
+.reveal-banner.tier-rainbow {
+  border: 2px solid transparent;
+  color: #8657c9;
+  background:
+    linear-gradient(#fff, #fff) padding-box,
+    linear-gradient(100deg, #e2402f, #f0b322, #2f9e5b, #1f74c8, #8657c9, #e2402f) border-box;
+}
+.reveal-icon { font-size: 15px; flex: none; }
+.reveal-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+@keyframes reveal-pop {
+  from { opacity: 0; transform: translateX(-50%) translateY(-8px) scale(0.92); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+}
+
+.over-tier {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 4px 0 2px;
+}
+
+@media (max-height: 420px) {
+  .upgrade-options { gap: 7px; }
+  .upgrade-card { padding: 7px 9px; gap: 9px; border-radius: 12px; }
+  .upgrade-art { width: 42px; height: 32px; border-radius: 9px; }
+  .upgrade-art svg { width: 30px; height: 20px; }
+  .upgrade-text strong { font-size: 14px; }
+  .upgrade-text small { font-size: 11px; line-height: 1.25; }
+  .upgrade-bonus { font-size: 10px; }
+  .tier-odds { font-size: 9.5px; margin: 3px 0 0; }
+  .contract-body .tier-tag, .upgrade-text .tier-tag { font-size: 9px; padding: 0 5px; margin-bottom: 0; }
+  .card-contracts .sub { font-size: 12px; margin: 3px 0 6px; }
+  .reveal-banner { top: auto; bottom: 10px; font-size: 12.5px; padding: 5px 12px; }
+  .upgrade-card kbd { min-width: 22px; height: 22px; padding: 0 5px; font-size: 11px; }
+}
+
+@media (max-height: 420px) {
+  #upgrade .card { padding: 9px 14px 8px; }
+  #upgrade .eyebrow { margin: 0 0 1px; font-size: 10px; }
+  #upgrade .card h2 { font-size: 19px; margin: 0 0 2px; }
+  #upgrade .sub { margin: 1px 0 4px; font-size: 10.5px; line-height: 1.25; }
+  .upgrade-options { gap: 4px; }
+  .upgrade-card { padding: 4px 8px; gap: 7px; border-radius: 10px; }
+  .upgrade-art { width: 34px; height: 26px; border-radius: 7px; }
+  .upgrade-art svg { width: 24px; height: 16px; }
+  .upgrade-text { gap: 0; }
+  .upgrade-text strong { font-size: 12.5px; }
+  .upgrade-text small { font-size: 9.5px; line-height: 1.18; }
+  .upgrade-bonus { font-size: 8.5px; line-height: 1.1; }
+  #upgrade .tier-odds { font-size: 8.5px; line-height: 1.2; margin: 2px 0 0; }
+  .detail-row { padding: 5px 0; font-size: 11.5px; }
+}
 </style>
 </head>
 <body>
@@ -2095,11 +2269,12 @@ button.ghost:hover {
 
   <p id="hint" class="hint">拖两站连线 · 拖端点延伸（原线保留）· 拖线路中段到车站可插入（A-B→A-C-B）· 拖中间站到新站可加在旁边 · 端点拖到另一端成环线 · 空白处取下端点 · Z 撤销 · T 变速</p>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="reveal-banner" class="reveal-banner" hidden aria-live="polite"><span id="reveal-icon" class="reveal-icon">★</span><span id="reveal-text" class="reveal-text"></span></div>
 
   <!-- 城市选择（首页） -->
   <section id="home" class="modal home-modal">
     <div class="card card-wide card-home">
-      <p class="eyebrow">模拟地铁 1.4.0 · 更好玩版 · 横屏极简调度</p>
+      <p class="eyebrow">模拟地铁 1.5.0 · 等阶抽卡版 · 横屏极简调度</p>
       <div class="home-head">
         <h2>选择要运营的城市</h2>
         <p class="home-tally">累计送达 <b id="home-total">0</b> 位 · 最佳 <b id="home-weeks">0</b> 周</p>
@@ -2116,7 +2291,7 @@ button.ghost:hover {
 
   <section id="daily" class="modal" hidden aria-labelledby="daily-title">
     <div class="card card-daily">
-      <p class="eyebrow">每日挑战 · 固定日期种子 · 1.4.0</p>
+      <p class="eyebrow">每日挑战 · 固定日期种子 · 1.5.0</p>
       <h2 id="daily-title">今日挑战</h2>
       <p id="daily-desc" class="sub"></p>
       <p class="daily-goal">今日客流目标：送达 <b id="daily-goal">100</b> 位</p>
@@ -2135,7 +2310,7 @@ button.ghost:hover {
       <h2 id="stats-title">统计与成就</h2>
       <div id="stats-summary" class="stats-grid"></div>
       <div id="stats-cities" class="stats-cities"></div>
-      <p class="ach-head">成就 <b id="ach-count">0/16</b></p>
+      <p class="ach-head">成就 <b id="ach-count">0/17</b></p>
       <div id="achievement-list" class="ach-list"></div>
       <div class="actions">
         <button id="btn-stats-close" class="primary" type="button">关闭</button>
@@ -2147,18 +2322,20 @@ button.ghost:hover {
     <div class="card card-wide card-contracts">
       <p class="eyebrow">本周运营合同 · 三选一</p>
       <h2 id="contracts-title">第 1 周 · 选择运营合同</h2>
-      <p id="contracts-sub" class="sub">合同持续本周，完成立即获得奖励；每逢新一周重新三选一。</p>
+      <p id="contracts-sub" class="sub">合同带等阶（白/绿/蓝/紫/金/红/彩），等阶越高目标越高、奖励越强；每逢新一周重新三选一。</p>
       <div id="contract-options" class="contract-options"></div>
-      <p class="contract-hint">点击合同或按 1 / 2 / 3 选择 · 进度与奖励显示在左上角「合同」栏</p>
+      <p id="contract-odds" class="tier-odds"></p>
+      <p class="contract-hint">点击合同或按 1 / 2 / 3 选择 · 长按卡片看等阶概率与完整效果 · 进度显示在左上角「合同」栏</p>
     </div>
   </section>
 
   <section id="upgrade" class="modal" hidden aria-labelledby="upgrade-title">
     <div class="card">
-      <p class="eyebrow">每周升级</p>
+      <p class="eyebrow">每周升级 · 等阶三选一</p>
       <h2 id="upgrade-title">第 2 周</h2>
       <p id="upgrade-sub" class="sub"></p>
       <div id="upgrade-options" class="upgrade-options"></div>
+      <p id="upgrade-odds" class="tier-odds"></p>
     </div>
   </section>
 
@@ -2175,14 +2352,16 @@ button.ghost:hover {
         <li><b>乘客类型</b>：<b style="color:#262b32">通勤客</b>（深色，耐心 34s，+1）；<b style="color:#1f74c8">游客</b>（蓝色带白点，耐心 52s，常去景点/商业，+1）；<b style="color:#d9531e">赶时间客</b>（橙红带闪电，耐心 20s，焦躁会加速拥挤，送达 +2）；<b style="color:#6b4bb8">大件客</b>（紫色大形状+行李方块，耐心 30s，上车占 2 个载客位，+1）。等待超过耐心的乘客出现红色虚线圈并加速拥挤累积（每人 +10%，上限 +120%）。</li>
         <li><b>车站类型</b>：站体左下角徽标——<b>住宅站</b>（屋顶，发车 ×1.10，吸引 ×0.82）；<b>商业站</b>（店铺，发车 ×0.95，吸引 ×1.38）；<b>景点站</b>（星芒，发车 ×0.88，吸引 ×1.55，游客多去）；<b>枢纽站</b>（双箭头，两线以上经停发车 +15%，吸引 ×1.15）。</li>
         <li><b>桥梁/桥隧</b>：跨河、穿山（旧城山体）或横跨港湾（河港水域）的线段各占用 1 次额度，取下端点自动退还；HUD 实时显示已用/总量，不足时连线预览变红并提示。</li>
-        <li><b>每周升级</b>（三选一）：新线路 / 新车头 / 车厢 / 桥梁 / 站台扩容 / 列车提速 / <b>换乘枢纽</b>（单站候车上限 +3）/ <b>快车</b>（单线速度 +20%）。</li>
+        <li><b>通用等阶</b>：白 &lt; 绿 &lt; 蓝 &lt; 紫 &lt; 金 &lt; 红 &lt; 彩，贯穿合同、升级、乘客个体与每周宝箱。基准概率 白 50% / 绿 28% / 蓝 14% / 紫 5.5% / 金 2% / 红 0.4% / 彩 0.1%，随周数与幸运提升并实时显示在面板；金/红/彩出现有揭示横幅、粒子与专属音效，彩阶使用渐变描边。</li>
+        <li><b>每周升级</b>（三选一，带等阶）：新线路 / 新车头 / 车厢 / 桥梁 / 站台扩容 / 列车提速 / <b>换乘枢纽</b> / <b>快车</b>。白阶为基础效果；绿/蓝小幅加成；<b>紫+ 主效果强化并附带额外加成</b>（分数、桥隧、候车上限、提速，彩阶额外加开列车）。</li>
         <li><b>三座城市</b>：<b>平原环流</b>（草甸点阵、缓弯河，环线速度 +10%，初始 3 桥隧）；<b>河港</b>（蓝调海浪纹、斜穿大河+内陆港湾、桥隧 2/6，拥有 1 条<b>轮渡航线</b>：按 ⛴ 轮渡按钮后跨水域连线，不占桥隧、载客 8 人、速度 ×0.85，累计送达 150 解锁）；<b>旧城山城</b>（砖石纹理、S 河+两座山体，穿山与跨河耗隧道 3/8，站距 0.8×、稀有站 14 秒登场，累计送达 450 或解锁「六周奇迹」）。<b>群岛</b>（海面三岛、车站分布各岛，只有跨岛连线才耗桥隧 2/4，可开 1 条跨岛轮渡，累计送达 800 解锁）。</li>
-        <li><b>每周运营合同</b>（三选一，持续本周）：<b>赶时间专线</b>（送达 10 位赶时间客 → 奖金 +30 分）、<b>平安运营</b>（本周无车站超上限撑到周末 → 下周桥隧/桥梁 +1）、<b>环线循环</b>（列车绕环线 1 圈 → 奖金 +20 分）、<b>游客服务</b>（送达 8 位游客 → 奖金 +25 分）。左上角「合同」栏实时显示进度，完成有飘字、粒子与音效。</li>
+        <li><b>每周运营合同</b>（三选一，持续本周，带等阶）：<b>赶时间专线</b> / <b>平安运营</b>（第 1 周必含白阶平安，撑到周末下周桥隧 +1）/ <b>环线循环</b> / <b>游客服务</b>；等阶越高目标越高、奖励越强（绿/蓝奖金 ×1.3/×1.7，紫/金/红额外送桥隧）。彩阶为独有<b>奇迹庆典</b>：送达 24 位乘客 → 奖金 +120 分、下周桥隧 +2、全员提速 +10%。左上角「合同」栏实时显示进度，完成有飘字、粒子与音效。</li>
+        <li><b>乘客个体等阶与每周宝箱</b>：每位乘客生成时额外抽个体等阶——绿常客耐心 ×1.2、蓝熟客 +1 分、紫贵宾 +1 分且连送 +1、金阶贵宾 +3 分且连送 +1、红阶要客 +5 分且连送 +2、彩阶之星 +8 分且连送 +3、合同进度 ×2；紫+ 为稀有乘客，图中带等阶色环并在乘车详情/车站详情/结算显示。每周结束开启结算宝箱，按等阶掉落 +3～+70 分与幸运（提升后续等阶概率）。</li>
         <li><b>连送 Combo / 狂热</b>：3.2 秒内连续送达不断档即可累积连送；每 10 连触发庆祝反馈，20 连（及 40/60…）触发 4.5 秒「狂热」全体提速 ×1.22，达到 30 连额外 +10 分，断档即清零。</li>
         <li><b>今日客流目标</b>：每座城市与每日变体都有不同送达目标（平原 120 / 河港 100 / 旧城 90；每日变体 ±5～15），进度显示在分数旁，达成后提示并计入结算。</li>
         <li><b>每日挑战</b>：每天固定日期种子、城市与变体（标准 / 通勤高峰 / 桥隧吃紧 / 稀有站潮 / 小站台 / 快车日），本地保存最近 7 天成绩与连续天数。</li>
         <li><b>失败</b>：车站候车超过上限（默认 6 人；站台与换乘枢纽可提高）会累积醒目红圈，走满即瘫痪。</li>
-        <li><b>路线图</b>：1.4 已落地第 4 城群岛、运营合同与连送狂热（地铁/轮渡已启用，河港与群岛各有 1 条轮渡）；后续 1.5+ 规划轻轨、火车、飞机，逐步从单城地铁发展为多式联运的模拟城市。</li>
+        <li><b>路线图</b>：1.5 已落地通用 7 级等阶（覆盖合同、每周升级、乘客个体与每周宝箱）和四城/合同/连送/每日/17 成就；后续规划轻轨、火车、飞机，逐步从单城地铁发展为多式联运的模拟城市。</li>
       </ul>
       <p class="legend-hint">长按 / 点击下方图例或游戏中的车站、乘客、轨道、HUD 图标可查看详情（电脑端也可右键 / 悬停）。</p>
       <div id="metro-legend" class="metro-legend" aria-label="乘客与车站图例（长按或点击查看详情）"></div>
@@ -2220,6 +2399,7 @@ button.ghost:hover {
         </dl>
       </div>
       <p id="over-detail" class="sub"></p>
+      <div id="over-tier" class="over-tier" hidden></div>
       <div id="over-ach" class="over-ach" hidden></div>
       <div class="actions">
         <button id="btn-retry" class="primary" type="button">再开一张图 <kbd>Enter</kbd></button>
@@ -2265,6 +2445,70 @@ const LINE_COLORS = [
 ];
 
 const SPECIAL_SHAPES = new Set(['pentagon', 'diamond', 'star', 'cross']);
+
+// 1.5.0 通用等阶：白 < 绿 < 蓝 < 紫 < 金 < 红 < 彩
+// 合同、升级、乘客个体与每周宝箱共用同一套等阶；高阶给真实玩法差异与更强奖励。
+const TIER_ORDER = ['white', 'green', 'blue', 'purple', 'gold', 'red', 'rainbow'];
+const TIERS = {
+  white: { id: 'white', name: '白', label: '普通', rank: 1, color: '#7c848f', soft: '#f1f3f5', basePct: 50 },
+  green: { id: 'green', name: '绿', label: '精良', rank: 2, color: '#2f9e5b', soft: '#e6f4ec', basePct: 28 },
+  blue: { id: 'blue', name: '蓝', label: '稀有', rank: 3, color: '#1f74c8', soft: '#e6f0fb', basePct: 14 },
+  purple: { id: 'purple', name: '紫', label: '史诗', rank: 4, color: '#8657c9', soft: '#f0e9fa', basePct: 5.5 },
+  gold: { id: 'gold', name: '金', label: '传说', rank: 5, color: '#c98915', soft: '#fbf1da', basePct: 2 },
+  red: { id: 'red', name: '红', label: '神话', rank: 6, color: '#d23b2f', soft: '#fbe6e4', basePct: 0.4 },
+  rainbow: { id: 'rainbow', name: '彩', label: '奇迹', rank: 7, color: '#b44ed1', soft: '#f6e6fb', basePct: 0.1 },
+};
+
+function tierRank(tier) {
+  return TIERS[tier] ? TIERS[tier].rank : 1;
+}
+
+function tierDef(tier) {
+  return TIERS[tier] || TIERS.white;
+}
+
+// 等阶概率（%）：基准 白50/绿28/蓝14/紫5.5/金2/红0.4/彩0.1，随周数与幸运调整后归一化。
+function tierWeights(g) {
+  const week = Math.max(1, (g && g.week) || 1);
+  const luck = Math.max(0, Math.min(20, (g && g.luck) || 0));
+  const p = week - 1;
+  const raw = {
+    white: Math.max(18, 50 - p * 3.2 - luck * 5),
+    green: Math.max(16, 28 - p * 0.4),
+    blue: 14 + p * 1.1 + luck * 1.5,
+    purple: 5.5 * (1 + p * 0.14 + luck * 0.2),
+    gold: 2 * (1 + p * 0.28 + luck * 0.4),
+    red: 0.4 * (1 + p * 0.55 + luck * 0.7),
+    rainbow: 0.1 * (1 + p * 0.7 + luck * 0.9),
+  };
+  let total = 0;
+  for (const k of TIER_ORDER) total += raw[k];
+  const out = {};
+  for (const k of TIER_ORDER) out[k] = (raw[k] / total) * 100;
+  return out;
+}
+
+function tierPercent(g, tier) {
+  const v = tierWeights(g)[tier] || 0;
+  return Math.round(v * 100) / 100;
+}
+
+function formatPct(v) {
+  const n = Math.round(v * 100) / 100;
+  if (Number.isInteger(n)) return `${n}%`;
+  const s = n >= 10 ? n.toFixed(1) : n.toFixed(2);
+  return `${s.replace(/0+$/, '').replace(/\.$/, '')}%`;
+}
+
+function tierOddsText(g) {
+  const w = tierWeights(g);
+  return TIER_ORDER.map((k) => `${TIERS[k].name}${TIERS[k].label} ${formatPct(w[k])}`).join(' · ');
+}
+
+function tierOddsRows(g) {
+  const w = tierWeights(g);
+  return TIER_ORDER.map((k) => `${TIERS[k].name}阶·${TIERS[k].label} ${formatPct(w[k])}`);
+}
 
 // 乘客类型：目的形状 = 目的地目标；类型决定耐心、占位与送达分值
 const PASSENGER_TYPES = {
@@ -2378,10 +2622,48 @@ const COMBO = {
   bonusScore: 10,
 };
 
+// 1.5.0 乘客个体等阶：紫+为稀有乘客，金/红/彩触发揭示横幅与专属音效
+const PASSENGER_TIER_TRAITS = {
+  white: { patienceMult: 1, reward: 0, comboBonus: 0, contractCount: 1, desc: '普通乘客：标准耐心、标准积分' },
+  green: { patienceMult: 1.2, reward: 0, comboBonus: 0, contractCount: 1, desc: '常客：耐心 ×1.2' },
+  blue: { patienceMult: 1.35, reward: 1, comboBonus: 0, contractCount: 1, desc: '熟客：耐心 ×1.35，送达 +1 分' },
+  purple: { patienceMult: 1.5, reward: 1, comboBonus: 1, contractCount: 1, desc: '贵宾：耐心 ×1.5，送达 +1 分，连送额外 +1' },
+  gold: { patienceMult: 1.6, reward: 3, comboBonus: 1, contractCount: 1, desc: '金阶贵宾：耐心 ×1.6，送达 +3 分，连送额外 +1' },
+  red: { patienceMult: 1.8, reward: 5, comboBonus: 2, contractCount: 1, desc: '红阶要客：耐心 ×1.8，送达 +5 分，连送额外 +2' },
+  rainbow: { patienceMult: 2.2, reward: 8, comboBonus: 3, contractCount: 2, desc: '彩阶之星：耐心 ×2.2，送达 +8 分，连送额外 +3，合同进度 ×2' },
+};
+
+function passengerTierOf(p) {
+  return p && TIERS[p.tier] ? p.tier : 'white';
+}
+
+function passengerTraitOf(p) {
+  return PASSENGER_TIER_TRAITS[passengerTierOf(p)] || PASSENGER_TIER_TRAITS.white;
+}
+
+function passengerPatience(p) {
+  if (!p) return 0;
+  const def = PASSENGER_TYPES[p.type] || PASSENGER_TYPES.commuter;
+  const base = p.patience != null ? p.patience : def.patience;
+  return Math.round(base * passengerTraitOf(p).patienceMult * 10) / 10;
+}
+
+function passengerReward(p) {
+  if (!p) return 1;
+  if (p.tier) {
+    if (p.reward != null) return p.reward;
+    const def = PASSENGER_TYPES[p.type] || PASSENGER_TYPES.commuter;
+    return def.reward + passengerTraitOf(p).reward;
+  }
+  return p.reward || 1;
+}
+
 // 1.4.0 每周「运营合同」：每周开始三选一，持续本周，完成立即发放奖励。
+// 1.5.0 每次三选一每张合同带等阶：白/绿/蓝/紫/金/红/彩（彩阶固定为独有的「奇迹庆典」）。
 const CONTRACTS = {
   rush: {
     id: 'rush',
+    tier: 'white',
     title: '赶时间专线',
     short: '赶时间',
     desc: '本周送达 10 位赶时间客',
@@ -2390,11 +2672,15 @@ const CONTRACTS = {
     passengerType: 'rush',
     rewardType: 'score',
     rewardAmount: 30,
+    rewardScore: 30,
+    rewardBridge: 0,
+    rewardSpeed: 0,
     rewardText: '奖金 +30 分',
     color: '#d9531e',
   },
   safe: {
     id: 'safe',
+    tier: 'white',
     title: '平安运营',
     short: '平安',
     desc: '本周没有车站超上限，撑到周末',
@@ -2402,11 +2688,15 @@ const CONTRACTS = {
     kind: 'safe',
     rewardType: 'bridge',
     rewardAmount: 1,
+    rewardScore: 0,
+    rewardBridge: 1,
+    rewardSpeed: 0,
     rewardText: '下周桥隧/桥梁 +1',
     color: '#2f9e5b',
   },
   loop: {
     id: 'loop',
+    tier: 'white',
     title: '环线循环',
     short: '环线',
     desc: '本周让列车完成 1 圈环线循环',
@@ -2414,11 +2704,15 @@ const CONTRACTS = {
     kind: 'loop',
     rewardType: 'score',
     rewardAmount: 20,
+    rewardScore: 20,
+    rewardBridge: 0,
+    rewardSpeed: 0,
     rewardText: '奖金 +20 分',
     color: '#1f74c8',
   },
   tourist: {
     id: 'tourist',
+    tier: 'white',
     title: '游客服务',
     short: '游客',
     desc: '本周送达 8 位游客',
@@ -2427,10 +2721,119 @@ const CONTRACTS = {
     passengerType: 'tourist',
     rewardType: 'score',
     rewardAmount: 25,
+    rewardScore: 25,
+    rewardBridge: 0,
+    rewardSpeed: 0,
     rewardText: '奖金 +25 分',
     color: '#1f74c8',
   },
+  miracle: {
+    id: 'miracle',
+    tier: 'rainbow',
+    title: '奇迹庆典',
+    short: '奇迹',
+    desc: '本周送达 24 位乘客（任意类型均可计入）',
+    goal: 24,
+    kind: 'deliver',
+    passengerType: null,
+    rewardType: 'multi',
+    rewardAmount: 120,
+    rewardScore: 120,
+    rewardBridge: 2,
+    rewardSpeed: 0.1,
+    rewardText: '奖金 +120 分 · 下周桥隧 +2 · 全员提速 +10%',
+    color: '#b44ed1',
+  },
 };
+
+const CONTRACT_TIER_MODS = {
+  white: { goalMult: 1, scoreMult: 1, bridgeBonus: 0, safeScore: 0, loopGoal: 1, desc: '基础目标与奖励' },
+  green: { goalMult: 1.1, scoreMult: 1.3, bridgeBonus: 0, safeScore: 0, loopGoal: 1, desc: '目标 ×1.1 · 奖金 ×1.3' },
+  blue: { goalMult: 1.25, scoreMult: 1.7, bridgeBonus: 0, safeScore: 0, loopGoal: 1, desc: '目标 ×1.25 · 奖金 ×1.7' },
+  purple: { goalMult: 1.5, scoreMult: 2.2, bridgeBonus: 1, safeScore: 10, loopGoal: 2, desc: '目标 ×1.5 · 奖金 ×2.2 · 额外桥隧 +1' },
+  gold: { goalMult: 1.8, scoreMult: 3, bridgeBonus: 1, safeScore: 20, loopGoal: 2, desc: '目标 ×1.8 · 奖金 ×3 · 额外桥隧 +1' },
+  red: { goalMult: 2.2, scoreMult: 4.5, bridgeBonus: 2, safeScore: 35, loopGoal: 2, desc: '目标 ×2.2 · 奖金 ×4.5 · 额外桥隧 +2' },
+  rainbow: { goalMult: 1, scoreMult: 1, bridgeBonus: 2, safeScore: 0, loopGoal: 1, desc: '彩阶专属「奇迹庆典」' },
+};
+
+function makeContractOption(id, tier = 'white', week = 1) {
+  if (!TIERS[tier]) tier = 'white';
+  if (id === 'miracle' || tier === 'rainbow') {
+    const def = CONTRACTS.miracle;
+    return {
+      ...def,
+      tier: 'rainbow',
+      tierName: TIERS.rainbow.name,
+      tierLabel: TIERS.rainbow.label,
+      color: TIERS.rainbow.color,
+      week,
+    };
+  }
+  const def = CONTRACTS[id];
+  if (!def) return null;
+  const mod = CONTRACT_TIER_MODS[tier] || CONTRACT_TIER_MODS.white;
+  const t = TIERS[tier];
+  let goal = def.goal;
+  let desc = def.desc;
+  let rewardScore = 0;
+  let rewardBridge = mod.bridgeBonus;
+  let rewardText = def.rewardText;
+  if (def.kind === 'deliver') {
+    goal = Math.max(def.goal, Math.ceil(def.goal * mod.goalMult));
+    const who = def.passengerType ? PASSENGER_TYPES[def.passengerType].name.replace('客', '') : '乘客';
+    desc = `本周送达 ${goal} 位${who}`;
+    rewardScore = Math.round(def.rewardAmount * mod.scoreMult);
+    rewardText = `奖金 +${rewardScore} 分` + (rewardBridge > 0 ? ` · 下周桥隧 +${rewardBridge}` : '');
+  } else if (def.kind === 'loop') {
+    goal = mod.loopGoal;
+    desc = `本周让列车完成 ${goal} 圈环线循环`;
+    rewardScore = Math.round(def.rewardAmount * mod.scoreMult);
+    rewardText = `奖金 +${rewardScore} 分` + (rewardBridge > 0 ? ` · 下周桥隧 +${rewardBridge}` : '');
+  } else if (def.kind === 'safe') {
+    goal = 1;
+    rewardScore = mod.safeScore || 0;
+    rewardBridge = 1 + mod.bridgeBonus;
+    desc = '本周没有车站超上限，撑到周末';
+    rewardText = `下周桥隧/桥梁 +${rewardBridge}` + (rewardScore > 0 ? ` · 奖金 +${rewardScore} 分` : '');
+  }
+  return {
+    ...def,
+    tier,
+    tierName: t.name,
+    tierLabel: t.label,
+    color: t.color,
+    week,
+    goal,
+    desc,
+    rewardScore,
+    rewardBridge,
+    rewardSpeed: 0,
+    rewardText,
+  };
+}
+
+function normalizeContractOption(opt) {
+  if (!opt) return null;
+  if (opt.rewardScore == null || opt.goal == null || opt.tier == null) {
+    return makeContractOption(opt.id, opt.tier || 'white', opt.week || 1);
+  }
+  const t = tierDef(opt.tier);
+  const def = CONTRACTS[opt.id] || {};
+  return {
+    ...def,
+    ...opt,
+    tier: t.id,
+    tierName: opt.tierName || t.name,
+    tierLabel: opt.tierLabel || t.label,
+    color: opt.color || t.color,
+    rewardScore: opt.rewardScore || 0,
+    rewardBridge: opt.rewardBridge || 0,
+    rewardSpeed: opt.rewardSpeed || 0,
+    rewardText: opt.rewardText || def.rewardText || '',
+    kind: opt.kind || def.kind,
+    passengerType: opt.passengerType !== undefined ? opt.passengerType : def.passengerType || null,
+  };
+}
 
 const UPGRADE_INFO = {
   line: { key: 'line', title: '新线路', copy: '可以再画一条新线路' },
@@ -2640,6 +3043,8 @@ function defaultProfile() {
     gamesPlayed: 0,
     bestWeeks: 0,
     contractsDone: 0,
+    rareDelivered: 0,
+    bestTier: 'white',
     cities: {
       plains: { best: 0, weeks: 0, runs: 0 },
       harbor: { best: 0, weeks: 0, runs: 0 },
@@ -2698,6 +3103,8 @@ function normalizeProfile(data, legacyBest = 0) {
   p.gamesPlayed = num(src.gamesPlayed);
   p.bestWeeks = num(src.bestWeeks);
   p.contractsDone = num(src.contractsDone);
+  p.rareDelivered = num(src.rareDelivered);
+  p.bestTier = TIERS[src.bestTier] ? src.bestTier : 'white';
   const cities = src.cities && typeof src.cities === 'object' ? src.cities : {};
   for (const id of CITY_ORDER) {
     const c = cities[id] && typeof cities[id] === 'object' ? cities[id] : {};
@@ -2782,6 +3189,10 @@ function recordRun(profile, run) {
   p.gamesPlayed = num(p.gamesPlayed) + 1;
   p.bestWeeks = Math.max(num(p.bestWeeks), week);
   p.contractsDone = num(p.contractsDone) + num(run.contractsDone);
+  const rare = run.rareDelivered != null ? run.rareDelivered : run.flags && run.flags.rareDelivered;
+  p.rareDelivered = num(p.rareDelivered) + num(rare);
+  const bt = run.bestTier || (run.flags && run.flags.bestTier) || 'white';
+  if (TIERS[bt] && tierRank(bt) > tierRank(p.bestTier)) p.bestTier = bt;
   city.runs = num(city.runs) + 1;
   city.best = Math.max(prevCityBest, delivered);
   city.weeks = Math.max(num(city.weeks), week);
@@ -3286,6 +3697,9 @@ function createGame(seed = 1, W = 1000, H = 640, best = 0, opts = {}) {
     nextWeekBridgeBonus: 0,
     bonusScore: 0,
     contractsDone: 0,
+    luck: 0,
+    chests: [],
+    lastChest: null,
     runFlags: {
       loopTransfer: false,
       everOverLimit: false,
@@ -3302,6 +3716,13 @@ function createGame(seed = 1, W = 1000, H = 640, best = 0, opts = {}) {
       contractsDone: 0,
       bonusScore: 0,
       loopLaps: 0,
+      rareDelivered: 0,
+      rareByTier: {},
+      bestTier: 'white',
+      rainbowSeen: false,
+      tierContracts: {},
+      tierUpgrades: {},
+      chests: 0,
     },
   };
   // 列车速度随地图尺寸缩放，保证不同屏幕上的“站间耗时”一致
@@ -3336,62 +3757,166 @@ function contractHash(seed, week, salt) {
   return h >>> 0;
 }
 
-// 每周 3 选 1；第 1 周固定包含「平安运营」+ 另外两份随机合同，方便新手理解。
+function noteTier(g, tier) {
+  const t = tierDef(tier);
+  if (!g || !g.runFlags) return;
+  if (t.rank > tierRank(g.runFlags.bestTier)) g.runFlags.bestTier = t.id;
+  if (t.id === 'rainbow') g.runFlags.rainbowSeen = true;
+}
+
+function hashUnit(seed, week, salt) {
+  return contractHash(seed, week, salt) / 4294967296;
+}
+
+function pickTierByWeights(weights, r) {
+  let acc = 0;
+  for (const k of TIER_ORDER) {
+    acc += weights[k] || 0;
+    if (r * 100 <= acc) return k;
+  }
+  return 'rainbow';
+}
+
+// 按种子/周数/幸运确定性抽取等阶（不消耗 g.rng，保持既有地图/客流序列稳定）
+function rollTierHash(g, salt) {
+  const weights = tierWeights(g);
+  const seed = (g && g.seed) || 1;
+  const wk = ((g && g.week) || 1) * 131 + 7;
+  return pickTierByWeights(weights, hashUnit(seed, wk, salt));
+}
+
+// 乘客个体等阶使用更稀有的分布（高客流下金/红/彩才不会刷屏）；仍随周数与幸运提升。
+function passengerTierWeights(g) {
+  const week = Math.max(1, (g && g.week) || 1);
+  const luck = Math.max(0, Math.min(20, (g && g.luck) || 0));
+  const p = week - 1;
+  const raw = {
+    white: Math.max(40, 76 - p * 4 - luck * 6),
+    green: Math.max(12, 17 - p * 0.5),
+    blue: 5.2 * (1 + p * 0.12 + luck * 0.2),
+    purple: 1.4 * (1 + p * 0.2 + luck * 0.3),
+    gold: 0.3 * (1 + p * 0.4 + luck * 0.6),
+    red: 0.08 * (1 + p * 0.7 + luck * 1.0),
+    rainbow: 0.02 * (1 + p * 1.0 + luck * 1.5),
+  };
+  let total = 0;
+  for (const k of TIER_ORDER) total += raw[k];
+  const out = {};
+  for (const k of TIER_ORDER) out[k] = (raw[k] / total) * 100;
+  return out;
+}
+
+function passengerTierOddsText(g) {
+  const w = passengerTierWeights(g);
+  return TIER_ORDER.map((k) => `${TIERS[k].name}${TIERS[k].label} ${formatPct(w[k])}`).join(' · ');
+}
+
+function rollPassengerTierHash(g, salt) {
+  const weights = passengerTierWeights(g);
+  const seed = (g && g.seed) || 1;
+  const wk = ((g && g.week) || 1) * 131 + 7;
+  return pickTierByWeights(weights, hashUnit(seed, wk, salt));
+}
+
+// 每周 3 选 1；第 1 周固定包含「平安运营」（白阶）+ 另外两份随机合同，方便新手理解。
+// 每张合同按当前周数与幸运加权抽等阶；抽到彩阶固定替换为独有的「奇迹庆典」。
 function rollContracts(g, week) {
-  const all = Object.keys(CONTRACTS);
+  const seed = (g && g.seed) || 1;
+  const all = Object.keys(CONTRACTS).filter((id) => id !== 'miracle');
   const rest = all.filter((id) => id !== 'safe');
   for (let i = rest.length - 1; i > 0; i--) {
-    const j = contractHash(g.seed, week, i) % (i + 1);
+    const j = contractHash(seed, week, i) % (i + 1);
     const t = rest[i];
     rest[i] = rest[j];
     rest[j] = t;
   }
-  const picks = ['safe', ...rest.slice(0, 2)].map((id) => ({ ...CONTRACTS[id] }));
+  // 每周固定含「平安运营」（白阶仅第 1 周，其它周同权抽等阶），另两张随机；彩阶会替换为「奇迹庆典」
+  const ids = ['safe', ...rest.slice(0, 2)];
+  const weights = tierWeights({ week, luck: (g && g.luck) || 0 });
+  const picks = [];
+  let miracleUsed = false;
+  ids.forEach((id, i) => {
+    let tier;
+    if (week === 1 && id === 'safe') tier = 'white';
+    else tier = pickTierByWeights(weights, hashUnit(seed, week * 977 + 31, 300 + i));
+    if (tier === 'rainbow') {
+      if (miracleUsed) tier = 'red';
+      else {
+        miracleUsed = true;
+        picks.push(makeContractOption('miracle', 'rainbow', week));
+        return;
+      }
+    }
+    picks.push(makeContractOption(id, tier, week));
+  });
   return { week, options: picks };
 }
 
 function chooseContract(g, index) {
   if (!g || !g.contractOffer) return false;
-  const opt = g.contractOffer.options[index];
-  if (!opt) return false;
-  const def = CONTRACTS[opt.id];
-  if (!def) return false;
+  const raw = g.contractOffer.options[index];
+  const opt = normalizeContractOption(raw);
+  if (!opt || !CONTRACTS[opt.id]) return false;
   g.contract = {
-    id: def.id,
+    id: opt.id,
     week: g.week,
     progress: 0,
-    goal: def.goal,
+    goal: opt.goal,
     done: false,
     failed: false,
+    tier: opt.tier,
+    title: opt.title,
+    short: opt.short,
+    desc: opt.desc,
+    kind: opt.kind,
+    passengerType: opt.passengerType,
+    rewardText: opt.rewardText,
+    rewardScore: opt.rewardScore,
+    rewardBridge: opt.rewardBridge,
+    rewardSpeed: opt.rewardSpeed,
+    color: opt.color,
   };
   g.contractOffer = null;
-  toast(g, `本周合同：${def.title} — ${def.desc}`);
+  noteTier(g, opt.tier);
+  g.runFlags.tierContracts = g.runFlags.tierContracts || {};
+  g.runFlags.tierContracts[opt.tier] = (g.runFlags.tierContracts[opt.tier] || 0) + 1;
+  toast(g, `本周合同（${tierDef(opt.tier).name}阶）：${opt.title} — ${opt.desc}`);
   return true;
 }
 
 function contractStatus(g) {
   if (g.contract) {
     const c = g.contract;
-    const def = CONTRACTS[c.id];
+    const def = CONTRACTS[c.id] || c;
+    const t = tierDef(c.tier);
     let progressText;
     if (c.done) progressText = '✓ 完成';
     else if (c.failed) progressText = '✗ 失败';
-    else if (def.kind === 'safe') progressText = '0/1 平安中';
+    else if ((c.kind || def.kind) === 'safe') progressText = '0/1 平安中';
     else progressText = `${c.progress}/${c.goal}`;
     return {
       active: true,
       id: def.id,
-      title: def.title,
-      short: def.short,
-      desc: def.desc,
+      title: c.title || def.title,
+      short: c.short || def.short,
+      desc: c.desc || def.desc,
       progress: c.progress,
       goal: c.goal,
       progressText,
       done: c.done,
       failed: c.failed,
-      rewardText: def.rewardText,
+      rewardText: c.rewardText || def.rewardText,
       pct: c.done ? 1 : Math.max(0, Math.min(1, c.progress / c.goal)),
-      color: def.color,
+      color: c.color || def.color,
+      tier: t.id,
+      tierName: t.name,
+      tierLabel: t.label,
+      tierRank: t.rank,
+      kind: c.kind || def.kind,
+      rewardScore: c.rewardScore || 0,
+      rewardBridge: c.rewardBridge || 0,
+      rewardSpeed: c.rewardSpeed || 0,
+      prob: tierPercent(g, t.id),
     };
   }
   if (g.contractOffer) {
@@ -3404,6 +3929,7 @@ function contractStatus(g) {
       short: '待选',
       progressText: `${g.contractOffer.options.length} 选 1`,
       pct: 0,
+      oddsText: tierOddsText(g),
     };
   }
   return { active: false, offer: false, title: '—', short: '—', progressText: '—', pct: 0 };
@@ -3420,40 +3946,42 @@ function addBonusScore(g, amount) {
 function completeContract(g, x, y, opts = {}) {
   const c = g.contract;
   if (!c || c.done) return false;
-  const def = CONTRACTS[c.id];
+  const def = CONTRACTS[c.id] || c;
   if (!def) return false;
   c.done = true;
   c.progress = c.goal;
   g.contractsDone = (g.contractsDone || 0) + 1;
   g.runFlags.contractsDone = (g.runFlags.contractsDone || 0) + 1;
-  let score = 0;
-  if (def.rewardType === 'score') {
-    score = def.rewardAmount || 0;
-    addBonusScore(g, score);
-  } else if (def.rewardType === 'bridge') {
-    g.nextWeekBridgeBonus = (g.nextWeekBridgeBonus || 0) + (def.rewardAmount || 1);
-  }
+  noteTier(g, c.tier);
+  const score = c.rewardScore != null ? c.rewardScore : def.rewardType === 'score' ? def.rewardAmount || 0 : 0;
+  const bridge = c.rewardBridge != null ? c.rewardBridge : def.rewardType === 'bridge' ? def.rewardAmount || 1 : 0;
+  const speed = c.rewardSpeed || 0;
+  if (score) addBonusScore(g, score);
+  if (bridge) g.nextWeekBridgeBonus = (g.nextWeekBridgeBonus || 0) + bridge;
+  if (speed) g.speedMult = Math.min(RULES.maxSpeedMult, Math.round((g.speedMult + speed) * 100) / 100);
   const px = x != null ? x : g.W / 2;
   const py = y != null ? y : g.H / 2;
+  const rewardText = c.rewardText || def.rewardText;
   g.events.push({
     type: 'contractDone',
     contractId: def.id,
-    title: def.title,
-    rewardText: def.rewardText,
+    title: c.title || def.title,
+    rewardText,
+    tier: c.tier || 'white',
     score,
+    bridge,
+    speed,
     x: px,
     y: py,
     pendingWeek: !!opts.atWeekEnd,
   });
-  ring(g, px, py, def.color || '#2f9e5b', 18, 64, 0.7);
-  toast(g, `合同完成：${def.title} · ${def.rewardText}`);
+  ring(g, px, py, c.color || def.color || '#2f9e5b', 18, 64, 0.7);
+  toast(g, `合同完成：${c.title || def.title} · ${rewardText}`);
   return true;
 }
 
 function progressContract(g, c, amount, x, y) {
   if (!c || c.done || c.failed) return;
-  const def = CONTRACTS[c.id];
-  if (!def) return;
   c.progress = Math.min(c.goal, c.progress + amount);
   if (c.progress >= c.goal) completeContract(g, x, y);
 }
@@ -3461,14 +3989,49 @@ function progressContract(g, c, amount, x, y) {
 function resolveWeekEndContract(g) {
   const c = g.contract;
   if (!c || c.done) return;
-  const def = CONTRACTS[c.id];
+  const def = CONTRACTS[c.id] || c;
   if (!def) return;
-  if (def.kind === 'safe') {
+  if ((c.kind || def.kind) === 'safe') {
     if (!c.failed && !g.weekOverloaded) completeContract(g, null, null, { atWeekEnd: true });
     else c.failed = true;
   } else if (c.progress < c.goal) {
     c.failed = true;
   }
+}
+
+// 1.5.0 每周结算宝箱：按等阶掉分/幸运，金/红/彩有揭示反馈
+const CHEST_TABLE = {
+  white: { score: 3, luck: 0, text: '+3 分' },
+  green: { score: 6, luck: 0, text: '+6 分' },
+  blue: { score: 10, luck: 0, text: '+10 分' },
+  purple: { score: 16, luck: 1, text: '+16 分 · 幸运 +1' },
+  gold: { score: 28, luck: 1, text: '+28 分 · 幸运 +1' },
+  red: { score: 45, luck: 2, text: '+45 分 · 幸运 +2' },
+  rainbow: { score: 70, luck: 3, text: '+70 分 · 幸运 +3' },
+};
+
+function rollChestTier(g, week) {
+  const weights = tierWeights({ week, luck: (g && g.luck) || 0 });
+  const seed = (g && g.seed) || 1;
+  return pickTierByWeights(weights, hashUnit(seed, week * 211 + 53, 9001));
+}
+
+function openWeekChest(g) {
+  const week = g.week;
+  const tier = rollChestTier(g, week);
+  const def = CHEST_TABLE[tier] || CHEST_TABLE.white;
+  const t = tierDef(tier);
+  if (def.score) addBonusScore(g, def.score);
+  if (def.luck) g.luck = Math.min(20, (g.luck || 0) + def.luck);
+  const chest = { week, tier, tierName: t.name, tierLabel: t.label, color: t.color, score: def.score, luck: def.luck, text: def.text };
+  g.chests = g.chests || [];
+  g.chests.push(chest);
+  g.lastChest = chest;
+  g.runFlags.chests = (g.runFlags.chests || 0) + 1;
+  noteTier(g, tier);
+  g.events.push({ type: 'chest', ...chest, x: g.W / 2, y: g.H / 2 });
+  ring(g, g.W / 2, g.H / 2, t.color, 16, 70, 0.85);
+  return chest;
 }
 
 function applyNextWeekBridgeBonus(g) {
@@ -3492,35 +4055,44 @@ function frenzyMult(g) {
   return g && g.frenzy && g.frenzy.t > 0 ? COMBO.frenzySpeed : 1;
 }
 
-function handleDeliveryCombo(g, st, pType) {
+function handleDeliveryCombo(g, st, pType, p) {
   const c = g.combo || (g.combo = { count: 0, timer: 0, best: 0 });
-  c.count += 1;
+  const tier = passengerTierOf(p);
+  const tr = PASSENGER_TIER_TRAITS[tier];
+  const inc = 1 + (p && p.comboBonus != null ? p.comboBonus : tr.comboBonus || 0);
+  const before = c.count;
+  c.count += inc;
   c.timer = COMBO.window;
   if (c.count > c.best) c.best = c.count;
   if (c.best > g.runFlags.comboBest) g.runFlags.comboBest = c.best;
   const contract = g.contract;
   if (contract && !contract.done && !contract.failed) {
-    const def = CONTRACTS[contract.id];
-    if (def && def.kind === 'deliver' && def.passengerType === pType) {
-      progressContract(g, contract, 1, st.x, st.y);
+    const def = CONTRACTS[contract.id] || contract;
+    const kind = contract.kind || def.kind;
+    const wantType = contract.passengerType !== undefined ? contract.passengerType : def.passengerType;
+    if (kind === 'deliver' && (!wantType || wantType === pType)) {
+      const amount = p && p.contractCount != null ? p.contractCount : 1;
+      progressContract(g, contract, amount, st.x, st.y);
     }
   }
-  if (c.count % COMBO.step === 0) {
-    const level = Math.floor(c.count / COMBO.step);
+  const first = Math.floor(before / COMBO.step) + 1;
+  const last = Math.floor(c.count / COMBO.step);
+  for (let m = first; m <= last; m++) {
+    const count = m * COMBO.step;
     let frenzy = false;
     let bonus = 0;
-    if (c.count % 20 === 0) {
+    if (count % 20 === 0) {
       g.frenzy.t = COMBO.frenzyDuration;
-      g.frenzy.level = Math.max(g.frenzy.level || 0, level);
+      g.frenzy.level = Math.max(g.frenzy.level || 0, m);
       g.runFlags.frenzyCount = (g.runFlags.frenzyCount || 0) + 1;
       frenzy = true;
     }
-    if (c.count === COMBO.bonusEvery) {
+    if (count === COMBO.bonusEvery) {
       bonus = COMBO.bonusScore;
       addBonusScore(g, bonus);
     }
     g.runFlags.comboTriggers = (g.runFlags.comboTriggers || 0) + 1;
-    g.events.push({ type: 'combo', count: c.count, level, frenzy, score: bonus, x: st.x, y: st.y });
+    g.events.push({ type: 'combo', count, level: m, frenzy, score: bonus, x: st.x, y: st.y });
     ring(g, st.x, st.y, frenzy ? '#e2402f' : '#f0b322', 16, 58, 0.62);
   }
 }
@@ -3568,6 +4140,10 @@ function summarizeRun(g) {
     contractsDone: g.contractsDone || 0,
     comboBest: (g.combo && g.combo.best) || 0,
     bonusScore: g.bonusScore || 0,
+    rareDelivered: g.runFlags.rareDelivered || 0,
+    bestTier: g.runFlags.bestTier || 'white',
+    luck: g.luck || 0,
+    chests: (g.chests || []).map((c) => ({ week: c.week, tier: c.tier, score: c.score, luck: c.luck })),
     flags: { ...g.runFlags },
     linesPeak: Math.max(g.runFlags.linesPeak || 0, g.lines.length),
   };
@@ -3626,6 +4202,7 @@ function step(g, dt) {
   // 新的一周：结算周合同 -> 暂停并给出升级选项 -> 生成下周合同
   if (g.time >= g.nextWeekAt) {
     resolveWeekEndContract(g);
+    if (g.lines.length) openWeekChest(g);
     g.phase = 'upgrade';
     g.week += 1;
     g.lastWeekDelivered = g.weekDelivered;
@@ -3678,13 +4255,13 @@ function step(g, dt) {
     if (s.queue.length > limit) {
       let impatient = 0;
       for (const p of s.queue) {
-        if (p.patience != null && g.time - p.born > p.patience) impatient += 1;
+        if (g.time - (p.born || 0) > passengerPatience(p)) impatient += 1;
       }
       const pressure = 1 + Math.min(1.2, impatient * 0.1);
       s.overcrowd += (dt / (g.overcrowdTime || RULES.overcrowdTime)) * pressure;
       g.runFlags.everOverLimit = true;
       g.weekOverloaded = true;
-      if (g.contract && !g.contract.done && g.contract.id === 'safe') g.contract.failed = true;
+      if (g.contract && !g.contract.done && (g.contract.kind === 'safe' || g.contract.id === 'safe')) g.contract.failed = true;
     } else {
       s.overcrowd = Math.max(0, s.overcrowd - dt / RULES.recoverTime);
     }
@@ -3752,8 +4329,26 @@ function spawnPassenger(g, s) {
     }
   }
   const def = PASSENGER_TYPES[ptype];
-  s.queue.push({ id: g.nextPassengerId++, dest, born: g.time, type: ptype, patience: def.patience, slots: def.slots, reward: def.reward });
-  s.intent = { dest, type: ptype, t: 1.8 };
+  const pid = g.nextPassengerId++;
+  const tier = rollPassengerTierHash(g, 8000 + pid * 7);
+  const tt = PASSENGER_TIER_TRAITS[tier] || PASSENGER_TIER_TRAITS.white;
+  const p = {
+    id: pid,
+    dest,
+    born: g.time,
+    type: ptype,
+    patience: def.patience,
+    slots: def.slots,
+    reward: def.reward + tt.reward,
+    tier,
+    comboBonus: tt.comboBonus,
+    contractCount: tt.contractCount,
+  };
+  s.queue.push(p);
+  s.intent = { dest, type: ptype, t: 1.8, tier };
+  if (tierRank(tier) >= 5) {
+    g.events.push({ type: 'tierReveal', source: 'passenger', tier, pid, x: s.x, y: s.y - s.r - 12 });
+  }
 }
 
 function capacityOf(line) {
@@ -3770,20 +4365,28 @@ function usedSlots(tr) {
 function exchange(g, line, tr, st) {
   const cap = capacityOf(line);
   let changed = false;
-  // 到站乘客下车（赶时间客送达 +2）
+  // 到站乘客下车（赶时间客送达 +2；个体等阶额外加成分数与连送）
   for (let i = tr.passengers.length - 1; i >= 0; i--) {
     if (tr.passengers[i].dest === st.shape) {
       const p = tr.passengers[i];
-      const reward = p.reward || 1;
+      const reward = passengerReward(p);
       const pType = p.type || 'commuter';
+      const tier = passengerTierOf(p);
+      const tDef = tierDef(tier);
       tr.passengers.splice(i, 1);
       g.delivered += reward;
       g.weekDelivered += reward;
       if (reward > 1) g.runFlags.rewardBonus = (g.runFlags.rewardBonus || 0) + (reward - 1);
+      if (tDef.rank >= 4) {
+        g.runFlags.rareDelivered = (g.runFlags.rareDelivered || 0) + 1;
+        if (!g.runFlags.rareByTier) g.runFlags.rareByTier = {};
+        g.runFlags.rareByTier[tier] = (g.runFlags.rareByTier[tier] || 0) + 1;
+        noteTier(g, tier);
+      }
       changed = true;
-      ring(g, st.x, st.y, '#2f9e5b', st.r + 2, st.r + 20, 0.4);
-      g.events.push({ type: 'delivered', x: st.x, y: st.y, reward, ptype: pType });
-      handleDeliveryCombo(g, st, pType);
+      ring(g, st.x, st.y, tDef.rank >= 4 ? tDef.color : '#2f9e5b', st.r + 2, st.r + (tDef.rank >= 4 ? 26 : 20), 0.45);
+      g.events.push({ type: 'delivered', x: st.x, y: st.y, reward, ptype: pType, tier });
+      handleDeliveryCombo(g, st, pType, p);
     }
   }
   // 候车乘客上车：只上“本线路能到达其目的形状”的列车；大件客占 2 个载客位
@@ -3934,6 +4537,75 @@ function gameOver(g, station) {
 
 // ---------- 每周升级 ----------
 
+// 1.5.0 每周升级等阶：白阶保持原基础效果；绿/蓝小幅加成；紫+ 主效果强化并附带额外奖励。
+const UPGRADE_TIER_BONUS = {
+  white: { label: '基础效果', score: 0, bridge: 0, queue: 0, speed: 0, extraTrain: 0, desc: '无额外加成' },
+  green: { label: '精良加成', score: 8, bridge: 0, queue: 0, speed: 0, extraTrain: 0, desc: '额外 +8 分' },
+  blue: { label: '稀有加成', score: 12, bridge: 0, queue: 1, speed: 0, extraTrain: 0, desc: '额外 +12 分、候车上限 +1' },
+  purple: { label: '紫阶强化', score: 20, bridge: 1, queue: 1, speed: 0, extraTrain: 0, desc: '额外 +20 分、桥隧 +1、候车上限 +1' },
+  gold: { label: '金阶大奖', score: 35, bridge: 1, queue: 1, speed: 0.05, extraTrain: 0, desc: '额外 +35 分、桥隧 +1、候车上限 +1、全车提速 +5%' },
+  red: { label: '红阶大奖', score: 55, bridge: 2, queue: 2, speed: 0.1, extraTrain: 0, desc: '额外 +55 分、桥隧 +2、候车上限 +2、全车提速 +10%' },
+  rainbow: { label: '彩阶奇迹', score: 80, bridge: 2, queue: 2, speed: 0.15, extraTrain: 1, desc: '额外 +80 分、桥隧 +2、候车上限 +2、全车提速 +15%、免费加开 1 列车' },
+};
+
+const UPGRADE_MAGNITUDE = {
+  line: { white: 1, green: 1, blue: 1, purple: 2, gold: 2, red: 2, rainbow: 3 },
+  locomotive: { white: 1, green: 1, blue: 1, purple: 1, gold: 2, red: 2, rainbow: 3 },
+  carriage: { white: 1, green: 1, blue: 1, purple: 1, gold: 2, red: 2, rainbow: 3 },
+  bridge: { white: 1, green: 1, blue: 2, purple: 2, gold: 3, red: 3, rainbow: 4 },
+  platform: { white: 2, green: 2, blue: 3, purple: 4, gold: 4, red: 6, rainbow: 6 },
+  speed: { white: 0.15, green: 0.18, blue: 0.22, purple: 0.3, gold: 0.35, red: 0.4, rainbow: 0.5 },
+  hub: { white: 3, green: 3, blue: 4, purple: 6, gold: 6, red: 6, rainbow: 9 },
+  express: { white: 1, green: 1, blue: 1, purple: 2, gold: 2, red: 2, rainbow: 3 },
+};
+
+const UPGRADE_TARGETS = {
+  hub: { white: 1, green: 1, blue: 1, purple: 1, gold: 2, red: 2, rainbow: 3 },
+  express: { white: 1, green: 1, blue: 1, purple: 1, gold: 2, red: 2, rainbow: 2 },
+};
+
+function upgradeMagnitude(key, tier = 'white') {
+  const row = UPGRADE_MAGNITUDE[key];
+  if (!row) return 1;
+  return row[tier] != null ? row[tier] : row.white;
+}
+
+function upgradeTargets(key, tier = 'white') {
+  const row = UPGRADE_TARGETS[key];
+  if (!row) return 1;
+  return row[tier] != null ? row[tier] : row.white;
+}
+
+function upgradePrimaryText(key, tier = 'white') {
+  const m = upgradeMagnitude(key, tier);
+  if (key === 'line') return m > 1 ? `线路额度 +${m}（可多画 ${m} 条新线路）` : '可以再画一条新线路';
+  if (key === 'locomotive') return `为最繁忙的线路加开 ${m} 列车`;
+  if (key === 'carriage') return m > 1 ? `为最长线路加挂 ${m} 节车厢，每列多载 ${6 * m} 人` : '为最长的线路加挂 1 节车厢，每列车多载 6 人';
+  if (key === 'bridge') return `多 ${m} 次跨越河流/山体/港湾的额度`;
+  if (key === 'platform') return `所有车站候车上限 +${m} 人`;
+  if (key === 'speed') return `所有列车速度 +${Math.round(m * 100)}%`;
+  if (key === 'hub') return `在最繁忙的 ${upgradeTargets(key, tier)} 座车站设立枢纽，每站候车上限 +${m}`;
+  if (key === 'express') return `最繁忙 ${upgradeTargets(key, tier)} 条线路开行快车，速度 +${Math.round(m * 20)}%`;
+  return UPGRADE_INFO[key] ? UPGRADE_INFO[key].copy : '';
+}
+
+function makeUpgradeOption(key, tier = 'white') {
+  if (!TIERS[tier]) tier = 'white';
+  const info = UPGRADE_INFO[key];
+  if (!info) return null;
+  const t = TIERS[tier];
+  const bonus = UPGRADE_TIER_BONUS[tier];
+  return {
+    ...info,
+    tier,
+    tierName: t.name,
+    tierLabel: t.label,
+    color: t.color,
+    copy: upgradePrimaryText(key, tier) + (bonus.score || bonus.bridge || bonus.queue || bonus.speed || bonus.extraTrain ? `（${bonus.label}）` : ''),
+    bonusText: bonus.desc,
+  };
+}
+
 function rollUpgrades(g) {
   const pool = [];
   const maxBridges = g.maxBridges || RULES.maxBridges;
@@ -3954,93 +4626,129 @@ function rollUpgrades(g) {
     if (!remaining.length) break;
     picks.push(weightedPick(g, remaining));
   }
-  return picks.map((k) => ({ ...UPGRADE_INFO[k] }));
+  return picks.map((k, i) => {
+    const tier = rollTierHash(g, 4000 + i * 97 + k.charCodeAt(0) * 13);
+    return makeUpgradeOption(k, tier);
+  });
 }
 
 function chooseUpgrade(g, index) {
   if (g.phase !== 'upgrade') return false;
   const opt = g.pendingUpgrades[index];
   if (!opt) return false;
-  const text = applyUpgrade(g, opt.key);
+  const tier = opt.tier || 'white';
+  const text = applyUpgrade(g, opt.key, tier);
+  g.runFlags.tierUpgrades = g.runFlags.tierUpgrades || {};
+  g.runFlags.tierUpgrades[tier] = (g.runFlags.tierUpgrades[tier] || 0) + 1;
+  noteTier(g, tier);
   g.pendingUpgrades = [];
   g.phase = 'playing';
   if (text) toast(g, text);
   return true;
 }
 
-function applyUpgrade(g, key) {
+function applyTierBonus(g, tier) {
+  const b = UPGRADE_TIER_BONUS[tier] || UPGRADE_TIER_BONUS.white;
+  if (b.score) addBonusScore(g, b.score);
+  if (b.bridge) {
+    const maxBridges = g.maxBridges || RULES.maxBridges;
+    g.bridgesTotal = Math.min(maxBridges, g.bridgesTotal + b.bridge);
+  }
+  if (b.queue) g.queueLimit = Math.min(RULES.maxQueueLimit, g.queueLimit + b.queue);
+  if (b.speed) g.speedMult = Math.min(RULES.maxSpeedMult, Math.round((g.speedMult + b.speed) * 100) / 100);
+  if (b.extraTrain && g.lines.length) {
+    let best = null;
+    for (const l of g.lines) if (!best || l.stations.length > best.stations.length) best = l;
+    if (best) best.trains.push(makeTrain(g, best));
+  }
+}
+
+function applyUpgrade(g, key, tier = 'white') {
+  if (!TIERS[tier]) tier = 'white';
+  const mag = upgradeMagnitude(key, tier);
+  const bonus = UPGRADE_TIER_BONUS[tier];
+  const suffix = tier !== 'white' ? `（${TIERS[tier].name}阶：${bonus.desc}）` : '';
+  let out = '';
   if (key === 'line') {
-    g.lineCap = Math.min(LINE_COLORS.length, g.lineCap + 1);
-    return '可以再画一条新线路了';
-  }
-  if (key === 'bridge') {
+    g.lineCap = Math.min(LINE_COLORS.length, g.lineCap + mag);
+    out = tier === 'white' ? '可以再画一条新线路了' : `线路额度 +${mag}（现 ${g.lineCap} 条）`;
+  } else if (key === 'bridge') {
     const maxBridges = g.maxBridges || RULES.maxBridges;
-    g.bridgesTotal = Math.min(maxBridges, g.bridgesTotal + 1);
-    return `多了一次跨河桥隧额度（${g.bridgesTotal}/${maxBridges}）`;
-  }
-  if (key === 'platform') {
-    g.queueLimit = Math.min(RULES.maxQueueLimit, g.queueLimit + 2);
-    return `所有站台扩容：候车上限提升到 ${g.queueLimit} 人`;
-  }
-  if (key === 'speed') {
-    g.speedMult = Math.min(RULES.maxSpeedMult, Math.round((g.speedMult + 0.15) * 100) / 100);
-    return `所有列车提速 15%（当前 ×${g.speedMult.toFixed(2)}）`;
-  }
-  if (key === 'hub') {
-    let best = null;
-    let bestScore = -Infinity;
-    for (const s of g.stations) {
-      if ((s.hubBonus || 0) >= 9) continue;
-      const transfer = linesAt(g, s.id).length;
-      const score = transfer * 12 + s.queue.length * 2 + s.overcrowd * 30 + (transfer >= 2 ? 20 : 0);
-      if (score > bestScore) {
-        bestScore = score;
-        best = s;
+    g.bridgesTotal = Math.min(maxBridges, g.bridgesTotal + mag);
+    out = `跨河桥隧额度 +${mag}（${g.bridgesTotal}/${maxBridges}）`;
+  } else if (key === 'platform') {
+    g.queueLimit = Math.min(RULES.maxQueueLimit, g.queueLimit + mag);
+    out = `所有站台扩容：候车上限 +${mag}（现 ${g.queueLimit} 人）`;
+  } else if (key === 'speed') {
+    g.speedMult = Math.min(RULES.maxSpeedMult, Math.round((g.speedMult + mag) * 100) / 100);
+    out = `所有列车提速 ${Math.round(mag * 100)}%（当前 ×${g.speedMult.toFixed(2)}）`;
+  } else if (key === 'hub') {
+    const targets = upgradeTargets(key, tier);
+    const got = [];
+    for (let n = 0; n < targets; n++) {
+      let best = null;
+      let bestScore = -Infinity;
+      for (const s of g.stations) {
+        if (got.includes(s.id)) continue;
+        if ((s.hubBonus || 0) >= 9) continue;
+        const transfer = linesAt(g, s.id).length;
+        const score = transfer * 12 + s.queue.length * 2 + s.overcrowd * 30 + (transfer >= 2 ? 20 : 0);
+        if (score > bestScore) {
+          bestScore = score;
+          best = s;
+        }
       }
+      if (!best) break;
+      best.hubBonus = Math.min(9, (best.hubBonus || 0) + mag);
+      best.hubCount = (best.hubCount || 0) + 1;
+      g.runFlags.hubPicks += 1;
+      got.push(best.id);
     }
-    if (!best) return '';
-    best.hubBonus = Math.min(9, (best.hubBonus || 0) + 3);
-    best.hubCount = (best.hubCount || 0) + 1;
-    g.runFlags.hubPicks += 1;
-    return `换乘枢纽落成：${SHAPE_NAMES[best.shape]}站候车上限 +3（现 ${g.queueLimit + best.hubBonus} 人）`;
-  }
-  if (!g.lines.length) {
+    if (!got.length) return '';
+    const first = g.stations.find((s) => s.id === got[0]);
+    out = `换乘枢纽落成：${SHAPE_NAMES[first.shape]}站等 ${got.length} 站候车上限 +${mag}`;
+  } else if (!g.lines.length) {
     const maxBridges = g.maxBridges || RULES.maxBridges;
-    g.bridgesTotal = Math.min(maxBridges, g.bridgesTotal + 1);
-    return '还没有线路，先获得一次跨河额度';
-  }
-  if (key === 'express') {
+    g.bridgesTotal = Math.min(maxBridges, g.bridgesTotal + Math.max(1, mag));
+    // 尚未建线时只折算桥隧额度，不给额外分数（避免空转得分）
+    return '还没有线路，先获得跨河桥隧额度';
+  } else if (key === 'express') {
+    const targets = upgradeTargets(key, tier);
+    const picked = [];
+    for (let n = 0; n < targets; n++) {
+      let best = null;
+      let bestScore = -Infinity;
+      for (const l of g.lines) {
+        if (picked.includes(l)) continue;
+        if ((l.express || 0) >= 3) continue;
+        const score = l.stations.length / Math.max(1, l.trains.length) / cityLineSpeed(g, l);
+        if (score > bestScore) {
+          bestScore = score;
+          best = l;
+        }
+      }
+      if (!best) break;
+      picked.push(best);
+      best.express = Math.min(3, (best.express || 0) + mag);
+      best.touched = ++g.touchCounter;
+      g.runFlags.expressPicks += 1;
+    }
+    if (!picked.length) return '';
+    out = picked.map((l) => `${LINE_COLORS[l.colorIndex].name}开行快车（该线速度 ×${lineSpeedMult(l).toFixed(2)}）`).join(' · ');
+  } else if (key === 'locomotive') {
     let best = null;
     let bestScore = -Infinity;
     for (const l of g.lines) {
-      if ((l.express || 0) >= 3) continue;
-      const score = l.stations.length / Math.max(1, l.trains.length) / cityLineSpeed(g, l);
+      const score = l.stations.length / (l.trains.length || 1);
       if (score > bestScore) {
         bestScore = score;
         best = l;
       }
     }
-    if (!best) return '';
-    best.express = (best.express || 0) + 1;
+    for (let n = 0; n < mag; n++) best.trains.push(makeTrain(g, best));
     best.touched = ++g.touchCounter;
-    g.runFlags.expressPicks += 1;
-    return `${LINE_COLORS[best.colorIndex].name}开行快车：该线速度 +20%（×${lineSpeedMult(best).toFixed(2)}）`;
-  }
-  if (key === 'locomotive') {
-    let best = null;
-    let bestScore = -Infinity;
-    for (const l of g.lines) {
-      const score = l.stations.length / l.trains.length;
-      if (score > bestScore) {
-        bestScore = score;
-        best = l;
-      }
-    }
-    best.trains.push(makeTrain(g, best));
-    best.touched = ++g.touchCounter;
-    return `${LINE_COLORS[best.colorIndex].name}加开了一列车`;
-  }
-  if (key === 'carriage') {
+    out = `${LINE_COLORS[best.colorIndex].name}加开了 ${mag} 列车`;
+  } else if (key === 'carriage') {
     let best = null;
     let bestScore = -Infinity;
     for (const l of g.lines) {
@@ -4050,11 +4758,13 @@ function applyUpgrade(g, key) {
         best = l;
       }
     }
-    best.carriages += 1;
+    best.carriages += mag;
     best.touched = ++g.touchCounter;
-    return `${LINE_COLORS[best.colorIndex].name}加挂了一节车厢`;
+    out = `${LINE_COLORS[best.colorIndex].name}加挂了 ${mag} 节车厢`;
   }
-  return '';
+  if (!out) return '';
+  if (g.lines.length) applyTierBonus(g, tier);
+  return out + suffix;
 }
 
 // ---------- 线路编辑 ----------
@@ -4820,6 +5530,8 @@ function passengerTypeDetail(typeId) {
       row('送达收益', `+${def.reward} 位${def.reward > 1 ? '（赶时间客送达计 +2）' : ''}`),
       row('目的地偏好', TYPE_BIAS[def.id] || '—'),
       row('识别标记', def.id === 'tourist' ? '蓝色 + 中心白点' : def.id === 'rush' ? '橙红 + 小闪电' : def.id === 'bulky' ? '紫色大形状 + 行李方块' : '深色实心形状'),
+      row('个体等阶', '每位乘客生成时额外抽取 白/绿/蓝/紫/金/红/彩 个体等阶（个体分布更稀有：白约76% / 绿17% / 蓝5% / 紫1.4% / 金0.3% / 红0.08% / 彩0.02%，随周数/幸运提升）'),
+      row('等阶效果', '绿：耐心×1.2；蓝：耐心×1.35、送达+1；紫：×1.5、+1、连送+1；金：×1.6、+3、连送+1；红：×1.8、+5、连送+2；彩：×2.2、+8、连送+3、合同×2'),
       row('说明', def.desc),
     ],
   };
@@ -4833,9 +5545,9 @@ function stationDetail(g, stationId) {
   const q = s.queue || [];
   const lines = g.lines.filter((l) => l.stations.includes(s.id));
   const byDest = new Map();
+  const rareList = [];
   for (const p of q) {
-    const def = PASSENGER_TYPES[p.type] || PASSENGER_TYPES.commuter;
-    const patience = p.patience != null ? p.patience : def.patience;
+    const patience = passengerPatience(p);
     const waited = Math.max(0, g.time - (p.born || 0));
     const left = patience - waited;
     if (!byDest.has(p.dest)) byDest.set(p.dest, { count: 0, minLeft: Infinity, impatient: 0 });
@@ -4843,6 +5555,11 @@ function stationDetail(g, stationId) {
     e.count += 1;
     e.minLeft = Math.min(e.minLeft, left);
     if (left < 0) e.impatient += 1;
+    const tr = passengerTierOf(p);
+    if (tierRank(tr) >= 4) {
+      const td = tierDef(tr);
+      rareList.push({ tier: tr, name: td.name, label: td.label, reward: passengerReward(p), dest: p.dest });
+    }
   }
   const rows = [
     row('车站类型', `${kind.name} · ${kind.desc}`),
@@ -4860,6 +5577,16 @@ function stationDetail(g, stationId) {
     rows.push(row('候车乘客', '暂无乘客候车'));
   }
   if (s.hubBonus) rows.push(row('换乘枢纽', `本站候车上限 +${s.hubBonus}（最多 +9）`));
+  if (rareList.length) {
+    const counts = new Map();
+    for (const r of rareList) {
+      const key = `${r.name}阶·${r.label}`;
+      counts.set(key, (counts.get(key) || 0) + 1);
+    }
+    rows.push(row('本站稀有乘客', `${rareList.length} 位：${[...counts].map(([k, n]) => `${k} ×${n}`).join(' · ')}（金/红/彩送达有揭示与额外奖励）`));
+  } else {
+    rows.push(row('本站稀有乘客', '暂无（紫/金/红/彩阶个体在此显示）'));
+  }
   const cityName = (CITIES[g.city] && CITIES[g.city].name) || g.city;
   return {
     kind: 'station',
@@ -4879,20 +5606,35 @@ function passengerDetail(g, stationId, passengerId) {
   if (!p) return null;
   const def = PASSENGER_TYPES[p.type] || PASSENGER_TYPES.commuter;
   const base = passengerTypeDetail(def.id);
-  const patience = p.patience != null ? p.patience : def.patience;
+  const tier = passengerTierOf(p);
+  const tDef = tierDef(tier);
+  const tr = passengerTraitOf(p);
+  const patience = passengerPatience(p);
+  const basePatience = p.patience != null ? p.patience : def.patience;
   const waited = Math.max(0, g.time - (p.born || 0));
   const left = patience - waited;
   const rows = [
+    row('个体等阶', `${tDef.name}阶 · ${tDef.label}（${tier === 'white' ? '基础个体' : tDef.rank >= 4 ? '稀有乘客' : '进阶个体'}）`),
+    row('等阶效果', tr.desc),
     row('目的形状', `${SHAPE_NAMES[p.dest] || p.dest}站（列车到同形状站时下车）`),
-    row('已等待 / 耐心', `${Math.floor(waited)}s / ${patience}s · ${left >= 0 ? `剩余 ${Math.ceil(left)}s` : '已焦躁（加速拥挤 +10%）'}`),
+    row(
+      '已等待 / 耐心',
+      `${Math.floor(waited)}s / ${basePatience === patience ? `${patience}s` : `${basePatience}s×${tr.patienceMult}=${patience}s`} · ${left >= 0 ? `剩余 ${Math.ceil(left)}s` : '已焦躁（加速拥挤 +10%）'}`,
+    ),
     ...base.rows.slice(0, 4),
+    row('送达积分与连送', `+${passengerReward(p)} 分 · 连送额外 +${p.comboBonus != null ? p.comboBonus : tr.comboBonus} · 合同进度 +${p.contractCount != null ? p.contractCount : tr.contractCount}`),
+    row('来源', `乘客生成时按个体等阶权重抽取（${passengerTierOddsText(g)}）；紫+为稀有乘客，金/红/彩出现/送达会揭示横幅`),
   ];
   return {
     ...base,
     kind: 'passenger',
     eyebrow: '乘客详情',
     title: `${def.name} → ${SHAPE_NAMES[p.dest] || p.dest}站`,
-    sub: `${SHAPE_NAMES[s.shape] || s.shape}站候车 · 编号 #${p.id}`,
+    sub: `${SHAPE_NAMES[s.shape] || s.shape}站候车 · 编号 #${p.id} · ${tDef.name}阶${tDef.label}`,
+    tier,
+    tierName: tDef.name,
+    tierLabel: tDef.label,
+    color: tDef.color,
     icon: { text: TYPE_ICON[def.id] || '乘', color: def.color },
     rows,
   };
@@ -5038,13 +5780,16 @@ function hudDetail(g, key) {
     const cs = contractStatus(g);
     if (cs.active) {
       return {
-        kind: 'hud', eyebrow: '本周运营合同', title: cs.title, sub: cs.desc,
+        kind: 'hud', eyebrow: '本周运营合同', title: `${cs.title}（${cs.tierName}阶·${cs.tierLabel}）`, sub: cs.desc,
         icon: { text: '同', color: cs.color || '#20242a' },
         rows: [
+          row('合同等阶', `${cs.tierName}阶 · ${cs.tierLabel}（参考概率 ${formatPct(cs.prob || 0)}）`),
           row('合同内容', cs.desc),
           row('当前进度', `${cs.progressText}${cs.done ? ' · 已完成' : cs.failed ? ' · 本周未完成' : ''}`),
           row('完成奖励', cs.rewardText),
+          row('完整效果', `${cs.desc}；完成后获得「${cs.rewardText}」${cs.tierRank >= 5 ? '（高阶大奖）' : cs.tierRank >= 4 ? '（紫+额外加成）' : ''}`),
           row('持续时间', `第 ${g.week} 周内有效；每周开始可重新三选一`),
+          row('来源', '每周开始按周数与幸运加权抽取等阶；彩阶固定为独有的「奇迹庆典」'),
           row('说明', '完成即触发奖励与庆祝反馈；合同不占用线路/升级额度'),
         ],
       };
@@ -5054,8 +5799,10 @@ function hudDetail(g, key) {
       kind: 'hud', eyebrow: '本周运营合同', title: '待选择运营合同', sub: '每周开始三选一，持续本周',
       icon: { text: '同', color: '#20242a' },
       rows: [
-        row('可选合同', opts.length ? opts.map((o) => `${o.title}（${o.desc}）`).join(' / ') : '—'),
-        row('奖励', '赶时间/环线/游客为分数奖金，平安运营为下周桥隧 +1'),
+        row('可选合同', opts.length ? opts.map((o) => `[${tierDef(o.tier).name}阶] ${o.title}（${o.desc} → ${o.rewardText}）`).join(' / ') : '—'),
+        row('等阶概率', tierOddsText(g)),
+        row('奖励', '等阶越高目标越高、奖励越强；紫+额外送桥隧，彩阶「奇迹庆典」给巨量分数+桥隧+全车提速'),
+        row('来源', '每周按权重抽取（随周数/幸运提升）；第 1 周必含白阶平安运营'),
         row('说明', '开局或新一周弹出合同面板，点击卡片或按 1/2/3 选择'),
       ],
     };
@@ -5082,45 +5829,60 @@ function upgradeDetail(g, opt) {
   const key = typeof opt === 'string' ? opt : opt && opt.key;
   const info = UPGRADE_INFO[key];
   if (!info) return null;
+  const tier = (opt && opt.tier) || 'white';
+  const tDef = tierDef(tier);
+  const mag = upgradeMagnitude(key, tier);
+  const targetCount = upgradeTargets(key, tier);
+  const bonus = UPGRADE_TIER_BONUS[tier] || UPGRADE_TIER_BONUS.white;
   const maxBridges = g.maxBridges || RULES.maxBridges;
   const trains = g.lines.reduce((n, l) => n + l.trains.length, 0);
   const carriages = g.lines.reduce((n, l) => n + l.carriages, 0);
-  const rows = [row('效果说明', info.copy)];
+  const rows = [
+    row('等阶', `${tDef.name}阶 · ${tDef.label}（出现概率 ${formatPct(tierPercent(g, tier))}）`),
+    row('效果说明', info.copy),
+  ];
   if (key === 'line') {
-    rows.unshift(row('线路额度', `${g.lineCap} → ${Math.min(LINE_COLORS.length, g.lineCap + 1)} 条（当前 ${g.lines.length} 条已建）`));
+    rows.unshift(row('线路额度', `${g.lineCap} → ${Math.min(LINE_COLORS.length, g.lineCap + mag)} 条（当前 ${g.lines.length} 条已建）`));
     rows.push(row('说明', '线路额度决定可同时运营的线路数；还需从车站拖线实际建线'));
   } else if (key === 'locomotive') {
-    rows.unshift(row('现有列车', `${trains} 列 → ${trains + 1} 列（自动加在最繁忙线路；${g.lines.length ? g.lines.map((l) => `${lineLabel(l).label} ${l.trains.length}`).join(' / ') : '暂无线路'}）`));
-    rows.push(row('说明', '自动选择“站数 ÷ 列车数”最高的最繁忙线路加开 1 列车；该线每列基础满载 6 人（+车厢）'));
+    rows.unshift(row('现有列车', `${trains} 列 → ${trains + mag} 列（自动加在最繁忙线路；${g.lines.length ? g.lines.map((l) => `${lineLabel(l).label} ${l.trains.length}`).join(' / ') : '暂无线路'}）`));
+    rows.push(row('说明', '自动选择“站数 ÷ 列车数”最高的最繁忙线路加开列车；每列基础满载 6 人（+车厢）'));
   } else if (key === 'carriage') {
-    rows.unshift(row('现有车厢', `${carriages} 节 → ${carriages + 1} 节（每节 +${RULES.carriageCapacity} 人满载）`));
-    rows.push(row('说明', '自动加挂到“站数 × 列车数 ÷ (1+车厢)”最高的最长线路，该线每列车满载 +6 人'));
+    rows.unshift(row('现有车厢', `${carriages} 节 → ${carriages + mag} 节（每节 +${RULES.carriageCapacity} 人满载）`));
+    rows.push(row('说明', '自动加挂到“站数 × 列车数 ÷ (1+车厢)”最高的最长线路'));
   } else if (key === 'bridge') {
-    rows.unshift(row('桥隧额度', `${g.bridgesTotal} → ${Math.min(maxBridges, g.bridgesTotal + 1)} / ${maxBridges}（已用 ${g.bridgesUsed}）`));
-    rows.push(row('说明', '多 1 次跨河/穿山/跨港湾额度；取下端点改线会自动退还'));
+    rows.unshift(row('桥隧额度', `${g.bridgesTotal} → ${Math.min(maxBridges, g.bridgesTotal + mag)} / ${maxBridges}（已用 ${g.bridgesUsed}）`));
+    rows.push(row('说明', '多出跨河/穿山/跨港湾额度；取下端点改线会自动退还'));
   } else if (key === 'platform') {
-    rows.unshift(row('候车上限', `${g.queueLimit} → ${Math.min(RULES.maxQueueLimit, g.queueLimit + 2)} 人/站（上限 ${RULES.maxQueueLimit}）`));
-    rows.push(row('说明', '全体车站基础候车上限 +2，超过上限才会累积拥挤；换乘枢纽再额外 +3'));
+    rows.unshift(row('候车上限', `${g.queueLimit} → ${Math.min(RULES.maxQueueLimit, g.queueLimit + mag)} 人/站（上限 ${RULES.maxQueueLimit}）`));
+    rows.push(row('说明', '全体车站基础候车上限提升，超过上限才会累积拥挤；换乘枢纽再额外增加'));
   } else if (key === 'speed') {
-    const next = Math.min(RULES.maxSpeedMult, Math.round((g.speedMult + 0.15) * 100) / 100);
+    const next = Math.min(RULES.maxSpeedMult, Math.round((g.speedMult + mag) * 100) / 100);
     rows.unshift(row('列车速度', `×${g.speedMult.toFixed(2)} → ×${next.toFixed(2)}（上限 ×${RULES.maxSpeedMult}）`));
-    rows.push(row('说明', '所有线路列车速度 +15%，站间耗时按比例缩短'));
+    rows.push(row('说明', `所有线路列车速度 +${Math.round(mag * 100)}%，站间耗时按比例缩短`));
   } else if (key === 'hub') {
     const hubs = g.stations.filter((s) => s.hubBonus).length;
-    rows.unshift(row('换乘枢纽', `当前 ${hubs} 个 → 最繁忙车站上限再 +3（单站最多 +9 候车容量）`));
-    rows.push(row('说明', '自动选最繁忙车站设立枢纽：该站候车上限 +3，图上出现蓝色虚线环'));
+    rows.unshift(row('换乘枢纽', `当前 ${hubs} 个 → 最繁忙 ${targetCount} 座车站上限各 +${mag}（单站最多 +9 候车容量）`));
+    rows.push(row('说明', '自动选最繁忙车站设立枢纽：该站候车上限提升，图上出现蓝色虚线环'));
   } else if (key === 'express') {
     const ex = g.lines.filter((l) => (l.express || 0) > 0).length;
-    rows.unshift(row('快车线路', `当前 ${ex} 条 → 最繁忙线路再 +1 级（同线最多叠加 ×1.6，即 3 级）`));
-    rows.push(row('说明', '自动选最繁忙线路开行快车：该线列车速度 +20%，线路变白色虚线'));
+    rows.unshift(row('快车线路', `当前 ${ex} 条 → 最繁忙 ${targetCount} 条线路再 +${mag} 级（同线最多叠加 ×1.6，即 3 级）`));
+    rows.push(row('说明', '自动选最繁忙线路开行快车：该线列车速度每级 +20%，线路变白色虚线'));
   }
+  rows.push(row('完整效果', `${upgradePrimaryText(key, tier)}${tier !== 'white' ? `；额外加成：${bonus.desc}` : '；无额外加成'}`));
+  rows.push(row('额外加成', tier === 'white' ? '无（白阶仅基础效果）' : `${bonus.label}：${bonus.desc}`));
+  rows.push(row('来源', '每周升级三选一按权重抽取（白/绿/蓝/紫/金/红/彩，随周数与幸运提升）；紫+附带额外加成'));
   return {
     kind: 'upgrade',
     upgradeKey: key,
+    tier,
+    tierName: tDef.name,
+    tierLabel: tDef.label,
+    color: tDef.color,
     eyebrow: '升级详情',
-    title: info.title,
-    sub: info.copy,
-    icon: { text: info.title[0], color: '#20242a' },
+    title: `${info.title} · ${tDef.name}阶`,
+    sub: `${tDef.name}阶·${tDef.label} · ${info.copy}`,
+    icon: { text: info.title[0], color: tDef.color },
     rows,
   };
 }
@@ -5827,11 +6589,41 @@ function drawQueue(ctx, g, s, t) {
     const py = s.y - 4.5 + row * dy;
     const type = PTYPE_COLORS[p.type] ? p.type : 'commuter';
     const color = PTYPE_COLORS[type];
-    const impatient = p.patience != null && age > p.patience;
+    const impatient = age > passengerPatience(p);
     const size = type === 'bulky' ? 5.8 : 4.9;
+    const tier = passengerTierOf(p);
+    const rank = tierRank(tier);
     ctx.save();
     ctx.translate(px, py);
     ctx.scale(sc, sc);
+    if (rank >= 3) {
+      // 1.5.0 个体等阶：蓝/紫/金/红/彩乘客带等阶色环，彩阶用渐变描边
+      const td = TIERS[tier];
+      const rr = size + 2.6;
+      ctx.beginPath();
+      ctx.arc(0, 0, rr, 0, Math.PI * 2);
+      if (tier === 'rainbow') {
+        const gd = ctx.createLinearGradient(-rr, -rr, rr, rr);
+        gd.addColorStop(0, '#e2402f');
+        gd.addColorStop(0.25, '#f0b322');
+        gd.addColorStop(0.5, '#2f9e5b');
+        gd.addColorStop(0.75, '#1f74c8');
+        gd.addColorStop(1, '#b44ed1');
+        ctx.strokeStyle = gd;
+        ctx.lineWidth = 1.8;
+        ctx.shadowColor = td.color;
+        ctx.shadowBlur = 4;
+      } else {
+        ctx.strokeStyle = td.color;
+        ctx.lineWidth = rank >= 5 ? 1.7 : 1.2;
+        if (rank >= 5) {
+          ctx.shadowColor = td.color;
+          ctx.shadowBlur = 3.5;
+        }
+      }
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+    }
     shapePath(ctx, p.dest, size);
     ctx.fillStyle = color;
     ctx.fill();
@@ -6325,6 +7117,23 @@ function createSfx(opts) {
       [659, 784, 988, 1319].forEach((f, i) => tone(t + i * 0.075, f, 0.13, 'sine', 0.28));
       tone(t + 0.3, 1568, 0.2, 'triangle', 0.18);
     },
+    // 1.5.0 高阶揭示专属音效（金/红/彩各不同，不阻塞流程）
+    tierGold: (t) => {
+      [784, 988, 1175, 1568].forEach((f, i) => tone(t + i * 0.055, f, 0.12, 'triangle', 0.27));
+      tone(t + 0.24, 2093, 0.16, 'sine', 0.14);
+    },
+    tierRed: (t) => {
+      tone(t, 196, 0.16, 'sawtooth', 0.12, 392);
+      [523, 659, 880, 1109, 1319].forEach((f, i) => tone(t + 0.04 + i * 0.055, f, 0.14, 'triangle', 0.27));
+      tone(t + 0.34, 1760, 0.2, 'sine', 0.18);
+    },
+    tierRainbow: (t) => {
+      [523, 659, 784, 988, 1175, 1568].forEach((f, i) => {
+        tone(t + i * 0.05, f, 0.13, i % 2 ? 'sine' : 'triangle', 0.25);
+        tone(t + i * 0.05, f * 2, 0.08, 'sine', 0.09);
+      });
+      tone(t + 0.34, 2093, 0.24, 'sine', 0.16, 2637);
+    },
   };
 
   function play(name, playOpts) {
@@ -6437,6 +7246,12 @@ const ui = {
   overWeek: el('over-week'),
   overNew: el('over-newbest'),
   overAch: el('over-ach'),
+  overTier: el('over-tier'),
+  revealBanner: el('reveal-banner'),
+  revealIcon: el('reveal-icon'),
+  revealText: el('reveal-text'),
+  contractOdds: el('contract-odds'),
+  upgradeOdds: el('upgrade-odds'),
   paused: el('paused'),
   btnPause: el('btn-pause'),
   btnRestart: el('btn-restart'),
@@ -6513,8 +7328,41 @@ const sfx = createSfx({
     frenzy: 300,
     contract: 200,
     contractDone: 400,
+    tierGold: 450,
+    tierRed: 450,
+    tierRainbow: 450,
   },
 });
+
+function tierSfxName(tier) {
+  return tier === 'rainbow' ? 'tierRainbow' : tier === 'red' ? 'tierRed' : tier === 'gold' ? 'tierGold' : '';
+}
+
+let revealTimer = 0;
+let lastReveal = null;
+function showReveal(tier, text) {
+  if (!ui.revealBanner) return;
+  const td = tierDef(tier);
+  if (td.rank < 5) return;
+  lastReveal = { tier: td.id, name: td.name, label: td.label, text, at: performance.now() };
+  ui.revealBanner.hidden = false;
+  ui.revealBanner.className = `reveal-banner tier-${td.id}`;
+  ui.revealBanner.style.setProperty('--tier', td.color);
+  if (ui.revealIcon) ui.revealIcon.textContent = td.id === 'rainbow' ? '✦' : td.id === 'red' ? '❖' : '★';
+  if (ui.revealText) ui.revealText.textContent = text;
+  ui.revealBanner.classList.remove('show');
+  void ui.revealBanner.offsetWidth;
+  ui.revealBanner.classList.add('show');
+  clearTimeout(revealTimer);
+  revealTimer = setTimeout(() => {
+    if (ui.revealBanner) {
+      ui.revealBanner.hidden = true;
+      ui.revealBanner.classList.remove('show');
+    }
+  }, 1900);
+  const sfxName = tierSfxName(td.id);
+  if (sfxName) sfx.play(sfxName);
+}
 
 function syncSoundBtn() {
   if (!ui.btnSound) return;
@@ -6907,22 +7755,29 @@ function startDaily() {
 
 // ---------- 1.4.0 每周运营合同面板 ----------
 
+let lastContractReveal = '';
 function buildContractOptions() {
   if (!ui.contractOptions || !game || !game.contractOffer) return;
   const offer = game.contractOffer;
   ui.contractsTitle.textContent = `第 ${game.week} 周 · 选择运营合同`;
+  if (ui.contractOdds) ui.contractOdds.textContent = `等阶概率（随周数/幸运提升）：${tierOddsText(game)}`;
   ui.contractOptions.innerHTML = '';
   offer.options.forEach((opt, i) => {
-    const def = CONTRACTS[opt.id] || opt;
+    const def = opt;
+    const tier = tierDef(def.tier);
+    const prob = formatPct(tierPercent(game, tier.id));
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'contract-card';
+    btn.className = `contract-card tier-${tier.id}`;
     btn.dataset.contract = def.id;
+    btn.dataset.tier = tier.id;
+    btn.dataset.prob = prob;
     btn.dataset.choice = String(i);
-    btn.style.setProperty('--c', def.color || '#20242a');
+    btn.style.setProperty('--c', tier.color);
     btn.innerHTML =
-      `<span class="contract-ic">${CONTRACT_ICONS[def.id] || '同'}</span>` +
-      `<span class="contract-body"><strong>${def.title}</strong><small>${def.desc}</small><em>奖励：${def.rewardText}</em></span>` +
+      `<span class="contract-ic">${CONTRACT_ICONS[def.id] || '奇'}</span>` +
+      `<span class="contract-body"><span class="tier-tag tier-${tier.id}">${tier.name}阶 · ${tier.label} · ${prob}</span>` +
+      `<strong>${def.title}</strong><small>${def.desc}</small><em>奖励：${def.rewardText}</em></span>` +
       `<kbd>${i + 1}</kbd>`;
     btn.addEventListener('click', () => {
       if (performance.now() < suppressClickUntil) return;
@@ -6938,6 +7793,14 @@ function openContractOffer() {
   pointerCancel(game);
   buildContractOptions();
   ui.contracts.hidden = false;
+  const top = game.contractOffer.options.reduce((best, o) => (tierRank(o.tier) > tierRank(best.tier) ? o : best), game.contractOffer.options[0] || { tier: 'white' });
+  const key = `${game.week}|${top.tier}|${top.id}`;
+  if (tierRank(top.tier) >= 5 && key !== lastContractReveal) {
+    lastContractReveal = key;
+    const td = tierDef(top.tier);
+    showReveal(td.id, `${td.name}阶合同出现 · ${top.title}`);
+    spawnBurst(game.W / 2, game.H * 0.28, td.color, top.tier === 'rainbow' ? 30 : 22, 1.15);
+  }
   return true;
 }
 
@@ -6964,13 +7827,17 @@ function ensureContractModal() {
 }
 
 function chooseContractWithSfx(g, index) {
-  if (!g || !chooseContract(g, index)) return false;
+  if (!g || !g.contractOffer) return false;
+  const picked = g.contractOffer.options[index];
+  if (!picked || !chooseContract(g, index)) return false;
   sfx.play('contract');
   closeContractOffer();
   if (g.contract) {
-    const def = CONTRACTS[g.contract.id];
-    floats.push({ x: g.W / 2, y: g.H * 0.34, text: `本周合同：${def.title}`, t: 0, life: 1.25, color: def.color || '#20242a', size: 18 });
-    spawnBurst(g.W / 2, g.H * 0.34, def.color || '#f0b322', 14, 0.9);
+    const def = CONTRACTS[g.contract.id] || g.contract;
+    const td = tierDef(g.contract.tier);
+    floats.push({ x: g.W / 2, y: g.H * 0.34, text: `${td.name}阶合同：${g.contract.title || def.title}`, t: 0, life: 1.25, color: td.color || '#20242a', size: 18 });
+    spawnBurst(g.W / 2, g.H * 0.34, td.color || '#f0b322', td.rank >= 5 ? 24 : 14, td.rank >= 5 ? 1.15 : 0.9);
+    if (td.rank >= 5) showReveal(td.id, `${td.name}阶合同已签 · ${g.contract.title || def.title}`);
   }
   render();
   syncUI();
@@ -7519,9 +8386,16 @@ if (ui.btnSound) {
 }
 
 function chooseUpgradeWithSfx(g, index) {
+  const opt = g && g.pendingUpgrades ? g.pendingUpgrades[index] : null;
   const ok = chooseUpgrade(g, index);
   if (ok) {
     sfx.play('upgrade');
+    const td = tierDef(opt && opt.tier);
+    if (opt && td.rank >= 5) {
+      showReveal(td.id, `${td.name}阶升级 · ${opt.title}`);
+      spawnBurst(g.W / 2, g.H * 0.32, td.color, td.id === 'rainbow' ? 30 : 22, 1.1);
+      floats.push({ x: g.W / 2, y: g.H * 0.4, text: `${td.name}阶升级：${opt.title}`, t: 0, life: 1.25, color: td.color, size: 18 });
+    }
     render();
     syncUI();
   }
@@ -7530,19 +8404,30 @@ function chooseUpgradeWithSfx(g, index) {
 
 // ---------- 界面同步 ----------
 
+let lastUpgradeReveal = '';
 function buildUpgrade() {
   const g = game;
   ui.upgradeTitle.textContent = `第 ${g.week} 周`;
-  ui.upgradeSub.textContent = `上周送达 ${g.lastWeekDelivered} 位乘客，选择一项升级`;
+  const chestText = g.lastChest ? ` · 上周宝箱 ${g.lastChest.tierName}阶（${g.lastChest.text}）` : '';
+  ui.upgradeSub.textContent = `上周送达 ${g.lastWeekDelivered} 位乘客${chestText}，选择一项升级`;
+  if (ui.upgradeOdds) ui.upgradeOdds.textContent = `等阶概率（随周数/幸运提升）：${tierOddsText(g)}`;
   ui.upgradeOptions.innerHTML = '';
   g.pendingUpgrades.forEach((opt, i) => {
+    const tier = tierDef(opt.tier);
+    const prob = formatPct(tierPercent(g, tier.id));
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'upgrade-card';
+    btn.className = `upgrade-card tier-${tier.id}`;
     btn.dataset.choice = String(i);
+    btn.dataset.tier = tier.id;
+    btn.dataset.prob = prob;
+    btn.style.setProperty('--c', tier.color);
     btn.innerHTML =
       `<span class="upgrade-art">${UPGRADE_ICONS[opt.key] || ''}</span>` +
-      `<span class="upgrade-text"><strong>${opt.title}</strong><small>${opt.copy}</small></span>` +
+      `<span class="upgrade-text"><span class="tier-tag tier-${tier.id}">${tier.name}阶 · ${tier.label} · ${prob}</span>` +
+      `<strong>${opt.title}</strong><small>${opt.copy}</small>` +
+      (tier.rank > 1 && opt.bonusText ? `<em class="upgrade-bonus">额外：${opt.bonusText}</em>` : '') +
+      `</span>` +
       `<kbd>${i + 1}</kbd>`;
     btn.addEventListener('click', () => {
       if (performance.now() < suppressClickUntil) return;
@@ -7551,6 +8436,14 @@ function buildUpgrade() {
     bindTrigger(btn, () => upgradeDetail(game, opt));
     ui.upgradeOptions.appendChild(btn);
   });
+  const top = g.pendingUpgrades.reduce((best, o) => (tierRank(o.tier) > tierRank(best.tier) ? o : best), g.pendingUpgrades[0] || { tier: 'white' });
+  const key = `${g.week}|${top.tier}|${top.key}`;
+  if (tierRank(top.tier) >= 5 && key !== lastUpgradeReveal) {
+    lastUpgradeReveal = key;
+    const td = tierDef(top.tier);
+    showReveal(td.id, `${td.name}阶升级出现 · ${top.title}`);
+    spawnBurst(g.W / 2, g.H * 0.3, td.color, td.id === 'rainbow' ? 30 : 22, 1.15);
+  }
 }
 
 function recordGameOver() {
@@ -7608,11 +8501,18 @@ function syncUI() {
   }
   if (ui.contractText && ui.contractChip) {
     const cs = contractStatus(g);
-    ui.contractText.textContent = cs.active ? `${cs.short} ${cs.progressText}` : cs.offer ? `${cs.short} ${cs.progressText}` : '—';
+    const ct = cs.active ? `${cs.tierName}·` : '';
+    ui.contractText.textContent = cs.active ? `${ct}${cs.short} ${cs.progressText}` : cs.offer ? `${cs.short} ${cs.progressText}` : '—';
     ui.contractChip.classList.toggle('done', !!cs.done);
     ui.contractChip.classList.toggle('failed', !!cs.failed);
     ui.contractChip.classList.toggle('offer', !!cs.offer);
-    ui.contractChip.title = cs.active ? `${cs.title}：${cs.desc} · ${cs.progressText} · 奖励 ${cs.rewardText}` : cs.offer ? '待选择本周运营合同' : '本周运营合同';
+    if (cs.active) ui.contractChip.dataset.tier = cs.tier;
+    else delete ui.contractChip.dataset.tier;
+    ui.contractChip.title = cs.active
+      ? `${cs.tierName}阶·${cs.title}：${cs.desc} · ${cs.progressText} · 奖励 ${cs.rewardText}`
+      : cs.offer
+        ? '待选择本周运营合同（长按看等阶与概率）'
+        : '本周运营合同';
   }
   ui.chipBridges.parentElement.classList.toggle('warn', g.bridgesTotal - g.bridgesUsed <= 0);
   if (ui.btnSpeed) ui.btnSpeed.textContent = g.rate === 2 ? '2×' : '1×';
@@ -7656,7 +8556,7 @@ function syncUI() {
   for (const id of [...crowdWarn.keys()]) if (!crowdedNow.has(id)) crowdWarn.delete(id);
   ui.upgrade.hidden = phase !== 'upgrade';
   if (phase === 'upgrade') {
-    const key = `${g.week}|${g.pendingUpgrades.map((o) => o.key).join(',')}`;
+    const key = `${g.week}|${g.pendingUpgrades.map((o) => `${o.key}:${o.tier || 'white'}`).join(',')}`;
     if (key !== upgradeKey) {
       upgradeKey = key;
       buildUpgrade();
@@ -7676,7 +8576,23 @@ function syncUI() {
       (st ? ` · ${SHAPE_NAMES[st.shape]}站拥挤瘫痪` : '') +
       (g.goalDone ? ' · 客流目标达成' : '') +
       (g.combo && g.combo.best >= 10 ? ` · 最高连送 ×${g.combo.best}` : '') +
-      (g.contractsDone ? ` · 合同完成 ${g.contractsDone}` : '');
+      (g.contractsDone ? ` · 合同完成 ${g.contractsDone}` : '') +
+      (g.luck ? ` · 幸运 ${g.luck}` : '');
+    if (ui.overTier) {
+      const rare = g.runFlags.rareByTier || {};
+      const parts = TIER_ORDER.filter((t) => rare[t]).map((t) => {
+        const td = tierDef(t);
+        return `<span class="tier-tag tier-${td.id}">${td.name}阶稀有 ×${rare[t]}</span>`;
+      });
+      const bt = tierDef(g.runFlags.bestTier);
+      const bestChest = (g.chests || []).reduce((b, c) => (tierRank(c.tier) > tierRank(b.tier || 'white') ? c : b), { tier: 'white', text: '—' });
+      const chestTd = tierDef(bestChest.tier);
+      ui.overTier.innerHTML =
+        `<span class="tier-tag tier-${bt.id}">本局最高等阶：${bt.name}阶·${bt.label}</span>` +
+        (parts.length ? parts.join(' ') : '<span class="tier-tag tier-white">稀有乘客：无</span>') +
+        `<span class="tier-tag tier-${chestTd.id}">最佳宝箱：${chestTd.name}阶 ${bestChest.text || ''}</span>`;
+      ui.overTier.hidden = false;
+    }
     ui.overNew.hidden = !g.newBest;
     if (lastUnlocks.length) {
       const names = lastUnlocks.map((id) => {
@@ -7720,29 +8636,53 @@ function handleContractDoneEvent(e) {
   sfx.play('contractDone');
 }
 
+const PASSENGER_TIER_LABEL = { gold: '金阶贵宾', red: '红阶要客', rainbow: '彩阶之星' };
+
 function pumpEvents(dt) {
-  // 送达飘字 / 连击 / 合同完成 / 新一周的粒子与飘字
+  // 送达飘字 / 连击 / 合同完成 / 等阶揭示 / 每周宝箱 / 新一周的粒子与飘字
   if (game.events.length) {
     let delivered = 0;
     for (const e of game.events) {
       if (e.type === 'delivered') {
         delivered += 1;
+        const td = tierDef(e.tier);
+        const high = td.rank >= 5;
         floats.push({
           x: e.x,
           y: e.y - 12,
           text: `+${e.reward || 1}`,
           t: 0,
-          life: 0.8,
-          color: (e.reward || 1) > 1 ? '#d9531e' : '#2f9e5b',
-          size: (e.reward || 1) > 1 ? 17 : 15,
+          life: high ? 1.05 : 0.8,
+          color: high ? td.color : (e.reward || 1) > 1 ? '#d9531e' : '#2f9e5b',
+          size: high ? 19 : (e.reward || 1) > 1 ? 17 : 15,
         });
-        spawnBurst(e.x, e.y, (e.reward || 1) > 1 ? '#d9531e' : '#2f9e5b', 3, 0.55);
+        spawnBurst(e.x, e.y, high ? td.color : (e.reward || 1) > 1 ? '#d9531e' : '#2f9e5b', high ? 18 : 3, high ? 1.05 : 0.55);
+        if (high) {
+          showReveal(td.id, `${PASSENGER_TIER_LABEL[td.id] || td.name + '阶乘客'}送达！+${e.reward || 1} 分`);
+        }
+      } else if (e.type === 'tierReveal') {
+        const td = tierDef(e.tier);
+        if (td.rank >= 5) {
+          const name = PASSENGER_TIER_LABEL[td.id] || `${td.name}阶乘客`;
+          floats.push({ x: e.x, y: e.y - 18, text: `${name}现身！`, t: 0, life: 1.2, color: td.color, size: 18 });
+          spawnBurst(e.x, e.y, td.color, td.id === 'rainbow' ? 26 : 18, 1.05);
+          showReveal(td.id, `${name}现身 · 送达有额外奖励`);
+        }
+      } else if (e.type === 'chest') {
+        const td = tierDef(e.tier);
+        const high = td.rank >= 5;
+        floats.push({ x: e.x, y: e.y - 58, text: `每周宝箱 · ${td.name}阶 ${e.text || ''}`, t: 0, life: 1.35, color: td.color, size: high ? 19 : 16 });
+        spawnBurst(e.x, e.y, td.color, high ? 26 : 14, high ? 1.2 : 0.95);
+        if (high) showReveal(td.id, `${td.name}阶宝箱开启 · ${e.text || ''}`);
+        else sfx.play('contract');
       } else if (e.type === 'combo') {
         handleComboEvent(e);
       } else if (e.type === 'comboBreak') {
         if (e.count >= 10) floats.push({ x: game.W / 2, y: game.H / 2 - 44, text: `连送中断 ×${e.count}`, t: 0, life: 0.9, color: '#5a636e', size: 14 });
       } else if (e.type === 'contractDone') {
         handleContractDoneEvent(e);
+        const td = tierDef(e.tier);
+        if (td.rank >= 5) spawnBurst(e.x, e.y, td.color, 18, 1.05);
       } else if (e.type === 'week') {
         floats.push({ x: e.x, y: e.y - 34, text: `第 ${e.week} 周`, t: 0, life: 1.1, color: '#20242a', size: 22 });
         spawnBurst(e.x, e.y, '#f0b322', 22, 1.1);
@@ -7889,6 +8829,15 @@ window.__metro = {
   },
   get floats() {
     return floats.length;
+  },
+  get lastReveal() {
+    return lastReveal;
+  },
+  tierWeights() {
+    return tierWeights(game);
+  },
+  tierOddsText() {
+    return tierOddsText(game);
   },
   stationDetail(id) {
     return stationDetail(game, id);

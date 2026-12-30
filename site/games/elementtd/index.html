@@ -1094,6 +1094,116 @@ canvas.ach-badge, canvas.tl-badge { width: 40px; height: 40px; flex: none; borde
 @keyframes bossBannerFade { to { opacity: 0; } }
 #app[data-skin="neon"] .chip.combo { background: rgba(201, 137, 26, 0.24); color: #f0c262; }
 #app[data-skin="neon"] .chip.storm { background: rgba(232, 164, 23, 0.24); color: #ffd27a; }
+
+/* ============================================================
+   1.3.0 通用七等阶：白 < 绿 < 蓝 < 紫 < 金 < 红 < 彩
+   ============================================================ */
+.rank-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1.4px solid currentColor;
+  font-size: 9.5px;
+  font-weight: 900;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.rank-chip.rank-white { color: #5b626b; background: #eef0f3; }
+.rank-chip.rank-green { color: #1f6f40; background: #e7f4ec; }
+.rank-chip.rank-blue { color: #184a9e; background: #e7effc; }
+.rank-chip.rank-purple { color: #653aa0; background: #f0e9fa; }
+.rank-chip.rank-gold { color: #8e5f0e; background: #fbf2dd; }
+.rank-chip.rank-red { color: #9f241a; background: #fbe6e3; }
+.rank-chip.rank-rainbow { color: #fff; background: linear-gradient(135deg, #e2402f, #e8a417, #2f9e5b, #1f5fc8, #8657c9); border-color: #7a2d7a; }
+
+.reward-card.rank-card { border-width: 2.2px; border-color: #7b828c; }
+.reward-card.rank-white { border-color: #7b828c; background: #f7f8f9; }
+.reward-card.rank-green { border-color: #2f9e5b; background: #f1faf4; box-shadow: 0 2px 0 rgba(47, 158, 91, 0.25); }
+.reward-card.rank-blue { border-color: #1f5fc8; background: #eff5ff; box-shadow: 0 2px 0 rgba(31, 95, 200, 0.25); }
+.reward-card.rank-purple { border-color: #8657c9; background: #f7f2fd; box-shadow: 0 2px 0 rgba(134, 87, 201, 0.28); }
+.reward-card.rank-gold { border-color: #c9891a; background: #fff8e6; box-shadow: 0 0 0 2px rgba(201, 137, 26, 0.22), 0 3px 0 rgba(201, 137, 26, 0.3); }
+.reward-card.rank-red { border-color: #d93a2b; background: #fff0ed; box-shadow: 0 0 0 2px rgba(217, 58, 43, 0.22), 0 3px 0 rgba(217, 58, 43, 0.3); }
+.reward-card.rank-rainbow { border-color: #e2601f; background: linear-gradient(135deg, #fff0ed, #fff8e6, #f1faf4, #eff5ff, #f7f2fd); box-shadow: 0 0 0 2px rgba(226, 96, 31, 0.25), 0 3px 0 rgba(134, 87, 201, 0.28); }
+.reward-card.rank-card .rc-name { flex-wrap: wrap; row-gap: 2px; }
+.reward-card .rc-rankline { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 3px; font-size: 9px; font-weight: 800; color: var(--ink-3); }
+.reward-odds { margin: 2px 0 0; padding: 4px 7px; border-radius: 9px; background: rgba(32, 36, 42, 0.06); font-size: 9.5px; font-weight: 700; color: var(--ink-2); line-height: 1.45; }
+.reward-odds b { color: var(--ink); }
+.reward-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 6px; }
+.reroll-btn { min-height: 32px; padding: 0 10px; font-size: 11.5px; border-radius: 10px; }
+.reroll-btn:disabled { opacity: 0.4; }
+.up-chips .chip.rank-chip { border-width: 1.1px; font-size: 8.5px; padding: 0 5px; }
+
+/* 金/红/彩揭示横幅（非阻塞）：横幅 + 粒子 + 专属音效 */
+.rank-banner {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 15%;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 11px 10px 10px;
+  pointer-events: none;
+  color: #fff;
+  overflow: visible;
+  animation: rbIn 0.32s ease-out;
+}
+.rank-banner.rb-gold { background: linear-gradient(90deg, rgba(32, 36, 42, 0), rgba(142, 95, 14, 0.94) 16%, rgba(201, 137, 26, 0.96) 50%, rgba(142, 95, 14, 0.94) 84%, rgba(32, 36, 42, 0)); }
+.rank-banner.rb-red { background: linear-gradient(90deg, rgba(32, 36, 42, 0), rgba(120, 22, 14, 0.95) 16%, rgba(217, 58, 43, 0.96) 50%, rgba(120, 22, 14, 0.95) 84%, rgba(32, 36, 42, 0)); }
+.rank-banner.rb-rainbow { background: linear-gradient(90deg, rgba(32, 36, 42, 0), rgba(226, 64, 47, 0.94) 14%, rgba(232, 164, 23, 0.96) 34%, rgba(47, 158, 91, 0.96) 52%, rgba(31, 95, 200, 0.96) 70%, rgba(134, 87, 201, 0.94) 86%, rgba(32, 36, 42, 0)); }
+.rank-banner b { font-size: 17px; letter-spacing: 0.08em; color: #fff7dc; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.4); }
+.rank-banner span { font-size: 10px; font-weight: 800; opacity: 0.95; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35); }
+.rb-particles { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
+.rb-particles i {
+  position: absolute;
+  left: 0; top: 0;
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--c, #ffd45a);
+  box-shadow: 0 0 6px var(--c, #ffd45a);
+  animation: rbParticle 0.85s ease-out forwards;
+  animation-delay: var(--dl, 0s);
+  opacity: 0;
+}
+@keyframes rbIn { from { transform: scaleX(0.35) scaleY(0.7); opacity: 0; } to { transform: scaleX(1) scaleY(1); opacity: 1; } }
+@keyframes rbParticle {
+  0% { transform: translate(0, 0) scale(1); opacity: 0; }
+  16% { opacity: 1; }
+  100% { transform: translate(var(--dx, 40px), var(--dy, -30px)) scale(0.3); opacity: 0; }
+}
+.codex-card.rank-card { border-width: 2px; border-color: #7b828c; }
+.codex-card.rank-card.rank-white { border-color: #7b828c; }
+.codex-card.rank-card.rank-green { border-color: #2f9e5b; }
+.codex-card.rank-card.rank-blue { border-color: #1f5fc8; }
+.codex-card.rank-card.rank-purple { border-color: #8657c9; }
+.codex-card.rank-card.rank-gold { border-color: #c9891a; }
+.codex-card.rank-card.rank-red { border-color: #d93a2b; }
+.codex-card.rank-card.rank-rainbow { border-color: #e2601f; background: linear-gradient(135deg, #fff8f1, #fbf7ff); }
+.rank-codex-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; margin-top: 4px; }
+.rank-codex-cell { border: 1.4px solid rgba(32, 36, 42, 0.18); border-radius: 9px; padding: 4px 6px; background: var(--paper); font-size: 9px; font-weight: 700; color: var(--ink-2); }
+.rank-codex-cell b { display: block; font-size: 10px; margin-bottom: 1px; }
+.dt-rank-row { display: flex; align-items: center; gap: 6px; padding: 3px 5px; border-radius: 8px; border: 1px solid rgba(32, 36, 42, 0.14); margin-top: 3px; font-size: 10px; font-weight: 700; }
+@media (max-width: 360px), (max-height: 700px) {
+  .reward-card { min-height: 54px; padding: 6px 8px; gap: 7px; }
+  .reward-card .rc-name { font-size: 12.5px; }
+  .reward-card .rc-desc { font-size: 10px; }
+  .reward-odds { font-size: 8.5px; padding: 3px 5px; }
+  .rank-banner b { font-size: 14.5px; }
+  .rank-banner span { font-size: 9px; }
+  .rank-codex-grid { grid-template-columns: 1fr; }
+}
+#app[data-skin="neon"] .reward-card.rank-white,
+#app[data-skin="neon"] .reward-card.rank-green,
+#app[data-skin="neon"] .reward-card.rank-blue,
+#app[data-skin="neon"] .reward-card.rank-purple,
+#app[data-skin="neon"] .reward-card.rank-gold,
+#app[data-skin="neon"] .reward-card.rank-red { background: #242a38; }
+#app[data-skin="neon"] .reward-card.rank-rainbow { background: linear-gradient(135deg, #3a2328, #2f2b20, #1f3028, #1d2740, #2d2340); }
+#app[data-skin="neon"] .reward-odds { background: rgba(238, 241, 246, 0.1); color: var(--ink-2); }
 </style>
 </head>
 <body>
@@ -1221,11 +1331,16 @@ canvas.ach-badge, canvas.tl-badge { width: 40px; height: 40px; flex: none; borde
     <!-- 三选一强化 -->
     <div id="ov-reward" class="overlay" hidden>
       <div class="card card-reward" role="dialog" aria-labelledby="reward-title">
-        <p class="eyebrow" id="reward-eyebrow">波次奖励</p>
+        <p class="eyebrow" id="reward-eyebrow">波次奖励 · 七阶强化</p>
         <h2 id="reward-title">三选一强化</h2>
         <p id="reward-sub" class="sub"></p>
+        <div id="reward-odds" class="reward-odds"></div>
         <div id="reward-cards" class="reward-cards"></div>
-        <p class="fine center">三选一，只在本次战斗生效 · 键盘 1–3</p>
+        <div class="reward-actions">
+          <button id="btn-reroll" class="ghost reroll-btn" type="button">刷新一次</button>
+          <button type="button" class="link-mini" data-detail-click="ranks:all">等阶与概率说明 ▸</button>
+        </div>
+        <p class="fine center">三选一保底绿阶以上 · 金/红复合、彩质变 · 只在本次战斗生效 · 键盘 1–3</p>
       </div>
     </div>
 
@@ -1365,7 +1480,7 @@ canvas.ach-badge, canvas.tl-badge { width: 40px; height: 40px; flex: none; borde
         <button id="cheat-close" class="icon-btn" type="button" aria-label="关闭">×</button>
       </div>
       <div id="cheat-list" class="cheat-list"></div>
-      <p class="fine">火焰塔 / 毒沼塔打不到飞行单位（菱形）· 首领三阶段：护盾期减伤 15% → 狂暴期加速 10% → 破防期停免疫并增伤 25%；破坏者瘫痪塔 1.4 秒，支援兵加盾治疗，窃贼漏掉只偷金币不扣命。长按任意塔/敌人/反应图标可看完整数值。</p>
+      <p class="fine">火焰塔 / 毒沼塔打不到飞行单位（菱形）· 首领三阶段：护盾期减伤 15% → 狂暴期加速 10% → 破防期停免疫并增伤 25%；破坏者瘫痪塔 1.4 秒，支援兵加盾治疗，窃贼漏掉只偷金币不扣命。通用等阶：白<绿<蓝<紫<金<红<彩（强化卡、清波宝箱、敌人词缀共用）。长按任意塔/敌人/反应/强化图标可看完整数值与等阶概率。</p>
     </div>
   </div>
 
@@ -1392,6 +1507,11 @@ canvas.ach-badge, canvas.tl-badge { width: 40px; height: 40px; flex: none; borde
     </div>
   </div>
 
+  <div id="rank-banner" class="rank-banner" hidden aria-live="polite">
+    <div class="rb-particles" aria-hidden="true"></div>
+    <b id="rank-banner-title"></b>
+    <span id="rank-banner-sub"></span>
+  </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <button id="btn-sound" class="sound-btn" data-sound-toggle type="button" aria-label="静音（音效与音乐开）" title="音效与音乐开/关">🔊</button>
 </main>
@@ -1418,6 +1538,141 @@ const BRANCH_SWITCH_COST = 40;
 const REWARD_EVERY = 2;
 const SAVE_KEY = 'element-td-save-v1';
 const SAVE_VERSION = 1;
+
+// ---------- 1.3.0 通用等阶：白 < 绿 < 蓝 < 紫 < 金 < 红 < 彩 ----------
+// 统一用于：强化卡、清波宝箱、敌人词缀/首领变体；红/彩极稀有。
+const RANKS = [
+  { id: 'white', name: '白', label: '普通', color: '#7b828c', bg: '#eef0f3', fg: '#3d434b', desc: '基准效果（×1）' },
+  { id: 'green', name: '绿', label: '精良', color: '#2f9e5b', bg: '#e7f4ec', fg: '#1f6f40', desc: '数值 ×1.25' },
+  { id: 'blue', name: '蓝', label: '稀有', color: '#1f5fc8', bg: '#e7effc', fg: '#184a9e', desc: '数值 ×1.55' },
+  { id: 'purple', name: '紫', label: '史诗', color: '#8657c9', bg: '#f0e9fa', fg: '#653aa0', desc: '数值 ×1.9' },
+  { id: 'gold', name: '金', label: '传说', color: '#c9891a', bg: '#fbf2dd', fg: '#8e5f0e', desc: '数值 ×2.3 + 复合效果' },
+  { id: 'red', name: '红', label: '神话', color: '#d93a2b', bg: '#fbe6e3', fg: '#9f241a', desc: '数值 ×2.8 + 双重复合' },
+  { id: 'rainbow', name: '彩', label: '终极', color: '#e2601f', bg: '#fbe9f4', fg: '#7a2d7a', desc: '数值 ×3.5 + 质变（风暴/反应/焰心/财富）' },
+];
+const RANK_IDS = RANKS.map((r) => r.id);
+const RANK_MAP = Object.fromEntries(RANKS.map((r, i) => [r.id, { ...r, index: i }]));
+const UPGRADE_RANK_MUL = { white: 1, green: 1.25, blue: 1.55, purple: 1.9, gold: 2.3, red: 2.8, rainbow: 3.5 };
+const RANK_HIGH = ['gold', 'red', 'rainbow'];
+function rankInfo(id) {
+  return (id && RANK_MAP[id]) || RANK_MAP.white;
+}
+function rankIdx(id) {
+  return (id && RANK_MAP[id]) ? RANK_MAP[id].index : 0;
+}
+function rankMul(id) {
+  return UPGRADE_RANK_MUL[id] || 1;
+}
+function rankLabel(id) {
+  const r = rankInfo(id);
+  return `${r.name}阶·${r.label}`;
+}
+function isHighRank(id) {
+  return rankIdx(id) >= 4;
+}
+
+// 强化三选一等阶权重：高波次持续提高高等等阶权重；白/绿/蓝/紫/金/红/彩
+function upgradeRankWeights(wave = 2) {
+  const w = Math.max(1, Number(wave) || 1);
+  return [
+    100,
+    44 + 1.5 * w,
+    14 + 2.2 * w,
+    3 + 1.5 * w,
+    0.4 + 0.45 * w,
+    0.06 + 0.11 * w,
+    0.02 + 0.035 * w,
+  ];
+}
+function rewardRankWeights(wave = 1) {
+  const w = Math.max(1, Number(wave) || 1);
+  return [
+    100,
+    40 + 1.4 * w,
+    12 + 1.8 * w,
+    2.5 + 1.2 * w,
+    0.35 + 0.36 * w,
+    0.05 + 0.085 * w,
+    0.015 + 0.026 * w,
+  ];
+}
+function weightsToOdds(weights) {
+  let total = 0;
+  for (const x of weights) total += x;
+  return weights.map((weight, i) => {
+    const r = RANKS[i];
+    const prob = weight / total;
+    return { id: r.id, name: r.name, label: r.label, color: r.color, weight: Math.round(weight * 1000) / 1000, prob, pct: prob * 100 < 0.1 ? Math.round(prob * 10000) / 100 : Math.round(prob * 1000) / 10 };
+  });
+}
+function upgradeRankOdds(wave = 2) {
+  return weightsToOdds(upgradeRankWeights(wave));
+}
+function rewardRankOdds(wave = 1) {
+  return weightsToOdds(rewardRankWeights(wave));
+}
+function rollRankByRng(rng, weights) {
+  let total = 0;
+  for (const x of weights) total += x;
+  let r = rng() * total;
+  for (let i = 0; i < weights.length; i++) {
+    r -= weights[i];
+    if (r <= 0) return RANK_IDS[i];
+  }
+  return RANK_IDS[weights.length - 1];
+}
+function rollUpgradeRank(rng, wave = 2) {
+  return rollRankByRng(rng, upgradeRankWeights(wave));
+}
+function rollRewardRank(rng, wave = 1) {
+  return rollRankByRng(rng, rewardRankWeights(wave));
+}
+function oddsText(wave = 2, kind = 'upgrade') {
+  const odds = kind === 'reward' ? rewardRankOdds(wave) : upgradeRankOdds(wave);
+  return odds.map((o) => `${o.name} ${o.pct}%`).join(' · ');
+}
+
+// 清波宝箱等阶奖励表（每波清场按等阶掉落；彩为极低概率大奖）
+const REWARD_RANK_TABLE = {
+  white: { rank: 'white', gold: 2, desc: '白阶宝箱：金币 +2' },
+  green: { rank: 'green', gold: 5, desc: '绿阶宝箱：金币 +5' },
+  blue: { rank: 'blue', gold: 10, desc: '蓝阶宝箱：金币 +10' },
+  purple: { rank: 'purple', gold: 16, offerRefresh: 1, desc: '紫阶宝箱：金币 +16，下次三选一额外 +1 次刷新' },
+  gold: { rank: 'gold', gold: 26, haste: 0.15, desc: '金阶宝箱：金币 +26，下一波全塔攻速 +15%' },
+  red: { rank: 'red', gold: 40, haste: 0.20, nextOfferMin: 'blue', desc: '红阶宝箱：金币 +40，下一波全塔攻速 +20%，下次三选一保底蓝阶以上' },
+  rainbow: { rank: 'rainbow', gold: 65, haste: 0.25, nextOfferMin: 'gold', offerRefresh: 1, desc: '彩阶宝箱：金币 +65，下一波全塔攻速 +25%，下次三选一保底金阶以上并额外 +1 次刷新（免费升阶）' },
+};
+
+// 敌人等阶词缀/精英变体（非首领最高金阶；红/彩仅首领变体）
+const ENEMY_AFFIXES = {
+  white: { rank: 'white', label: '普通', desc: '无词缀', goldMul: 1 },
+  green: { rank: 'green', label: '迅捷', desc: '移速 +10%，击杀金币 ×1.2', speedMul: 1.10, goldMul: 1.2 },
+  blue: { rank: 'blue', label: '护盾', desc: '入场获得 10% 最大生命护盾，击杀金币 ×1.3', shieldPct: 0.10, goldMul: 1.3 },
+  purple: { rank: 'purple', label: '再生', desc: '每秒回复 0.6% 最大生命，击杀金币 ×1.4', regenPct: 0.006, goldMul: 1.4 },
+  gold: { rank: 'gold', label: '狂暴', desc: '生命低于 50% 时移速 +12%，击杀金币 ×1.5', rageSpeed: 1.12, goldMul: 1.5 },
+  red: { rank: 'red', label: '首领变体', desc: '仅首领：最大生命 +10%，击杀金币 ×1.8', bossHpMul: 1.10, goldMul: 1.8 },
+  rainbow: { rank: 'rainbow', label: '终极首领', desc: '仅首领：最大生命 +16%，击杀金币 ×2.2', bossHpMul: 1.16, goldMul: 2.2 },
+};
+const ENEMY_RANK_IDS = RANK_IDS;
+function enemyAffixInfo(id) {
+  return ENEMY_AFFIXES[id] || ENEMY_AFFIXES.white;
+}
+function enemyRankWeights(wave = 1, isBoss = false) {
+  const w = Math.max(1, Number(wave) || 1);
+  if (isBoss) return [100, 4, 3, 2, 1, 0.5, 0.22];
+  return [100, 3.5, 1.2, 0.5, 0.15, 0, 0];
+}
+function enemyRankOdds(wave = 1, isBoss = false) {
+  return weightsToOdds(enemyRankWeights(wave, isBoss));
+}
+function rollEnemyRank(rng, wave = 1, isBoss = false) {
+  return rollRankByRng(rng, enemyRankWeights(wave, isBoss));
+}
+function enemyRankDetail(id = 'white') {
+  const r = rankInfo(id);
+  const a = enemyAffixInfo(id);
+  return `${r.name}阶·${a.label}：${a.desc}`;
+}
 
 // 平衡参数表（数值经自动玩家实测调平；测试可直接读取）
 const BALANCE = {
@@ -1629,6 +1884,7 @@ function enemyDetail(id) {
   else if (id === 'thief') bits.push('突破防线会偷走 8+2×波数 金币并逃跑，不扣生命；击杀正常掉落');
   else if (id === 'support') bits.push('每 3.2 秒为 2.2 格内友军加盾（上限 20% 最大生命，每次 +4%）并回复 1.5% 最大生命');
   else if (id === 'splitter') bits.push('被击杀时分裂出 2 只 18% 生命值的幼体继续推进（幼体不再分裂）');
+  bits.push(id === 'boss' ? '等阶变体：首领可出绿·迅捷/蓝·护盾/紫·再生/金·狂暴，红·首领变体（最大生命 +10%、金币 ×1.8）与彩·终极首领（最大生命 +16%、金币 ×2.2）极稀有' : '等阶词缀：绿·迅捷（移速+10%）/ 蓝·护盾（10% 生命盾）/ 紫·再生（每秒回 0.6%）/ 金·狂暴（半血后移速+12%），击杀金币 ×1.2~×1.5');
   bits.push(d.desc);
   return bits.join(' · ');
 }
@@ -1698,10 +1954,14 @@ function talentDetail(t) {
   const tier = TALENT_TIERS.find((x) => x.tier === tt.tier);
   return `${tt.name}（${tier ? tier.name : tt.tier + ' 阶'} · 费用 ${tt.cost} 星币）：${tt.desc}。永久生效、不重置。`;
 }
-function upgradeDetail(id) {
+function upgradeDetail(id, rank = 'white') {
   const u = UPGRADES[id];
   if (!u) return '';
-  return `${u.name}（${u.kind}${u.rare ? ' · 稀有' : ''}）：${u.desc}。${u.stack ? '无尽模式强化池拿完后补位，可重复叠加。' : '每清完 2 波出现一次三选一，同一局不重复。'}`;
+  const rk = rankInfo(rank && RANK_MAP[rank] ? rank : 'white');
+  const rdesc = upgradeRankDesc(id, rk.id);
+  const odds = upgradeRankOdds(6).map((o) => `${o.name}${o.pct}%`).join(' ');
+  const base = `${u.name}（${u.kind}${u.rare ? ' · 稀有' : ''} · ${rk.name}阶${rk.label}）：${rdesc}。${u.stack ? '无尽模式强化池拿完后补位，可重复叠加。' : '每清完 2 波出现一次三选一，同一局不重复。'}`;
+  return `${base}等阶越高效果越强：金/红为复合效果、彩为质变；每抽保底绿阶以上，可刷新一次；第 6 波参考概率：${odds}（高波次提高高等等阶权重）。`;
 }
 const MASTERY_MECHANICS = {
   flame: '灼烧每秒伤害 +20%', aqua: '水炮范围 +0.15 格', frost: '减速 +6%',
@@ -1977,28 +2237,271 @@ function endlessWave(w) {
   return groups;
 }
 
-// ---------- 强化（12 个局内强化 + 3 个可叠加的无尽强化） ----------
+// ---------- 强化（12 个局内强化 + 5 个可叠加的无尽强化；共 17 项，每项可出 7 等阶） ----------
+const rkRound = (n, d = 3) => Math.round(n * 10 ** d) / 10 ** d;
+const rkPct = (x) => `${Math.round(x * 100)}%`;
+const rkNum = (x) => `${Math.round(x * 100) / 100}`;
+function rkAdd(g, key, val) { g.mods[key] = (g.mods[key] || 0) + val; }
+function rkGold(g, n) { const v = Math.round(n); g.gold += v; g.stats.goldEarned += v; return v; }
+
 const UPGRADE_IDS = ['firebrand', 'resonance', 'gears', 'keeneye', 'warchest', 'recycle', 'bounty', 'zero', 'wetslide', 'conductor', 'siphon', 'amplify'];
 const STACK_UPGRADE_IDS = ['overclock', 'warbond', 'coffer', 'stormcoil', 'combomaster'];
+const SELL_BONUS_BY_STEP = [0, 0.05, 0.10, 0.15, 0.20, 0.25, 0.35];
+const CHAIN_BY_STEP = [1, 2, 2, 3, 3, 4, 5];
+const LEECH_MAX_BY_STEP = [2, 3, 3, 4, 4, 5, 6];
+
 const UPGRADES = {
-  firebrand: { name: '爆燃配方', kind: '塔类', rare: false, desc: '火焰塔伤害 +20%', apply(g) { g.mods.fireDmg += 0.2; } },
-  resonance: { name: '元素共鸣', kind: '塔类', rare: true, desc: '元素反应伤害 +30%', apply(g) { g.mods.reactionDmg += 0.3; } },
-  gears: { name: '疾风齿轮', kind: '塔类', rare: false, desc: '全部塔攻速 +15%', apply(g) { g.mods.speed += 0.15; } },
-  keeneye: { name: '鹰眼', kind: '塔类', rare: false, desc: '全部塔射程 +1 格', apply(g) { g.mods.range += 1; } },
-  warchest: { name: '军费', kind: '塔类', rare: false, desc: '立刻获得 40 金', apply(g) { g.gold += 40; g.stats.goldEarned += 40; } },
-  recycle: { name: '回收站', kind: '塔类', rare: false, desc: '卖塔全额返还（原本 70%）', apply(g) { g.mods.sellFull = true; } },
-  bounty: { name: '首杀赏金', kind: '符文', rare: true, desc: '每波第一只怪额外 +10 金', apply(g) { g.mods.firstBlood = true; } },
-  zero: { name: '绝对零度', kind: '符文', rare: false, desc: '冻结时间 +0.5 秒', apply(g) { g.mods.freezeLong += 0.5; } },
-  wetslide: { name: '潮湿蔓延', kind: '符文', rare: false, desc: '水塔命中时，潮湿扩散到周围 1.5 格', apply(g) { g.mods.wetSpread = true; } },
-  conductor: { name: '导电体', kind: '符文', rare: false, desc: '雷电塔连锁目标 +1', apply(g) { g.mods.chainPlus += 1; } },
-  siphon: { name: '生命虹吸', kind: '符文', rare: true, desc: '塔击杀回复 1 生命（每波最多 2 次）', apply(g) { g.mods.leech = true; } },
-  amplify: { name: '反应增幅', kind: '符文', rare: false, desc: '元素反应伤害 +15%', apply(g) { g.mods.reactionDmg += 0.15; } },
-  overclock: { name: '超频齿轮', kind: '无尽', rare: false, stack: true, desc: '全部塔攻速 +12%（可叠加）', apply(g) { g.mods.speed += 0.12; } },
-  warbond: { name: '战备债券', kind: '无尽', rare: false, stack: true, desc: '全部塔伤害 +15%（可叠加）', apply(g) { g.mods.allDmg += 0.15; } },
-  coffer: { name: '战争金库', kind: '无尽', rare: false, stack: true, desc: '立刻获得 70 金（可叠加）', apply(g) { g.gold += 70; g.stats.goldEarned += 70; } },
-  stormcoil: { name: '风暴线圈', kind: '无尽', rare: false, stack: true, desc: '共鸣获取 +15%、元素风暴效果 +15%（可叠加）', apply(g) { g.mods.resonanceGain += 0.15; g.mods.stormPower += 0.15; } },
-  combomaster: { name: '连击引擎', kind: '无尽', rare: false, stack: true, desc: '连击窗口 +0.3 秒，连击金币 +30%（可叠加）', apply(g) { g.mods.comboWindow += 0.3; g.mods.comboGold += 0.3; } },
+  firebrand: {
+    name: '爆燃配方', kind: '塔类', rare: false, desc: '火焰塔伤害 +20%',
+    apply(g, rank = 'white') {
+      const s = rankIdx(rank), m = rankMul(rank);
+      rkAdd(g, 'fireDmg', rkRound(0.2 * m));
+      if (s >= 4) rkAdd(g, 'burnBonus', 0.20);
+      if (s >= 5) rkAdd(g, 'allDmg', 0.06);
+      if (s >= 6) { rkAdd(g, 'burnBonus', 0.30); rkAdd(g, 'allDmg', 0.10); }
+    },
+  },
+  resonance: {
+    name: '元素共鸣', kind: '塔类', rare: true, desc: '元素反应伤害 +30%',
+    apply(g, rank = 'white') {
+      const s = rankIdx(rank), m = rankMul(rank);
+      rkAdd(g, 'reactionDmg', rkRound(0.3 * m));
+      if (s >= 4) { rkAdd(g, 'resonanceGain', 0.15); rkAdd(g, 'stormPower', 0.10); }
+      if (s >= 5) rkAdd(g, 'allDmg', 0.08);
+      if (s >= 6) { rkAdd(g, 'reactionDmg', 0.25); rkAdd(g, 'resonanceGain', 0.25); rkAdd(g, 'stormPower', 0.15); }
+    },
+  },
+  gears: {
+    name: '疾风齿轮', kind: '塔类', rare: false, desc: '全部塔攻速 +15%',
+    apply(g, rank = 'white') {
+      const s = rankIdx(rank), m = rankMul(rank);
+      rkAdd(g, 'speed', rkRound(0.15 * m));
+      if (s >= 4) rkAdd(g, 'allDmg', 0.06);
+      if (s >= 5) rkAdd(g, 'allDmg', 0.06);
+      if (s >= 6) { rkAdd(g, 'stormPower', 0.30); rkAdd(g, 'resonanceGain', 0.15); }
+    },
+  },
+  keeneye: {
+    name: '鹰眼', kind: '塔类', rare: false, desc: '全部塔射程 +1 格',
+    apply(g, rank = 'white') {
+      const s = rankIdx(rank), m = rankMul(rank);
+      rkAdd(g, 'range', rkRound(1 * m, 2));
+      if (s >= 4) rkAdd(g, 'reactionDmg', 0.10);
+      if (s >= 5) rkAdd(g, 'speed', 0.08);
+      if (s >= 6) { rkAdd(g, 'range', 1); rkAdd(g, 'allDmg', 0.10); rkAdd(g, 'stormPower', 0.15); rkAdd(g, 'resonanceGain', 0.10); }
+    },
+  },
+  warchest: {
+    name: '军费', kind: '塔类', rare: false, desc: '立刻获得 40 金',
+    apply(g, rank = 'white') {
+      const s = rankIdx(rank), m = rankMul(rank);
+      rkGold(g, 40 * m);
+      if (s >= 4) rkAdd(g, 'waveRewardBonus', 0.08);
+      if (s >= 5) rkAdd(g, 'waveRewardBonus', 0.07);
+      if (s >= 6) { rkGold(g, 100); rkAdd(g, 'waveRewardBonus', 0.15); }
+    },
+  },
+  recycle: {
+    name: '回收站', kind: '塔类', rare: false, desc: '卖塔全额返还（原本 70%）',
+    apply(g, rank = 'white') {
+      const s = rankIdx(rank);
+      g.mods.sellFull = true;
+      const bonus = SELL_BONUS_BY_STEP[s];
+      if (bonus > 0) rkAdd(g, 'sellBonus', bonus);
+      if (s >= 4) rkAdd(g, 'waveRewardBonus', 0.10);
+      if (s >= 5) rkAdd(g, 'allDmg', 0.08);
+      if (s >= 6) { rkAdd(g, 'sellBonus', 0.15); rkAdd(g, 'waveRewardBonus', 0.15); rkAdd(g, 'allDmg', 0.08); }
+    },
+  },
+  bounty: {
+    name: '首杀赏金', kind: '符文', rare: true, desc: '每波第一只怪额外 +10 金',
+    apply(g, rank = 'white') {
+      const s = rankIdx(rank), m = rankMul(rank);
+      g.mods.firstBlood = true;
+      g.mods.firstBloodGold = Math.max(g.mods.firstBloodGold || 0, Math.round(10 * m));
+      if (s >= 4) rkAdd(g, 'waveRewardBonus', 0.10);
+      if (s >= 5) rkAdd(g, 'allDmg', 0.06);
+      if (s >= 6) { rkAdd(g, 'killGoldBonus', 0.15); g.mods.firstBloodGold += 20; }
+    },
+  },
+  zero: {
+    name: '绝对零度', kind: '符文', rare: false, desc: '冻结时间 +0.5 秒',
+    apply(g, rank = 'white') {
+      const s = rankIdx(rank), m = rankMul(rank);
+      rkAdd(g, 'freezeLong', rkRound(0.5 * m));
+      if (s >= 4) rkAdd(g, 'reactionDmg', 0.10);
+      if (s >= 5) rkAdd(g, 'freezeLong', 0.25);
+      if (s >= 6) { rkAdd(g, 'reactionDmg', 0.25); rkAdd(g, 'resonanceGain', 0.25); rkAdd(g, 'stormPower', 0.15); }
+    },
+  },
+  wetslide: {
+    name: '潮湿蔓延', kind: '符文', rare: false, desc: '水塔命中时，潮湿扩散到周围 1.5 格',
+    apply(g, rank = 'white') {
+      const s = rankIdx(rank);
+      g.mods.wetSpread = true;
+      g.mods.wetSpreadR = rkRound(1.5 + 0.3 * s, 2);
+      if (s >= 4) rkAdd(g, 'reactionDmg', 0.10);
+      if (s >= 5) rkAdd(g, 'allDmg', 0.06);
+      if (s >= 6) { rkAdd(g, 'reactionDmg', 0.25); rkAdd(g, 'resonanceGain', 0.25); rkAdd(g, 'stormPower', 0.15); }
+    },
+  },
+  conductor: {
+    name: '导电体', kind: '符文', rare: false, desc: '雷电塔连锁目标 +1',
+    apply(g, rank = 'white') {
+      const s = rankIdx(rank);
+      rkAdd(g, 'chainPlus', CHAIN_BY_STEP[s]);
+      if (s >= 4) rkAdd(g, 'allDmg', 0.06);
+      if (s >= 5) rkAdd(g, 'speed', 0.08);
+      if (s >= 6) { rkAdd(g, 'stormPower', 0.30); rkAdd(g, 'resonanceGain', 0.15); }
+    },
+  },
+  siphon: {
+    name: '生命虹吸', kind: '符文', rare: true, desc: '塔击杀回复 1 生命（每波最多 2 次）',
+    apply(g, rank = 'white') {
+      const s = rankIdx(rank);
+      g.mods.leech = true;
+      g.mods.leechMax = Math.max(g.mods.leechMax || 2, LEECH_MAX_BY_STEP[s]);
+      if (s >= 4) rkAdd(g, 'waveRewardBonus', 0.10);
+      if (s >= 5) rkAdd(g, 'allDmg', 0.05);
+      if (s >= 6) { rkAdd(g, 'reactionDmg', 0.25); rkAdd(g, 'resonanceGain', 0.25); rkAdd(g, 'stormPower', 0.15); }
+    },
+  },
+  amplify: {
+    name: '反应增幅', kind: '符文', rare: false, desc: '元素反应伤害 +15%',
+    apply(g, rank = 'white') {
+      const s = rankIdx(rank), m = rankMul(rank);
+      rkAdd(g, 'reactionDmg', rkRound(0.15 * m));
+      if (s >= 4) rkAdd(g, 'stormPower', 0.15);
+      if (s >= 5) rkAdd(g, 'resonanceGain', 0.20);
+      if (s >= 6) { rkAdd(g, 'reactionDmg', 0.25); rkAdd(g, 'resonanceGain', 0.25); rkAdd(g, 'stormPower', 0.15); }
+    },
+  },
+  overclock: {
+    name: '超频齿轮', kind: '无尽', rare: false, stack: true, desc: '全部塔攻速 +12%（可叠加）',
+    apply(g, rank = 'white') {
+      const s = rankIdx(rank), m = rankMul(rank);
+      rkAdd(g, 'speed', rkRound(0.12 * m));
+      if (s >= 4) rkAdd(g, 'allDmg', 0.06);
+      if (s >= 5) rkAdd(g, 'allDmg', 0.06);
+      if (s >= 6) { rkAdd(g, 'speed', 0.08); rkAdd(g, 'stormPower', 0.30); rkAdd(g, 'resonanceGain', 0.15); }
+    },
+  },
+  warbond: {
+    name: '战备债券', kind: '无尽', rare: false, stack: true, desc: '全部塔伤害 +15%（可叠加）',
+    apply(g, rank = 'white') {
+      const s = rankIdx(rank), m = rankMul(rank);
+      rkAdd(g, 'allDmg', rkRound(0.15 * m));
+      if (s >= 4) rkAdd(g, 'speed', 0.06);
+      if (s >= 5) rkAdd(g, 'reactionDmg', 0.10);
+      if (s >= 6) { rkAdd(g, 'allDmg', 0.10); rkAdd(g, 'stormPower', 0.30); rkAdd(g, 'resonanceGain', 0.15); }
+    },
+  },
+  coffer: {
+    name: '战争金库', kind: '无尽', rare: false, stack: true, desc: '立刻获得 70 金（可叠加）',
+    apply(g, rank = 'white') {
+      const s = rankIdx(rank), m = rankMul(rank);
+      rkGold(g, 70 * m);
+      if (s >= 4) rkAdd(g, 'waveRewardBonus', 0.08);
+      if (s >= 5) rkAdd(g, 'waveRewardBonus', 0.07);
+      if (s >= 6) { rkGold(g, 150); rkAdd(g, 'waveRewardBonus', 0.15); rkAdd(g, 'allDmg', 0.08); }
+    },
+  },
+  stormcoil: {
+    name: '风暴线圈', kind: '无尽', rare: false, stack: true, desc: '共鸣获取 +15%、元素风暴效果 +15%（可叠加）',
+    apply(g, rank = 'white') {
+      const s = rankIdx(rank), m = rankMul(rank);
+      rkAdd(g, 'resonanceGain', rkRound(0.15 * m));
+      rkAdd(g, 'stormPower', rkRound(0.15 * m));
+      if (s >= 4) rkAdd(g, 'reactionDmg', 0.08);
+      if (s >= 5) rkAdd(g, 'stormEcho', 1);
+      if (s >= 6) { rkAdd(g, 'stormPower', 0.30); rkAdd(g, 'resonanceGain', 0.15); rkAdd(g, 'allDmg', 0.10); }
+    },
+  },
+  combomaster: {
+    name: '连击引擎', kind: '无尽', rare: false, stack: true, desc: '连击窗口 +0.3 秒，连击金币 +30%（可叠加）',
+    apply(g, rank = 'white') {
+      const s = rankIdx(rank), m = rankMul(rank);
+      rkAdd(g, 'comboWindow', rkRound(0.3 * m));
+      rkAdd(g, 'comboGold', rkRound(0.3 * m));
+      if (s >= 4) rkAdd(g, 'waveRewardBonus', 0.08);
+      if (s >= 5) rkAdd(g, 'allDmg', 0.06);
+      if (s >= 6) { rkAdd(g, 'comboGold', 0.30); rkAdd(g, 'stormPower', 0.30); rkAdd(g, 'resonanceGain', 0.15); }
+    },
+  },
 };
+
+function applyUpgradeRank(g, id, rank = 'white') {
+  const u = UPGRADES[id];
+  if (!u) return false;
+  const rk = RANK_MAP[rank] ? rank : 'white';
+  u.apply(g, rk);
+  return true;
+}
+
+// 按等阶生成实际效果说明（白阶保持原始 desc；金/红复合、彩质变）
+function upgradeRankDesc(id, rank = 'white') {
+  const u = UPGRADES[id];
+  if (!u) return '';
+  const s = rankIdx(rank), m = rankMul(rank);
+  if (s === 0) return u.desc;
+  switch (id) {
+    case 'firebrand':
+      return `火焰塔伤害 +${rkPct(0.2 * m)}${s >= 4 ? '，灼烧伤害 +20%' : ''}${s >= 5 ? '，全塔伤害 +6%' : ''}${s >= 6 ? '；彩·焰心质变：灼烧再 +30%、全塔伤害再 +10%' : ''}`;
+    case 'resonance':
+      return `元素反应伤害 +${rkPct(0.3 * m)}${s >= 4 ? '，共鸣获取 +15%、元素风暴效果 +10%' : ''}${s >= 5 ? '，全塔伤害 +8%' : ''}${s >= 6 ? '；彩·反应质变：反应伤害再 +25%、共鸣获取再 +25%、风暴效果再 +15%' : ''}`;
+    case 'gears':
+      return `全部塔攻速 +${rkPct(0.15 * m)}${s >= 4 ? '，全塔伤害 +6%' : ''}${s >= 5 ? '，全塔伤害再 +6%' : ''}${s >= 6 ? '；彩·风暴质变：元素风暴效果 +30%、共鸣获取 +15%' : ''}`;
+    case 'keeneye':
+      return `全部塔射程 +${rkNum(1 * m)} 格${s >= 4 ? '，反应伤害 +10%' : ''}${s >= 5 ? '，全塔攻速 +8%' : ''}${s >= 6 ? '；彩·风暴质变：射程再 +1 格、全塔伤害 +10%、风暴效果 +15%、共鸣获取 +10%' : ''}`;
+    case 'warchest':
+      return `立刻获得 ${Math.round(40 * m)} 金${s >= 4 ? '，每波结算金币 +8%' : ''}${s >= 5 ? '，每波结算金币再 +7%' : ''}${s >= 6 ? '；彩·财富质变：立刻再获得 100 金、每波结算金币再 +15%' : ''}`;
+    case 'recycle':
+      return `卖塔全额返还，并额外 +${Math.round((SELL_BONUS_BY_STEP[s] + (s >= 6 ? 0.15 : 0)) * 100)}%${s >= 4 ? '，每波结算金币 +10%' : ''}${s >= 5 ? '，全塔伤害 +8%' : ''}${s >= 6 ? '；彩·财富质变：额外返还再 +15%、每波结算金币再 +15%、全塔伤害再 +8%' : ''}`;
+    case 'bounty':
+      return `每波第一只怪额外 +${Math.round(10 * m) + (s >= 6 ? 20 : 0)} 金${s >= 4 ? '，每波结算金币 +10%' : ''}${s >= 5 ? '，全塔伤害 +6%' : ''}${s >= 6 ? '；彩·财富质变：击杀金币 +15%、首杀额外再 +20 金' : ''}`;
+    case 'zero':
+      return `冻结时间 +${rkNum(0.5 * m + (s >= 5 ? 0.25 : 0))} 秒${s >= 4 ? '，反应伤害 +10%' : ''}${s >= 5 ? '（深度冻结再 +0.25 秒）' : ''}${s >= 6 ? '；彩·反应质变：反应伤害再 +25%、共鸣获取 +25%、风暴效果 +15%' : ''}`;
+    case 'wetslide':
+      return `水塔命中时，潮湿扩散到周围 ${rkNum(1.5 + 0.3 * s)} 格${s >= 4 ? '，反应伤害 +10%' : ''}${s >= 5 ? '，全塔伤害 +6%' : ''}${s >= 6 ? '；彩·反应质变：反应伤害再 +25%、共鸣获取 +25%、风暴效果 +15%' : ''}`;
+    case 'conductor':
+      return `雷电塔连锁目标 +${CHAIN_BY_STEP[s]}${s >= 4 ? '，全塔伤害 +6%' : ''}${s >= 5 ? '，全塔攻速 +8%' : ''}${s >= 6 ? '；彩·风暴质变：元素风暴效果 +30%、共鸣获取 +15%' : ''}`;
+    case 'siphon':
+      return `塔击杀回复 1 生命（每波最多 ${LEECH_MAX_BY_STEP[s]} 次）${s >= 4 ? '，每波结算金币 +10%' : ''}${s >= 5 ? '，全塔伤害 +5%' : ''}${s >= 6 ? '；彩·反应质变：反应伤害再 +25%、共鸣获取 +25%、风暴效果 +15%' : ''}`;
+    case 'amplify':
+      return `元素反应伤害 +${rkPct(0.15 * m)}${s >= 4 ? '，元素风暴效果 +15%' : ''}${s >= 5 ? '，共鸣获取 +20%' : ''}${s >= 6 ? '；彩·反应质变：反应伤害再 +25%、共鸣获取再 +25%、风暴效果再 +15%' : ''}`;
+    case 'overclock':
+      return `全部塔攻速 +${rkPct(0.12 * m)}（可叠加）${s >= 4 ? '，全塔伤害 +6%' : ''}${s >= 5 ? '，全塔伤害再 +6%' : ''}${s >= 6 ? '；彩·风暴质变：攻速再 +8%、元素风暴效果 +30%、共鸣获取 +15%' : ''}`;
+    case 'warbond':
+      return `全部塔伤害 +${rkPct(0.15 * m)}（可叠加）${s >= 4 ? '，全塔攻速 +6%' : ''}${s >= 5 ? '，反应伤害 +10%' : ''}${s >= 6 ? '；彩·风暴质变：全塔伤害再 +10%、元素风暴效果 +30%、共鸣获取 +15%' : ''}`;
+    case 'coffer':
+      return `立刻获得 ${Math.round(70 * m)} 金（可叠加）${s >= 4 ? '，每波结算金币 +8%' : ''}${s >= 5 ? '，每波结算金币再 +7%' : ''}${s >= 6 ? '；彩·财富质变：立刻再获得 150 金、每波结算金币再 +15%、全塔伤害 +8%' : ''}`;
+    case 'stormcoil':
+      return `共鸣获取 +${rkPct(0.15 * m)}%、元素风暴效果 +${rkPct(0.15 * m)}%（可叠加）${s >= 4 ? '，反应伤害 +8%' : ''}${s >= 5 ? '，释放风暴后主动技能冷却 −1 秒' : ''}${s >= 6 ? '；彩·风暴质变：元素风暴效果再 +30%、共鸣获取再 +15%、全塔伤害 +10%' : ''}`;
+    case 'combomaster':
+      return `连击窗口 +${rkNum(0.3 * m)} 秒，连击金币 +${rkPct(0.3 * m)}（可叠加）${s >= 4 ? '，每波结算金币 +8%' : ''}${s >= 5 ? '，全塔伤害 +6%' : ''}${s >= 6 ? '；彩·风暴质变：连击金币再 +30%、元素风暴效果 +30%、共鸣获取 +15%' : ''}`;
+    default:
+      return u.desc;
+  }
+}
+
+// 清波宝箱等阶奖励发放：返回 { rank, bonus, desc, ... }，金币/统计计入对局
+function grantWaveChest(g, rank = 'white', wave = 1) {
+  const rk = RANK_MAP[rank] ? rank : 'white';
+  const row = REWARD_RANK_TABLE[rk];
+  const info = rankInfo(rk);
+  if (g.stats) {
+    if (!g.stats.chestRanks) g.stats.chestRanks = {};
+    g.stats.chestRanks[rk] = (g.stats.chestRanks[rk] || 0) + 1;
+  }
+  if (row.gold > 0) { g.gold += row.gold; g.stats.goldEarned += row.gold; }
+  if (row.offerRefresh) g.offerBonusRefresh = (g.offerBonusRefresh || 0) + row.offerRefresh;
+  if (row.nextOfferMin && rankIdx(row.nextOfferMin) > rankIdx(g.nextOfferMin || 'white')) g.nextOfferMin = row.nextOfferMin;
+  if (row.haste) {
+    g.waveHaste = Math.max(g.waveHaste || 0, row.haste);
+    g.waveHasteWave = Math.max(0, (wave | 0) + 1);
+  }
+  return { rank: rk, name: info.name, label: info.label, color: info.color, bonus: row.gold, desc: row.desc, haste: row.haste || 0, offerRefresh: row.offerRefresh || 0, nextOfferMin: row.nextOfferMin || null };
+}
 
 // ---------- 地图 ----------
 const MAP_SOURCES = [
@@ -2168,34 +2671,34 @@ const LEVELS = [
   { id: '1-2', chapter: 1, index: 2, name: '岔路来客', map: 1, waves: 8, hp: 0.6, late: 1.0, twist: null, tip: '水炮 + 冰晶：打湿后冻结，给塔争取输出时间' },
   { id: '1-3', chapter: 1, index: 3, name: '快风过境', map: 2, waves: 8, hp: 0.64, late: 0.9, twist: 'swift', tip: '快速怪血薄跑得快，风铃塔能击退它们' },
   { id: '1-4', chapter: 1, index: 4, name: '铁皮前锋', map: 0, waves: 8, hp: 0.70, late: 1.4, twist: 'armored', tip: '护甲方块每次受到的直接伤害 −4，用反应倍率破甲' },
-  { id: '1-5', chapter: 1, index: 5, name: '潮汐回廊', map: 1, waves: 10, hp: 0.72, late: 2.7, twist: null, tip: '潮湿的敌人被雷击会感电，伤害 ×1.5' },
-  { id: '1-6', chapter: 1, index: 6, name: '空袭警报', map: 2, waves: 10, hp: 0.78, late: 3.2, twist: 'sky', tip: '飞行单位只吃水/冰/风/雷，火焰与毒沼打不到' },
+  { id: '1-5', chapter: 1, index: 5, name: '潮汐回廊', map: 1, waves: 10, hp: 0.76, late: 2.9, twist: null, tip: '潮湿的敌人被雷击会感电，伤害 ×1.5' },
+  { id: '1-6', chapter: 1, index: 6, name: '空袭警报', map: 2, waves: 10, hp: 0.82, late: 3.5, twist: 'sky', tip: '飞行单位只吃水/冰/风/雷，火焰与毒沼打不到' },
   { id: '1-7', chapter: 1, index: 7, name: '虫潮', map: 0, waves: 10, hp: 0.79, late: 2.9, twist: 'swarm', tip: '数量多时，扩散灼烧与霜爆最有效' },
-  { id: '1-8', chapter: 1, index: 8, name: '巨兽脚步', map: 1, waves: 10, hp: 0.81, late: 2.8, twist: 'giant', tip: '肉盾血厚，毒沼的持续伤害与减速很划算' },
-  { id: '1-9', chapter: 1, index: 9, name: '双重奏', map: 2, waves: 12, hp: 0.85, late: 4.1, twist: null, tip: '首领每 4 秒切换元素免疫，别只造一种塔' },
+  { id: '1-8', chapter: 1, index: 8, name: '巨兽脚步', map: 1, waves: 10, hp: 0.85, late: 3.1, twist: 'giant', tip: '肉盾血厚，毒沼的持续伤害与减速很划算' },
+  { id: '1-9', chapter: 1, index: 9, name: '双重奏', map: 2, waves: 12, hp: 0.89, late: 4.4, twist: null, tip: '首领每 4 秒切换元素免疫，别只造一种塔' },
   { id: '1-10', chapter: 1, index: 10, name: '平原之主', map: 0, waves: 12, hp: 0.84, late: 3.6, twist: 'elite', tip: '精英首领更硬：提前把主力塔升到 3 级分支' },
   // 第二章 · 霜风峡谷（中等）
-  { id: '2-1', chapter: 2, index: 1, name: '峡谷入口', map: 1, waves: 10, hp: 0.82, late: 1.9, twist: 'swift', tip: '善用主动技能：天降火雨清群、冰封时停救场' },
-  { id: '2-2', chapter: 2, index: 2, name: '浮空石林', map: 2, waves: 10, hp: 0.82, late: 4.4, twist: 'sky', tip: '对空塔不够时，提前在拐角布置水炮与雷电' },
-  { id: '2-3', chapter: 2, index: 3, name: '铁壁哨站', map: 0, waves: 10, hp: 0.85, late: 3.2, twist: 'armored', tip: '护甲怪用灼烧、毒与高倍率反应来磨' },
-  { id: '2-4', chapter: 2, index: 4, name: '凛风渡口', map: 1, waves: 10, hp: 0.84, late: 2.2, twist: 'fury', tip: '移速快的敌人更难留人，风铃塔的击退很关键' },
+  { id: '2-1', chapter: 2, index: 1, name: '峡谷入口', map: 1, waves: 10, hp: 0.87, late: 2.25, twist: 'swift', tip: '善用主动技能：天降火雨清群、冰封时停救场' },
+  { id: '2-2', chapter: 2, index: 2, name: '浮空石林', map: 2, waves: 10, hp: 0.87, late: 4.85, twist: 'sky', tip: '对空塔不够时，提前在拐角布置水炮与雷电' },
+  { id: '2-3', chapter: 2, index: 3, name: '铁壁哨站', map: 0, waves: 10, hp: 0.88, late: 3.5, twist: 'armored', tip: '护甲怪用灼烧、毒与高倍率反应来磨' },
+  { id: '2-4', chapter: 2, index: 4, name: '凛风渡口', map: 1, waves: 10, hp: 0.89, late: 2.55, twist: 'fury', tip: '移速快的敌人更难留人，风铃塔的击退很关键' },
   { id: '2-5', chapter: 2, index: 5, name: '巨像风暴', map: 2, waves: 10, hp: 0.82, late: 4.8, twist: 'giant', tip: '肉盾与首领血量 +30%，毒沼与融化是答案' },
-  { id: '2-6', chapter: 2, index: 6, name: '古矿深处', map: 0, waves: 10, hp: 0.92, late: 2.6, twist: 'rich', tip: '富矿关开局多 40 金：早升级比铺满 1 级塔更强' },
-  { id: '2-7', chapter: 2, index: 7, name: '兽群走廊', map: 1, waves: 12, hp: 0.90, late: 3.8, twist: 'horde', tip: '范围伤害与元素反应是清群的核心' },
-  { id: '2-8', chapter: 2, index: 8, name: '巨影追踪', map: 2, waves: 12, hp: 0.89, late: 4.9, twist: 'giant', tip: '第十二波的首领很硬，留好冰封时停' },
-  { id: '2-9', chapter: 2, index: 9, name: '双首领试炼', map: 0, waves: 12, hp: 0.88, late: 4.4, twist: 'elite', tip: '保留冰封时停给第二个首领' },
-  { id: '2-10', chapter: 2, index: 10, name: '峡谷守卫', map: 1, waves: 12, hp: 0.83, late: 4.2, twist: 'giant', tip: '终关首领很硬：把主力塔全部升到 3 级' },
+  { id: '2-6', chapter: 2, index: 6, name: '古矿深处', map: 0, waves: 10, hp: 0.96, late: 2.8, twist: 'rich', tip: '富矿关开局多 40 金：早升级比铺满 1 级塔更强' },
+  { id: '2-7', chapter: 2, index: 7, name: '兽群走廊', map: 1, waves: 12, hp: 0.95, late: 4.3, twist: 'horde', tip: '范围伤害与元素反应是清群的核心' },
+  { id: '2-8', chapter: 2, index: 8, name: '巨影追踪', map: 2, waves: 12, hp: 0.90, late: 4.95, twist: 'giant', tip: '第十二波的首领很硬，留好冰封时停' },
+  { id: '2-9', chapter: 2, index: 9, name: '双首领试炼', map: 0, waves: 12, hp: 0.92, late: 4.8, twist: 'elite', tip: '保留冰封时停给第二个首领' },
+  { id: '2-10', chapter: 2, index: 10, name: '峡谷守卫', map: 1, waves: 12, hp: 0.85, late: 4.4, twist: 'giant', tip: '终关首领很硬：把主力塔全部升到 3 级' },
   // 第三章 · 熔核王座（困难）
-  { id: '3-1', chapter: 3, index: 1, name: '熔岩边缘', map: 2, waves: 12, hp: 0.89, late: 5.8, twist: 'swift', tip: '这里没有容错：每一点金币都要花在刀刃上' },
-  { id: '3-2', chapter: 3, index: 2, name: '黑曜回廊', map: 0, waves: 12, hp: 0.92, late: 6.0, twist: 'armored', tip: '护甲 +1 的方阵需要高倍率反应或毒伤' },
-  { id: '3-3', chapter: 3, index: 3, name: '火雨盆地', map: 1, waves: 12, hp: 0.88, late: 4.2, twist: 'fury', tip: '活跃运用三个主动技能，不要留到最后一波' },
-  { id: '3-4', chapter: 3, index: 4, name: '悬空王庭', map: 2, waves: 12, hp: 0.92, late: 9.8, twist: 'sky', tip: '空袭关对空压力极大，水火雷冰风都要有' },
-  { id: '3-5', chapter: 3, index: 5, name: '铁骑冲锋', map: 0, waves: 12, hp: 0.91, late: 6.2, twist: 'horde', tip: '兽潮数量极多：冻结 + 霜爆 + 扩散的连锁清场' },
-  { id: '3-6', chapter: 3, index: 6, name: '黄金矿脉', map: 1, waves: 12, hp: 0.88, late: 7.2, twist: 'econ', tip: '丰饶关金币充足，尽早把核心塔升满' },
-  { id: '3-7', chapter: 3, index: 7, name: '午夜熔炉', map: 2, waves: 12, hp: 0.88, late: 10.2, twist: 'dark', tip: '暗夜首领免疫轮换频繁，多系输出才稳' },
-  { id: '3-8', chapter: 3, index: 8, name: '巨像之影', map: 0, waves: 12, hp: 0.85, late: 6.2, twist: 'giant', tip: '肉盾与首领血量 +30%，毒沼与融化是答案' },
-  { id: '3-9', chapter: 3, index: 9, name: '王座前厅', map: 1, waves: 12, hp: 0.90, late: 6.6, twist: null, tip: '最终试炼前的检验：把技能留给首领波' },
-  { id: '3-10', chapter: 3, index: 10, name: '熔核之王', map: 2, waves: 12, hp: 0.87, late: 8.4, twist: 'elite', tip: '最终试炼：研究天赋能让这里变得可以征服' },
+  { id: '3-1', chapter: 3, index: 1, name: '熔岩边缘', map: 2, waves: 12, hp: 0.905, late: 5.95, twist: 'swift', tip: '这里没有容错：每一点金币都要花在刀刃上' },
+  { id: '3-2', chapter: 3, index: 2, name: '黑曜回廊', map: 0, waves: 12, hp: 0.90, late: 5.7, twist: 'armored', tip: '护甲 +1 的方阵需要高倍率反应或毒伤' },
+  { id: '3-3', chapter: 3, index: 3, name: '火雨盆地', map: 1, waves: 12, hp: 0.91, late: 4.45, twist: 'fury', tip: '活跃运用三个主动技能，不要留到最后一波' },
+  { id: '3-4', chapter: 3, index: 4, name: '悬空王庭', map: 2, waves: 12, hp: 0.89, late: 9.0, twist: 'sky', tip: '空袭关对空压力极大，水火雷冰风都要有' },
+  { id: '3-5', chapter: 3, index: 5, name: '铁骑冲锋', map: 0, waves: 12, hp: 0.90, late: 5.9, twist: 'horde', tip: '兽潮数量极多：冻结 + 霜爆 + 扩散的连锁清场' },
+  { id: '3-6', chapter: 3, index: 6, name: '黄金矿脉', map: 1, waves: 12, hp: 0.845, late: 6.2, twist: 'econ', tip: '丰饶关金币充足，尽早把核心塔升满' },
+  { id: '3-7', chapter: 3, index: 7, name: '午夜熔炉', map: 2, waves: 12, hp: 0.81, late: 8.2, twist: 'dark', tip: '暗夜首领免疫轮换频繁，多系输出才稳' },
+  { id: '3-8', chapter: 3, index: 8, name: '巨像之影', map: 0, waves: 12, hp: 0.875, late: 6.1, twist: 'giant', tip: '肉盾与首领血量 +30%，毒沼与融化是答案' },
+  { id: '3-9', chapter: 3, index: 9, name: '王座前厅', map: 1, waves: 12, hp: 0.89, late: 6.2, twist: null, tip: '最终试炼前的检验：把技能留给首领波' },
+  { id: '3-10', chapter: 3, index: 10, name: '熔核之王', map: 2, waves: 12, hp: 0.85, late: 7.85, twist: 'elite', tip: '最终试炼：研究天赋能让这里变得可以征服' },
 ];
 
 const LEVEL_MAP = {};
@@ -2564,10 +3067,14 @@ function summarizeBuffs(g) {
   if (m.range) out.push({ key: 'range', label: '全塔射程', value: `+${Number(m.range.toFixed(2))} 格` });
   if (m.chainPlus) out.push({ key: 'chainPlus', label: '雷电连锁', value: `+${m.chainPlus}` });
   if (m.freezeLong) out.push({ key: 'freezeLong', label: '冻结时间', value: `+${Number(m.freezeLong.toFixed(2))} 秒` });
-  if (m.sellFull) out.push({ key: 'sellFull', label: '出售返还', value: '100%' });
-  if (m.firstBlood) out.push({ key: 'firstBlood', label: '每波首杀', value: '+10 金' });
-  if (m.wetSpread) out.push({ key: 'wetSpread', label: '潮湿蔓延', value: '1.5 格' });
-  if (m.leech) out.push({ key: 'leech', label: '生命虹吸', value: '每波 +2 生命' });
+  if (m.sellFull) out.push({ key: 'sellFull', label: '出售返还', value: m.sellBonus ? `${Math.round((1 + m.sellBonus) * 100)}%` : '100%' });
+  if (m.firstBlood) out.push({ key: 'firstBlood', label: '每波首杀', value: `+${Math.round(m.firstBloodGold || 10)} 金` });
+  if (m.wetSpread) out.push({ key: 'wetSpread', label: '潮湿蔓延', value: `${Number((m.wetSpreadR || 1.5).toFixed(2))} 格` });
+  if (m.leech) out.push({ key: 'leech', label: '生命虹吸', value: `每波 +${Math.round(m.leechMax || 2)} 生命` });
+  if (m.burnBonus) out.push({ key: 'burnBonus', label: '灼烧伤害', value: pct(m.burnBonus) });
+  if (m.killGoldBonus) out.push({ key: 'killGoldBonus', label: '击杀金币', value: pct(m.killGoldBonus) });
+  if (m.waveRewardBonus) out.push({ key: 'waveRewardBonus', label: '每波结算金币', value: pct(m.waveRewardBonus) });
+  if (m.sellBonus) out.push({ key: 'sellBonus', label: '卖塔额外返还', value: pct(m.sellBonus) });
   if (m.skillCd) out.push({ key: 'skillCd', label: '技能冷却', value: `-${Math.round(m.skillCd * 100)}%` });
   if (m.meteorMul) out.push({ key: 'meteorMul', label: '天降火雨伤害', value: pct(m.meteorMul) });
   if (m.overdrivePlus) out.push({ key: 'overdrivePlus', label: '元素涌动持续', value: `+${m.overdrivePlus} 秒` });
@@ -2603,6 +3110,9 @@ function defaultMods() {
     overdrivePlus: 0, overdriveSpd: 0.6, endlessGold: 0,
     scout: false, ward: false, waveHeal: 0, skillEcho: 0,
     resonanceGain: 0, stormPower: 0, stormEcho: 0, comboWindow: 0, comboGold: 0,
+    // 1.3.0 等阶强化新增字段（默认 0/10 保持旧档与白阶行为不变）
+    burnBonus: 0, killGoldBonus: 0, waveRewardBonus: 0, sellBonus: 0, wetSpreadR: 0,
+    firstBloodGold: 0, leechMax: 2,
   };
 }
 
@@ -2775,11 +3285,18 @@ function createGame(seed = 1, opts = {}) {
     overdrive: 0,
     skills: {},
     upgrades: [],
+    upgradeRanks: [],
     offer: [],
+    offerRanks: [],
     offerWave: 0,
+    offerRefreshLeft: 0,
+    offerBonusRefresh: 0,
+    nextOfferMin: null,
+    waveHaste: 0,
+    waveHasteWave: 0,
     events: [],
     discovered: { towers: {}, reactions: {}, enemies: {} },
-    stats: { kills: 0, leaks: 0, goldEarned: 0, goldStolen: 0, dmg: 0, dmgByTower: {}, waveDmg: {}, reactions: {}, reactionTotal: 0, fbWave: -1, leechWave: -1, leechCount: 0, bossKills: 0, shots: 0, skillsCast: 0, wardUsed: false, maxCombo: 0, stormsCast: 0, comboGold: 0 },
+    stats: { kills: 0, leaks: 0, goldEarned: 0, goldStolen: 0, dmg: 0, dmgByTower: {}, waveDmg: {}, reactions: {}, reactionTotal: 0, fbWave: -1, leechWave: -1, leechCount: 0, bossKills: 0, shots: 0, skillsCast: 0, wardUsed: false, maxCombo: 0, stormsCast: 0, comboGold: 0, enemyRanks: {}, chestRanks: {}, offerRanks: {}, pickRanks: {} },
     spawnQueue: [],
     time: 0,
     earlyTotal: 0,
@@ -2900,7 +3417,8 @@ function towerStats(g, t) {
     else if (t.type === 'venom') s.poisonMul *= 1.15;
   }
   if (t.type === 'flame') s.dmg *= 1 + g.mods.fireDmg;
-  const haste = g.mods.speed + (g.overdrive > 0 ? g.mods.overdriveSpd : 0);
+  const waveHaste = (g.waveHasteWave && g.waveHasteWave === g.wave && g.waveHaste) ? g.waveHaste : 0;
+  const haste = g.mods.speed + (g.overdrive > 0 ? g.mods.overdriveSpd : 0) + waveHaste;
   s.cd /= 1 + haste;
   s.range += g.mods.range;
   if (t.type === 'volt') s.chain += g.mods.chainPlus;
@@ -2925,7 +3443,9 @@ function upgradeInfo(g, t) {
 }
 
 function sellValue(g, t) {
-  return Math.round(t.invested * (g.mods.sellFull ? 1 : SELL_RATE));
+  const base = t.invested * (g.mods.sellFull ? 1 : SELL_RATE);
+  const bonus = g.mods.sellFull ? (1 + (g.mods.sellBonus || 0)) : 1;
+  return Math.round(base * bonus);
 }
 
 // ---------- 玩家操作 ----------
@@ -3073,13 +3593,22 @@ function chooseUpgrade(g, index) {
   if (g.screen !== 'reward') return null;
   const id = g.offer[index];
   if (!id) return null;
+  const rank = (g.offerRanks && RANK_MAP[g.offerRanks[index]]) ? g.offerRanks[index] : 'white';
+  if (!Array.isArray(g.upgradeRanks)) g.upgradeRanks = g.upgrades.map(() => 'white');
   g.upgrades.push(id);
-  UPGRADES[id].apply(g);
+  g.upgradeRanks.push(rank);
+  UPGRADES[id].apply(g, rank);
+  if (g.stats) {
+    if (!g.stats.pickRanks) g.stats.pickRanks = {};
+    g.stats.pickRanks[rank] = (g.stats.pickRanks[rank] || 0) + 1;
+  }
   g.offer = [];
+  g.offerRanks = [];
+  g.offerRefreshLeft = 0;
   g.screen = 'playing';
   g.autoPrep = true;
   g.prepTimer = PREP_TIME;
-  emit(g, { type: 'upgrade', id });
+  emit(g, { type: 'upgrade', id, rank });
   return id;
 }
 
@@ -3239,15 +3768,28 @@ function setEnemyPos(g, e) {
   e.y = Math.max(10, Math.min(VIEW.h - 10, y));
 }
 
-function spawnEnemy(g, type) {
+function spawnEnemy(g, type, opts = {}) {
   const def = ENEMIES[type];
   const w = g.wave;
-  const hp = enemyHp(w, type, g.cfg);
+  const rank = opts.rank && ENEMY_AFFIXES[opts.rank] ? opts.rank : 'white';
+  const aff = ENEMY_AFFIXES[rank];
+  let hp = enemyHp(w, type, g.cfg);
+  if (def.boss && aff.bossHpMul) hp = Math.max(1, Math.round(hp * aff.bossHpMul));
+  let speed = def.speed * (g.cfg.speedMul || 1);
+  if (aff.speedMul) speed *= aff.speedMul;
+  const gold = Math.max(1, Math.round(killGold(w, type, g.cfg) * (aff.goldMul || 1)));
+  const shield = aff.shieldPct ? Math.round(hp * aff.shieldPct) : 0;
   const e = {
     id: g.nextId++,
     type,
     def,
     w,
+    rank,
+    rankLabel: aff.label,
+    affix: aff,
+    goldMul: aff.goldMul || 1,
+    regenPct: aff.regenPct || 0,
+    rageSpeed: aff.rageSpeed || 1,
     hp,
     maxHp: hp,
     dist: 0,
@@ -3256,8 +3798,8 @@ function spawnEnemy(g, type) {
     armor: def.armor + (g.cfg.armorPlus || 0),
     air: !!def.air,
     boss: !!def.boss,
-    speed: def.speed * (g.cfg.speedMul || 1),
-    gold: killGold(w, type, g.cfg),
+    speed,
+    gold,
     burn: 0,
     burnDps: 0,
     wet: 0,
@@ -3280,7 +3822,7 @@ function spawnEnemy(g, type) {
     chargeT: 2.2,
     sabotageCd: 1.6,
     supportT: 2.6,
-    shield: 0,
+    shield,
     bossPhase: 1,
     noSplit: false,
     stormSlow: 0,
@@ -3294,10 +3836,14 @@ function spawnEnemy(g, type) {
     e.immune = BOSS_IMMUNE[e.immuneIdx];
     e.immuneT = BOSS_IMMUNE_TIME;
   }
+  if (g.stats) {
+    if (!g.stats.enemyRanks) g.stats.enemyRanks = {};
+    g.stats.enemyRanks[rank] = (g.stats.enemyRanks[rank] || 0) + 1;
+  }
   setEnemyPos(g, e);
   g.enemies.push(e);
   discover(g, 'enemies', type);
-  emit(g, { type: 'spawn', id: e.id, etype: type, x: e.x, y: e.y, boss: e.boss, wave: w, hp });
+  emit(g, { type: 'spawn', id: e.id, etype: type, x: e.x, y: e.y, boss: e.boss, wave: w, hp, rank, rankLabel: aff.label });
   return e;
 }
 
@@ -3353,9 +3899,11 @@ function killEnemy(g, e, tower) {
   g.stats.kills += 1;
   if (tower) tower.kills += 1;
   if (e.boss) g.stats.bossKills += 1;
-  g.gold += e.gold;
-  g.stats.goldEarned += e.gold;
-  emit(g, { type: 'kill', id: e.id, etype: e.type, x: e.x, y: e.y, gold: e.gold, boss: !!e.boss, wave: e.w });
+  const killGoldBonus = g.mods.killGoldBonus ? Math.round(e.gold * g.mods.killGoldBonus) : 0;
+  const totalGold = e.gold + killGoldBonus;
+  g.gold += totalGold;
+  g.stats.goldEarned += totalGold;
+  emit(g, { type: 'kill', id: e.id, etype: e.type, x: e.x, y: e.y, gold: totalGold, baseGold: e.gold, boss: !!e.boss, wave: e.w, rank: e.rank || 'white', rankLabel: e.rankLabel || '普通' });
   // 连击：短时间连续击杀累积连击数，每 5 连击给额外金币与反馈
   if (g.combo) {
     if (g.combo.timer <= 0) g.combo.count = 0;
@@ -3373,16 +3921,18 @@ function killEnemy(g, e, tower) {
   }
   if (g.mods.firstBlood && g.stats.fbWave !== e.w) {
     g.stats.fbWave = e.w;
-    g.gold += 10;
-    g.stats.goldEarned += 10;
-    emit(g, { type: 'bonus', kind: 'firstBlood', x: e.x, y: e.y, gold: 10 });
+    const fbg = Math.round(g.mods.firstBloodGold || 10);
+    g.gold += fbg;
+    g.stats.goldEarned += fbg;
+    emit(g, { type: 'bonus', kind: 'firstBlood', x: e.x, y: e.y, gold: fbg });
   }
   if (g.mods.leech) {
     if (g.stats.leechWave !== e.w) {
       g.stats.leechWave = e.w;
       g.stats.leechCount = 0;
     }
-    if (g.stats.leechCount < 2 && g.lives < g.maxLives) {
+    const leechMax = Math.max(1, Math.round(g.mods.leechMax || 2));
+    if (g.stats.leechCount < leechMax && g.lives < g.maxLives) {
       g.stats.leechCount += 1;
       g.lives += 1;
       emit(g, { type: 'heal', x: e.x, y: e.y, amount: 1 });
@@ -3559,14 +4109,14 @@ function hitOne(g, t, s, e, amount) {
 
   if (el === 'fire') {
     e.burn = BURN_TIME;
-    e.burnDps = Math.max(e.burnDps, s.dmg * BURN_RATIO * s.burnMul);
+    e.burnDps = Math.max(e.burnDps, s.dmg * BURN_RATIO * s.burnMul * (1 + (g.mods.burnBonus || 0)));
   } else if (el === 'water') {
     e.wet = Math.max(e.wet, WET_TIME);
     if (s.poisonOnHit > 0) {
       e.poison = Math.max(e.poison, s.poisonTime);
       e.poisonDps = Math.max(e.poisonDps, s.dmg * s.poisonOnHit);
     }
-    if (g.mods.wetSpread) spreadWet(g, e, 1.5, false);
+    if (g.mods.wetSpread) spreadWet(g, e, g.mods.wetSpreadR || 1.5, false);
   } else if (el === 'ice') {
     e.chill = Math.max(e.chill, CHILL_TIME);
     e.chillSlow = Math.max(e.chillSlow, s.slow || CHILL_SLOW);
@@ -3712,21 +4262,26 @@ function fire(g, t, s, target) {
 }
 
 // ---------- 波次结算 ----------
-function openOffer(g) {
+function openOffer(g, opts = {}) {
   const wave = g.waveCleared;
   const pool = UPGRADE_IDS.filter((id) => !g.upgrades.includes(id));
   const picks = [];
+  const ranks = [];
   const stacks = STACK_UPGRADE_IDS.slice();
+  const keepRefresh = opts.isRefresh ? Math.max(0, g.offerRefreshLeft || 0) : 1 + (g.offerBonusRefresh || 0);
+  const rankWeights = upgradeRankWeights(wave);
   while (picks.length < 3) {
     // 普通强化用完后，用可叠加的无尽强化补位
     if (pool.length === 0) {
       if (stacks.length === 0) break;
       picks.push(stacks.splice(Math.floor(g.rng() * stacks.length), 1)[0]);
+      ranks.push(rollRankByRng(g.rng, rankWeights));
       continue;
     }
     // 无尽模式后期（好强化快拿完）混入可叠加强化
     if (g.cfg.endless && pool.length < 3 && stacks.length > 0 && g.rng() < 0.5) {
       picks.push(stacks.splice(Math.floor(g.rng() * stacks.length), 1)[0]);
+      ranks.push(rollRankByRng(g.rng, rankWeights));
       continue;
     }
     const weights = pool.map((id) => (UPGRADES[id].rare ? 0.4 + 0.18 * wave : 1));
@@ -3739,11 +4294,39 @@ function openOffer(g) {
       if (r <= 0) break;
     }
     picks.push(pool.splice(idx, 1)[0]);
+    ranks.push(rollRankByRng(g.rng, rankWeights));
   }
+  // 保底：每抽至少绿阶以上；若带有宝箱保底（红=蓝+ / 彩=金+）则提升最低等阶卡
+  let minRequired = 1;
+  if (g.nextOfferMin && RANK_MAP[g.nextOfferMin]) minRequired = Math.max(minRequired, rankIdx(g.nextOfferMin));
+  if (ranks.length && !ranks.some((rk) => rankIdx(rk) >= minRequired)) {
+    let low = 0;
+    for (let i = 1; i < ranks.length; i++) if (rankIdx(ranks[i]) < rankIdx(ranks[low])) low = i;
+    ranks[low] = RANK_IDS[Math.min(RANK_IDS.length - 1, minRequired)];
+  }
+  if (g.nextOfferMin) g.nextOfferMin = null;
+  if (!opts.isRefresh) g.offerBonusRefresh = 0;
   g.offer = picks;
+  g.offerRanks = ranks.slice();
   g.offerWave = wave;
+  g.offerRefreshLeft = keepRefresh;
   g.screen = 'reward';
-  emit(g, { type: 'offer', wave, picks: picks.slice() });
+  if (g.stats) {
+    if (!g.stats.offerRanks) g.stats.offerRanks = {};
+    for (const rk of ranks) g.stats.offerRanks[rk] = (g.stats.offerRanks[rk] || 0) + 1;
+  }
+  emit(g, { type: 'offer', wave, picks: picks.slice(), ranks: ranks.slice(), refreshLeft: keepRefresh });
+}
+
+// 刷新一次三选一（每波默认 1 次，紫/彩宝箱可 +1）
+function refreshOffer(g) {
+  if (!g || g.screen !== 'reward') return false;
+  if (!((g.offerRefreshLeft || 0) > 0)) return false;
+  const left = g.offerRefreshLeft;
+  openOffer(g, { isRefresh: true });
+  g.offerRefreshLeft = Math.max(0, left - 1);
+  emit(g, { type: 'offerRefresh', left: g.offerRefreshLeft, offer: g.offer.slice(), ranks: (g.offerRanks || []).slice() });
+  return true;
 }
 
 function endGame(g, screen, reason = '') {
@@ -3778,14 +4361,19 @@ function checkWaveClear(g) {
     }
     if (alive) break;
     g.waveCleared = k;
-    let reward = waveReward(k, g.cfg);
-    g.gold += reward;
-    g.stats.goldEarned += reward;
+    let baseReward = waveReward(k, g.cfg);
+    if (g.mods.waveRewardBonus) baseReward = Math.round(baseReward * (1 + g.mods.waveRewardBonus));
+    g.gold += baseReward;
+    g.stats.goldEarned += baseReward;
     if (g.cfg.endless && g.mods.endlessGold) {
       g.gold += g.mods.endlessGold;
       g.stats.goldEarned += g.mods.endlessGold;
-      reward += g.mods.endlessGold;
+      baseReward += g.mods.endlessGold;
     }
+    // 1.3.0 清波宝箱：按等阶掉落额外金币、临时增益/保底（彩为极低概率大奖）
+    const chestRank = rollRewardRank(g.rng, k);
+    const chest = grantWaveChest(g, chestRank, k);
+    let reward = baseReward + chest.bonus;
     // 无漏怪清波：触发连击奖励（额外金币 + 喷涌反馈）
     const noLeak = (g.waveLeaks || 0) === 0;
     let clearCombo = 0;
@@ -3796,7 +4384,11 @@ function checkWaveClear(g) {
       g.stats.comboGold = (g.stats.comboGold || 0) + clearCombo;
       emit(g, { type: 'combo', kind: 'wave', count: k, gold: clearCombo, x: g.mapDef.end.x, y: g.mapDef.end.y - 10 });
     }
-    emit(g, { type: 'waveClear', wave: k, reward, gold: g.gold, noLeak, comboGold: clearCombo });
+    emit(g, {
+      type: 'waveClear', wave: k, reward, gold: g.gold, noLeak, comboGold: clearCombo,
+      rewardRank: chest.rank, rewardBonus: chest.bonus, rewardRankDesc: chest.desc,
+      rewardHaste: chest.haste || 0, rewardOfferRefresh: chest.offerRefresh || 0, rewardNextOfferMin: chest.nextOfferMin || null,
+    });
     if (g.mods.waveHeal && g.lives < g.maxLives) {
       g.lives = Math.min(g.maxLives, g.lives + g.mods.waveHeal);
       emit(g, { type: 'heal', x: g.mapDef.end.x, y: g.mapDef.end.y - 16, amount: g.mods.waveHeal, waveHeal: true, wave: k });
@@ -3904,7 +4496,10 @@ function step(g, dt) {
       }
     }
     while (g.spawnIdx < plan.length && plan[g.spawnIdx].t <= g.waveTime) {
-      spawnEnemy(g, plan[g.spawnIdx].type);
+      const p = plan[g.spawnIdx];
+      const bossSpawn = plan[g.spawnIdx].type === 'boss';
+      const rank = rollEnemyRank(g.rng, g.wave, bossSpawn);
+      spawnEnemy(g, p.type, { rank });
       g.spawnIdx += 1;
     }
     if (g.spawnIdx >= plan.length) {
@@ -3985,6 +4580,9 @@ function step(g, dt) {
         } else e.supportT = 0.5;
       }
     }
+    if (e.regenPct > 0 && e.hp > 0 && e.hp < e.maxHp) {
+      e.hp = Math.min(e.maxHp, e.hp + e.maxHp * e.regenPct * dt);
+    }
     if (e.burn > 0) {
       const d = e.burnDps * dt;
       e.burn -= dt;
@@ -4052,6 +4650,7 @@ function step(g, dt) {
       if (g.mods.scout && e.spawnGrace > 0) f *= 0.75;
       if (e.charging > 0) f *= 1.65;
       if (e.boss && e.bossPhase === 2) f *= 1.1;
+      if (e.rageSpeed > 1 && e.hp / e.maxHp < 0.5) f *= e.rageSpeed;
       e.dist += e.speed * f * dt;
       if (e.dist >= pathLen) {
         leak(g, e);
@@ -4145,6 +4744,9 @@ function runResult(g) {
     comboGold: g.stats.comboGold || 0,
     talents: (g.cfg.talents || []).slice(),
     upgrades: g.upgrades.slice(),
+    upgradeRanks: (g.upgradeRanks || []).slice(),
+    chestRanks: { ...(g.stats.chestRanks || {}) },
+    enemyRanks: { ...(g.stats.enemyRanks || {}) },
     towers: g.towers.map((t) => ({ type: t.type, level: t.level, branch: t.branch, kills: t.kills, dmg: Math.round(t.dmgDealt) })),
     dmgByTower: Object.fromEntries(Object.entries(g.stats.dmgByTower || {}).map(([k, v]) => [k, Math.round(v)])),
     waveDmg: g.stats.waveDmg || {},
@@ -4211,7 +4813,13 @@ function exportRun(g) {
       autoPrep: g.autoPrep,
       prepTimer: g.prepTimer,
       offer: g.offer.slice(),
+      offerRanks: (g.offerRanks || []).slice(),
       offerWave: g.offerWave,
+      offerRefreshLeft: g.offerRefreshLeft || 0,
+      offerBonusRefresh: g.offerBonusRefresh || 0,
+      nextOfferMin: g.nextOfferMin || null,
+      waveHaste: g.waveHaste || 0,
+      waveHasteWave: g.waveHasteWave || 0,
       overdrive: g.overdrive,
       resonance: g.resonance,
       resGainCd: g.resGainCd || 0,
@@ -4221,8 +4829,14 @@ function exportRun(g) {
       waveLeaks: g.waveLeaks || 0,
       skills: Object.fromEntries(SKILL_IDS.map((id) => [id, g.skills[id].cd])),
       upgrades: g.upgrades.slice(),
+      upgradeRanks: (g.upgradeRanks || []).slice(),
       mods: { ...g.mods },
-      stats: { ...g.stats, reactions: { ...g.stats.reactions } },
+      stats: {
+        ...g.stats, reactions: { ...g.stats.reactions },
+        enemyRanks: { ...(g.stats.enemyRanks || {}) }, chestRanks: { ...(g.stats.chestRanks || {}) },
+        offerRanks: { ...(g.stats.offerRanks || {}) }, pickRanks: { ...(g.stats.pickRanks || {}) },
+        dmgByTower: { ...(g.stats.dmgByTower || {}) }, waveDmg: { ...(g.stats.waveDmg || {}) },
+      },
       rng: g.rng.getState(),
       nextId: g.nextId,
       time: g.time,
@@ -4254,7 +4868,15 @@ function importRun(data) {
   g.autoPrep = !!st.autoPrep;
   g.prepTimer = st.prepTimer || 0;
   g.offer = (st.offer || []).slice();
+  g.offerRanks = Array.isArray(st.offerRanks) && st.offerRanks.length === g.offer.length
+    ? st.offerRanks.map((rk) => (RANK_MAP[rk] ? rk : 'white'))
+    : g.offer.map(() => 'white');
   g.offerWave = st.offerWave || 0;
+  g.offerRefreshLeft = Math.max(0, Number(st.offerRefreshLeft) || 0);
+  g.offerBonusRefresh = Math.max(0, Number(st.offerBonusRefresh) || 0);
+  g.nextOfferMin = st.nextOfferMin && RANK_MAP[st.nextOfferMin] ? st.nextOfferMin : null;
+  g.waveHaste = Math.max(0, Number(st.waveHaste) || 0);
+  g.waveHasteWave = Math.max(0, Number(st.waveHasteWave) || 0);
   g.overdrive = st.overdrive || 0;
   // 1.2.0 旧续关快照兼容：缺少共鸣/风暴/连击字段时补默认值
   g.resonance = Math.max(0, Math.min(RESONANCE_MAX, Number(st.resonance) || 0));
@@ -4266,8 +4888,16 @@ function importRun(data) {
     : { count: 0, timer: 0, max: 0 };
   g.waveLeaks = Math.max(0, Number(st.waveLeaks) || 0);
   g.upgrades = (st.upgrades || []).slice();
+  g.upgradeRanks = Array.isArray(st.upgradeRanks) && st.upgradeRanks.length === g.upgrades.length
+    ? st.upgradeRanks.map((rk) => (RANK_MAP[rk] ? rk : 'white'))
+    : g.upgrades.map(() => 'white');
   g.mods = { ...defaultMods(), ...(st.mods || {}) };
-  g.stats = { ...g.stats, ...(st.stats || {}), reactions: { ...((st.stats && st.stats.reactions) || {}) } };
+  g.stats = {
+    ...g.stats, ...(st.stats || {}), reactions: { ...((st.stats && st.stats.reactions) || {}) },
+    enemyRanks: { ...((st.stats && st.stats.enemyRanks) || {}) }, chestRanks: { ...((st.stats && st.stats.chestRanks) || {}) },
+    offerRanks: { ...((st.stats && st.stats.offerRanks) || {}) }, pickRanks: { ...((st.stats && st.stats.pickRanks) || {}) },
+    dmgByTower: { ...((st.stats && st.stats.dmgByTower) || {}) }, waveDmg: { ...((st.stats && st.stats.waveDmg) || {}) },
+  };
   g.nextId = st.nextId || 1;
   g.time = st.time || 0;
   g.earlyTotal = st.earlyTotal || 0;
@@ -4597,6 +5227,9 @@ function gameSummary(g) {
     goldEarned: g.stats.goldEarned,
     reactions: { ...g.stats.reactions },
     upgrades: g.upgrades.slice(),
+    upgradeRanks: (g.upgradeRanks || []).slice(),
+    chestRanks: { ...(g.stats.chestRanks || {}) },
+    enemyRanks: { ...(g.stats.enemyRanks || {}) },
     towers: g.towers.map((t) => ({ type: t.type, level: t.level, branch: t.branch, kills: t.kills, dmg: Math.round(t.dmgDealt) })),
     reason: g.reason,
   };
@@ -4643,6 +5276,9 @@ const ETD_AUDIO_GAPS = {
   rx_spreadwet: 0.09,
   rx_conduct: 0.08,
   coin: 0.05,
+  rank_gold: 0.35,
+  rank_red: 0.45,
+  rank_rainbow: 0.6,
   waveClear: 0.3,
   reward: 0.45,
   pick: 0.08,
@@ -4982,6 +5618,24 @@ function etdAudioSynth(name) {
     case 'coinShower':
       etdAudioArp([[1046.5, 0, 0.1, 0.055], [1318.5, 0.05, 0.1, 0.05], [1567.98, 0.1, 0.12, 0.05], [2093, 0.16, 0.22, 0.04]], 'sine');
       etdAudioTone({ type: 'triangle', freq: 392, dur: 0.22, vol: 0.05, lp: 1500 });
+      break;
+
+    // ----- 1.3.0 高等等阶揭示专属音效 -----
+    case 'rank_gold':
+      etdAudioArp([[523.25, 0, 0.12, 0.07], [659.25, 0.07, 0.12, 0.07], [783.99, 0.14, 0.14, 0.075], [1046.5, 0.22, 0.32, 0.065]], 'triangle');
+      etdAudioTone({ type: 'sine', freq: 1567.98, dur: 0.36, vol: 0.035, delay: 0.2, attack: 0.02 });
+      etdAudioNoise({ freq: 3800, dur: 0.18, vol: 0.03, type: 'highpass', delay: 0.02 });
+      break;
+    case 'rank_red':
+      etdAudioArp([[392, 0, 0.12, 0.075], [523.25, 0.06, 0.12, 0.075], [659.25, 0.12, 0.13, 0.08], [880, 0.19, 0.15, 0.08], [1174.66, 0.27, 0.38, 0.07]], 'sawtooth');
+      etdAudioTone({ type: 'triangle', freq: 130.81, dur: 0.5, vol: 0.075, attack: 0.02, lp: 900 });
+      etdAudioNoise({ freq: 2200, toFreq: 4600, dur: 0.35, vol: 0.045, type: 'bandpass', delay: 0.04 });
+      break;
+    case 'rank_rainbow':
+      etdAudioArp([[523.25, 0, 0.11, 0.07], [659.25, 0.05, 0.11, 0.07], [783.99, 0.1, 0.11, 0.07], [1046.5, 0.15, 0.12, 0.075], [1318.5, 0.21, 0.13, 0.07], [1567.98, 0.27, 0.14, 0.07], [2093, 0.34, 0.5, 0.06]], 'triangle');
+      etdAudioTone({ type: 'sine', freq: 130.81, to: 523.25, dur: 0.6, vol: 0.09, attack: 0.03, lp: 1600 });
+      etdAudioTone({ type: 'sine', freq: 2637.02, dur: 0.55, vol: 0.03, delay: 0.36, attack: 0.03 });
+      etdAudioNoise({ freq: 3200, toFreq: 7000, dur: 0.55, vol: 0.05, type: 'highpass', delay: 0.02 });
       break;
 
     // ----- 波次 / 首领 -----
@@ -6090,6 +6744,23 @@ function drawBattle(ctx, g, view) {
     ctx.ellipse(e.x, e.y + r * 0.9, r * 0.95, r * 0.4, 0, 0, ART_TAU);
     ctx.fill();
     ctx.globalAlpha = 1;
+    // 1.3.0 等阶词缀环（绿/蓝/紫/金/红/彩 战斗可见）
+    const rk = e.rank && e.rank !== 'white' ? rankInfo(e.rank) : null;
+    if (rk) {
+      ctx.save();
+      ctx.strokeStyle = rk.color;
+      ctx.lineWidth = rk.id === 'rainbow' ? 2.8 : 2.1;
+      ctx.globalAlpha = 0.9;
+      artCircle(ctx, e.x, e.y, r + 4.5);
+      ctx.stroke();
+      if (e.rank === 'gold' || e.rank === 'red' || e.rank === 'rainbow') {
+        ctx.globalAlpha = 0.3 + 0.18 * Math.sin(view.now * 7 + e.id);
+        ctx.lineWidth = 2.4;
+        artCircle(ctx, e.x, e.y, r + 8);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
     // 形状
     const rot = e.boss ? view.now * 0.35 : e.type === 'fast' ? Math.PI / 2 : 0;
     ctx.fillStyle = e.freeze > 0 ? '#bfe6f7' : P.card;
@@ -6098,6 +6769,31 @@ function drawBattle(ctx, g, view) {
     artEnemyPath(ctx, e.type, e.x, e.y, r, rot);
     ctx.fill();
     ctx.stroke();
+    // 等阶角标 + 词缀文字
+    if (rk) {
+      const bx = e.x + r * 0.78;
+      const by = e.y - r * 0.82;
+      ctx.save();
+      ctx.fillStyle = rk.color;
+      ctx.strokeStyle = P.card;
+      ctx.lineWidth = 1.4;
+      artCircle(ctx, bx, by, 6.2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.font = '700 7px "Arial Rounded MT Bold", "PingFang SC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(rk.name, bx, by + 0.5);
+      const lbl = `${rk.name}·${e.rankLabel || ''}`;
+      ctx.font = '700 6.8px "Arial Rounded MT Bold", "PingFang SC", sans-serif';
+      ctx.lineWidth = 2.4;
+      ctx.strokeStyle = P.card;
+      ctx.strokeText(lbl, e.x, e.y + r + 11);
+      ctx.fillStyle = rk.color;
+      ctx.fillText(lbl, e.x, e.y + r + 11);
+      ctx.restore();
+    }
     // 细节
     if (e.type === 'armor') {
       ctx.save();
@@ -7224,7 +7920,8 @@ const GUIDE_PAGES = [
     html: `<p><b>元素反应 → 共鸣槽 → 元素风暴：</b>每次触发元素反应都会积攒底部「共鸣」槽；满 100% 后可手动点击「元素风暴」释放，三种模式随时切换：<b>爆发</b>（全场伤害）/ <b>霜缓</b>（全场减速+持续伤害）/ <b>增幅</b>（短时反应伤害大增）。</p>
       <p><b>连击与清波：</b>快速连续击杀累积连击（每 5 连击额外金币）、一次技能清掉多只触发技能连击、无漏怪清波触发额外奖励与金币喷涌。</p>
       <ul><li>底部三个<b>主动技能</b>带冷却：天降火雨（清群）、冰封时停（救场）、元素涌动（全塔加速）。</li>
-      <li>每清完 <b>2 波</b>获得一次三选一强化（塔类 / 符文），只在当局生效；无尽后期还会出现可叠加强化。</li>
+      <li>每清完 <b>2 波</b>获得一次三选一强化（塔类 / 符文），只在当局生效；每张卡按 <b>白<绿<蓝<紫<金<红<彩</b> 分阶，每抽保底绿阶以上、可刷新一次，高波次提高高等等阶权重（金/红复合、彩质变）；无尽后期还会出现可叠加强化。</li>
+      <li>清完每波掉落等阶宝箱（白~彩）；敌人也可能带等阶词缀：绿·迅捷 / 蓝·护盾 / 紫·再生 / 金·狂暴，首领可出极稀有的红/彩变体，击杀金币更高。</li>
       <li>通关拿<b>星币</b>与<b>星星</b>（不漏怪 = 三星）：星币用于「研究」里的 20 项永久天赋（4 阶），以及六塔专精的长期累积加成；研究「共鸣学派 / 风暴领主」与专精还能强化元素风暴。</li>
       <li>成就还会解锁 3 套新皮肤；每日挑战 7 种当日修正并记录最近 7 天与连续参与天数；无尽塔比拼波数；进度自动保存在本机，整备阶段离开也能续关。</li></ul>`,
   },
@@ -7237,7 +7934,7 @@ const APP = {
   savedRun: null, pendingLevelId: null, endlessMap: 0, acc: 0, lastT: 0, now: 0, homeArtT: 0, saveT: 0,
   cache: {}, profile: null, palette: null, stageCtx: null, toastTimer: 0, waveToastUntil: 0, lastEndlessMap: 0,
   selectedEnemyId: null, detailOpen: false, waveOpen: false, hoverEnemyId: null,
-  stormMode: 'burst', shakeT: 0, shakeDur: 0, shakeAmp: 0, bossBannerUntil: 0,
+  stormMode: 'burst', shakeT: 0, shakeDur: 0, shakeAmp: 0, bossBannerUntil: 0, rankBannerUntil: 0,
 };
 
 const $id = (id) => document.getElementById(id);
@@ -7300,6 +7997,37 @@ function appBossBanner(title, sub, ms = 2100) {
   void el.offsetWidth;
   el.hidden = false;
   APP.bossBannerUntil = APP.now + ms / 1000;
+}
+
+// 1.3.0 金/红/彩揭示：非阻塞横幅 + 粒子 + 专属音效
+const RANK_PARTICLE_COLORS = ['#e2402f', '#e8a417', '#2f9e5b', '#1f5fc8', '#8657c9', '#ffd45a'];
+function appRankReveal(rankId, title, sub) {
+  if (rankIdx(rankId) < 4) return false;
+  const el = $id('rank-banner');
+  if (!el) return false;
+  $id('rank-banner-title').textContent = title;
+  $id('rank-banner-sub').textContent = sub || '';
+  el.className = 'rank-banner rb-' + rankId;
+  const parts = el.querySelector('.rb-particles');
+  if (parts) {
+    parts.innerHTML = '';
+    for (let i = 0; i < 16; i++) {
+      const s = document.createElement('i');
+      const ang = (Math.PI * 2 * i) / 16 + (rankIdx(rankId) % 3) * 0.2;
+      const dist = 48 + (i % 4) * 24;
+      s.style.setProperty('--dx', `${Math.round(Math.cos(ang) * dist)}px`);
+      s.style.setProperty('--dy', `${Math.round(Math.sin(ang) * dist * 0.55 - 12)}px`);
+      s.style.setProperty('--c', RANK_PARTICLE_COLORS[i % RANK_PARTICLE_COLORS.length]);
+      s.style.setProperty('--dl', `${(i % 5) * 0.03}s`);
+      parts.appendChild(s);
+    }
+  }
+  el.hidden = true;
+  void el.offsetWidth;
+  el.hidden = false;
+  APP.rankBannerUntil = APP.now + 2.3;
+  etdAudioPlay('rank_' + rankId);
+  return true;
 }
 
 function appFit() {
@@ -7610,6 +8338,8 @@ function appStartBattle(spec, fromSave) {
   APP.stormMode = 'burst';
   APP.shakeT = 0; APP.shakeDur = 0; APP.shakeAmp = 0;
   APP.bossBannerUntil = 0;
+  APP.rankBannerUntil = 0;
+  if ($id('rank-banner')) $id('rank-banner').hidden = true;
   APP.rewardShown = false;
   APP.resultShown = false;
   APP.lastResult = null;
@@ -7640,16 +8370,23 @@ function appOpenBuffs() {
   $id('ov-pause').hidden = true;
   $id('ov-cheat').hidden = true;
   const counts = {};
-  for (const id of g.upgrades) counts[id] = (counts[id] || 0) + 1;
-  const upIds = Object.keys(counts);
+  for (let i = 0; i < g.upgrades.length; i++) {
+    const id = g.upgrades[i];
+    const rk = (g.upgradeRanks && g.upgradeRanks[i]) || 'white';
+    const key = `${id}|${rk}`;
+    counts[key] = (counts[key] || 0) + 1;
+  }
+  const upKeys = Object.keys(counts);
   const buffs = summarizeBuffs(g);
   const skin = APP.profile.skin;
   let html = `<div class="buff-sec"><h3>已选强化 · ${g.upgrades.length} 张</h3>`;
-  if (!upIds.length) html += `<p class="fine">尚未选择强化：每清完 2 波会弹出三选一（只在本次战斗生效）。</p>`;
+  if (!upKeys.length) html += `<p class="fine">尚未选择强化：每清完 2 波会弹出三选一（只在本次战斗生效）。</p>`;
   else {
-    html += '<div class="buff-list">' + upIds.map((id) => {
+    html += '<div class="buff-list">' + upKeys.map((key) => {
+      const [id, rank] = key.split('|');
       const up = UPGRADES[id];
-      return `<div class="buff-item" data-detail="upgrade:${id}"><canvas data-buff-up="${id}" width="40" height="40"></canvas><div data-detail-click="upgrade:${id}"><b>${up.name}${counts[id] > 1 ? ` ×${counts[id]}` : ''}<span class="chip ${up.rare ? 'gold' : up.kind === '塔类' ? 'accent' : 'blue'}">${up.kind}</span></b><p>${up.desc}</p></div></div>`;
+      const rk = rankInfo(rank);
+      return `<div class="buff-item" data-detail="upgrade:${id}:${rk.id}"><canvas data-buff-up="${id}" width="40" height="40"></canvas><div data-detail-click="upgrade:${id}:${rk.id}"><b>${up.name}${counts[key] > 1 ? ` ×${counts[key]}` : ''}<span class="rank-chip rank-${rk.id}">${rk.name}阶·${rk.label}</span><span class="chip ${up.rare ? 'gold' : up.kind === '塔类' ? 'accent' : 'blue'}">${up.kind}</span></b><p>${upgradeRankDesc(id, rk.id)}</p></div></div>`;
     }).join('') + '</div>';
   }
   html += `</div><div class="buff-sec"><h3>当前增益</h3>`;
@@ -7712,31 +8449,70 @@ function appShowReward() {
   const g = APP.g;
   const wrap = $id('reward-cards');
   wrap.innerHTML = '';
+  const wave = g.offerWave || g.waveCleared || 1;
+  const odds = upgradeRankOdds(wave);
+  const oddsById = {};
+  for (const o of odds) oddsById[o.id] = o;
+  const ranks = g.offer.map((_, i) => (g.offerRanks && g.offerRanks[i] && RANK_MAP[g.offerRanks[i]]) ? g.offerRanks[i] : 'white');
+  if (!Array.isArray(g.offerRanks) || g.offerRanks.length !== g.offer.length) g.offerRanks = ranks.slice();
+  let bestRank = 'white';
+  let bestIdx = 0;
   g.offer.forEach((id, i) => {
     const up = UPGRADES[id];
     if (!up) return;
+    const rank = ranks[i] || 'white';
+    const rk = rankInfo(rank);
+    const prob = oddsById[rk.id] || { pct: 0, weight: 0 };
+    if (rankIdx(rank) > rankIdx(bestRank)) { bestRank = rank; bestIdx = i; }
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'reward-card' + (up.rare ? ' rare' : '');
+    b.className = `reward-card rank-card rank-${rk.id}`;
     b.dataset.offer = String(i);
-    b.dataset.detail = `upgrade:${id}`;
-    b.title = `${up.name}：${up.desc}（长按/右键看完整说明）`;
+    b.dataset.rank = rk.id;
+    b.dataset.detail = `upgrade:${id}:${rk.id}`;
+    b.title = `${up.name}（${rk.name}阶·${rk.label}）：${upgradeRankDesc(id, rank)}（长按/右键看完整说明）`;
     const cv = document.createElement('canvas');
     drawUpgradeBadge(cv, id, APP.profile.skin);
     const main = document.createElement('div');
     main.className = 'rc-main';
     const kindChip = up.rare ? 'gold' : up.kind === '塔类' ? 'accent' : up.kind === '无尽' ? '' : 'blue';
-    main.innerHTML = `<div class="rc-name">${up.name}<span class="chip ${kindChip}">${up.kind}${up.rare ? ' · 稀有' : ''}</span></div><div class="rc-desc">${up.desc}</div>`;
+    main.innerHTML = `<div class="rc-name">${up.name}<span class="rank-chip rank-${rk.id}">${rk.name}阶·${rk.label}</span><span class="chip ${kindChip}">${up.kind}${up.rare ? ' · 稀有' : ''}</span></div><div class="rc-desc">${upgradeRankDesc(id, rank)}</div><div class="rc-rankline"><span>本波该阶概率 ${prob.pct}%</span><span>权重 ${prob.weight}</span><span>${rk.desc}</span></div>`;
     const key = document.createElement('span');
     key.className = 'rc-key';
     key.textContent = String(i + 1);
     b.append(cv, main, key);
     wrap.appendChild(b);
   });
-  $id('reward-title').textContent = `第 ${g.offerWave} 波清场 · 三选一强化`;
-  $id('reward-sub').textContent = `当前金币 ${g.gold} · 强化只在本次战斗生效`;
+  const oddsEl = $id('reward-odds');
+  if (oddsEl) {
+    oddsEl.innerHTML = `<b>本波等阶概率</b>（第 ${wave} 波 · 每抽保底绿阶以上 · 高波次提高高等等阶权重）：` + odds.map((o) => `<span style="color:${o.color};font-weight:900">${o.name} ${o.pct}%</span>`).join(' · ');
+  }
+  const rerollBtn = $id('btn-reroll');
+  if (rerollBtn) {
+    const left = g.offerRefreshLeft || 0;
+    rerollBtn.textContent = `刷新一次（剩 ${left}）`;
+    rerollBtn.disabled = left <= 0;
+  }
+  $id('reward-title').textContent = `第 ${wave} 波清场 · 三选一强化`;
+  $id('reward-sub').textContent = `当前金币 ${g.gold} · 强化只在本次战斗生效 · 等阶：白<绿<蓝<紫<金<红<彩`;
   $id('ov-reward').hidden = false;
   etdAudioPlay('reward');
+  if (rankIdx(bestRank) >= 4) {
+    const rk = rankInfo(bestRank);
+    const bid = g.offer[bestIdx];
+    appRankReveal(bestRank, `✦ ${rk.name}阶·${rk.label}「${UPGRADES[bid] ? UPGRADES[bid].name : ''}」出现！`, `${rk.desc} · 金/红复合效果，彩为质变`);
+  }
+}
+
+function appRerollOffer() {
+  const g = APP.g;
+  if (!g || g.screen !== 'reward') return false;
+  if (!refreshOffer(g)) { appToast('本波刷新次数已用完'); return false; }
+  APP.rewardShown = true;
+  appShowReward();
+  appSaveRun();
+  appSyncBattleDom(true);
+  return true;
 }
 
 function appPickOffer(i) {
@@ -7744,12 +8520,16 @@ function appPickOffer(i) {
   if (!g || g.screen !== 'reward') return;
   const picked = chooseUpgrade(g, i);
   if (!picked) return;
+  const rank = (g.upgradeRanks && g.upgradeRanks[g.upgradeRanks.length - 1]) || 'white';
   $id('ov-reward').hidden = true;
   APP.rewardShown = false;
+  if ($id('rank-banner')) $id('rank-banner').hidden = true;
+  APP.rankBannerUntil = 0;
   etdAudioPlay('pick');
   appConsumeEvents();
   appSaveRun();
   appSyncBattleDom(true);
+  if (rankIdx(rank) >= 4) appRankReveal(rank, `获得 ${rankInfo(rank).name}阶·${rankInfo(rank).label}「${UPGRADES[picked].name}」`, upgradeRankDesc(picked, rank));
 }
 
 function appFinishRun() {
@@ -7831,11 +8611,18 @@ function appDetailContent(kind, id) {
   if (kind === 'enemy') {
     const d = ENEMIES[id];
     if (!d) return null;
+    const oddsE = enemyRankOdds(12, d.boss);
+    const linesE = oddsE.map((o) => {
+      const aff = enemyAffixInfo(o.id);
+      const allowed = d.boss || (o.id !== 'red' && o.id !== 'rainbow');
+      return `<b>${rankInfo(o.id).name}阶·${aff.label}</b>：${aff.desc}（${allowed ? `第 12 波约 ${o.pct}%` : '仅首领变体，普通敌人不出现'}）`;
+    });
     return {
       eyebrow: `敌人 · ${d.air ? '飞行' : d.boss ? '首领' : '地面'} · ${d.role}`,
       title: `${d.name} ${d.icon}`,
       html: `<div class="dt-grid">${DRow('基础血量', `×${d.hpMul} 基准`)}${DRow('移速', d.speed)}${DRow('护甲', `${d.armor}（每次直接伤害 −${d.armor * 2}）`)}${DRow('击杀金币', d.gold)}${DRow('目标', d.role)}${DRow('攻击范围', d.air ? '空中航线（只吃水/冰/风/雷）' : '沿道路直冲核心')}</div>
         <div class="dt-sec"><h3>完整说明</h3><p>${enemyDetail(id)}</p></div>
+        <div class="dt-sec"><h3>等阶词缀与概率</h3>${DList(linesE)}</div>
         ${d.boss ? `<div class="dt-sec"><h3>首领三阶段（65% / 35% 血线）</h3>${DList(BOSS_PHASES.map((p) => `<b>阶段 ${p.phase} ${p.name}</b>（${p.range}）：${p.desc}`))}</div>` : ''}`,
     };
   }
@@ -7843,10 +8630,12 @@ function appDetailContent(kind, id) {
     const e = g ? g.enemies.find((x) => x.id === Number(id) && !x.dead) : null;
     if (!e) return null;
     const d = ENEMIES[e.type];
+    const rk = rankInfo(e.rank || 'white');
+    const aff = enemyAffixInfo(e.rank || 'white');
     return {
-      eyebrow: `场上敌人 · ${d.air ? '飞行' : d.boss ? '首领' : '地面'} · ${d.role}`,
-      title: `${d.name} ${d.icon} · Lv${e.w} 波`,
-      html: `<div class="dt-grid">${DRow('生命', `${Math.ceil(e.hp)} / ${e.maxHp}`)}${DRow('护盾', Math.round(e.shield || 0))}${DRow('移速', e.speed.toFixed(1))}${DRow('护甲', `${e.armor}（每次直接伤害 −${e.armor * 2}）`)}${DRow('击杀金币', e.gold)}${DRow('目标', d.role)}${DRow('当前状态', enemyStatusList(e))}${e.boss ? DRow('首领阶段', `${e.bossPhase} · 免疫 ${e.immune ? ELEMENTS[e.immune].name : '无'}（剩余 ${Math.max(0, e.immuneT).toFixed(1)}s）`) : ''}</div>
+      eyebrow: `场上敌人 · ${d.air ? '飞行' : d.boss ? '首领' : '地面'} · ${d.role} · ${rk.name}阶${aff.label}`,
+      title: `${d.name} ${d.icon} · Lv${e.w} 波 · ${rk.name}阶${aff.label !== '普通' ? '·' + aff.label : ''}`,
+      html: `<div class="dt-grid">${DRow('等阶词缀', `${rk.name}阶·${aff.label}：${aff.desc}`)}${DRow('生命', `${Math.ceil(e.hp)} / ${e.maxHp}`)}${DRow('护盾', Math.round(e.shield || 0))}${DRow('移速', e.speed.toFixed(1))}${DRow('护甲', `${e.armor}（每次直接伤害 −${e.armor * 2}）`)}${DRow('击杀金币', `${e.gold}（含等阶 ×${aff.goldMul}）`)}${DRow('目标', d.role)}${DRow('当前状态', enemyStatusList(e))}${e.boss ? DRow('首领阶段', `${e.bossPhase} · 免疫 ${e.immune ? ELEMENTS[e.immune].name : '无'}（剩余 ${Math.max(0, e.immuneT).toFixed(1)}s）`) : ''}</div>
         <div class="dt-sec"><h3>完整说明</h3><p>${enemyDetail(e.type)}</p></div>
         ${e.boss ? `<div class="dt-sec"><h3>首领三阶段</h3>${DList(BOSS_PHASES.map((p) => `<b>${p.name}</b>（${p.range}）：${p.desc}`))}</div>` : ''}`,
     };
@@ -7872,12 +8661,42 @@ function appDetailContent(kind, id) {
     };
   }
   if (kind === 'upgrade') {
-    const u = UPGRADES[id];
+    const parts = String(id).split(':');
+    const uid = parts[0];
+    const rank = RANK_MAP[parts[1]] ? parts[1] : 'white';
+    const u = UPGRADES[uid];
     if (!u) return null;
+    const rk = rankInfo(rank);
+    const oddsU = upgradeRankOdds(6);
+    const rankRows = RANK_IDS.map((rid) => {
+      const rr = rankInfo(rid);
+      const p2 = upgradeRankOdds(2).find((o) => o.id === rid) || { pct: 0 };
+      const p12 = upgradeRankOdds(12).find((o) => o.id === rid) || { pct: 0 };
+      return `<div class="dt-rank-row"><span class="rank-chip rank-${rid}">${rr.name}阶·${rr.label}</span><span>${upgradeRankDesc(uid, rid)}（第2波 ${p2.pct}% / 第12波 ${p12.pct}%）</span></div>`;
+    }).join('');
     return {
-      eyebrow: `局内强化 · ${u.kind}${u.rare ? ' · 稀有' : ''}`,
-      title: u.name,
-      html: `<p class="dt-lead">${u.desc}</p><div class="dt-sec"><h3>完整说明</h3><p>${upgradeDetail(id)}</p></div>`,
+      eyebrow: `局内强化 · ${u.kind}${u.rare ? ' · 稀有' : ''} · ${rk.name}阶${rk.label}`,
+      title: `${u.name} · ${rk.name}阶`,
+      html: `<p class="dt-lead">${upgradeRankDesc(uid, rank)}</p><div class="dt-sec"><h3>完整说明</h3><p>${upgradeDetail(uid, rank)}</p></div><div class="dt-sec"><h3>七等阶效果与概率（白<绿<蓝<紫<金<红<彩）</h3>${rankRows}</div><p class="fine">每抽保底绿阶以上、可刷新一次；金/红为复合效果，彩为质变强化；当前第 6 波参考：${oddsU.map((o) => `${o.name}${o.pct}%`).join(' ')}。</p>`,
+    };
+  }
+  if (kind === 'ranks') {
+    const gW = g ? (g.offerWave || g.waveCleared || g.wave || 1) : 6;
+    const upO = upgradeRankOdds(gW);
+    const chO = rewardRankOdds(gW);
+    const rows = RANKS.map((rk) => {
+      const uo = upO.find((o) => o.id === rk.id) || { pct: 0 };
+      const co = chO.find((o) => o.id === rk.id) || { pct: 0 };
+      return `<div class="dt-rank-row"><span class="rank-chip rank-${rk.id}">${rk.name}阶·${rk.label}</span><span>${rk.desc}；强化概率 ${uo.pct}%，清波宝箱概率 ${co.pct}%</span></div>`;
+    }).join('');
+    return {
+      eyebrow: '七等阶体系 · 白 < 绿 < 蓝 < 紫 < 金 < 红 < 彩',
+      title: '等阶与概率说明',
+      html: `<p class="dt-lead">统一等阶用于强化三选一、清波宝箱与敌人词缀：白→彩逐步增强，红/彩极稀有。</p><div class="dt-sec"><h3>当前参考波次：第 ${gW} 波</h3>${rows}</div>
+        <div class="dt-sec"><h3>强化三选一</h3><p>每清完 2 波弹出 3 张强化卡，按波次/种子加权抽等阶；每抽保底至少绿阶以上，每波可刷新一次；高波次提高高等等阶权重。金/红为复合效果（数值 + 额外机制），彩为质变（风暴/反应/焰心/财富）。</p></div>
+        <div class="dt-sec"><h3>清波宝箱</h3><p>每清完一波按概率掉落宝箱：白/绿/蓝给金币，紫额外送下次三选一 +1 次刷新，金/红/彩给下一波全塔临时攻速加成，红保底蓝阶以上、彩保底金阶以上并送 +1 次刷新（免费升阶）。</p></div>
+        <div class="dt-sec"><h3>敌人等阶词缀</h3><p>普通敌人可出绿·迅捷 / 蓝·护盾 / 紫·再生 / 金·狂暴；首领额外可出极稀有的红·首领变体 / 彩·终极首领。等阶越高击杀金币越多，战场上有色环+角标+词缀标签。</p></div>
+        <p class="fine">第 2 波强化概率：${oddsText(2)}；第 12 波强化概率：${oddsText(12)}；清波宝箱第 1 波：${oddsText(1, 'reward')}。</p>`,
     };
   }
   if (kind === 'skill') {
@@ -8289,15 +9108,27 @@ function appConsumeEvents() {
         etdAudioPlay(ev.boss ? 'bossKill' : 'kill');
         break;
       }
-      case 'spawn':
+      case 'spawn': {
+        const srk = ev.rank && ev.rank !== 'white' ? rankInfo(ev.rank) : null;
+        if (srk) {
+          appFxPush({ kind: 'ring', x: ev.x, y: ev.y, r: 28, color: srk.color, dur: 0.5, t: 0 });
+          appFxText(ev.x, ev.y - 18, `${srk.name}阶·${ev.rankLabel || ''}`, srk.color, 10.5, 0.85, 'rx');
+          if (rankIdx(ev.rank) >= 4) {
+            const enemyType = ev.etype || ev.type;
+            const en = ENEMIES[enemyType] ? ENEMIES[enemyType].name : enemyType;
+            appRankReveal(ev.rank, `✦ ${srk.name}阶·${ev.rankLabel || ''} ${en} 登场！`, `${enemyAffixInfo(ev.rank).desc}`);
+          }
+        }
         if (ev.boss) {
-          appBossBanner('⚠ 首领登场', `${ENEMIES[ev.type] ? ENEMIES[ev.type].name : '首领'} · 护盾 → 狂暴 → 破防（65% / 35%）`);
+          const bossType = ev.etype || ev.type;
+          appBossBanner('⚠ 首领登场', `${ENEMIES[bossType] ? ENEMIES[bossType].name : '首领'}${srk ? `（${srk.name}阶·${ev.rankLabel}）` : ''} · 护盾 → 狂暴 → 破防（65% / 35%）`);
           appFxPush({ kind: 'flash', color: '#e2402f', dur: 0.4, t: 0 });
           appFxPush({ kind: 'ring', x: ev.x, y: ev.y, r: 70, color: '#e2402f', dur: 0.55, t: 0 });
           appShake(5, 0.35);
           etdAudioPlay('boss');
         }
         break;
+      }
       case 'bossWarn': {
         const wt = $id('wave-toast');
         wt.textContent = `⚠ 首领即将出场！先破盾，破防后爆发`;
@@ -8424,17 +9255,29 @@ function appConsumeEvents() {
         appFxText(ev.x, ev.y - 12, `+${ev.amount} ♥`, '#2f9e5b', 12, 0.8);
         etdAudioPlay('heal');
         break;
-      case 'waveClear':
+      case 'waveClear': {
+        const crk = ev.rewardRank ? rankInfo(ev.rewardRank) : null;
         if (g.screen === 'playing' || g.screen === 'reward') {
-          appFxText(195, 66, `波次奖励 +${ev.reward} 金${ev.comboGold ? ` · 无漏怪 +${ev.comboGold}` : ''}`, P.gold, 12.5, 0.95);
+          const chestTxt = crk && ev.rewardBonus ? ` · ${crk.name}阶宝箱 +${ev.rewardBonus}` : '';
+          appFxText(195, 66, `波次奖励 +${ev.reward} 金${chestTxt}${ev.comboGold ? ` · 无漏怪 +${ev.comboGold}` : ''}`, crk ? crk.color : P.gold, 12.5, 1.0);
           appFxPush({ kind: 'coinspray', x: g.mapDef.end.x, y: g.mapDef.end.y - 8, seed: ev.wave || 1, dur: 0.8, t: 0 });
           appFxPush({ kind: 'coinspray', x: 195, y: 250, seed: (ev.wave || 1) + 3, dur: 0.7, t: 0 });
-          appFxPush({ kind: 'ring', x: g.mapDef.end.x, y: g.mapDef.end.y, r: 40, color: P.gold, dur: 0.45, t: 0 });
+          appFxPush({ kind: 'ring', x: g.mapDef.end.x, y: g.mapDef.end.y, r: 40, color: crk ? crk.color : P.gold, dur: 0.45, t: 0 });
           appShake(2.2, 0.18);
+          const wt = $id('wave-toast');
+          if (wt && crk) {
+            wt.textContent = `第 ${ev.wave} 波清场 · ${crk.name}阶宝箱 +${ev.rewardBonus} 金${ev.comboGold ? ` · 无漏怪 +${ev.comboGold}` : ''}`;
+            wt.hidden = false;
+            APP.waveToastUntil = APP.now + 1700;
+          }
+          if (crk && rankIdx(ev.rewardRank) >= 4) {
+            appRankReveal(ev.rewardRank, `${crk.name}阶·${crk.label}宝箱！`, ev.rewardRankDesc || '');
+          }
         }
         etdAudioPlay('waveClear');
         etdAudioPlay('coinShower');
         break;
+      }
       case 'waveStart': {
         const wt = $id('wave-toast');
         wt.textContent = `第 ${ev.wave} 波${ev.boss ? ' · 首领来袭' : ''}`;
@@ -8587,17 +9430,19 @@ function appSyncBattleDom(force) {
   if (selMode === 'enemy') {
     const e = selEnemy;
     const d = ENEMIES[e.type];
-    const eSig = `${e.id}|${Math.ceil(e.hp)}|${Math.round(e.shield || 0)}|${Math.round(e.wet)}|${Math.round(e.burn * 10)}|${Math.round(e.chill * 10)}|${Math.round(e.freeze * 10)}|${Math.round(e.poison * 10)}|${e.bossPhase}|${e.immune}|${Math.round(e.immuneT * 10)}|${e.charging > 0 ? 1 : 0}`;
+    const erk = rankInfo(e.rank || 'white');
+    const eaff = enemyAffixInfo(e.rank || 'white');
+    const eSig = `${e.id}|${e.rank || 'white'}|${Math.ceil(e.hp)}|${Math.round(e.shield || 0)}|${Math.round(e.wet)}|${Math.round(e.burn * 10)}|${Math.round(e.chill * 10)}|${Math.round(e.freeze * 10)}|${Math.round(e.poison * 10)}|${e.bossPhase}|${e.immune}|${Math.round(e.immuneT * 10)}|${e.charging > 0 ? 1 : 0}`;
     if (force || C.epSig !== eSig) {
       C.epSig = eSig;
-      $id('ep-name').textContent = `${d.name} ${d.icon}`;
-      $id('ep-type').textContent = `${d.air ? '飞行' : d.boss ? '首领' : '地面'} · ${d.role}`;
+      $id('ep-name').textContent = `${d.name} ${d.icon} · ${erk.name}阶${eaff.label !== '普通' ? eaff.label : ''}`;
+      $id('ep-type').textContent = `${d.air ? '飞行' : d.boss ? '首领' : '地面'} · ${d.role} · ${erk.name}阶${eaff.label}`;
       const phEl = $id('ep-phase');
       const ph = e.boss ? BOSS_PHASES[e.bossPhase - 1] : null;
       phEl.hidden = !ph;
       if (ph) phEl.textContent = `阶段${ph.phase} ${ph.name} · 免疫 ${e.immune ? ELEMENTS[e.immune].name : '无'}`;
-      $id('ep-stats').textContent = `生命 ${Math.ceil(e.hp)}/${e.maxHp}${e.shield > 0 ? ` +盾${Math.round(e.shield)}` : ''} · 移速 ${e.speed.toFixed(1)} · 护甲 ${e.armor}（每次直接伤害 −${e.armor * 2}） · 击杀金币 ${e.gold} · 波次 ${e.w}`;
-      $id('ep-status').textContent = `状态：${enemyStatusList(e)} · 目标：${d.role}（${d.intent}）`;
+      $id('ep-stats').textContent = `生命 ${Math.ceil(e.hp)}/${e.maxHp}${e.shield > 0 ? ` +盾${Math.round(e.shield)}` : ''} · 移速 ${e.speed.toFixed(1)} · 护甲 ${e.armor}（每次直接伤害 −${e.armor * 2}） · 击杀金币 ${e.gold}（${erk.name}阶 ×${eaff.goldMul}） · 波次 ${e.w}`;
+      $id('ep-status').textContent = `等阶：${enemyRankDetail(e.rank || 'white')} · 状态：${enemyStatusList(e)} · 目标：${d.role}（${d.intent}）`;
       $id('ep-detail').textContent = d.boss ? bossPhaseDetail() : enemyDetail(e.type);
     }
   }
@@ -8710,16 +9555,25 @@ function appSyncBattleDom(force) {
   if (force || C.prevKey !== pv.key) { C.prevKey = pv.key; $id('wave-preview').innerHTML = pv.html; }
   // 已有强化 + 当前增益 chips（全部展示，可横向滑动；点「强化 · 增益」看完整面板）
   const counts = {};
-  for (const id of g.upgrades) counts[id] = (counts[id] || 0) + 1;
-  const upIds = Object.keys(counts);
-  const upKey = upIds.map((id) => `${id}${counts[id]}`).join(',');
+  for (let i = 0; i < g.upgrades.length; i++) {
+    const id = g.upgrades[i];
+    const rk = (g.upgradeRanks && g.upgradeRanks[i]) || 'white';
+    const key = `${id}|${rk}`;
+    counts[key] = (counts[key] || 0) + 1;
+  }
+  const upKeys = Object.keys(counts);
+  const upKey = upKeys.map((k) => `${k}${counts[k]}`).join(',');
   const buffs = summarizeBuffs(g);
   const buffKey = upKey + '|' + buffs.map((b) => `${b.key}${b.value}`).join(',');
   if (force || C.upKey !== buffKey) {
     C.upKey = buffKey;
     const el = $id('up-chips');
-    const upHtml = upIds.length
-      ? upIds.map((id) => `<span class="chip ${UPGRADES[id].rare ? 'gold' : ''}">${UPGRADES[id].name}${counts[id] > 1 ? '×' + counts[id] : ''}</span>`).join('')
+    const upHtml = upKeys.length
+      ? upKeys.map((key) => {
+        const [id, rank] = key.split('|');
+        const rk = rankInfo(rank);
+        return `<span class="chip rank-chip rank-${rk.id} ${UPGRADES[id].rare ? 'gold' : ''}">${rk.id !== 'white' ? rk.name + '·' : ''}${UPGRADES[id].name}${counts[key] > 1 ? '×' + counts[key] : ''}</span>`;
+      }).join('')
       : '<span class="chip">暂无强化 · 每 2 波三选一</span>';
     const buffHtml = buffs.length ? `<span class="chip gold">增益：${buffs.slice(0, 3).map((b) => `${b.label}${b.value}`).join(' ')}</span>` : '';
     el.innerHTML = upHtml + buffHtml;
@@ -9014,6 +9868,10 @@ function appFrame(ts) {
     APP.bossBannerUntil = 0;
     if ($id('boss-banner')) $id('boss-banner').hidden = true;
   }
+  if (APP.rankBannerUntil && APP.now > APP.rankBannerUntil) {
+    APP.rankBannerUntil = 0;
+    if ($id('rank-banner')) $id('rank-banner').hidden = true;
+  }
   if (APP.shakeT > 0) {
     APP.shakeT = Math.max(0, APP.shakeT - dt);
     if (APP.shakeT === 0) APP.shakeAmp = 0;
@@ -9075,7 +9933,7 @@ function appRefreshCodex() {
   const skin = p.skin;
   $id('codex-count').textContent = `${appDiscoveredCount(p)}/${CODEX_TOTAL} 收录`;
   const tabs = [
-    ['towers', '元素塔'], ['reactions', '元素反应'], ['enemies', '敌人'], ['upgrades', '强化'],
+    ['towers', '元素塔'], ['reactions', '元素反应'], ['enemies', '敌人'], ['upgrades', '强化'], ['ranks', '等阶'],
   ];
   $id('codex-tabs').innerHTML = tabs.map(([k, name]) => `<button class="tab" role="tab" data-codex="${k}" aria-selected="${APP.codexTab === k}" type="button">${name}</button>`).join('');
   const list = $id('codex-list');
@@ -9158,12 +10016,14 @@ function appRefreshCodex() {
       drawEnemyBadge(cv, un ? id : null, skin);
       const main = document.createElement('div');
       main.className = 'cx-main';
-      if (un) main.innerHTML = `<div class="cx-name">${def.name}<span class="chip ${def.air ? 'blue' : ''}">${def.air ? '飞行' : def.boss ? '首领' : '地面'}</span><span class="chip accent">${def.icon} ${def.role}</span></div><div class="cx-desc">${enemyDetail(id)}</div><div class="cx-combo"><b>目标</b> ${def.intent}</div><div class="cx-sub">基础血量 ×${def.hpMul} · 移速 ${def.speed} · 护甲 ${def.armor}（每次直接伤害 −${def.armor * 2}） · 击杀金币 ${def.gold}</div>`;
+      if (un) main.innerHTML = `<div class="cx-name">${def.name}<span class="chip ${def.air ? 'blue' : ''}">${def.air ? '飞行' : def.boss ? '首领' : '地面'}</span><span class="chip accent">${def.icon} ${def.role}</span></div><div class="cx-desc">${enemyDetail(id)}</div><div class="cx-combo"><b>目标</b> ${def.intent}</div><div class="cx-combo"><b>等阶词缀</b> ${def.boss ? '绿·迅捷 / 蓝·护盾 / 紫·再生 / 金·狂暴；红·首领变体（+10% 血）/ 彩·终极首领（+16% 血）极稀有' : '绿·迅捷 / 蓝·护盾 / 紫·再生 / 金·狂暴；击杀金币 ×1.2~×1.5'}</div><div class="cx-sub">基础血量 ×${def.hpMul} · 移速 ${def.speed} · 护甲 ${def.armor}（每次直接伤害 −${def.armor * 2}） · 击杀金币 ${def.gold}</div>`;
       else main.innerHTML = `<div class="cx-name">？？？<span class="chip accent">未收录 · 可预览</span></div><div class="cx-desc">${def.role}：${enemyDetail(id)}</div><div class="cx-sub">在战斗中遇到并击败一次即可收录；点击卡片可查看完整数值与三阶段说明。</div>`;
       card.append(cv, main);
       list.appendChild(card);
     }
-  } else {
+  } else if (APP.codexTab === 'upgrades') {
+    const oddsU = upgradeRankOdds(6);
+    const oddsLine = oddsU.map((o) => `${o.name}${o.pct}%`).join(' · ');
     for (const id of [...UPGRADE_IDS, ...STACK_UPGRADE_IDS]) {
       const up = UPGRADES[id];
       const card = document.createElement('div');
@@ -9176,8 +10036,40 @@ function appRefreshCodex() {
       const main = document.createElement('div');
       main.className = 'cx-main';
       const kindChip = up.rare ? 'gold' : up.kind === '塔类' ? 'accent' : up.kind === '无尽' ? '' : 'blue';
-      main.innerHTML = `<div class="cx-name">${up.name}<span class="chip ${kindChip}">${up.kind}${up.rare ? ' · 稀有' : ''}</span></div><div class="cx-desc">${up.desc}</div><div class="cx-sub">${upgradeDetail(id)}</div>`;
+      main.innerHTML = `<div class="cx-name">${up.name}<span class="chip ${kindChip}">${up.kind}${up.rare ? ' · 稀有' : ''}</span></div><div class="cx-desc">${up.desc}</div><div class="cx-sub">${upgradeDetail(id)}</div><div class="cx-sub"><b>七等阶</b> 白<绿<蓝<紫<金<红<彩 · 金/红复合、彩质变 · 第 6 波概率：${oddsLine}（点卡片查看每阶效果与概率）</div>`;
       card.append(cv, main);
+      list.appendChild(card);
+    }
+  } else if (APP.codexTab === 'ranks') {
+    const upOdds2 = upgradeRankOdds(2);
+    const upOdds12 = upgradeRankOdds(12);
+    const chOdds1 = rewardRankOdds(1);
+    const chOdds12 = rewardRankOdds(12);
+    const enMob = enemyRankOdds(12, false);
+    const enBoss = enemyRankOdds(12, true);
+    for (const rk of RANKS) {
+      const card = document.createElement('div');
+      card.className = `codex-card rank-card rank-${rk.id}`;
+      card.dataset.codexCard = `rank:${rk.id}`;
+      const main = document.createElement('div');
+      main.className = 'cx-main';
+      const u2 = upOdds2.find((o) => o.id === rk.id) || { pct: 0 };
+      const u12 = upOdds12.find((o) => o.id === rk.id) || { pct: 0 };
+      const c1 = chOdds1.find((o) => o.id === rk.id) || { pct: 0 };
+      const c12 = chOdds12.find((o) => o.id === rk.id) || { pct: 0 };
+      const em = enMob.find((o) => o.id === rk.id) || { pct: 0 };
+      const eb = enBoss.find((o) => o.id === rk.id) || { pct: 0 };
+      const aff = enemyAffixInfo(rk.id);
+      const chestRow = REWARD_RANK_TABLE[rk.id];
+      main.innerHTML = `<div class="cx-name"><span class="rank-chip rank-${rk.id}">${rk.name}阶 · ${rk.label}</span><span class="chip">${rk.desc}</span></div>
+        <div class="cx-desc">强化三选一：<b>${rk.id === 'white' ? '基准' : `数值 ×${UPGRADE_RANK_MUL[rk.id]}${rk.id === 'gold' ? ' + 复合效果' : rk.id === 'red' ? ' + 双重复合' : rk.id === 'rainbow' ? ' + 质变（风暴/反应/焰心/财富）' : ''}`}</b>；每抽保底绿阶以上，可刷新一次。</div>
+        <div class="rank-codex-grid">
+          <div class="rank-codex-cell"><b>强化概率</b>第 2 波 ${u2.pct}% ／ 第 12 波 ${u12.pct}%</div>
+          <div class="rank-codex-cell"><b>清波宝箱概率</b>第 1 波 ${c1.pct}% ／ 第 12 波 ${c12.pct}%</div>
+          <div class="rank-codex-cell"><b>宝箱效果</b>${chestRow.desc}</div>
+          <div class="rank-codex-cell"><b>敌人词缀</b>${rk.id === 'red' || rk.id === 'rainbow' ? `仅首领：${aff.desc}（首领第 12 波 ${eb.pct}%）` : `${aff.label}：${aff.desc}（普通敌人第 12 波 ${em.pct}%）`}</div>
+        </div>`;
+      card.appendChild(main);
       list.appendChild(card);
     }
   }
@@ -9505,6 +10397,9 @@ function appBindEvents() {
     const b = ev.target.closest('[data-offer]');
     if (b) appPickOffer(Number(b.dataset.offer));
   });
+  $id('btn-reroll').addEventListener('click', () => {
+    if (appRerollOffer()) etdAudioPlay('ui');
+  });
   // 暂停
   $id('pause-resume').addEventListener('click', () => appTogglePause(false));
   $id('pause-cheat').addEventListener('click', () => appOpenCheat(true));
@@ -9627,7 +10522,7 @@ function appInstallDebugApi() {
       APP.speed = 1;
       const g = createGame(seed || 12345, { level: id, talents: APP.profile.talents, mastery: masteryForProfile(APP.profile) });
       APP.g = g; APP.speed = 1; APP.paused = false; APP.placeType = 'flame'; APP.lastType = 'flame'; APP.selectedId = null; APP.hoverPad = null;
-      APP.fx = []; APP.rewardShown = false; APP.resultShown = false; APP.lastResult = null; APP.acc = 0; APP.saveT = 0; APP.cache = {};
+      APP.fx = []; APP.rewardShown = false; APP.resultShown = false; APP.lastResult = null; APP.acc = 0; APP.saveT = 0; APP.cache = {}; APP.rankBannerUntil = 0; if ($id('rank-banner')) $id('rank-banner').hidden = true;
       appShowScreen('battle');
       appSetupBattleUI();
       APP.cache = {};
@@ -9639,7 +10534,7 @@ function appInstallDebugApi() {
     startMode(spec, seed) {
       const g = createGame(seed || 12345, { ...spec, talents: APP.profile.talents, mastery: masteryForProfile(APP.profile) });
       APP.g = g; APP.speed = 1; APP.paused = false; APP.placeType = 'flame'; APP.lastType = 'flame'; APP.selectedId = null; APP.hoverPad = null;
-      APP.fx = []; APP.rewardShown = false; APP.resultShown = false; APP.lastResult = null; APP.acc = 0; APP.saveT = 0; APP.cache = {};
+      APP.fx = []; APP.rewardShown = false; APP.resultShown = false; APP.lastResult = null; APP.acc = 0; APP.saveT = 0; APP.cache = {}; APP.rankBannerUntil = 0; if ($id('rank-banner')) $id('rank-banner').hidden = true;
       appShowScreen('battle');
       appSetupBattleUI();
       APP.cache = {};
@@ -9671,12 +10566,40 @@ function appInstallDebugApi() {
       appSyncBattleDom(true);
       return res ? { level: res.level, branch: res.branch } : null;
     },
-    spawn(type, dist) {
+    spawn(type, dist, rank) {
       const g = APP.g;
       if (!g) return null;
-      const e = spawnEnemy(g, type);
+      const e = spawnEnemy(g, type, { rank: rank || 'white' });
       if (dist != null) e.dist = dist;
       return e.id;
+    },
+    openOfferAt(wave) {
+      const g = APP.g;
+      if (!g) return null;
+      g.wave = Math.max(0, wave | 0);
+      g.waveCleared = g.wave;
+      g.screen = 'playing';
+      g.spawning = false;
+      g.enemies = [];
+      g.spawnPlan = [];
+      g.spawnIdx = 0;
+      g.autoPrep = false;
+      openOffer(g);
+      APP.rewardShown = false;
+      APP.cache = {};
+      return { offer: g.offer.slice(), ranks: (g.offerRanks || []).slice(), refreshLeft: g.offerRefreshLeft || 0 };
+    },
+    rerollOffer() { return appRerollOffer(); },
+    rankState() {
+      const g = APP.g;
+      if (!g) return null;
+      const rk = (g.offerRanks || []).slice();
+      return {
+        offer: g.offer.slice(), offerRanks: rk, upgradeRanks: (g.upgradeRanks || []).slice(),
+        refreshLeft: g.offerRefreshLeft || 0, highest: rk.reduce((a, r) => (rankIdx(r) > rankIdx(a) ? r : a), 'white'),
+        banner: (() => { const b = $id('rank-banner'); return b ? { hidden: b.hidden, cls: b.className, title: $id('rank-banner-title').textContent, sub: $id('rank-banner-sub').textContent, particles: b.querySelectorAll('.rb-particles i').length } : null; })(),
+        chestRanks: { ...(g.stats.chestRanks || {}) }, enemyRanks: { ...(g.stats.enemyRanks || {}) },
+      };
     },
     stepFrames(n = 1, dt = 1 / 60) {
       const g = APP.g;

@@ -1215,6 +1215,101 @@ kbd {
   .milestone .ms-head b { font-size: 9.5px; }
   .milestone .ms-rows { font-size: 7.6px; gap: 1px 6px; }
 }
+
+/* ============================================================
+   1.4.0 通用等阶：白 < 绿 < 蓝 < 紫 < 金 < 红 < 彩
+   ============================================================ */
+.tier-badge {
+  display: inline-flex; align-items: center; justify-content: center; gap: 2px;
+  padding: 0 5px; border-radius: 999px; border: 1.2px solid rgba(32,36,42,.72);
+  background: var(--tc, #8a919b); color: #fff; font-size: 8px; font-weight: 900;
+  line-height: 1.35; white-space: nowrap; vertical-align: middle; letter-spacing: .02em;
+  text-shadow: 0 1px 0 rgba(0,0,0,.22);
+}
+.tier-badge small { font-size: 7px; font-weight: 800; opacity: .95; margin-left: 1px; }
+.tier-badge.tier-rainbow { background: linear-gradient(90deg, #e2402f, #e8a417, #2f9e5b, #1f74c8, #8657c9, #c026d3); }
+.tier-white { --tc: #8a919b; }
+.tier-green { --tc: #2f9e5b; }
+.tier-blue { --tc: #1f74c8; }
+.tier-purple { --tc: #7a45c9; }
+.tier-gold { --tc: #d99a1a; }
+.tier-red { --tc: #e2402f; }
+.tier-rainbow { --tc: #c026d3; }
+
+.law-chip[data-tier], .talent-chip[data-tier] { border-color: var(--c, var(--ink)); }
+.talent-card[data-tier], .law-card[data-tier] { border-top: 5px solid var(--tc, var(--c, var(--ink))); }
+.talent-card[data-tier="gold"], .law-card[data-tier="gold"] { border-color: #d99a1a; box-shadow: 3px 3px 0 #d99a1a; }
+.talent-card[data-tier="red"], .law-card[data-tier="red"] { border-color: #e2402f; box-shadow: 3px 3px 0 #e2402f; }
+.talent-card[data-tier="rainbow"], .law-card[data-tier="rainbow"] {
+  border-color: #c026d3; box-shadow: 3px 3px 0 #c026d3;
+  background: linear-gradient(135deg, #fff8ee 0%, #ffffff 42%, #fbf1ff 100%);
+}
+.talent-card .tc-gain, .law-card .lc-gain { font-size: 8.2px; line-height: 1.3; font-weight: 800; color: var(--soft); }
+.talent-card { min-height: 158px; }
+.talent-card .tc-next { line-height: 1.3; }
+.law-card .lc-gain { color: var(--soft); }
+
+.milestone .ms-chest { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-top: 4px; padding-top: 3px; border-top: 1px dashed var(--line); font-size: 8.4px; font-weight: 800; color: var(--ink); }
+
+.tier-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 5px; flex: 0 0 auto; margin: 0 0 5px; padding: 3px 5px; border: 1.2px dashed var(--line); border-radius: 8px; background: rgba(255,255,255,.55); }
+.tier-legend .tl-item { display: inline-flex; align-items: center; gap: 2px; cursor: pointer; }
+.tier-legend .tl-item em { font-style: normal; font-family: var(--mono); font-size: 7.5px; font-weight: 800; color: var(--soft); }
+.tier-legend .tl-hint { font-size: 7.6px; font-weight: 700; color: var(--soft); margin-left: auto; }
+.tier-table { display: flex; flex-direction: column; gap: 2px; margin: 3px 0; }
+.tier-row { display: grid; grid-template-columns: 34px 48px 1fr; align-items: center; gap: 4px; font-size: 8.8px; line-height: 1.35; }
+.tier-row > b { font-family: var(--mono); font-weight: 900; color: var(--ink); }
+.tier-row .tr-text { color: var(--soft); font-weight: 700; }
+
+.tier-reveal {
+  position: absolute; inset: 0; z-index: 65; pointer-events: none; overflow: hidden;
+  display: flex; align-items: flex-start; justify-content: center; padding-top: 8px;
+  --reveal: #ffd84a;
+}
+.tier-reveal[hidden] { display: none; }
+.tier-reveal.t-gold { --reveal: #ffd84a; }
+.tier-reveal.t-red { --reveal: #ff5a45; }
+.tier-reveal.t-rainbow { --reveal: #ff7ad9; }
+.tier-reveal .tr-card {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px;
+  max-width: calc(100% - 28px); padding: 7px 18px 8px; border-radius: 12px;
+  background: rgba(32, 36, 42, .95); color: #fff; border: 2px solid var(--reveal);
+  box-shadow: 0 4px 0 rgba(0,0,0,.28), 0 0 0 3px rgba(255,255,255,.25) inset;
+  animation: tr-pop .28s cubic-bezier(.2,.9,.3,1.2); text-align: center;
+}
+.tier-reveal.t-rainbow .tr-card { border-color: #ff7ad9; background: linear-gradient(135deg, rgba(62,24,86,.96), rgba(130,24,58,.96), rgba(24,58,110,.96)); }
+.tier-reveal .tr-bolt {
+  position: absolute; left: -12px; top: -12px; width: 26px; height: 26px; display: grid; place-items: center;
+  border-radius: 50%; background: var(--reveal); color: #20242a; font-weight: 900; font-size: 12px; border: 1.5px solid #20242a;
+}
+.tier-reveal .tr-card b { font-size: 13.5px; font-weight: 900; color: var(--reveal); line-height: 1.2; }
+.tier-reveal .tr-card small { font-size: 9.2px; font-weight: 700; opacity: .92; line-height: 1.3; }
+.tier-reveal .tr-parts { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+.tier-reveal .tr-parts i {
+  position: absolute; left: 0; top: 0; width: 6px; height: 6px; border-radius: 50%; background: var(--pc);
+  opacity: 0; animation: tr-part .95s ease-out var(--pd, 0ms) forwards;
+}
+@keyframes tr-part {
+  0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.15); opacity: 0; }
+}
+@keyframes tr-pop { 0% { transform: scale(.72) translateY(-6px); opacity: 0; } 100% { transform: scale(1) translateY(0); opacity: 1; } }
+
+@media (max-height: 378px), (max-width: 700px) {
+  .tier-badge { font-size: 7px; padding: 0 4px; }
+  .tier-badge small { font-size: 6.2px; }
+  .tier-legend { margin: 0 0 3px; padding: 2px 4px; gap: 2px 4px; }
+  .tier-legend .tl-hint { font-size: 6.8px; }
+  .talent-card { min-height: 134px; padding: 4px 5px; gap: 1px; }
+  .talent-card .tc-gain { font-size: 7px; line-height: 1.2; }
+  .law-card .lc-gain { font-size: 6.9px; line-height: 1.2; }
+  .law-card .lc-tag { font-size: 7.2px; }
+  .milestone .ms-chest { font-size: 7.2px; margin-top: 2px; padding-top: 2px; }
+  .tier-reveal { padding-top: 4px; }
+  .tier-reveal .tr-card { padding: 5px 12px 6px; }
+  .tier-reveal .tr-card b { font-size: 11.5px; }
+  .tier-reveal .tr-card small { font-size: 8px; }
+  .tier-row { grid-template-columns: 30px 42px 1fr; font-size: 7.8px; }
+}
 </style>
 </head>
 <body>
@@ -1274,8 +1369,8 @@ kbd {
       <div class="brand">
         <span class="brand-mark" aria-hidden="true"></span>
         <div>
-          <h1>地下城领主 <small style="font-size:10px;color:var(--purple);font-weight:900">v1.3.0 地牢法则 · 地牢暴怒</small></h1>
-          <small>10 种房间 × 10 种怪物 × 6 职业 · 8 地牢法则 · 暴怒终极技 · 24 波守核心</small>
+          <h1>地下城领主 <small style="font-size:10px;color:var(--purple);font-weight:900">v1.4.0 等阶 7 级 · 地牢法则</small></h1>
+          <small>10 种房间 × 10 种怪物 × 6 职业 · 白<绿<蓝<紫<金<红<彩 等阶 · 24 波守核心</small>
         </div>
       </div>
       <div class="head-right">
@@ -1328,7 +1423,7 @@ kbd {
   <section id="talent" class="modal" hidden aria-labelledby="talent-title">
     <div class="card card-talent">
       <p class="eyebrow" id="talent-eyebrow">天赋三选一</p>
-      <h2 id="talent-title">选择一项领主天赋 <small id="talent-souls">灵魂 0</small></h2>
+      <h2 id="talent-title">选择一项领主天赋（按等阶权重抽取）<small id="talent-souls">灵魂 0</small></h2>
       <div id="talent-cards" class="talent-cards"></div>
       <div class="talent-foot">
         <span class="fine" id="talent-hint">每次三选一消耗 1 灵魂；灵魂来自击杀冒险者与每波结算。</span>
@@ -1341,7 +1436,7 @@ kbd {
   <section id="law" class="modal" hidden aria-labelledby="law-title">
     <div class="card card-law">
       <p class="eyebrow" id="law-eyebrow">第 6 波击退 · 地牢法则三选一</p>
-      <h2 id="law-title">选择一条地牢法则 <small>改变整局玩法 · 可与天赋叠加</small></h2>
+      <h2 id="law-title">选择一条地牢法则 <small>等阶越高越稀有越强 · 可与天赋叠加</small></h2>
       <div id="law-cards" class="law-cards"></div>
       <div class="law-foot">
         <span class="fine" id="law-hint">每 6 波三选一，法则全局唯一、整局生效；与天赋、房间联动、研究乘算叠加。</span>
@@ -1381,6 +1476,7 @@ kbd {
         <button id="btn-codex-close" class="ghost small-btn" type="button">关闭</button>
       </div>
       <div id="codex-tabs" class="tabs" role="tablist"></div>
+      <div id="tier-legend" class="tier-legend"></div>
       <div id="codex-list" class="codex-list"></div>
     </div>
   </section>
@@ -1423,6 +1519,7 @@ kbd {
     </div>
   </div>
 
+  <div id="tier-reveal" class="tier-reveal" hidden aria-live="polite"></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </main>
 <script>
@@ -1454,7 +1551,7 @@ const SAVE_KEY = 'dungeon-lord-save-v1';
 const PROFILE_KEY = 'dungeon-lord-profile-v1';
 // 可调数值（自动玩家调平用）
 const TUNE = {
-  levelGrowth: 1.1533, healGrowth: 1.12, eliteHp: 1.6, eliteAtk: 1.2, bossHp: 2.0, bossAtk: 1.15,
+  levelGrowth: 1.156, healGrowth: 1.12, eliteHp: 1.6, eliteAtk: 1.2, bossHp: 2.0, bossAtk: 1.15,
   eliteChanceBase: 0.04, eliteChancePerWave: 0.025, eliteChanceMax: 0.45,
   monHpPerWave: 0.1, monAtkPerWave: 0.06, countBase: 1.6, countPerWave: 0.42, bossWeight: 1,
   finalHp: 0.9, finalAtk: 1, boss5Mul: 0.88,
@@ -1466,6 +1563,70 @@ function earlyWaveMul(wave) {
 }
 const LIGHTNING_CD = 8;
 const REPAIR_CD = 20;
+
+// ---------- 1.4.0 通用等阶：白 < 绿 < 蓝 < 紫 < 金 < 红 < 彩 ----------
+// 权重合计 10000（基础出现率 44% / 28% / 16% / 8.5% / 2.8% / 0.6% / 0.1%）；金 / 红 / 彩极稀有
+const TIERS = [
+  { id: 'white', name: '白', label: '普通', rank: 0, color: '#8a919b', weight: 4400, prob: 44, tierMul: 1.0, desc: '基础等阶：无额外加成，最常见。' },
+  { id: 'green', name: '绿', label: '精良', rank: 1, color: '#2f9e5b', weight: 2800, prob: 28, tierMul: 1.12, desc: '精良等阶：词条与怪物属性小幅强化。' },
+  { id: 'blue', name: '蓝', label: '稀有', rank: 2, color: '#1f74c8', weight: 1600, prob: 16, tierMul: 1.25, desc: '稀有等阶：解锁更高层数上限 / 更强词条。' },
+  { id: 'purple', name: '紫', label: '史诗', rank: 3, color: '#7a45c9', weight: 850, prob: 8.5, tierMul: 1.4, desc: '史诗等阶：强力效果与更丰厚奖励。' },
+  { id: 'gold', name: '金', label: '传说', rank: 4, color: '#d99a1a', weight: 280, prob: 2.8, tierMul: 1.6, desc: '传说等阶：揭示时触发专属横幅 / 粒子 / 音效。' },
+  { id: 'red', name: '红', label: '神话', rank: 5, color: '#e2402f', weight: 60, prob: 0.6, tierMul: 1.85, desc: '神话等阶：极稀有，强大加成与揭示演出。' },
+  { id: 'rainbow', name: '彩', label: '奇迹', rank: 6, color: '#c026d3', weight: 10, prob: 0.1, tierMul: 2.2, desc: '奇迹等阶：极低概率出现，拥有独特强力玩法效果与专属揭示。' },
+];
+const TIER_MAP = {};
+for (const t of TIERS) TIER_MAP[t.id] = t;
+const TIER_IDS = TIERS.map((t) => t.id);
+const TIER_HIGH_RANK = 4;
+
+function tierInfo(id) {
+  return TIER_MAP[id] || TIER_MAP.white;
+}
+function tierRank(id) {
+  return tierInfo(id).rank;
+}
+function tierName(id) {
+  return tierInfo(id).name;
+}
+function isHighTier(id) {
+  return tierRank(id) >= TIER_HIGH_RANK;
+}
+function tierColor(id) {
+  return tierInfo(id).color;
+}
+function tierWeightMapped(weights, id) {
+  return weights && weights[id] != null ? weights[id] : 0;
+}
+// 幸运 / 保底：金+ 权重 +50%/幸运，紫 +20%/幸运
+function tierWeight(id, luck = 0) {
+  const t = tierInfo(id);
+  let mult = 1;
+  const lk = Math.max(0, luck || 0);
+  if (t.rank >= TIER_HIGH_RANK) mult = 1 + 0.5 * lk;
+  else if (t.rank === 3) mult = 1 + 0.2 * lk;
+  return t.weight * mult;
+}
+function weightedTierFromRoll(roll, weights) {
+  let total = 0;
+  for (const id of TIER_IDS) total += weights[id] || 0;
+  if (total <= 0) return 'white';
+  let r = Math.max(0, Math.min(0.999999999, roll)) * total;
+  for (const id of TIER_IDS) {
+    r -= weights[id] || 0;
+    if (r < 0) return id;
+  }
+  return TIER_IDS[TIER_IDS.length - 1];
+}
+function tierProbText(id) {
+  const t = tierInfo(id);
+  return `${t.name}阶 · 权重 ${t.weight}/10000（${t.prob}%）`;
+}
+function tierDetail(id) {
+  const t = tierInfo(id);
+  return { ...t, text: `${t.name}阶（${t.label}）：基础权重 ${t.weight}/10000（${t.prob}%），${t.desc}` };
+}
+
 // 1.3.0：地牢法则（每 6 波三选一）与领主终极技「地牢暴怒」
 const LAW_EVERY = 6;
 const LAW_DRAFT = 3;
@@ -1659,42 +1820,139 @@ const AFFIXES = [
 const AFFIX_MAP = {};
 for (const a of AFFIXES) AFFIX_MAP[a.id] = a;
 
+// 等阶权重表（确定性哈希 roll -> 等阶）
+const ELITE_TIER_WEIGHTS = { white: 0, green: 6000, blue: 2500, purple: 1100, gold: 340, red: 50, rainbow: 10 };
+const MONSTER_TIER_WEIGHTS = { white: 6200, green: 2400, blue: 950, purple: 350, gold: 80, red: 17, rainbow: 3 };
+const ROOM_TIER_WEIGHTS = { white: 5500, green: 2800, blue: 1200, purple: 400, gold: 80, red: 16, rainbow: 4 };
+const CHEST_TIER_WEIGHTS = { white: 4200, green: 2900, blue: 1700, purple: 900, gold: 240, red: 50, rainbow: 10 };
+for (const w of [ELITE_TIER_WEIGHTS, MONSTER_TIER_WEIGHTS, ROOM_TIER_WEIGHTS, CHEST_TIER_WEIGHTS]) {
+  let s = 0;
+  for (const id of TIER_IDS) s += w[id] || 0;
+  for (const id of TIER_IDS) w[id] = (w[id] || 0) / s;
+}
+
+// 精英词条等阶倍率（绿=1 保持 1.3.0 基础值，高阶更强）+ 奖励倍率 / 额外灵魂
+const AFFIX_TIER_MUL = { white: 1, green: 1, blue: 1.25, purple: 1.55, gold: 1.95, red: 2.45, rainbow: 3.2 };
+const AFFIX_TIER_REWARD = { white: 1, green: 1, blue: 1.25, purple: 1.55, gold: 1.95, red: 2.45, rainbow: 3.2 };
+const AFFIX_TIER_SOUL = { white: 0, green: 0, blue: 1, purple: 2, gold: 3, red: 5, rainbow: 8 };
+const AFFIX_TIER_LIST = ['green', 'blue', 'purple', 'gold', 'red', 'rainbow'];
+
+function affixTierOf(x) {
+  const t = x && x.affixTier;
+  return TIER_MAP[t] && TIER_MAP[t].rank >= 1 ? t : 'green';
+}
+function affixTierMul(x) {
+  return AFFIX_TIER_MUL[affixTierOf(x)] || 1;
+}
+function affixScaled(x, key) {
+  const id = x && typeof x === 'object' ? x.affixId : x;
+  const def = id ? AFFIX_MAP[id] : null;
+  if (!def || def[key] == null) return 0;
+  return def[key] * affixTierMul(x);
+}
+function affixTierTable() {
+  return AFFIX_TIER_LIST.map((id) => {
+    const t = TIER_MAP[id];
+    return `${t.name}阶（${(ELITE_TIER_WEIGHTS[id] * 100).toFixed(1)}%）：词条效果 ×${AFFIX_TIER_MUL[id]}，击杀金币奖励 ×${AFFIX_TIER_REWARD[id]}${AFFIX_TIER_SOUL[id] ? `，额外 +${AFFIX_TIER_SOUL[id]} 灵魂` : ''}`;
+  }).join('；');
+}
+
+// 怪物等阶变体：生命/攻击/自爆/治疗倍率
+const MONSTER_TIER_MUL = { white: 1, green: 1.03, blue: 1.07, purple: 1.12, gold: 1.18, red: 1.25, rainbow: 1.35 };
+function monsterTierOf(m) {
+  const t = m && m.variantTier;
+  return TIER_MAP[t] ? t : 'white';
+}
+function monsterTierMul(m) {
+  return MONSTER_TIER_MUL[monsterTierOf(m)] || 1;
+}
+
+// 房间等阶：不改变房间基础战斗数值（保持既有平衡），而是累积「宝箱等阶幸运」并影响展示
+const ROOM_TIER_LUCK_DIV = 4;
+function roomTierScore(g) {
+  let score = 0;
+  if (!g || !g.cells) return 0;
+  for (const cell of g.cells) if (cell && cell.t === 'room') score += tierRank(cell.tier || 'white');
+  return score;
+}
+
+// 每 6 波小结算宝箱：等阶奖励（金/魂/核心回复/上限/护盾/免费重选）
+const CHEST_REWARDS = {
+  white: { gold: 2, soul: 0, heal: 0, maxHp: 0, shield: 0, reroll: 0 },
+  green: { gold: 4, soul: 1, heal: 0, maxHp: 0, shield: 0, reroll: 0 },
+  blue: { gold: 6, soul: 1, heal: 0, maxHp: 0, shield: 0, reroll: 0 },
+  purple: { gold: 9, soul: 2, heal: 1, maxHp: 0, shield: 0, reroll: 0 },
+  gold: { gold: 14, soul: 3, heal: 1, maxHp: 1, shield: 0, reroll: 0 },
+  red: { gold: 20, soul: 4, heal: 2, maxHp: 1, shield: 1, reroll: 1 },
+  rainbow: { gold: 30, soul: 6, heal: 3, maxHp: 2, shield: 2, reroll: 1 },
+};
+function chestRewardForTier(id) {
+  return { ...(CHEST_REWARDS[id] || CHEST_REWARDS.white) };
+}
+function chestLabel(tierId, reward) {
+  const r = reward || chestRewardForTier(tierId);
+  const bits = [`+${r.gold} 金`, `+${r.soul} 魂`];
+  if (r.heal) bits.push(`核心回复 ${r.heal}`);
+  if (r.maxHp) bits.push(`核心上限 +${r.maxHp}`);
+  if (r.shield) bits.push(`核心护盾 +${r.shield}`);
+  if (r.reroll) bits.push(`免费重选 +${r.reroll}`);
+  return `${tierName(tierId)}阶宝箱：${bits.join(' / ')}`;
+}
+
 const HERO_NAMES = ['艾琳', '布兰', '塞拉', '多恩', '菲恩', '格里', '海拉', '伊索', '约恩', '凯拉', '洛克', '米拉', '诺尔', '奥菲', '佩恩', '奎因', '罗莎', '索恩', '塔娅', '乌尔'];
 const BOSS_NAMES = ['骸骨领主 莫尔葛', '血瞳女巫 薇拉', '铁誓骑士 奥兰', '灰烬审判官 塞恩', '深渊行者 涅克斯', '永夜伯爵 卡洛斯'];
 const FINAL_BOSS_NAME = '深渊魔王 阿撒兹';
 
-// 16 个领主天赋（每 2 波三选一，消耗 1 灵魂）
+// 16 个领主天赋（每 2 波三选一，消耗 1 灵魂；1.4.0 统一 7 等阶：高阶更强 / 更高层数上限 / 额外收益）
+const TALENT_TIER_BONUS = {
+  white: { gold: 0, desc: '基础等阶：无额外选择奖励' },
+  green: { gold: 2, desc: '选择时额外 +2 金' },
+  blue: { gold: 4, desc: '选择时额外 +4 金 · 上限 3 级' },
+  purple: { gold: 6, desc: '选择时额外 +6 金 · 上限 3 级' },
+  gold: { gold: 8, desc: '选择时额外 +8 金 · 上限 3 级 · 金阶揭示' },
+  red: { gold: 12, desc: '选择时额外 +12 金 · 上限 3 级 · 红阶揭示' },
+  rainbow: { gold: 18, desc: '选择时额外 +18 金 · 上限 3 级 · 独特强力效果 + 彩阶揭示' },
+};
 const TALENTS = [
-  { id: 'fury', name: '狂暴血统', max: 3, desc: '所有怪物攻击 +18%', per: '每级所有怪物攻击 +18%', full: '所有怪物（含巢穴新怪与自爆）攻击力每级 +18%，Lv3 累计 +54%。' },
-  { id: 'traps', name: '尖刺工艺', max: 3, desc: '陷阱与地刺走廊伤害 +30%', per: '每级陷阱房与地刺走廊伤害 +30%', full: '陷阱房地刺与地刺走廊每次脉冲伤害每级 +30%，Lv3 累计 ×1.9。' },
-  { id: 'mutation', name: '变异孵化', max: 2, desc: '每个巢穴每波额外产出 1 只自爆史莱姆', per: '每级每个巢穴每波 +1 自爆史莱姆', full: '每座巢穴每波额外产出 1 只自爆史莱姆（每级 +1，Lv2 每巢 +2）；自爆伤害 12+2×(波数−1)。' },
-  { id: 'tar', name: '黏稠沥青', max: 2, desc: '冒险者移动速度 −8%', per: '每级冒险者移速 −8%', full: '所有冒险者移动速度每级 −8%，Lv2 累计 −16%。' },
-  { id: 'obsidian', name: '黑曜核心', max: 3, desc: '核心最大生命 +2 并立即回复 2', per: '每级核心上限 +2 并立即回复 2', full: '核心最大生命每级 +2，选择时立刻回复 2 点生命。' },
-  { id: 'greed', name: '贪婪契约', max: 2, desc: '宝库每波多存 15% 金币；击杀夺回比例 +10%', per: '每级宝库注资/容量 +15%，击杀夺回 +10%', full: '宝库每波注资与容量每级 +15%；击杀携带金币的冒险者时夺回比例每级 +10%（基础 50%）。' },
-  { id: 'fangs', name: '利齿', max: 3, desc: '所有怪物生命 +18%', per: '每级所有怪物生命 +18%', full: '所有怪物最大生命每级 +18%，Lv3 累计 +54%。' },
-  { id: 'chain', name: '连锁反应', max: 2, desc: '房间联动效果 +30%', per: '每级所有房间联动效果 +30%', full: '所有相邻联动（毒雾/连锁/军备/战巢/贪欲/深渊/严刑/召唤/空间/连环）的数值效果每级 +30%。' },
-  { id: 'storm', name: '风暴之眼', max: 2, desc: '落雷冷却 −2 秒、伤害 +20%', per: '每级落雷冷却 −2 秒、伤害 +20%', full: '落雷冷却每级 −2 秒、伤害每级 +20%，Lv2 累计冷却 −4 秒、伤害 +40%。' },
-  { id: 'mend', name: '深渊血脉', max: 2, desc: '修复核心额外 +1 点', per: '每级修复核心额外 +1 点', full: '「修复核心」每次额外回复 1 点生命（每级 +1，Lv2 共 +2）。' },
-  { id: 'bounty', name: '赏金猎人', max: 2, desc: '击杀冒险者的金币 +10%', per: '每级击杀金币 +10%', full: '击杀冒险者获得的金币每级 +10%。' },
-  { id: 'soulharvest', name: '灵魂收割', max: 2, desc: '击杀灵魂 +1，但冒险者生命 +20%', per: '每级击杀灵魂 +1，冒险者生命 +20%', full: '每次击杀冒险者额外 +1 灵魂（每级叠加），代价是所有冒险者最大生命每级 +20%。' },
-  { id: 'ironGrip', name: '铁腕统治', max: 2, desc: '监狱与刑房效果 +25%', per: '每级监狱与刑房效果 +25%', full: '监狱减速/伤害与刑房拷打伤害/易伤加成每级 +25%。' },
-  { id: 'rift', name: '虚空裂隙', max: 2, desc: '传送阵伤害 +40%，被传送者眩晕 0.8 秒', per: '每级传送阵伤害 +40%，被传送者眩晕 +0.8 秒', full: '传送阵伤害每级 +40%；被传送的冒险者眩晕 0.8 秒/级。' },
-  { id: 'execute', name: '处决', max: 2, desc: '对生命低于 30% 的冒险者伤害 +10%', per: '每级对残血（<30%）冒险者伤害 +10%', full: '对所有生命低于 30% 的冒险者，任何来源伤害每级 +10%。' },
-  { id: 'shieldCore', name: '核心护盾', max: 2, desc: '每波开始核心获得 1 点护盾（每级 +1）', per: '每级每波开始核心 +1 护盾', full: '每波开始时核心获得 1 点护盾/级，优先吸收对核心的伤害。' },
+  { id: 'fury', name: '狂暴血统', tier: 'gold', max: 3, desc: '所有怪物攻击 +18%', per: '每级所有怪物攻击 +18%', full: '所有怪物（含巢穴新怪与自爆）攻击力每级 +18%，Lv3 累计 +54%。' },
+  { id: 'traps', name: '尖刺工艺', tier: 'red', max: 3, desc: '陷阱与地刺走廊伤害 +30%', per: '每级陷阱房与地刺走廊伤害 +30%', full: '陷阱房地刺与地刺走廊每次脉冲伤害每级 +30%，Lv3 累计 ×1.9。' },
+  { id: 'mutation', name: '变异孵化', tier: 'red', max: 3, desc: '每个巢穴每波额外产出 1 只自爆史莱姆', per: '每级每个巢穴每波 +1 自爆史莱姆', full: '每座巢穴每波额外产出 1 只自爆史莱姆（每级 +1，Lv3 每巢 +3）；自爆伤害 12+2×(波数−1)。' },
+  { id: 'tar', name: '黏稠沥青', tier: 'white', max: 2, desc: '冒险者移动速度 −8%', per: '每级冒险者移速 −8%', full: '所有冒险者移动速度每级 −8%，Lv2 累计 −16%。' },
+  { id: 'obsidian', name: '黑曜核心', tier: 'blue', max: 3, desc: '核心最大生命 +2 并立即回复 2', per: '每级核心上限 +2 并立即回复 2', full: '核心最大生命每级 +2，选择时立刻回复 2 点生命。' },
+  { id: 'greed', name: '贪婪契约', tier: 'green', max: 3, desc: '宝库每波多存 15% 金币；击杀夺回比例 +10%', per: '每级宝库注资/容量 +15%，击杀夺回 +10%', full: '宝库每波注资与容量每级 +15%；击杀携带金币的冒险者时夺回比例每级 +10%（基础 50%），Lv3 累计 +45% / +30%。' },
+  { id: 'fangs', name: '利齿', tier: 'gold', max: 3, desc: '所有怪物生命 +18%', per: '每级所有怪物生命 +18%', full: '所有怪物最大生命每级 +18%，Lv3 累计 +54%。' },
+  { id: 'chain', name: '连锁反应', tier: 'purple', max: 3, desc: '房间联动效果 +30%', per: '每级所有房间联动效果 +30%', full: '所有相邻联动（毒雾/连锁/军备/战巢/贪欲/深渊/严刑/召唤/空间/连环）的数值效果每级 +30%，Lv3 累计 +90%。' },
+  { id: 'storm', name: '风暴之眼', tier: 'purple', max: 3, desc: '落雷冷却 −2 秒、伤害 +20%', per: '每级落雷冷却 −2 秒、伤害 +20%', full: '落雷冷却每级 −2 秒、伤害每级 +20%，Lv3 累计冷却 −6 秒、伤害 +60%。' },
+  { id: 'mend', name: '深渊血脉', tier: 'green', max: 3, desc: '修复核心额外 +1 点', per: '每级修复核心额外 +1 点', full: '「修复核心」每次额外回复 1 点生命（每级 +1，Lv3 共 +3）。' },
+  { id: 'bounty', name: '赏金猎人', tier: 'white', max: 2, desc: '击杀冒险者的金币 +10%', per: '每级击杀金币 +10%', full: '击杀冒险者获得的金币每级 +10%，Lv2 累计 +20%。' },
+  { id: 'soulharvest', name: '灵魂收割', tier: 'rainbow', max: 3, desc: '击杀灵魂 +1、怪物攻击 +10%，但冒险者生命 +20%', per: '每级击杀灵魂 +1、怪物攻击 +10%，冒险者生命 +20%', full: '【彩阶独特】每次击杀冒险者额外 +1 灵魂（每级叠加）且所有怪物攻击每级 +10%，代价是所有冒险者最大生命每级 +20%。高风险高回报的彩阶天赋，上限 3 级。' },
+  { id: 'ironGrip', name: '铁腕统治', tier: 'purple', max: 3, desc: '监狱与刑房效果 +25%', per: '每级监狱与刑房效果 +25%', full: '监狱减速/伤害与刑房拷打伤害/易伤加成每级 +25%，Lv3 累计 +75%。' },
+  { id: 'rift', name: '虚空裂隙', tier: 'purple', max: 3, desc: '传送阵伤害 +40%，被传送者眩晕 0.8 秒', per: '每级传送阵伤害 +40%，被传送者眩晕 +0.8 秒', full: '传送阵伤害每级 +40%；被传送的冒险者眩晕 0.8 秒/级，Lv3 为 +120% 伤害与 2.4 秒眩晕。' },
+  { id: 'execute', name: '处决', tier: 'blue', max: 3, desc: '对生命低于 30% 的冒险者伤害 +10%', per: '每级对残血（<30%）冒险者伤害 +10%', full: '对所有生命低于 30% 的冒险者，任何来源伤害每级 +10%，Lv3 累计 +30%。' },
+  { id: 'shieldCore', name: '核心护盾', tier: 'blue', max: 3, desc: '每波开始核心获得 1 点护盾（每级 +1）', per: '每级每波开始核心 +1 护盾', full: '每波开始时核心获得 1 点护盾/级（Lv3 每波 3 盾），优先吸收对核心的伤害。' },
 ];
 const TALENT_MAP = {};
 for (const t of TALENTS) TALENT_MAP[t.id] = t;
 
-// 地牢法则：每 6 波结束三选一（独立于天赋，可与天赋/房间/研究叠加；全局唯一）
+// 地牢法则：每 6 波结束三选一（独立于天赋，可与天赋/房间/研究叠加；全局唯一；1.4.0 七阶分级 + 高阶额外收益）
+const LAW_TIER_BONUS = {
+  white: { soul: 0, gold: 0, perWave: 0, chestBonus: 0, desc: '白阶：无额外奖励' },
+  green: { soul: 1, gold: 0, perWave: 0, chestBonus: 0, desc: '绿阶：选择时额外 +1 灵魂' },
+  blue: { soul: 1, gold: 3, perWave: 0, chestBonus: 0, desc: '蓝阶：选择时 +1 灵魂 / +3 金' },
+  purple: { soul: 2, gold: 5, perWave: 0, chestBonus: 0, desc: '紫阶：选择时 +2 灵魂 / +5 金' },
+  gold: { soul: 2, gold: 8, perWave: 1, chestBonus: 0, desc: '金阶：选择时 +2 灵魂 / +8 金，每波结算额外 +1 金' },
+  red: { soul: 3, gold: 12, perWave: 1, chestBonus: 0, desc: '红阶：选择时 +3 灵魂 / +12 金，每波结算额外 +1 金' },
+  rainbow: { soul: 4, gold: 20, perWave: 2, chestBonus: 1, desc: '彩阶：选择时 +4 灵魂 / +20 金，每波结算额外 +2 金，小结算宝箱等阶 +1' },
+};
 const LAWS = [
-  { id: 'molten', name: '熔火地脉', color: '#e2402f', short: '陷阱与地刺伤害 +30%', desc: '陷阱房、连锁地刺与地刺走廊伤害 +30%', full: '地脉燃起熔火：陷阱房（含毒雾走廊 / 连锁地刺 / 贪欲金库 / 空间陷阱触发）与地刺走廊每次伤害 ×1.3，与「尖刺工艺」「陷阱工艺」「连锁反应」乘算叠加。' },
-  { id: 'night', name: '永夜回廊', color: '#6a3fb5', short: '怪物攻速 +18% · 冒险者移速 −12%', desc: '怪物攻击间隔 ×0.85，冒险者移动速度 ×0.88', full: '永夜笼罩地牢：所有怪物攻击间隔缩短 15%（攻速 +18%），所有冒险者移动速度降低 12%，与监狱/刑房/黏稠沥青叠加控制。' },
-  { id: 'greedCurse', name: '贪婪诅咒', color: '#b8860b', short: '冒险者偷金 ×2 · 击杀掉落金币 ×2', desc: '冒险者开宝库偷走的金币翻倍，但被击杀时掉落的金币也翻倍', full: '贪婪诅咒：冒险者每次开箱偷走的金币 ×2；击杀冒险者获得的金币（含夺回携带金币）同样 ×2。高风险高回报的滚雪球法则。' },
-  { id: 'undying', name: '亡者不息', color: '#2f9e5b', short: '怪物死亡 28% 概率在巢穴重生', desc: '怪物被击杀时有 28% 概率立刻在巢穴以 50% 生命重生（每只只触发一次）', full: '亡者不息：怪物被冒险者击杀时 28% 概率立刻在所属巢穴重生，重生体拥有 50% 最大生命且不会再次触发；与巢穴数量、战巢、恶魔召唤配合可形成怪潮。' },
-  { id: 'goldenAge', name: '黄金时代', color: '#e8a417', short: '金币获取 +50% · 核心上限 −2', desc: '所有金币获取（击杀/波次结算） +50%，但核心最大生命立刻 −2（最低 4）', full: '黄金时代：击杀冒险者与每波结算获得的金币 +50%；代价是核心最大生命立刻降低 2 点（最低保留 4 点），当前生命不会超过新上限。适合滚经济速建。' },
-  { id: 'elementStorm', name: '元素风暴', color: '#00a8c6', short: '每 15 秒随机落雷 / 治疗友军 / 加速', desc: '战斗中每 15 秒触发一次随机元素事件：落雷劈冒险者、治疗全部怪物，或让怪物加速 5 秒', full: '元素风暴：每 15 秒随机触发一种元素事件——落雷对最密集格冒险者造成伤害并眩晕 0.5 秒；治疗所有受伤怪物 20% 生命（无怪时核心 +1）；加速所有怪物 5 秒（攻速/移速 +35%）。' },
-  { id: 'bloodmoon', name: '血月降临', color: '#b0325a', short: '冒险者生命 +15% · 击杀灵魂 +1', desc: '新入场冒险者最大生命 +15%，但每次击杀额外获得 +1 灵魂', full: '血月降临：之后入场的冒险者最大生命 ×1.15；每次击杀冒险者额外获得 1 点灵魂，更容易攒灵魂点满天赋。' },
-  { id: 'echo', name: '秘法回响', color: '#8657c9', short: '落雷与修复冷却 −20% · 落雷伤害 +15%', desc: '落雷与修复核心冷却 ×0.8，落雷伤害 ×1.15', full: '秘法回响：落雷伤害 ×1.15，落雷与修复核心冷却时间 ×0.8，与祭坛、深渊祭坛、风暴之眼、落雷专精乘算叠加。' },
+  { id: 'molten', name: '熔火地脉', tier: 'gold', color: '#e2402f', short: '陷阱与地刺伤害 +30%', desc: '陷阱房、连锁地刺与地刺走廊伤害 +30%', full: '地脉燃起熔火：陷阱房（含毒雾走廊 / 连锁地刺 / 贪欲金库 / 空间陷阱触发）与地刺走廊每次伤害 ×1.3，与「尖刺工艺」「陷阱工艺」「连锁反应」乘算叠加。' },
+  { id: 'night', name: '永夜回廊', tier: 'purple', color: '#6a3fb5', short: '怪物攻速 +18% · 冒险者移速 −12%', desc: '怪物攻击间隔 ×0.85，冒险者移动速度 ×0.88', full: '永夜笼罩地牢：所有怪物攻击间隔缩短 15%（攻速 +18%），所有冒险者移动速度降低 12%，与监狱/刑房/黏稠沥青叠加控制。' },
+  { id: 'greedCurse', name: '贪婪诅咒', tier: 'blue', color: '#b8860b', short: '冒险者偷金 ×2 · 击杀掉落金币 ×2', desc: '冒险者开宝库偷走的金币翻倍，但被击杀时掉落的金币也翻倍', full: '贪婪诅咒：冒险者每次开箱偷走的金币 ×2；击杀冒险者获得的金币（含夺回携带金币）同样 ×2。高风险高回报的滚雪球法则。' },
+  { id: 'undying', name: '亡者不息', tier: 'red', color: '#2f9e5b', short: '怪物死亡 28% 概率在巢穴重生', desc: '怪物被击杀时有 28% 概率立刻在巢穴以 50% 生命重生（每只只触发一次）', full: '亡者不息：怪物被冒险者击杀时 28% 概率立刻在所属巢穴重生，重生体拥有 50% 最大生命且不会再次触发；与巢穴数量、战巢、恶魔召唤配合可形成怪潮。' },
+  { id: 'goldenAge', name: '黄金时代', tier: 'rainbow', color: '#e8a417', short: '金币 +50% · 核心上限 −2 · 金潮循环', desc: '所有金币获取（击杀/波次结算）+50%，但核心最大生命立刻 −2（最低 4）；彩阶：每波按房间数额外 +1 金（最多 +12）', full: '【彩阶法则】黄金时代：击杀冒险者与每波结算获得的金币 +50%；代价是核心最大生命立刻降低 2 点（最低保留 4 点），当前生命不会超过新上限。彩阶金潮循环：每波结算时每个已建房间额外 +1 金（最多 +12），小结算宝箱等阶 +1，选择时额外 +4 灵魂 / +20 金。' },
+  { id: 'elementStorm', name: '元素风暴', tier: 'white', color: '#00a8c6', short: '每 15 秒随机落雷 / 治疗友军 / 加速', desc: '战斗中每 15 秒触发一次随机元素事件：落雷劈冒险者、治疗全部怪物，或让怪物加速 5 秒', full: '元素风暴：每 15 秒随机触发一种元素事件——落雷对最密集格冒险者造成伤害并眩晕 0.5 秒；治疗所有受伤怪物 20% 生命（无怪时核心 +1）；加速所有怪物 5 秒（攻速/移速 +35%）。白阶额外：无额外奖励，作为最常出现的基础法则。' },
+  { id: 'bloodmoon', name: '血月降临', tier: 'green', color: '#b0325a', short: '冒险者生命 +15% · 击杀灵魂 +1', desc: '新入场冒险者最大生命 +15%，但每次击杀额外获得 +1 灵魂', full: '血月降临：之后入场的冒险者最大生命 ×1.15；每次击杀冒险者额外获得 1 点灵魂，更容易攒灵魂点满天赋。绿阶额外：选择时 +1 灵魂。' },
+  { id: 'echo', name: '秘法回响', tier: 'purple', color: '#8657c9', short: '落雷与修复冷却 −20% · 落雷伤害 +15%', desc: '落雷与修复核心冷却 ×0.8，落雷伤害 ×1.15', full: '秘法回响：落雷伤害 ×1.15，落雷与修复核心冷却时间 ×0.8，与祭坛、深渊祭坛、风暴之眼、落雷专精乘算叠加。紫阶额外：选择时 +2 灵魂 / +5 金。' },
 ];
 const LAW_MAP = {};
 for (const l of LAWS) LAW_MAP[l.id] = l;
@@ -1708,7 +1966,16 @@ function lawList(g) {
 function lawDetail(id) {
   const l = LAW_MAP[id];
   if (!l) return '';
-  return `地牢法则「${l.name}」：${l.short}。${l.full}`;
+  const tb = LAW_TIER_BONUS[l.tier] || LAW_TIER_BONUS.white;
+  return `地牢法则「${l.name}」（${tierProbText(l.tier)}｜${tb.desc}）：${l.short}。${l.full}`;
+}
+function lawTierBonus(id) {
+  const l = LAW_MAP[id];
+  return (l && LAW_TIER_BONUS[l.tier]) || LAW_TIER_BONUS.white;
+}
+function talentTierBonus(id) {
+  const t = TALENT_MAP[id];
+  return (t && TALENT_TIER_BONUS[t.tier]) || TALENT_TIER_BONUS.white;
 }
 function trapLawMul(g) {
   return hasLaw(g, 'molten') ? 1.3 : 1;
@@ -1976,13 +2243,14 @@ function researchCurrentText(id, lv) {
 function talentFullText(id) {
   const t = TALENT_MAP[id];
   if (!t) return '';
-  return `${t.name}（上限 ${t.max} 级）：${t.desc}。${t.full || ''} ${t.per || ''}`.trim();
+  const tb = TALENT_TIER_BONUS[t.tier] || TALENT_TIER_BONUS.white;
+  return `${t.name}（${tierProbText(t.tier)} · 上限 ${t.max} 级 · ${tb.desc}）：${t.desc}。${t.full || ''} ${t.per || ''}`.trim();
 }
 
 function affixDetail(id) {
   const a = AFFIX_MAP[id];
   if (!a) return '';
-  return `精英词条「${a.name}」：${a.desc}（${AFFIXES.length} 种词条之一，仅出现在精英冒险者身上）`;
+  return `精英词条「${a.name}」：${a.desc}（${AFFIXES.length} 种词条之一，仅出现在精英冒险者身上）。等阶词缀变体（越高越强、奖励越多）：${affixTierTable()}`;
 }
 
 function monsterDetail(id) {
@@ -2004,6 +2272,7 @@ function monsterDetail(id) {
   if (m.steal) bits.push('开波时从最富宝库偷金携带，击杀可夺回');
   if (m.guardVault) bits.push('优先锁定正在开箱/靠近宝库的冒险者');
   bits.push(`击杀掉落 ${m.gold} 金 + ${m.soul} 魂`);
+  bits.push(`等阶变体（白 ${(MONSTER_TIER_WEIGHTS.white * 100).toFixed(1)}% / 绿 ${(MONSTER_TIER_WEIGHTS.green * 100).toFixed(1)}% / 蓝 ${(MONSTER_TIER_WEIGHTS.blue * 100).toFixed(1)}% / 紫 ${(MONSTER_TIER_WEIGHTS.purple * 100).toFixed(1)}% / 金 ${(MONSTER_TIER_WEIGHTS.gold * 100).toFixed(2)}% / 红 ${(MONSTER_TIER_WEIGHTS.red * 100).toFixed(2)}% / 彩 ${(MONSTER_TIER_WEIGHTS.rainbow * 100).toFixed(2)}%，每阶生命与攻击 ×${Object.values(MONSTER_TIER_MUL).join('/×')})`);
   bits.push(m.desc);
   return bits.join(' · ');
 }
@@ -2091,6 +2360,8 @@ function roomDetail(type) {
     short: r.short, levels: r.levels.slice(), briefs: (ROOM_BRIEFS[type] || []).slice(), full: r.full,
     effectNow: r.levels[0], nextEffect: r.levels[1] || null, maxEffect: r.levels[2],
     synergies: roomLinks(type).map((s) => ({ id: s.id, name: s.name, desc: s.desc, how: s.how })),
+    tierOdds: { ...ROOM_TIER_WEIGHTS },
+    tierText: `建造时随机等阶：白 ${(ROOM_TIER_WEIGHTS.white * 100).toFixed(1)}% / 绿 ${(ROOM_TIER_WEIGHTS.green * 100).toFixed(1)}% / 蓝 ${(ROOM_TIER_WEIGHTS.blue * 100).toFixed(1)}% / 紫 ${(ROOM_TIER_WEIGHTS.purple * 100).toFixed(1)}% / 金 ${(ROOM_TIER_WEIGHTS.gold * 100).toFixed(1)}% / 红 ${(ROOM_TIER_WEIGHTS.red * 100).toFixed(2)}% / 彩 ${(ROOM_TIER_WEIGHTS.rainbow * 100).toFixed(2)}%；高阶层级提升小结算宝箱等阶运势（不改变房间基础战斗数值）。`,
   };
 }
 
@@ -2130,8 +2401,10 @@ function roomStateAt(g, idx) {
     const otherName = other === 'core' ? '核心' : ROOMS[other].name;
     return { id: s.id, name: s.name, otherName, desc: s.desc, how: s.how };
   });
+  const roomTier = TIER_MAP[cell.tier] ? cell.tier : 'white';
   return {
     id: cell.type, name: def.name, level: cell.level, role: def.role, color: def.color,
+    tier: roomTier, tierText: `${tierName(roomTier)}阶房间：宝箱运势 +${tierRank(roomTier)}（每 ${ROOM_TIER_LUCK_DIV} 点提升小结算宝箱等阶运势）`,
     effect: roomLevelEffect(cell.type, cell.level),
     next: cell.level < 3 ? roomLevelEffect(cell.type, cell.level + 1) : null,
     full: def.full,
@@ -2457,6 +2730,11 @@ function summaryOf(g) {
     lawPicks: Array.isArray(g.lawPicks) ? g.lawPicks.slice() : [],
     rageCasts: g.rageCasts || 0,
     milestones: Array.isArray(run.milestones) ? run.milestones.map((m) => ({ ...m })) : [],
+    luck: g.luck || 0,
+    affixTiers: { ...(run.affixTiers || {}) },
+    monsterTiers: { ...(run.monsterTiers || {}) },
+    roomTiers: { ...(run.roomTiers || {}) },
+    chestTiers: { ...(run.chestTiers || {}) },
   };
 }
 
@@ -2679,7 +2957,7 @@ function monsterMods(g) {
     else if (cell.type === 'workshop') shopLv += cell.level * (s.shopAdj.has(i) ? 1 + 0.25 * synMul : 1);
   }
   return {
-    atkMul: (1 + 0.18 * (t.fury || 0)) * (1 + 0.12 * trainLv) * (1 + 0.06 * shopLv) * R.monAtk * (M.monAtk || 1),
+    atkMul: (1 + 0.18 * (t.fury || 0)) * (1 + 0.10 * (t.soulharvest || 0)) * (1 + 0.12 * trainLv) * (1 + 0.06 * shopLv) * R.monAtk * (M.monAtk || 1),
     hpMul: (1 + 0.18 * (t.fangs || 0)) * (1 + 0.12 * trainLv) * R.monHp * (M.monHp || 1),
     armor: Math.floor(shopLv + 1e-9),
     trainLv,
@@ -2807,6 +3085,7 @@ function createGame(seed, opts = {}) {
     lawPending: false,
     lawChoices: [],
     lawPicks: [],
+    luck: 0,
     rage: 0,
     rageT: 0,
     rageCasts: 0,
@@ -2836,6 +3115,7 @@ function createGame(seed, opts = {}) {
       maxCombo: 0, combo: 0, lastKillT: -99, coreDmg: 0, coreDmgByWave: {}, leakCells: {}, goldSnatched: 0,
       dmg: { trap: 0, lightning: 0, mon: 0, prison: 0, torture: 0, portal: 0, corridor: 0, boom: 0, reflect: 0, rage: 0, storm: 0, other: 0 },
       rageCasts: 0, waveKills: {}, waveMaxCombo: 0, milestones: [],
+      affixTiers: {}, monsterTiers: {}, roomTiers: {},
     },
     codex,
     events: [],
@@ -2921,13 +3201,18 @@ function buildRoom(g, c, r, type) {
   const cost = roomCost(g, type);
   g.gold -= cost;
   const idx = idxOf(c, r);
-  const room = { t: 'room', type, level: 1, invested: cost, gold: 0 };
+  const tier = rollRoomTier(g.seed, idx, g.wave, g.gridVersion, type);
+  const room = { t: 'room', type, level: 1, invested: cost, gold: 0, tier };
   if (type === 'vault') room.gold = vaultInc(g, 1);
   g.cells[idx] = room;
   g.gridVersion++;
   g.codex.rooms[type] = 1;
-  g.run.builtTypes[type] = 1;
-  g.events.push({ type: 'build', cell: idx, room: type, cost });
+  if (g.run) {
+    g.run.builtTypes[type] = 1;
+    if (!g.run.roomTiers) g.run.roomTiers = {};
+    g.run.roomTiers[tier] = (g.run.roomTiers[tier] || 0) + 1;
+  }
+  g.events.push({ type: 'build', cell: idx, room: type, cost, tier });
   refreshBuffs(g);
   return true;
 }
@@ -3027,11 +3312,14 @@ function monsterPlan(g) {
   return out;
 }
 
-function spawnMonster(g, type, home, wave) {
+function spawnMonster(g, type, home, wave, forcedTier) {
   const T = MONSTERS[type];
   const mods = monsterMods(g);
+  const id = g.nextId++;
+  const variantTier = TIER_MAP[forcedTier] ? forcedTier : rollMonsterTier(g.seed, wave, id, type);
+  const tm = MONSTER_TIER_MUL[variantTier] || 1;
   const m = {
-    id: g.nextId++,
+    id,
     type,
     home,
     cell: home,
@@ -3050,10 +3338,15 @@ function spawnMonster(g, type, home, wave) {
     carried: 0,
     chargeT: T.charge ? 5 : 0,
     healCd: 0,
+    variantTier,
   };
-  m.maxHp = Math.max(1, Math.round(monsterHpBase(type, wave) * mods.hpMul));
+  m.maxHp = Math.max(1, Math.round(monsterHpBase(type, wave) * mods.hpMul * tm));
   m.hp = m.maxHp;
-  m.atk = T.atk > 0 ? Math.max(1, Math.round(monsterAtkBase(type, wave) * mods.atkMul)) : 0;
+  m.atk = T.atk > 0 ? Math.max(1, Math.round(monsterAtkBase(type, wave) * mods.atkMul * tm)) : 0;
+  if (g.run) {
+    if (!g.run.monsterTiers) g.run.monsterTiers = {};
+    g.run.monsterTiers[variantTier] = (g.run.monsterTiers[variantTier] || 0) + 1;
+  }
   return m;
 }
 
@@ -3065,8 +3358,9 @@ function refreshBuffs(g) {
     if (!m.alive) continue;
     const T = MONSTERS[m.type];
     const oldMax = m.maxHp || 1;
-    m.maxHp = Math.max(1, Math.round(monsterHpBase(m.type, m.spawnWave) * mods.hpMul));
-    m.atk = T.atk > 0 ? Math.max(1, Math.round(monsterAtkBase(m.type, m.spawnWave) * mods.atkMul)) : 0;
+    const tm = monsterTierMul(m);
+    m.maxHp = Math.max(1, Math.round(monsterHpBase(m.type, m.spawnWave) * mods.hpMul * tm));
+    m.atk = T.atk > 0 ? Math.max(1, Math.round(monsterAtkBase(m.type, m.spawnWave) * mods.atkMul * tm)) : 0;
     m.hp = Math.min(m.maxHp, Math.max(1, Math.round((m.hp * m.maxHp) / oldMax)));
   }
 }
@@ -3076,6 +3370,23 @@ function refreshBuffs(g) {
 function waveEliteChance(wave) {
   if (wave < 5) return 0; // 前 4 波不出精英，避免开局运气暴毙
   return Math.min(TUNE.eliteChanceMax, TUNE.eliteChanceBase + TUNE.eliteChancePerWave * wave);
+}
+
+// 确定性哈希等阶 roll（不消耗战斗 rng，保证旧种子波次结构稳定）
+function hashFloat(...xs) {
+  return mulberry(hash32(...xs))();
+}
+function rollEliteAffixTier(seed, wave, ti, k, salt) {
+  return weightedTierFromRoll(hashFloat(seed >>> 0, wave, ti, k, salt || 0xaff1), ELITE_TIER_WEIGHTS);
+}
+const MONSTER_CODE = {};
+ALL_MONSTER_IDS.forEach((id, i) => { MONSTER_CODE[id] = i + 1; });
+function rollMonsterTier(seed, wave, id, type) {
+  return weightedTierFromRoll(hashFloat(seed >>> 0, wave, id, MONSTER_CODE[type] || 0, 0x3a17), MONSTER_TIER_WEIGHTS);
+}
+function rollRoomTier(seed, idx, wave, gridVersion, type) {
+  const code = Math.max(1, ROOM_IDS.indexOf(type) + 1);
+  return weightedTierFromRoll(hashFloat(seed >>> 0, idx, wave || 0, gridVersion || 0, code, 0x7003), ROOM_TIER_WEIGHTS);
 }
 
 function makeWave(seed, wave, opts = {}) {
@@ -3125,9 +3436,10 @@ function makeWave(seed, wave, opts = {}) {
     for (let k = 0; k < sizes[ti]; k++) {
       const cls = pickCls();
       const elite = eliteCount < eliteCap && rng() < chance;
-      const spec = { cls, level: wave, elite, boss: false, affixId: null, name: null, title: null };
+      const spec = { cls, level: wave, elite, boss: false, affixId: null, affixTier: null, name: null, title: null };
       if (elite) {
         spec.affixId = affixes[affixPtr++ % affixes.length];
+        spec.affixTier = rollEliteAffixTier(seed, wave, ti, k);
         spec.name = names[namePtr++ % names.length];
         spec.title = AFFIX_MAP[spec.affixId].name;
         eliteCount++;
@@ -3138,6 +3450,7 @@ function makeWave(seed, wave, opts = {}) {
       team[0].cls = 'warrior';
       team[0].elite = false;
       team[0].affixId = null;
+      team[0].affixTier = null;
       team[0].name = null;
       team[0].title = null;
     }
@@ -3149,6 +3462,7 @@ function makeWave(seed, wave, opts = {}) {
     const s = t[Math.floor(rng() * t.length)];
     s.elite = true;
     s.affixId = affixes[affixPtr++ % affixes.length];
+    s.affixTier = rollEliteAffixTier(seed, wave, 97, 1);
     s.name = names[namePtr++ % names.length];
     s.title = AFFIX_MAP[s.affixId].name;
     eliteCount++;
@@ -3163,6 +3477,7 @@ function makeWave(seed, wave, opts = {}) {
       boss: true,
       final,
       affixId: affixes[affixPtr++ % affixes.length],
+      affixTier: rollEliteAffixTier(seed, wave, 99, 5),
       name: final ? FINAL_BOSS_NAME : BOSS_NAMES[(Math.floor(wave / 5) - 1) % BOSS_NAMES.length],
       title: null,
     };
@@ -3196,32 +3511,39 @@ function advStats(spec, g) {
   const C = CLASSES[spec.cls];
   const lm = Math.pow(TUNE.levelGrowth, spec.level - 1);
   const affix = spec.affixId ? AFFIX_MAP[spec.affixId] : null;
+  const aMul = spec.affixId ? affixTierMul(spec) : 1;
+  const aTier = spec.affixId ? affixTierOf(spec) : null;
   const elite = !!spec.elite;
   const boss = !!spec.boss;
   const M = (g && g.mods) || { advSpeed: 1, advHp: 1 };
   const fin = !!spec.final;
   const early = earlyWaveMul(spec.level) * (boss && spec.level === 5 ? TUNE.boss5Mul : 1);
   const hpMul = lm * (elite ? TUNE.eliteHp : 1) * (boss ? TUNE.bossHp : 1) * (fin ? TUNE.finalHp : 1) * (1 + 0.20 * ((g && g.talents && g.talents.soulharvest) || 0)) * (M.advHp || 1) * early * (g && g.laws && g.laws.bloodmoon ? 1.15 : 1);
-  const dmgMul = lm * (elite ? TUNE.eliteAtk : 1) * (boss ? TUNE.bossAtk : 1) * (fin ? TUNE.finalAtk : 1) * (1 + ((affix && affix.dmgMon) || 0)) * early * (M.advAtk || 1);
+  const dmgMul = lm * (elite ? TUNE.eliteAtk : 1) * (boss ? TUNE.bossAtk : 1) * (fin ? TUNE.finalAtk : 1) * (1 + ((affix && affix.dmgMon) || 0) * aMul) * early * (M.advAtk || 1);
   const maxHp = Math.max(1, Math.round(C.hp * hpMul));
+  const rewardMul = aTier ? (AFFIX_TIER_REWARD[aTier] || 1) : 1;
   return {
     maxHp,
     atk: +(C.atk * dmgMul).toFixed(2),
     int: C.int,
-    speed: C.speed * (1 + ((affix && affix.speed) || 0)) * (boss ? 0.8 : 1) * (M.advSpeed || 1),
-    dodge: C.dodge + ((affix && affix.dodge) || 0),
+    speed: C.speed * (1 + ((affix && affix.speed) || 0) * aMul) * (boss ? 0.8 : 1) * (M.advSpeed || 1),
+    dodge: Math.min(0.85, C.dodge + ((affix && affix.dodge) || 0) * aMul),
     armor: C.armor,
     coreDmg: C.coreDmg + (boss ? 1 : 0),
-    gold: Math.round((C.gold + 1.5 * (spec.level - 1)) * (elite ? 1.6 : 1) * (boss ? 3 : 1) * (fin ? 1.5 : 1)),
-    soul: C.soul + (elite ? 2 : 0) + (boss ? 6 : 0) + (fin ? 4 : 0),
+    gold: Math.round((C.gold + 1.5 * (spec.level - 1)) * (elite ? 1.6 : 1) * (boss ? 3 : 1) * (fin ? 1.5 : 1) * rewardMul),
+    soul: C.soul + (elite ? 2 : 0) + (boss ? 6 : 0) + (fin ? 4 : 0) + (aTier ? (AFFIX_TIER_SOUL[aTier] || 0) : 0),
     heal: (C.heal || 0) * Math.pow(TUNE.healGrowth, spec.level - 1),
+    affixTier: aTier,
   };
 }
 
 function advDisplayName(spec) {
   const cls = CLASSES[spec.cls].name;
   if (spec.boss) return spec.name + '·' + cls;
-  if (spec.elite) return '「' + spec.title + '」' + spec.name;
+  if (spec.elite) {
+    const tier = spec.affixTier && TIER_MAP[spec.affixTier] ? TIER_MAP[spec.affixTier] : null;
+    return '「' + (tier ? tier.name + '·' : '') + spec.title + '」' + spec.name;
+  }
   return cls;
 }
 
@@ -3240,6 +3562,7 @@ function spawnAdv(g, spec, teamIdx) {
     final: !!spec.final,
     affixId: spec.affixId || null,
     affix: affix ? affix.id : null,
+    affixTier: spec.affixId ? affixTierOf(spec) : null,
     team: teamIdx,
     hp: st.maxHp,
     maxHp: st.maxHp,
@@ -3287,7 +3610,11 @@ function spawnAdv(g, spec, teamIdx) {
     g.codex.advs[adv.cls] = 1;
     if (adv.affixId) g.codex.affixes[adv.affixId] = 1;
   }
-  g.events.push({ type: 'enter', id: adv.id, cls: adv.cls, elite: adv.elite, boss: adv.boss, final: adv.final, x: adv.x, y: adv.y, name: adv.name, team: teamIdx });
+  if (g.run && adv.affixTier) {
+    if (!g.run.affixTiers) g.run.affixTiers = {};
+    g.run.affixTiers[adv.affixTier] = (g.run.affixTiers[adv.affixTier] || 0) + 1;
+  }
+  g.events.push({ type: 'enter', id: adv.id, cls: adv.cls, elite: adv.elite, boss: adv.boss, final: adv.final, x: adv.x, y: adv.y, name: adv.name, team: teamIdx, affixTier: adv.affixTier });
   return adv;
 }
 
@@ -3319,7 +3646,7 @@ function findDetourRoom(g, adv, types, budget, coreField) {
 // 冒险者目标选择：按职业目标选择宝库 / 祭坛 / 受伤队友 / 附近怪物，否则直奔核心
 function chooseGoal(g, adv) {
   const coreField = fieldFor(g, CORE_IDX);
-  const baseBudget = (adv.cls === 'rogue' || adv.cls === 'thief' ? 5 : 3) + ((adv.affixId && AFFIX_MAP[adv.affixId].vaultRange) || 0) + (adv.boss ? 2 : 0);
+  const baseBudget = (adv.cls === 'rogue' || adv.cls === 'thief' ? 5 : 3) + Math.ceil(((adv.affixId && AFFIX_MAP[adv.affixId].vaultRange) || 0) * affixTierMul(adv)) + (adv.boss ? 2 : 0);
   const cls = adv.cls;
   // 牧师：优先救助 4 格内受伤队友
   if (cls === 'cleric' && !adv.boss) {
@@ -3489,7 +3816,7 @@ function monstersInCell(g, cell) {
 function hurtAdv(g, adv, raw, source, cell, killerCell) {
   if (!adv.alive) return 0;
   const affix = adv.affixId ? AFFIX_MAP[adv.affixId] : null;
-  let amount = raw * (1 + ((affix && affix.dmgTaken) || 0));
+  let amount = raw * Math.max(0.1, 1 + ((affix && affix.dmgTaken) || 0) * affixTierMul(adv));
   // 刑房易伤只作用于怪物伤害
   if ((source === 'mon' || source === 'boom') && adv.vulnT > 0) amount *= 1 + (adv.vulnAmp || 0);
   // 天赋「处决」：对残血冒险者伤害提高
@@ -3571,7 +3898,7 @@ function killAdv(g, adv, source, killerCell) {
   g.events.push({
     type: 'killAdv', id: adv.id, x: adv.x, y: adv.y, cls: adv.cls, gold, soul, recover, carried: adv.carried,
     elite: adv.elite, boss: adv.boss, final: adv.final, name: adv.name, cell: adv.cell, team: adv.team,
-    combo, killerType,
+    combo, killerType, affixTier: adv.affixTier || null,
   });
   for (const m of g.monsters) if (m.alive && m.targetId === adv.id) m.targetId = null;
 }
@@ -3598,7 +3925,7 @@ function killMon(g, m, byAdv) {
     }
   }
   if (byAdv && byAdv.alive && byAdv.affixId === 'bloodthirst') {
-    const heal = Math.round(byAdv.maxHp * 0.25);
+    const heal = Math.round(byAdv.maxHp * 0.25 * affixTierMul(byAdv));
     byAdv.hp = Math.min(byAdv.maxHp, byAdv.hp + heal);
     g.events.push({ type: 'heal', id: byAdv.id, x: byAdv.x, y: byAdv.y, amount: heal, cell: byAdv.cell });
   }
@@ -3697,7 +4024,7 @@ function doLoot(g, adv) {
   }
   let cap = 10 + 3 * adv.level;
   if (CLASSES[adv.cls].steal) cap = Math.round(cap * CLASSES[adv.cls].steal);
-  if (adv.affixId && AFFIX_MAP[adv.affixId].steal) cap = Math.round(cap * (1 + AFFIX_MAP[adv.affixId].steal));
+  if (adv.affixId && AFFIX_MAP[adv.affixId].steal) cap = Math.round(cap * (1 + AFFIX_MAP[adv.affixId].steal * affixTierMul(adv)));
   let amt = Math.min(room.gold, cap);
   if (hasLaw(g, 'greedCurse')) amt = Math.min(room.gold, amt * 2);
   room.gold -= amt;
@@ -3933,10 +4260,11 @@ function advAct(g, adv, dt) {
   // 圣光词条：每 2 秒全队回复
   if (affix && affix.aura && adv.auraCd <= 0) {
     adv.auraCd = 2;
+    const auraAmt = Math.max(1, Math.round(affix.aura * affixTierMul(adv)));
     for (const a of g.advs) {
       if (!a.alive || a.hp >= a.maxHp) continue;
-      a.hp = Math.min(a.maxHp, a.hp + affix.aura);
-      g.events.push({ type: 'heal', id: a.id, x: a.x, y: a.y, amount: affix.aura, cell: a.cell });
+      a.hp = Math.min(a.maxHp, a.hp + auraAmt);
+      g.events.push({ type: 'heal', id: a.id, x: a.x, y: a.y, amount: auraAmt, cell: a.cell });
     }
   }
   // 开宝库
@@ -4060,7 +4388,7 @@ function monAttack(g, m, here, charged) {
 
 function explode(g, m) {
   const T = MONSTERS[m.type];
-  const boom = (T.boom || 0) + Math.round(2.0 * ((m.spawnWave || 1) - 1));
+  const boom = Math.round(((T.boom || 0) + Math.round(2.0 * ((m.spawnWave || 1) - 1))) * monsterTierMul(m));
   let hits = 0;
   for (const a of g.advs) {
     if (!a.alive) continue;
@@ -4091,7 +4419,7 @@ function monAct(g, m, dt) {
         if (!worst || o.hp / o.maxHp < worst.hp / worst.maxHp) worst = o;
       }
       if (worst) {
-        const amt = Math.max(2, Math.round(T.heal + 0.8 * ((m.spawnWave || 1) - 1)));
+        const amt = Math.max(2, Math.round((T.heal + 0.8 * ((m.spawnWave || 1) - 1)) * monsterTierMul(m)));
         worst.hp = Math.min(worst.maxHp, worst.hp + amt);
         m.healCd = T.healInt;
         g.events.push({ type: 'monHeal', id: m.id, x: m.x, y: m.y, cell: m.cell, targetId: worst.id, tx: worst.x, ty: worst.y, amount: amt });
@@ -4469,12 +4797,38 @@ function battleTick(g) {
   if (alive === 0 && g.pending.length === 0) endWave(g);
 }
 
+function chestLuckFor(g, wave) {
+  return Math.max(0, Math.floor((wave - 1) / LAW_EVERY) + Math.floor(roomTierScore(g) / ROOM_TIER_LUCK_DIV) + Math.floor((g.luck || 0) / 2) + (hasLaw(g, 'goldenAge') ? 2 : 0));
+}
+function rollChestTier(g, wave) {
+  const luck = chestLuckFor(g, wave);
+  const weights = {};
+  for (const id of TIER_IDS) weights[id] = tierWeight(id, luck);
+  const roll = hashFloat(g.seed >>> 0, wave, 0xc4e57, roomTierScore(g), (g.luck || 0) + (hasLaw(g, 'goldenAge') ? 7 : 0));
+  return weightedTierFromRoll(roll, weights);
+}
+
+function applyChestReward(g, tierId, last) {
+  const reward = chestRewardForTier(tierId);
+  if (last) return { ...reward, applied: false };
+  g.gold += reward.gold;
+  g.goldEarned = (g.goldEarned || 0) + reward.gold;
+  g.souls += reward.soul;
+  if (reward.maxHp) g.core.maxHp += reward.maxHp;
+  const healTotal = (reward.heal || 0) + (reward.maxHp || 0);
+  if (healTotal) g.core.hp = Math.min(g.core.maxHp, g.core.hp + healTotal);
+  if (reward.shield) g.core.shield = (g.core.shield || 0) + reward.shield;
+  return { ...reward, applied: true };
+}
+
 function endWave(g) {
   const wave = g.wave;
   const M = MODES[g.mode] || MODES.campaign;
   const mods = g.mods || {};
   const R = researchEffects(g.meta);
-  // 每 6 波：小结算（最佳房间 / 最高连击 / 漏怪）并触发地牢法则三选一
+  const last = M.waves > 0 && wave >= M.waves;
+  let chestReroll = 0;
+  // 每 6 波：小结算（最佳房间 / 最高连击 / 漏怪）+ 等阶宝箱（金/魂/核心/护盾/重选）并触发地牢法则三选一
   let law = false;
   if (wave % LAW_EVERY === 0) {
     const wk = (g.run && g.run.waveKills) || {};
@@ -4484,7 +4838,17 @@ function endWave(g) {
       if (wk[k] > mKills) { mKills = wk[k]; mTop = k; }
     }
     const leak = (g.run && g.run.coreDmgByWave && g.run.coreDmgByWave[wave]) || 0;
-    const milestone = { wave, topRoom: mTop, topRoomKills: mKills, maxCombo: (g.run && g.run.waveMaxCombo) || 0, leakDmg: leak };
+    const chestTier = rollChestTier(g, wave);
+    const chestReward = applyChestReward(g, chestTier, last);
+    chestReroll = chestReward.reroll || 0;
+    const milestone = {
+      wave, topRoom: mTop, topRoomKills: mKills, maxCombo: (g.run && g.run.waveMaxCombo) || 0, leakDmg: leak,
+      chestTier, chestReward, roomTierScore: roomTierScore(g),
+    };
+    if (g.run && chestReward.applied) {
+      if (!g.run.chestTiers) g.run.chestTiers = {};
+      g.run.chestTiers[chestTier] = (g.run.chestTiers[chestTier] || 0) + 1;
+    }
     if (g.run) {
       if (!g.run.milestones) g.run.milestones = [];
       g.run.milestones.push(milestone);
@@ -4494,11 +4858,17 @@ function endWave(g) {
     if (ch.length) {
       g.lawPending = true;
       g.lawChoices = ch;
+      noteLuckAfterDraft(g, ch, 'law');
       law = true;
     }
   }
   let bonusGold = 8 + wave + Math.floor(wave * (M.goldPerWave || 0)) + (wave % 5 === 0 ? 6 : 0);
-  if (hasLaw(g, 'goldenAge')) bonusGold = Math.round(bonusGold * 1.5);
+  for (const l of LAWS) {
+    if (hasLaw(g, l.id)) bonusGold += (LAW_TIER_BONUS[l.tier] || LAW_TIER_BONUS.white).perWave;
+  }
+  if (hasLaw(g, 'goldenAge')) {
+    bonusGold = Math.round(bonusGold * 1.5) + Math.min(12, roomCounts(g).total);
+  }
   const bonusSoul = 1 + (wave % 5 === 0 ? 3 : 0) + (mods.soul || 0) + R.soul;
   g.gold += bonusGold;
   g.goldEarned += bonusGold;
@@ -4518,10 +4888,11 @@ function endWave(g) {
   g.acc = 0;
   g.kills = 0;
   let talent = false;
-  const last = M.waves > 0 && wave >= M.waves;
   if (last) {
     // 战役 / 每日：守住最后一波即胜利
     g.talentChoices = [];
+    g.lawPending = false;
+    g.lawChoices = [];
     g.events.push({ type: 'waveEnd', wave, bonusGold, bonusSoul, regen, talent: false });
     finishRun(g, 'won');
     return;
@@ -4530,27 +4901,110 @@ function endWave(g) {
     talent = true;
     g.phase = 'talent';
     g.rerolls = 0;
-    g.freeRerolls = R.reroll;
+    g.freeRerolls = R.reroll + chestReroll;
     g.talentChoices = draftTalents(g);
+    if (g.talentChoices.length) noteLuckAfterDraft(g, g.talentChoices, 'talent');
     if (!g.talentChoices.length) g.phase = 'prep'; // 天赋已全部点满
   } else {
     g.phase = 'prep';
-    g.freeRerolls = 0;
+    g.freeRerolls = chestReroll;
     g.talentChoices = [];
   }
   g.events.push({ type: 'waveEnd', wave, bonusGold, bonusSoul, regen, talent, law });
 }
 
+// ---------- 1.4.0 等阶加权三选一（纯函数，可复现） ----------
+const TALENT_DRAFT = 3;
+const DRAFT_LUCK_GUARANTEE = 4;
+
+function sampleWeightedTier(items, n, rng, luck = 0) {
+  const pool = items.slice();
+  const picked = [];
+  while (picked.length < n && pool.length) {
+    const ws = pool.map((x) => tierWeight(x.tier, luck));
+    let total = 0;
+    for (const w of ws) total += w;
+    let r = rng() * total;
+    let idx = pool.length - 1;
+    for (let i = 0; i < pool.length; i++) {
+      r -= ws[i];
+      if (r < 0) { idx = i; break; }
+    }
+    picked.push(pool[idx].id);
+    pool.splice(idx, 1);
+  }
+  // 幸运保底：luck >= 4 且 3 抽无金+ 时，把最后一抽替换为池中金+（按权重）
+  const highs = items.filter((x) => isHighTier(x.tier));
+  const pickedTier = (id) => (items.find((x) => x.id === id) || {}).tier;
+  if (luck >= DRAFT_LUCK_GUARANTEE && highs.length && picked.length && !picked.some((id) => pickedTier(id) && isHighTier(pickedTier(id)))) {
+    const choices = highs.filter((x) => !picked.slice(0, -1).includes(x.id));
+    if (choices.length) {
+      const ws = choices.map((x) => tierWeight(x.tier, luck));
+      let total = 0;
+      for (const w of ws) total += w;
+      let r = rng() * total;
+      let idx = choices.length - 1;
+      for (let i = 0; i < choices.length; i++) {
+        r -= ws[i];
+        if (r < 0) { idx = i; break; }
+      }
+      picked[picked.length - 1] = choices[idx].id;
+    }
+  }
+  return picked;
+}
+
+// 精确计算每张候选卡「出现在本次三选一」的概率（与 sampleWeightedTier 同分布，含幸运保底）
+function draftTierOdds(items, n, luck = 0) {
+  const res = {};
+  const rankOf = {};
+  for (const x of items) { res[x.id] = 0; rankOf[x.id] = tierRank(x.tier); }
+  const highs = items.filter((x) => rankOf[x.id] >= TIER_HIGH_RANK);
+  const guarantee = luck >= DRAFT_LUCK_GUARANTEE && highs.length > 0;
+  let hwTotal = 0;
+  const hws = highs.map((x) => { const w = tierWeight(x.tier, luck); hwTotal += w; return w; });
+  const rec = (pool, chosen, prob) => {
+    if (chosen.length >= n || pool.length === 0) {
+      if (guarantee && chosen.length && !chosen.some((id) => rankOf[id] >= TIER_HIGH_RANK)) {
+        for (const id of chosen.slice(0, -1)) res[id] += prob;
+        for (let i = 0; i < highs.length; i++) res[highs[i].id] += prob * (hws[i] / hwTotal);
+      } else {
+        for (const id of chosen) res[id] += prob;
+      }
+      return;
+    }
+    const ws = pool.map((x) => tierWeight(x.tier, luck));
+    let tw = 0;
+    for (const w of ws) tw += w;
+    for (let i = 0; i < pool.length; i++) {
+      const next = pool.slice(0, i).concat(pool.slice(i + 1));
+      rec(next, chosen.concat(pool[i].id), prob * (ws[i] / tw));
+    }
+  };
+  rec(items, [], 1);
+  return res;
+}
+
+function noteLuckAfterDraft(g, choices, kind) {
+  const hasHigh = choices.some((id) => {
+    const def = kind === 'law' ? LAW_MAP[id] : TALENT_MAP[id];
+    return def && isHighTier(def.tier);
+  });
+  g.luck = hasHigh ? 0 : Math.min(6, (g.luck || 0) + 1);
+}
+
 // ---------- 地牢法则（每 6 波三选一） ----------
 
+function lawDraftPool(g) {
+  return LAWS.filter((l) => !(g.laws && g.laws[l.id])).map((l) => ({ id: l.id, tier: l.tier }));
+}
+function lawDraftOdds(g) {
+  return draftTierOdds(lawDraftPool(g), LAW_DRAFT, g.luck || 0);
+}
 function draftLaws(g) {
-  const rng = mulberry(hash32(g.seed, (g.wave || 0) * 41 + 13, g.lawRerolls || 0, 0x1a4e));
-  const pool = LAWS.filter((l) => !(g.laws && g.laws[l.id])).map((l) => l.id);
-  for (let i = pool.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1));
-    [pool[i], pool[j]] = [pool[j], pool[i]];
-  }
-  return pool.slice(0, LAW_DRAFT);
+  const pool = lawDraftPool(g);
+  const rng = mulberry(hash32(g.seed, (g.wave || 0) * 41 + 13, g.lawRerolls || 0, g.luck || 0, 0x1a4e));
+  return sampleWeightedTier(pool, LAW_DRAFT, rng, g.luck || 0);
 }
 
 function chooseLaw(g, index) {
@@ -4570,7 +5024,10 @@ function chooseLaw(g, index) {
     if (g.core.hp > g.core.maxHp) g.core.hp = g.core.maxHp;
   }
   if (id === 'elementStorm') g.lawStormT = STORM_PERIOD;
-  g.events.push({ type: 'law', id, name: def.name, color: def.color, short: def.short });
+  const tb = LAW_TIER_BONUS[def.tier] || LAW_TIER_BONUS.white;
+  if (tb.soul) g.souls += tb.soul;
+  if (tb.gold) { g.gold += tb.gold; g.goldEarned = (g.goldEarned || 0) + tb.gold; }
+  g.events.push({ type: 'law', id, name: def.name, color: def.color, short: def.short, tier: def.tier, tierBonus: tb });
   return id;
 }
 
@@ -4583,14 +5040,16 @@ function skipLaw(g) {
 
 // ---------- 天赋 ----------
 
+function talentDraftPool(g) {
+  return TALENTS.filter((t) => (g.talents[t.id] || 0) < t.max).map((t) => ({ id: t.id, tier: t.tier }));
+}
+function talentDraftOdds(g) {
+  return draftTierOdds(talentDraftPool(g), TALENT_DRAFT, g.luck || 0);
+}
 function draftTalents(g) {
-  const rng = mulberry(hash32(g.seed, g.wave * 31 + 7, g.rerolls, 0x7a1e));
-  const pool = TALENTS.filter((t) => (g.talents[t.id] || 0) < t.max).map((t) => t.id);
-  for (let i = pool.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1));
-    [pool[i], pool[j]] = [pool[j], pool[i]];
-  }
-  return pool.slice(0, 3);
+  const pool = talentDraftPool(g);
+  const rng = mulberry(hash32(g.seed, g.wave * 31 + 7, g.rerolls || 0, g.luck || 0, 0x7a1e));
+  return sampleWeightedTier(pool, TALENT_DRAFT, rng, g.luck || 0);
 }
 
 function canReroll(g) {
@@ -4604,6 +5063,7 @@ function rerollTalent(g) {
   else g.souls -= 1;
   g.rerolls += 1;
   g.talentChoices = draftTalents(g);
+  noteLuckAfterDraft(g, g.talentChoices, 'talent');
   g.events.push({ type: 'reroll', n: g.rerolls });
   return true;
 }
@@ -4620,11 +5080,13 @@ function chooseTalent(g, index) {
     g.core.maxHp += 2;
     g.core.hp = Math.min(g.core.maxHp, g.core.hp + 2);
   }
+  const tb = TALENT_TIER_BONUS[TALENT_MAP[id].tier] || TALENT_TIER_BONUS.white;
+  if (tb.gold) { g.gold += tb.gold; g.goldEarned = (g.goldEarned || 0) + tb.gold; }
   g.talentChoices = [];
   g.rerolls = 0;
   g.freeRerolls = 0;
   g.phase = 'prep';
-  g.events.push({ type: 'talent', id, level: g.talents[id], name: TALENT_MAP[id].name });
+  g.events.push({ type: 'talent', id, level: g.talents[id], name: TALENT_MAP[id].name, tier: TALENT_MAP[id].tier, goldBonus: tb.gold });
   return id;
 }
 
@@ -4892,6 +5354,17 @@ function restoreGame(raw) {
     g.run.waveKills = g.run.waveKills || {};
     g.run.waveMaxCombo = g.run.waveMaxCombo || 0;
     g.run.milestones = g.run.milestones || [];
+    // 1.4.0：通用等阶字段兼容
+    g.luck = Math.max(0, Math.min(6, Math.floor(Number(g.luck) || 0)));
+    for (const k of ['affixTiers', 'monsterTiers', 'roomTiers', 'chestTiers']) {
+      if (!g.run[k] || typeof g.run[k] !== 'object') g.run[k] = {};
+    }
+    for (const cell of g.cells) {
+      if (cell && cell.t === 'room' && !TIER_MAP[cell.tier]) cell.tier = 'white';
+    }
+    for (const m of g.monsters || []) {
+      if (!TIER_MAP[m.variantTier]) m.variantTier = 'white';
+    }
     // 1.3.0：地牢法则 / 暴怒 / 元素风暴字段兼容
     g.laws = g.laws && typeof g.laws === 'object' ? g.laws : {};
     for (const k of Object.keys(g.laws)) if (!LAW_MAP[k]) delete g.laws[k];
@@ -4916,6 +5389,7 @@ function restoreGame(raw) {
       if (a.sabotaged == null) a.sabotaged = {};
       if (a.thinkT == null) a.thinkT = 0.4;
       if (a.shieldCd == null) a.shieldCd = (CLASSES[a.cls] && CLASSES[a.cls].shieldInt) || 0;
+      if (a.affixTier != null && !TIER_MAP[a.affixTier]) a.affixTier = a.affixId ? 'green' : null;
     }
     for (const m of g.monsters) {
       m.carried = m.carried || 0;
@@ -4944,7 +5418,7 @@ function cellInfo(g, c, r) {
     return {
       kind: 'room', type: cell.type, level: cell.level, name: def.name, desc: def.levels[cell.level - 1],
       upCost: cell.level < 3 ? roomCost(g, cell.type, cell.level) : null, canUp: canUpgrade(g, c, r), sell: sellValue(g, c, r), gold: cell.gold || 0,
-      maxGold: cell.type === 'vault' ? vaultCap(g, cell.level) : 0,
+      maxGold: cell.type === 'vault' ? vaultCap(g, cell.level) : 0, tier: TIER_MAP[cell.tier] ? cell.tier : 'white',
     };
   }
   if (cell.t === 'core') {
@@ -6282,6 +6756,17 @@ function drawRoom(ctx, x, y, w, h, cell, idx, g, fx, th) {
     ctx.fillStyle = i < cell.level ? def.color : 'rgba(32,36,42,0.16)';
     ctx.fill();
   }
+  // 房间等阶小宝石（左下）
+  const rt = TIER_MAP[cell.tier] || TIER_MAP.white;
+  if (rt.rank >= 1) {
+    ctx.beginPath();
+    ctx.arc(x + 7, y + h - 9, rt.rank >= 4 ? 2.6 : 2, 0, Math.PI * 2);
+    ctx.fillStyle = rt.color;
+    ctx.fill();
+    ctx.strokeStyle = PAL.ink;
+    ctx.lineWidth = 0.7;
+    ctx.stroke();
+  }
   // 宝库金币
   if (cell.type === 'vault') {
     ctx.fillStyle = '#9a6a00';
@@ -6318,7 +6803,9 @@ function drawMonster(ctx, m, g, fx) {
   const cx = LAYOUT.gx + (m.x + 0.5) * LAYOUT.cw + jitter(m.id, 9);
   const cy = LAYOUT.gy + (m.y + 0.5) * LAYOUT.ch + jitter(m.id + 7, 5);
   const T = MONSTERS[m.type];
-  const size = MON_SIZE[m.type] || 8;
+  const mt = TIER_MAP[m.variantTier] || TIER_MAP.white;
+  const baseSize = MON_SIZE[m.type] || 8;
+  const size = baseSize * (1 + Math.min(0.16, mt.rank * 0.022));
   const flash = fx.unitFlash.get(m.id) || 0;
   ctx.save();
   if (flash > 0) ctx.translate(Math.sin(fx.time * 70) * flash * 1.6, 0);
@@ -6327,6 +6814,27 @@ function drawMonster(ctx, m, g, fx) {
   ctx.arc(cx, cy, size * 1.15, 0, Math.PI * 2);
   ctx.fillStyle = hexA(T.color, 0.15);
   ctx.fill();
+  // 怪物等阶变体外环（白阶无环；绿/蓝/紫/金/红/彩越强越醒目）
+  if (mt.rank >= 1) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, size + 4.2, 0, Math.PI * 2);
+    ctx.strokeStyle = mt.color;
+    ctx.lineWidth = mt.rank >= 4 ? 2.1 : 1.4;
+    ctx.setLineDash(mt.rank >= 4 ? [] : [2.6, 1.8]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    if (mt.rank >= 4) {
+      ctx.fillStyle = mt.color;
+      ctx.beginPath();
+      ctx.arc(cx - size - 3.4, cy - size - 3.4, 2.9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.font = `900 5px ${FONT}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(mt.name, cx - size - 3.4, cy - size - 3.1);
+    }
+  }
   if (T.instinct === 'nest') {
     ctx.strokeStyle = hexA(T.color, 0.75);
     ctx.lineWidth = 1.2;
@@ -6506,15 +7014,27 @@ function drawAdventurer(ctx, a, g, fx) {
   ctx.arc(cx, cy, size + 2.6, 0, Math.PI * 2);
   ctx.fillStyle = a.boss ? hexA(a.final ? PAL.purple : PAL.red, 0.20) : hexA(C.color, 0.14);
   ctx.fill();
-  // 精英 / Boss 外环
+  // 精英 / Boss 外环（等阶词缀颜色）
+  const at = a.affixTier ? TIER_MAP[a.affixTier] : null;
   if (a.elite || a.boss) {
     ctx.beginPath();
     ctx.arc(cx, cy, size + 3.8, 0, Math.PI * 2);
-    ctx.strokeStyle = a.boss ? (a.final ? PAL.purple : PAL.red) : PAL.gold;
+    ctx.strokeStyle = at ? at.color : (a.boss ? (a.final ? PAL.purple : PAL.red) : PAL.gold);
     ctx.lineWidth = a.boss ? 2.3 : 1.6;
     ctx.setLineDash(a.boss ? [] : [3, 2.4]);
     ctx.stroke();
     ctx.setLineDash([]);
+    if (at && at.rank >= 4) {
+      ctx.fillStyle = at.color;
+      ctx.beginPath();
+      ctx.arc(cx - size - 4.2, cy - size - 4.2, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.font = `900 5.4px ${FONT}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(at.name, cx - size - 4.2, cy - size - 3.9);
+    }
   }
   // 护盾环
   if ((a.shield || 0) > 0) {
@@ -6580,13 +7100,16 @@ function drawAdventurer(ctx, a, g, fx) {
       ctx.stroke();
     }
   }
-  // 精英词条徽记
+  // 精英词条徽记（底色 = 等阶色）
   if (a.elite && a.affixId) {
-    ctx.fillStyle = PAL.ink;
+    ctx.fillStyle = at ? at.color : PAL.ink;
     ctx.beginPath();
-    ctx.arc(cx + size + 1, cy - size - 1, 4.2, 0, Math.PI * 2);
+    ctx.arc(cx + size + 1, cy - size - 1, 4.4, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = PAL.gold;
+    ctx.strokeStyle = PAL.ink;
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+    ctx.fillStyle = '#fff';
     ctx.font = `800 5.6px ${FONT}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -7606,6 +8129,7 @@ const ui = {
   detailTitle: el('detail-title'),
   detailBody: el('detail-body'),
   btnDetailClose: el('detail-close'),
+  tierReveal: el('tier-reveal'),
   toast: el('toast'),
 };
 
@@ -7761,6 +8285,28 @@ function iconSvg(key, color) {
   const inner = ICON_PATHS[key] || '<circle cx="12" cy="12" r="6"/>';
   return `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="${color || 'currentColor'}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
 }
+// 统一等阶徽章 / 色框 / 概率文本（白<绿<蓝<紫<金<红<彩）
+function tierBadge(tierId, extra) {
+  const t = tierInfo(tierId);
+  return `<span class="tier-badge tier-${t.id}" data-tier="${t.id}" style="--tc:${t.color}">${t.name}${extra ? `<small>${extra}</small>` : ''}</span>`;
+}
+function fmtProb(p) {
+  const n = Math.max(0, p) * 100;
+  if (n >= 10) return `${n.toFixed(0)}%`;
+  if (n >= 1) return `${n.toFixed(1)}%`;
+  return `${n.toFixed(2)}%`;
+}
+function tierBonusText(tierId, kind) {
+  const b = kind === 'law' ? LAW_TIER_BONUS[tierId] : TALENT_TIER_BONUS[tierId];
+  return (b && b.desc) || '';
+}
+const TIER_PROB_ORDER = TIERS.map((t) => ({ ...t }));
+function tierTableHTML(rows) {
+  return `<div class="tier-table">${rows.map((r) => `<div class="tier-row"><span>${tierBadge(r.tier)}</span><b>${fmtProb(r.prob)}</b><span class="tr-text">${r.text || ''}</span></div>`).join('')}</div>`;
+}
+function tierLegendHTML() {
+  return `<div class="tier-legend">${TIERS.map((t) => `<span class="tl-item" data-detail="tier:${t.id}" data-detail-click="tier:${t.id}">${tierBadge(t.id)}<em>${t.prob}%</em></span>`).join('')}<span class="tl-hint">白 &lt; 绿 &lt; 蓝 &lt; 紫 &lt; 金 &lt; 红 &lt; 彩 · 红/彩极稀有</span></div>`;
+}
 
 // 自动演示 / 调试用的建造计划（和 tools/bot.mjs 的 BUILD_PLAN 同序）
 const AUTO_PLAN = [
@@ -7909,6 +8455,7 @@ function tone(freq, dur, type = 'square', gain = 0.04, when = 0, slide = 0) {
   }
 }
 function sfx(name) {
+  if (typeof fx !== 'undefined' && fx) fx.lastSfx = name;
   if (!snd.on) return;
   switch (name) {
     case 'click':
@@ -8038,6 +8585,27 @@ function sfx(name) {
       tone(554, 0.08, 'triangle', 0.04, 0.07);
       tone(659, 0.16, 'triangle', 0.04, 0.14);
       break;
+    case 'tierGold':
+      tone(659, 0.09, 'triangle', 0.055);
+      tone(784, 0.09, 'triangle', 0.055, 0.08);
+      tone(988, 0.1, 'triangle', 0.055, 0.16);
+      tone(1319, 0.28, 'sine', 0.06, 0.25);
+      break;
+    case 'tierRed':
+      tone(196, 0.14, 'sawtooth', 0.055);
+      tone(392, 0.12, 'square', 0.045, 0.1);
+      tone(587, 0.14, 'triangle', 0.05, 0.2);
+      tone(880, 0.32, 'sawtooth', 0.05, 0.32, 120);
+      break;
+    case 'tierRainbow':
+      [523, 659, 784, 988, 1175, 1568].forEach((f, i) => tone(f, 0.1, 'triangle', 0.05, i * 0.07));
+      tone(2093, 0.4, 'sine', 0.05, 0.42);
+      break;
+    case 'chest':
+      tone(392, 0.08, 'triangle', 0.04);
+      tone(523, 0.1, 'triangle', 0.04, 0.07);
+      tone(659, 0.15, 'triangle', 0.04, 0.15);
+      break;
     default:
       break;
   }
@@ -8073,6 +8641,8 @@ function createFx() {
     digReady: true,
     showLinks: true,
     showIntents: true,
+    lastReveal: null,
+    lastSfx: '',
   };
 }
 
@@ -8117,6 +8687,54 @@ function showBanner(title, sub, color, life, priority) {
   if (cur && (cur.priority || 1) > pr && cur.t < cur.life * 0.75) return false;
   fx.banner = { title, sub: sub || '', color: color || '#ffd84a', t: 0, life: life || 1.4, priority: pr };
   return true;
+}
+
+let tierRevealTimer = 0;
+// 金 / 红 / 彩等阶揭示：横幅 + 粒子 + 专属音效（DOM 浮层在弹窗之上，画布同步粒子与横幅）
+function showTierReveal(tierId, title, sub) {
+  const ti = tierInfo(tierId);
+  if (!isHighTier(tierId)) return false;
+  fx.lastReveal = { tier: tierId, title, sub: sub || '', time: Date.now() };
+  const colors = tierId === 'red'
+    ? ['#ff6b4a', '#e2402f', '#ffd84a', '#ffb347']
+    : tierId === 'gold'
+      ? ['#ffd84a', '#f6c453', '#fff3b0', '#e8a417']
+      : ['#ff6b6b', '#ffb347', '#7ee2a0', '#7fd8ff', '#c58cff', '#ff7ad9'];
+  if (ui.tierReveal) {
+    let parts = '';
+    for (let i = 0; i < 18; i++) {
+      const a = (i / 18) * Math.PI * 2;
+      const dist = 58 + ((i * 37) % 54);
+      parts += `<i style="--dx:${(Math.cos(a) * dist).toFixed(0)}px;--dy:${(Math.sin(a) * dist).toFixed(0)}px;--pc:${colors[i % colors.length]};--pd:${i * 28}ms"></i>`;
+    }
+    ui.tierReveal.className = `tier-reveal t-${tierId}`;
+    ui.tierReveal.dataset.tier = tierId;
+    ui.tierReveal.innerHTML = `<div class="tr-card"><span class="tr-bolt">${ti.name}</span><b>${title}</b><small>${sub || ti.desc}</small><span class="tr-parts">${parts}</span></div>`;
+    ui.tierReveal.hidden = false;
+    clearTimeout(tierRevealTimer);
+    tierRevealTimer = setTimeout(() => { if (ui.tierReveal) ui.tierReveal.hidden = true; }, 2200);
+  }
+  showBanner(title, sub || `${ti.name}阶 · ${ti.label}`, ti.color, 2.0, 8);
+  fx.coreShake = Math.max(fx.coreShake || 0, 0.35);
+  fx.shake = Math.max(fx.shake || 0, 0.45);
+  for (let k = 0; k < 10; k++) {
+    const c = idxOf(1 + (k % 5), 1 + ((k * 3) % 9));
+    addPulse(c, ti.color, 4, 30, 0.55);
+    cellBurst(c, ti.color, 6, 80);
+  }
+  addBurst(LAYOUT.gx + (7 * LAYOUT.cw) / 2, LAYOUT.gy + (12 * LAYOUT.ch) / 2, ti.color, 34, 140);
+  sfx(tierId === 'gold' ? 'tierGold' : tierId === 'red' ? 'tierRed' : 'tierRainbow');
+  return true;
+}
+function maybeRevealDraft(choices, kind) {
+  const list = (choices || []).map((id) => {
+    const def = kind === 'law' ? LAW_MAP[id] : TALENT_MAP[id];
+    return def ? { id, tier: def.tier, name: def.name } : null;
+  }).filter(Boolean);
+  const high = list.filter((x) => isHighTier(x.tier)).sort((a, b) => tierRank(b.tier) - tierRank(a.tier))[0];
+  if (!high) return false;
+  const ti = tierInfo(high.tier);
+  return showTierReveal(high.tier, `${ti.name}阶${kind === 'law' ? '法则' : '天赋'}出现！`, `${high.name} · ${ti.label}等阶 · 权重 ${ti.weight}（${ti.prob}%）`);
 }
 
 function stepFx(dt) {
@@ -8172,6 +8790,7 @@ function clearTransientFx() {
   fx.rageFlash = 0;
   fx.stormFlash = 0;
   if (ui.milestone) ui.milestone.hidden = true;
+  if (ui.tierReveal) ui.tierReveal.hidden = true;
   fx.cellFlash.clear();
   fx.unitFlash.clear();
   fx.coreFlash = 0;
@@ -8420,9 +9039,13 @@ function drainEvents() {
         addShake(0.55);
         for (let k = 0; k < 6; k++) addPulse(idxOf(3, 2 + k), e.color || PAL.purple, 4, 26, 0.5);
         addBurst(LAYOUT.gx + (7 * LAYOUT.cw) / 2, LAYOUT.gy + (12 * LAYOUT.ch) / 2, e.color || PAL.purple, 26, 120);
-        showBanner(`地牢法则 · ${e.name}`, e.short || '', e.color || PAL.purple, 2.0, 5);
-        addLog(`法则生效：${e.name} — ${e.short || ''}`, e.color || PAL.purple);
-        sfx('law');
+        if (e.tier && isHighTier(e.tier)) {
+          showTierReveal(e.tier, `${tierName(e.tier)}阶法则 · ${e.name}`, e.short || '');
+        } else {
+          showBanner(`地牢法则 · ${e.name}`, e.short || '', e.color || PAL.purple, 2.0, 5);
+          sfx('law');
+        }
+        addLog(`法则生效：${e.name}${e.tier ? `（${tierName(e.tier)}阶）` : ''} — ${e.short || ''}`, e.color || PAL.purple);
         break;
       }
       case 'lawStorm': {
@@ -8461,11 +9084,14 @@ function drainEvents() {
         fx.milestone = { ...e };
         fx.milestoneStamp = (fx.milestoneStamp || 0) + 1;
         fx.milestoneT = 5.5;
-        if (!fx.banner || (fx.banner.priority || 1) < 5) {
+        if (e.chestTier && isHighTier(e.chestTier)) {
+          showTierReveal(e.chestTier, `${tierName(e.chestTier)}阶宝箱！`, chestLabel(e.chestTier, e.chestReward));
+        } else if (!fx.banner || (fx.banner.priority || 1) < 5) {
           showBanner(`第 ${e.wave} 波 · 小结算`, `最佳房间 ${e.topRoom ? (e.topRoom === 'lightning' ? '落雷' : roomKillLabel(e.topRoom)) + '×' + e.topRoomKills : '暂无'} · 最高连击 ×${e.maxCombo || 0} · 漏怪 -${e.leakDmg || 0}`, '#7ee2a0', 1.7, 4);
         }
-        addLog(`第 ${e.wave} 波小结算：最佳房间 ${e.topRoom ? roomKillLabel(e.topRoom) : '无'}×${e.topRoomKills || 0} · 最高连击 ×${e.maxCombo || 0} · 漏怪 -${e.leakDmg || 0}`, PAL.green);
-        sfx('milestone');
+        addLog(`第 ${e.wave} 波小结算：最佳房间 ${e.topRoom ? roomKillLabel(e.topRoom) : '无'}×${e.topRoomKills || 0} · 最高连击 ×${e.maxCombo || 0} · 漏怪 -${e.leakDmg || 0}${e.chestTier ? ` · ${chestLabel(e.chestTier, e.chestReward)}` : ''}`, PAL.green);
+        if (!(e.chestTier && isHighTier(e.chestTier))) sfx('milestone');
+        else sfx('chest');
         break;
       }
       case 'repair': {
@@ -8542,7 +9168,9 @@ function drainEvents() {
         sfx('coin');
         break;
       case 'talent':
-        sfx('talent');
+        if (e.tier && isHighTier(e.tier)) {
+          showTierReveal(e.tier, `${tierName(e.tier)}阶天赋 · ${e.name}`, `Lv${e.level}${e.goldBonus ? ` · 额外 +${e.goldBonus} 金` : ''}`);
+        } else sfx('talent');
         break;
       case 'reroll':
         sfx('click');
@@ -8596,6 +9224,7 @@ function detailContent(kind, id) {
       html: `<div class="dt-grid">${DT('造价', `${r.cost} 金`)}${DT('升级', `Lv2 ${r.up[0]} 金 / Lv3 ${r.up[1]} 金`)}${DT('数量上限', r.limit)}${DT('定位', r.role)}</div>
         <div class="dt-sec"><h3>每级具体效果与数值</h3>${dlist(r.levels.map((t, i) => `<b>Lv${i + 1}</b>：${t}`))}</div>
         <div class="dt-sec"><h3>完整说明</h3><p>${r.full}</p></div>
+        <div class="dt-sec"><h3>等阶概率（建造时确定）</h3><p>${r.tierText}</p></div>
         <div class="dt-sec"><h3>联动怎么摆（相邻即生效）</h3>${dlist(r.synergies.map((s) => `<b>${s.name}</b>：${s.desc}<br><em>摆法：${s.how}</em>`))}</div>`,
     };
   }
@@ -8603,9 +9232,9 @@ function detailContent(kind, id) {
     const st = roomStateAt(game, Number(id));
     if (!st) return null;
     return {
-      eyebrow: `地图房间 · ${st.role} · Lv${st.level}`,
+      eyebrow: `地图房间 · ${st.role} · Lv${st.level} · ${tierName(st.tier)}阶`,
       title: st.name,
-      html: `<div class="dt-grid">${DT('当前效果', st.effect)}${DT('下一级', st.next || '已满级 Lv3')}${DT('完整定位', st.role)}</div>
+      html: `<div class="dt-grid">${DT('等阶', `${tierBadge(st.tier)} ${st.tierText}`)}${DT('当前效果', st.effect)}${DT('下一级', st.next || '已满级 Lv3')}${DT('完整定位', st.role)}</div>
         <div class="dt-sec"><h3>完整说明</h3><p>${st.full}</p></div>
         <div class="dt-sec"><h3>联动状态（${st.activeLinks.length} 条已激活）</h3>${st.activeLinks.length ? dlist(st.activeLinks.map((s) => `<b>${s.name}</b>（已激活）：${s.desc}`)) : '<p class="dt-dim">当前没有激活的联动。</p>'}</div>
         ${st.missing.length ? `<div class="dt-sec"><h3>可触发但尚未满足</h3>${dlist(st.missing.map((s) => `<b>${s.name}</b>（需要相邻「${s.otherName}」）：${s.desc}<br><em>摆法：${s.how}</em>`))}</div>` : ''}`,
@@ -8618,7 +9247,21 @@ function detailContent(kind, id) {
       eyebrow: `怪物 · 本能：${MONSTER_INSTINCT[m.instinct] || '拦截'}`,
       title: m.name,
       html: `<div class="dt-grid">${DT('生命', m.hp)}${DT('攻击', m.atk)}${DT('攻击间隔', `${m.int} 秒`)}${DT('移速', m.speed)}${DT('索敌/范围', `${m.aggro || 0} 格`)}${DT('护甲', m.armor || 0)}${DT('击杀掉落', `${m.gold} 金 + ${m.soul} 魂`)}${DT('本能', MONSTER_INSTINCT[m.instinct] || '拦截')}</div>
-        <div class="dt-sec"><h3>完整说明</h3><p>${monsterDetail(id)}</p></div>`,
+        <div class="dt-sec"><h3>完整说明</h3><p>${monsterDetail(id)}</p></div>
+        <div class="dt-sec"><h3>等阶变体与概率（每只怪物出生时确定）</h3>${tierTableHTML(TIER_IDS.map((tid) => ({ tier: tid, prob: MONSTER_TIER_WEIGHTS[tid], text: `生命/攻击/自爆/治疗 ×${MONSTER_TIER_MUL[tid]}` })))}</div>`,
+    };
+  }
+  if (kind === 'monnow') {
+    const mo = game && game.monsters ? game.monsters.find((x) => x.id === Number(id)) : null;
+    if (!mo) return detailContent('monster', id);
+    const m = MONSTERS[mo.type];
+    const mt = monsterTierOf(mo);
+    return {
+      eyebrow: `怪物个体 · 本能：${MONSTER_INSTINCT[m.instinct] || '拦截'} · ${tierName(mt)}阶变体`,
+      title: m.name,
+      html: `<div class="dt-grid">${DT('等阶变体', `${tierBadge(mt)} ${tierName(mt)}阶 · 属性 ×${monsterTierMul(mo)}`)}${DT('当前生命', `${Math.ceil(mo.hp)}/${mo.maxHp}`)}${DT('当前攻击', mo.atk)}${DT('等阶出现率', `${(MONSTER_TIER_WEIGHTS[mt] * 100).toFixed(2)}%`)}${DT('本能', MONSTER_INSTINCT[m.instinct] || '拦截')}</div>
+        <div class="dt-sec"><h3>完整说明</h3><p>${monsterDetail(mo.type)}</p></div>
+        <div class="dt-sec"><h3>等阶变体与概率</h3>${tierTableHTML(TIER_IDS.map((tid) => ({ tier: tid, prob: MONSTER_TIER_WEIGHTS[tid], text: `属性 ×${MONSTER_TIER_MUL[tid]}` })))}</div>`,
     };
   }
   if (kind === 'adv' || kind === 'class') {
@@ -8637,19 +9280,22 @@ function detailContent(kind, id) {
     const a = AFFIX_MAP[id];
     if (!a) return null;
     return {
-      eyebrow: `精英词条 ${AFFIXES.findIndex((x) => x.id === id) + 1}/${AFFIXES.length}`,
+      eyebrow: `精英词条 ${AFFIXES.findIndex((x) => x.id === id) + 1}/${AFFIXES.length} · 等阶词缀变体`,
       title: `「${a.name}」`,
-      html: `<p class="dt-lead">${a.desc}</p><p>${affixDetail(id)}</p>`,
+      html: `<p class="dt-lead">${a.desc}</p><p>${affixDetail(id)}</p>
+        <div class="dt-sec"><h3>等阶词缀概率与倍率（精英/Boss 出生时确定）</h3>${tierTableHTML(AFFIX_TIER_LIST.map((tid) => ({ tier: tid, prob: ELITE_TIER_WEIGHTS[tid], text: `词条效果 ×${AFFIX_TIER_MUL[tid]} · 金币奖励 ×${AFFIX_TIER_REWARD[tid]}${AFFIX_TIER_SOUL[tid] ? ` · 额外 +${AFFIX_TIER_SOUL[tid]} 魂` : ''}` })))}</div>`,
     };
   }
   if (kind === 'talent') {
     const t = TALENT_MAP[id];
     if (!t) return null;
     const lv = game && game.talents ? (game.talents[id] || 0) : 0;
+    const ti = tierInfo(t.tier);
+    const tb = TALENT_TIER_BONUS[t.tier] || TALENT_TIER_BONUS.white;
     return {
-      eyebrow: `领主天赋 · 当前 Lv${lv}/${t.max}`,
+      eyebrow: `领主天赋 · ${tierName(t.tier)}阶${ti.label} · 当前 Lv${lv}/${t.max}`,
       title: t.name,
-      html: `<div class="dt-grid">${DT('层数上限', `${t.max} 级`)}${DT('当前层数', `Lv${lv}`)}${DT('每级效果', t.per || t.desc)}</div>
+      html: `<div class="dt-grid">${DT('等阶', `${tierBadge(t.tier)} ${ti.label} · 权重 ${ti.weight}/10000（${ti.prob}%）`)}${DT('等阶加成', tb.desc)}${DT('层数上限', `${t.max} 级`)}${DT('当前层数', `Lv${lv}`)}${DT('每级效果', t.per || t.desc)}</div>
         <div class="dt-sec"><h3>完整说明</h3><p>${talentFullText(id)}</p></div>
         <div class="dt-sec"><h3>已选层数</h3>${dlist(Array.from({ length: t.max }, (_, i) => `Lv${i + 1}${i < lv ? ' ✓ 已获得' : '（未选择）'}：${i === 0 ? (t.per || t.desc) : `累计 ${i + 1} 层效果`}`))}</div>`,
     };
@@ -8702,12 +9348,38 @@ function detailContent(kind, id) {
     const l = LAW_MAP[id];
     if (!l) return null;
     const owned = !!(game && game.laws && game.laws[id] > 0);
+    const ti = tierInfo(l.tier);
+    const tb = LAW_TIER_BONUS[l.tier] || LAW_TIER_BONUS.white;
     return {
-      eyebrow: `地牢法则 · ${owned ? '本局已生效' : '本局未选择'}`,
+      eyebrow: `地牢法则 · ${tierName(l.tier)}阶${ti.label} · ${owned ? '本局已生效' : '本局未选择'}`,
       title: l.name,
-      html: `<p class="dt-lead">${l.short}</p><div class="dt-grid">${DT('效果', l.desc)}${DT('触发', `每 ${LAW_EVERY} 波结束三选一`)}${DT('叠加', '与天赋 / 房间联动 / 研究乘算叠加')}</div>
+      html: `<p class="dt-lead">${l.short}</p><div class="dt-grid">${DT('等阶', `${tierBadge(l.tier)} ${ti.label} · 权重 ${ti.weight}/10000（${ti.prob}%）`)}${DT('等阶收益', tb.desc)}${DT('效果', l.desc)}${DT('触发', `每 ${LAW_EVERY} 波结束三选一`)}${DT('叠加', '与天赋 / 房间联动 / 研究乘算叠加')}</div>
         <div class="dt-sec"><h3>完整说明</h3><p>${l.full}</p></div>
         <div class="dt-sec"><h3>当前对局</h3><p>${owned ? '这条法则已在本局生效，可在右侧 HUD 法则栏查看。' : '尚未获得：每 6 波结束会从 3 条未拥有的法则中三选一（共 ' + LAWS.length + ' 种）。'}</p></div>`,
+    };
+  }
+  if (kind === 'tier') {
+    const t = TIER_MAP[id];
+    if (!t) return null;
+    const td = tierDetail(id);
+    return {
+      eyebrow: `通用等阶 · ${t.label} · 第 ${t.rank + 1}/7 阶`,
+      title: `${t.name}阶`,
+      html: `<p class="dt-lead">${td.text}</p><div class="dt-grid">${DT('基础权重', `${t.weight} / 10000`)}${DT('基础出现率', `${t.prob}%`)}${DT('等阶倍率', `×${t.tierMul}`)}${DT('幸运成长', t.rank >= 4 ? '幸运 +50%/点' : t.rank === 3 ? '幸运 +20%/点' : '无')}</div>
+        <div class="dt-sec"><h3>7 阶顺序（白 &lt; 绿 &lt; 蓝 &lt; 紫 &lt; 金 &lt; 红 &lt; 彩）</h3>${tierTableHTML(TIERS.map((x) => ({ tier: x.id, prob: x.weight / 10000, text: x.label })))}</div>`,
+    };
+  }
+  if (kind === 'advnow') {
+    const ad = game && game.advs ? game.advs.find((x) => x.id === Number(id)) : null;
+    if (!ad) return detailContent('adv', id);
+    const C = CLASSES[ad.cls];
+    const ti = ad.affixId ? tierInfo(affixTierOf(ad)) : null;
+    return {
+      eyebrow: `冒险者个体 · ${C.name} · ${ad.boss ? 'Boss' : ad.elite ? '精英' : '普通'}${ti ? ` · ${ti.name}阶词缀` : ''}`,
+      title: ad.name || C.name,
+      html: `<div class="dt-grid">${DT('当前生命', `${Math.ceil(ad.hp)}/${ad.maxHp}`)}${DT('攻击', ad.atk)}${DT('移速', ad.speed.toFixed(2))}${DT('闪避', `${Math.round((ad.dodge || 0) * 100)}%`)}${DT('护甲', ad.armor || 0)}${DT('携带金币', ad.carried || 0)}${ad.affixId ? DT('等阶词缀', `${tierBadge(affixTierOf(ad))} ${AFFIX_MAP[ad.affixId].name} · 概率 ${(ELITE_TIER_WEIGHTS[affixTierOf(ad)] * 100).toFixed(2)}% · 效果 ×${affixTierMul(ad)}`) : ''}${ad.affixId ? DT('击杀奖励', `金币 ×${AFFIX_TIER_REWARD[affixTierOf(ad)] || 1} · 额外灵魂 +${AFFIX_TIER_SOUL[affixTierOf(ad)] || 0}`) : ''}</div>
+        <div class="dt-sec"><h3>职业说明</h3><p>${classDetail(ad.cls)}</p></div>
+        ${ad.affixId ? `<div class="dt-sec"><h3>等阶词缀「${AFFIX_MAP[ad.affixId].name}」</h3><p>${AFFIX_MAP[ad.affixId].desc}（${tierName(affixTierOf(ad))}阶 ×${affixTierMul(ad)}）</p>${tierTableHTML(AFFIX_TIER_LIST.map((tid) => ({ tier: tid, prob: ELITE_TIER_WEIGHTS[tid], text: `效果 ×${AFFIX_TIER_MUL[tid]} · 金币奖励 ×${AFFIX_TIER_REWARD[tid]}` })))}</div>` : ''}`,
     };
   }
   if (kind === 'skill') {
@@ -8843,7 +9515,7 @@ const GUIDE_PAGES = [
     items: [
       { c: '#c98a00', i: 'L', b: '落雷（冷却 8 秒）', s: '点击冒险者扎堆格或点按钮 / 按 L 自动劈最密集格：伤害并眩晕 0.8 秒。冒险者头顶会显示意图（偷宝/开锁/破墙/砍核/净化/治疗等）。' },
       { c: PAL.green, i: 'R', b: '修复核心（冷却 20 秒）', s: '核心掉血时立刻回复；准备阶段也可用。右侧面板实时显示伤害统计、连击与冒险者动向，战报条用不同线型标出联动。' },
-      { c: PAL.purple, i: '3', b: '天赋三选一 · 地牢法则 · 地牢暴怒', s: '每 2 波消耗 1 灵魂三选一天赋（可重选）；每 6 波三选一「地牢法则」改变整局玩法（8 种，可与天赋叠加）并有小结算。击杀与联动为「地牢暴怒」（E）充能，满槽释放全场震地 + 召唤援军 + 怪物狂暴。每 5 波有 Boss，战役第 24 波是深渊魔王。' },
+      { c: PAL.purple, i: '3', b: '天赋三选一 · 地牢法则 · 地牢暴怒', s: '每 2 波消耗 1 灵魂三选一天赋（可重选）；每 6 波三选一「地牢法则」改变整局玩法（8 种，可与天赋叠加）并有小结算。全部天赋、法则、精英词缀、怪物变体与小宝箱共用「白<绿<蓝<紫<金<红<彩」7 等阶，高阶更强且金/红/彩揭示有专属音效。击杀与联动为「地牢暴怒」（E）充能，满槽释放全场震地 + 召唤援军 + 怪物狂暴。每 5 波有 Boss，战役第 24 波是深渊魔王。' },
     ],
   },
   {
@@ -9136,25 +9808,32 @@ function exitToMenu() {
 function showTalentModal() {
   const g = game;
   if (!g || g.phase !== 'talent') return;
-  ui.talentEyebrow.textContent = `第 ${g.wave} 波击退 · 领主天赋三选一`;
+  const luck = g.luck || 0;
+  const odds = talentDraftOdds(g);
+  ui.talentEyebrow.textContent = `第 ${g.wave} 波击退 · 领主天赋三选一 · 幸运 ${luck >= 4 ? '金+保底' : `${luck}/4`}`;
   ui.talentSouls.textContent = `灵魂 ${g.souls}`;
   const noSoul = g.souls < 1;
   ui.talentCards.innerHTML = g.talentChoices.map((id, i) => {
     const t = TALENT_MAP[id];
     const lv = g.talents[id] || 0;
     const st = TALENT_STYLE[id] || ['天', PAL.purple];
-    return `<button class="talent-card" type="button" data-i="${i}" data-detail="talent:${id}" style="--c:${st[1]}" ${noSoul ? 'disabled' : ''}>
-      <span class="tc-top"><span class="tc-ico">${iconSvg('tal_' + id, '#fff')}</span><span><span class="tc-name">${t.name}</span><br><span class="tc-lv">Lv ${lv}/${t.max} → ${lv + 1}/${t.max}${pips(t.max, lv)}</span></span></span>
+    const ti = tierInfo(t.tier);
+    const prob = odds[id] != null ? odds[id] : ti.prob / 100;
+    const tb = TALENT_TIER_BONUS[t.tier] || TALENT_TIER_BONUS.white;
+    return `<button class="talent-card tier-${t.tier}" type="button" data-i="${i}" data-detail="talent:${id}" data-tier="${t.tier}" style="--c:${st[1]};--tc:${ti.color}" title="${tb.desc}" ${noSoul ? 'disabled' : ''}>
+      <span class="tc-top"><span class="tc-ico">${iconSvg('tal_' + id, '#fff')}</span><span><span class="tc-title"><span class="tc-name">${t.name}</span> ${tierBadge(t.tier)}</span><br><span class="tc-lv">Lv ${lv}/${t.max} → ${lv + 1}/${t.max}${pips(t.max, lv)}</span></span></span>
       <span class="tc-desc">${t.desc}</span>
-      <span class="tc-next">${t.per || `上限 ${t.max} 级`}${lv > 0 ? ` · 当前已叠 ${lv} 层` : ''}</span>
+      <span class="tc-next">${t.per || `上限 ${t.max} 级`} · 本次概率 ${fmtProb(prob)}${lv > 0 ? ` · 已叠 ${lv} 层` : ''}</span>
+      <span class="tc-gain">${tb.desc}</span>
       <span class="tc-pick">选择此天赋 <kbd>${i + 1}</kbd> · 长按看完整说明</span>
     </button>`;
   }).join('');
   const free = g.freeRerolls || 0;
   ui.btnReroll.disabled = !canReroll(g);
   ui.btnReroll.textContent = free > 0 ? `重选（免费 ${free} 次）` : '重选（−1 灵魂）';
-  ui.talentHint.textContent = noSoul ? '灵魂不足，本次只能跳过；击杀更多冒险者可获得灵魂。' : '每次三选一消耗 1 灵魂；灵魂来自击杀冒险者与每波结算。研究「命运骰子」可送免费重选。';
+  ui.talentHint.textContent = noSoul ? '灵魂不足，本次只能跳过；击杀更多冒险者可获得灵魂。' : `每次三选一消耗 1 灵魂；等阶越高越稀有越强。幸运 ${luck}/4：每 4 次无金+ 保底金+，金/红/彩揭示有专属横幅/粒子/音效。`;
   showModal('talent');
+  maybeRevealDraft(g.talentChoices, 'talent');
 }
 
 // ---------- 地牢法则三选一 ----------
@@ -9162,19 +9841,25 @@ function showTalentModal() {
 function showLawModal() {
   const g = game;
   if (!g || !g.lawPending || !g.lawChoices || !g.lawChoices.length) return;
-  ui.lawEyebrow.textContent = `第 ${g.wave} 波击退 · 地牢法则三选一（已拥有 ${Object.keys(g.laws || {}).length}/${LAWS.length}）`;
+  const odds = lawDraftOdds(g);
+  ui.lawEyebrow.textContent = `第 ${g.wave} 波击退 · 地牢法则三选一（已拥有 ${Object.keys(g.laws || {}).length}/${LAWS.length} · 幸运 ${(g.luck || 0) >= 4 ? '金+保底' : `${g.luck || 0}/4`}）`;
   ui.lawCards.innerHTML = g.lawChoices.map((id, i) => {
     const l = LAW_MAP[id];
     if (!l) return '';
-    return `<button class="law-card" type="button" data-i="${i}" data-detail="law:${id}" style="--c:${l.color}">
-      <span class="lc-top"><span class="lc-ico">${iconSvg('law_' + id, '#fff')}</span><span><span class="lc-name">${l.name}</span><br><span class="lc-tag">法则 #${i + 1} · 全局生效</span></span></span>
+    const ti = tierInfo(l.tier);
+    const prob = odds[id] != null ? odds[id] : ti.prob / 100;
+    const tb = LAW_TIER_BONUS[l.tier] || LAW_TIER_BONUS.white;
+    return `<button class="law-card tier-${l.tier}" type="button" data-i="${i}" data-detail="law:${id}" data-tier="${l.tier}" style="--c:${l.color};--tc:${ti.color}" title="${tb.desc}">
+      <span class="lc-top"><span class="lc-ico">${iconSvg('law_' + id, '#fff')}</span><span><span class="lc-title"><span class="lc-name">${l.name}</span> ${tierBadge(l.tier)}</span><br><span class="lc-tag">法则 #${i + 1} · 本次概率 ${fmtProb(prob)}</span></span></span>
       <span class="lc-short">${l.short}</span>
       <span class="lc-desc">${l.desc}</span>
+      <span class="lc-gain">${tb.desc}</span>
       <span class="lc-pick">选择此法则 <kbd>${i + 1}</kbd> · 长按看完整说明</span>
     </button>`;
   }).join('');
-  ui.lawHint.textContent = `每 ${LAW_EVERY} 波三选一，法则全局唯一、整局生效，可与天赋 / 房间联动 / 研究叠加；第 ${g.wave} 波小结算见画布提示。`;
+  ui.lawHint.textContent = `每 ${LAW_EVERY} 波三选一，法则全局唯一、整局生效，可与天赋 / 房间联动 / 研究叠加；等阶越高越稀有越强，金/红/彩揭示有专属显示与音效。`;
   showModal('law');
+  maybeRevealDraft(g.lawChoices, 'law');
 }
 
 function lawPick(i) {
@@ -9190,7 +9875,7 @@ function lawPick(i) {
   fx.preview = wavePreview(game);
   fx.coach = coachTip(game);
   syncPanel(true);
-  toast(`获得地牢法则：${LAW_MAP[id].name}`);
+  toast(`获得${tierName(LAW_MAP[id].tier)}阶地牢法则：${LAW_MAP[id].name}`);
 }
 
 function lawSkip() {
@@ -9218,7 +9903,7 @@ function talentPick(i) {
   fx.preview = wavePreview(game);
   fx.coach = coachTip(game);
   syncPanel(true);
-  toast(`获得天赋：${TALENT_MAP[id].name} Lv${game.talents[id]}`);
+  toast(`获得${tierName(TALENT_MAP[id].tier)}阶天赋：${TALENT_MAP[id].name} Lv${game.talents[id]}`);
   if (game.lawPending) showLawModal();
 }
 
@@ -9394,6 +10079,7 @@ function codexEntry(tab, id, seen) {
   let more = '';
   let color = PAL.ink;
   let ico = 'room_core';
+  let badge = '';
   const li = (arr) => `<ul class="ci-list">${arr.map((x) => `<li>${x}</li>`).join('')}</ul>`;
   if (tab === 'rooms') {
     if (id === 'core') {
@@ -9407,14 +10093,16 @@ function codexEntry(tab, id, seen) {
       stat = `造价 ${r.cost} · 升级 ${r.up.join(' / ')} · ${r.limit}`;
       desc = `${r.role}：${r.short}。当前效果：${r.effectNow}`;
       more = `<p class="ci-full">${r.full}</p>${li(r.levels.map((t, i) => `Lv${i + 1}：${t}`))}` +
+        `<div class="ci-links"><b>房间等阶概率（建造时确定）</b><p>${r.tierText}</p></div>` +
         `<div class="ci-links"><b>联动摆法（${r.synergies.length} 条）</b>${li(r.synergies.map((s) => `<b>${s.name}</b>：${s.desc}。${s.how}`))}</div>`;
     }
   } else if (tab === 'monsters') {
     const m = MONSTERS[id]; name = m.name; color = m.color; ico = `mon_${id}`;
     const inst = MONSTER_INSTINCT[m.instinct] || '拦截';
-    stat = `本能 ${inst} · HP ${m.hp} · 攻 ${m.atk} · 攻击间隔 ${m.int}s · 移速 ${m.speed}${m.armor ? ` · 护甲 ${m.armor}` : ''} · 掉落 ${m.gold}金/${m.soul}魂`;
+    stat = `本能 ${inst} · HP ${m.hp} · 攻 ${m.atk} · 攻击间隔 ${m.int}s · 移速 ${m.speed}${m.armor ? ` · 护甲 ${m.armor}` : ''} · 掉落 ${m.gold}金/${m.soul}魂 · 7 阶变体`;
     desc = m.desc;
-    more = `<p class="ci-full">${monsterDetail(id)}</p>${li([
+    badge = tierBadge('white') + '→' + tierBadge('rainbow');
+    more = `<p class="ci-full">${monsterDetail(id)}</p><div class="ci-links"><b>等阶变体概率与属性倍率</b>${tierTableHTML(TIER_IDS.map((tid) => ({ tier: tid, prob: MONSTER_TIER_WEIGHTS[tid], text: `生命/攻击/自爆/治疗 ×${MONSTER_TIER_MUL[tid]}` })))}</div>${li([
       `本能：${inst} · 索敌/护巢范围 ${m.aggro || 0} 格 · 移速 ${m.speed} · 生命 ${m.hp} · 攻击 ${m.atk} / 每 ${m.int} 秒`,
       m.range ? `远程：射程 ${m.range} 格` : '',
       m.slow ? `减速：命中后移速 −30%，持续 ${m.slow} 秒` : '',
@@ -9443,12 +10131,16 @@ function codexEntry(tab, id, seen) {
         c.cleanse ? '进入祭坛净化 6 秒（落雷加成失效）' : '',
       ].filter(Boolean))}</div>`;
   } else if (tab === 'affixes') {
-    const a = AFFIX_MAP[id]; name = `「${a.name}」`; desc = `精英冒险者词条：${a.desc}`; color = '#9a6a00'; ico = `aff_${id}`;
-    stat = `词条 ${AFFIXES.findIndex((x) => x.id === id) + 1}/${AFFIXES.length}`;
-    more = `<p class="ci-full">${affixDetail(id)}</p>${li(Object.keys(a).filter((k) => !['id', 'name', 'desc'].includes(k)).map((k) => `${k}：${a[k]}`))}`;
+    const a = AFFIX_MAP[id]; name = `「${a.name}」`; desc = `精英冒险者等阶词缀：${a.desc}`; color = '#9a6a00'; ico = `aff_${id}`;
+    stat = `词条 ${AFFIXES.findIndex((x) => x.id === id) + 1}/${AFFIXES.length} · 6 档等阶变体（绿→彩）`;
+    badge = tierBadge('green') + '→' + tierBadge('rainbow');
+    more = `<p class="ci-full">${affixDetail(id)}</p><div class="ci-links"><b>等阶词缀概率与奖励</b>${tierTableHTML(AFFIX_TIER_LIST.map((tid) => ({ tier: tid, prob: ELITE_TIER_WEIGHTS[tid], text: `效果 ×${AFFIX_TIER_MUL[tid]} · 金币奖励 ×${AFFIX_TIER_REWARD[tid]}${AFFIX_TIER_SOUL[tid] ? ` · 额外 +${AFFIX_TIER_SOUL[tid]} 魂` : ''}` })))}</div>`;
   } else if (tab === 'talents') {
-    const t = TALENT_MAP[id]; name = t.name; desc = t.desc; color = (TALENT_STYLE[id] || ['', PAL.purple])[1]; stat = `上限 ${t.max} 级 · 每 2 波三选一`; ico = `tal_${id}`;
-    more = `<p class="ci-full">${talentFullText(id)}</p>${li([`每级：${t.per || t.desc}`, `满级（Lv${t.max}）：${t.full || t.desc}`, '每 2 波结束消耗 1 灵魂从 3 个不重复天赋中选 1 个；可花灵魂或研究免费重选']) }`;
+    const t = TALENT_MAP[id]; const ti = tierInfo(t.tier); name = t.name; desc = t.desc; color = (TALENT_STYLE[id] || ['', PAL.purple])[1];
+    stat = `${tierName(t.tier)}阶 · 权重 ${ti.weight}/10000（${ti.prob}%） · 上限 ${t.max} 级 · 每 2 波三选一`; ico = `tal_${id}`;
+    badge = tierBadge(t.tier);
+    const tb = TALENT_TIER_BONUS[t.tier] || TALENT_TIER_BONUS.white;
+    more = `<p class="ci-full">${talentFullText(id)}</p>${li([`等阶加成：${tb.desc}`, `每级：${t.per || t.desc}`, `满级（Lv${t.max}）：${t.full || t.desc}`, '按等阶权重抽取 3 个不重复天赋；幸运满 4 保底金+；金/红/彩揭示有专属横幅/粒子/音效']) }`;
   } else {
     const s = synergyDetail(id); name = s.name; color = PAL.orange; ico = `syn_${id}`;
     stat = `组合：${s.pair[0]} + ${s.pair[1]}（上下左右相邻）`;
@@ -9459,10 +10151,10 @@ function codexEntry(tab, id, seen) {
   const open = uiState.codexOpen === `${tab}:${id}` ? ' open' : '';
   const dk = tab === 'rooms' ? (id === 'core' ? 'core' : `room:${id}`) : `${({ monsters: 'monster', advs: 'adv', affixes: 'affix', talents: 'talent', synergies: 'synergy' })[tab]}:${id}`;
   if (!seen) {
-    return `<div class="codex-item locked${open}" data-ci="${tab}:${id}" data-detail="${dk}" style="--c:${color}"><b><span class="ci-ico locked-ico">?</span>${name || '？？？'}<span class="ci-lock">未收录 · 预览</span></b><small>${hintMap[tab]} · 点击展开完整说明</small>
+    return `<div class="codex-item locked${open}" data-ci="${tab}:${id}" data-detail="${dk}" style="--c:${color}"><b><span class="ci-ico locked-ico">?</span>${name || '？？？'} ${badge}<span class="ci-lock">未收录 · 预览</span></b><small>${hintMap[tab]} · 点击展开完整说明</small>
       <div class="ci-more"><div class="ci-stat-line">${stat}</div>${more || `<small>${desc}</small>`}</div></div>`;
   }
-  return `<div class="codex-item${open}" data-ci="${tab}:${id}" data-detail="${dk}" style="--c:${color}"><b><span class="ci-ico">${iconSvg(ico, color)}</span>${name}</b><small>${desc}</small>${stat ? `<small class="ci-stat">${stat}</small>` : ''}
+  return `<div class="codex-item${open}" data-ci="${tab}:${id}" data-detail="${dk}" data-tier="${tab === 'talents' ? TALENT_MAP[id].tier : (tab === 'affixes' ? 'green' : (tab === 'monsters' ? 'white' : ''))}" style="--c:${color}"><b><span class="ci-ico">${iconSvg(ico, color)}</span>${name} ${badge}</b><small>${desc}</small>${stat ? `<small class="ci-stat">${stat}</small>` : ''}
     <div class="ci-more"><div class="ci-stat-line">${stat}</div>${more}</div></div>`;
 }
 
@@ -9492,6 +10184,8 @@ function renderCodex() {
     return `<button class="tab-btn ${t.id === tab ? 'on' : ''}" type="button" role="tab" data-tab="${t.id}">${t.name} ${got}/${ids.length}</button>`;
   }).join('');
   ui.codexList.innerHTML = idsByTab[tab].map((id) => codexEntry(tab, id, !!merged[tab][id])).join('');
+  const legend = el('tier-legend');
+  if (legend) legend.innerHTML = tierLegendHTML();
 }
 function openCodex() {
   renderCodex();
@@ -9594,9 +10288,12 @@ function previewHTML(g) {
   for (const t of pv.teams) for (const sp of t) cnt[sp.cls] = (cnt[sp.cls] || 0) + 1;
   const parts = Object.keys(CLASSES).filter((k) => cnt[k]).map((k) => `${CLASSES[k].name}×${cnt[k]}`);
   const purposeNames = [...new Set((pv.purposes || []).map((p) => p.name))];
+  const eliteSpecs = pv.teams.flat().filter((s) => s.elite || s.boss);
+  const topTier = eliteSpecs.map((s) => s.affixTier).filter(Boolean).sort((a, b) => tierRank(b) - tierRank(a))[0];
   let html = `<b>下一波 第${g.wave + 1}波</b>：${parts.join(' ')}`;
   if (pv.boss) html += ` <span class="${pv.boss.final ? 'final' : 'boss'}">${pv.boss.final ? '⚠ 深渊魔王' : '⚠ Boss'} ${pv.boss.name}</span>`;
   else if (pv.eliteCount > 0) html += ` <span class="elite">精英×${pv.eliteCount}</span>`;
+  if (topTier && tierRank(topTier) > 1) html += ` ${tierBadge(topTier)}`;
   if (purposeNames.length) html += ` · <span class="purpose">目的：${purposeNames.join('/')}</span>`;
   if (pv.teamTheme) html += ` · <span class="theme">${pv.teamTheme}</span>`;
   if (g.mode === 'daily') {
@@ -9645,8 +10342,9 @@ function roomInfoBlock(g, idx, hovered) {
     : `<p class="ctx-upinfo">当前联动：暂无激活</p>`;
   const missing = st.missing.slice(0, 2).map((s) => `<p class="ctx-upinfo">可联动 <b>${s.name}</b>（旁边放「${s.otherName}」）：${s.desc}。${s.how}</p>`).join('');
   return `${hovered ? '<p class="ctx-hover-tag">悬停预览</p>' : ''}
-    <div class="ctx-head"><span class="ctx-ico" style="--c:${st.color}">${iconSvg('room_' + st.id, st.color)}</span><div><b>${st.name} Lv${st.level} · ${st.role}</b><small>${st.effect}</small></div></div>
+    <div class="ctx-head"><span class="ctx-ico" style="--c:${st.color}">${iconSvg('room_' + st.id, st.color)}</span><div><b>${st.name} Lv${st.level} · ${st.role} ${tierBadge(st.tier)}</b><small>${st.effect}</small></div></div>
     <p class="ctx-desc">${st.full}</p>
+    <p class="ctx-upinfo">房间等阶：${st.tierText}</p>
     ${synActive}
     ${missing}
     <p class="ctx-upinfo"><button class="link-mini" type="button" data-detail-click="cellroom:${idx}">查看完整联动与数值 ▸</button></p>`;
@@ -9668,8 +10366,8 @@ function battleAdvHTML(g, a) {
   const C = CLASSES[a.cls];
   const goal = CLASS_GOALS[a.cls];
   return `<div class="adv-detail">
-    <div class="ctx-head"><span class="ctx-ico" style="--c:${C.color}">${iconSvg('adv_' + a.cls, C.color)}</span><div><b>${a.name || C.name} · ${C.name}${a.boss ? ' · Boss' : a.elite ? ' · 精英' : ''}</b><small>目标：${goal ? goal.name : ''} · 当前意图：${it.label}（${it.code}）</small></div></div>
-    <div class="adv-stats"><span>生命 <b>${Math.ceil(a.hp)}/${a.maxHp}</b></span><span>攻击 <b>${a.atk}</b></span><span>护甲 <b>${a.armor || 0}</b></span><span>闪避 <b>${Math.round((a.dodge || 0) * 100)}%</b></span><span>护盾 <b>${Math.round(a.shield || 0)}</b></span>${a.affixId ? `<span>词条 <b>${AFFIX_MAP[a.affixId].name}</b></span>` : ''}</div>
+    <div class="ctx-head"><span class="ctx-ico" style="--c:${C.color}">${iconSvg('adv_' + a.cls, C.color)}</span><div><b>${a.name || C.name}${a.affixId ? ` ${tierBadge(affixTierOf(a))}` : ''} · ${C.name}${a.boss ? ' · Boss' : a.elite ? ' · 精英' : ''}</b><small>目标：${goal ? goal.name : ''} · 当前意图：${it.label}（${it.code}）</small></div></div>
+    <div class="adv-stats"><span>生命 <b>${Math.ceil(a.hp)}/${a.maxHp}</b></span><span>攻击 <b>${a.atk}</b></span><span>护甲 <b>${a.armor || 0}</b></span><span>闪避 <b>${Math.round((a.dodge || 0) * 100)}%</b></span><span>护盾 <b>${Math.round(a.shield || 0)}</b></span>${a.affixId ? `<span>词条 <b>${tierName(affixTierOf(a))}·${AFFIX_MAP[a.affixId].name} ×${affixTierMul(a)}</b></span>` : ''}</div>
     <p class="ctx-upinfo">${classDetail(a.cls)}</p>
     <p class="ctx-upinfo">${intentDesc(it.code)}</p>
     <p class="ctx-upinfo"><button class="link-mini" type="button" data-detail-click="adv:${a.cls}">查看职业完整数值 ▸</button></p>
@@ -9879,7 +10577,7 @@ function syncPanel(force) {
     lawsKey = lKey;
     const owned = lawList(g);
     ui.hudLaws.innerHTML = owned.length
-      ? owned.map((l) => `<span class="law-chip" style="--c:${l.color}" data-detail="law:${l.id}" data-detail-click="law:${l.id}" title="长按查看法则详情">${iconSvg('law_' + l.id, l.color)}<b>${l.name}</b></span>`).join('') +
+      ? owned.map((l) => `<span class="law-chip tier-${l.tier}" style="--c:${tierInfo(l.tier).color}" data-tier="${l.tier}" data-detail="law:${l.id}" data-detail-click="law:${l.id}" title="${tierName(l.tier)}阶 · 长按查看法则详情">${iconSvg('law_' + l.id, l.color)}<b>${l.name}</b></span>`).join('') +
         `<span class="law-chip hint">${owned.length}/${LAWS.length} 法则</span>`
       : '';
     if (ui.hudLaws) ui.hudLaws.hidden = !owned.length;
@@ -9926,7 +10624,7 @@ function syncPanel(force) {
     talentsKey = tKey;
     const entries = Object.entries(g.talents).filter(([, v]) => v > 0);
     ui.hudTalents.innerHTML = entries.length
-      ? entries.map(([id, v]) => `<span class="talent-chip" data-detail="talent:${id}" data-detail-click="talent:${id}">${iconSvg('tal_' + id, (TALENT_STYLE[id] || [null, PAL.purple])[1])}${TALENT_MAP[id].name}<em>×${v}</em></span>`).join('')
+      ? entries.map(([id, v]) => `<span class="talent-chip tier-${TALENT_MAP[id].tier}" data-tier="${TALENT_MAP[id].tier}" style="--c:${tierInfo(TALENT_MAP[id].tier).color}" data-detail="talent:${id}" data-detail-click="talent:${id}" title="${tierName(TALENT_MAP[id].tier)}阶天赋">${iconSvg('tal_' + id, (TALENT_STYLE[id] || [null, PAL.purple])[1])}${TALENT_MAP[id].name}<em>×${v}</em></span>`).join('')
       : '<span class="talent-chip none">暂无天赋 · 每 2 波三选一 · 每 6 波法则</span>';
     const inBattle = g.phase === 'battle';
     ui.btnWave.hidden = inBattle;
@@ -9962,8 +10660,9 @@ function updateMilestone() {
   }
   const e = fx.milestone;
   const top = e.topRoom ? `${e.topRoom === 'lightning' ? '落雷' : roomKillLabel(e.topRoom)} ×${e.topRoomKills}` : '暂无击杀';
+  const chest = e.chestTier ? `<div class="ms-chest">${tierBadge(e.chestTier)}<span>${chestLabel(e.chestTier, e.chestReward)}</span></div>` : '';
   const html = `<div class="ms-head"><b>第 ${e.wave} 波 · 小结算</b><span>每 ${LAW_EVERY} 波回顾</span></div>
-    <div class="ms-rows"><span>最佳房间 <b>${top}</b></span><span>最高连击 <b>×${e.maxCombo || 0}</b></span><span>漏怪 <b class="${e.leakDmg ? 'bad' : 'good'}">-${e.leakDmg || 0}</b></span></div>`;
+    <div class="ms-rows"><span>最佳房间 <b>${top}</b></span><span>最高连击 <b>×${e.maxCombo || 0}</b></span><span>漏怪 <b class="${e.leakDmg ? 'bad' : 'good'}">-${e.leakDmg || 0}</b></span></div>${chest}`;
   if (ui.milestone.dataset.wave !== String(e.wave) || ui.milestone.dataset.stamp !== String(fx.milestoneStamp || '')) {
     ui.milestone.dataset.wave = String(e.wave);
     ui.milestone.dataset.stamp = String(fx.milestoneStamp || '');
@@ -10195,9 +10894,9 @@ let cvPress = null;
 function cellDetailAt(idx) {
   if (!game || idx < 0) return false;
   const adv = game.advs.find((a) => a.alive && a.cell === idx);
-  if (adv) return openDetail('adv', adv.cls);
+  if (adv) return adv.affixId || adv.elite || adv.boss ? openDetail('advnow', adv.id) : openDetail('adv', adv.cls);
   const mon = game.monsters.find((m) => m.alive && m.cell === idx);
-  if (mon) return openDetail('monster', mon.type);
+  if (mon) return openDetail('monnow', mon.id);
   const cell = game.cells[idx];
   if (!cell) return false;
   if (cell.t === 'room') return openDetail('cellroom', idx);
@@ -10683,6 +11382,7 @@ window.__dungeon = {
   },
   renderCanvas, syncPanel, renderMenu, renderResearch, renderCodex, renderAch, showTalentModal, settle,
   openDetail, closeDetail, openDetailKey, openGuide, closeDetailCard: closeDetail,
+  draftTalents, draftLaws, talentDraftOdds, lawDraftOdds, tierInfo,
   roomInfo(idx) { return roomStateAt(game, idx); },
 };
 
