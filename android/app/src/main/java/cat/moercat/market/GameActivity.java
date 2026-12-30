@@ -8,6 +8,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
@@ -41,24 +42,24 @@ public final class GameActivity extends Activity {
             setRequestedOrientation("landscape".equals(game.getString("orientation")) ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
             root = new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL); root.setBackgroundColor(Color.rgb(247,248,244));
             root.setOnApplyWindowInsetsListener((view, insets) -> {
-                // 小游戏像微信/抖音小游戏一样全屏：游戏画面铺到状态栏与手势条下面，
-                // 仅横向避开挖孔，再把安全区通过 --safe-top/--safe-bottom 交给游戏自己的 HUD 让位。
+                // 小游戏沉浸全屏：隐藏系统状态栏/导航栏，整块屏幕都是游戏画面；
+                // 仅避开挖孔（横向 padding + --safe-top/--safe-bottom 交给游戏 HUD 让位）。
                 if (Build.VERSION.SDK_INT >= 30) {
-                    android.graphics.Insets bars = insets.getInsets(WindowInsets.Type.systemBars());
                     android.graphics.Insets cut = insets.getInsets(WindowInsets.Type.displayCutout());
                     view.setPadding(cut.left, 0, cut.right, 0);
-                    safeTop = Math.max(bars.top, cut.top);
-                    safeBottom = Math.max(bars.bottom, cut.bottom);
+                    safeTop = cut.top;
+                    safeBottom = cut.bottom;
                 } else {
                     view.setPadding(0, 0, 0, 0);
-                    safeTop = insets.getSystemWindowInsetTop();
-                    safeBottom = insets.getSystemWindowInsetBottom();
+                    safeTop = 0;
+                    safeBottom = 0;
                 }
                 applySafeArea();
                 return insets;
             });
             if (Build.VERSION.SDK_INT >= 30) getWindow().setDecorFitsSystemWindows(false);
             setContentView(root);
+            hideSystemBars();
             web = new WebView(this);root.addView(web,new LinearLayout.LayoutParams(-1,0,1));
             // 游戏自带顶栏/HUD，宿主不再叠一条原生栏占用高度；返回键或返回手势弹出暂停/退出菜单。
             if (!getSharedPreferences("moe-game-hint", MODE_PRIVATE).getBoolean("shown", false)) {
@@ -88,6 +89,18 @@ public final class GameActivity extends Activity {
     private WebResourceResponse response(String type,byte[] bytes) {Map<String,String> headers=new HashMap<>();headers.put("Cache-Control","no-store");headers.put("X-Content-Type-Options","nosniff");return new WebResourceResponse(type,"UTF-8",200,"OK",headers,new ByteArrayInputStream(bytes));}
     private WebResourceResponse blocked() {return new WebResourceResponse("text/plain","UTF-8",403,"Forbidden",new HashMap<>(),new ByteArrayInputStream(new byte[0]));}
     private void applyPause() {if(web!=null)web.evaluateJavascript("window.MoeGameHost&&window.MoeGameHost.setPaused("+(background||menuOpen)+")",null);}
+    private void hideSystemBars() {
+        if (Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController controller = getWindow().getInsetsController();
+            if (controller != null) {
+                controller.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                controller.hide(WindowInsets.Type.systemBars());
+            }
+        } else {
+            getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION);
+        }
+    }
+    @Override public void onWindowFocusChanged(boolean hasFocus) {super.onWindowFocusChanged(hasFocus);if(hasFocus)hideSystemBars();}
     private void applySafeArea() {
         if (web == null) return;
         float density = getResources().getDisplayMetrics().density;
@@ -106,6 +119,6 @@ public final class GameActivity extends Activity {
     }
     @Override public void onBackPressed() {showMenu();}
     @Override protected void onPause() {background=true;applyPause();if(web!=null)web.onPause();super.onPause();}
-    @Override protected void onResume() {super.onResume();background=false;if(web!=null)web.onResume();applyPause();}
+    @Override protected void onResume() {super.onResume();background=false;hideSystemBars();if(web!=null)web.onResume();applyPause();}
     @Override protected void onDestroy() {if(web!=null){web.destroy();web=null;}super.onDestroy();}
 }
