@@ -22,7 +22,7 @@ const chrome=process.env.MOE_CHROME||'/Applications/Google Chrome.app/Contents/M
    results.push({name:`fixed shell fits ${width}x${height}, 8 routes`,passed:true});
   }
   await page.setViewportSize({width:393,height:852});await page.goto(base+'/#games');await page.waitForSelector('.app-card');assert.equal(await page.locator('.app-card').count(),games.length);assert.equal(await page.locator('.play-button').count(),0);
-  await page.locator('.app-card').first().click();await page.waitForSelector('.play-button');assert.equal(await page.locator('.play-button').count(),1);assert.match(await page.locator('h1').innerText(),/模拟地铁/);
+  await page.locator('.app-card[data-app="minimetro"]').click();await page.waitForSelector('.play-button');assert.equal(await page.locator('.play-button').count(),1);assert.match(await page.locator('h1').innerText(),/模拟地铁/);
   await page.evaluate(()=>{location.hash='games';});await page.waitForSelector('.app-card');
   await page.getByRole('searchbox').fill('地铁');assert.equal(await page.locator('.app-card').count(),1);assert.match(await page.locator('#result-count').textContent(),/找到 1/);assert.equal(await page.getByRole('button',{name:'清除搜索'}).isVisible(),true);await page.getByRole('button',{name:'清除搜索'}).click();assert.equal(await page.locator('.app-card').count(),games.length);
   await page.screenshot({path:path.join(root,'artifacts/mini-games-mobile.png')});results.push({name:'all bundled mini games, search count and clear stay in sync',passed:true});
