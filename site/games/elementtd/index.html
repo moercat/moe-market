@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
   <meta name="theme-color" content="#f2efe6">
-  <meta name="version" content="1.8.0">
+  <meta name="version" content="1.9.0">
   <title>元素塔防 · 竖屏元素反应塔防</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f2efe6'/%3E%3Cpath d='M32 9c5 9 15 11 15 25a15 15 0 0 1-30 0c0-8 6-11 9-18 2 4 5 5 6 9 2-6 1-11 0-16Z' fill='%23e2402f'/%3E%3C/svg%3E">
   <style>
@@ -501,6 +501,11 @@ min-height: 86px;
 .tp-head b { font-size: 15px; }
 .tp-desc { font-size: 11px; color: var(--ink-2); line-height: 1.35; font-weight: 700; }
 .tp-stats { font-size: 10.5px; color: var(--ink-3); font-weight: 700; }
+.tp-target-chip { font-size: 8.5px; padding: 1px 5px; height: 18px; line-height: 1.3; flex: none; white-space: nowrap; }
+.tp-target { display: flex; gap: 3px; flex: none; }
+.tp-target-btn { flex: 1 1 0; min-width: 44px; height: 44px; min-height: 44px; padding: 0 2px; border-radius: 10px; border: 1.5px solid rgba(32, 36, 42, 0.34); background: var(--paper-2); color: var(--ink-2); font-size: 10.5px; font-weight: 800; display: flex; align-items: center; justify-content: center; white-space: nowrap; }
+.tp-target-btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); box-shadow: 0 0 0 2px rgba(201, 137, 26, 0.28); }
+.tp-target-btn:active { transform: translateY(1px); }
 .tp-actions { display: flex; gap: 6px; margin-top: auto; }
 .tp-actions button { flex: 1; min-height: 44px; padding: 4px 6px; font-size: 12.5px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; gap: 1px; }
 .tp-actions button small { font-size: 9.5px; font-weight: 700; opacity: 0.78; }
@@ -1440,7 +1445,9 @@ flex-direction: column;
 .shop-tip { flex: none; min-height: 0; height: 26px; font-size: 9.5px; line-height: 1.25; padding: 0 1px; overflow: hidden; }
 .shop-tip .link-mini { font-size: 9px; }
 .tower-panel { overflow: hidden; gap: 2px; }
+#tower-panel .tp-desc, #tower-panel .tp-mastery, #tower-panel .tp-status { display: none; }
 .tp-head { min-height: 18px; }
+.tp-head .tp-target-chip { min-height: 0; }
 .tp-head b { font-size: 13.5px; }
 .tp-desc { font-size: 10px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tp-stats { font-size: 9.5px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1841,7 +1848,7 @@ border: 1.6px solid #c9891a; background: #fff8e6;
         <button class="tile" data-go="guide" type="button"><b>玩法指引</b><span>30 秒上手</span></button>
         <button class="tile" data-go="settings" type="button"><b>设置</b><span id="tile-settings">音乐 · 音效 · 提示</span></button>
       </nav>
-      <p class="fine center home-fine" id="home-fine">v1.8.0 进度自动保存在本机 · 无内购 · 无联网 · 离线可玩</p>
+      <p class="fine center home-fine" id="home-fine">v1.9.0 进度自动保存在本机 · 无内购 · 无联网 · 离线可玩</p>
     </div>
   </section>
 
@@ -1926,11 +1933,18 @@ border: 1.6px solid #c9891a; background: #fff8e6;
           <p id="shop-tip" class="shop-tip"></p>
         </div>
         <div id="tower-panel" class="tower-panel" hidden>
-          <div class="tp-head"><b id="tp-name"></b><span id="tp-level" class="chip"></span><span id="tp-branch" class="chip accent"></span></div>
+          <div class="tp-head"><b id="tp-name"></b><span id="tp-level" class="chip"></span><span id="tp-branch" class="chip accent"></span><span id="tp-target-label" class="chip accent tp-target-chip" title="当前目标优先级">索敌·最前</span></div>
           <p id="tp-desc" class="tp-desc"></p>
           <p id="tp-stats" class="tp-stats"></p>
           <p id="tp-mastery" class="tp-mastery"></p>
           <p id="tp-status" class="tp-status"></p>
+          <div class="tp-target" id="tp-target" role="group" aria-label="目标优先级">
+            <button type="button" class="tp-target-btn" data-act="target:first" aria-pressed="true" title="最前：射程内路径进度最高（最靠近核心）的敌人优先">最前</button>
+            <button type="button" class="tp-target-btn" data-act="target:nearest" aria-pressed="false" title="最近：距离防御塔最近的敌人优先">最近</button>
+            <button type="button" class="tp-target-btn" data-act="target:strongest" aria-pressed="false" title="最强：当前生命（含护盾/熔壳）最高的敌人优先">最强</button>
+            <button type="button" class="tp-target-btn" data-act="target:weakest" aria-pressed="false" title="最弱：当前生命（含护盾/熔壳）最低的敌人优先">最弱</button>
+            <button type="button" class="tp-target-btn" data-act="target:crowd" aria-pressed="false" title="最多：周围 1.5 格内同伴最多的敌人优先">最多</button>
+          </div>
           <div class="tp-actions" id="tp-actions"></div>
         </div>
         <div id="enemy-panel" class="tower-panel enemy-panel" hidden>
@@ -2188,7 +2202,7 @@ border: 1.6px solid #c9891a; background: #fff8e6;
           </div>
           <p id="save-msg" class="fine save-msg" role="status"></p>
         </div>
-        <p class="fine">元素塔防 v1.8.0 · 进度自动保存在本机（localStorage）；无内购、无联网、无外部资源，离线可玩。色弱安全：七阶等阶带唯一符号（○ ● ◆ ★ ✦ ✧ ❂ 对应 白绿蓝紫金红彩），元素/反应/敌人状态均带图标与短标。皮肤可在「研究 → 天赋」底部切换，元素专精/天赋预设/洗点在「研究」页签；开场、首局三步引导与同行者可在「玩法指引」回看。</p>
+        <p class="fine">元素塔防 v1.9.0 · 进度自动保存在本机（localStorage）；无内购、无联网、无外部资源，离线可玩。色弱安全：七阶等阶带唯一符号（○ ● ◆ ★ ✦ ✧ ❂ 对应 白绿蓝紫金红彩），元素/反应/敌人状态均带图标与短标。皮肤可在「研究 → 天赋」底部切换，元素专精/天赋预设/洗点在「研究」页签；开场、首局三步引导与同行者可在「玩法指引」回看。</p>
       </div>
       <div class="sheet-actions fixed-foot-in"><button id="settings-done" class="primary big" type="button">完成</button></div>
     </div>
@@ -2250,7 +2264,7 @@ border: 1.6px solid #c9891a; background: #fff8e6;
       </div>
       <div class="card-body cheat-body scroll-area">
         <div id="cheat-list" class="cheat-list"></div>
-        <p class="fine">火焰塔 / 毒沼塔打不到飞行单位（菱形）· 首领三阶段：护盾期减伤 15% → 狂暴期加速 10% → 破防期停免疫并增伤 25%；破坏者瘫痪塔 1.4 秒，支援兵加盾治疗，窃贼漏掉只偷金币不扣命。通用等阶：白<绿<蓝<紫<金<红<彩（强化卡、清波宝箱、敌人词缀、元素专精、皮肤共用）。元素专精在「研究 → 专精」解锁，每局第 1 波前为已解锁元素选择 1 条路线。长按任意塔/敌人/反应/强化图标可看完整数值与等阶概率。1.8.0 更新：章节 Boss 专属机制与 4 种地图机关（落石水晶/增幅符文台/回环传送门/环境源）在标准/困难/铁人全模式启用（标准系数 0.85、困难/铁人 1.0）；七阶符号 ○●◆★✦✧❂、元素符号、敌人状态短标与设置页「减少动效 / 存档导出导入重置」。</p>
+        <p class="fine">火焰塔 / 毒沼塔打不到飞行单位（菱形）· 首领三阶段：护盾期减伤 15% → 狂暴期加速 10% → 破防期停免疫并增伤 25%；破坏者瘫痪塔 1.4 秒，支援兵加盾治疗，窃贼漏掉只偷金币不扣命。通用等阶：白<绿<蓝<紫<金<红<彩（强化卡、清波宝箱、敌人词缀、元素专精、皮肤共用）。元素专精在「研究 → 专精」解锁，每局第 1 波前为已解锁元素选择 1 条路线。长按任意塔/敌人/反应/强化图标可看完整数值与等阶概率。1.9.0 更新：每座塔可切换目标优先级（最前/最近/最强/最弱/最多，默认最前保持原行为与自动玩家基线）；点选塔后在塔面板紧凑分段按钮切换，立即生效并写入续玩快照。</p>
       </div>
     </div>
   </div>
@@ -2302,7 +2316,7 @@ const BRANCH_SWITCH_COST = 40;
 const REWARD_EVERY = 2;
 const SAVE_KEY = 'element-td-save-v1';
 const SAVE_VERSION = 1;
-const GAME_VERSION = '1.8.0';
+const GAME_VERSION = '1.9.0';
 const REDUCE_MOTION_MODES = ['auto', 'on', 'off'];
 const DEFAULT_SETTINGS = Object.freeze({ hintPads: true, music: true, musicVol: 60, sfx: true, sfxVol: 80, reduceMotion: 'auto' });
 function normalizeReduceMotion(v) {
@@ -2633,6 +2647,23 @@ const TOWERS = {
     },
   },
 };
+const TARGET_STRATEGIES = [
+  { id: 'first', name: '最前', tag: '默认', desc: '射程内路径进度最高（最靠近核心）的敌人优先' },
+  { id: 'nearest', name: '最近', tag: '近塔', desc: '距离防御塔最近的敌人优先' },
+  { id: 'strongest', name: '最强', tag: '肉盾', desc: '当前生命（含护盾/熔壳）最高的敌人优先，适合打肉盾/破盾' },
+  { id: 'weakest', name: '最弱', tag: '补刀', desc: '当前生命（含护盾/熔壳）最低的敌人优先，适合补刀' },
+  { id: 'crowd', name: '最多', tag: '群集', desc: '周围 1.5 格内同伴最多的敌人优先，配合范围/连锁' },
+];
+const TARGET_STRATEGY_IDS = TARGET_STRATEGIES.map((s) => s.id);
+const DEFAULT_TARGET_STRATEGY = 'first';
+const TARGET_CROWD_RADIUS = 1.5; // 格
+function normalizeTargetStrategy(v) {
+  return TARGET_STRATEGY_IDS.includes(v) ? v : DEFAULT_TARGET_STRATEGY;
+}
+function targetStrategyInfo(v) {
+  const id = normalizeTargetStrategy(v);
+  return TARGET_STRATEGIES.find((s) => s.id === id) || TARGET_STRATEGIES[0];
+}
 function towerBranchList(type) {
   return Object.keys(TOWERS[type].branches);
 }
@@ -4418,6 +4449,7 @@ function placeTower(g, padIndex, type) {
     y: pad.y,
     level: 1,
     branch: null,
+    targeting: DEFAULT_TARGET_STRATEGY,
     cd: 0,
     invested: cost,
     dmgDealt: 0,
@@ -4428,6 +4460,19 @@ function placeTower(g, padIndex, type) {
   g.towers.push(t);
   discover(g, 'towers', type);
   emit(g, { type: 'place', tower: t.id, ttype: type, x: t.x, y: t.y });
+  return t;
+}
+function setTowerTargeting(g, id, strategy) {
+  if (!g || g.screen !== 'playing') return null;
+  if (!TARGET_STRATEGY_IDS.includes(strategy)) return null;
+  const t = towerById(g, id);
+  if (!t) return null;
+  if (normalizeTargetStrategy(t.targeting) === strategy) {
+    t.targeting = strategy;
+    return t;
+  }
+  t.targeting = strategy;
+  emit(g, { type: 'targeting', tower: t.id, strategy, x: t.x, y: t.y });
   return t;
 }
 function upgradeTower(g, id, branch) {
@@ -5319,12 +5364,15 @@ function hitOne(g, t, s, e, amount) {
   emit(g, { type: 'hit', x: e.x, y: e.y, el, dmg: dealt, reaction, target: e.id, boss: !!e.boss, kill: e.dead });
   return dealt;
 }
+function enemyEffectiveLife(e) {
+  return Math.max(0, e.hp || 0) + Math.max(0, e.shield || 0) + Math.max(0, e.shell || 0);
+}
 function pickTarget(g, t, s) {
   const el = TOWERS[t.type].element;
   const air = TOWERS[t.type].air;
   const r2 = s.rangePx * s.rangePx;
-  let best = null;
-  let bestDist = -1;
+  const mode = normalizeTargetStrategy(t && t.targeting);
+  const cands = [];
   for (const e of g.enemies) {
     if (e.dead) continue;
     if (e.air && !air) continue;
@@ -5332,9 +5380,46 @@ function pickTarget(g, t, s) {
     const dx = e.x - t.x;
     const dy = e.y - t.y;
     if (dx * dx + dy * dy > r2) continue;
-    if (e.dist > bestDist) {
-      bestDist = e.dist;
+    cands.push(e);
+  }
+  if (!cands.length) return null;
+  if (mode === 'first') {
+    let best = null;
+    let bestDist = -1;
+    for (const e of cands) {
+      if (e.dist > bestDist) {
+        bestDist = e.dist;
+        best = e;
+      }
+    }
+    return best;
+  }
+  const crowdR2 = (TARGET_CROWD_RADIUS * CELL) * (TARGET_CROWD_RADIUS * CELL);
+  let best = null;
+  let bestScore = -Infinity;
+  let bestTie = -Infinity;
+  for (const e of cands) {
+    let score;
+    if (mode === 'nearest') {
+      const dx = e.x - t.x;
+      const dy = e.y - t.y;
+      score = -(dx * dx + dy * dy);
+    } else if (mode === 'strongest') {
+      score = enemyEffectiveLife(e);
+    } else if (mode === 'weakest') {
+      score = -enemyEffectiveLife(e);
+    } else {
+      let n = 0;
+      for (const o of g.enemies) {
+        if (o === e || o.dead) continue;
+        if (dist2(o.x, o.y, e.x, e.y) <= crowdR2) n += 1;
+      }
+      score = n;
+    }
+    if (score > bestScore || (score === bestScore && e.dist > bestTie)) {
       best = e;
+      bestScore = score;
+      bestTie = e.dist;
     }
   }
   return best;
@@ -6304,7 +6389,7 @@ function importRun(data) {
   g.spawning = !!st.spawning;
   g.bossWarned = Array.isArray(st.bossWarned) ? st.bossWarned.slice() : [];
   g.bossEscaped = !!st.bossEscaped;
-  g.towers = (st.towers || []).map((t) => ({ ...t }));
+  g.towers = (st.towers || []).map((t) => ({ ...t, targeting: normalizeTargetStrategy(t.targeting) }));
   g.discovered = {
     towers: { ...((st.discovered && st.discovered.towers) || {}) },
     reactions: { ...((st.discovered && st.discovered.reactions) || {}) },
@@ -6787,6 +6872,7 @@ const UI_LAYOUT = Object.freeze({
   reduceMotionModes: REDUCE_MOTION_MODES.length,
   rankSymbols: 7,
   enemyStatuses: ENEMY_STATUS_IDS.length,
+  targetStrategies: TARGET_STRATEGIES.length,
 });
 function chapterLevels(chapter) {
   return LEVELS.filter((lv) => lv.chapter === Number(chapter));
@@ -10386,7 +10472,8 @@ const GUIDE_PAGES = [
       <li>通关拿<b>星币</b>与<b>星星</b>（不漏怪 = 三星）：星币用于「研究」里的 20 项永久天赋（4 阶），以及六塔专精的长期累积加成；研究「共鸣学派 / 风暴领主」与专精还能强化元素风暴。</li>
       <li>元素专精：在「研究 → 专精」用星币（或图鉴/成就里程碑获得的专精点）解锁 6 系 × 2 路线共 12 个专精（白~彩七阶）；每局第 1 波前可为本局已解锁的每个元素选 1 条路线（或不选），只改变机制不大幅加数值。「预设」页签可启停天赋、保存/切换 2 套预设，洗点返还 80% 星币。成就与星数还会解锁 5 套皮肤（含彩阶渐变皮肤「极光」）；每日挑战 7 种当日修正并记录最近 7 天与连续参与天数；无尽塔比拼波数；进度自动保存在本机，整备阶段离开也能续关。</li>
       <li><b>1.8.0 长线内容：</b>每章终关（1-10 / 2-10 / 3-10）为章节 Boss「熔核巨像 / 霜雷领主 / 地脉吞噬者」，<b>标准 / 困难 / 铁人全模式</b>启用专属机制（蒸发/融化破熔壳、打断召唤/封锁、裂隙出怪；标准系数 0.85 温和、困难/铁人 1.0 全力），击败有血条 HUD、专属音效、胜利演出与称号/皮肤材料；9 个关卡布置地图机关（落石水晶、增幅符文台、回环传送门可点击互动，岩浆口/风眼全模式自动周期触发，标准系数 0.85）；通关章节解锁困难模式（敌人生命 +7%、移速 +3%、生命上限 −1、星币 ×1.5），困难通关后解锁铁人模式（禁卖塔、禁主动技能与元素风暴、星币 ×2），独立记录星级/最佳与称号。</li>
-      <li><b>1.8.0 无障碍与存档：</b>设置页可切换「减少动效」三态（跟随系统 / 开 / 关）、导出/复制/下载 JSON 存档、粘贴校验并二次确认导入（旧档自动迁移、损坏档拒绝）、二次确认重置存档（保留音乐/音效/音量/提示/减少动效）。色弱安全：七阶等阶带唯一符号 ○ ● ◆ ★ ✦ ✧ ❂（与阶名、颜色同时显示），6 元素带图标符号（▲●◆〜ϟ☠）与中文名，7 反应带图标，敌人状态显示灼/湿/缓/冻/毒/电/慢/晕短标。</li></ul>${GUIDE_CAST_HTML}`,
+      <li><b>1.8.0 无障碍与存档：</b>设置页可切换「减少动效」三态（跟随系统 / 开 / 关）、导出/复制/下载 JSON 存档、粘贴校验并二次确认导入（旧档自动迁移、损坏档拒绝）、二次确认重置存档（保留音乐/音效/音量/提示/减少动效）。色弱安全：七阶等阶带唯一符号 ○ ● ◆ ★ ✦ ✧ ❂（与阶名、颜色同时显示），6 元素带图标符号（▲●◆〜ϟ☠）与中文名，7 反应带图标，敌人状态显示灼/湿/缓/冻/毒/电/慢/晕短标。</li>
+      <li><b>1.9.0 每塔目标优先级：</b>点选已建防御塔后，可在塔面板用紧凑分段按钮切换 5 种目标策略——最前（默认，路径进度最高/最靠近核心，保持 1.8.0 与自动玩家基线）、最近（距塔最近）、最强（当前生命含护盾/熔壳最高，打肉盾/破盾）、最弱（当前生命最低，补刀）、最多（周围 1.5 格同伴最多，配合范围/连锁）。切换即时生效并同步塔详情小号标签；续玩快照携带每塔策略，旧快照自动回退「最前」。</li></ul>${GUIDE_CAST_HTML}`,
   },
 ];
 const APP = {
@@ -11533,7 +11620,7 @@ function appDetailContent(kind, id) {
     return {
       eyebrow: `元素塔 · ${ELEMENTS[d.element].sym} ${ELEMENTS[d.element].name}系 · ${d.air ? '可对空' : '仅地面'}`,
       title: d.name,
-      html: `<div class="dt-grid">${DRow('造价', `${d.cost} 金`)}${DRow('升级 Lv.2', `${d.upCost} 金`)}${DRow('进化 Lv.3 分支', `${d.brCost} 金`)}${DRow('攻击目标', d.air ? '地面 + 飞行' : '仅地面（打不到飞行）')}</div>
+      html: `<div class="dt-grid">${DRow('造价', `${d.cost} 金`)}${DRow('升级 Lv.2', `${d.upCost} 金`)}${DRow('进化 Lv.3 分支', `${d.brCost} 金`)}${DRow('攻击目标', d.air ? '地面 + 飞行' : '仅地面（打不到飞行）')}${DRow('目标优先级', TARGET_STRATEGIES.map((x) => `${x.name}（${x.tag}）`).join(' / ') + ' · 默认最前')}</div>
         <div class="dt-sec"><h3>定位与基础效果</h3><p>${d.desc}</p></div>
         <div class="dt-sec"><h3>Lv.1–3 具体数值</h3>${DList(d.levels.map((l) => `Lv${l.level}：伤害 ${l.dmg} · 攻速 ${(1 / l.cd).toFixed(2)}/秒（间隔 ${l.cd}s） · 射程 ${l.range} 格 · DPS ${l.dps}${l.aoe ? ` · 范围 ${l.aoe} 格` : ''}${l.chain ? ` · 连锁 ${l.chain}` : ''}${l.kb ? ` · 击退 ${l.kb} 格` : ''}`))}</div>
         <div class="dt-sec"><h3>Lv.3 二选一分支（具体效果）</h3>${DList(d.branches.map((b) => `<b>${b.name}</b>（${b.role}）：${b.effect}。${b.desc}`))}</div>`,
@@ -11546,10 +11633,11 @@ function appDetailContent(kind, id) {
     const s = towerStats(g, t);
     const br = t.branch ? d.branches.find((b) => b.key === t.branch) : null;
     const mlv = (g.cfg.masteryLevels && g.cfg.masteryLevels[t.type]) || 0;
+    const tgi = targetStrategyInfo(t.targeting);
     return {
       eyebrow: `场上防御塔 · Lv${t.level}${br ? ' · ' + br.name : ''} · ${d.air ? '可对空' : '仅地面'}`,
       title: `${d.name}${br ? ' · ' + br.name : ''}`,
-      html: `<div class="dt-grid">${DRow('伤害', s.dmg.toFixed(1))}${DRow('攻速', `${(1 / s.cd).toFixed(2)} 次/秒（间隔 ${s.cd.toFixed(2)}s）`)}${DRow('射程', `${s.range.toFixed(1)} 格`)}${DRow('DPS', s.dps.toFixed(1))}${DRow('累计击杀', t.kills)}${DRow('累计伤害', Math.round(t.dmgDealt))}${DRow('状态', t.silent > 0 ? `被瘫痪 ${t.silent.toFixed(1)}s` : '正常运转')}${DRow('索敌', '射程内最靠近核心的敌人（路径进度最高）')}</div>
+      html: `<div class="dt-grid">${DRow('伤害', s.dmg.toFixed(1))}${DRow('攻速', `${(1 / s.cd).toFixed(2)} 次/秒（间隔 ${s.cd.toFixed(2)}s）`)}${DRow('射程', `${s.range.toFixed(1)} 格`)}${DRow('DPS', s.dps.toFixed(1))}${DRow('累计击杀', t.kills)}${DRow('累计伤害', Math.round(t.dmgDealt))}${DRow('状态', t.silent > 0 ? `被瘫痪 ${t.silent.toFixed(1)}s` : '正常运转')}${DRow('索敌策略', `${tgi.name} · ${tgi.desc}（可在塔面板切换：${TARGET_STRATEGIES.map((x) => x.name).join(' / ')}）`)}</div>
         <div class="dt-sec"><h3>分支效果</h3><p>${br ? br.effect : t.level === 2 ? `尚未进化：${d.branches.map((b) => `${b.name}（${b.role}）：${b.desc}`).join(' ／ ')}` : `Lv.1 基础形态：${d.desc}`}</p></div>
         <div class="dt-sec"><h3>全部等级</h3>${DList(d.levels.map((l) => `Lv${l.level}：伤害 ${l.dmg} · 间隔 ${l.cd}s · 射程 ${l.range} 格 · DPS ${l.dps}`))}</div>
         <div class="dt-sec"><h3>专精加成</h3><p>${masteryDetail(t.type, mlv)}</p></div>`,
@@ -12659,11 +12747,20 @@ function appSyncBattleDom(force) {
     const s = towerStats(g, t);
     const runeOn = runeBoostAt(g, t.x, t.y);
     const domainSlow = !!(g.enemies && g.cfg.bossMechanic === 'frost' && g.enemies.some((be) => !be.dead && be.bossKind === 'frost' && be.domainT > 0 && Math.hypot(be.x - t.x, be.y - t.y) <= 2.6 * GRID.cell));
-    const sig = `${t.id}|${t.level}|${t.branch}|${info.cost}|${g.gold >= info.cost ? 1 : 0}|${g.gold >= BRANCH_SWITCH_COST ? 1 : 0}|${sellValue(g, t)}|${t.kills}|${Math.ceil(t.silent || 0)}|${Math.round(t.dmgDealt)}|${(g.cfg.specializations || {})[def.element] || ''}|${runeOn}|${domainSlow}|${g.cfg.noSell ? 1 : 0}`;
+    const ts = targetStrategyInfo(t.targeting);
+    const sig = `${t.id}|${t.level}|${t.branch}|${ts.id}|${info.cost}|${g.gold >= info.cost ? 1 : 0}|${g.gold >= BRANCH_SWITCH_COST ? 1 : 0}|${sellValue(g, t)}|${t.kills}|${Math.ceil(t.silent || 0)}|${Math.round(t.dmgDealt)}|${(g.cfg.specializations || {})[def.element] || ''}|${runeOn}|${domainSlow}|${g.cfg.noSell ? 1 : 0}`;
     if (force || C.tpSig !== sig) {
       C.tpSig = sig;
       $id('tp-name').textContent = def.name;
       $id('tp-level').textContent = `Lv.${t.level}`;
+      const tgtEl = $id('tp-target-label');
+      if (tgtEl) { tgtEl.textContent = `索敌·${ts.name}`; tgtEl.title = `当前目标优先级：${ts.name} · ${ts.desc}`; }
+      const tgtBtns = $id('tp-target') ? $id('tp-target').querySelectorAll('[data-act^="target:"]') : [];
+      for (const tb of tgtBtns) {
+        const on = tb.dataset.act === `target:${ts.id}`;
+        tb.setAttribute('aria-pressed', on ? 'true' : 'false');
+        tb.classList.toggle('active', on);
+      }
       const br = t.branch ? def.branches[t.branch] : null;
       const brEl = $id('tp-branch');
       brEl.hidden = !br;
@@ -12673,10 +12770,10 @@ function appSyncBattleDom(force) {
       else $id('tp-desc').textContent = `${def.desc}。Lv.1 基础形态：升级 Lv.2 提升伤害/攻速/射程，Lv.3 二选一进化分支。`;
       const mlvT = (g.cfg.masteryLevels && g.cfg.masteryLevels[t.type]) || 0;
       const mbT = (g.cfg.masteryBonus && g.cfg.masteryBonus[t.type]) || 0;
-      $id('tp-stats').textContent = `伤害 ${s.dmg.toFixed(1)} · 攻速 ${(1 / s.cd).toFixed(2)}/秒（间隔 ${s.cd.toFixed(2)}s） · 射程 ${s.range.toFixed(1)} 格 · DPS ${s.dps.toFixed(1)} · 分支 ${br ? br.name : '未进化'}${mlvT ? ` · 专精Lv.${mlvT}(+${Math.round(mbT * 100)}%)` : ''}`;
+      $id('tp-stats').textContent = `${t.silent > 0 ? `⛔瘫痪 ${t.silent.toFixed(1)}s · ` : ''}${domainSlow ? '❄领域减速 · ' : ''}${runeOn ? '✦符文增幅 · ' : ''}伤害 ${s.dmg.toFixed(1)} · 攻速 ${(1 / s.cd).toFixed(2)}/秒（间隔 ${s.cd.toFixed(2)}s） · 射程 ${s.range.toFixed(1)} 格 · DPS ${s.dps.toFixed(1)} · 分支 ${br ? br.name : '未进化'}${mlvT ? ` · 专精Lv.${mlvT}(+${Math.round(mbT * 100)}%)` : ''}`;
       const spT = specFor(g, t.type);
       $id('tp-mastery').textContent = `${masteryDetail(t.type, mlvT)}${spT ? ` ｜ 本局元素专精「${ELEMENTS[spT.element].name}·${spT.name}」：${spT.fx}` : ''}`;
-      $id('tp-status').textContent = `状态：${t.silent > 0 ? `被封锁/瘫痪 ${t.silent.toFixed(1)}s` : '正常运转'}${runeOn ? ' · 符文台增幅中(伤害+25% 攻速+20%)' : ''}${domainSlow ? ' · 冰霜领域减速中(攻速−20%)' : ''}${g.cfg.noSkills ? ' · 铁人：禁主动技能' : ''} · 索敌：射程内最靠近核心（路径进度最高）的${def.air ? '地面/飞行' : '地面'}敌人 · 累计击杀 ${t.kills} / 伤害 ${Math.round(t.dmgDealt)}`;
+      $id('tp-status').textContent = `状态：${t.silent > 0 ? `被封锁/瘫痪 ${t.silent.toFixed(1)}s` : '正常运转'}${runeOn ? ' · 符文台增幅中(伤害+25% 攻速+20%)' : ''}${domainSlow ? ' · 冰霜领域减速中(攻速−20%)' : ''}${g.cfg.noSkills ? ' · 铁人：禁主动技能' : ''} · 索敌：${ts.name}（${ts.desc}，仅${def.air ? '地面/飞行' : '地面'}） · 累计击杀 ${t.kills} / 伤害 ${Math.round(t.dmgDealt)}`;
       let html = '';
       if (t.level === 1) {
         html += `<button class="ghost branch-btn" data-act="upgrade" type="button" ${g.gold >= info.cost ? '' : 'disabled'}><span>升级 Lv.2</span><small>◆ ${info.cost} · 基础属性提升</small></button>`;
@@ -12901,6 +12998,18 @@ function appTowerAction(act) {
   if (!g || g.screen !== 'playing' || !APP.selectedId) return;
   const t = towerById(g, APP.selectedId);
   if (!t) return;
+  if (act.startsWith('target:')) {
+    const next = act.slice(7);
+    const res = setTowerTargeting(g, t.id, next);
+    if (!res) { etdAudioPlay('error'); return; }
+    const ti = targetStrategyInfo(next);
+    etdAudioPlay('ui');
+    appToast(`目标优先级：${ti.name} · ${ti.desc}`);
+    appConsumeEvents();
+    appSaveRun();
+    appSyncBattleDom(true);
+    return;
+  }
   if (act === 'upgrade') {
     if (!upgradeTower(g, t.id)) { etdAudioPlay('error'); appToast('金币不足'); }
   } else if (act === 'sell') {
@@ -13746,6 +13855,10 @@ function appBindEvents() {
     const b = ev.target.closest('[data-act]');
     if (b) appTowerAction(b.dataset.act);
   });
+  $id('tp-target').addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-act]');
+    if (b) appTowerAction(b.dataset.act);
+  });
   $id('btn-wave').addEventListener('click', () => {
     const g = APP.g;
     if (!g || g.screen !== 'playing') return;
@@ -14204,6 +14317,14 @@ function appInstallDebugApi() {
     selectEnemy(id) { APP.selectedEnemyId = id; APP.selectedId = null; appSyncBattleDom(true); },
     enemyAt(x, y) { const e = APP.g ? enemyAt(APP.g, x, y, 20) : null; return e ? { id: e.id, x: e.x, y: e.y, type: e.type } : null; },
     selected() { return { tower: APP.selectedId, enemy: APP.selectedEnemyId, detail: APP.detailOpen, wave: APP.waveOpen }; },
+    setTargeting(strategy) {
+      const g = APP.g;
+      if (!g || !APP.selectedId) return null;
+      const t = setTowerTargeting(g, APP.selectedId, strategy);
+      if (!t) return null;
+      appConsumeEvents(); appSaveRun(); appSyncBattleDom(true);
+      return { tower: t.id, targeting: t.targeting };
+    },
     specState() {
       const p = APP.profile, g = APP.g;
       return {

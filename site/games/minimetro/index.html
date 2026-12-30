@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 模拟地铁 1.10.0 无障碍与存档版。版本沿革：MINI METRO · 1.7.0 票根车库版 / 1.8.0 音频叙事版 / 1.9.0 八城星章版 / 1.10.0 无障碍与存档版 -->
+<!-- 模拟地铁 1.11.0 调度微操版。版本沿革：MINI METRO · 1.7.0 票根车库版 / 1.8.0 音频叙事版 / 1.9.0 八城星章版 / 1.10.0 无障碍与存档版 / 1.11.0 调度微操版 -->
 <html lang="zh-CN">
 <head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><script src="../../game-host.js"></script>
   <meta charset="utf-8">
@@ -4070,6 +4070,128 @@ html.reduce-motion .g-particle { display: none !important; }
   height: max(100%, 44px);
   transform: translate(-50%, -50%);
 }
+
+
+/* =====================================================================
+   1.11.0 调度微操版：升级重抽按钮 / 线路条（小号信息标签 + ≥44px 行动按钮）
+   ===================================================================== */
+.upgrade-foot-row {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+.overlay .reroll-btn {
+  min-height: 44px;
+  padding: 8px 16px;
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+.overlay .reroll-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+#line-strip {
+  z-index: 58;
+  align-items: flex-end;
+  padding: 8px;
+  padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+}
+#line-strip .card.line-strip-card {
+  width: min(460px, 100%);
+  max-height: calc(100% - 8px);
+  overflow: hidden;
+  padding: 0;
+  border-radius: 18px;
+  box-shadow: 4px 4px 0 var(--ink);
+  border-top: 5px solid var(--c, var(--ink));
+}
+#line-strip .modal-head {
+  padding: 8px 12px 4px;
+}
+#line-strip .modal-head h2 {
+  margin: 2px 0 0;
+  font-size: 19px;
+  line-height: 1.14;
+}
+#line-strip .modal-head .sub {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  line-height: 1.3;
+  color: var(--ink-soft);
+}
+#line-strip .modal-content {
+  padding: 4px 12px 6px;
+  overflow-y: visible;
+}
+#line-strip .modal-foot {
+  padding: 6px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px dashed var(--line);
+}
+.line-strip-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 2px 0 6px;
+}
+.line-strip-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 2px;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  font-size: 11.5px;
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.line-strip-tag i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--c, var(--ink));
+}
+.line-strip-tag[data-tag="line"] {
+  color: var(--ink);
+}
+.line-strip-hint {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+.line-strip-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  margin-top: 0;
+}
+.line-strip-actions button {
+  min-height: 48px;
+}
+@media (max-height: 420px) {
+  #line-strip .modal-head h2 { font-size: 16px; }
+  #line-strip .modal-head .sub { font-size: 10.5px; }
+  #line-strip .modal-head { padding: 6px 10px 2px; }
+  #line-strip .modal-content { padding: 2px 10px 4px; }
+  #line-strip .modal-foot { padding: 4px 10px 6px; }
+  .line-strip-tags { margin: 1px 0 4px; gap: 2px 8px; }
+  .line-strip-tag { font-size: 11px; }
+  .line-strip-hint { font-size: 10.5px; line-height: 1.3; }
+  .upgrade-foot-row { margin-top: 2px; }
+  .overlay .reroll-btn { padding: 6px 12px; font-size: 12px; }
+}
 </style>
 </head>
 <body>
@@ -4119,7 +4241,7 @@ html.reduce-motion .g-particle { display: none !important; }
             <svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#f2efe6"/><path d="M8 46 L26 16 L40 38 L56 20" fill="none" stroke="#e2402f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="46" r="6" fill="#fbfaf5" stroke="#20242a" stroke-width="4"/><circle cx="26" cy="16" r="5" fill="#fbfaf5" stroke="#20242a" stroke-width="3.4"/><circle cx="56" cy="20" r="6" fill="#fbfaf5" stroke="#20242a" stroke-width="4"/></svg>
           </span>
           <div class="home-titles">
-            <p class="eyebrow">MINI METRO · 1.10.0</p>
+            <p class="eyebrow">MINI METRO · 1.11.0</p>
             <h1 id="home-title">模拟地铁</h1>
             <p class="home-tagline">连起线路，把同形状的乘客送到目的地</p>
           </div>
@@ -4142,7 +4264,7 @@ html.reduce-motion .g-particle { display: none !important; }
         <div class="home-actions home-secondary">
           <button id="btn-daily-home" class="menu-btn" type="button"><b>每日挑战</b><small>固定种子 · 今日变体</small></button>
           <button id="btn-help-home" class="menu-btn" type="button"><b>玩法图鉴</b><small>规则 · 乘客 · 车站</small></button>
-          <button id="btn-stats" class="menu-btn" type="button"><b>统计与成就</b><small>纪录 · 21 枚徽章</small></button>
+          <button id="btn-stats" class="menu-btn" type="button"><b>统计与成就</b><small>纪录 · 22 枚徽章</small></button>
           <button id="btn-garage-home" class="menu-btn" type="button"><b>车库</b><small>票根 · 涂装 · 规则挑战</small></button>
           <button id="btn-settings-home" class="menu-btn" type="button"><b>设置</b><small>音效 · 无障碍 · 存档</small></button>
         </div>
@@ -4212,7 +4334,7 @@ html.reduce-motion .g-particle { display: none !important; }
       <div class="page-content stats-content">
         <div id="stats-summary" class="stats-grid"></div>
         <div id="stats-cities" class="stats-cities"></div>
-        <p class="ach-head">成就 <b id="ach-count">0/21</b></p>
+        <p class="ach-head">成就 <b id="ach-count">0/22</b></p>
         <div id="achievement-list" class="ach-list"></div>
       </div>
       <div class="page-foot">
@@ -4379,6 +4501,9 @@ html.reduce-motion .g-particle { display: none !important; }
       </div>
       <div class="modal-foot">
         <p id="upgrade-odds" class="tier-odds"></p>
+        <div class="upgrade-foot-row">
+          <button id="btn-upgrade-reroll" class="ghost reroll-btn" type="button">↻ 重抽（剩 2 次）</button>
+        </div>
       </div>
     </div>
   </section>
@@ -4408,6 +4533,7 @@ html.reduce-motion .g-particle { display: none !important; }
           <li><b>连线</b>：从任意车站拖到另一座车站即新建彩色线路（初始 3 条，每周升级可加）。</li>
           <li><b>改线</b>：拖线路<b>端点</b>到新车站＝延伸（拖拽中端点站保留可见，候选线路为 A-B-C）；拖到空白处松手＝取下端点（两站线拆完即删除）；把端点拖到线路另一端＝<b>闭合为环线</b>（列车单向循环，再拖出来即断开）。</li>
           <li><b>插入中间站</b>：按住线路<b>中间的一段线</b>拖到某座未在该线上的车站 C＝把 C 插入两端之间（A-B → A-C-B）；按住线路上的<b>中间站</b>拖到新站＝把新站加在该站旁边。</li>
+          <li><b>线路微操（1.11.0）</b>：点击或长按已建线路打开「线路条」，用小号信息标签查看线路符号/车站数/乘客数/列车数，按<b>反向运行</b>（环线为顺时针/逆时针切换）让全线列车立即掉头；普通线在两端仍会自然折返，微操结果写入断点续玩。右键线路仍可打开完整线路详情。</li>
           <li><b>撤销</b>：右上角 ↶ 或键盘 <b>Z</b> 撤销上一步改线，误删线路也能恢复。</li>
         </ul>
         <ul class="rules help-page" data-help-page="rules" hidden>
@@ -4430,6 +4556,7 @@ html.reduce-motion .g-particle { display: none !important; }
         </ul>
         <ul class="rules help-page" data-help-page="meta" hidden>
           <li><b>每周升级</b>（三选一，带等阶）：新线路 / 新车头 / 车厢 / 桥梁 / 站台扩容 / 列车提速 / <b>换乘枢纽</b> / <b>快车</b>。白阶为基础效果；绿/蓝小幅加成；<b>紫+ 主效果强化并附带额外加成</b>（分数、桥隧、候车上限、提速，彩阶额外加开列车）。</li>
+          <li><b>升级重抽（1.11.0）</b>：每周升级界面可点「重抽」，每局 2 次免费，重新抽取 3 个升级选项（保持等阶与票根规则、不重耗周数，次数写入断点续玩）；次数耗尽按钮禁用显示剩 0 次。首次重抽并在该周完成运营合同解锁成就「妙手调度」。</li>
           <li><b>每周运营合同</b>（三选一，持续本周，带等阶）：<b>赶时间专线</b> / <b>平安运营</b>（第 1 周必含白阶平安，撑到周末下周桥隧 +1）/ <b>环线循环</b> / <b>游客服务</b>；等阶越高目标越高、奖励越强（绿/蓝奖金 ×1.3/×1.7，紫/金/红额外送桥隧）。彩阶为独有<b>奇迹庆典</b>：送达 24 位乘客 → 奖金 +120 分、下周桥隧 +2、全员提速 +10%。左上角「合同」栏实时显示进度，完成有飘字、粒子与音效。</li>
           <li><b>连送 Combo / 狂热</b>：3.2 秒内连续送达不断档即可累积连送；每 10 连触发庆祝反馈，20 连（及 40/60…）触发 4.5 秒「狂热」全体提速 ×1.22，达到 30 连额外 +10 分，断档即清零。</li>
           <li><b>票根与车库（1.7.0）</b>：每局结算按送达 / 周数 / 新纪录 / 合同 / 每日首胜 / 首次成就发放票根，用于车库购买 7 阶涂装（改变纸面主题、线路描边与列车外观）和 4 种规则玩法：「施工变体」随机封站与临时改线、「无尽运营」周结算不暂停并自动升级、「限时早高峰」固定 90 秒冲送达、群岛专属「潮汐运营」涨潮时地铁停航仅轮渡可航行（解锁「群岛领航」成就可免费获得）。规则需在车库或出发前「切换规则」中启用，各自记录最佳。</li>
@@ -4442,7 +4569,7 @@ html.reduce-motion .g-particle { display: none !important; }
           <li><b>乘客个体等阶与每周宝箱</b>：每位乘客生成时额外抽个体等阶——绿常客耐心 ×1.2、蓝熟客 +1 分、紫贵宾 +1 分且连送 +1、金阶贵宾 +3 分且连送 +1、红阶要客 +5 分且连送 +2、彩阶之星 +8 分且连送 +3、合同进度 ×2；紫+ 为稀有乘客，图中带等阶色环并在乘车详情/车站详情/结算显示。每周结束开启结算宝箱，按等阶掉落 +3～+70 分与幸运（提升后续等阶概率）。</li>
         </ul>
         <div class="help-page" data-help-page="legend" hidden>
-          <p class="legend-hint">长按 / 点击下方图例或游戏中的车站、乘客、轨道、HUD 图标可查看详情（电脑端也可右键 / 悬停）。</p>
+          <p class="legend-hint">长按 / 点击下方图例或游戏中的车站、乘客、HUD 图标可查看详情（电脑端也可右键 / 悬停）；点击或长按已建线路打开线路条反向运行，右键线路段查看完整线路详情。</p>
           <div id="metro-legend" class="metro-legend" aria-label="乘客与车站图例（长按或点击查看详情）"></div>
         </div>
         <div class="help-page story-page" data-help-page="story" hidden>
@@ -4547,6 +4674,27 @@ html.reduce-motion .g-particle { display: none !important; }
       <button id="btn-guide-skip" class="ghost guide-skip" type="button">跳过引导</button>
     </div>
   </div>
+
+  <!-- 1.11.0 线路条：点击/长按线路打开；小号信息标签 + ≥44px 行动按钮「反向运行/顺逆时针切换」 -->
+  <section id="line-strip" class="overlay modal line-strip-modal" hidden aria-labelledby="line-strip-title">
+    <div class="card line-strip-card modal-card" role="dialog" aria-modal="false">
+      <div class="modal-head">
+        <p class="eyebrow">线路条 · 微操调度</p>
+        <h2 id="line-strip-title">红线 ▲</h2>
+        <p id="line-strip-sub" class="sub"></p>
+      </div>
+      <div class="modal-content">
+        <div id="line-strip-tags" class="line-strip-tags" aria-label="线路信息"></div>
+        <p id="line-strip-hint" class="line-strip-hint"></p>
+      </div>
+      <div class="modal-foot">
+        <div class="actions line-strip-actions">
+          <button id="btn-line-reverse" class="primary" type="button">⇄ 反向运行</button>
+          <button id="btn-line-strip-close" class="ghost" type="button">关闭</button>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- 统一详情卡（1.3.1）：长按 / 右键 / 悬停 / 点击图例；头部关闭固定，仅中部内容可滚动 -->
   <section id="detail" class="overlay modal detail-modal" hidden aria-labelledby="detail-title">
@@ -5524,6 +5672,7 @@ const ACHIEVEMENTS = [
   },
   { id: 'hub_2', name: '枢纽规划', desc: '一局中设立 2 个换乘枢纽', icon: '🏗️', test: (p, r) => !!r && r.flags.hubPicks >= 2 },
   { id: 'express_2', name: '快车时代', desc: '一局中开出 2 条快车线路', icon: '⚡', test: (p, r) => !!r && r.flags.expressPicks >= 2 },
+  { id: 'reroll_win', name: '妙手调度', desc: '重抽一次每周升级并在该周完成运营合同', icon: '🎯', test: (p, r) => !!(r && r.flags && r.flags.rerollWon) },
   { id: 'daily_first', name: '每日打卡', desc: '完成 1 次每日挑战', icon: '📆', test: (p) => p.daily.totalRuns >= 1 },
   { id: 'daily_3', name: '三日连乘', desc: '每日挑战连续 3 天', icon: '🔥', test: (p) => p.daily.streak >= 3 },
   { id: 'harbor_100', name: '河港舵手', desc: '河港单局送达 100 位乘客', icon: '⛴️', test: (p) => p.cities.harbor.best >= 100 },
@@ -5537,7 +5686,7 @@ const ACHIEVEMENTS = [
 
 // ---------- 1.7.0 票根（fare）与车库 / 线路纪念册（局外成长） ----------
 
-const VERSION = '1.10.0';
+const VERSION = '1.11.0';
 
 // 票根结算规则（每局结算发放，首局送达 >0 即可获得）：
 // 基础 = 送达>0 ? 1 + floor(送达/10) : 0；周数 = (周数-1)*2；新纪录 +5；合同完成 ×3；
@@ -6224,10 +6373,24 @@ function restoreRun(snapshot) {
   if (!Array.isArray(g.undo)) g.undo = [];
   if (!Array.isArray(g.chests)) g.chests = [];
   if (!Array.isArray(g.pendingUpgrades)) g.pendingUpgrades = [];
+  // 1.11.0 旧档迁移：缺少重抽字段的 1.10.0 及更早快照补满免费次数/序号，不丢已有局内进度
+  if (g.rerollLeft == null) g.rerollLeft = UPGRADE_REROLLS;
+  else {
+    const rl = Number(g.rerollLeft);
+    g.rerollLeft = Number.isFinite(rl) && rl >= 0 ? Math.floor(rl) : UPGRADE_REROLLS;
+  }
+  if (g.rerollSerial == null || !Number.isFinite(Number(g.rerollSerial))) g.rerollSerial = 0;
+  if (g.rerollWeek == null || !Number.isFinite(Number(g.rerollWeek))) g.rerollWeek = 0;
   if (!g.combo) g.combo = { count: 0, timer: 0, best: 0 };
   if (!g.frenzy) g.frenzy = { t: 0, level: 0 };
   if (!g.runFlags) g.runFlags = { rareByTier: {}, bestTier: 'white', tierContracts: {}, tierUpgrades: {} };
   if (!g.runFlags.rareByTier) g.runFlags.rareByTier = {};
+  if (g.runFlags.rerolls == null) g.runFlags.rerolls = 0;
+  if (g.runFlags.rerollWon == null) g.runFlags.rerollWon = false;
+  if (g.runFlags.microReversals == null) g.runFlags.microReversals = 0;
+  for (const l of g.lines) {
+    if (typeof l.reversed !== 'boolean') l.reversed = !!(l.trains && l.trains[0] && l.trains[0].dir < 0);
+  }
   g.scale = Math.min(1.6, Math.max(0.62, Math.sqrt((g.W * g.H) / (1000 * 640))));
   g.trainSpeed = RULES.trainSpeed * g.scale;
   if (g.phase === 'playing') g.phase = 'paused';
@@ -6948,6 +7111,9 @@ function createGame(seed = 1, W = 1000, H = 640, best = 0, opts = {}) {
     effects: [],
     events: [],
     pendingUpgrades: [],
+    rerollLeft: UPGRADE_REROLLS,
+    rerollSerial: 0,
+    rerollWeek: 0,
     failStation: null,
     undo: [],
     seenShapes: new Set(['circle', 'triangle', 'square']),
@@ -6976,6 +7142,9 @@ function createGame(seed = 1, W = 1000, H = 640, best = 0, opts = {}) {
       linesPeak: 0,
       maxOvercrowd: 0,
       maxQueue: 0,
+      rerolls: 0,
+      rerollWon: false,
+      microReversals: 0,
       goalReached: false,
       rewardBonus: 0,
       comboBest: 0,
@@ -7234,6 +7403,7 @@ function completeContract(g, x, y, opts = {}) {
   if (!def) return false;
   c.done = true;
   c.progress = c.goal;
+  if (g.rerollWeek && g.rerollWeek === g.week && g.runFlags) g.runFlags.rerollWon = true;
   g.contractsDone = (g.contractsDone || 0) + 1;
   g.runFlags.contractsDone = (g.runFlags.contractsDone || 0) + 1;
   noteTier(g, c.tier);
@@ -7836,8 +8006,38 @@ function updateTrain(g, line, tr, dt) {
   const eps = 1e-7;
   let budget = g.trainSpeed * g.speedMult * cityLineSpeed(g, line) * frenzyMult(g) * dt;
   let guard = 0;
+  if (line.loop && tr.dir < 0) {
+    // 1.11.0 线路微操反向：环线逆时针循环（p 递减，p 始终归一化到 [0, n)）
+    while (budget > 1e-9 && guard++ < 8) {
+      const p = ((tr.p % n) + n) % n;
+      let target = Math.ceil(p - eps) - 1;
+      let tCoord = target;
+      if (target < 0) {
+        target = n - 1;
+        tCoord = -1;
+      }
+      const a = g.stations[ids[target]];
+      const b = g.stations[ids[(target + 1) % n]];
+      const segLen = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+      const need = (p - tCoord) * segLen;
+      if (budget < need) {
+        tr.p = (((p - budget / segLen) % n) + n) % n;
+        budget = 0;
+      } else {
+        budget -= need;
+        const st = g.stations[ids[target]];
+        tr.p = target;
+        tr.lastStopId = st.id;
+        tr.dwell = RULES.dwell;
+        exchange(g, line, tr, st);
+        if (target === n - 1) onLoopLap(g, line, st);
+        break;
+      }
+    }
+    return;
+  }
   if (line.loop) {
-    // 环线：单向循环，p ∈ [0, n)，p=整数时停靠站点 (p mod n)
+    // 环线：单向循环，p ∈ [0, n)，p=整数时停靠站点 (p mod n)；保持 1.10.0 原计算路径（自动玩家输出逐字节一致）
     tr.dir = 1;
     while (budget > 1e-9 && guard++ < 8) {
       let i = Math.floor(tr.p);
@@ -7924,7 +8124,7 @@ function trainPose(g, line, tr) {
     const b = g.stations[ids[(i + 1) % n]];
     const dx = b.x - a.x;
     const dy = b.y - a.y;
-    return { x: a.x + dx * t, y: a.y + dy * t, angle: Math.atan2(dy, dx), seg: i, t };
+    return { x: a.x + dx * t, y: a.y + dy * t, angle: Math.atan2(dy, dx) + (tr.dir < 0 ? Math.PI : 0), seg: i, t };
   }
   const p = Math.min(Math.max(tr.p, 0), n - 1);
   const i = Math.min(Math.floor(p), n - 2);
@@ -8031,7 +8231,23 @@ function makeUpgradeOption(key, tier = 'white') {
   };
 }
 
-function rollUpgrades(g) {
+// 1.11.0：每局免费重抽次数（写入局内快照）；重抽保持等阶权重规则，用种子/周/重抽序号哈希抽取，
+// 不消耗 g.rng（避免影响后续乘客/站点序列）。
+const UPGRADE_REROLLS = 2;
+
+function hashWeightedPick(g, pool, salt) {
+  let total = 0;
+  for (const [, w] of pool) total += w;
+  let r = hashUnit((g && g.seed) || 1, ((g && g.week) || 1) * 131 + 7, salt) * total;
+  for (const [key, w] of pool) {
+    r -= w;
+    if (r <= 0) return key;
+  }
+  return pool[pool.length - 1][0];
+}
+
+function rollUpgrades(g, serial = 0) {
+  const serialN = Math.max(0, Math.floor(Number(serial) || 0));
   const pool = [];
   const maxBridges = g.maxBridges || RULES.maxBridges;
   if (g.lineCap < LINE_COLORS.length) pool.push(['line', 3]);
@@ -8049,12 +8265,39 @@ function rollUpgrades(g) {
   while (picks.length < 3 && guard++ < 40) {
     const remaining = pool.filter(([k]) => !picks.includes(k));
     if (!remaining.length) break;
-    picks.push(weightedPick(g, remaining));
+    const idx = picks.length;
+    // serial=0 保持 1.10.0 原抽取路径（weightedPick 消耗 g.rng）逐字节不变
+    picks.push(serialN > 0 ? hashWeightedPick(g, remaining, 7100 + serialN * 131 + idx * 17) : weightedPick(g, remaining));
   }
   return picks.map((k, i) => {
-    const tier = rollTierHash(g, 4000 + i * 97 + k.charCodeAt(0) * 13);
+    const salt = serialN > 0 ? 4000 + serialN * 277 + i * 97 + k.charCodeAt(0) * 13 : 4000 + i * 97 + k.charCodeAt(0) * 13;
+    const tier = rollTierHash(g, salt);
     return makeUpgradeOption(k, tier);
   });
+}
+
+function rerollUpgrades(g) {
+  if (!g || g.phase !== 'upgrade') return { ok: false, reason: 'phase', left: g && g.rerollLeft != null ? g.rerollLeft : 0 };
+  if (!Array.isArray(g.pendingUpgrades) || !g.pendingUpgrades.length) return { ok: false, reason: 'empty', left: g.rerollLeft != null ? g.rerollLeft : 0 };
+  const left = g.rerollLeft != null ? Math.max(0, Math.floor(Number(g.rerollLeft) || 0)) : 0;
+  if (left <= 0) return { ok: false, reason: 'empty', left: 0 };
+  const sig = (opts) => opts.map((o) => `${o.key}:${o.tier || 'white'}`).sort().join('|');
+  const before = sig(g.pendingUpgrades);
+  let serial = Math.max(0, Math.floor(Number(g.rerollSerial) || 0));
+  let next = g.pendingUpgrades;
+  let attempts = 0;
+  do {
+    serial += 1;
+    next = rollUpgrades(g, serial);
+    attempts += 1;
+  } while (next.length && sig(next) === before && attempts < 12);
+  g.rerollSerial = serial;
+  g.rerollLeft = left - 1;
+  g.pendingUpgrades = next;
+  g.rerollWeek = g.week;
+  if (g.runFlags) g.runFlags.rerolls = (g.runFlags.rerolls || 0) + 1;
+  toast(g, `重抽升级：剩余 ${g.rerollLeft} 次`);
+  return { ok: true, left: g.rerollLeft, options: next, changed: sig(next) !== before };
 }
 
 function chooseUpgrade(g, index) {
@@ -8580,6 +8823,7 @@ function snapshotLines(g) {
     mode: l.mode || 'metro',
     carriages: l.carriages,
     express: l.express || 0,
+    reversed: !!l.reversed,
     touched: l.touched,
     trains: l.trains.map((t) => ({
       p: t.p,
@@ -8600,6 +8844,7 @@ function pushUndo(g) {
 function restoreSnapshot(g, snap) {
   g.lines = snap.map((l) => ({
     ...l,
+    reversed: l.reversed != null ? !!l.reversed : !!(l.trains && l.trains[0] && l.trains[0].dir < 0),
     stations: [...l.stations],
     trains: l.trains.map((t) => ({ ...t, passengers: t.passengers.map((p) => ({ ...p })) })),
   }));
@@ -8651,13 +8896,15 @@ function setLineStations(g, line, newStations, loop = false) {
       break;
     }
   }
+  const wasLoop = !!line.loop;
   line.stations = newStations;
   line.loop = !!loop;
   line.touched = ++g.touchCounter;
   const last = newStations.length - 1;
   for (const tr of line.trains) {
     if (line.loop) {
-      tr.dir = 1;
+      // 1.11.0：已反向的环线改线后保持逆时针；新闭合的环线仍从顺时针开始（保持旧行为/自动玩家输出不变）
+      tr.dir = wasLoop ? (tr.dir < 0 ? -1 : 1) : 1;
       tr.p = Math.max(0, Math.min(newStations.length - 1e-6, tr.p + shift));
     } else {
       tr.p = Math.min(last, Math.max(0, tr.p + shift));
@@ -8802,6 +9049,7 @@ function pointerUp(g, x, y) {
       trains: [],
       carriages: 0,
       express: 0,
+      reversed: false,
       touched: ++g.touchCounter,
     };
     g.lines.push(line);
@@ -9083,7 +9331,12 @@ function nextStopOf(g, line, tr) {
   const n = ids.length;
   if (n < 2 || !tr) return null;
   if (line.loop) {
-    const i = Math.floor(((tr.p % n) + n) % n);
+    const p = ((tr.p % n) + n) % n;
+    if (tr.dir < 0) {
+      const idx = (Math.ceil(p - 1e-6) - 1 + n) % n;
+      return g.stations[ids[idx]] || null;
+    }
+    const i = Math.floor(p);
     return g.stations[ids[(i + 1) % n]] || null;
   }
   const p = Math.min(Math.max(tr.p, 0), n - 1);
@@ -9096,6 +9349,58 @@ function nextStopOf(g, line, tr) {
     if (idx < 0) idx = Math.min(n - 1, Math.max(1, Math.ceil(p + 1e-6)));
   }
   return g.stations[ids[Math.max(0, Math.min(n - 1, idx))]] || null;
+}
+
+// 1.11.0 线路微操：线路条（小号信息标签）+ 反向运行
+function lineStripInfo(g, lineId) {
+  const line = g && g.lines ? g.lines.find((l) => l.id === lineId) : null;
+  if (!line) return null;
+  const col = LINE_COLORS[line.colorIndex] || LINE_COLORS[0];
+  const mark = lineMark(line.colorIndex);
+  const n = line.stations.length;
+  const trains = line.trains.length;
+  const passengers = line.trains.reduce((sum, tr) => sum + (tr.passengers ? tr.passengers.length : 0), 0);
+  const reversed = !!(line.trains[0] && line.trains[0].dir < 0);
+  const mode = modeOf(line);
+  const directionText = line.loop ? (reversed ? '逆时针循环' : '顺时针循环') : reversed ? '反向运行' : '正向运行';
+  return {
+    lineId: line.id,
+    colorIndex: line.colorIndex,
+    name: col.name,
+    mark,
+    mode: mode.id,
+    loop: !!line.loop,
+    stations: n,
+    passengers,
+    trains,
+    reversed,
+    directionText,
+    title: `${col.name} ${mark}`,
+    tags: [
+      { kind: 'line', text: `${mark} ${col.name}` },
+      { kind: 'stations', text: `${n} 站` },
+      { kind: 'passengers', text: `${passengers} 乘客` },
+      { kind: 'trains', text: `${trains} ${line.mode === 'ferry' ? '渡船' : '列车'}` },
+    ],
+  };
+}
+
+// 反向运行：普通线翻转所有列车当前行进方向；环线在顺时针/逆时针间切换。
+// 真实改变 updateTrain 运行方向，列车 dir 随断点续玩快照与撤销快照保存。
+function reverseLine(g, lineId) {
+  if (!g || (g.phase !== 'playing' && g.phase !== 'paused')) return { ok: false, reason: 'phase' };
+  const line = g.lines && g.lines.find((l) => l.id === lineId);
+  if (!line || !Array.isArray(line.trains) || !line.trains.length) return { ok: false, reason: 'line' };
+  for (const tr of line.trains) {
+    tr.dir = tr.dir >= 0 ? -1 : 1;
+    tr.dwell = 0;
+  }
+  line.reversed = line.trains[0].dir < 0;
+  line.touched = ++g.touchCounter;
+  if (!g.runFlags) g.runFlags = {};
+  g.runFlags.microReversals = (g.runFlags.microReversals || 0) + 1;
+  toast(g, `${(LINE_COLORS[line.colorIndex] || LINE_COLORS[0]).name}已${line.reversed ? '反向运行' : '恢复正向运行'}`);
+  return { ok: true, lineId: line.id, reversed: line.reversed, dir: line.trains[0].dir };
 }
 
 function lineDetail(g, lineId) {
@@ -9115,6 +9420,16 @@ function lineDetail(g, lineId) {
   const rows = [
     row('线路', `${col.name}${mark} · ${mode.name}${line.mode === 'ferry' ? '航线' : ''}（编号符号 ${mark}）`),
     row('站点', `${n} 站${line.loop ? ' · 环线（单向循环）' : ' · 普通线（往返折返）'}`),
+    row(
+      '运行方向',
+      line.loop
+        ? tr && tr.dir < 0
+          ? '逆时针循环（已反向；可在线路条切换）'
+          : '顺时针循环（可在线路条反向）'
+        : tr && tr.dir < 0
+          ? '反向运行中（可在线路条切回正向）'
+          : '正向运行中（可在线路条反向）',
+    ),
     row('走向', stations.map((s) => SHAPE_NAMES[s.shape] || s.shape).join(' → ') + (line.loop ? ' → 回到起点' : '')),
     row('列车', line.mode === 'ferry' ? `${line.trains.length} 艘渡船 · 满载 ${cap} 人` : `${line.trains.length} 列 · 车厢 ${line.carriages} 节 · 满载 ${cap} 人`),
     row('快线', express ? `已叠加 ${express} 级 · 速度 ×${lineSpeedMult(line).toFixed(2)}（同线最多 ×1.6）` : '未开行快车（升级可选「快车」+20%）'),
@@ -11075,7 +11390,7 @@ const CITY_GUIDES = {
 const GUIDE_STEPS = [
   { id: 'draw', text: '从一座站点按住，拖出一条线路' },
   { id: 'connect', text: '接上第二个站点，松开手指' },
-  { id: 'upgrade', text: '撑到周末，用升级应对新站点' },
+  { id: 'upgrade', text: '撑到周末，用升级应对新站点，不满意可重抽' },
 ];
 
 const GUIDE_REWARD = 5;
@@ -12031,6 +12346,7 @@ const ui = {
   revealText: el('reveal-text'),
   contractOdds: el('contract-odds'),
   upgradeOdds: el('upgrade-odds'),
+  btnUpgradeReroll: el('btn-upgrade-reroll'),
   paused: el('paused'),
   btnPause: el('btn-pause'),
   btnRestart: el('btn-restart'),
@@ -12124,6 +12440,13 @@ const ui = {
   detailRows: el('detail-rows'),
   detailLinks: el('detail-links'),
   detailClose: el('detail-close'),
+  lineStrip: el('line-strip'),
+  lineStripTitle: el('line-strip-title'),
+  lineStripSub: el('line-strip-sub'),
+  lineStripTags: el('line-strip-tags'),
+  lineStripHint: el('line-strip-hint'),
+  btnLineReverse: el('btn-line-reverse'),
+  btnLineStripClose: el('btn-line-strip-close'),
   metroLegend: el('metro-legend'),
   comboChip: el('combo-chip'),
   comboLabel: el('combo-label'),
@@ -12493,8 +12816,10 @@ const ACH_ICONS = {
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5"/><circle cx="12" cy="12" r="2.2"/></svg>',
   neon_100:
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V8l4-3v16M20 21V6l-4-2v17"/><path d="M2 21h20M10 21v-8h4v8"/><path d="M7 10h1M7 13h1M7 16h1M16 9h1M16 12h1M16 15h1"/></svg>',
+  reroll_win:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h4l8 10h4M4 17h4l2-2.5M14 9.5L16 7"/><path d="M16 4l4 3-4 3M16 14l4 3-4 3"/><circle cx="12" cy="12" r="2.2"/></svg>',
 };
-const ACH_HUES = [8, 22, 38, 48, 74, 96, 120, 150, 174, 196, 214, 232, 258, 282, 310, 338, 186, 112, 42, 204, 292];
+const ACH_HUES = [8, 22, 38, 48, 74, 96, 120, 150, 174, 196, 214, 232, 258, 282, 310, 338, 186, 112, 42, 204, 292, 326];
 const CONTRACT_ICONS = { rush: '急', safe: '安', loop: '环', tourist: '游' };
 
 const STAT_ICONS = {
@@ -12639,6 +12964,7 @@ function resumeSavedRun() {
   }
   homeOpen = false;
   contractOpen = false;
+  resetLineStrip();
   hideOverlay(ui.home);
   hideOverlay(ui.cities);
   hideOverlay(ui.daily);
@@ -12721,6 +13047,10 @@ let suppressClickUntil = 0;
 let detailOpen = false;
 let detailWasPlaying = false;
 let currentDetail = null;
+// 1.11.0 线路条状态
+let lineStripOpen = false;
+let stripLineId = null;
+let stripWasPlaying = false;
 // 1.8.0 叙事 / 引导 / 音频场景状态
 let storyOpen = false;
 let storyMode = '';
@@ -12759,6 +13089,7 @@ function randomSeed() {
 }
 
 function newGame(opts = {}) {
+  resetLineStrip();
   const city = CITIES[opts.city] ? opts.city : (CITIES[currentMode.city] ? currentMode.city : 'plains');
   const isDaily = opts.daily !== undefined ? !!opts.daily : false;
   const info = isDaily ? dailyChallenge(opts.dateKey || dateKeyOf(new Date())) : null;
@@ -12956,6 +13287,7 @@ function closeCities() {
 }
 
 function openHome() {
+  resetLineStrip();
   if (game && game.phase === 'playing') pause(game);
   homeOpen = true;
   contractOpen = false;
@@ -13767,7 +14099,7 @@ function updateGuideUI() {
   const st = GUIDE_STEPS[idx] || GUIDE_STEPS[0];
   if (ui.guideStep) ui.guideStep.textContent = `首局引导 ${idx + 1}/${GUIDE_STEPS.length}`;
   if (ui.guideText) ui.guideText.textContent = st.text;
-  if (ui.guideReward) ui.guideReward.textContent = `完成奖励：票根 +${GUIDE_REWARD}`;
+  if (ui.guideReward) ui.guideReward.textContent = `完成奖励：票根 +${GUIDE_REWARD} · 升级可重抽`;
   let rect = null;
   if (guide.step === 0 || guide.step === 1) {
     const station = game.stations[guide.step === 0 ? 0 : 1] || game.stations[0];
@@ -13918,7 +14250,7 @@ canvas.addEventListener('pointerdown', (e) => {
   const started = pointerDown(game, p.x, p.y);
   if (started && game.drag && game.drag.mode !== 'inert') sfx.play('drag');
   // 1.3.1：按住不动 450ms 弹详情；移动 >8px 则取消长按计时、照常拖线
-  pressStart(press, e.clientX, e.clientY, performance.now(), detailPayloadAt(game, p.x, p.y));
+  pressStart(press, e.clientX, e.clientY, performance.now(), pressPayloadAt(game, p.x, p.y));
   e.preventDefault();
 });
 
@@ -13945,9 +14277,14 @@ function endPointer(e) {
   const p = toWorld(e.clientX, e.clientY);
   pointerMove(game, p.x, p.y);
   const ev = game.drag && game.drag.eval ? { kind: game.drag.eval.kind, valid: game.drag.eval.valid } : null;
-  if (pointerUp(game, p.x, p.y) && ev && ev.valid) {
+  const tapHit = pe.click ? hitAt(game, p.x, p.y, 22 / Math.max(0.3, view.scale || 1)) : null;
+  const changed = pointerUp(game, p.x, p.y);
+  if (changed && ev && ev.valid) {
     sfx.play(ev.kind === 'shorten' ? 'detach' : 'connect');
     if (ev.kind === 'create') sfx.play('station');
+  } else if (!changed && pe.click && tapHit && tapHit.kind === 'line' && game.phase === 'playing') {
+    // 1.11.0：轻点已建线路打开线路条（不误触改线）
+    openLineStrip(tapHit.lineId);
   } else if (ev && ev.valid === false && ev.kind && ev.kind !== 'noop' && ev.kind !== 'idle') {
     sfx.play('error');
   }
@@ -13972,6 +14309,14 @@ function detailPayloadAt(g, x, y) {
   if (hit.kind === 'station') return stationDetail(g, hit.stationId);
   if (hit.kind === 'line') return lineDetail(g, hit.lineId);
   return null;
+}
+
+// 画布长按/点击线路：打开线路条；其他目标仍打开详情卡
+function pressPayloadAt(g, x, y) {
+  const minR = 22 / Math.max(0.3, view.scale || 1);
+  const hit = hitAt(g, x, y, minR);
+  if (hit && hit.kind === 'line') return { __lineStrip: true, lineId: hit.lineId };
+  return detailPayloadAt(g, x, y);
 }
 
 function renderDetail(d) {
@@ -14020,6 +14365,63 @@ function closeDetail() {
   currentDetail = null;
   if (detailWasPlaying && game && game.phase === 'paused' && !homeOpen && ui.help.hidden && ui.daily.hidden && ui.stats.hidden) resume(game);
   detailWasPlaying = false;
+  render();
+  syncUI();
+  return true;
+}
+
+// ---------- 1.11.0 线路条：点击/长按线路打开，反向运行微操 ----------
+
+function resetLineStrip() {
+  if (ui.lineStrip) {
+    ui.lineStrip.hidden = true;
+    ui.lineStrip.classList.remove('entering', 'leaving');
+  }
+  lineStripOpen = false;
+  stripLineId = null;
+  stripWasPlaying = false;
+}
+
+function renderLineStrip() {
+  if (!ui.lineStrip || !game || stripLineId == null) return;
+  const info = lineStripInfo(game, stripLineId);
+  if (!info) return;
+  const col = LINE_COLORS[info.colorIndex] || LINE_COLORS[0];
+  ui.lineStripTitle.textContent = info.title;
+  ui.lineStripSub.textContent = `${info.mode === 'ferry' ? '轮渡航线' : '地铁线路'} · ${info.loop ? '环线' : '普通线'} · ${info.directionText}`;
+  ui.lineStripTags.innerHTML = info.tags
+    .map((t) => `<span class="line-strip-tag" data-tag="${t.kind}"><i aria-hidden="true"></i>${t.text}</span>`)
+    .join('');
+  ui.lineStripHint.textContent = info.loop
+    ? '环线：点击「顺/逆时针切换」改变全线列车绕行方向，立即生效并写入断点续玩。'
+    : '点击「反向运行」让全线列车掉头，立即生效并写入断点续玩（两端仍会自然折返）。';
+  ui.btnLineReverse.textContent = info.loop ? '⇄ 顺/逆时针切换' : '⇄ 反向运行';
+  ui.btnLineReverse.dataset.dir = info.reversed ? 'reverse' : 'forward';
+  ui.lineStrip.style.setProperty('--c', col.hex);
+}
+
+function openLineStrip(lineId) {
+  if (!game || homeOpen || game.phase !== 'playing') return false;
+  if (!lineStripInfo(game, lineId)) return false;
+  lineStripOpen = true;
+  stripLineId = lineId;
+  stripWasPlaying = true;
+  pause(game);
+  pointerCancel(game);
+  renderLineStrip();
+  showOverlay(ui.lineStrip);
+  render();
+  syncUI();
+  return true;
+}
+
+function closeLineStrip() {
+  if (!ui.lineStrip || ui.lineStrip.hidden) return false;
+  hideOverlay(ui.lineStrip);
+  lineStripOpen = false;
+  stripLineId = null;
+  if (stripWasPlaying && game && game.phase === 'paused' && !homeOpen && ui.help.hidden && ui.daily.hidden && ui.stats.hidden && ui.settings.hidden && ui.cities.hidden) resume(game);
+  stripWasPlaying = false;
   render();
   syncUI();
   return true;
@@ -14171,6 +14573,33 @@ if (ui.detail) {
     if (d) renderDetail(d);
   });
 }
+if (ui.btnUpgradeReroll) {
+  ui.btnUpgradeReroll.addEventListener('click', () => {
+    if (performance.now() < suppressClickUntil) return;
+    rerollUpgradeWithSfx();
+  });
+}
+if (ui.lineStrip) {
+  ui.lineStrip.addEventListener('click', (e) => {
+    if (e.target === ui.lineStrip) closeLineStrip();
+  });
+  if (ui.btnLineStripClose) ui.btnLineStripClose.addEventListener('click', () => closeLineStrip());
+  if (ui.btnLineReverse) {
+    ui.btnLineReverse.addEventListener('click', () => {
+      if (!game || stripLineId == null) return;
+      const res = reverseLine(game, stripLineId);
+      if (!res.ok) {
+        sfx.play('error');
+        return;
+      }
+      sfx.play('confirm');
+      renderLineStrip();
+      saveRunNow();
+      render();
+      syncUI();
+    });
+  }
+}
 
 // ---------- 键盘 ----------
 
@@ -14186,6 +14615,13 @@ window.addEventListener('keydown', (e) => {
   if (ui.detail && !ui.detail.hidden) {
     if (e.code === 'Escape' || e.code === 'Enter') {
       closeDetail();
+      e.preventDefault();
+    }
+    return;
+  }
+  if (ui.lineStrip && !ui.lineStrip.hidden) {
+    if (e.code === 'Escape' || e.code === 'Enter') {
+      closeLineStrip();
       e.preventDefault();
     }
     return;
@@ -14755,6 +15191,38 @@ function chooseUpgradeWithSfx(g, index) {
   return ok;
 }
 
+function upgradeKeyOf(g) {
+  return `${g.week}|${g.rerollSerial || 0}|${g.pendingUpgrades.map((o) => `${o.key}:${o.tier || 'white'}`).join(',')}`;
+}
+
+function syncRerollButton() {
+  if (!ui.btnUpgradeReroll) return;
+  const left = game && game.rerollLeft != null ? Math.max(0, Math.floor(Number(game.rerollLeft) || 0)) : UPGRADE_REROLLS;
+  ui.btnUpgradeReroll.textContent = `↻ 重抽（剩 ${left} 次）`;
+  ui.btnUpgradeReroll.disabled = left <= 0;
+  ui.btnUpgradeReroll.setAttribute('aria-disabled', left <= 0 ? 'true' : 'false');
+  ui.btnUpgradeReroll.dataset.left = String(left);
+}
+
+function rerollUpgradeWithSfx() {
+  if (!game || game.phase !== 'upgrade') return false;
+  const res = rerollUpgrades(game);
+  if (!res.ok) {
+    sfx.play('error');
+    syncRerollButton();
+    return false;
+  }
+  sfx.play('confirm');
+  upgradeKey = upgradeKeyOf(game);
+  lastUpgradeReveal = '';
+  buildUpgrade();
+  syncRerollButton();
+  saveRunNow();
+  render();
+  syncUI();
+  return true;
+}
+
 // ---------- 界面同步 ----------
 
 let lastUpgradeReveal = '';
@@ -14789,8 +15257,9 @@ function buildUpgrade() {
     bindTrigger(btn, () => upgradeDetail(game, opt));
     ui.upgradeOptions.appendChild(btn);
   });
+  syncRerollButton();
   const top = g.pendingUpgrades.reduce((best, o) => (tierRank(o.tier) > tierRank(best.tier) ? o : best), g.pendingUpgrades[0] || { tier: 'white' });
-  const key = `${g.week}|${top.tier}|${top.key}`;
+  const key = `${g.week}|${g.rerollSerial || 0}|${top.tier}|${top.key}`;
   if (tierRank(top.tier) >= 5 && key !== lastUpgradeReveal) {
     lastUpgradeReveal = key;
     const td = tierDef(top.tier);
@@ -14941,16 +15410,17 @@ function syncUI() {
   for (const id of [...crowdWarn.keys()]) if (!crowdedNow.has(id)) crowdWarn.delete(id);
   setOverlayHidden(ui.upgrade, phase !== 'upgrade');
   if (phase === 'upgrade') {
-    const key = `${g.week}|${g.pendingUpgrades.map((o) => `${o.key}:${o.tier || 'white'}`).join(',')}`;
+    const key = upgradeKeyOf(g);
     if (key !== upgradeKey) {
       upgradeKey = key;
       buildUpgrade();
       sfx.play('week');
     }
+    syncRerollButton();
   }
   setOverlayHidden(
     ui.paused,
-    phase !== 'paused' || !ui.help.hidden || homeOpen || !ui.daily.hidden || !ui.stats.hidden || !ui.settings.hidden || !ui.cities.hidden || (ui.detail && !ui.detail.hidden),
+    phase !== 'paused' || !ui.help.hidden || homeOpen || !ui.daily.hidden || !ui.stats.hidden || !ui.settings.hidden || !ui.cities.hidden || lineStripOpen || (ui.detail && !ui.detail.hidden),
   );
   setOverlayHidden(ui.over, phase !== 'over' || homeOpen);
   if (phase === 'over') {
@@ -15171,7 +15641,9 @@ function frame(ts) {
       activePointer = null;
       pointerCancel(game);
     }
-    openDetail(payload);
+    if (payload.__lineStrip) {
+      if (game.phase === 'playing') openLineStrip(payload.lineId);
+    } else openDetail(payload);
   }
   render();
   syncUI();
@@ -15283,6 +15755,11 @@ window.__metro = {
   },
   pointClient(x, y) {
     return toClient(x, y);
+  },
+  hitAtClient(clientX, clientY) {
+    if (!game) return null;
+    const p = toWorld(clientX, clientY);
+    return hitAt(game, p.x, p.y, 22 / Math.max(0.3, view.scale || 1));
   },
   dragInfo() {
     return game.drag ? { ...game.drag, eval: game.drag.eval } : null;
@@ -15416,6 +15893,18 @@ window.__metro = {
   },
   lineDetail(id) {
     return lineDetail(game, id);
+  },
+  lineStripInfo(id) {
+    return lineStripInfo(game, id);
+  },
+  openLineStrip(id) {
+    return openLineStrip(id);
+  },
+  closeLineStrip() {
+    return closeLineStrip();
+  },
+  rerollUpgrade() {
+    return rerollUpgradeWithSfx();
   },
   passengerDetail(stationId, pid) {
     return passengerDetail(game, stationId, pid);

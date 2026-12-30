@@ -1155,6 +1155,45 @@ html[data-reduce-motion="1"] .modal:not([hidden]), html[data-reduce-motion="1"] 
 @media (prefers-reduced-motion: reduce) {
   html:not([data-reduce-motion]) *, html:not([data-reduce-motion]) *::before, html:not([data-reduce-motion]) *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
 }
+
+/* ======================================================================
+   1.10.0 玩家操作权：商店锁定（≥44px） + 备战微操（上阵/撤下/出售 ≥44px）
+   ====================================================================== */
+/* 商店锁定：按钮作为商店头部右侧 56×44 凸起标签（伸入棋盘右下留白区，不挤压 5 张商店卡）；
+   HUD 锁定态明确显示「🔒 商店已锁定」徽标 + 商店栏金色描边。 */
+#shopbar { overflow: visible; }
+#shopbar.locked { box-shadow: inset 0 0 0 1.5px var(--gold2); }
+.tip-row { padding-right: 58px; }
+.lock-state { flex: none; height: 14px; line-height: 12px; padding: 0 5px; border: 1px solid var(--gold2); border-radius: 999px; background: #fff3cf; color: #8a5a00; font-size: 8px; font-weight: 800; white-space: nowrap; }
+.lock-btn { position: absolute; right: 4px; top: -27px; width: 56px; height: 44px; min-height: 44px; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border: 1.6px solid var(--ink); border-radius: 9px 9px 6px 6px; background: var(--paper); font-size: 8.5px; font-weight: 800; line-height: 1.05; box-shadow: 1.5px 1.5px 0 var(--ink); z-index: 3; white-space: normal; }
+.lock-btn .lk-ico { font-size: 14px; line-height: 1; }
+.lock-btn .lk-txt { font-size: 8.5px; line-height: 1.05; }
+.lock-btn.on { background: var(--gold); color: var(--ink); box-shadow: 1.5px 1.5px 0 var(--ink); }
+.lock-btn:active { transform: translate(1px, 1px); box-shadow: 0.5px 0.5px 0 var(--ink); }
+.lock-btn:disabled { opacity: 0.5; }
+
+/* 选中棋子面板：信息保持紧凑小字，行动控件（撤下/上阵、出售 +N金）统一 44px 高；详情/技能仍为小号文字链接 */
+.sel-panel { padding-bottom: 62px; }
+.sel-panel .sel-head { height: 16px; flex-wrap: nowrap; gap: 2px; overflow: hidden; margin-bottom: 1px; }
+.sel-panel .sel-head b { font-size: 10.5px; white-space: nowrap; }
+.sel-panel .sel-head .tag { font-size: 7px; padding: 0 3px; line-height: 1.25; white-space: nowrap; }
+.sel-panel .sel-stats { font-size: 7.4px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 1px; }
+.sel-panel .sel-role { font-size: 7.4px; line-height: 1.25; margin-bottom: 1px; }
+.sel-panel .sel-skill { font-size: 7.6px; line-height: 1.2; margin-bottom: 1px; }
+.sel-panel .sel-skill b { font-size: 8.2px; }
+.sel-panel .sel-desc { -webkit-line-clamp: 2; font-size: 7.4px; }
+.sel-panel:has(.sel-awake) .sel-desc, .sel-panel:has(.sel-items) .sel-desc { -webkit-line-clamp: 1; }
+.sel-panel .sel-awake { font-size: 7.4px; line-height: 1.2; -webkit-line-clamp: 1; margin-bottom: 1px; }
+.sel-panel .sel-items { max-height: 20px; margin-bottom: 1px; }
+.sel-panel .sel-item { height: 18px; font-size: 7.2px; padding: 0 2px 0 1px; }
+.sel-panel .sel-item canvas { width: 12px !important; height: 12px !important; }
+.sel-panel .sel-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 3px; padding-top: 0; background: var(--card); }
+.sel-panel .sel-actions .sel-links { flex: 0 0 100%; height: 14px; display: flex; align-items: center; justify-content: space-between; }
+.sel-panel .sel-actions .info-link { font-size: 8.4px; padding: 0 1px; height: 14px; min-height: 0; }
+.sel-panel .sel-actions button.sel-toggle, .sel-panel .sel-actions button.sell { flex: 1 1 0; width: auto; height: 44px; min-height: 44px; padding: 0 2px; display: flex; align-items: center; justify-content: center; border: 1.5px solid var(--ink); border-radius: 7px; font-size: 9px; font-weight: 800; line-height: 1.1; white-space: normal; box-shadow: 1.5px 1.5px 0 var(--ink); }
+.sel-panel .sel-actions button.sel-toggle { background: #e8f1fc; }
+.sel-panel .sel-actions button.sell { background: #fbe3df; }
+.sel-panel .sel-actions button.sel-toggle:active, .sel-panel .sel-actions button.sell:active { transform: translate(1px, 1px); box-shadow: 0.5px 0.5px 0 var(--ink); }
 </style>
 </head>
 <body>
@@ -1219,9 +1258,10 @@ html[data-reduce-motion="1"] .modal:not([hidden]), html[data-reduce-motion="1"] 
 
       <footer id="shopbar" aria-label="商店">
         <div class="tip-row">
+          <span id="shop-lock-state" class="lock-state" hidden title="商店已锁定：下回合不会自动刷新，保留同样牌与价格；点「已锁定」解锁后下回合恢复刷新">🔒 商店已锁定</span>
           <div id="tip" class="tip"></div>
           <span id="shop-odds" class="shop-odds" title="当前等级各费用刷新概率"></span>
-          <button id="btn-lock" class="lock-btn" data-act="lock-shop" type="button" title="锁定商店：下回合开始时保留这 5 张牌（手动刷新或升级会解除）">🔒 锁定</button>
+          <button id="btn-lock" class="lock-btn" data-act="lock-shop" type="button" aria-pressed="false" title="锁定商店（0 金）：下回合开始时保留这 5 张牌与价格（手动刷新或升级会解除）"><span class="lk-ico" aria-hidden="true">🔓</span><span class="lk-txt">锁定</span></button>
         </div>
         <div class="shop-row">
           <div id="shop" class="shop"></div>
@@ -2632,6 +2672,8 @@ const ACHIEVEMENTS = [
   { id: 'mastery_adept', name: '融会贯通', desc: '任意棋手熟练度达到 Lv3', pts: 25, glyph: 'halo', color: '#8a5a2b' },
   { id: 'mastery_master', name: '登峰造极', desc: '任意棋手熟练度达到 Lv5', pts: 50, glyph: 'scale', color: '#9a3d5c' },
   { id: 'weekly_challenger', name: '周赛好手', desc: '每周固定种子挑战进入前 4 名', pts: 20, glyph: 'egg', color: '#1f6b55' },
+  // 1.10.0 玩家操作权：商店锁定 + 备战微操
+  { id: 'thrifty', name: '精打细算', desc: '首次锁定商店并取得 2 连胜，或累计锁定商店 3 次', pts: 15, glyph: 'lock', color: '#6b7a2e' },
 ];
 const ACHIEVEMENT_IDS = ACHIEVEMENTS.map((a) => a.id);
 
@@ -2984,7 +3026,7 @@ function startGame(opts = {}) {
   const g = {
     v: VERSION, seed, rng: seed, mode, variant, dailyDate, round: 0, phase: 'prep', stageType: 'pvp', pve: null, pveK: 0,
     aiStyle: opts.ai && AI_STYLES[opts.ai] ? opts.ai : 'default', ext: !!opts.ext,
-    pool: makePool(!!opts.ext), players: [], shop: [], shopLocked: false, pairings: [], pendingAugments: null, draft: null,
+    pool: makePool(!!opts.ext), players: [], shop: [], shopLocked: false, shopLocks: 0, pairings: [], pendingAugments: null, draft: null,
     battle: null, lastReport: null, over: false, usedIds: {}, shopRefreshes: 0,
     pendingEncounter: null, encounterLog: [], encounterEvent: null, augRerollUsed: false,
     weeklyKey: weeklyInfo ? weeklyInfo.key : null, weeklyMod: weeklyInfo ? weeklyInfo.mod.id : null,
@@ -3063,10 +3105,38 @@ function refreshShop(g, pid) {
 }
 function setShopLock(g, locked) {
   if (g.phase !== 'prep') return { ok: false, msg: '现在不能锁定商店' };
-  g.shopLocked = !!locked;
-  return { ok: true, locked: g.shopLocked };
+  const next = !!locked;
+  // 1.10.0：0 金锁定本轮商店；只在「未锁 → 锁定」时累计次数（重复调用/解锁不重复计数，快照续玩保留）
+  if (next && !g.shopLocked) g.shopLocks = Math.max(0, Math.floor(Number(g.shopLocks) || 0)) + 1;
+  g.shopLocked = next;
+  return { ok: true, locked: g.shopLocked, shopLocks: Math.max(0, Math.floor(Number(g.shopLocks) || 0)) };
 }
 function toggleShopLock(g) { return setShopLock(g, !g.shopLocked); }
+// 1.10.0 备战微操：棋盘 ↔ 备战席一键上阵/撤下（返回新位置，供 UI 选中态与键盘快捷键复用）
+function toggleDeploy(g, pid, loc) {
+  const p = g.players[pid]; const u = unitAt(p, loc);
+  if (!u) return { ok: false, msg: '这里没有棋子' };
+  if (g.phase !== 'prep') return { ok: false, msg: '现在不能调整阵容' };
+  if (loc.zone === 'board') {
+    const idx = firstEmptyBench(p);
+    if (idx < 0) return { ok: false, msg: '备战席已满，无法撤下（可先出售或上阵其他棋子）' };
+    const to = { zone: 'bench', idx };
+    const r = moveUnit(g, pid, loc, to);
+    return r.ok ? { ...r, action: 'bench', to, id: u.id } : r;
+  }
+  const cap = levelCap(p, g);
+  if (deployedCount(p) >= cap) return { ok: false, msg: `人口已满（${cap}），先升人口、撤下或替换场上棋子` };
+  // 近战优先前排（第 1 行起）、远程优先后排；列顺序 2/3/1/4/0/5 居中展开
+  const ranged = unitRole(UNITS[u.id]) === 'ranged';
+  const rows = ranged ? [3, 2, 1, 0] : [0, 1, 2, 3];
+  const cols = [2, 3, 1, 4, 0, 5];
+  let slot = -1;
+  for (const r of rows) { for (const c of cols) { const s = r * COLS + c; if (!p.board[s]) { slot = s; break; } } if (slot >= 0) break; }
+  if (slot < 0) return { ok: false, msg: '棋盘已满' };
+  const to = { zone: 'board', idx: slot };
+  const r = moveUnit(g, pid, loc, to);
+  return r.ok ? { ...r, action: 'deploy', to, id: u.id } : r;
+}
 
 function canBuyUnit(g, pid, slot) {
   const p = g.players[pid]; const card = p.shop[slot];
@@ -3364,14 +3434,14 @@ function applyAugment(g, p, id) {
   if (id === 'expand') addXp(p, 10);
   if (id === 'interest2') p.gold += 10;
   if (id === 'loot' && g) gainItem(2);
-  if (id === 'ex_beast' && g) { grantRandomUnit(g, p, 2); p.freeRefresh = (p.freeRefresh || 0) + 1; refreshShopFor(g, p, true); }
+  if (id === 'ex_beast' && g) { grantRandomUnit(g, p, 2); p.freeRefresh = (p.freeRefresh || 0) + 1; if (p.isHuman) g.shopLocked = false; refreshShopFor(g, p, true); }
   if (id === 'ex_smith' && g) gainItem(0);
   if (id === 'ex_quartermaster' && g) gainItem(0);
   if (id === 'ex_astro' || id === 'ex_mentor') addXp(p, 5);
   if (id === 'ex_ult_beast' && g) { grantRandomUnit(g, p, 4); grantRandomUnit(g, p, 2); }
   if (id === 'ex_ult_mentor') addXp(p, 5);
   if (id === 'ex_ult_astro') addXp(p, 5);
-  if (id === 'ex_merchant') refreshShopFor(g, p, true);
+  if (id === 'ex_merchant') { if (p.isHuman) g.shopLocked = false; refreshShopFor(g, p, true); }
   if (id === 'goldrain' || id === 'fastxp' || id === 'expand' || id === 'discount') refreshShopFor(g, p);
 }
 function chooseAugment(g, pid, idx) {
@@ -4763,6 +4833,7 @@ function gameSummary(g) {
     ai, aiName: aiStyleOf(ai).name, ext: !!g.ext,
     tactician: me.tactician, bonds, threeStars: s.threeStars, maxGold: s.maxGold, maxStreak: s.maxStreak, maxTraits: s.maxTraits, maxBoard: s.maxBoard,
     maxItems: s.maxItems, maxAug: s.maxAug, maxInterest: s.maxInterest || 0, maxAstral: s.maxAstral || 0, maxWarden: s.maxWarden || 0, maxBondTier: s.maxBondTier || 0,
+    shopLocks: Math.max(0, Math.floor(Number(g.shopLocks) || 0)), lockWin: Math.max(0, Math.floor(Number(g.shopLocks) || 0)) >= 1 && (s.maxStreak || 0) >= 2,
     used: Object.keys(g.usedIds || {}), augments: me.augments.slice(), tierLog: g.tierLog || null, augmentTiers: me.augments.map((id) => augmentTierOf(id)), itemTiers: (g.tierLog && g.tierLog.items) || null, date: dateKeyOf(new Date()),
     encounters: (g.encounterLog || []).filter((x) => x.pid === 0).length, encounterLog: (g.encounterLog || []).filter((x) => x.pid === 0).map((x) => ({ round: x.round, eventId: x.eventId, optionId: x.optionId, result: x.result })),
   };
@@ -4802,7 +4873,7 @@ function isReduceMotionActive(setting, systemPrefersReduced = false) {
 function defaultMeta() {
   return {
     v: 2, points: 0,
-    life: { games: 0, wins: 0, top4: 0, rounds: 0, casualWins: 0, rankedTop4: 0, rankedWins: 0, blitzWins: 0, dailyDone: 0, weeklyDone: 0, threeStars: 0, maxGold: 0, maxStreak: 0, maxTraits: 0, maxBoard: 0, maxItems: 0, maxAug: 0, used: {} },
+    life: { games: 0, wins: 0, top4: 0, rounds: 0, casualWins: 0, rankedTop4: 0, rankedWins: 0, blitzWins: 0, dailyDone: 0, weeklyDone: 0, threeStars: 0, maxGold: 0, maxStreak: 0, maxTraits: 0, maxBoard: 0, maxItems: 0, maxAug: 0, shopLocks: 0, lockWin: false, used: {} },
     ach: {}, records: [], daily: { date: '', done: 0, bestRank: 0 }, weekly: { key: '', played: 0, bestRank: 0, bestScore: 0 },
     mastery: defaultMastery(), weeklyHistory: [], weeklyRewards: [], weeklyWin: {}, _applied: [],
     best: {}, selected: { tactician: 'banner', board: 'paper', emote: 'q', title: '', ai: 'default' },
@@ -4837,6 +4908,8 @@ function sanitizeMeta(raw) {
   if (!raw || typeof raw !== 'object') return base;
   const m = { ...base, ...raw };
   m.life = { ...base.life, ...(raw.life || {}) }; m.life.used = { ...(raw.life && raw.life.used ? raw.life.used : {}) };
+  // 1.10.0 商店锁定累计/连胜标记（旧档默认 0 / false，不丢其它进度）
+  m.life.shopLocks = Math.max(0, Math.floor(Number(m.life.shopLocks) || 0)); m.life.lockWin = !!m.life.lockWin;
   m.ach = { ...(raw.ach || {}) }; m.records = Array.isArray(raw.records) ? raw.records.slice(0, 10) : [];
   m.daily = { ...base.daily, ...(raw.daily || {}) };
   m.weekly = { ...base.weekly, ...(raw.weekly || {}) }; m.weekly.played = Math.max(0, Number(m.weekly.played) || 0); m.weekly.bestRank = Math.max(0, Number(m.weekly.bestRank) || 0); m.weekly.bestScore = Math.max(0, Number(m.weekly.bestScore) || 0);
@@ -4939,6 +5012,7 @@ function evaluateAchievements(meta, summary) {
     if (summary.mode === 'blitz' && summary.rank <= 4) give('blitz_top4');
     if ((summary.maxAstral || 0) >= 6) give('astral_six');
     if (summary.mode === 'weekly' && summary.rank <= 4) give('weekly_challenger');
+    if (L.lockWin || L.shopLocks >= 3) give('thrifty');
   }
   const anyMastery = (lv) => TACTICIAN_IDS.some((tid) => masteryOf(meta, tid).level >= lv);
   if (anyMastery(3)) give('mastery_adept');
@@ -4983,6 +5057,9 @@ function applyGameResult(meta, summary) {
   L.maxBoard = Math.max(L.maxBoard || 0, summary.maxBoard || 0);
   L.maxItems = Math.max(L.maxItems || 0, summary.maxItems || 0);
   L.maxAug = Math.max(L.maxAug || 0, summary.maxAug || 0);
+  // 1.10.0 商店锁定累计（跨局累加；首次锁定并 2 连胜或累计 3 次解锁成就「精打细算」）
+  L.shopLocks = Math.max(0, Math.floor(Number(L.shopLocks) || 0)) + Math.max(0, Math.floor(Number(summary.shopLocks) || 0));
+  if (summary.lockWin) L.lockWin = true;
   for (const id of summary.used || []) L.used[id] = true;
   // 棋手熟练度：按本局名次给所用棋手加经验并计算升级（不重置）
   const tact = TACTICIAN_IDS.includes(summary.tactician) ? summary.tactician : 'banner';
@@ -5102,6 +5179,8 @@ function restoreRun(raw) {
     if (!g.pool || typeof g.pool !== 'object') g.pool = makePool(g.ext);
     if (g.ext) for (const id of EXT_UNIT_IDS) if (typeof g.pool[id] !== 'number') g.pool[id] = POOL_COPIES[UNITS[id].cost];
     g.shopLocked = !!g.shopLocked;
+    // 1.10.0 旧对局存档迁移：缺失/非法锁定计数回退 0，不影响旧对局进度
+    g.shopLocks = Math.max(0, Math.floor(Number(g.shopLocks) || 0));
     if (!Array.isArray(g.encounterLog)) g.encounterLog = [];
     if (g.pendingEncounter && (!g.pendingEncounter.id || !ENCOUNTERS[g.pendingEncounter.id] || !Array.isArray(g.pendingEncounter.options))) g.pendingEncounter = null;
     if (g.pendingEncounter === undefined) g.pendingEncounter = null;
@@ -5349,6 +5428,8 @@ function drawGlyph(ctx, glyph, cx, cy, r, color = '#fff', lw = null) {
     case 'bat': ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx - s * 0.75, cy - s * 0.45); ctx.lineTo(cx - s * 0.5, cy + s * 0.1); ctx.lineTo(cx - s * 0.7, cy + s * 0.45); ctx.lineTo(cx, cy + s * 0.2); ctx.lineTo(cx + s * 0.7, cy + s * 0.45); ctx.lineTo(cx + s * 0.5, cy + s * 0.1); ctx.lineTo(cx + s * 0.75, cy - s * 0.45); ctx.closePath(); ctx.fill(); break;
     case 'eye': ctx.beginPath(); ctx.moveTo(cx - s * 0.78, cy); ctx.quadraticCurveTo(cx, cy - s * 0.62, cx + s * 0.78, cy); ctx.quadraticCurveTo(cx, cy + s * 0.62, cx - s * 0.78, cy); ctx.closePath(); ctx.stroke(); ctx.beginPath(); ctx.arc(cx, cy, s * 0.24, 0, Math.PI * 2); ctx.fill(); break;
     case 'egg': ctx.beginPath(); ctx.ellipse(cx, cy + s * 0.05, s * 0.5, s * 0.66, 0, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.moveTo(cx - s * 0.22, cy - s * 0.75); ctx.lineTo(cx - s * 0.42, cy - s * 0.3); ctx.lineTo(cx - s * 0.5, cy + s * 0.2); ctx.moveTo(cx + s * 0.22, cy - s * 0.75); ctx.lineTo(cx + s * 0.42, cy - s * 0.3); ctx.lineTo(cx + s * 0.5, cy + s * 0.2); ctx.stroke(); break;
+    // 1.10.0 成就「精打细算」：挂锁（锁梁弧 + 锁体 + 锁孔）
+    case 'lock': ctx.beginPath(); ctx.arc(cx, cy - s * 0.18, s * 0.34, Math.PI, 0); ctx.stroke(); ctx.beginPath(); rr(ctx, cx - s * 0.52, cy - s * 0.18, s * 1.04, s * 0.78, s * 0.16); ctx.stroke(); ctx.beginPath(); ctx.arc(cx, cy + s * 0.17, s * 0.1, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.moveTo(cx, cy + s * 0.24); ctx.lineTo(cx, cy + s * 0.44); ctx.stroke(); break;
     default: ctx.beginPath(); ctx.arc(cx, cy, s * 0.45, 0, Math.PI * 2); ctx.fill();
   }
   ctx.restore();
@@ -5979,7 +6060,7 @@ const els = {
   btnAuto: $id('btn-auto'), btnEmote: $id('btn-emote'), btnDetail: $id('btn-detail'), selPanel: $id('sel-panel'),
   oppTag: $id('opp-tag'), oppName: $id('opp-name'), bonds: $id('bonds'), bag: $id('bag'), augs: $id('augs'), augSub: $id('aug-sub'), bagSub: $id('bag-sub'), bondSub: $id('bond-sub'),
   shop: $id('shop'), btnXp: $id('btn-xp'), btnRefresh: $id('btn-refresh'), xpBtnSub: $id('xp-btn-sub'), refreshBtnSub: $id('refresh-btn-sub'), tip: $id('tip'),
-  btnLock: $id('btn-lock'), shopOdds: $id('shop-odds'), goldBreak: $id('gold-break'), oppMeta: $id('opp-meta'), prepTimer: $id('prep-timer'),
+  btnLock: $id('btn-lock'), lockState: $id('shop-lock-state'), shopbar: $id('shopbar'), shopOdds: $id('shop-odds'), goldBreak: $id('gold-break'), oppMeta: $id('opp-meta'), prepTimer: $id('prep-timer'),
   toast: $id('toast'), skillCast: $id('skill-cast'), battleLegend: $id('battle-legend'), shopTip: $id('shop-tip'), fxLayer: $id('fx-layer'), coachLayer: $id('coach-layer'),
 };
 const sheetEls = { title: $id('title-sheet'), guide: $id('guide-sheet'), augment: $id('augment-sheet'), encounter: $id('encounter-sheet'), draft: $id('draft-sheet'), round: $id('round-sheet'), result: $id('result-sheet'), ending: $id('ending-sheet'), story: $id('story-sheet'), codex: $id('codex-sheet'), ach: $id('ach-sheet'), pass: $id('pass-sheet'), weekly: $id('weekly-sheet'), settings: $id('settings-sheet'), unit: $id('unit-sheet'), info: $id('info-sheet') };
@@ -6344,12 +6425,23 @@ function renderLeft() {
   els.btnRefresh.disabled = !prep || me.gold < rc;
   els.refreshBtnSub.textContent = rc === 0 ? `免费 · 剩 ${me.freeRefresh || 0} 次` : `${rc} 金 · 换 ${Math.max(5, me.shop.length || 5)} 张`;
   els.btnAuto.disabled = !prep;
-  // 锁商店
+  // 锁商店（1.10.0：≥44px 行动按钮 + HUD 明确显示「商店已锁定」；0 金锁定，下回合保留牌与价格）
   if (els.btnLock) {
+    const locked = !!game.shopLocked;
     els.btnLock.disabled = !prep;
-    els.btnLock.textContent = game.shopLocked ? '🔒 已锁店' : '🔒 锁定商店';
-    els.btnLock.classList.toggle('on', !!game.shopLocked);
-    els.btnLock.title = game.shopLocked ? '商店已锁定：下回合保留这 5 张牌；点击解锁（手动刷新/升级也会解除）' : '锁定商店：下回合开始时保留这 5 张牌';
+    els.btnLock.innerHTML = locked ? '<span class="lk-ico" aria-hidden="true">🔒</span><span class="lk-txt">已锁定</span>' : '<span class="lk-ico" aria-hidden="true">🔓</span><span class="lk-txt">锁定</span>';
+    els.btnLock.classList.toggle('on', locked);
+    els.btnLock.setAttribute('aria-pressed', locked ? 'true' : 'false');
+    els.btnLock.dataset.locked = locked ? '1' : '0';
+    els.btnLock.dataset.state = locked ? 'locked' : 'unlocked';
+    els.btnLock.setAttribute('aria-label', locked ? '商店已锁定，点击解锁' : '商店未锁定，点击锁定（0 金）');
+    els.btnLock.title = locked ? '商店已锁定：下回合保留这 5 张牌与价格；点击解锁（解锁后下回合恢复自动刷新；手动刷新/升级也会解除）' : '锁定商店（0 金）：下回合开始时保留这 5 张牌与价格';
+  }
+  if (els.shopbar) els.shopbar.classList.toggle('locked', !!game.shopLocked && prep);
+  if (els.lockState) {
+    const showLock = !!game.shopLocked && game.phase === 'prep';
+    els.lockState.hidden = !showLock;
+    els.lockState.textContent = '🔒 商店已锁定';
   }
   // 备战倒计时
   if (els.prepTimer) {
@@ -6380,22 +6472,27 @@ function renderSel() {
     else {
       if (!me.board.some(Boolean) && me.bench.some(Boolean)) tips.push('把备战席棋子<b>拖到棋盘</b>，或点「一键上阵」。');
       if (!me.board.some(Boolean) && !me.bench.some(Boolean)) tips.push('点击下方<b>商店卡牌</b>购买棋子。');
-      if (me.board.some(Boolean)) tips.push('拖动棋子换位：近战前排、远程后排；点棋子看技能与出售。');
-      tips.push('3 个同名同星自动升星；上阵 2/4/6 个同羁绊激活效果。');
+      if (me.board.some(Boolean)) tips.push('点棋子后「撤下/上阵」或「出售 +返还」；点两个棋子可交换位置（拖拽亦可）。');
+      tips.push('点商店「锁定」0 金保留本轮 5 张牌到下回合；3 个同名同星自动升星。');
       if (me.items.length) tips.push('点右侧<b>背包装备</b>，再点棋子即可装备。');
     }
     els.selPanel.innerHTML = `<div class="sel-empty">${tips.map((t) => `· ${t}`).join('<br>')}</div>`;
     return;
   }
   const def = UNITS[u.id]; const st = unitStats(game, me, u);
+  const onBoard = selected.zone === 'board'; const gain = sellValue(u);
   els.selPanel.innerHTML = `
     <div class="sel-head"><b>${def.name}</b><span class="tag">${'★'.repeat(u.star)}</span><span class="tag tier-${unitTierOf(u.id)}" data-tier="${unitTierOf(u.id)}" style="background:${tierInfo(unitTierOf(u.id)).shade};border-color:${tierInfo(unitTierOf(u.id)).color};color:${tierInfo(unitTierOf(u.id)).color}">${tierInfo(unitTierOf(u.id)).symbol}${tierInfo(unitTierOf(u.id)).name}·${def.cost}费</span>${unitIndOf(u) !== 'white' ? `<span class="tag" data-ind="${unitIndOf(u)}" style="background:${tierInfo(unitIndOf(u)).color};color:#fff">${tierInfo(unitIndOf(u)).symbol}${tierInfo(unitIndOf(u)).name}个体</span>` : ''}</div>
     <div class="sel-stats">生命 ${st.maxHp} · 攻击 ${st.atk} · 攻速 ${st.as} · 护甲 ${st.armor}<br>射程 ${st.range} · 法力 ${st.manaMax} · 暴击 ${Math.round(st.crit * 100)}% · 法强 ${Math.round(st.sp * 100)}%</div>
     <div class="sel-role"><b>定位：${UNIT_ROLES[u.id].role}</b> · ${UNIT_ROLES[u.id].target}</div>
-    <div class="sel-skill"><b>${def.skillName}</b>（法力 ${def.mana} 满后自动施放 · 冷却 0）<br><span class="sel-desc">${def.desc}</span><br><span class="dim">${skillDetail(u.id, { star: u.star, atk: st.atk, sp: st.sp, skillDmg: st.skillDmg, maxHp: st.maxHp, healMul: st.healMul }).values}</span></div>
+    <div class="sel-skill"><b>${def.skillName}</b>（法力 ${def.mana} 满后自动施放）<br><span class="sel-desc">${def.desc}</span><span class="dim">${skillDetail(u.id, { star: u.star, atk: st.atk, sp: st.sp, skillDmg: st.skillDmg, maxHp: st.maxHp, healMul: st.healMul }).values}</span></div>
     ${u.star >= 3 && awakeningOf(u.id) ? `<div class="sel-awake ${isHighTier(unitIndOf(u)) ? 'aw-tier-' + unitIndOf(u) : ''}"><b>★3 觉醒${unitIndOf(u) !== 'white' ? ` · ${tierInfo(unitIndOf(u)).name}阶` : ''} · ${awakeningOf(u.id).name}</b>：${awakeningOf(u.id).desc}${unitIndOf(u) !== 'white' ? `（${indBonusText(unitIndOf(u))}）` : ''}</div>` : ''}
     ${u.items.length ? `<div class="sel-items">${u.items.map((it, i) => `<button class="sel-item" data-act="unequip" data-slot="${i}" type="button" title="点击卸下 ${itemDef(it).name}"><canvas data-glyph="${itemDef(it).glyph}" data-color="#fff" data-bg="${itemDef(it).color}" data-size="14"></canvas>${itemDef(it).name}</button>`).join('')}</div>` : ''}
-    <div class="sel-actions"><button class="info-link" data-act="unit-detail" type="button">详情 ⓘ</button><button class="info-link" data-act="info" data-kind="skill" data-id="${u.id}" type="button">技能 ⓘ</button><button class="sell" data-act="sell" type="button">出售 +${sellValue(u)} 金</button></div>`;
+    <div class="sel-actions">
+      <div class="sel-links"><button class="info-link" data-act="unit-detail" type="button">详情 ⓘ</button><button class="info-link" data-act="info" data-kind="skill" data-id="${u.id}" type="button">技能 ⓘ</button></div>
+      <button class="sel-toggle" data-act="toggle-zone" type="button" title="${onBoard ? '撤下到备战席（快捷键 B；也可点两个棋子交换/拖拽）' : '上阵到棋盘空位（快捷键 B；也可点两个棋子交换/拖拽）'}">${onBoard ? '撤下' : '上阵'}</button>
+      <button class="sell" data-act="sell" type="button" title="出售 ${def.name}，返还 ${gain} 金（装备放回背包）">出售 +${gain}金</button>
+    </div>`;
   paintCanvases(els.selPanel);
 }
 
@@ -7133,11 +7230,11 @@ function openWeeklyPage() {
 const GUIDE_STEPS = [
   { title: '目标：活到最后的第 1 名', body: '8 位棋手同场（你 + 7 位 AI）共享同一个棋子卡池，每回合<b>自动战斗</b>：输的一方按对方存活棋子数掉生命，生命归零淘汰。活到最后（或对手全部出局）就是第 1 名；每局按名次与回合数获得<b>棋魂积分</b>。', art: () => `<div class="row">${[0, 1, 2, 3, 4, 5, 6].map((i) => `<div class="mini-tok"><span class="p-chip ${i === 0 ? 'me' : ''}" style="height:20px"><span class="p-dot" style="background:${i === 0 ? '#1f74c8' : '#' + ['e2402f', '1f74c8', 'e2601f', '8657c9', '2f9e5b', 'c78a10', '1b9aaa'][i - 1]}"></span><span class="p-bar" style="width:20px"><i style="width:${100 - i * 11}%"></i></span></span>${i === 0 ? '你' : 'AI'}</div>`).join('')}</div><span class="cap">8 人共享卡池 · 生命归零淘汰</span>` },
   { title: '7 位 AI 对手各有性格', body: '对手不是只会买牌的沙包：<b>稳健运营</b>守利息、<b>赌狗刷新</b>压人口狂刷、<b>连胜强攻</b>提前升人口、<b>连败蓄力</b>吃满利息、<b>后期大核</b>冲高人口、<b>刺客猎杀</b>抢跃后排棋子、<b>全能均衡</b>灵活转型；另有 3 档可选对手 AI 性格（<b>抢牌 / 转型 / 针对</b>），在大厅或设置开局前选择，默认「经典轮换」保持原有 7 位性格。他们前期先上阵补人数，之后按利息规则存钱，<b>新羁绊明显更强时会卖掉散牌转型</b>，选秀/装备优先给核心。<br>右栏「下一战」面板会显示对手的<b>性格标签、当前血量与连胜/连败</b>。', art: () => `<div class="row wrap">${Object.values(AI_PERSONAS).map((p) => `<span class="mini-tok"><span class="om-persona" style="background:${p.color}">${p.name}</span></span>`).join('')}<span class="mini-tok"><span class="om-persona" style="background:#e2402f">抢牌</span></span><span class="mini-tok"><span class="om-persona" style="background:#8657c9">转型</span></span><span class="mini-tok"><span class="om-persona" style="background:#1f74c8">针对</span></span></div><span class="cap">7 种经典性格 + 3 档可选 AI 性格</span>` },
-  { title: '买牌、合成与锁商店（3 合 1）', body: '每回合商店 5 张牌，<b>点击卡牌购买</b>进入备战席（最多 9 格），卡牌右上显示费用、右下显示共享卡池剩余张数。<b>3 个同名同星</b>棋子自动合成高一星：1★→2★（属性 ×1.8）→3★（属性 ×3.2，并解锁专属觉醒+金色描边），装备自动合并并弹出升星横幅。<br>刷新 2 金、买经验 4 金 +4 经验；点「🔒 锁定商店」可把当前 5 张牌保留到下回合（手动刷新或升级会解除）。', art: () => `<div class="row"><canvas data-unit="shield" data-size="32"></canvas><canvas data-unit="shield" data-size="32"></canvas><canvas data-unit="shield" data-size="32"></canvas><span class="mini-arrow">→</span><div class="mini-tok"><canvas data-unit="shield" data-size="38" data-star="2"></canvas>2★ 盾卫</div><span class="mini-arrow">×3→</span><canvas data-unit="shield" data-size="38" data-star="3"></canvas><span class="cap">同名同星自动合成 · 商店可锁定</span></div>` },
-  { title: '上阵、定位与站位', body: '把备战席棋子<b>拖到棋盘</b>或点「一键上阵」：一键上阵会同时考虑<b>战力 + 羁绊档位</b>选出最优阵容并自动摆好前排/刺客/后排。上阵数 ≤ 人口（= 等级）。棋子定位清晰：<b>坦克</b>前排嘲讽吸火、<b>刺客</b>开局跃敌方后排切残血、<b>治疗/辅助</b>保最残友军、<b>法师</b>范围清群、<b>召唤</b>分摊伤害；图鉴与详情页都有定位说明。', art: () => `<div class="row"><div class="mini-tok"><div class="mini-slot"><canvas data-unit="knight" data-size="28"></canvas></div>前排·坦克</div><div class="mini-tok"><div class="mini-slot"><canvas data-unit="assassin" data-size="28"></canvas></div>边路·刺客</div><div class="mini-tok"><div class="mini-slot"><canvas data-unit="wizard" data-size="28"></canvas></div>后排·法师</div><span class="cap">6 列 × 8 行 · 定位决定站位</span></div>` },
+  { title: '买牌、合成与锁商店（3 合 1）', body: '每回合商店 5 张牌，<b>点击卡牌购买</b>进入备战席（最多 9 格），卡牌右上显示费用、右下显示共享卡池剩余张数。<b>3 个同名同星</b>棋子自动合成高一星：1★→2★（属性 ×1.8）→3★（属性 ×3.2，并解锁专属觉醒+金色描边），装备自动合并并弹出升星横幅。<br>刷新 2 金、买经验 4 金 +4 经验；点商店右侧「🔒 锁定」按钮（0 金、≥44px）锁定商店：可把当前 5 张牌与价格保留到下回合；锁定期间 HUD 显示「商店已锁定」，新回合可继续锁定商店，也可点「已锁定」解锁后正常刷新（手动刷新或升级会解除）。', art: () => `<div class="row"><canvas data-unit="shield" data-size="32"></canvas><canvas data-unit="shield" data-size="32"></canvas><canvas data-unit="shield" data-size="32"></canvas><span class="mini-arrow">→</span><div class="mini-tok"><canvas data-unit="shield" data-size="38" data-star="2"></canvas>2★ 盾卫</div><span class="mini-arrow">×3→</span><canvas data-unit="shield" data-size="38" data-star="3"></canvas><span class="cap">同名同星自动合成 · 商店可锁定</span></div>` },
+  { title: '上阵、定位与站位', body: '把备战席棋子<b>拖到棋盘</b>、点「一键上阵」或选中棋子后点「上阵」：一键上阵会同时考虑<b>战力 + 羁绊档位</b>选出最优阵容并自动摆好前排/刺客/后排。选中棋子可点「撤下/上阵」切换、点两个棋子交换位置、点「出售 +N金」返还金币（按钮均 ≥44px）；键盘 B 切换上阵/撤下、L 锁定商店。上阵数 ≤ 人口（= 等级）。棋子定位清晰：<b>坦克</b>前排嘲讽吸火、<b>刺客</b>开局跃敌方后排切残血、<b>治疗/辅助</b>保最残友军、<b>法师</b>范围清群、<b>召唤</b>分摊伤害；图鉴与详情页都有定位说明。', art: () => `<div class="row"><div class="mini-tok"><div class="mini-slot"><canvas data-unit="knight" data-size="28"></canvas></div>前排·坦克</div><div class="mini-tok"><div class="mini-slot"><canvas data-unit="assassin" data-size="28"></canvas></div>边路·刺客</div><div class="mini-tok"><div class="mini-slot"><canvas data-unit="wizard" data-size="28"></canvas></div>后排·法师</div><span class="cap">6 列 × 8 行 · 定位决定站位</span></div>` },
   { title: '羁绊、利息与经济明细', body: '上阵 <b>2 / 4 / 6</b> 个同羁绊的<b>不同</b>棋子激活 10 条羁绊：王庭 / 森林 / 荒原 / 幽影 / 星界（种族）与 战士 / 游侠 / 法师 / 秘术 / 守望（职业）。每 10 金每回合吃 1 利息（上限 5，符文可提高），<b>连胜或连败 3 场起</b>也有额外金币，胜利额外 +1。<br>点击左上角<b>金币栏</b>可展开下回合经济明细：基础 / 利息 / 连胜连败 / 上回合胜利 / 额外加成；右栏会提示刷新概率与连胜进度。', art: () => BOND_IDS.map((b) => `<div class="mini-tok"><canvas data-glyph="${BONDS[b].glyph}" data-color="#fff" data-bg="${BONDS[b].color}" data-size="22"></canvas>${BONDS[b].name}</div>`).join('') },
   { title: '强化符文、装备与野怪/选秀主题', body: '第 2 / 7 / 12 / 17 回合<b>三选一强化符文</b>（19 种基础 + 14 棋手专属：Lv2 入开局三选一、Lv5 终极开局自动获得）；野怪回合与选秀回合拿装备（14 种基础 + 10 种扩展包装备：含星界水晶、荆棘壁垒、不死鸟羽、羁绊王冠等），点右侧<b>背包里的装备</b>再点棋子即可装备（最多 3 件）。<br>野怪波次有热身试炼 / 月夜兽群 / 遗迹守卫 / 暗影突袭 / 巨龙宝库等主题；选秀按血量从低到高依次挑 1 件，装备池按<b>兵器库 / 法师塔 / 守护殿堂 / 迅捷林</b>主题轮换。', art: () => `<div class="row wrap">${['sword', 'staff', 'mail', 'bow', 'crystal', 'thorn'].map((id) => `<div class="mini-tok"><canvas data-glyph="${itemDef(id).glyph}" data-color="#fff" data-bg="${itemDef(id).color}" data-size="26"></canvas>${itemDef(id).name}</div>`).join('')}<span class="cap">14 基础 + 10 扩展包装备各有独立图标</span></div>` },
-  { title: '节奏、战报与长线目标', body: '战斗自动进行，可切 <b>1× / 2× / 3×</b> 或「跳过」；设置里可调<b>备战倒计时</b>（不限 / 30 / 20 / 12 秒，归零自动开战）与默认速度。每场战斗结束后战报右侧显示<b>伤害统计</b>：每个棋子的伤害 / 承伤 / 治疗与羁绊触发次数。<br>疾风快棋约 12–14 回合结束。每若干回合触发<b>奇遇事件</b>（二选一/三选一，AI 同享等值收益）；任意棋子升到 <b>3 星觉醒</b> 解锁专属强化与金色描边。每局获得<b>棋魂积分</b>（累计不重置），通行证 30 级解锁 7 位棋手、5 张棋盘、12 个表情与 8 个称号；棋手熟练度 Lv1–5 每局按名次加经验，解锁专属强化/装备/称号/棋盘（含彩阶渐变）与终极强化；每周固定种子挑战（ISO 周同题+2 条规则）记录最佳并发放周专属称号；另有 28 个成就、每日挑战与未完成对局「继续上局」。', art: () => `<div class="row"><div class="mini-tok"><span class="mini-coin">魂</span>棋魂积分</div><span class="mini-arrow">→</span><div class="mini-tok"><div class="mini-bar"><i style="width:72%"></i></div>通行证 Lv.18/30</div><span class="mini-arrow">→</span><div class="mini-tok"><canvas data-glyph="crown" data-color="#fff" data-bg="#c78a10" data-size="24"></canvas>新棋手·棋盘·表情·称号</div><span class="cap">不转世 · 不重置</span></div>` },
+  { title: '节奏、战报与长线目标', body: '战斗自动进行，可切 <b>1× / 2× / 3×</b> 或「跳过」；设置里可调<b>备战倒计时</b>（不限 / 30 / 20 / 12 秒，归零自动开战）与默认速度。每场战斗结束后战报右侧显示<b>伤害统计</b>：每个棋子的伤害 / 承伤 / 治疗与羁绊触发次数。<br>疾风快棋约 12–14 回合结束。每若干回合触发<b>奇遇事件</b>（二选一/三选一，AI 同享等值收益）；任意棋子升到 <b>3 星觉醒</b> 解锁专属强化与金色描边。每局获得<b>棋魂积分</b>（累计不重置），通行证 30 级解锁 7 位棋手、5 张棋盘、12 个表情与 8 个称号；棋手熟练度 Lv1–5 每局按名次加经验，解锁专属强化/装备/称号/棋盘（含彩阶渐变）与终极强化；每周固定种子挑战（ISO 周同题+2 条规则）记录最佳并发放周专属称号；另有 29 个成就（含 1.10.0「精打细算」：锁定商店并 2 连胜或累计锁定 3 次）、每日挑战与未完成对局「继续上局」。', art: () => `<div class="row"><div class="mini-tok"><span class="mini-coin">魂</span>棋魂积分</div><span class="mini-arrow">→</span><div class="mini-tok"><div class="mini-bar"><i style="width:72%"></i></div>通行证 Lv.18/30</div><span class="mini-arrow">→</span><div class="mini-tok"><canvas data-glyph="crown" data-color="#fff" data-bg="#c78a10" data-size="24"></canvas>新棋手·棋盘·表情·称号</div><span class="cap">不转世 · 不重置</span></div>` },
 ];
 function openGuide(andThenStart) { guideIdx = 0; guidePendingStart = !!andThenStart; showModal('guide'); renderGuide(); }
 function renderGuide() {
@@ -7347,6 +7444,20 @@ function trySell() {
   if (!r.ok) { sfx('error'); toast(r.msg, 'warn'); return; }
   sfx('sell'); toast(`出售 ${UNITS[r.id].name}，返还 ${r.gain} 金${r ? '（装备已放回背包）' : ''}`);
   selected = null; renderAll(); saveRun();
+}
+// 1.10.0 备战微操：选中棋子一键撤下 / 上阵（模型层 toggleDeploy 统一校验人口与空位）
+function tryToggleZone() {
+  if (!game || !selected) { toast('先点选一个棋子'); return; }
+  if (game.phase !== 'prep' || battleActive()) { toast('现在不能调整阵容', 'warn'); return; }
+  const from = { ...selected }; const me = game.players[0]; const u = unitAt(me, from);
+  if (!u) { selected = null; renderAll(); return; }
+  const name = UNITS[u.id].name;
+  const prevTiers = bondTierMap();
+  const r = toggleDeploy(game, 0, from);
+  if (!r.ok) { sfx('error'); toast(r.msg, 'warn'); return; }
+  sfx('click'); selected = r.to;
+  toast(r.action === 'bench' ? `已撤下 ${name} 到备战席` : `已上阵 ${name}（棋盘空位）`);
+  celebrateBondUp(prevTiers); renderAll(); saveRun();
 }
 function tryEquipOn(loc) {
   if (itemSel < 0) return false;
@@ -7673,7 +7784,7 @@ function renderCodex() {
       <li><b>8 人共享卡池</b>：你与 7 位 AI 从同一卡池抽牌（1 费 22 张 ×6、2 费 18 张 ×6、3 费 14 张 ×6、4 费 10 张 ×6、5 费 6 张 ×6 = 420 张），买走与出售都会改变卡池；被淘汰的棋手会把棋子退回卡池。</li>
       <li><b>回合结构</b>：野怪回合 ${PVE_ROUNDS.slice(0, 5).join('/')}…（每波有不同主题与奖励）；选秀回合 ${DRAFT_ROUNDS.slice(0, 5).join('/')}…（兵器库/法师塔/守护殿堂/迅捷林轮换）；其余为玩家对战。第 ${AUG_ROUNDS.join('/')} 回合三选一强化符文。</li>
       <li><b>经济</b>：每回合基础收入 + 胜利 +1 + 利息（每 10 金 +1，上限 5，复利存折/储备金/财源滚滚可提高）+ 连胜/连败（3 场 +1、5 场 +2）+ 符文/棋手加成；刷新 2 金，买经验 4 金 +4 经验。点击左上角金币栏查看明细。</li>
-      <li><b>商店</b>：按剩余卡池张数加权抽取，卡牌显示费用与卡池余量；「锁定商店」可保留到下回合，手动刷新或升级会解除；卡牌可选概率显示在商店上方。</li>
+      <li><b>商店</b>：按剩余卡池张数加权抽取，卡牌显示费用与卡池余量；商店右侧「锁定」按钮（0 金，≥44px）可保留当前 5 张牌与价格到下回合（HUD 显示「商店已锁定」）；被锁回合开始不会自动刷新，新回合可继续锁定或解锁（解锁后下回合恢复刷新）；手动刷新或升级会解除；卡牌可选概率显示在商店上方。</li>
       <li><b>通用七阶等阶</b>：白 &lt; 绿 &lt; 蓝 &lt; 紫 &lt; 金 &lt; 红 &lt; 彩（金/红/彩极稀有）。棋子费用底色 1费白/2费绿/3费蓝/4费紫/5费金；商店每张棋子还附带按费用概率的「个体等阶/闪卡」（白 62%…金 0.8%…彩 0.02% 起，高费更高；个体越高属性与 3 星觉醒越强；购买/合成保留最高个体）。强化符文/装备/选秀/奇遇选项全部标等阶；金/红/彩揭示有横幅+粒子+专属音效。</li>
       <li><b>符文三选一与重随</b>：按等阶权重抽取（${TIER_IDS.map((t) => `${tierInfo(t).symbol}${tierInfo(t).name}${baseOdds[t]}%`).join(' / ')}），第 2/7/12/17 回合（后期高阶权重上移）；每回合可重随 1 次；连续未出金+或 2 连败以上累积幸运提高高阶权重；彩阶金币雨·星辉（每回合首刷免费）、红阶储备金·神话（存款转攻击）为构筑核心独特规则。</li>
       <li><b>升星与觉醒</b>：3 个同名 1★ → 2★（×1.8）；3 个同名 2★ → 3★（×3.2）；任意棋子升到 3 星自动解锁专属「觉醒」（每个棋子 1 条独立强化，共 30 条）并获得金色描边/光效。合成保留主棋子身上的装备，优先保留场上位置。</li>
@@ -7682,8 +7793,8 @@ function renderCodex() {
       <li><b>伤害</b>：对战落败扣 3 + 回合成长 + 对方存活棋子数（最多 6）；野怪落败扣 1 + 回合成长 + 存活野怪数；新手训练营伤害 ×0.8 且 AI 更弱；疾风快棋伤害 ×1.65、约 12 回合。</li>
       <li><b>战斗</b>：0.1 秒一步自动模拟：寻敌（最近优先）→ 移动 → 普攻（攻速 / 暴击 / 吸血）→ 攒法力放技能（治疗 / 护盾 / 控制 / 召唤 / 范围法术）。12 秒起进入决胜时刻，全体按最大生命持续掉血。战报右侧显示伤害/承伤/治疗统计与羁绊触发次数。</li>
       <li><b>状态与飘字</b>：${STATUS_IDS.map((k) => `<b>${STATUS_INFO[k].name}</b>（${STATUS_INFO[k].desc}）`).join('；')}。伤害飘字：物理=黑、法术=紫（前缀“法”）、真实=灰（前缀“真”）、暴击=金、护盾吸收=蓝、治疗=绿；战斗中棋子头顶会显示控制状态图标与剩余秒数。</li>
-      <li><b>操作</b>：拖动或点选棋子换位；点「一键上阵」按战力+羁绊自动选最优阵容；点背包装备再点棋子；战斗中可切 1×/2×/3× 或跳过。设置可调备战倒计时（不限/30/20/12 秒）。键盘：R 刷新、E 买经验、空格开战、F 变速、S 跳过、Esc 取消选择。</li>
-      <li><b>长线</b>：棋魂积分累计不重置 → 通行证 30 级解锁 7 棋手 / 5 棋盘 / 12 表情 / 8 称号；棋手熟练度 Lv1–5（每局按名次 +60/+45/+36/+28/+20/+15/+11/+8 经验，累计门槛 0/60/180/400/750）：Lv2 专属强化进入开局三选一池、Lv3 专属装备进入该棋手装备池（选秀/野怪掉落）、Lv4 专属称号+专属棋盘（见习旗手为彩阶渐变）、Lv5 金/红/彩阶终极强化开局自动获得（带条件）；28 个成就；每日挑战（日期种子 + 当日变体，首通 +20 棋魂）；每周固定种子挑战（ISO 周固定种子 + 6 种周变体 × 6 种数值/羁绊规则修正，前四 +20 棋魂与周专属称号，首次吃鸡再 +15，记录历史 5 周）；最近 10 局战绩与各模式最佳名次。</li>
+      <li><b>操作</b>：点击棋子本体看详情/长按看完整详情；拖动或点选两个棋子换位；选中后点「撤下/上阵」切换（≥44px，也可键盘 B）、点「出售 +N金」返还金币（显示返还金额）；点「一键上阵」按战力+羁绊自动选最优阵容；点背包装备再点棋子；商店「锁定」0 金保留到下回合（键盘 L）；战斗中可切 1×/2×/3× 或跳过。设置可调备战倒计时（不限/30/20/12 秒）。键盘：R 刷新、E 买经验、L 锁定商店、B 上阵/撤下、空格开战、F 变速、S 跳过、Esc 取消选择。</li>
+      <li><b>长线</b>：棋魂积分累计不重置 → 通行证 30 级解锁 7 棋手 / 5 棋盘 / 12 表情 / 8 称号；棋手熟练度 Lv1–5（每局按名次 +60/+45/+36/+28/+20/+15/+11/+8 经验，累计门槛 0/60/180/400/750）：Lv2 专属强化进入开局三选一池、Lv3 专属装备进入该棋手装备池（选秀/野怪掉落）、Lv4 专属称号+专属棋盘（见习旗手为彩阶渐变）、Lv5 金/红/彩阶终极强化开局自动获得（带条件）；29 个成就（含「精打细算」）；每日挑战（日期种子 + 当日变体，首通 +20 棋魂）；每周固定种子挑战（ISO 周固定种子 + 6 种周变体 × 6 种数值/羁绊规则修正，前四 +20 棋魂与周专属称号，首次吃鸡再 +15，记录历史 5 周）；最近 10 局战绩与各模式最佳名次。</li>
       <li><b>对手 AI 性格（1.8.0）</b>：大厅 / 设置可在开局前选择 4 档：<b>经典轮换</b>（默认，7 位对手各用原有性格，保持旧版行为与基线）、<b>抢牌</b>（对手优先抢你已有/需要的同名棋子与核心装备，卡你升星；初始可用）、<b>转型</b>（每回合按来牌与强化果断换阵容/羁绊并卖掉散牌重建；解锁：成就「十局老手」）、<b>针对</b>（读取你阵容物理/法术占比与跃后排/远程数量，补前排减伤或秘术护盾并调整站位/装备；解锁：成就「排位强者」）。战绩、结算、周挑战记录与对手面板均标明本局 AI 性格与难度。</li>
       <li><b>扩展包 · 战术拓展（1.8.0）</b>：累计棋魂达 200（通行证 Lv.5）或获得 6 个成就解锁；旧档默认不启用，可在设置/棋手棋盘页手动开关。启用后新增 10 个棋子（1–5 费各 2 个，10 条羁绊各 +2 名成员；新机制：复仇叠层、护盾爆破、新召唤晶灵、羁绊联动）与 10 件新装备（覆盖白/绿/蓝/紫/金/红/彩七阶：首次阵亡复活、羁绊计数 +1、利息上限 +1、反伤、连击、施法回蓝、技能后必暴等），进入本局卡池/商店/掉落/选秀/盲盒池；未启用时与旧版 30 棋子 / 14 装备池完全一致。</li>
       <li><b>存档</b>：<code>localStorage</code> 键 <code>auto-chess-save-v1</code>（设置 / 解锁 / 成就 / 战绩）与 <code>auto-chess-run-v1</code>（未完成对局，标题页可继续；兼容 1.1.x 存档）。</li>
@@ -7699,7 +7810,7 @@ function renderCodex() {
 function openAch() {
   const done = ACHIEVEMENTS.filter((a) => meta.ach[a.id]).length;
   sheetEls.ach.innerHTML = `<div class="cx-head sheet-head"><div><p class="eyebrow" style="margin:0">累计棋魂 ${meta.points} · 已获得成就积分 ${ACHIEVEMENTS.filter((a) => meta.ach[a.id]).reduce((s, a) => s + a.pts, 0)}</p><h2>成就 ${done}/${ACHIEVEMENTS.length}</h2></div><button class="close-x" data-act="close-overlay" data-modal="ach" type="button" aria-label="关闭">×</button></div>
-    <div class="cx-body sheet-body" data-scroll="ach"><div class="ach-grid">${ACHIEVEMENTS.map((a) => { const ok = !!meta.ach[a.id]; return `<div class="ach-item ${ok ? 'done' : ''}" data-act="info" data-kind="ach" data-id="${a.id}" role="button" tabindex="0"><span class="medal"><canvas data-glyph="${a.glyph}" data-color="#fff" data-bg="${a.color}" data-size="20"></canvas></span><div class="grow"><b>${a.name}</b><p>${a.desc}</p></div><span class="pts">+${a.pts}</span></div>`; }).join('')}</div><p class="fine">成就达成时自动发放棋魂积分（25 个成就各有独立图标）；积分累计不重置，解锁进度只增不减。</p></div>
+    <div class="cx-body sheet-body" data-scroll="ach"><div class="ach-grid">${ACHIEVEMENTS.map((a) => { const ok = !!meta.ach[a.id]; return `<div class="ach-item ${ok ? 'done' : ''}" data-act="info" data-kind="ach" data-id="${a.id}" role="button" tabindex="0"><span class="medal"><canvas data-glyph="${a.glyph}" data-color="#fff" data-bg="${a.color}" data-size="20"></canvas></span><div class="grow"><b>${a.name}</b><p>${a.desc}</p></div><span class="pts">+${a.pts}</span></div>`; }).join('')}</div><p class="fine">成就达成时自动发放棋魂积分（${ACHIEVEMENTS.length} 个成就各有独立图标）；积分累计不重置，解锁进度只增不减。</p></div>
     <div class="cx-foot sheet-actions"><span class="fine grow">已达成 ${done}/${ACHIEVEMENTS.length} · 内容区可上下滑动，标题与按钮固定</span><button class="btn primary" data-act="close-overlay" data-modal="ach" type="button">关闭</button></div>`;
   paintCanvases(sheetEls.ach);
   const ab = sheetEls.ach.querySelector('.cx-body'); if (ab) ab.scrollTop = 0;
@@ -7764,7 +7875,7 @@ function openSettings() {
   sheetEls.settings.innerHTML = `
     <div class="sheet-head">
       <button class="close-x" data-act="close-overlay" data-modal="settings" type="button" aria-label="关闭">×</button>
-      <p class="eyebrow">设置与数据 · 1.9.0</p><h2 style="margin-bottom:2px">设置</h2>
+      <p class="eyebrow">设置与数据 · 1.10.0</p><h2 style="margin-bottom:2px">设置</h2>
     </div>
     <div class="sheet-body set-body">
       <div class="set-row audio-row" data-audio="music"><b>音乐 BGM</b><span class="sub2">三层 WebAudio 合成：大厅 / 对局 / 结算；页面隐藏自动暂停</span><div class="seg"><button class="${s.musicOn ? 'on' : ''}" data-act="set-music" data-v="1" type="button">开</button><button class="${s.musicOn ? '' : 'on'}" data-act="set-music" data-v="0" type="button">关</button></div></div>
@@ -7780,7 +7891,7 @@ function openSettings() {
       <div class="set-row"><b>开场与角色</b><span class="sub2">回看开场目标、${CHARACTERS.length} 位角色与首局三步渐进引导（不重置进度）</span><button class="btn sm" data-act="story-open" type="button">回看开场</button></div>
       <div class="set-row save-row" data-save-row="export"><b>导出存档</b><span class="sub2">生成 JSON（局外进度 + 未完成对局${savedRunRaw ? '· 当前有可续玩对局' : ''}），可复制文本或下载 .json 文件；含全部设置/解锁/战绩/成就/叙事与引导状态</span><div class="save-actions"><button class="btn sm" data-act="export-save" type="button">生成导出 JSON</button><button class="btn sm" data-act="download-save" type="button">下载 .json</button></div></div>
       ${exp ? `<div class="save-box" data-save-export-box><textarea id="save-export-text" class="save-textarea" readonly spellcheck="false" aria-label="导出存档 JSON">${escHtml(exp)}</textarea><div class="save-btn-row"><button class="btn sm" data-act="copy-save" type="button">复制存档</button><span class="save-hint" id="save-export-msg">已生成 · ${(new Blob([exp]).size / 1024).toFixed(1)} KB · 可复制或下载</span></div></div>` : ''}
-      <div class="set-row save-row" data-save-row="import"><b>导入存档</b><span class="sub2">粘贴存档 JSON 后校验：支持 1.9.0 导出文件与旧版原始存档（自动 sanitizeMeta/restoreRun 迁移），损坏/非本游戏/未来版本拒绝；覆盖当前进度需二次确认</span><div class="save-actions"><button class="btn sm ${importConfirm ? 'gold' : ''}" data-act="import-save" id="btn-import-save" type="button">${importConfirm ? '再点一次确认导入' : '导入存档'}</button></div></div>
+      <div class="set-row save-row" data-save-row="import"><b>导入存档</b><span class="sub2">粘贴存档 JSON 后校验：支持 1.10.0 导出文件与旧版原始存档（自动 sanitizeMeta/restoreRun 迁移），损坏/非本游戏/未来版本拒绝；覆盖当前进度需二次确认</span><div class="save-actions"><button class="btn sm ${importConfirm ? 'gold' : ''}" data-act="import-save" id="btn-import-save" type="button">${importConfirm ? '再点一次确认导入' : '导入存档'}</button></div></div>
       <div class="save-box" data-save-import-box><textarea id="save-import-text" class="save-textarea" spellcheck="false" aria-label="粘贴导入存档 JSON" placeholder="在此粘贴存档 JSON…">${escHtml(importText)}</textarea><div class="save-btn-row"><span class="save-hint ${importConfirm ? 'warn' : (importMsg.startsWith('导入失败') ? 'bad' : '')}" id="save-import-msg">${escHtml(importMsg || (importConfirm ? '即将覆盖当前进度与未完成对局，请再点一次确认' : '尚未导入：先粘贴 JSON，再点「导入存档」'))}</span></div></div>
       <div class="set-row"><b>本地数据</b><span class="sub2">对局 ${L.games} 局 · 冠军 ${L.wins} 次 · 棋魂 ${meta.points} · 成就 ${Object.keys(meta.ach).length}/${ACHIEVEMENTS.length} · 战绩 ${meta.records.length}/10</span><button class="btn sm" data-act="reset-save" id="btn-reset" type="button">${saveConfirm ? '再点一次确认清空' : '清空存档'}</button></div>
       <p class="fine">存档写在 localStorage：<code>${SAVE_KEY}</code>（设置 / 解锁 / 战绩 / 成就 / 叙事与引导状态）与 <code>${RUN_KEY}</code>（未完成对局，可中断续玩）。音乐默认 60 / 音效默认 80 / 减少动效默认跟随系统；清空存档保留音频与减少动效设置。</p>
@@ -7913,7 +8024,7 @@ function handleAct(act, el) {
     case 'xp': tryXp(); break;
     case 'fight': sfx('click'); tryFight(); break;
     case 'gold-detail': goldDetailOpen = !goldDetailOpen; renderGoldBreak(); sfx('click'); break;
-    case 'lock-shop': { if (!game) break; const r = toggleShopLock(game); if (r.ok) { sfx(r.locked ? 'combine' : 'click'); toast(r.locked ? '已锁定商店：下回合保留这 5 张牌' : '已解锁商店：下回合正常刷新'); renderLeft(); renderShop(); saveRun(); } else toast(r.msg, 'warn'); break; }
+    case 'lock-shop': { if (!game) break; const r = toggleShopLock(game); if (r.ok) { sfx(r.locked ? 'combine' : 'click'); toast(r.locked ? `商店已锁定（0 金）：下回合保留这 ${game.players[0].shop.filter(Boolean).length} 张牌与价格，已累计 ${r.shopLocks || 0} 次` : '已解锁商店：下回合正常刷新'); renderLeft(); renderShop(); saveRun(); } else toast(r.msg, 'warn'); break; }
     case 'speed': cycleSpeed(); break;
     case 'skip': if (playback && !playback.finished) { playback.time = (playback.endAt || playback.battle.duration) + 0.02; advancePlayback(0); if (playback && !playback.finished) finishPlayback(); } break;
     case 'auto': tryAuto(); break;
@@ -7922,6 +8033,7 @@ function handleAct(act, el) {
     case 'info': openInfo(ds.kind, ds.id); sfx('click'); break;
     case 'dp-toggle': { const entry = el.closest('.dp-entry'); const det = entry && entry.querySelector('.dp-detail'); if (det) { det.hidden = !det.hidden; entry.classList.toggle('open', !det.hidden); } sfx('click'); break; }
     case 'sell': trySell(); break;
+    case 'toggle-zone': tryToggleZone(); break;
     case 'bag-item': toggleBagItem(+ds.idx); break;
     case 'reforge': { if (!game) break; const r = reforgeItem(game, 0, itemSel >= 0 ? itemSel : 0); if (!r.ok) { sfx('error'); toast(r.msg, 'warn'); break; } itemSel = -1; sfx('combine'); toast(`铁匠铺重铸：${itemDef(r.from).name} → ${itemDef(r.to).name}（${tierInfo(itemTierOf(r.to)).name}阶）`, 'good'); renderAll(); saveRun(); break; }
     case 'cancel-item': itemSel = -1; sfx('cancel'); renderAll(); break;
@@ -8260,6 +8372,8 @@ window.addEventListener('keydown', (ev) => {
   if (!game || gameplayLocked()) return;
   if (k === 'r') tryRefresh();
   else if (k === 'e') tryXp();
+  else if (k === 'l') handleAct('lock-shop', null);
+  else if (k === 'b') tryToggleZone();
   else if (k === ' ') { ev.preventDefault(); tryFight(); }
   else if (k === 'f') { if (playback && !playback.finished) cycleSpeed(); }
   else if (k === 's') { if (playback && !playback.finished) handleAct('skip', null); }
@@ -8290,7 +8404,7 @@ function frame(ts) {
 function clientOf(dx, dy) { const r = cvEl.getBoundingClientRect(); return { x: r.left + dx / CW * r.width, y: r.top + dy / CH * r.height }; }
 window.__chess = {
   get game() { return game; }, get meta() { return meta; }, get titleMode() { return titleMode; }, get audio() { return audio.debug(); },
-  get state() { return { screen, selected, itemSel, dragging: !!(drag && drag.moved), reduceMotion: isReducedMotion(), reduceMotionMode: reduceMotionMode(), motionAttr: document.documentElement.dataset.reduceMotion || '', playback: playback ? { time: playback.time, idx: playback.idx, finished: playback.finished, endAt: playback.endAt, speed: playback.speed, winner: playback.winner, units: Object.keys(playback.units).length, castLog: playback.castLog.length, casts: playback.castLog.map((x) => x.name), floatKinds: [...new Set(playback.floats.map((f) => f.kind).filter(Boolean))], fxStats: playback.fxStats, broadcasts: (playback.broadcasts || []).map((x) => x.text), auraCount: (playback.auras || []).length } : null, skillCastVisible: !!(els.skillCast && !els.skillCast.hidden), open: Object.keys(modEls).filter((k) => !modEls[k].hidden), saved: !!savedRunRaw, broadcasts: broadcastLog.slice(-10).map((x) => x.text + '|' + x.sub), lastReveal: lastReveal ? { ...lastReveal } : null, particles: els.fxLayer ? els.fxLayer.querySelectorAll('.burst-p').length : 0, result: resultInfo ? { rank: resultInfo.summary.rank, pts: resultInfo.res.pts.total, ach: resultInfo.res.newAch.length, unlocks: resultInfo.res.newUnlocks.length, mastery: resultInfo.res.mastery ? { tid: resultInfo.res.mastery.tactician, gain: resultInfo.res.mastery.gain, lv: resultInfo.res.mastery.levelAfter, newLv: resultInfo.res.mastery.newLevels.length } : null, weeklyBonus: resultInfo.res.pts.weeklyBonus || 0, idempotent: !!resultInfo.res.idempotent, milestones: (resultInfo.res.milestones || []).map((m) => m.type) } : null, bondPulse: !!bondPulse, onboard: { done: !!meta.onboard.done, step: meta.onboard.step || 0, skipped: !!meta.onboard.skipped, rewarded: !!meta.onboard.rewarded, coach: els.coachLayer && !els.coachLayer.hidden ? (document.querySelector('.coach-bubble') ? document.querySelector('.coach-bubble').dataset.coachStep : '') : null }, openingSeen: !!meta.story.openingSeen, audio: audio.debug() }; },
+  get state() { return { screen, selected, itemSel, dragging: !!(drag && drag.moved), lock: { locked: !!(game && game.shopLocked), shopLocks: game ? (game.shopLocks || 0) : 0 }, reduceMotion: isReducedMotion(), reduceMotionMode: reduceMotionMode(), motionAttr: document.documentElement.dataset.reduceMotion || '', playback: playback ? { time: playback.time, idx: playback.idx, finished: playback.finished, endAt: playback.endAt, speed: playback.speed, winner: playback.winner, units: Object.keys(playback.units).length, castLog: playback.castLog.length, casts: playback.castLog.map((x) => x.name), floatKinds: [...new Set(playback.floats.map((f) => f.kind).filter(Boolean))], fxStats: playback.fxStats, broadcasts: (playback.broadcasts || []).map((x) => x.text), auraCount: (playback.auras || []).length } : null, skillCastVisible: !!(els.skillCast && !els.skillCast.hidden), open: Object.keys(modEls).filter((k) => !modEls[k].hidden), saved: !!savedRunRaw, broadcasts: broadcastLog.slice(-10).map((x) => x.text + '|' + x.sub), lastReveal: lastReveal ? { ...lastReveal } : null, particles: els.fxLayer ? els.fxLayer.querySelectorAll('.burst-p').length : 0, result: resultInfo ? { rank: resultInfo.summary.rank, pts: resultInfo.res.pts.total, ach: resultInfo.res.newAch.length, unlocks: resultInfo.res.newUnlocks.length, mastery: resultInfo.res.mastery ? { tid: resultInfo.res.mastery.tactician, gain: resultInfo.res.mastery.gain, lv: resultInfo.res.mastery.levelAfter, newLv: resultInfo.res.mastery.newLevels.length } : null, weeklyBonus: resultInfo.res.pts.weeklyBonus || 0, idempotent: !!resultInfo.res.idempotent, milestones: (resultInfo.res.milestones || []).map((m) => m.type) } : null, bondPulse: !!bondPulse, onboard: { done: !!meta.onboard.done, step: meta.onboard.step || 0, skipped: !!meta.onboard.skipped, rewarded: !!meta.onboard.rewarded, coach: els.coachLayer && !els.coachLayer.hidden ? (document.querySelector('.coach-bubble') ? document.querySelector('.coach-bubble').dataset.coachStep : '') : null }, openingSeen: !!meta.story.openingSeen, audio: audio.debug() }; },
   cellClient(slot) { const r = slotRect(slot); return clientOf(r.cx, r.cy); },
   benchClient(i) { const r = benchRect(i); return clientOf(r.cx, r.cy); },
   emptyBoardCellClient() { for (let s = 0; s < BOARD_N; s++) if (game && !game.players[0].board[s]) { const r = slotRect(s); return { ...clientOf(r.cx, r.cy), slot: s }; } return null; },

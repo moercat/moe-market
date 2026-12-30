@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
   <meta name="theme-color" content="#f2efe6">
-  <title>佣兵地牢 2.6 · 兵团三选一</title>
+  <title>佣兵地牢 2.7 · 兵团三选一</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f2efe6'/%3E%3Cpath d='M32 8 50 18v18c0 11-8 17-18 20-10-3-18-9-18-20V18Z' fill='none' stroke='%2320242a' stroke-width='5' stroke-linejoin='round'/%3E%3Cpath d='M32 18v26M21 30h22' stroke='%23e2402f' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
   <style>
 :root {
@@ -225,7 +225,7 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 .run-view { display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
 .run-view > .content { flex: 1 1 auto; min-height: 0; }
 .run-foot { flex: 0 0 auto; display: flex; align-items: center; gap: 7px; min-height: var(--tap); }
-.army-panel { flex: 0 0 228px; width: 228px; min-height: 0; background: rgba(251, 250, 245, 0.97); border: 1.5px solid var(--ink); border-radius: 12px; padding: 6px 7px; box-shadow: 2px 3px 0 rgba(32, 36, 42, 0.12); display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
+.army-panel { flex: 0 0 268px; width: 268px; min-height: 0; background: rgba(251, 250, 245, 0.97); border: 1.5px solid var(--ink); border-radius: 12px; padding: 6px 7px; box-shadow: 2px 3px 0 rgba(32, 36, 42, 0.12); display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
 .army-head { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 4px; }
 .army-head b { font-size: 12px; }
 .army-sum { flex: 0 0 auto; font-size: 9.5px; color: var(--soft); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -243,7 +243,12 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 .army-sub { font-size: 8.5px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .army-hp { height: 4px; background: #e2ded2; border-radius: 999px; overflow: hidden; margin-top: 2px; }
 .army-hp > i { display: block; height: 100%; background: var(--green); }
-.army-side { position: relative; display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-end; gap: 1px; flex: 0 0 auto; align-self: stretch; }
+.army-side { position: relative; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 2px; flex: 0 0 auto; align-self: stretch; }
+.army-btns { display: flex; align-items: center; gap: 2px; flex: 0 0 auto; }
+.army-swap-btn.active { background: var(--gold); }
+.army-item.swap-pick { outline: 2.5px solid var(--gold-d); outline-offset: -2px; background: #fff7dc; }
+.army-item.drag-src { opacity: 0.45; }
+.army-item.drop-target { outline: 2.5px dashed var(--red); outline-offset: -2px; background: #fff1ee; }
 .army-row-btn { height: var(--tap); min-height: var(--tap); min-width: var(--tap); padding: 0 4px; font-size: 9.5px; border-radius: 8px; border: 1.5px solid var(--ink); background: var(--card); font-weight: 800; white-space: nowrap; flex: 0 0 auto; }
 .army-empty { font-size: 10px; color: var(--soft); padding: 8px 2px; }
 
@@ -626,6 +631,18 @@ html[data-reduce-motion="1"] .guide-ring { animation: none !important; }
 .status-tag { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 2px; font-size: 10px; font-weight: 700; padding: 0 4px; border-radius: 3px; background: var(--card); white-space: nowrap; }
 .status-tag b { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 900; }
 .status-detail { flex: 1 1 auto; min-width: 0; color: var(--ink); }
+
+/* ---------- 2.7.0 战斗集火目标 + 战前阵型换位 / 编队 A/B 预设 ---------- */
+.formation-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin: 4px 0 3px; padding: 4px 6px; border-radius: 9px; background: var(--dim); min-width: 0; }
+.formation-bar .formation-label { font-size: 10.5px; font-weight: 900; color: var(--ink); white-space: nowrap; flex: 0 0 auto; }
+.formation-bar .btn.small { height: var(--tap); min-width: 52px; padding: 0 9px; font-size: 10.5px; flex: 0 0 auto; }
+.formation-bar .formation-note { font-size: 9.5px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1 1 60px; min-width: 0; }
+.army-item { touch-action: none; }
+.battle-focus-links { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
+.focus-link { position: absolute; pointer-events: auto; height: 14px; line-height: 14px; min-height: 0; padding: 0 2px; font-size: 9px; font-weight: 800; color: #5c6570; text-shadow: 0 0 3px #fbfaf5, 0 0 3px #fbfaf5, 0 0 2px #fbfaf5; touch-action: manipulation; }
+.focus-link.active { color: #c9301f; font-weight: 900; }
+.battle-focus-hint { font-size: 9.5px; font-weight: 800; color: var(--soft); white-space: nowrap; flex: 0 0 auto; }
+.battle-focus-hint.on { color: #c9301f; }
 </style>
 </head>
 <body>
@@ -638,7 +655,7 @@ html[data-reduce-motion="1"] .guide-ring { animation: none !important; }
       <div class="tb-left">
         <span class="brand-mark" aria-hidden="true"></span>
         <span class="brand-name">佣兵地牢</span>
-        <span class="ver-chip">2.6</span>
+        <span class="ver-chip">2.7</span>
         <span id="tb-rank" class="tb-sub"></span>
       </div>
       <div id="tb-res" class="tb-res"></div>
@@ -701,9 +718,11 @@ html[data-reduce-motion="1"] .guide-ring { animation: none !important; }
         <span class="info-link" role="button" tabindex="0" data-act="battle-side" data-side="ally" data-testid="battle-report-ally">我方战报 ⓘ</span>
         <span class="info-link" role="button" tabindex="0" data-act="battle-side" data-side="enemy" data-testid="battle-report-enemy">敌方战报 ⓘ</span>
         <span class="battle-tap-hint">点角色/血条看状态</span>
+        <span id="battle-focus-hint" class="battle-focus-hint" data-testid="battle-focus-hint">集火：无</span>
       </div>
       <div id="battle-log" class="battle-log"></div>
     </footer>
+    <div id="battle-focus-links" class="battle-focus-links" aria-label="集火目标选择" hidden></div>
 
     <!-- 高阶揭示层 -->
     <div id="reveal" class="reveal" hidden aria-live="assertive"></div>
@@ -748,7 +767,7 @@ html[data-reduce-motion="1"] .guide-ring { animation: none !important; }
 // 所有兵种特性均为正面/中性机制，不存在强制负面特质。
 const SAVE_KEY = 'mercenary-dungeon-save-v1';
 const SAVE_VERSION = 2;
-const GAME_VERSION = '2.6.0';
+const GAME_VERSION = '2.7.0';
 
 // ============================================================
 // 界面/布局纯数据（供 UI 与 node 测试共用，不依赖 DOM）
@@ -1601,12 +1620,14 @@ function equipBanner(g, id) {
   if (eq.includes(id)) return fail('已装备该战旗');
   if (eq.length >= bannerSlots(g)) return fail(bannerSlots(g) < 2 ? '战旗栏位已满（双旗座可解锁第二槽位）' : '战旗栏位已满，请先卸下一面');
   eq.push(id);
+  g.meta.activePreset = null;
   return ok({ id, equipped: eq.slice() });
 }
 function unequipBanner(g, id) {
   const eq = g.meta.equippedBanners || [];
   if (!eq.includes(id)) return fail('未装备该战旗');
   g.meta.equippedBanners = eq.filter((x) => x !== id);
+  g.meta.activePreset = null;
   return ok({ id, equipped: g.meta.equippedBanners.slice() });
 }
 
@@ -1986,6 +2007,8 @@ function emptyMeta() {
     equippedBanners: [],
     bannerVouchers: 0,
     milestones: [],
+    presets: emptyFormationPresets(),
+    activePreset: null,
     contracts: { level: 0, best: emptyContractBest() },
     settings: normalizeSettings(null),
     story: emptyStory(),
@@ -2481,7 +2504,104 @@ function setArmyRow(g, unitId, row) {
   if (!e) return fail('兵团中没有该兵种');
   const cur = e.row || u.role;
   e.row = cur === 'front' ? 'back' : 'front';
+  if (g.meta) g.meta.activePreset = null;
   return ok({ unitId, row: e.row });
+}
+
+// ============================================================
+// 2.7.0 战前阵型：兵种顺序换位 + 编队 A/B 预设（顺序/前后排/战旗）
+// ============================================================
+
+const FORMATION_PRESETS = Object.freeze(['A', 'B']);
+function emptyFormationPresets() { return { A: null, B: null }; }
+function swapArmyOrder(g, unitIdA, unitIdB) {
+  if (!g || !g.run) return fail('没有进行中的冒险');
+  if (g.screen === 'battle') return fail('战斗中不能调整阵型');
+  if (!unitIdA || !unitIdB) return fail('请选择两个兵种');
+  if (unitIdA === unitIdB) return fail('请选择两个不同兵种');
+  const army = g.run.army;
+  if (!Array.isArray(army)) return fail('兵团为空');
+  const i = army.findIndex((e) => e && e.unitId === unitIdA);
+  const j = army.findIndex((e) => e && e.unitId === unitIdB);
+  if (i < 0 || j < 0) return fail('兵团中没有该兵种');
+  const tmp = army[i]; army[i] = army[j]; army[j] = tmp;
+  if (g.meta) g.meta.activePreset = null;
+  return ok({ order: army.map((e) => e.unitId), from: i, to: j, a: unitIdA, b: unitIdB });
+}
+function formationSnapshot(g) {
+  const run = g && g.run;
+  const order = [];
+  const rows = {};
+  if (run && Array.isArray(run.army)) {
+    for (const e of run.army) {
+      if (!e || !UNITS[e.unitId]) continue;
+      order.push(e.unitId);
+      const u = UNITS[e.unitId];
+      if (u.role !== 'fly') rows[e.unitId] = e.row === 'back' || e.row === 'front' ? e.row : u.role;
+    }
+  }
+  return { order, rows, banners: activeBanners(g).slice() };
+}
+function normalizeFormationPreset(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const order = Array.isArray(raw.order) ? [...new Set(raw.order.filter((id) => typeof id === 'string' && UNITS[id]))] : [];
+  const rows = {};
+  if (raw.rows && typeof raw.rows === 'object') {
+    for (const id of Object.keys(raw.rows)) {
+      const u = UNITS[id];
+      if (!u || u.role === 'fly') continue;
+      if (raw.rows[id] === 'front' || raw.rows[id] === 'back') rows[id] = raw.rows[id];
+    }
+  }
+  const banners = Array.isArray(raw.banners) ? [...new Set(raw.banners.filter((id) => typeof id === 'string' && BANNERS[id]))] : [];
+  return { order, rows, banners };
+}
+function saveFormationPreset(g, label) {
+  if (!g || !g.meta) return fail('存档不存在');
+  if (!FORMATION_PRESETS.includes(label)) return fail('预设只能是编队 A 或 B');
+  if (g.screen === 'battle') return fail('战斗中不能保存编队');
+  const snap = formationSnapshot(g);
+  if (!g.meta.presets || typeof g.meta.presets !== 'object') g.meta.presets = emptyFormationPresets();
+  g.meta.presets[label] = snap;
+  g.meta.activePreset = label;
+  return ok({ label, preset: { order: snap.order.slice(), rows: { ...snap.rows }, banners: snap.banners.slice() } });
+}
+function applyFormationPreset(g, label) {
+  if (!g || !g.meta) return fail('存档不存在');
+  if (!FORMATION_PRESETS.includes(label)) return fail('预设只能是编队 A 或 B');
+  if (g.screen === 'battle') return fail('战斗中不能切换编队');
+  const preset = g.meta.presets && g.meta.presets[label];
+  if (!preset || typeof preset !== 'object') return fail(`编队 ${label} 尚未保存`);
+  const run = g.run;
+  if (run && Array.isArray(run.army)) {
+    const byId = new Map(run.army.filter((e) => e && UNITS[e.unitId]).map((e) => [e.unitId, e]));
+    const ordered = [];
+    for (const id of preset.order || []) {
+      if (byId.has(id)) { ordered.push(byId.get(id)); byId.delete(id); }
+    }
+    for (const e of run.army) {
+      if (!e) continue;
+      if (byId.has(e.unitId)) { ordered.push(e); byId.delete(e.unitId); }
+    }
+    run.army = ordered;
+    const known = new Set([...(preset.order || []), ...Object.keys(preset.rows || {})]);
+    for (const e of run.army) {
+      const u = UNITS[e.unitId];
+      if (!u) continue;
+      if (u.role === 'fly') { delete e.row; continue; }
+      const row = preset.rows ? preset.rows[e.unitId] : null;
+      if (row === 'front' || row === 'back') e.row = row;
+      else if (known.has(e.unitId)) delete e.row;
+    }
+  }
+  // 战旗随编队预设一并切换：仅装备仍拥有且不超过当前槽位的战旗
+  const owned = (preset.banners || []).filter((id) => BANNERS[id] && (g.meta.banners || []).includes(id));
+  const eq = [...new Set(owned)].slice(0, bannerSlots(g));
+  g.meta.equippedBanners = eq;
+  if (run) run.banners = eq.slice();
+  g.meta.activePreset = label;
+  if (run) refreshArmyStats(g);
+  return ok({ label, order: run ? run.army.map((e) => e.unitId) : [], banners: eq.slice() });
 }
 
 // ============================================================
@@ -2863,6 +2983,7 @@ function makeBattle(g, stageNumOverride = null) {
     banners: banners.slice(), contract: run.contract || 0, contractMods: { ...cMods },
     bossEnrageAtk: cMods.bossEnrageAtk != null ? cMods.bossEnrageAtk : 0.25,
     unyieldingUsed: false, revengeStacks: 0,
+    focusUid: null, focusClearedCount: 0,
     bonds: bondRows, bondsEnabled: !!run.bondsEnabled,
   };
   return battle;
@@ -2979,6 +3100,12 @@ function handleDeath(b, events, target, src) {
   target.hp = 0;
   target.shield = 0;
   target.burn = null; target.poison = null; target.chill = 0; target.marked = 0; target.bless = 0;
+  // 2.7.0 集火目标死亡自动清除
+  if (target.side === 'enemy' && b.focusUid === target.uid) {
+    b.focusUid = null;
+    b.focusClearedCount = (b.focusClearedCount || 0) + 1;
+    pushLog(b, `集火目标 ${target.name} 已倒下，集火自动解除`);
+  }
   if (plague && plagueSrc) {
     const other = b.enemies.find((e) => e !== target && aliveAlive(e));
     if (other) {
@@ -3069,9 +3196,51 @@ function checkEnrage(b, events, target) {
     addEvent(b, events, { t: 'enrage', uid: target.uid, side: target.side, name: target.name, pct, text: `${target.name} 进入狂暴！攻击 +${pct}%` });
   }
 }
+// 2.7.0 集火：默认无集火（bot 不设置，基线不变）；仅影响我方单体攻击/技能，范围技能照常
+function focusTargetInfo(b) {
+  if (!b || !b.focusUid) return null;
+  const list = Array.isArray(b.enemies) ? b.enemies : [];
+  const idx = list.findIndex((s) => s && s.uid === b.focusUid);
+  if (idx < 0) return null;
+  const s = list[idx];
+  if (!s.alive || s.hp <= 0) return null;
+  return { uid: s.uid, name: s.name, index: idx + 1 };
+}
+function setFocusTarget(g, uid) {
+  const run = g && g.run;
+  const b = run && run.battle;
+  if (!b) return fail('没有进行中的战斗');
+  if (g.screen !== 'battle' || b.finished) return fail('战斗已结束');
+  const list = Array.isArray(b.enemies) ? b.enemies : [];
+  if (!uid) {
+    if (!b.focusUid) return fail('当前没有集火目标');
+    b.focusUid = null;
+    pushLog(b, '已取消集火目标');
+    return ok({ focusUid: null, cleared: true });
+  }
+  const target = list.find((s) => s && s.uid === uid);
+  if (!target) return fail('无效的敌方目标');
+  if (!target.alive || target.hp <= 0) return fail('目标已阵亡，无法设为集火');
+  const idx = list.indexOf(target) + 1;
+  if (b.focusUid === uid) {
+    b.focusUid = null;
+    pushLog(b, `已取消集火：${target.name} #${idx}`);
+    return ok({ focusUid: null, cleared: true, uid, name: target.name, index: idx });
+  }
+  b.focusUid = uid;
+  pushLog(b, `集火目标：${target.name} #${idx}（全体我方单体攻击优先）`);
+  return ok({ focusUid: uid, uid, name: target.name, index: idx, cleared: false });
+}
+
 function pickTarget(b, src) {
   const foes = b[src.side === 'ally' ? 'enemies' : 'allies'].filter(aliveAlive);
   if (!foes.length) return null;
+  // 2.7.0 集火目标优先：我方单体普攻/追击优先攻击集火目标（不影响 AOE 技能与敌方选敌）
+  if (src.side === 'ally' && b.focusUid) {
+    const focus = foes.find((f) => f.uid === b.focusUid);
+    if (focus) return focus;
+    b.focusUid = null;
+  }
   const bypass = src.traits.includes('flying') || src.traits.includes('pierce') || src.spec === 'troll.b';
   if (src.side === 'enemy' && !bypass) {
     const taunt = foes.find((f) => f.spec === 'shield.a') || ((b.round || 0) <= 2 ? foes.find((f) => f.spec === 'militia.a') : null);
@@ -3462,7 +3631,8 @@ function battleSnapshot(g) {
     mechPhase: s.mechPhase || 0,
   });
   const bonds = Array.isArray(b.bonds) ? b.bonds.map((x) => ({ id: x.id, name: x.name, count: x.count, need: x.need, active: !!x.active })) : [];
-  return { stage: b.stage, act: b.act || 1, endless: !!b.endless, round: b.round, finished: b.finished, winner: b.winner, allies: b.allies.map(fmt), enemies: b.enemies.map(fmt), bonds, activeBonds: bonds.filter((x) => x.active), log: b.log.slice(-30) };
+  const focus = focusTargetInfo(b);
+  return { stage: b.stage, act: b.act || 1, endless: !!b.endless, round: b.round, finished: b.finished, winner: b.winner, allies: b.allies.map(fmt), enemies: b.enemies.map(fmt), bonds, activeBonds: bonds.filter((x) => x.active), focusUid: focus ? focus.uid : null, focus, log: b.log.slice(-30) };
 }
 
 function battleMvp(b) {
@@ -3711,6 +3881,10 @@ function normalizeMeta(raw) {
   const slots = bannerSlots({ meta });
   const req = Array.isArray(raw.equippedBanners) ? raw.equippedBanners.filter((id) => meta.banners.includes(id)) : [];
   meta.equippedBanners = [...new Set(req)].slice(0, slots);
+  // ---- 2.7.0 新字段：编队 A/B 预设（顺序/前后排/战旗）；旧 2.6 及更早存档自动补空预设 ----
+  const rpresets = raw.presets && typeof raw.presets === 'object' ? raw.presets : {};
+  meta.presets = { A: normalizeFormationPreset(rpresets.A), B: normalizeFormationPreset(rpresets.B) };
+  meta.activePreset = (raw.activePreset === 'A' || raw.activePreset === 'B') && meta.presets[raw.activePreset] ? raw.activePreset : null;
   const rcon = raw.contracts && typeof raw.contracts === 'object' ? raw.contracts : {};
   const clevel = CONTRACT_LEVELS.includes(Number(rcon.level)) ? Number(rcon.level) : 0;
   const best = emptyContractBest();
@@ -3865,7 +4039,14 @@ function restoreGame(raw) {
       else if (g.screen === 'stage') { run.preview = stagePreview(g, run.stage); run.battle = null; }
       else if (!['stage', 'choice', 'battle'].includes(g.screen)) { g.screen = 'stage'; run.battle = null; run.preview = stagePreview(g, run.stage); }
       if (g.screen === 'battle') run.preview = stagePreview(g, run.stage);
-      if (run.battle) run.battle.log = Array.isArray(run.battle.log) ? run.battle.log.slice(-40) : [];
+      if (run.battle) {
+        run.battle.log = Array.isArray(run.battle.log) ? run.battle.log.slice(-40) : [];
+        // 2.7.0 集火目标断点恢复：仅保留仍存活的敌方目标，否则清空
+        const focus = typeof run.battle.focusUid === 'string' && Array.isArray(run.battle.enemies)
+          ? run.battle.enemies.find((s) => s && s.uid === run.battle.focusUid && s.alive && s.hp > 0) : null;
+        run.battle.focusUid = focus ? focus.uid : null;
+        if (!Number.isFinite(Number(run.battle.focusClearedCount))) run.battle.focusClearedCount = Math.max(0, Math.floor(Number(run.battle.focusClearedCount) || 0));
+      }
     }
   } else {
     g.screen = 'camp';
@@ -3950,6 +4131,7 @@ const DEBUG = {
       armoryReduce: opts.armoryReduce || 0, enemyRegen: opts.enemyRegen || 0, bossEnraged: false, summons: {}, critBase: opts.critBase != null ? opts.critBase : 0,
       banners: Array.isArray(opts.banners) ? opts.banners.slice() : [], contract: opts.contract || 0, contractMods: opts.contractMods || {},
       bossEnrageAtk: opts.bossEnrageAtk != null ? opts.bossEnrageAtk : 0.25, unyieldingUsed: false, revengeStacks: 0,
+      focusUid: opts.focusUid || null, focusClearedCount: 0,
       act: opts.act || 1, endless: false,
       bonds: BONDS.map((bd) => ({ id: bd.id, name: bd.name, need: bd.need, count: Array.isArray(opts.bonds) && opts.bonds.includes(bd.id) ? bd.need : 0, active: Array.isArray(opts.bonds) && opts.bonds.includes(bd.id) })),
       bondsEnabled: Array.isArray(opts.bonds) && opts.bonds.length > 0,
@@ -5997,6 +6179,33 @@ function artDrawBattle(ctx, W, H, t, game, fx = {}) {
   if (!b) { ctx.restore(); return; }
   const pos = artBattlePositions(b, W, H);
   const narrow = W < 720;
+  // 2.7.0 集火目标：目标线 + 目标高亮环（仅我方集火存活的敌方目标）
+  const focusTarget = b.focusUid ? (b.enemies || []).find((s) => s.uid === b.focusUid && s.alive && s.hp > 0) : null;
+  if (focusTarget && pos[focusTarget.uid]) {
+    const fp = pos[focusTarget.uid];
+    ctx.save();
+    ctx.strokeStyle = 'rgba(226,64,47,0.52)'; ctx.lineWidth = 1.7; ctx.setLineDash([5, 4]);
+    for (const a of b.allies || []) {
+      if (!a || !a.alive || a.hp <= 0) continue;
+      const ap = pos[a.uid];
+      if (!ap) continue;
+      ctx.beginPath(); ctx.moveTo(ap.x + 16, ap.y - 24); ctx.lineTo(fp.x - 16, fp.y - 24); ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    const pulse = 1 + Math.sin(t * 6) * 0.05;
+    const fr = Math.min(62, 28 + (focusTarget.size || 1) * 16) * pulse;
+    ctx.strokeStyle = '#e2402f'; ctx.lineWidth = 2.8;
+    artCircle(ctx, fp.x, fp.y - 12, fr); ctx.stroke();
+    ctx.strokeStyle = 'rgba(240,179,34,0.92)'; ctx.lineWidth = 1.5;
+    artCircle(ctx, fp.x, fp.y - 12, fr + 6); ctx.stroke();
+    // 目标环四角准星
+    ctx.strokeStyle = '#20242a'; ctx.lineWidth = 2;
+    for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+      const cx0 = fp.x + dx * (fr + 2), cy0 = fp.y - 12 + dy * (fr + 2);
+      ctx.beginPath(); ctx.moveTo(cx0, cy0 - dy * 8); ctx.lineTo(cx0, cy0); ctx.lineTo(cx0 - dx * 8, cy0); ctx.stroke();
+    }
+    ctx.restore();
+  }
   const drawStack = (s) => {
     const p = pos[s.uid];
     if (!p) return;
@@ -6071,6 +6280,7 @@ function artDrawBattle(ctx, W, H, t, game, fx = {}) {
     if (s.elite > 0) artTxt(ctx, `${'★'.repeat(s.elite)}`, p.x + barW / 2 - 5, barY - 7, 7.5, '#f0b322', '700', 'right', 'middle');
     // 状态小标（2.6.0 信息展示降级：浅纸底 + 彩色小字，不做实心按钮块；点击/长按本体看完整状态）
     const tags = [];
+    if (s.side === 'enemy' && b.focusUid === s.uid && s.alive) tags.push(['集火', '#c9301f']);
     if (s.burn && s.burn.turns > 0) tags.push(['灼', '#c9560f']);
     if (s.poison && s.poison.turns > 0) tags.push(['毒', '#55802c']);
     if (s.chill > 0) tags.push(['冰', '#2f7fb5']);
@@ -6130,8 +6340,8 @@ function artDrawBattle(ctx, W, H, t, game, fx = {}) {
 }
 
 // ---------- src/main.js ----------
-// 佣兵地牢 2.6.0 · 兵团制 roguelike：UI 信息展示降级（信息标签/纯文本 + 本体详情入口 ≥44px + 完整战斗状态列表）+ Wave 4 无障碍/设置/存档 + 2.4 羁绊/事件/第二幕 + 2.3 音频/叙事/引导 + 2.2 专精/战旗/契约/里程碑
-const M = { SAVE_KEY, SAVE_VERSION, GAME_VERSION, DESIGN_VIEWPORT, UI_PAGE_SIZE, fitScale, fitFrameRect, paginate, CODEX_CATEGORIES, codexCounts, lobbyEntries, START_GOLD, MAX_STAGE, DAILY_ATTEMPTS, MAX_BATTLE_ROUNDS, CRIT_MULT, PITY_BASE, MAX_ELITE, ELITE_BONUS, STAGE_GREEN_GUARANTEE, STAGE_BLUE_GUARANTEE, TIERS, TIER_IDS, TIER_BY_ID, TIER_RANK, TIER_SYMBOL, tierById, tierRank, tierColor, tierSymbol, tierLabel, STATUS_META, STATUS_IDS, STATUS_BY_ID, statusById, stackStatusList, TRAITS, TRAIT_IDS, SKILL_TRAITS, traitById, UNITS, UNIT_IDS, UNIT_LIST, UNITS_BY_TIER, unitById, unitPower, BONDS, BOND_IDS, bondById, bondStateFor, bondState, activeBondIds, SPEC_UNLOCK_LEVEL, UNIT_SPECS, SPEC_LIST, SPEC_BY_KEY, specByKey, specUnlockLevel, specUnlocked, specOf, setUnitSpec, ENEMIES, ENEMY_IDS, ENEMY_LIST, enemyById, STAGES, STAGE_IDS, baseStage, stageTier, ACT2_ENEMIES, ACT2_ENEMY_IDS, enemyDef, isAct2Enemy, ACT2_START, ACT2_END, ACT2_LOCAL_MAX, ACT2_STAGES, ACT2_STAGE_IDS, act2StageByNum, stageByAct, EVENT_TRIGGER_LOCALS, eventLocalStage, shouldTriggerEvent, TRAVEL_EVENTS, TRAVEL_EVENT_IDS, travelEventById, eventDefOf, eventOptionAvailable, maybeQueueEvent, skipEvent, chooseEventOption, maybeQueueEventForStage, FACILITIES, FACILITY_IDS, RULE_FACILITY_IDS, ROSTER_RANKS, MAX_RANK, rankOf, rankInfo, BANNERS, BANNER_IDS, BANNER_LIST, bannerById, bannerSlots, bannerUnlocked, activeBanners, hasBanner, bannerUnlockCost, unlockBanner, grantBanner, equipBanner, unequipBanner, CONTRACTS, CONTRACT_LEVELS, contractByLevel, runContract, contractMods, emptyContractBest, setContract, CODEX_MILESTONES, MILESTONE_IDS, milestoneById, milestoneSeen, milestoneTotal, milestoneState, rewardText, claimMilestone, ACHIEVEMENTS, ACHIEVEMENT_IDS, achievementById, DAILY_RULES, todayStr, hashStr, dailyRule, chance, randInt, pickOne, DEFAULT_SETTINGS, REDUCE_MOTION_MODES, STORY_ENDING_KEYS, GUIDE_STEP_COUNT, GUIDE_REWARD, clampVolume, normalizeReduceMotion, resolveReduceMotion, normalizeSettings, setSettings, markOpeningSeen, markStoryEnding, pendingStoryEndings, ACT2_ENDING_KEYS, pendingAct2Ending, markAct2Ending, guideState, guideActive, guideSetStep, guideComplete, guideSkip, act2Unlocked, selectedAct, setAct, emptyMeta, createGame, resetGameKeepSettings, facLevel, facilityTotal, facilityCost, facilityValueText, facilityList, buyFacility, campBonuses, unitUpgradeMax, unitUpgradeCost, upgradeUnit, checkAchievements, eliteMult, stackMaxHp, stackUnitAtk, initialArmy, armySummary, armyPowerPreview, tierWeights, weightsPct, rollChoices, refreshChoices, lockChoice, chooseCard, setArmyRow, enemyScale, applyNextModsEnemies, isAct2Run, stagePreview, enemyStatsFor, dailyState, startRun, retreatRun, aliveCountOf, hasActiveBond, stackAtkNow, stackSpdNow, makeBattle, startBattle, battleRound, resolveBattle, battleSnapshot, battleMvp, finishBattle, finishRun, serializeGame, restoreGame, exportSaveText, saveSummary, validateSaveImport, DEBUG, debugAddUnit, debugForceChoices, debugWinBattle, debugLoseBattle };
+// 佣兵地牢 2.7.0 · 兵团制 roguelike：战斗集火目标 + 战前阵型换位与编队 A/B 预设（2.6 信息展示降级 / 2.5 无障碍存档 / 2.4 羁绊事件第二幕 / 2.3 音频叙事引导 / 2.2 专精战旗契约）
+const M = { SAVE_KEY, SAVE_VERSION, GAME_VERSION, DESIGN_VIEWPORT, UI_PAGE_SIZE, fitScale, fitFrameRect, paginate, CODEX_CATEGORIES, codexCounts, lobbyEntries, START_GOLD, MAX_STAGE, DAILY_ATTEMPTS, MAX_BATTLE_ROUNDS, CRIT_MULT, PITY_BASE, MAX_ELITE, ELITE_BONUS, STAGE_GREEN_GUARANTEE, STAGE_BLUE_GUARANTEE, TIERS, TIER_IDS, TIER_BY_ID, TIER_RANK, TIER_SYMBOL, tierById, tierRank, tierColor, tierSymbol, tierLabel, STATUS_META, STATUS_IDS, STATUS_BY_ID, statusById, stackStatusList, TRAITS, TRAIT_IDS, SKILL_TRAITS, traitById, UNITS, UNIT_IDS, UNIT_LIST, UNITS_BY_TIER, unitById, unitPower, BONDS, BOND_IDS, bondById, bondStateFor, bondState, activeBondIds, SPEC_UNLOCK_LEVEL, UNIT_SPECS, SPEC_LIST, SPEC_BY_KEY, specByKey, specUnlockLevel, specUnlocked, specOf, setUnitSpec, ENEMIES, ENEMY_IDS, ENEMY_LIST, enemyById, STAGES, STAGE_IDS, baseStage, stageTier, ACT2_ENEMIES, ACT2_ENEMY_IDS, enemyDef, isAct2Enemy, ACT2_START, ACT2_END, ACT2_LOCAL_MAX, ACT2_STAGES, ACT2_STAGE_IDS, act2StageByNum, stageByAct, EVENT_TRIGGER_LOCALS, eventLocalStage, shouldTriggerEvent, TRAVEL_EVENTS, TRAVEL_EVENT_IDS, travelEventById, eventDefOf, eventOptionAvailable, maybeQueueEvent, skipEvent, chooseEventOption, maybeQueueEventForStage, FACILITIES, FACILITY_IDS, RULE_FACILITY_IDS, ROSTER_RANKS, MAX_RANK, rankOf, rankInfo, BANNERS, BANNER_IDS, BANNER_LIST, bannerById, bannerSlots, bannerUnlocked, activeBanners, hasBanner, bannerUnlockCost, unlockBanner, grantBanner, equipBanner, unequipBanner, CONTRACTS, CONTRACT_LEVELS, contractByLevel, runContract, contractMods, emptyContractBest, setContract, CODEX_MILESTONES, MILESTONE_IDS, milestoneById, milestoneSeen, milestoneTotal, milestoneState, rewardText, claimMilestone, ACHIEVEMENTS, ACHIEVEMENT_IDS, achievementById, DAILY_RULES, todayStr, hashStr, dailyRule, chance, randInt, pickOne, DEFAULT_SETTINGS, REDUCE_MOTION_MODES, STORY_ENDING_KEYS, GUIDE_STEP_COUNT, GUIDE_REWARD, clampVolume, normalizeReduceMotion, resolveReduceMotion, normalizeSettings, setSettings, markOpeningSeen, markStoryEnding, pendingStoryEndings, ACT2_ENDING_KEYS, pendingAct2Ending, markAct2Ending, guideState, guideActive, guideSetStep, guideComplete, guideSkip, act2Unlocked, selectedAct, setAct, emptyMeta, createGame, resetGameKeepSettings, facLevel, facilityTotal, facilityCost, facilityValueText, facilityList, buyFacility, campBonuses, unitUpgradeMax, unitUpgradeCost, upgradeUnit, checkAchievements, eliteMult, stackMaxHp, stackUnitAtk, initialArmy, armySummary, armyPowerPreview, tierWeights, weightsPct, rollChoices, refreshChoices, lockChoice, chooseCard, setArmyRow, FORMATION_PRESETS, emptyFormationPresets, swapArmyOrder, formationSnapshot, saveFormationPreset, applyFormationPreset, enemyScale, applyNextModsEnemies, isAct2Run, stagePreview, enemyStatsFor, dailyState, startRun, retreatRun, aliveCountOf, hasActiveBond, stackAtkNow, stackSpdNow, makeBattle, startBattle, focusTargetInfo, setFocusTarget, battleRound, resolveBattle, battleSnapshot, battleMvp, finishBattle, finishRun, serializeGame, restoreGame, exportSaveText, saveSummary, validateSaveImport, DEBUG, debugAddUnit, debugForceChoices, debugWinBattle, debugLoseBattle };
 
 
 
@@ -6182,6 +6392,7 @@ const mdUI = {
   musicTrack: '',
   eventShown: '',
   archive: null,
+  swapPick: null,
 };
 let mdSystemReduce = false;
 let mdMqReduce = null;
@@ -6659,7 +6870,7 @@ function mdTabHome() {
       <div class="lobby-title-row">
         <span class="brand-mark big" aria-hidden="true"></span>
         <div style="min-width:0;flex:1 1 auto"><h1 class="hero-title">佣兵地牢</h1><div class="hero-sub">兵团三选一 · 专精/战旗/契约 · 15 关远征</div></div>
-        <span class="chip subtle">v2.6</span>
+        <span class="chip subtle">v2.7</span>
       </div>
       <div class="lobby-progress">
         <div class="lobby-progress-top"><span class="lobby-rank">名册 Lv.${rk.rank} ${rk.name}</span><span class="tiny muted">声望 ${rk.rep}${rk.next ? ` / ${rk.next}` : ' · 满级'} · 全兵种 +${rk.bonusPct}%</span></div>
@@ -6918,6 +7129,23 @@ function mdEnemyItemHtml(e, ds = '') {
     </div>
   </div>`;
 }
+function mdFormationBarHtml(g) {
+  const presets = (g.meta && g.meta.presets) || { A: null, B: null };
+  const active = g.meta ? g.meta.activePreset : null;
+  const btn = (label) => {
+    const p = presets[label];
+    const summary = p ? `${(p.order || []).map((id) => (M.UNITS[id] ? M.UNITS[id].name : id)).join('→') || '仅战旗'}${(p.banners || []).length ? ` · 战旗 ${p.banners.map((id) => M.BANNERS[id] ? M.BANNERS[id].name : id).join('、')}` : ''}` : '尚未保存';
+    const isAct = active === label && !!p;
+    return `<button class="btn small${isAct ? ' primary' : ''}" type="button" data-act="apply-preset" data-preset="${label}" data-testid="preset-apply-${label}" ${p ? '' : 'disabled'} title="${mdEsc(`编队 ${label}：${summary}`)}">${isAct ? '✓ ' : ''}编队 ${label}${p ? '' : '·空'}</button>`;
+  };
+  const saveBtn = (label) => `<button class="btn small" type="button" data-act="save-preset" data-preset="${label}" data-testid="preset-save-${label}" title="把当前兵种顺序/前后排/战旗保存到编队 ${label}">存 ${label}</button>`;
+  const note = active && presets[active] ? `当前：编队 ${active}（点另一编队一键切换）` : '拖动/⇄换位 · 存 2 套编队（顺序/前后排/战旗）';
+  return `<div class="formation-bar" data-testid="formation-bar">
+    <span class="formation-label">编队预设</span>
+    ${btn('A')}${btn('B')}${saveBtn('A')}${saveBtn('B')}
+    <span class="formation-note" data-testid="formation-note">${mdEsc(note)}</span>
+  </div>`;
+}
 function mdStagePanelHtml(g) {
   const pv = g.run.preview || M.stagePreview(g, g.run.stage);
   const est = mdCampEstimate(pv, g);
@@ -6942,6 +7170,7 @@ function mdStagePanelHtml(g) {
       ${pv.bannerNames && pv.bannerNames.length ? `<div class="tiny muted" data-testid="stage-banners">携带战旗：${mdEsc(pv.bannerNames.join('、'))}</div>` : ''}
       <div class="tiny muted" style="margin-top:2px">敌方兵团编成（点击/长按查看敌军详情）：</div>
       <div class="enemy-list" data-testid="enemy-list">${pv.enemies.map((e) => mdEnemyItemHtml(e, 'preview')).join('')}</div>
+      ${mdFormationBarHtml(g)}
       <div class="stage-reward">
         <span class="chip" style="background:#fbefcf">预计金币 +${est.gold}</span>
         <span class="chip" style="background:#ebe2f7">预计声望 +${est.rep}</span>
@@ -6956,7 +7185,7 @@ function mdStagePanelHtml(g) {
       <button class="btn primary big" data-act="start-battle" data-testid="start-battle">开战 ⚔</button>
       <span class="info-link" role="button" tabindex="0" data-act="view-army-info" data-testid="view-army-info" title="查看我方兵团详情">兵团详情 ⓘ</span>
       <button class="btn" data-act="open-act" data-testid="stage-act" title="选择第一幕/第二幕（下一局生效）">${pv.act === 2 ? '第二幕' : '第一幕'}·切换</button>
-      <span class="tiny muted">点兵团本体看详情 · 切前后排</span>
+      <span class="tiny muted">点兵团看详情 · →前/→后切排 · ⇄/拖动换位</span>
     </div>
   </div>`;
 }
@@ -7025,8 +7254,10 @@ function mdArmyItemHtml(e) {
   const rowCls = row === 'front' ? 'row-front' : row === 'fly' ? 'row-fly' : 'row-back';
   const rowLabel = MD_ROLE_NAME[row];
   const canSwap = u.role !== 'fly' && g.screen === 'stage';
+  const canOrder = g.screen === 'stage';
+  const pick = mdUI.swapPick === e.unitId;
   const eliteTxt = e.elite ? ` <small>${'★'.repeat(e.elite)}</small>` : '';
-  return `<div class="army-item t-${u.tier} ${rowCls}" data-info-kind="unit" data-id="${e.unitId}" data-army="1" data-testid="army-${e.unitId}">
+  return `<div class="army-item t-${u.tier} ${rowCls}${pick ? ' swap-pick' : ''}" data-info-kind="unit" data-id="${e.unitId}" data-army="1" data-testid="army-${e.unitId}">
     <div class="army-top">
       ${mdIconCanvas('unit', e.unitId)}
       <div class="army-info">
@@ -7036,7 +7267,10 @@ function mdArmyItemHtml(e) {
       </div>
       <div class="army-side">
         <span class="army-num">×${e.count}</span>
-        ${canSwap ? `<button class="army-row-btn" data-act="toggle-row" data-id="${e.unitId}" title="切换前排/后排">${row === 'front' ? '→后' : '→前'}</button>` : ''}
+        <div class="army-btns">
+          ${canSwap ? `<button class="army-row-btn" data-act="toggle-row" data-id="${e.unitId}" title="切换前排/后排">${row === 'front' ? '→后' : '→前'}</button>` : ''}
+          ${canOrder ? `<button class="army-row-btn army-swap-btn${pick ? ' active' : ''}" data-act="army-swap" data-id="${e.unitId}" data-testid="army-swap-${e.unitId}" title="换位：点选后再点另一兵种，或直接拖动卡片交换出手顺序">⇄</button>` : ''}
+        </div>
       </div>
     </div>
   </div>`;
@@ -7045,12 +7279,18 @@ function mdRenderArmyPanel() {
   const g = mdGame;
   const host = mdEl('army-panel');
   if (!host) return;
+  if (g.screen !== 'stage') mdUI.swapPick = null;
   const s = M.armySummary(g);
   const pg = M.paginate(g.run.army, mdUI.pages.army, M.UI_PAGE_SIZE.army);
   mdUI.pages.army = pg.page;
+  if (mdUI.swapPick && !g.run.army.some((e) => e.unitId === mdUI.swapPick)) mdUI.swapPick = null;
   const rows = pg.items.map((e) => mdArmyItemHtml(e)).join('');
+  const swapUnit = mdUI.swapPick ? M.UNITS[mdUI.swapPick] : null;
+  const sumText = g.screen === 'stage'
+    ? (swapUnit ? `已选 <b>${mdEsc(swapUnit.name)}</b>：点另一兵种/⇄ 交换（再点 ⇄ 取消）` : `战力 <b>${s.power}</b> · 堆叠 ${s.stacks} 支 · 拖动或 ⇄ 换位改出手顺序`)
+    : `战力 <b>${s.power}</b> · 堆叠 ${s.stacks} 支`;
   host.innerHTML = `<div class="army-head"><b>我方兵团</b><span class="chip subtle">${s.total} 人 · ${s.kinds} 兵种</span></div>
-    <div class="army-sum">战力 <b>${s.power}</b> · 堆叠 ${s.stacks} 支${g.screen === 'stage' ? ' · 可切前后排' : ''}</div>
+    <div class="army-sum" data-testid="army-sum">${sumText}</div>
     ${mdBondMiniHtml(g, g.run.army)}
     <div class="army-list">${rows || '<div class="army-empty">兵团为空</div>'}</div>
     <div class="pager">
@@ -7096,6 +7336,23 @@ function mdStopPlayback() {
   mdUI.playing = false;
   mdUI.paused = false;
 }
+function mdRenderFocusLinks(b) {
+  const host = mdEl('battle-focus-links');
+  if (!host) return;
+  if (!b || b.finished || !mdGame || mdGame.screen !== 'battle') { host.innerHTML = ''; return; }
+  const pos = mdComputePositions(b);
+  const html = [];
+  for (const s of b.enemies || []) {
+    if (!s || !s.alive || s.hp <= 0) continue;
+    const p = pos[s.uid];
+    if (!p) continue;
+    const h = artStackHeight({ ...s, size: p.size || s.size || 1 });
+    const barY = p.y - h - 18;
+    const focused = b.focusUid === s.uid;
+    html.push(`<span class="info-link focus-link${focused ? ' active' : ''}" role="button" tabindex="0" data-act="toggle-focus" data-uid="${s.uid}" data-testid="focus-link-${s.uid}" style="left:${(p.x + 41).toFixed(1)}px;top:${(barY - 11).toFixed(1)}px" title="${focused ? '点击取消集火' : '点击设为集火目标'}">${focused ? '集火中' : '集火'}</span>`);
+  }
+  host.innerHTML = html.join('');
+}
 function mdRenderBattleHud() {
   const g = mdGame;
   const run = g.run;
@@ -7113,6 +7370,14 @@ function mdRenderBattleHud() {
   const logBox = mdEl('battle-log');
   const lines = b.log.slice(-3);
   logBox.innerHTML = lines.map((l, i) => `<div style="${i === lines.length - 1 ? '' : 'opacity:.62'}">${mdEsc(l)}</div>`).join('');
+  // 2.7.0 HUD 小号提示：当前集火目标名与编号
+  const focusEl = mdEl('battle-focus-hint');
+  if (focusEl) {
+    const fi = M.focusTargetInfo(b);
+    focusEl.textContent = fi ? `集火：${fi.name} #${fi.index}` : '集火：无（点敌人「集火」）';
+    focusEl.classList.toggle('on', !!fi);
+  }
+  mdRenderFocusLinks(b);
   mdAudioSyncUI();
 }
 function mdCallout(text, cls = '', holdMs = 900) {
@@ -7511,7 +7776,7 @@ function mdHelpHtml() {
   const sp = storyCharacterById(STORY_OPENING.speakerId);
   const cast = STORY_CHARACTERS.map((c) => `<div class="cast-row" data-testid="cast-${c.id}"><b>${mdEsc(c.name)} · ${mdEsc(c.title)}</b>：${mdEsc(c.persona)}<span class="muted">“${mdEsc(c.quote)}” · ${mdEsc(c.helpLine)}</span></div>`).join('');
   const guideSteps = STORY_GUIDE_STEPS.map((st, i) => `<div><b>${i + 1}. ${mdEsc(st.short)}：</b>${mdEsc(st.text)}</div>`).join('');
-  return `<div class="sheet-head"><h3>佣兵地牢 2.6 · 玩法帮助</h3><button class="info-close" data-act="close-help" aria-label="关闭帮助">×</button></div>
+  return `<div class="sheet-head"><h3>佣兵地牢 2.7 · 玩法帮助</h3><button class="info-close" data-act="close-help" aria-label="关闭帮助">×</button></div>
     <div class="content">
       <div class="help-grid">
         <div class="help-sec" data-testid="help-opening"><b>开场目标（回看）：</b>${STORY_OPENING.lines.map((l) => `<div>${mdEsc(l)}</div>`).join('')}<div class="tiny muted" style="margin-top:2px">${mdEsc(sp.name)}（${mdEsc(sp.title)}）：“${mdEsc(STORY_OPENING.quote)}”</div></div>
@@ -7519,8 +7784,8 @@ function mdHelpHtml() {
         <div class="help-sec" style="grid-column:1/-1" data-testid="help-guide"><b>新手引导（可在帮助底部重看）：</b>${guideSteps}<div class="tiny muted">首次进入自动触发，完成奖励 +${STORY_GUIDE_STEPS.length ? M.GUIDE_REWARD.gold : 0} 金币 +${M.GUIDE_REWARD.bannerVouchers} 张战旗券；可随时跳过，完成后不重复弹出。</div></div>
         <div class="help-sec"><b>1. 目标：</b>以初始兵团（哥布林×10 + 民兵×8，兵营设施可再加民兵）连闯 15 关，每 5 关一位 Boss；通关第 15 关后自动进入无尽模式，层数越高奖励越多，可随时撤退结算。首次通关 15 关 / 首次契约三通关 / 首次无尽 20 层会由书记官米娅记入结局卡片。</div>
         <div class="help-sec"><b>2. 三选一：</b>每场胜利后从 3~5 张兵种卡中选 1 张加入兵团。重复选择同兵种会叠加数量并升阶为精锐★（每星 +8% 生命/攻击，最多 ★3）。选牌权重随关卡上移：白 &lt; 绿 &lt; 蓝 &lt; 紫 &lt; 金 &lt; 红 &lt; 彩。每关可免费刷新（基础 1 次，征兵处 +1/级）；第 4 关起必出绿+、第 8 关起必出蓝+；连续未拿金+ 会触发金+保底（命运祭坛可缩短）。</div>
-        <div class="help-sec"><b>3. 兵团战斗（自动回合）：</b>每个兵种是一个堆栈，按存活数量计算总攻击，按速度排序行动。前排默认吸收伤害；飞行与精准射击可越过前排攻击后排/飞行；圣光/盾墙/法术风暴/龙息/旋风/召唤/涅槃等技能自动释放。Boss 生命 ≤50% 狂暴，攻击 +25%（契约可强化）。支持暂停、速度 1×/2×/3× 与「跳过」，战后显示 MVP 与战报。</div>
-        <div class="help-sec"><b>4. 阵型：</b>关卡预览（战间）可在我方兵团面板点击「→前/→后」调整非飞行兵种的前后排；飞行兵种固定在飞行位。兵团兵种多时用右侧面板分页查看。</div>
+        <div class="help-sec"><b>3. 兵团战斗（自动回合）：</b>每个兵种是一个堆栈，按存活数量计算总攻击，按速度排序行动（同速时按兵团排列先后出手）。前排默认吸收伤害；飞行与精准射击可越过前排攻击后排/飞行；圣光/盾墙/法术风暴/龙息/旋风/召唤/涅槃等技能自动释放。Boss 生命 ≤50% 狂暴，攻击 +25%（契约可强化）。支持暂停、速度 1×/2×/3× 与「跳过」，战后显示 MVP 与战报。<b>战斗中可指定集火</b>：点/长按敌人本体在详情卡点「设为集火」，或点敌人血条旁小号「集火」文字链接；全体我方单体攻击/技能优先打该目标，范围技能照常；敌人显示小号「集火」标记、目标线与高亮环；再点一次取消，可切换目标，目标死亡自动解除。默认无集火。</div>
+        <div class="help-sec"><b>4. 阵型与编队预设：</b>关卡预览（战间）可在我方兵团面板点「→前/→后」调非飞行兵种前后排，飞行兵种固定飞行位；按「⇄」选中后再点另一兵种或直接拖动兵团卡交换顺序（同一兵团排列决定同速出手顺序与站位）。关卡预览的「编队预设」可把当前兵种顺序/前后排/战旗保存为「编队 A/B」（存 meta，旧档自动补空预设），点「编队 A/B」一键切换（战旗只切换仍拥有且不超过槽位的）；战斗中不可调整。</div>
         <div class="help-sec"><b>5. 营地区域：</b>底部/大厅「营地」分 3 个页签（固定页签 + 内容区单层滚动）：<b>设施</b>（16 项数值设施 + 3 项规则设施：双旗座/演武场/后备营，点击卡片弹窗内固定按钮升级）、<b>战旗</b>（10 面遗物，金币/声望/里程碑/战旗券解锁与装备）、<b>专精</b>（25 兵种列表）。</div>
         <div class="help-sec"><b>6. 兵种专精：</b>任意兵种强化到 +3（演武场 +2）后解锁该兵种「专精二选一」，在营地/图鉴的兵种详情中查看强化等级、解锁条件、两条专属效果并切换；专精在局内战斗真实生效（如哥布林群袭/投毒、民兵坚守嘲讽、法师连锁/灼烧、巨龙吐息/龙鳞反伤），金/红/彩专精选择触发专属揭示。</div>
         <div class="help-sec"><b>7. 战旗：</b>白→彩七阶共 10 面规则型遗物（征兵旗刷新+1、行军旗/商队旗休整与金币、先手旗首回合速度、不屈旗首次阵亡 1 血复活、锁链旗锁定三选一选项到下关、复仇旗阵亡叠攻、龙旗 Boss 首回合增伤、王者旗 4 选 1 与高阶权重、星界旗幻影参战）。每局开局最多带 1 面；建造「双旗座」后可带 2 面。在大厅「战旗」入口或营地-战旗页选择。</div>
@@ -7529,16 +7794,17 @@ function mdHelpHtml() {
         <div class="help-sec"><b>10. 每日挑战：</b>每天固定日期种子与规则（7 种规则对应七阶），3 次机会，今日首胜 +80 金 +20 声望；可与当前选择的契约叠加。</div>
         <div class="help-sec"><b>11. 详情与揭示：</b>点击 / 长按 450ms / 右键任意兵种、敌军、关卡、特性、设施、战旗、成就、三选一卡、战报堆栈均可打开详情卡；弹窗头部关闭与底部按钮固定，内容在中间滚动。金/红/彩阶专精、战旗、契约与里程碑触发横幅+粒子+专属合成音效，彩阶为渐变描边。</div>
         <div class="help-sec"><b>12. 音频与设置：</b>三层 BGM（营地/战斗/结算短循环）+ WebAudio 实时合成音效，零外部音频文件；设置弹窗内音乐、音效独立开关与 0–100 音量（默认音乐 60 / 音效 80），± 按钮即时生效并随存档保存；页面切到后台自动暂停 BGM，切曲淡入淡出。</div>
-        <div class="help-sec"><b>13. 存档：</b>自动保存到本地；2.5.0 设置内可导出/导入/重置（重置保留音乐/音效/减少动效设置）；2.4.0 / 2.3.0 / 2.2.0 / 2.1.0 旧档自动补齐减少动效/音频设置/叙事/引导与第二幕字段并保留全部金币/声望/设施/强化/图鉴/成就（老玩家不重复弹出开场与首局引导；已通关第一幕自动解锁第二幕）；1.3.0 旧档保留金币/声望/设施等级/旧成就记录并安全重置旧局内冒险。</div>
+        <div class="help-sec"><b>13. 存档：</b>自动保存到本地；2.5.0 设置内可导出/导入/重置（重置保留音乐/音效/减少动效设置）；2.7.0 新增编队 A/B 预设与战斗集火目标（旧档自动补齐空预设/无集火）；2.6.0 / 2.4.0 / 2.3.0 / 2.2.0 / 2.1.0 旧档自动补齐减少动效/音频设置/叙事/引导/第二幕/编队预设字段并保留全部金币/声望/设施/强化/图鉴/成就（老玩家不重复弹出开场与首局引导；已通关第一幕自动解锁第二幕）；1.3.0 旧档保留金币/声望/设施等级/旧成就记录并安全重置旧局内冒险。</div>
         <div class="help-sec" style="grid-column:1/-1" data-testid="help-a11y"><b>17. 无障碍与存档（2.5 新）：</b>设置内新增「减少动效」（默认跟随系统 prefers-reduced-motion，可手动开启/关闭；开启后 CSS 过渡/动画≈0、揭示改静态无粒子、战斗禁用震屏/粒子、环境动画冻结）；七阶等阶同时显示符号与阶名（○白 / ▲绿 / ◆蓝 / ■紫 / ★金 / ✦红 / ❖彩），战斗状态带文字/符号标记（♨灼 / ☠毒 / ❄冰 / ◈盾 / ✚生 / ▲怒 / ◎嘲），不只靠颜色区分；设置内可导出存档 JSON（复制/下载）、粘贴导入（先校验版本/结构，旧档自动迁移、损坏档拒绝，二次确认后覆盖）与重置存档（保留音乐/音效/减少动效设置）。</div>
         <div class="help-sec" style="grid-column:1/-1" data-testid="help-info-display"><b>18. 信息展示与行动按钮（2.6 新）：</b>状态/羁绊/专精/兵种/统计/提示等纯信息使用小号非按钮标签或纯文本（约 11–12px、无按钮描边与 44px 高度）；真正行动（开始冒险/开战/加入兵团/购买/升级/确认/关闭/页签/加减号等）保持 ≥44px 按钮。详情入口放在本体：点击/长按兵团卡、敌军卡、设施、战旗、成就、三选一卡或战斗中角色/血条（热区 ≥44px，战斗画布 ≥56 设计 px）打开详情卡；战斗详情卡列出全部状态（层数/剩余回合/效果说明）、当前羁绊与专精。战斗底栏「我方战报 ⓘ / 敌方战报 ⓘ」为小号文字链接。</div>
         <div class="help-sec" style="grid-column:1/-1" data-testid="help-bonds"><b>14. 兵种羁绊（2.4 新，条件特性）：</b>兵团中同标签的<b>不同兵种</b>达到 2 支即激活（同一兵种叠加不重复计数），与专精/战旗乘算；兵团面板与关卡预览显示已激活与差 1 个的进度，战斗中写入战报日志。
           <div class="bond-help-grid">${M.BONDS.map((b) => `<div class="bond-help-row t-${b.tier}" data-testid="help-bond-${b.id}"><b>${b.icon} ${mdEsc(b.name)}</b>（${b.need} 支${mdEsc(b.label)}）${mdTierBadge(b.tier)}：${mdEsc(b.desc)}<span class="muted"> 取舍：${mdEsc(b.tradeoff)}</span></div>`).join('')}</div></div>
         <div class="help-sec" style="grid-column:1/-1" data-testid="help-events"><b>15. 旅途事件（2.4 新）：</b>每个非 Boss 的第 2/5/8/11/14 关后（第一幕 2/8/11/14；第二幕 17/23/26/29；每日与无尽同样生效）出现旅途事件：从 ${M.TRAVEL_EVENTS.length} 个事件池（神秘商人/古老祭坛/篝火/流浪兵团/迷雾岔路/月光泉/军械匠/神秘兽蛋/赌徒骰子/地牢占卜师）按种子确定性抽取，2 个选项真实改变金币、兵团生命、援军、下一关修正或本局增益（如磨刀永久 +1 攻、下一关少 1 波 / 奖励翻倍但敌人 +15%）；带 5 位营地角色台词，可跳过直接继续，断点续玩会保留待选事件。</div>
         <div class="help-sec" style="grid-column:1/-1" data-testid="help-act2"><b>16. 第二幕 · 熔渊回廊 / 星界断层（2.4 新）：</b>第一幕 15 关通关后在大厅/关卡预览「切换幕」选择第二幕（第 16–30 关，15 关独立编成与敌方数值曲线），每 5 关一位机制 Boss：第 20 关<b>熔渊巨像</b>（≤65% 展开 22% 护盾并召唤 2 只熔岩幼体）、第 25 关<b>星界织法者</b>（每 2 回合获得 8% 星界护盾，≤50% 分裂召唤 2 只星界残影）、第 30 关<b>星蚀之主</b>（≤70% 第一相护盾、≤35% 第二相护盾 + 召唤 2 只虚空回响）；第二幕有独立最佳/通关记录与按契约分档记录、契约/奖励倍率照常生效，首次通关触发第二幕结局「星蚀终焉」，通关后进入无尽深渊。</div>
+        <div class="help-sec" style="grid-column:1/-1" data-testid="help-focus-formations"><b>19. 集火目标与编队预设（2.7 新）：</b>战斗中点/长按敌方本体 → 详情卡底部「设为集火」按钮（固定 footer 56px 行动按钮），或点敌方血条旁小号「集火」文字链接；HUD 底栏小号提示显示当前集火目标名与编号（如「集火：哥布林猎手 #1」），敌人身上显示小号「集火」标记 + 目标虚线/准星高亮。效果：全体我方单体普攻/追击优先攻击集火目标（飞行/精准/处决同样优先），范围技能（法术风暴/龙息/旋风/盾击）照常打全体/前排；再点一次或详情卡「取消集火」可取消，点另一敌人可切换，目标死亡自动清除并写入战报；断点续玩保留仍存活的集火目标；默认无集火（bot 基线不变）。战前在右侧兵团面板用「⇄」点选两只兵种或直接拖动卡片交换顺序，并在关卡预览「编队预设」保存/一键切换 2 套「编队 A/B」（兵种顺序/前后排/战旗）；顺序真实影响同速出手顺序与站位。</div>
       </div>
     </div>
-    <div class="sheet-foot"><span class="tiny muted grow">顶部/底部固定 · 仅中间内容区滚动 · v2.6.0 · Esc 可关闭</span><button class="btn guide-replay-btn" type="button" data-act="replay-guide" data-testid="replay-guide">重看引导</button><button class="btn primary" data-act="close-help">知道了</button></div>`;
+    <div class="sheet-foot"><span class="tiny muted grow">顶部/底部固定 · 仅中间内容区滚动 · v2.7.0 · Esc 可关闭</span><button class="btn guide-replay-btn" type="button" data-act="replay-guide" data-testid="replay-guide">重看引导</button><button class="btn primary" data-act="close-help">知道了</button></div>`;
 }
 function mdShowHelp() {
   if (mdUI.info) { mdUI.info = null; const im = mdEl('info'); if (im) { clearTimeout(mdUI.closeTimers.info); im.classList.remove('closing'); im.hidden = true; } }
@@ -7680,6 +7946,18 @@ function mdOpenBattleStack(uid) {
   mdAudioPlay('ui');
   return true;
 }
+// 2.7.0 敌方战斗详情卡底部：设为集火 / 取消集火 行动按钮（≥44px；详情卡 footer 内 .btn 为 56px）
+function mdFocusFoot(g, s) {
+  const b = g && g.run && g.run.battle;
+  if (!b || !s || s.side !== 'enemy') return '';
+  const idx = Array.isArray(b.enemies) ? b.enemies.indexOf(s) + 1 : 0;
+  const focused = b.focusUid === s.uid;
+  if (!s.alive || s.hp <= 0) {
+    return '<span class="tiny muted grow" data-testid="focus-card-state">该目标已阵亡</span><button class="btn" type="button" disabled data-testid="set-focus">已阵亡</button>';
+  }
+  const state = focused ? `当前集火目标 #${idx} · 全体我方单体攻击优先（范围技能照常）` : `敌方 #${idx} · 设为集火后全体我方单体攻击/技能优先（范围技能照常）`;
+  return `<span class="tiny muted grow" data-testid="focus-card-state">${state}</span><button class="btn ${focused ? '' : 'primary'}" type="button" data-act="set-focus" data-uid="${s.uid}" data-testid="set-focus">${focused ? '取消集火' : '设为集火'}</button>`;
+}
 function mdInfoHtml(kind, id, ds = {}) {
   const g = mdGame;
   if (kind === 'unit') {
@@ -7738,7 +8016,7 @@ function mdInfoHtml(kind, id, ds = {}) {
         <div class="tiny muted" style="margin-top:4px">实际数值随关卡/无尽层数放大，并受每日规则修正；关卡预览显示当前实际总血/总攻。</div>
       </div>
     </div>`;
-    return mdInfoShell(title, body, '');
+    return mdInfoShell(title, body, mdFocusFoot(g, bStack));
   }
   if (kind === 'stack') {
     const s = mdBattleStackOf(id);
@@ -7753,7 +8031,7 @@ function mdInfoHtml(kind, id, ds = {}) {
       ${mdStatusListHtml(s)}
       <h4 class="small" style="margin:4px 0 2px">兵种特性</h4>${traitList}
       ${s.side === 'ally' ? mdBondSummaryHtml(g) : ''}`;
-    return mdInfoShell(title, body, '');
+    return mdInfoShell(title, body, mdFocusFoot(g, s));
   }
   if (kind === 'stage') {
     const pv = M.stagePreview(g, Number(id));
@@ -7941,7 +8219,7 @@ function mdInfoHtml(kind, id, ds = {}) {
         <button class="btn small" type="button" data-act="audio-vol" data-key="${keyVol}" data-delta="5" data-testid="${testid}-up" aria-label="${label}音量 +5">+5</button>
       </div>`;
     };
-    const title = `<h3>设置</h3><span class="chip subtle">v2.6.0</span>`;
+    const title = `<h3>设置</h3><span class="chip subtle">v2.7.0</span>`;
     const body = `<div class="info-row"><b>音频：</b>WebAudio 实时合成，零外部音频；音乐与音效独立开关、0–100 音量即时生效并随存档保存（默认音乐 60 / 音效 80）。</div>
       <div class="audio-set" data-testid="audio-settings">
         ${row('music', '音乐', '🎵', `BGM 大厅/战斗/结算 · 当前 ${st.musicVol}/100`, 'settings-music')}
@@ -8218,7 +8496,7 @@ function mdHandleAct(act, el) {
     if (!r.ok) { mdToast(r.msg || '无法开始'); mdAudioPlay('error'); return; }
     mdCloseAllOverlays();
     mdUI.tab = 'camp'; mdUI.campKey = '';
-    mdUI.pages.army = 0;
+    mdUI.pages.army = 0; mdUI.swapPick = null;
     mdGuideOnNewRun();
     mdAudioPlay('door');
     mdAudioPlay('confirm');
@@ -8232,7 +8510,7 @@ function mdHandleAct(act, el) {
     const r = M.startRun(g, { daily: true, dateStr: M.todayStr(), bonds: true, events: true });
     if (!r.ok) { mdToast(r.msg || '无法开始每日挑战'); mdAudioPlay('error'); return; }
     mdCloseAllOverlays();
-    mdUI.pages.army = 0;
+    mdUI.pages.army = 0; mdUI.swapPick = null;
     mdGuideOnNewRun();
     mdAudioPlay('door');
     mdAudioPlay('confirm');
@@ -8245,6 +8523,7 @@ function mdHandleAct(act, el) {
     if (!g.run || g.screen !== 'stage') return;
     const r = M.startBattle(g);
     if (!r.ok) { mdToast(r.msg || '无法开战'); mdAudioPlay('error'); return; }
+    mdUI.swapPick = null;
     mdGuideOnStartBattle();
     mdAudioPlay('confirm');
     mdPersist();
@@ -8258,6 +8537,7 @@ function mdHandleAct(act, el) {
     if (!card) return;
     const res = M.chooseCard(g, idx);
     if (!res.ok) { mdToast(res.msg || '无法选择'); return; }
+    mdUI.swapPick = null;
     const tier = card.tier;
     const isHigh = M.tierRank(tier) >= 4;
     mdPersist();
@@ -8298,6 +8578,80 @@ function mdHandleAct(act, el) {
     mdPersist();
     mdRenderRun();
     mdToast(`${M.UNITS[id].name} 已调整为${MD_ROLE_NAME[r.row]}`);
+    return;
+  }
+  if (act === 'army-swap') {
+    if (!g.run || g.screen !== 'stage') return;
+    const id = el.dataset.id;
+    if (!M.UNITS[id]) return;
+    if (mdUI.swapPick === id) {
+      mdUI.swapPick = null;
+      mdAudioPlay('cancel');
+      mdRenderArmyPanel();
+      mdToast('已取消换位选择');
+      return;
+    }
+    if (mdUI.swapPick) {
+      const a = mdUI.swapPick;
+      const r = M.swapArmyOrder(g, a, id);
+      if (!r.ok) { mdToast(r.msg || '无法换位'); mdAudioPlay('error'); return; }
+      mdUI.swapPick = null;
+      mdAudioPlay('ui');
+      mdPersist();
+      mdRenderRun();
+      mdToast(`已交换 ${M.UNITS[a].name} ↔ ${M.UNITS[id].name} 顺序（同速按阵列先后出手）`);
+      return;
+    }
+    mdUI.swapPick = id;
+    mdAudioPlay('tap');
+    mdRenderArmyPanel();
+    mdToast(`已选 ${M.UNITS[id].name}：点另一兵种或 ⇄ 交换顺序（再点取消）`);
+    return;
+  }
+  if (act === 'apply-preset') {
+    const label = el.dataset.preset === 'B' ? 'B' : 'A';
+    const r = M.applyFormationPreset(g, label);
+    if (!r.ok) { mdToast(r.msg || '无法切换编队'); mdAudioPlay('error'); return; }
+    mdUI.swapPick = null;
+    mdAudioPlay('equip');
+    mdPersist();
+    mdRenderRun();
+    const bTxt = r.banners.length ? ` · 战旗 ${r.banners.map((id) => M.BANNERS[id].name).join('、')}` : ' · 无战旗';
+    mdToast(`已切换编队 ${label}${bTxt}`);
+    return;
+  }
+  if (act === 'save-preset') {
+    const label = el.dataset.preset === 'B' ? 'B' : 'A';
+    const r = M.saveFormationPreset(g, label);
+    if (!r.ok) { mdToast(r.msg || '无法保存编队'); mdAudioPlay('error'); return; }
+    mdAudioPlay('confirm');
+    mdPersist();
+    mdRenderRun();
+    mdToast(`当前编队已保存为编队 ${label}（顺序/前后排/战旗）`);
+    return;
+  }
+  if (act === 'toggle-focus') {
+    const uid = el.dataset.uid;
+    if (!uid) return;
+    const r = M.setFocusTarget(g, uid);
+    if (!r.ok) { mdToast(r.msg || '无法设置集火'); mdAudioPlay('error'); return; }
+    mdAudioPlay(r.cleared ? 'cancel' : 'tap');
+    mdPersist();
+    mdRenderBattleHud();
+    if (mdUI.info && (mdUI.info.kind === 'enemy' || mdUI.info.kind === 'stack')) mdRenderInfo();
+    mdToast(r.cleared ? '已取消集火' : `集火目标：${r.name} #${r.index}（我方单体攻击优先）`);
+    return;
+  }
+  if (act === 'set-focus') {
+    const uid = el.dataset.uid;
+    if (!uid) return;
+    const r = M.setFocusTarget(g, uid);
+    if (!r.ok) { mdToast(r.msg || '无法设置集火'); mdAudioPlay('error'); return; }
+    mdAudioPlay(r.cleared ? 'cancel' : 'confirm');
+    mdPersist();
+    mdRenderBattleHud();
+    if (mdUI.info && (mdUI.info.kind === 'enemy' || mdUI.info.kind === 'stack')) mdRenderInfo();
+    mdToast(r.cleared ? '已取消集火' : `集火目标：${r.name} #${r.index}（我方单体攻击优先）`);
     return;
   }
   if (act === 'retreat-run') {
@@ -8436,6 +8790,8 @@ function mdSyncScreens() {
   mdEl('run-main').hidden = !inRun;
   mdEl('battle-top').hidden = !inBattle;
   mdEl('battle-bar').hidden = !inBattle;
+  const focusLinks = mdEl('battle-focus-links');
+  if (focusLinks) { focusLinks.hidden = !inBattle; if (!inBattle) focusLinks.innerHTML = ''; }
   if (!inBattle) { const c = mdEl('battle-callout'); if (c) c.hidden = true; }
   const resEl = mdEl('result');
   if (mdUI.showResult && g.lastRun) mdShowModal('result');
@@ -8521,9 +8877,39 @@ function mdFrame(ts) {
 // 点击 / 长按 / 右键 交互
 // ============================================================
 let mdLp = null;
+let mdDrag = null;
 function mdClearLp() {
   if (mdLp && mdLp.timer) clearTimeout(mdLp.timer);
   mdLp = null;
+}
+function mdCommitArmySwap(a, b) {
+  const g = mdGame;
+  if (!g || !g.run || g.screen !== 'stage' || !a || !b || a === b) return false;
+  const r = M.swapArmyOrder(g, a, b);
+  if (!r.ok) { mdToast(r.msg || '无法换位'); mdAudioPlay('error'); return false; }
+  mdUI.swapPick = null;
+  mdAudioPlay('ui');
+  mdPersist();
+  mdRenderRun();
+  mdToast(`已交换 ${M.UNITS[a] ? M.UNITS[a].name : a} ↔ ${M.UNITS[b] ? M.UNITS[b].name : b} 顺序（同速按阵列先后出手）`);
+  return true;
+}
+function mdClearDrag() {
+  if (!mdDrag) return;
+  const d = mdDrag; mdDrag = null;
+  if (d.el) d.el.classList.remove('drag-src');
+  if (d.target) d.target.classList.remove('drop-target');
+}
+function mdEndDrag(commit) {
+  if (!mdDrag) return;
+  const d = mdDrag; mdDrag = null;
+  if (d.el) d.el.classList.remove('drag-src');
+  if (d.target) d.target.classList.remove('drop-target');
+  if (d.active) {
+    const tid = d.target && d.target.dataset ? d.target.dataset.id : '';
+    if (commit && tid && tid !== d.id) mdCommitArmySwap(d.id, tid);
+    setTimeout(() => { mdUI.suppressClick = false; }, 120);
+  }
 }
 function mdBindEvents() {
   mdApp.addEventListener('pointerdown', (e) => {
@@ -8534,10 +8920,14 @@ function mdBindEvents() {
       if (!battleUid) return;
     } else if (!el) return;
     if (e.target.closest('button[data-act]')) return;
+    if (el && el.dataset && el.dataset.army === '1' && mdGame && mdGame.screen === 'stage') {
+      mdClearDrag();
+      mdDrag = { id: el.dataset.id, el, x: e.clientX, y: e.clientY, active: false, target: null };
+    }
     mdClearLp();
     const rec = { x: e.clientX, y: e.clientY, target: el, battleUid, fired: false, timer: null };
     rec.timer = setTimeout(() => {
-      if (mdLp !== rec || rec.fired) return;
+      if (mdLp !== rec || rec.fired || mdDrag && mdDrag.active) return;
       rec.fired = true;
       mdUI.suppressClick = true;
       if (rec.battleUid) mdOpenBattleStack(rec.battleUid); else mdOpenInfoFromEl(rec.target);
@@ -8547,19 +8937,36 @@ function mdBindEvents() {
     mdLp = rec;
   });
   mdApp.addEventListener('pointermove', (e) => {
+    if (mdDrag) {
+      const dist = Math.hypot(e.clientX - mdDrag.x, e.clientY - mdDrag.y);
+      if (dist > 14) {
+        if (!mdDrag.active) {
+          mdDrag.active = true;
+          mdDrag.el.classList.add('drag-src');
+          mdUI.suppressClick = true;
+          mdClearLp();
+        }
+        const under = document.elementFromPoint(e.clientX, e.clientY);
+        const tEl = under && under.closest ? under.closest('.army-item[data-army]') : null;
+        if (mdDrag.target && mdDrag.target !== tEl) mdDrag.target.classList.remove('drop-target');
+        if (tEl && tEl !== mdDrag.el) { mdDrag.target = tEl; tEl.classList.add('drop-target'); } else mdDrag.target = null;
+      }
+    }
     if (!mdLp) return;
     if (Math.hypot(e.clientX - mdLp.x, e.clientY - mdLp.y) > 10) mdClearLp();
   });
-  const end = () => {
-    if (!mdLp) return;
-    const rec = mdLp;
-    clearTimeout(rec.timer);
-    if (rec.fired) setTimeout(() => { mdUI.suppressClick = false; }, 60);
-    mdLp = null;
+  const end = (e, cancelled) => {
+    if (mdLp) {
+      const rec = mdLp;
+      clearTimeout(rec.timer);
+      if (rec.fired) setTimeout(() => { mdUI.suppressClick = false; }, 60);
+      mdLp = null;
+    }
+    mdEndDrag(!cancelled);
   };
-  mdApp.addEventListener('pointerup', end);
-  mdApp.addEventListener('pointercancel', end);
-  mdApp.addEventListener('pointerleave', () => mdClearLp());
+  mdApp.addEventListener('pointerup', (e) => end(e, false));
+  mdApp.addEventListener('pointercancel', (e) => end(e, true));
+  mdApp.addEventListener('pointerleave', () => { mdClearLp(); mdClearDrag(); });
   mdApp.addEventListener('contextmenu', (e) => {
     const el = e.target.closest('[data-info-kind]');
     if (el) { e.preventDefault(); mdOpenInfoFromEl(el); return; }
@@ -8577,6 +8984,11 @@ function mdBindEvents() {
     const infoEl = e.target.closest('[data-info-kind]');
     if (infoEl) {
       e.preventDefault();
+      // 2.7.0 阵型换位：已选中一只兵种时，点击另一兵团本体直接交换顺序
+      if (infoEl.dataset && infoEl.dataset.army === '1' && mdUI.swapPick && mdGame && mdGame.run && mdGame.screen === 'stage') {
+        const a = mdUI.swapPick;
+        if (a !== infoEl.dataset.id) { mdCommitArmySwap(a, infoEl.dataset.id); return; }
+      }
       mdOpenInfoFromEl(infoEl);
       return;
     }
@@ -8653,7 +9065,7 @@ function mdExposeDebug() {
       }));
       return { scale, left: fr.left, top: fr.top, width: mdSize.w, height: mdSize.h, targets };
     },
-    setState(g) { mdStopPlayback(); mdGame = g; mdUI.pages.army = 0; mdUI.ending = null; mdUI.endingQueue = []; mdUI.musicTrack = ''; mdUI.eventShown = ''; mdUI.archive = null; mdSyncGameAudioSettings(); mdPersist(); mdRenderAll(); },
+    setState(g) { mdStopPlayback(); mdGame = g; mdUI.pages.army = 0; mdUI.swapPick = null; mdUI.ending = null; mdUI.endingQueue = []; mdUI.musicTrack = ''; mdUI.eventShown = ''; mdUI.archive = null; mdSyncGameAudioSettings(); mdPersist(); mdRenderAll(); },
     settings(patch) { const st = mdUpdateGameSettings(patch); mdRenderAll(); return st; },
     reducedMotion() { return mdReducedMotion(); },
     exportSave() { return M.exportSaveText(mdGame); },
@@ -8668,7 +9080,7 @@ function mdExposeDebug() {
       const keep = M.normalizeSettings(mdGame.meta.settings);
       mdStopPlayback(); mdCloseAllOverlays();
       mdGame = M.resetGameKeepSettings(keep, mdRandomSeed());
-      mdUI.archive = null; mdUI.info = null; mdUI.pages.army = 0; mdUI.tab = 'camp'; mdUI.campKey = '';
+      mdUI.archive = null; mdUI.info = null; mdUI.pages.army = 0; mdUI.swapPick = null; mdUI.tab = 'camp'; mdUI.campKey = '';
       mdSyncGameAudioSettings(); mdPersist(); mdRenderAll();
       return mdGame;
     },
@@ -8715,6 +9127,26 @@ function mdExposeDebug() {
       mdPersist(); mdRenderAll();
       return run.event;
     },
+    setFocus(uid) {
+      const r = M.setFocusTarget(mdGame, uid);
+      if (r.ok) { mdPersist(); mdRenderBattleHud(); if (mdUI.info) mdRenderInfo(); }
+      return r;
+    },
+    swapArmy(a, b) {
+      const r = M.swapArmyOrder(mdGame, a, b);
+      if (r.ok) { mdPersist(); mdRenderAll(); }
+      return r;
+    },
+    savePreset(label) {
+      const r = M.saveFormationPreset(mdGame, label);
+      if (r.ok) { mdPersist(); mdRenderAll(); }
+      return r;
+    },
+    applyPreset(label) {
+      const r = M.applyFormationPreset(mdGame, label);
+      if (r.ok) { mdPersist(); mdRenderAll(); }
+      return r;
+    },
   };
   window.__mercenary = {
     get game() { return mdGame; },
@@ -8725,7 +9157,7 @@ function mdExposeDebug() {
     newGame(seed) {
       mdStopPlayback(); mdCloseAllOverlays();
       mdGame = M.createGame(seed != null ? seed : mdRandomSeed());
-      mdUI.showResult = false; mdUI.tab = 'camp'; mdUI.buildSub = 'fac'; mdUI.info = null; mdUI.pages.army = 0; mdUI.campKey = '';
+      mdUI.showResult = false; mdUI.tab = 'camp'; mdUI.buildSub = 'fac'; mdUI.info = null; mdUI.pages.army = 0; mdUI.swapPick = null; mdUI.campKey = '';
       mdUI.ending = null; mdUI.endingQueue = []; mdUI.guideReplay = false; mdUI.guideReplayDone = false; mdUI.guideReplayStep = 0; mdUI.musicTrack = ''; mdUI.eventShown = '';
       mdSyncGameAudioSettings();
       mdPersist(); mdRenderAll();
