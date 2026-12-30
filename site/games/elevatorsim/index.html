@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
   <meta name="theme-color" content="#f2efe6">
-  <title>模拟电梯 · 竖屏调度</title>
+  <title>模拟电梯 · 竖屏调度 v1.2.0</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f2efe6'/%3E%3Cpath d='M14 54 V18 M50 54 V18 M8 54 H56 M8 18 H56' fill='none' stroke='%2320242a' stroke-width='5' stroke-linecap='round'/%3E%3Crect x='23' y='28' width='18' height='15' rx='4' fill='%23f4b63f' stroke='%2320242a' stroke-width='4'/%3E%3Cpath d='M32 9 l6 7 h-12 z' fill='%231d5fc4'/%3E%3C/svg%3E">
   <style>
 :root {
@@ -153,21 +153,21 @@ body {
 
 .hud-btns {
   display: flex;
-  gap: 5px;
+  gap: 4px;
   flex: none;
 }
 
 .icon-btn {
   pointer-events: auto;
   cursor: pointer;
-  padding: 5px 9px;
-  min-width: 30px;
+  padding: 5px 7px;
+  min-width: 28px;
   border: 1.5px solid var(--ink);
   border-radius: 999px;
   background: var(--paper-card);
   color: var(--ink);
   font: inherit;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 800;
   line-height: 1.2;
   white-space: nowrap;
@@ -793,11 +793,589 @@ button.ghost:hover {
   margin: 10px 0 0;
   white-space: pre-line;
 }
+
+
+/* ---------- v1.2.0：缩放按钮 / 业态图例 / 基地 / 统计 / 皮肤 ---------- */
+
+.zoom-ctrl {
+  position: absolute;
+  right: 5px;
+  bottom: 70px;
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.zoom-btn {
+  pointer-events: auto;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--ink);
+  border-radius: 9px;
+  background: var(--paper-card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: 1.5px 1.5px 0 rgba(32, 36, 42, 0.65);
+  cursor: pointer;
+}
+
+.zoom-btn:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.zoom-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.legend-title {
+  margin: 12px 0 6px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: 0.02em;
+}
+
+.ach-count {
+  font-weight: 700;
+  color: var(--ink-soft);
+  margin-left: 4px;
+}
+
+.biz-legend {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px 8px;
+  margin: 6px 0 2px;
+}
+
+.biz-legend.compact {
+  max-height: 232px;
+  overflow: auto;
+  padding-right: 2px;
+}
+
+.biz-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 4px 6px;
+  border: 1.2px solid var(--line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.35);
+  min-width: 0;
+}
+
+.biz-ico {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+}
+
+.biz-svg {
+  display: block;
+  flex: none;
+}
+
+.biz-txt {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.22;
+}
+
+.biz-txt b {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.biz-txt i {
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 800;
+  color: var(--gold);
+}
+
+.biz-txt small {
+  font-size: 8.6px;
+  color: var(--ink-soft);
+  line-height: 1.25;
+}
+
+.modal-high {
+  z-index: 36;
+}
+
+.modal-top {
+  z-index: 40;
+}
+
+.hub-meta {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border: 1.5px dashed var(--line);
+  border-radius: 12px;
+}
+
+.card .sub.small {
+  margin: 0 0 3px;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.card .sub.small:last-child {
+  margin-bottom: 0;
+}
+
+.bld-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bld-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  padding: 9px 11px;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 2.5px 2.5px 0 var(--ink);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+}
+
+.bld-card:hover {
+  background: #fffdf6;
+}
+
+.bld-card.selected {
+  background: #fff6dc;
+  box-shadow: 4px 4px 0 var(--ink);
+  transform: translate(-1px, -1px);
+}
+
+.bld-card.locked {
+  opacity: 0.62;
+  background: var(--paper);
+  box-shadow: 2px 2px 0 var(--ink-soft);
+  border-color: var(--ink-soft);
+}
+
+.bld-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bld-head b {
+  font-size: 15.5px;
+  font-weight: 800;
+}
+
+.bld-head i {
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--gold);
+}
+
+.bld-head em {
+  margin-left: auto;
+  font-style: normal;
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper-card);
+}
+
+.bld-desc {
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+
+.bld-icons {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.bld-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--ink-soft);
+  margin-top: 2px;
+}
+
+.bld-card.selected .bld-lock {
+  color: var(--good);
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin: 8px 0 2px;
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 6px;
+  border: 1.5px solid var(--ink);
+  border-radius: 11px;
+  background: var(--paper);
+  text-align: center;
+}
+
+.stat-card span {
+  font-size: 9px;
+  font-weight: 800;
+  color: var(--ink-soft);
+}
+
+.stat-card b {
+  font-size: 14px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.stats-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border: 1.2px solid var(--line);
+  border-radius: 10px;
+  font-size: 10.5px;
+}
+
+.stats-row.locked {
+  opacity: 0.6;
+}
+
+.stats-bld {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.stats-bld b {
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.stats-val {
+  font-weight: 800;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.ach-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+
+.ach {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 5px 7px;
+  border: 1.2px solid var(--line);
+  border-radius: 10px;
+  background: rgba(32, 36, 42, 0.03);
+  opacity: 0.62;
+}
+
+.ach.got {
+  opacity: 1;
+  border-color: var(--good);
+  background: rgba(47, 158, 91, 0.1);
+}
+
+.ach b {
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+.ach.got b {
+  color: #1c6e44;
+}
+
+.ach small {
+  font-size: 9px;
+  line-height: 1.3;
+  color: var(--ink-soft);
+}
+
+.skin-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.skin-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1.5px solid var(--ink);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.skin-btn.selected {
+  box-shadow: 2.5px 2.5px 0 var(--ink);
+  background: #fff6dc;
+}
+
+.skin-btn.locked {
+  opacity: 0.55;
+  border-color: var(--ink-soft);
+}
+
+.skin-swatch {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  width: 44px;
+  height: 28px;
+  padding: 0 4px;
+  border: 1.5px solid var(--ink);
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.skin-swatch i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  border: 1.2px solid;
+  display: block;
+}
+
+.skin-txt {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.skin-txt b {
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.skin-txt small {
+  font-size: 8.8px;
+  color: var(--ink-soft);
+}
+
+.over-ach {
+  margin: 8px 0 0;
+  padding: 6px 9px;
+  border-radius: 10px;
+  background: #fff4d8;
+  border: 1.5px solid var(--gold);
+  color: #7a4d05;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+/* ---------- v1.2.0：停靠楼层面板 ---------- */
+
+.zoom-btn.stop-btn {
+  font-size: 9px;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+.stops-summary {
+  margin: 6px 0 4px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1.5px solid var(--ink);
+  background: #fff4d8;
+  color: #7a4d05;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.35;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.stops-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+
+.preset-btn {
+  padding: 5px 9px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  cursor: pointer;
+  box-shadow: 1.5px 1.5px 0 rgba(32, 36, 42, 0.55);
+}
+
+.preset-btn.active {
+  background: var(--ink);
+  color: var(--paper-card);
+}
+
+.preset-btn:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.stops-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  max-height: 228px;
+  overflow-y: auto;
+  padding: 2px 3px 2px 1px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.stop-floor {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 5px 7px;
+  border: 1.5px solid var(--ink);
+  border-radius: 11px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  opacity: 0.72;
+}
+
+.stop-floor.on {
+  opacity: 1;
+  background: #eaf6ee;
+  border-color: #1c6e44;
+  box-shadow: 1.5px 1.5px 0 rgba(28, 110, 68, 0.45);
+}
+
+.sf-ico {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+}
+
+.sf-lobby {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--paper-card);
+  font-size: 8px;
+  font-weight: 800;
+}
+
+.sf-txt {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.sf-txt b {
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.sf-txt small {
+  font-size: 8.6px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sf-state {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 800;
+  background: rgba(32, 36, 42, 0.12);
+  color: var(--ink-soft);
+}
+
+.stop-floor.on .sf-state {
+  background: #1c6e44;
+  color: #fff;
+}
 </style>
 </head>
 <body>
-<main id="app" data-phase="playing">
-  <canvas id="stage" width="390" height="844" aria-label="模拟电梯大楼剖面：楼层、候梯乘客、井道与轿厢"></canvas>
+<main id="app" data-phase="playing" data-skin="paper">
+  <canvas id="stage" width="390" height="844" aria-label="模拟电梯大楼剖面：楼层、业态图标、候梯乘客、井道与轿厢"></canvas>
 
   <header class="hud">
     <div class="hud-row">
@@ -810,7 +1388,7 @@ button.ghost:hover {
         <button id="btn-speed" class="icon-btn" type="button" aria-label="切换加速倍率">1×</button>
         <button id="btn-pause" class="icon-btn solid" type="button" aria-label="暂停或继续">暂停</button>
         <button id="btn-help" class="icon-btn" type="button" aria-label="玩法说明">?</button>
-        <button id="btn-restart" class="icon-btn" type="button" aria-label="重新开始">重开</button>
+        <button id="btn-base" class="icon-btn" type="button" aria-label="调度基地：选择楼宇与继续对局">楼宇</button>
         <button id="btn-sound" class="icon-btn sound-btn" type="button" aria-label="静音" aria-pressed="false" title="声音已开启（点击静音）">🔊</button>
       </div>
     </div>
@@ -823,12 +1401,18 @@ button.ghost:hover {
   </header>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <p id="hint" class="hint">拖轿厢换井道 · 点轿厢暂停 · 拖井道顶端编号改位置 · 上下拖动看楼</p>
+  <p id="hint" class="hint">拖轿厢换井道 · 点井道编号切分区 · 拖分区线调边界 · 双指或 ± 缩放</p>
+
+  <div class="zoom-ctrl" aria-label="缩放楼层与停靠">
+    <button id="btn-stops" class="zoom-btn stop-btn" type="button" aria-label="停靠楼层" title="设置当前轿厢的停靠楼层（也可长按轿厢）">停靠</button>
+    <button id="btn-zoom-in" class="zoom-btn" type="button" aria-label="放大楼层" title="放大楼层">＋</button>
+    <button id="btn-zoom-out" class="zoom-btn" type="button" aria-label="缩小楼层" title="缩小楼层">－</button>
+  </div>
 
   <footer class="dock">
     <div class="dock-row">
       <span id="phase-pill" class="pill" data-phase="morning">早高峰</span>
-      <span id="dock-info" class="dock-info">2 井道 · 2 轿厢 · 容量 6</span>
+      <span id="dock-info" class="dock-info">综合大厦 · 2井 2轿 · 容6</span>
       <button id="btn-buy" class="buy-btn" type="button"><span id="buy-label">加开轿厢</span><b id="buy-cost">45</b><span id="buy-unit">金</span></button>
     </div>
     <div class="upgrade-row">
@@ -852,31 +1436,87 @@ button.ghost:hover {
   <!-- 玩法说明 -->
   <section id="help" class="modal" hidden aria-labelledby="help-title">
     <div class="card">
-      <p class="eyebrow">玩法说明</p>
+      <p class="eyebrow">玩法说明 · v1.2.0</p>
       <h2 id="help-title">怎么玩模拟电梯</h2>
       <ul class="rules">
-        <li><b>目标</b>：把候梯的小人送到目的层。蓝三角 <b>↑</b> 要上楼，橙圆点 <b>↓</b> 要下楼；脚下一小条是耐心，耗尽会<span class="red">愤怒离开</span>，在那一层 +0.2 拥挤度，满 1 就瘫痪。</li>
-        <li><b>大厅</b>：最底层。候梯超过 10 人也会开始积累拥挤度——早高峰都往办公层挤，晚高峰都往住宅层回家，商场层全天随机；带红圈的<b>急客</b>是高峰波次，耐心更短。</li>
-        <li><b>轿厢</b>：自动按 SCAN 运行（沿当前方向逐层停靠，到顶/底折返），先下后上。满载变<b>金色</b>；点一下轿厢 = 暂停/恢复；<b>把轿厢拖到另一条井道</b>松手 = 改派（每条井道最多 3 部，同井道前车会挡路，对向相遇会掉头让行）。</li>
-        <li><b>井道</b>：拖井道顶端的彩色编号把手，可左右调整井道位置。</li>
-        <li><b>金币</b>：送达 +1（每连击 5 次再 +2），点右下角“加开轿厢”花金币直接买一部（45、100、195… 越来越贵）。</li>
-        <li><b>升级</b>：每 45 秒三选一：新井道 / 新轿厢 / 全楼提速 / 轿厢扩容 / 快线轿厢（只停单数层或双数层 + 大厅）/ 维修工（全员耐心 +10 秒）。</li>
-        <li><b>大楼</b>：每 28 秒加高 2 层，无尽加高（最高 99 层）；上下拖动画面可以看楼，右侧细条显示当前视野。</li>
+        <li><b>目标</b>：把候梯的小人送到目的层。蓝三角 <b>↑</b> 上楼，橙圆点 <b>↓</b> 下楼；脚下一小条是耐心，耗尽会<span class="red">愤怒离开</span>并在该层 +0.2 拥挤度，满 1 瘫痪；大厅候梯超过 10 人也会积压。</li>
+        <li><b>业态与意图</b>：每层有不同业态图标（见下表），候梯乘客<b>头顶的小图标</b>和最紧急乘客旁的<b>目的层气泡</b>就是他想去的地方（回家 / 上班 / 吃饭 / 食堂 / 喝咖啡 / 健身 / 看病 / 购物 / 住店 / 上课）；早高峰涌向公司与学校，上午茶与下午茶去咖啡厅，午餐与晚餐高峰涌向餐厅和食堂，傍晚健身房与酒店升温。</li>
+        <li><b>分区调度</b>：<b>点按</b>井道顶端的彩色编号把手，可循环切换 全线 → 低区 → 中区 → 高区；分区井道只停自己分区（大厅永远停），其余井道不再抢客。拖动楼内的彩色<b>分区边界线</b>可调整低/中/高区楼层。某分区无人认领时所有井道都会代管。</li>
+        <li><b>轿厢</b>：SCAN 运行（沿当前方向逐层停靠、到端点折返），先下后上，满载变<b>金色</b>。点一下轿厢 = 暂停/恢复；<b>长按轿厢</b>（或点右下角「停靠」）打开<b>停靠楼层面板</b>：逐层勾选只停 1·3·4·6 等指定楼层，或一键全停 / 仅奇数层 / 仅偶数层 / 低区 / 中区 / 高区 / 清空；乘客只有目的层在停靠集合内才会乘坐该车，轿厢左上角显示停靠层数、同井道全跳过的楼层右侧画 ×。<b>把轿厢拖到另一条井道</b>松手 = 改派（每条井道最多 3 部，同井道前车会挡路，对向相遇会掉头让行）。</li>
+        <li><b>缩放</b>：双指捏合、<kbd>Ctrl</kbd>+滚轮，或右下角 <b>＋ / －</b> 缩放楼层（0.28×–1.5×），40 层以后也能一屏看清；上下拖动画面 / 滚轮可看楼。</li>
+        <li><b>金币与升级</b>：送达 +1（每连击 5 次再 +2），右下角“加开轿厢”花金币买（45、100、195…）。每 45 秒三选一：新井道 / 新轿厢 / 全楼提速 / 轿厢扩容 / 快线轿厢 / 维修工；第 3 次升级起还有 <b>分区调度 / 楼梯分流 / 贵宾层</b>。</li>
+        <li><b>楼宇与长线</b>：综合大厦、住宅塔（早高峰全上行）、写字楼（晚高峰全下行）、商场医院（混合、急客更多），各有起始楼层与最佳纪录，按累计送达逐步解锁。对局会自动存档，刷新或重开后可「继续上次对局」；每日挑战记录当日最佳与连续天数；结算累计成就并解锁楼宇皮肤。</li>
       </ul>
+      <h3 class="legend-title">楼层业态图例（图标 · 意图 · 客流时段）</h3>
+      <div id="biz-legend" class="biz-legend"></div>
       <div class="actions"><button id="btn-help-close" class="primary" type="button">知道了，开始调度</button></div>
     </div>
   </section>
 
   <!-- 暂停 -->
   <section id="paused" class="modal" hidden aria-labelledby="paused-title">
-    <div class="card card-small">
+    <div class="card">
       <p class="eyebrow">暂停</p>
       <h2 id="paused-title">电梯临时停靠</h2>
       <p class="sub">乘客和轿厢都停在原地，等你回来。</p>
+      <h3 class="legend-title">楼层业态图例（图标 · 意图 · 客流时段）</h3>
+      <div id="biz-legend-pause" class="biz-legend compact"></div>
       <div class="actions">
         <button id="btn-resume" class="primary" type="button">继续运营 <kbd>P</kbd></button>
         <button id="btn-restart-2" class="ghost" type="button">重新开始 <kbd>R</kbd></button>
       </div>
+    </div>
+  </section>
+
+  <!-- 调度基地：楼宇选择 / 继续对局 / 每日挑战 / 统计 -->
+  <section id="hub" class="modal modal-high" hidden aria-labelledby="hub-title">
+    <div class="card">
+      <p class="eyebrow">调度基地</p>
+      <h2 id="hub-title">选择楼宇</h2>
+      <p id="hub-sub" class="sub"></p>
+      <div id="hub-buildings" class="bld-list"></div>
+      <div class="hub-meta">
+        <p id="hub-daily" class="sub small"></p>
+        <p id="hub-save" class="sub small"></p>
+      </div>
+      <div class="actions">
+        <button id="btn-start" class="primary" type="button">开始调度</button>
+        <button id="btn-resume-save" class="ghost" type="button" hidden>继续上次对局</button>
+        <button id="btn-hub-daily" class="ghost" type="button">每日挑战</button>
+        <button id="btn-hub-stats" class="ghost" type="button">统计与成就</button>
+      </div>
+      <div class="actions">
+        <button id="btn-hub-close" class="ghost" type="button">返回当前对局</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 统计与成就 -->
+  <section id="stats" class="modal modal-top" hidden aria-labelledby="stats-title">
+    <div class="card">
+      <p class="eyebrow">调度档案</p>
+      <h2 id="stats-title">统计与成就</h2>
+      <div id="stats-summary" class="stats-grid"></div>
+      <h3 class="legend-title">楼宇纪录</h3>
+      <div id="stats-buildings" class="stats-list"></div>
+      <h3 class="legend-title">成就 <span id="stats-ach-count" class="ach-count"></span></h3>
+      <div id="stats-achievements" class="ach-grid"></div>
+      <h3 class="legend-title">楼宇皮肤</h3>
+      <div id="stats-skins" class="skin-row"></div>
+      <div class="actions"><button id="btn-stats-close" class="primary" type="button">关闭</button></div>
+    </div>
+  </section>
+
+  <!-- 停靠楼层面板 -->
+  <section id="stops" class="modal modal-top" hidden aria-labelledby="stops-title">
+    <div class="card card-small">
+      <p class="eyebrow" id="stops-eyebrow">停靠楼层 · 1 号轿厢</p>
+      <h2 id="stops-title">选择停靠楼层</h2>
+      <p id="stops-summary" class="stops-summary"></p>
+      <p class="sub small">乘客只有目的层在停靠集合内才会乘坐本轿厢；已上车乘客仍会送到原目的层。点楼层勾选/取消，或使用快捷预设。</p>
+      <div id="stops-presets" class="stops-presets"></div>
+      <div id="stops-grid" class="stops-grid" role="group" aria-label="停靠楼层列表"></div>
+      <div class="actions"><button id="btn-stops-close" class="primary" type="button">完成，继续运营</button></div>
     </div>
   </section>
 
@@ -897,9 +1537,11 @@ button.ghost:hover {
         </dl>
       </div>
       <p id="over-detail" class="sub"></p>
+      <p id="over-achievements" class="over-ach" hidden></p>
       <div class="actions">
         <button id="btn-retry" class="primary" type="button">再来一局 <kbd>Enter</kbd></button>
         <button id="btn-daily" class="ghost" type="button">每日挑战</button>
+        <button id="btn-hub" class="ghost" type="button">返回基地</button>
       </div>
     </div>
   </section>
@@ -908,8 +1550,8 @@ button.ghost:hover {
 (function () {
 'use strict';
 // ---------- src/model.js ----------
-// 模拟电梯 · 纯规则模拟
-// 只维护数值与状态：楼层、候梯乘客、井道、轿厢、升级、失败规则。
+// 模拟电梯 · 纯规则模拟（v1.2.0）
+// 只维护数值与状态：楼层、候梯乘客、井道、轿厢、分区、升级、失败规则、档案/成就/快照。
 // 渲染层只读取状态；所有随机性来自 g.rng（同种子可复现）。
 // 世界坐标固定 390×844（竖屏），由 main.js 负责 DPR 与缩放。
 
@@ -930,6 +1572,9 @@ const GEO = {
   QUEUE_X: 292,
   QUEUE_DX: 15,
   QUEUE_COLS: 4,
+  MIN_ZOOM: 0.28, // 最小 0.28×（40+ 层一屏可见）
+  MAX_ZOOM: 1.5,
+  ZOOM_STEP: 1.18,
 };
 
 const RULES = {
@@ -976,6 +1621,14 @@ const RULES = {
   carCostStep: 35,
   carCostQuad: 20,
   minGap: 1,
+  zoneCapBonus: 2, // “分区调度”升级：分区井道轿厢容量 +2
+  zoneSpeedBonus: 1.15, // 分区井道轿厢速度 ×1.15
+  zoneDwell: 0.2, // 分区井道停靠 0.2s（原 0.32s）
+  stairsRange: 2, // “楼梯分流”：|目的层-起点| ≤ 2 直接走楼梯
+  vipFloors: 2, // “贵宾层”：最高 2 层
+  vipPatience: 15, // 贵宾层乘客耐心 +15s
+  vipCoin: 1, // 送达贵宾层额外 +1 金币
+  advancedUpgradeFrom: 3, // 第 2 次升级（90s）起才会出现新升级
 };
 
 const FLOOR_TYPE_NAMES = {
@@ -992,9 +1645,97 @@ const FLOOR_TYPE_COLORS = {
   mall: '#c9861a',
 };
 
+// 楼层业态（10 种，每种有独立几何图标与作息；category 为旧版 3 大类，用于兼容统计）
+const FLOOR_BIZ = {
+  residential: { id: 'residential', name: '住宅', short: '住宅', category: 'residential', color: '#2c8c68', peak: '早晚通勤', desc: '早高峰出门、晚高峰回家' },
+  office: { id: 'office', name: '公司/办公', short: '公司', category: 'office', color: '#1f5fb8', peak: '通勤早晚高峰', desc: '早高峰上楼上班、晚高峰下楼' },
+  restaurant: { id: 'restaurant', name: '餐厅', short: '餐厅', category: 'mall', color: '#c0392b', peak: '午餐 11–13 点 · 晚餐 18–20 点', desc: '午晚餐高峰涌向餐厅' },
+  canteen: { id: 'canteen', name: '食堂', short: '食堂', category: 'mall', color: '#b06a10', peak: '午餐 11–13 点', desc: '午餐高峰食堂排长队' },
+  cafe: { id: 'cafe', name: '咖啡厅', short: '咖啡', category: 'mall', color: '#6d4c2f', peak: '上午茶 · 下午茶', desc: '上午茶与下午茶客流升温' },
+  mall: { id: 'mall', name: '商场', short: '商场', category: 'mall', color: '#8657c9', peak: '平峰与傍晚', desc: '平峰和傍晚逛街客流最多' },
+  gym: { id: 'gym', name: '健身房', short: '健身', category: 'mall', color: '#e0741c', peak: '傍晚 18–20 点', desc: '下班后傍晚健身高峰' },
+  hospital: { id: 'hospital', name: '医院/诊所', short: '医院', category: 'mall', color: '#c2185b', peak: '全天', desc: '全天稳定的就诊客流' },
+  hotel: { id: 'hotel', name: '酒店', short: '酒店', category: 'residential', color: '#1f7a8c', peak: '傍晚入住 · 早间离店', desc: '傍晚入住、早间退房出行' },
+  school: { id: 'school', name: '学校', short: '学校', category: 'office', color: '#2f6f9e', peak: '上下学通勤', desc: '早高峰上学、晚高峰放学' },
+};
+const BIZ_KEYS = ['residential', 'office', 'restaurant', 'canteen', 'cafe', 'mall', 'gym', 'hospital', 'hotel', 'school'];
+
+// 乘客意图：与目的楼层业态严格一一对应（想去健身的必去健身房，想吃饭的必去餐厅/食堂）
+const INTENTS = {
+  home: { id: 'home', name: '回家', biz: 'residential', icon: 'house' },
+  work: { id: 'work', name: '上班', biz: 'office', icon: 'briefcase' },
+  class: { id: 'class', name: '上课', biz: 'school', icon: 'cap' },
+  eat: { id: 'eat', name: '吃饭', biz: 'restaurant', icon: 'fork' },
+  canteen: { id: 'canteen', name: '食堂就餐', biz: 'canteen', icon: 'bowl' },
+  coffee: { id: 'coffee', name: '喝咖啡', biz: 'cafe', icon: 'cup' },
+  gym: { id: 'gym', name: '健身', biz: 'gym', icon: 'dumbbell' },
+  care: { id: 'care', name: '看病/探病', biz: 'hospital', icon: 'cross' },
+  shop: { id: 'shop', name: '购物', biz: 'mall', icon: 'bag' },
+  hotel: { id: 'hotel', name: '住店/出差', biz: 'hotel', icon: 'bed' },
+};
+const INTENT_KEYS = ['home', 'work', 'class', 'eat', 'canteen', 'coffee', 'gym', 'care', 'shop', 'hotel'];
+const INTENT_OF_BIZ = Object.fromEntries(INTENT_KEYS.map((k) => [INTENTS[k].biz, k]));
+
+function intentOfBiz(biz) {
+  return INTENT_OF_BIZ[biz] || 'home';
+}
+
+// 一天（88 秒循环）内的业态作息窗口：乘在常规/波次权重上
+const BIZ_PEAKS = [
+  { key: 'breakfast', name: '上午茶', from: 6, to: 20, tip: '咖啡厅上午茶客流上升', origin: { cafe: 1.8 }, dest: { cafe: 2.6 } },
+  { key: 'lunch', name: '午餐高峰', from: 27, to: 41, tip: '午餐高峰：餐厅与食堂客流大增', origin: { office: 1.2, hospital: 1.25 }, dest: { restaurant: 3.0, canteen: 3.2 } },
+  { key: 'afternoon', name: '下午茶', from: 41, to: 47, tip: '下午茶时段：咖啡厅升温', origin: { office: 1.15 }, dest: { cafe: 3.0 } },
+  { key: 'dinner', name: '晚餐高峰', from: 51, to: 63, tip: '晚餐高峰：餐厅客流上升', origin: { office: 1.1, gym: 1.15 }, dest: { restaurant: 2.2, canteen: 1.5 } },
+  { key: 'gym', name: '健身傍晚', from: 60, to: 76, tip: '傍晚健身高峰：健身房客流上升', origin: { gym: 1.3 }, dest: { gym: 3.2 } },
+  { key: 'checkin', name: '傍晚入住', from: 47, to: 62, tip: '傍晚入住：酒店客流上升', origin: { lobby: 1.2 }, dest: { hotel: 2.4 }, lobbyOnly: true },
+];
+
+function bizOf(F) {
+  if (!F) return 'residential';
+  if (F.biz && FLOOR_BIZ[F.biz]) return F.biz;
+  if (FLOOR_BIZ[F.type]) return F.type;
+  return 'residential';
+}
+
+function bizPeaksAt(tCycle) {
+  const t = ((tCycle % TRAFFIC_CYCLE) + TRAFFIC_CYCLE) % TRAFFIC_CYCLE;
+  return BIZ_PEAKS.filter((p) => t >= p.from && t < p.to);
+}
+
+function activeBizPeaks(g) {
+  return bizPeaksAt(g.time);
+}
+
+// 当前时段各业态的 起点 / 目的 权重倍率
+function bizPeakMods(g) {
+  const origin = {};
+  const dest = {};
+  const lobbyOrigin = { v: 1 };
+  for (const pk of bizPeaksAt(g.time)) {
+    if (pk.origin) for (const [k, v] of Object.entries(pk.origin)) if (k === 'lobby') lobbyOrigin.v *= v; else origin[k] = (origin[k] || 1) * v;
+    if (pk.dest) for (const [k, v] of Object.entries(pk.dest)) dest[k] = (dest[k] || 1) * v;
+  }
+  return { origin, dest, lobbyOrigin: lobbyOrigin.v };
+}
+
 const SHAFT_COLORS = ['#1f5fb8', '#e0741b', '#2f9e5b', '#8657c9'];
 
 const DIR_COLORS = { up: '#1d5fc4', down: '#e8741c' };
+
+const ZONE_KEYS = ['all', 'low', 'mid', 'high'];
+const ZONE_NAMES = { all: '全线', low: '低区', mid: '中区', high: '高区' };
+const ZONE_COLORS = { all: '#5a636e', low: '#1f5fb8', mid: '#2c8c68', high: '#c9861a' };
+
+// 轿厢停靠集合预设（停靠楼层面板快捷按钮）
+const CAR_STOP_PRESETS = [
+  { key: 'all', name: '全停' },
+  { key: 'odd', name: '仅奇数层' },
+  { key: 'even', name: '仅偶数层' },
+  { key: 'low', name: '低区' },
+  { key: 'mid', name: '中区' },
+  { key: 'high', name: '高区' },
+  { key: 'clear', name: '清空' },
+];
 
 const UPGRADE_INFO = {
   shaft: {
@@ -1027,7 +1768,99 @@ const UPGRADE_INFO = {
     title: '维修工驻场',
     copy: '所有候梯乘客的耐心 +10 秒（已变短的耐心条也一起补回）',
   },
+  zones: {
+    key: 'zones',
+    title: '分区调度',
+    copy: '分区井道的轿厢容量 +2、速度 +15%、停靠更快；尚未分区时自动划分低/中/高区',
+  },
+  stairs: {
+    key: 'stairs',
+    title: '楼梯分流',
+    copy: '相差 1–2 层的短途乘客改走楼梯，直接计入送达并照常得金币，不再占用轿厢',
+  },
+  vip: {
+    key: 'vip',
+    title: '贵宾层',
+    copy: '最高 2 层设为贵宾层：去往贵宾层的乘客耐心 +15 秒，送达额外 +1 金币',
+  },
 };
+
+// ---------- 楼宇 / 模式 ----------
+
+const BUILDINGS = {
+  classic: {
+    id: 'classic',
+    name: '综合大厦',
+    tag: '混合业态 · 经典节奏',
+    desc: '住宅/公司/餐厅/食堂/商场混合；早高峰涌向公司，午餐涌向餐厅食堂，晚高峰返回住宅。',
+    initialFloors: 8,
+    spawnBase: 1.85,
+    waveSeconds: 13,
+    waveBase: 3,
+    waveSpread: 2,
+    accent: '#1f5fb8',
+    fixedFloors: { 2: 'mall', 3: 'office', 4: 'residential', 5: 'restaurant', 6: 'school', 7: 'canteen', 8: 'residential' },
+    bizWeights: null,
+    unlock: null,
+  },
+  residential: {
+    id: 'residential',
+    name: '住宅塔',
+    tag: '早高峰 · 全上行',
+    desc: '住宅为主、配咖啡厅/餐厅/食堂/酒店；早高峰大厅居民全数上行回家，午餐涌向餐厅食堂。',
+    initialFloors: 10,
+    spawnBase: 2.3,
+    waveSeconds: 19,
+    waveBase: 3,
+    waveSpread: 3,
+    accent: '#2c8c68',
+    fixedFloors: { 2: 'mall', 3: 'residential', 4: 'cafe', 5: 'restaurant', 6: 'residential', 7: 'canteen', 8: 'hotel', 9: 'gym', 10: 'residential' },
+    bizWeights: [['residential', 62], ['hotel', 8], ['cafe', 7], ['restaurant', 6], ['canteen', 6], ['mall', 5], ['gym', 3], ['hospital', 2], ['school', 1]],
+    allUpFromLobby: { morning: ['residential', 'hotel'] },
+    allUpMorning: true,
+    unlock: { totalDelivered: 40 },
+  },
+  office: {
+    id: 'office',
+    name: '写字楼',
+    tag: '晚高峰 · 全下行',
+    desc: '公司/学校为主，配食堂/咖啡厅/健身房；早高峰全数上楼上班，晚高峰公司与学校一律下楼。',
+    initialFloors: 10,
+    spawnBase: 2.5,
+    waveSeconds: 14,
+    waveBase: 3,
+    waveSpread: 3,
+    accent: '#c9861a',
+    fixedFloors: { 2: 'mall', 3: 'office', 4: 'cafe', 5: 'office', 6: 'canteen', 7: 'office', 8: 'gym', 9: 'restaurant', 10: 'school' },
+    bizWeights: [['office', 56], ['school', 8], ['canteen', 8], ['cafe', 8], ['restaurant', 6], ['gym', 5], ['mall', 5], ['hotel', 2], ['residential', 2]],
+    allUpFromLobby: { morning: ['office', 'school'] },
+    allDownFrom: { office: 'evening', school: 'evening' },
+    unlock: { totalDelivered: 120 },
+  },
+  hospital: {
+    id: 'hospital',
+    name: '商场医院',
+    tag: '混合业态 · 急客更多',
+    desc: '商场/医院/餐厅/食堂/咖啡厅混合，方向多变；常规客流约 22% 是急客，高峰波次每 14 秒就来且额外 +1 人。',
+    initialFloors: 9,
+    spawnBase: 2.3,
+    waveSeconds: 14,
+    waveBase: 3,
+    waveSpread: 3,
+    waveBonus: 1,
+    accent: '#d23b2f',
+    fixedFloors: { 2: 'mall', 3: 'restaurant', 4: 'hospital', 5: 'canteen', 6: 'cafe', 7: 'mall', 8: 'gym', 9: 'hospital' },
+    bizWeights: [['hospital', 26], ['mall', 20], ['restaurant', 14], ['canteen', 12], ['cafe', 10], ['gym', 8], ['residential', 4], ['office', 4], ['hotel', 2]],
+    urgentChance: 0.22,
+    unlock: { totalDelivered: 350 },
+  },
+};
+
+const BUILDING_ORDER = ['classic', 'residential', 'office', 'hospital'];
+
+function buildingCfg(g) {
+  return BUILDINGS[g.building] || BUILDINGS.classic;
+}
 
 // ---------- 时段与客流 ----------
 
@@ -1063,60 +1896,100 @@ const WAVE_WEIGHTS = {
   evening: { lobby: 2.4, residential: 0.8, office: 2.6, mall: 1.2 },
 };
 
+// 各业态在 早/平/晚 三个时段的常规权重（所有楼宇共用；楼宇靠楼层业态构成与作息峰值区分）
+const BASE_ORIGIN = {
+  morning: { lobby: 3.0, residential: 1.8, hotel: 1.2, office: 0.5, school: 0.6, restaurant: 0.35, canteen: 0.35, cafe: 0.5, mall: 0.6, gym: 0.35, hospital: 0.4 },
+  midday: { lobby: 1.2, residential: 1.4, hotel: 1.3, office: 1.2, school: 1.0, restaurant: 1.4, canteen: 1.4, cafe: 1.6, mall: 2.2, gym: 1.0, hospital: 1.0 },
+  evening: { lobby: 3.0, residential: 0.5, hotel: 1.0, office: 2.4, school: 1.5, restaurant: 1.0, canteen: 0.8, cafe: 1.0, mall: 1.2, gym: 1.0, hospital: 0.8 },
+};
+
+const BASE_DEST = {
+  morning: { office: 4.2, school: 3.4, residential: 1.1, hotel: 0.8, restaurant: 0.5, canteen: 0.5, cafe: 0.7, mall: 0.8, gym: 0.4, hospital: 0.5 },
+  midday: { office: 1.4, school: 1.0, residential: 1.8, hotel: 1.2, restaurant: 1.6, canteen: 1.6, cafe: 1.6, mall: 2.8, gym: 1.2, hospital: 1.2 },
+  evening: { office: 1.0, school: 0.8, residential: 4.2, hotel: 1.2, restaurant: 1.0, canteen: 0.8, cafe: 1.0, mall: 1.2, gym: 1.0, hospital: 0.6 },
+};
+
+const BASE_DOWN = {
+  morning: { residential: 0.64, hotel: 0.45, office: 0.3, school: 0.25, restaurant: 0.35, canteen: 0.35, cafe: 0.4, mall: 0.42, gym: 0.35, hospital: 0.35 },
+  midday: { residential: 0.48, hotel: 0.45, office: 0.44, school: 0.4, restaurant: 0.4, canteen: 0.42, cafe: 0.4, mall: 0.38, gym: 0.4, hospital: 0.35 },
+  evening: { residential: 0.36, hotel: 0.42, office: 0.62, school: 0.65, restaurant: 0.45, canteen: 0.42, cafe: 0.42, mall: 0.42, gym: 0.42, hospital: 0.4 },
+};
+
+const BASE_WAVE = {
+  morning: { lobby: 2.6, residential: 2.0, hotel: 1.0, office: 1.0, school: 0.8, mall: 0.6, restaurant: 0.6, canteen: 0.6, cafe: 0.6, gym: 0.6, hospital: 0.7 },
+  midday: { lobby: 1.0, residential: 1.6, hotel: 1.0, office: 1.4, school: 1.0, mall: 2.6, restaurant: 2.2, canteen: 2.2, cafe: 2.2, gym: 2.0, hospital: 2.0 },
+  evening: { lobby: 2.4, residential: 0.8, hotel: 1.0, office: 2.6, school: 1.8, mall: 1.2, restaurant: 1.2, canteen: 1.0, cafe: 1.2, gym: 1.2, hospital: 0.9 },
+};
+
 function trafficPhase(g) {
   const t = ((g.time % TRAFFIC_CYCLE) + TRAFFIC_CYCLE) % TRAFFIC_CYCLE;
-  for (const ph of TRAFFIC_TIMELINE) {
+  const tl = TRAFFIC_TIMELINE;
+  for (const ph of tl) {
     if (t >= ph.from && t < ph.to) return { key: ph.key, name: ph.name, remain: ph.to - t };
   }
-  const last = TRAFFIC_TIMELINE[TRAFFIC_TIMELINE.length - 1];
+  const last = tl[tl.length - 1];
   return { key: last.key, name: last.name, remain: 0 };
 }
 
-// ---------- 几何：楼层深度（从地面向上量） → 屏幕坐标 ----------
+// ---------- 几何：楼层深度（从地面向上量，随 g.zoom 缩放楼层高度） → 屏幕坐标 ----------
 
-function floorBottom(i) {
-  return i <= 1 ? 0 : GEO.LOBBY_H + (i - 2) * GEO.FLOOR_H;
+function floorBottom(i, zoom = 1) {
+  return i <= 1 ? 0 : GEO.LOBBY_H + (i - 2) * GEO.FLOOR_H * zoom;
 }
 
-function floorTop(i) {
-  return floorBottom(i) + (i <= 1 ? GEO.LOBBY_H : GEO.FLOOR_H);
+function floorTop(i, zoom = 1) {
+  return floorBottom(i, zoom) + (i <= 1 ? GEO.LOBBY_H : GEO.FLOOR_H * zoom);
 }
 
-function floorCenter(i) {
-  return (floorBottom(i) + floorTop(i)) / 2;
+function floorCenter(i, zoom = 1) {
+  return (floorBottom(i, zoom) + floorTop(i, zoom)) / 2;
 }
 
-function buildingHeight(top) {
-  return floorTop(Math.max(1, top));
+function buildingHeight(top, zoom = 1) {
+  return floorTop(Math.max(1, top), zoom);
 }
 
 // 轿厢浮动层位（1 = 大厅层位）→ 深度
-function depthAtPos(pos, top) {
+function depthAtPos(pos, top, zoom = 1) {
   const p = Math.max(1, Math.min(top, pos));
   const i = Math.floor(p + 1e-9);
-  if (i >= top) return floorCenter(top);
+  if (i >= top) return floorCenter(top, zoom);
   const frac = Math.max(0, p - i);
-  return floorCenter(i) + frac * (floorCenter(i + 1) - floorCenter(i));
+  return floorCenter(i, zoom) + frac * (floorCenter(i + 1, zoom) - floorCenter(i, zoom));
 }
 
 function maxCam(g) {
-  return Math.max(0, buildingHeight(g.top) - GEO.VIEW_H);
+  return Math.max(0, buildingHeight(g.top, g.zoom || 1) - GEO.VIEW_H);
 }
 
 function depthToScreen(depth, cam) {
   return GEO.VIEW_BOTTOM - (depth - cam);
 }
 
-function floorScreenY(floor, cam) {
-  return depthToScreen(floorCenter(floor), cam);
+function floorScreenY(floor, cam, zoom = 1) {
+  return depthToScreen(floorCenter(floor, zoom), cam);
 }
 
 function carDepth(g, car) {
-  return depthAtPos(car.pos, g.top);
+  return depthAtPos(car.pos, g.top, g.zoom || 1);
 }
 
 function carScreen(g, car, cam) {
   return { x: 0, y: depthToScreen(carDepth(g, car), cam) };
+}
+
+function clampZoom(z) {
+  const v = Number.isFinite(z) ? z : 1;
+  return Math.max(GEO.MIN_ZOOM, Math.min(GEO.MAX_ZOOM, Math.round(v * 1000) / 1000));
+}
+
+// 设置缩放（0.28–1.5），超出夹紧
+function setZoom(g, z) {
+  const nz = clampZoom(z);
+  if (Math.abs(nz - (g.zoom || 1)) < 1e-9) return g.zoom || 1;
+  g.zoom = nz;
+  g.events.push({ type: 'zoom', zoom: nz });
+  return nz;
 }
 
 // ---------- 基础工具 ----------
@@ -1144,12 +2017,6 @@ function toast(g, text) {
   g.toast = { text, t: 2.8 };
 }
 
-function carServes(car, floor) {
-  if (!car.express) return true;
-  if (floor === 1) return true; // 大厅永远停靠
-  return car.express === 'odd' ? floor % 2 === 1 : floor % 2 === 0;
-}
-
 function parityName(parity) {
   return parity === 'odd' ? '单数层' : '双数层';
 }
@@ -1158,89 +2025,379 @@ function carsInShaft(g, shaftId) {
   return g.cars.filter((c) => c.shaftId === shaftId);
 }
 
-// ---------- 楼层与乘客生成 ----------
+// ---------- 分区（低区 / 中区 / 高区） ----------
 
-function makeFloor(g, i) {
-  let type;
-  if (i === 2) type = 'mall';
-  else if (i === 3) type = 'office';
-  else if (i === 4) type = 'residential';
-  else type = weightedPick(g, [['residential', 60], ['office', 30], ['mall', 10]]);
-  return { i, type, queue: [], crowd: 0, pulse: 0, angryFlash: 0 };
+function defaultZones(top) {
+  const lowMax = Math.max(2, Math.min(top - 2, Math.round(top * 0.4)));
+  const midMax = Math.max(lowMax + 1, Math.min(top - 1, Math.round(top * 0.78)));
+  return { lowMax, midMax };
 }
 
-function countType(g, type) {
+function floorZoneOf(g, floor) {
+  if (floor <= g.zones.lowMax) return 'low';
+  if (floor <= g.zones.midMax) return 'mid';
+  return 'high';
+}
+
+function zoneRange(g, zone) {
+  if (zone === 'low') return { lo: 1, hi: g.zones.lowMax };
+  if (zone === 'mid') return { lo: g.zones.lowMax + 1, hi: g.zones.midMax };
+  if (zone === 'high') return { lo: g.zones.midMax + 1, hi: g.top };
+  return { lo: 1, hi: g.top };
+}
+
+function zoneCovered(g, zone) {
+  return g.shafts.some((s) => s.zone === zone);
+}
+
+function zoneShafts(g, zone) {
+  return g.shafts.filter((s) => s.zone === zone);
+}
+
+function shaftZoneOf(g, shaftId) {
+  const s = g.shafts.find((v) => v.id === shaftId);
+  return s ? s.zone : 'all';
+}
+
+// 井道是否服务某层：分区井道只停自己的分区 + 大厅；分区无人认领时所有井道都可代管
+function shaftServesFloor(g, shaftId, floor) {
+  const s = g.shafts.find((v) => v.id === shaftId);
+  if (!s) return true;
+  if (s.zone === 'all') return true;
+  if (floor <= 1) return true;
+  const z = floorZoneOf(g, floor);
+  if (z === s.zone) return true;
+  return !zoneCovered(g, z);
+}
+
+// 轿厢能否服务某层（井道分区 + 自定义停靠集合 + 快线奇偶）
+function carServesFloor(g, car, floor) {
+  if (!shaftServesFloor(g, car.shaftId, floor)) return false;
+  if (!carStopsAt(g, car, floor)) return false;
+  if (!car.express) return true;
+  if (floor === 1) return true; // 快线的大厅永远停靠（仍受自定义停靠集合约束）
+  return car.express === 'odd' ? floor % 2 === 1 : floor % 2 === 0;
+}
+
+// ---------- 轿厢停靠集合（stops：null = 全部楼层；数组 = 指定楼层） ----------
+
+function normalizeCarStops(stops, top) {
+  if (stops == null) return null;
+  if (!Array.isArray(stops)) return null;
+  const set = new Set();
+  for (const f of stops) {
+    const n = Math.round(Number(f));
+    if (Number.isFinite(n) && n >= 1 && n <= top) set.add(n);
+  }
+  return [...set].sort((a, b) => a - b);
+}
+
+// 轿厢停靠楼层列表（升序；全停时返回 1..top）
+function carStopsList(g, car) {
+  if (!car) return [];
+  if (car.stops == null) {
+    const a = [];
+    for (let f = 1; f <= g.top; f++) a.push(f);
+    return a;
+  }
+  return car.stops.filter((f) => f >= 1 && f <= g.top).slice().sort((a, b) => a - b);
+}
+
+function carStopsAll(car) {
+  return !car || car.stops == null;
+}
+
+function carStopsAt(g, car, floor) {
+  if (!car) return true;
+  if (car.stops == null) return true;
+  return car.stops.includes(floor);
+}
+
+function carStopsSummary(g, car) {
+  if (!car) return '';
+  if (car.stops == null) return `全停 1–${g.top} 层`;
+  const list = carStopsList(g, car);
+  if (!list.length) return '不停靠任何楼层';
+  if (list.length > 10) return `停 ${list.slice(0, 8).join('·')}… 共 ${list.length} 层`;
+  return `停 ${list.join('·')}`;
+}
+
+// 直接设置某部轿厢的停靠集合（null = 全停；数组会去重排序并限制在 1..top）
+function setCarStops(g, carId, stops, opts = {}) {
+  const car = g.cars.find((c) => c.id === carId);
+  if (!car) return null;
+  car.stops = normalizeCarStops(stops, g.top);
+  const summary = carStopsSummary(g, car);
+  g.events.push({ type: 'carStops', carId, stops: car.stops ? [...car.stops] : null, summary, silent: !!opts.silent });
+  if (!opts.silent) toast(g, `${carId} 号轿厢：${summary}`);
+  return car.stops;
+}
+
+// 勾选/取消某一层（从“全停”出发会先展开为 1..top 再移除该层）
+function toggleCarStop(g, carId, floor) {
+  const car = g.cars.find((c) => c.id === carId);
+  if (!car) return null;
+  const f = Math.round(Number(floor));
+  if (!Number.isFinite(f) || f < 1 || f > g.top) return car.stops;
+  const list = carStopsList(g, car);
+  const idx = list.indexOf(f);
+  if (idx >= 0) list.splice(idx, 1);
+  else {
+    list.push(f);
+    list.sort((a, b) => a - b);
+  }
+  return setCarStops(g, carId, list);
+}
+
+// 快捷预设：all（全停=null）/ odd / even / low / mid / high / clear
+function applyCarStopPreset(g, carId, preset, opts = {}) {
+  const car = g.cars.find((c) => c.id === carId);
+  if (!car) return null;
+  let stops;
+  if (preset === 'all') stops = null;
+  else if (preset === 'clear') stops = [];
+  else if (preset === 'odd') {
+    stops = [];
+    for (let f = 1; f <= g.top; f += 2) stops.push(f);
+  } else if (preset === 'even') {
+    stops = [];
+    for (let f = 2; f <= g.top; f += 2) stops.push(f);
+  } else if (preset === 'low' || preset === 'mid' || preset === 'high') {
+    const r = zoneRange(g, preset);
+    stops = [];
+    for (let f = r.lo; f <= r.hi; f++) stops.push(f);
+  } else return car.stops;
+  return setCarStops(g, carId, stops, opts);
+}
+
+// 点按井道编号把手：全线 → 低区 → 中区 → 高区 → 全线
+function cycleShaftZone(g, shaftId) {
+  const s = g.shafts.find((v) => v.id === shaftId);
+  if (!s) return null;
+  const cur = ZONE_KEYS.indexOf(s.zone || 'all');
+  const zone = ZONE_KEYS[(cur + 1) % ZONE_KEYS.length];
+  return setShaftZone(g, shaftId, zone);
+}
+
+function setShaftZone(g, shaftId, zone, opts = {}) {
+  const s = g.shafts.find((v) => v.id === shaftId);
+  if (!s || !ZONE_KEYS.includes(zone)) return null;
+  if (s.zone === zone) return zone;
+  s.zone = zone;
+  g.events.push({ type: 'zone', shaftId, zone });
+  if (!opts.silent) toast(g, zoneToastText(g, s));
+  return zone;
+}
+
+function zoneToastText(g, s) {
+  if (s.zone === 'all') return `${s.id} 号井道：全线运行（停靠所有楼层）`;
+  const r = zoneRange(g, s.zone);
+  const uncoveredNote = !zoneCovered(g, s.zone) ? '（暂无井道认领该区，其它井道会代管）' : '';
+  return `${s.id} 号井道：${ZONE_NAMES[s.zone]} ${r.lo}–${r.hi}F + 大厅${uncoveredNote}`;
+}
+
+// 拖动分区边界：which = 'lowMax'（低/中）| 'midMax'（中/高），floor 为边界下方的最后一层
+function setZoneBoundary(g, which, floor) {
+  if (which !== 'lowMax' && which !== 'midMax') return null;
+  let f = Math.round(Number(floor));
+  if (!Number.isFinite(f)) return g.zones[which];
+  if (which === 'lowMax') {
+    f = Math.max(2, Math.min(Math.min(g.zones.midMax - 1, g.top - 1), f));
+  } else {
+    f = Math.max(g.zones.lowMax + 1, Math.min(g.top - 1, f));
+  }
+  if (g.zones[which] !== f) {
+    g.zones[which] = f;
+    g.events.push({ type: 'zoneBoundary', which, value: f });
+  }
+  return g.zones[which];
+}
+
+function zoneSummary(g) {
+  const lo = zoneRange(g, 'low');
+  const mid = zoneRange(g, 'mid');
+  const hi = zoneRange(g, 'high');
+  return `低区 ${lo.lo}–${lo.hi}F · 中区 ${mid.lo}–${mid.hi}F · 高区 ${hi.lo}–${hi.hi}F`;
+}
+
+// ---------- 楼层与乘客生成 ----------
+
+// 新楼层的业态：按楼宇主题权重抽取，但强制“相邻楼层不同 + 单一业态不超过 30%”保持业态多样
+function bizForNewFloor(g, i) {
+  const B = buildingCfg(g);
+  const prev = g.floors.length ? bizOf(g.floors[g.floors.length - 1]) : null;
+  const cap = Math.max(2, Math.ceil(g.top * 0.3));
+  const weights = {};
+  if (g.building === 'classic') {
+    // 综合大厦：延续旧版 3 大类权重（住宅 60 / 办公 30 / 商场 10），再落到具体业态
+    for (const [b, w] of [['residential', 60], ['hotel', 12], ['office', 30], ['school', 10], ['mall', 10], ['restaurant', 10], ['canteen', 8], ['cafe', 8], ['gym', 6], ['hospital', 5]]) weights[b] = w;
+  } else {
+    for (const [b, w] of B.bizWeights) weights[b] = w;
+  }
+  for (let attempt = 0; attempt < 12; attempt++) {
+    const pool = [];
+    for (const b of BIZ_KEYS) {
+      if (!(weights[b] > 0)) continue;
+      if (b === prev) continue;
+      if (countBiz(g, b) >= cap) continue;
+      pool.push([b, weights[b]]);
+    }
+    if (!pool.length) break;
+    const pick = weightedPick(g, pool);
+    if (bizOf(g.floors[g.floors.length - 1]) !== pick) return pick;
+  }
+  // 兜底：选一个不与上一层重复且数量最少的业态
+  let best = null;
+  let bestN = Infinity;
+  for (const b of BIZ_KEYS) {
+    if (!(weights[b] > 0) || b === prev) continue;
+    const n = countBiz(g, b);
+    if (n < bestN) {
+      bestN = n;
+      best = b;
+    }
+  }
+  return best || 'residential';
+}
+
+function makeFloor(g, i) {
+  const B = buildingCfg(g);
+  let biz;
+  if (i === 1) biz = 'lobby';
+  else if (B.fixedFloors && B.fixedFloors[i]) biz = B.fixedFloors[i];
+  else biz = bizForNewFloor(g, i);
+  const type = biz === 'lobby' ? 'lobby' : FLOOR_BIZ[biz].category;
+  return { i, type, biz, queue: [], crowd: 0, pulse: 0, angryFlash: 0 };
+}
+
+function floorsOfBiz(g, biz) {
+  return g.floors.filter((f) => f.i >= 2 && bizOf(f) === biz);
+}
+
+function countBiz(g, biz) {
   let n = 0;
-  for (const f of g.floors) if (f.type === type) n += 1;
+  for (const f of g.floors) if (f.i >= 2 && bizOf(f) === biz) n += 1;
   return n;
 }
 
-function chooseOriginType(g, phaseKey) {
-  const w = ORIGIN_WEIGHTS[phaseKey];
-  const pool = [['lobby', w.lobby]];
-  for (const t of ['residential', 'office', 'mall']) {
-    const n = countType(g, t);
-    if (n) pool.push([t, w[t] * n]);
-  }
-  return weightedPick(g, pool);
-}
-
-function chooseDestType(g, phaseKey) {
-  const w = DEST_TYPE_WEIGHTS[phaseKey];
+function pickBizByWeight(g, weights) {
   const pool = [];
-  for (const t of ['office', 'residential', 'mall']) {
-    const n = countType(g, t);
-    if (n) pool.push([t, w[t] * n]);
-  }
+  for (const b of BIZ_KEYS) if (countBiz(g, b) > 0 && weights[b] > 0) pool.push([b, weights[b]]);
   if (!pool.length) return 'residential';
   return weightedPick(g, pool);
 }
 
-const TYPE_KEYS = ['office', 'residential', 'mall'];
+// 起点：按 权重 × 该业态楼层数 × 作息峰值 选择起点业态，再在该业态楼层里随机
+function pickOriginFloor(g, phaseKey) {
+  const mods = bizPeakMods(g);
+  const base = BASE_ORIGIN[phaseKey];
+  let lobbyW = base.lobby * mods.lobbyOrigin;
+  const pool = [['lobby', lobbyW]];
+  for (const b of BIZ_KEYS) {
+    const n = countBiz(g, b);
+    if (n > 0) pool.push([b, base[b] * n * (mods.origin[b] || 1)]);
+  }
+  const t = weightedPick(g, pool);
+  if (t === 'lobby') return g.floors[0];
+  const cands = floorsOfBiz(g, t);
+  return cands[Math.floor(rnd(g) * cands.length)];
+}
 
-function pickDestFor(g, floor, phaseKey) {
+// 目的层：lobby 用目的权重；楼层出发先按 down 概率决定是否去大厅，否则去 目的权重 × 作息峰值 的业态
+function pickDestForBiz(g, floor, phaseKey) {
+  const mods = bizPeakMods(g);
+  const B = buildingCfg(g);
   const origin = floor.i;
-  if (floor.type === 'lobby') {
-    for (let attempt = 0; attempt < 5; attempt++) {
-      const t = attempt === 0 ? chooseDestType(g, phaseKey) : TYPE_KEYS[Math.floor(rnd(g) * 3)];
-      const cands = g.floors.filter((f) => f.i >= 2 && f.type === t);
-      if (cands.length) return cands[Math.floor(rnd(g) * cands.length)];
+  const originBiz = bizOf(floor);
+  const isLobby = floor.type === 'lobby';
+  // 特殊规则：早高峰大厅全数上行（去指定业态楼层）
+  const upTypes = B.allUpFromLobby && B.allUpFromLobby[phaseKey];
+  if (isLobby && upTypes) {
+    const pool = [];
+    for (const b of upTypes) if (countBiz(g, b) > 0) pool.push([b, 1]);
+    let cands = [];
+    if (pool.length) {
+      const t = weightedPick(g, pool);
+      cands = floorsOfBiz(g, t).filter((f) => f.i > origin);
     }
-    const ups = g.floors.filter((f) => f.i >= 2);
+    if (!cands.length) {
+      for (const b of upTypes) cands = cands.concat(floorsOfBiz(g, b).filter((f) => f.i > origin));
+    }
+    if (!cands.length) cands = g.floors.filter((f) => f.i >= 2);
+    return cands[Math.floor(rnd(g) * cands.length)];
+  }
+  // 特殊规则：晚高峰指定业态一律下楼到大厅
+  if (!isLobby && B.allDownFrom && B.allDownFrom[originBiz] === phaseKey) return g.floors[0];
+  // 特殊规则：住宅塔早高峰全上行（顶层以下任何楼层都只去更高楼层）
+  if (!isLobby && B.allUpMorning && phaseKey === 'morning') {
+    const ups = g.floors.filter((f) => f.i > origin);
+    if (ups.length) return ups[Math.floor(rnd(g) * ups.length)];
+    return g.floors[g.top - 1];
+  }
+  const destWeights = (b) => BASE_DEST[phaseKey][b] * (mods.dest[b] || 1);
+  if (isLobby) {
+    const pool = [];
+    for (const b of BIZ_KEYS) {
+      const n = countBiz(g, b);
+      if (n > 0) pool.push([b, destWeights(b) * n]);
+    }
+    const t = pool.length ? weightedPick(g, pool) : 'residential';
+    let cands = floorsOfBiz(g, t);
+    if (!cands.length) cands = g.floors.filter((f) => f.i >= 2);
+    return cands[Math.floor(rnd(g) * cands.length)];
+  }
+  const pDown = BASE_DOWN[phaseKey][originBiz] ?? 0.42;
+  if (rnd(g) < pDown) return g.floors[0];
+  const pool = [];
+  for (const b of BIZ_KEYS) {
+    const cands = floorsOfBiz(g, b);
+    if (cands.length) pool.push([b, destWeights(b) * cands.length]);
+  }
+  if (!pool.length) {
+    const ups = g.floors.filter((f) => f.i >= 2 && f.i !== origin);
     return ups[Math.floor(rnd(g) * ups.length)];
   }
-  const pDown = DOWN_PROB[phaseKey][floor.type] ?? 0.42;
-  if (rnd(g) < pDown) return g.floors[0];
-  for (let attempt = 0; attempt < 5; attempt++) {
-    const t = attempt === 0 ? chooseDestType(g, phaseKey) : TYPE_KEYS[Math.floor(rnd(g) * 3)];
-    const cands = g.floors.filter((f) => f.i >= 2 && f.type === t && f.i !== origin);
-    if (cands.length) return cands[Math.floor(rnd(g) * cands.length)];
-  }
-  const ups = g.floors.filter((f) => f.i >= 2 && f.i !== origin);
-  return ups[Math.floor(rnd(g) * ups.length)];
+  const t = weightedPick(g, pool);
+  let cands = floorsOfBiz(g, t).filter((f) => f.i !== origin);
+  if (!cands.length) cands = g.floors.filter((f) => f.i >= 2 && f.i !== origin);
+  return cands[Math.floor(rnd(g) * cands.length)];
+}
+
+function isVipFloor(g, floor) {
+  return !!g.vipEnabled && floor >= g.top - (RULES.vipFloors - 1);
 }
 
 function makePassenger(g, originFloor, destFloor, urgent = false) {
   const lo = urgent ? RULES.wavePatienceMin : RULES.patienceMin;
   const hi = urgent ? RULES.wavePatienceMax : RULES.patienceMax;
-  const pat = lo + rnd(g) * (hi - lo) + g.patienceBonus;
+  const vip = isVipFloor(g, destFloor.i);
+  const pat = lo + rnd(g) * (hi - lo) + g.patienceBonus + (vip ? RULES.vipPatience : 0);
+  const destBiz = bizOf(destFloor);
+  const intent = intentOfBiz(destBiz);
   const p = {
     id: g.nextPassengerId++,
     origin: originFloor.i,
     dest: destFloor.i,
+    destBiz,
+    intent,
     born: g.time,
     urgent,
     patience: pat,
     patienceMax: pat,
   };
+  g.spawnTotal += 1;
+  // 楼梯分流：短途乘客直接走楼梯，不进入候梯队列
+  if (g.stairsRange > 0 && Math.abs(p.dest - p.origin) <= g.stairsRange) {
+    awardDelivery(g, null, p.origin, p, true);
+    return p;
+  }
   originFloor.queue.push(p);
   originFloor.pulse = 1;
-  g.spawnTotal += 1;
-  g.events.push({ type: 'spawn', floor: originFloor.i, pid: p.id });
+  g.events.push({ type: 'spawn', floor: originFloor.i, pid: p.id, intent, destBiz });
   return p;
 }
 
-// 生成一位乘客：originIndex 为空时按当前时段权重选起点层
+// 生成一位乘客：originIndex 为空时按当前时段权重 + 业态作息选起点层
 function spawnPassenger(g, originIndex = null) {
   const phase = trafficPhase(g);
   let floor;
@@ -1248,57 +2405,70 @@ function spawnPassenger(g, originIndex = null) {
     floor = g.floors[originIndex - 1];
     if (!floor) return null;
   } else {
-    const t = chooseOriginType(g, phase.key);
-    if (t === 'lobby') floor = g.floors[0];
-    else {
-      const cands = g.floors.filter((f) => f.type === t);
-      floor = cands[Math.floor(rnd(g) * cands.length)];
-    }
+    floor = pickOriginFloor(g, phase.key);
   }
-  const dest = pickDestFor(g, floor, phase.key);
-  return makePassenger(g, floor, dest);
+  const dest = pickDestForBiz(g, floor, phase.key);
+  const B = buildingCfg(g);
+  const urgent = !!B.urgentChance && rnd(g) < B.urgentChance;
+  return makePassenger(g, floor, dest, urgent);
 }
 
 function spawnInterval(g) {
-  const base = Math.max(RULES.spawnMin, RULES.spawnBase - RULES.spawnPerDelivered * g.delivered - RULES.spawnPerSecond * g.time);
+  const B = buildingCfg(g);
+  const base = Math.max(RULES.spawnMin, (B.spawnBase ?? RULES.spawnBase) - RULES.spawnPerDelivered * g.delivered - RULES.spawnPerSecond * g.time);
   return base * (1 - RULES.spawnJitter + rnd(g) * 2 * RULES.spawnJitter);
 }
 
 function triggerWave(g) {
   const phase = trafficPhase(g);
-  const w = WAVE_WEIGHTS[phase.key];
+  const B = buildingCfg(g);
+  const mods = bizPeakMods(g);
+  const w = BASE_WAVE[phase.key];
+  // 波次楼层：常规波次权重 × 当前作息的目的峰值（午餐波次就会落在餐厅/食堂）
   const pool = [['lobby', w.lobby]];
-  for (const t of ['residential', 'office', 'mall']) {
-    const n = countType(g, t);
-    if (n) pool.push([t, w[t] * n]);
+  for (const b of BIZ_KEYS) {
+    const n = countBiz(g, b);
+    if (n > 0) pool.push([b, w[b] * n * (mods.dest[b] || 1)]);
   }
   const t = weightedPick(g, pool);
   let floor;
   if (t === 'lobby') floor = g.floors[0];
   else {
-    const cands = g.floors.filter((f) => f.type === t);
+    const cands = floorsOfBiz(g, t);
     floor = cands[Math.floor(rnd(g) * cands.length)];
   }
   const extra = Math.min(RULES.waveMaxExtra, Math.floor(g.time / RULES.waveTimeSeconds));
-  const n = RULES.waveBase + Math.floor(rnd(g) * RULES.waveSpread) + extra; // 3–5 人起，随时间增多
-  for (let k = 0; k < n; k++) makePassenger(g, floor, pickDestFor(g, floor, phase.key), true);
+  const base = B.waveBase ?? RULES.waveBase;
+  const spread = B.waveSpread ?? RULES.waveSpread;
+  const bonus = B.waveBonus || 0;
+  const n = base + Math.floor(rnd(g) * spread) + extra + bonus;
+  for (let k = 0; k < n; k++) {
+    const dest = pickDestForBiz(g, floor, phase.key);
+    makePassenger(g, floor, dest, true);
+  }
   g.waves += 1;
-  g.events.push({ type: 'wave', floor: floor.i, n, phase: phase.key });
-  toast(g, `${phase.name}：${floor.i === 1 ? '大厅' : floor.i + ' 层'}涌来 ${n} 位急客`);
+  const bizName = floor.i === 1 ? '' : `（${FLOOR_BIZ[bizOf(floor)].name}）`;
+  g.events.push({ type: 'wave', floor: floor.i, n, phase: phase.key, biz: floor.i === 1 ? 'lobby' : bizOf(floor), intents: [...new Set(floor.queue.filter((p) => p.urgent && p.born === g.time).map((p) => p.intent))] });
+  toast(g, `${phase.name}：${floor.i === 1 ? '大厅' : floor.i + ' 层'}${bizName}涌来 ${n} 位急客`);
 }
 
 // ---------- 创建对局 ----------
 
-function addShaftAt(g, x) {
-  const s = { id: g.nextShaftId++, x, born: g.time };
+function addShaftAt(g, x, zone = 'all') {
+  const s = { id: g.nextShaftId++, x, zone, born: g.time };
   g.shafts.push(s);
   return s;
 }
 
-function createGame(seed = 1, best = 0) {
+function createGame(seed = 1, best = 0, opts = {}) {
+  const o = typeof opts === 'string' ? { building: opts } : opts || {};
+  const building = BUILDINGS[o.building] ? o.building : 'classic';
+  const B = BUILDINGS[building];
+  const top = B.initialFloors;
   const g = {
     seed: seed >>> 0 || 1,
     rng: seed >>> 0 || 1,
+    building,
     phase: 'playing', // playing | upgrade | paused | over
     time: 0,
     delivered: 0,
@@ -1310,15 +2480,25 @@ function createGame(seed = 1, best = 0) {
     spawnTotal: 0,
     best,
     newBest: false,
-    daily: false,
-    top: RULES.initialFloors,
+    daily: !!o.daily,
+    dailyDate: o.date || null,
+    top,
     floors: [],
     shafts: [],
     cars: [],
+    zones: defaultZones(top),
+    zoom: 1,
     carCap: RULES.baseCapacity,
     speedMult: 1,
     patienceBonus: 0,
-    nextSpawnAt: 1.2,
+    zoneBoost: false,
+    stairsRange: 0,
+    vipEnabled: false,
+    zoneDelivered: 0,
+    expressDelivered: 0,
+    stairsDelivered: 0,
+    maxCarDelivered: 0,
+    nextSpawnAt: building === 'classic' ? 1.2 : 1.0,
     nextWaveAt: RULES.firstWaveAt,
     nextFloorAt: RULES.floorGrowSeconds,
     nextUpgradeAt: RULES.upgradeSeconds,
@@ -1332,6 +2512,7 @@ function createGame(seed = 1, best = 0) {
     failFloor: null,
     failReason: null, // crowd | lobby
     toast: null,
+    bizPeak: null,
     events: [],
     drag: null,
     floorAddedAt: -100,
@@ -1387,6 +2568,18 @@ function step(g, dt) {
     if (F.angryFlash > 0) F.angryFlash = Math.max(0, F.angryFlash - dt * 1.5);
   }
 
+  // 业态作息切换：进入新的高峰窗口时提示
+  const peaksNow = bizPeaksAt(g.time);
+  const peakKey = peaksNow.length ? peaksNow[peaksNow.length - 1].key : null;
+  if (peakKey !== g.bizPeak) {
+    g.bizPeak = peakKey;
+    if (peaksNow.length) {
+      const pk = peaksNow[peaksNow.length - 1];
+      g.events.push({ type: 'bizPeak', key: pk.key, name: pk.name });
+      toast(g, `${pk.name}：${pk.tip}`);
+    }
+  }
+
   // 每 45 秒：暂停并三选一升级
   if (g.time + 1e-9 >= g.nextUpgradeAt) {
     openUpgrade(g);
@@ -1398,12 +2591,13 @@ function step(g, dt) {
 
   // 高峰波次与常规乘客
   if (g.time + 1e-9 >= g.nextWaveAt) {
-    g.nextWaveAt += RULES.waveSeconds;
+    g.nextWaveAt += buildingCfg(g).waveSeconds ?? RULES.waveSeconds;
     triggerWave(g);
   }
   if (g.time + 1e-9 >= g.nextSpawnAt) {
     spawnPassenger(g);
     g.nextSpawnAt = g.time + spawnInterval(g);
+    if (g.phase === 'over') return;
   }
 
   // 耐心耗尽 → 愤怒离开 → 拥挤度
@@ -1492,17 +2686,43 @@ function gameOver(g, floor, reason) {
 
 // ---------- 轿厢运行（SCAN：沿当前方向逐层停靠，端点折返） ----------
 
+// 轿厢实际容量：分区调度升级后，分区井道里的轿厢 +2
+function carCapacity(g, car) {
+  const zone = car ? shaftZoneOf(g, car.shaftId) : 'all';
+  return g.carCap + (g.zoneBoost && zone !== 'all' ? RULES.zoneCapBonus : 0);
+}
+
+// 缩小楼层时轿厢同步缩小，避免互相遮挡（0.55–1）
+function carDrawScale(g) {
+  const z = g.zoom || 1;
+  return Math.max(0.55, Math.min(1, (GEO.FLOOR_H * z) / 32));
+}
+
+function shaftZoneOfCar(g, car) {
+  return shaftZoneOf(g, car.shaftId);
+}
+
+function carSpeedOf(g, car) {
+  const zoned = g.zoneBoost && shaftZoneOfCar(g, car) !== 'all';
+  return RULES.carSpeedFloorsPerSec * g.speedMult * (zoned ? RULES.zoneSpeedBonus : 1);
+}
+
+function carDwellOf(g, car) {
+  const zoned = g.zoneBoost && shaftZoneOfCar(g, car) !== 'all';
+  return zoned ? RULES.zoneDwell : RULES.dwell;
+}
+
 function shouldStop(g, car, floor) {
-  if (!carServes(car, floor)) return false;
-  // 先下：车内有到这一层的乘客
+  // 先下：车内有到这一层的乘客（即使井道分区被改，也会把车上乘客送到）
   for (const p of car.passengers) if (p.dest === floor) return true;
+  if (!carServesFloor(g, car, floor)) return false;
   // 后上：还有空位，且本层有同向乘客
-  if (car.passengers.length >= g.carCap) return false;
+  if (car.passengers.length >= carCapacity(g, car)) return false;
   const depDir = floor === 1 ? 1 : floor === g.top ? -1 : car.dir;
   const q = g.floors[floor - 1].queue;
   for (const p of q) {
     const pd = p.dest > floor ? 1 : -1;
-    if (pd === depDir && carServes(car, p.dest)) return true;
+    if (pd === depDir && carServesFloor(g, car, p.dest)) return true;
   }
   return false;
 }
@@ -1527,8 +2747,8 @@ function arriveAt(g, car, floor) {
   else if (floor === g.top) car.dir = -1;
   const did = exchange(g, car, floor);
   if (did) car.flash = 1;
-  car.dwell = RULES.dwell;
-  car.stops += 1;
+  car.dwell = carDwellOf(g, car);
+  car.stopCount += 1;
 }
 
 function exchange(g, car, floor) {
@@ -1544,12 +2764,14 @@ function exchange(g, car, floor) {
       onDelivered(g, car, floor, p);
     }
   }
-  // 后上：只上同向、且本轿厢能送到的目的层
+  // 后上：只上同向、且本轿厢能送到的目的层（井道分区 + 快线奇偶）
   const depDir = car.dir;
-  for (let i = 0; i < F.queue.length && car.passengers.length < g.carCap; ) {
+  const cap = carCapacity(g, car);
+  const servesHere = carServesFloor(g, car, floor);
+  for (let i = 0; i < F.queue.length && car.passengers.length < cap; ) {
     const p = F.queue[i];
     const pd = p.dest > floor ? 1 : -1;
-    if (pd === depDir && carServes(car, p.dest)) {
+    if (servesHere && pd === depDir && carServesFloor(g, car, p.dest)) {
       F.queue.splice(i, 1);
       car.passengers.push(p);
       boarded += 1;
@@ -1562,7 +2784,7 @@ function exchange(g, car, floor) {
   return dropped + boarded > 0;
 }
 
-function onDelivered(g, car, floor, p) {
+function awardDelivery(g, car, floor, p, viaStairs) {
   g.delivered += 1;
   g.combo += 1;
   if (g.combo > g.bestCombo) g.bestCombo = g.combo;
@@ -1573,8 +2795,23 @@ function onDelivered(g, car, floor, p) {
     g.comboBonus += RULES.comboBonusCoins;
     bonus = true;
   }
+  const vip = isVipFloor(g, p.dest);
+  if (vip) coins += RULES.vipCoin;
   g.coins += coins;
-  g.events.push({ type: 'delivered', floor, carId: car.id, pid: p.id, combo: g.combo, bonus });
+  if (viaStairs) {
+    g.stairsDelivered += 1;
+    g.events.push({ type: 'stairs', floor: p.origin, dest: p.dest, pid: p.id, combo: g.combo, bonus, vip, intent: p.intent || 'home' });
+    return;
+  }
+  car.delivered = (car.delivered || 0) + 1;
+  if (car.delivered > g.maxCarDelivered) g.maxCarDelivered = car.delivered;
+  if (shaftZoneOfCar(g, car) !== 'all') g.zoneDelivered += 1;
+  if (car.express) g.expressDelivered += 1;
+  g.events.push({ type: 'delivered', floor, carId: car.id, pid: p.id, combo: g.combo, bonus, vip, intent: p.intent || 'home' });
+}
+
+function onDelivered(g, car, floor, p) {
+  awardDelivery(g, car, floor, p, false);
 }
 
 // 同井道前车让行：被挡住超过 BOUNCE_TIME 秒就掉头离开（避免对向死锁）
@@ -1592,7 +2829,7 @@ function updateCar(g, car, dt) {
     car.dwell = 0;
   }
   const top = g.top;
-  const speed = RULES.carSpeedFloorsPerSec * g.speedMult;
+  const speed = carSpeedOf(g, car);
   let budget = speed * dt;
   let guard = 0;
   let blocked = false;
@@ -1747,6 +2984,12 @@ function upgradeCopy(g, key) {
     return `再开一条井道（第 ${next} 条，最多 4 条），可再容纳 3 部轿厢`;
   }
   if (key === 'car') return `把一部新轿厢放进最空闲的井道（当前 ${g.cars.length} 部，每条井道最多 3 部）`;
+  if (key === 'zones') {
+    const unzoned = g.shafts.filter((s) => s.zone === 'all').length;
+    return `分区井道容量 +2、速度 +15%、停靠 0.2s${unzoned === g.shafts.length ? '；将自动划分低/中/高区' : ''}`;
+  }
+  if (key === 'stairs') return `相差 1–2 层的短途乘客自动走楼梯，直接送达并照常得金币`;
+  if (key === 'vip') return `最高 2 层（${g.top - 1}F–${g.top}F）设为贵宾层：耐心 +15s，送达 +1 金币`;
   return UPGRADE_INFO[key]?.copy || '';
 }
 
@@ -1758,6 +3001,12 @@ function rollUpgrades(g) {
   if (g.carCap < RULES.maxCapacity) pool.push(['capacity', 2.6]);
   if (pickExpressPlan(g)) pool.push(['express', 2.0]);
   pool.push(['maintenance', 1.8]);
+  // 新升级从第 2 次升级（90s）起加入三选一，给前 45 秒保留经典六选池
+  if (g.upgradesTaken >= RULES.advancedUpgradeFrom) {
+    if (!g.zoneBoost) pool.push(['zones', 2.0]);
+    if (g.stairsRange < RULES.stairsRange) pool.push(['stairs', 1.8]);
+    if (!g.vipEnabled) pool.push(['vip', 1.7]);
+  }
   const picks = [];
   let guard = 0;
   while (picks.length < 3 && guard++ < 60) {
@@ -1819,6 +3068,27 @@ function grantUpgrade(g, key) {
       }
     }
     text = `维修工驻场：所有乘客耐心 +10 秒（累计 +${g.patienceBonus} 秒）`;
+  } else if (key === 'zones') {
+    if (g.zoneBoost) return '';
+    g.zoneBoost = true;
+    let assigned = false;
+    if (g.shafts.every((s) => s.zone === 'all')) {
+      const plan = ['low', 'high', 'mid', 'low'];
+      g.shafts.forEach((s, i) => {
+        s.zone = plan[Math.min(i, plan.length - 1)];
+        g.events.push({ type: 'zone', shaftId: s.id, zone: s.zone });
+      });
+      assigned = true;
+    }
+    text = `分区调度：分区井道容量 +2、速度 +15%、停靠更快${assigned ? '；已自动划分低/中/高区' : ''}`;
+  } else if (key === 'stairs') {
+    if (g.stairsRange >= RULES.stairsRange) return '';
+    g.stairsRange = RULES.stairsRange;
+    text = `楼梯分流：相差 1–2 层的短途乘客改走楼梯，直接送达并照常得金币`;
+  } else if (key === 'vip') {
+    if (g.vipEnabled) return '';
+    g.vipEnabled = true;
+    text = `贵宾层启用：最高 ${RULES.vipFloors} 层（${g.top - 1}F–${g.top}F）耐心 +15s，送达 +1 金币`;
   }
   if (text) toast(g, text);
   return text;
@@ -1905,10 +3175,12 @@ function addCar(g, shaftId = null) {
     paused: false,
     express: null,
     flash: 1,
-    stops: 0,
+    stopCount: 0,
     blocked: 0,
     bounces: 0,
     born: g.time,
+    delivered: 0,
+    stops: null, // null = 全部楼层停靠；数组 = 只在指定楼层停靠
   };
   g.cars.push(car);
   g.events.push({ type: 'carAdded', carId: car.id, shaftId: shaft.id, floor });
@@ -1934,7 +3206,8 @@ function moveCarToShaft(g, carId, shaftId) {
   if (car.pos <= 1) car.dir = 1;
   else if (car.pos >= g.top) car.dir = -1;
   g.events.push({ type: 'carMoved', carId, from, to: shaftId, floor });
-  toast(g, `${carId} 号轿厢改派到 ${shaftId} 号井道`);
+  const zone = shaft.zone || 'all';
+  toast(g, `${carId} 号轿厢改派到 ${shaftId} 号井道${zone !== 'all' ? `（${ZONE_NAMES[zone]}）` : ''}`);
   return { moved: true, floor };
 }
 
@@ -1998,10 +3271,310 @@ function floorUrgency(g, F) {
   };
 }
 
+// ---------- 档案：楼宇解锁 / 每日挑战 / 成就 / 皮肤 ----------
+
+const PROFILE_VERSION = 2;
+const SNAPSHOT_VERSION = 2;
+
+const SKINS = [
+  {
+    id: 'paper',
+    name: '纸面',
+    desc: '经典纸墨',
+    require: null,
+    palette: {
+      bg: '#f2efe6', dot: 'rgba(32, 36, 42, 0.055)', ink: '#20242a', inkSoft: '#5a636e', card: '#fbfaf5',
+      full: '#f4b63f', fullStroke: '#7a4d05', paused: '#dcd8cb', accent: '#1d5fc4', accentWarm: '#e8741c',
+      good: '#2f9e5b', danger: '#d23b2f', gold: '#c9861a', white: '#ffffff',
+    },
+  },
+  {
+    id: 'blueprint',
+    name: '蓝图',
+    desc: '蓝晒图纸（累计送达 100 解锁）',
+    require: { totalDelivered: 100 },
+    palette: {
+      bg: '#e8f0fa', dot: 'rgba(31, 95, 184, 0.08)', ink: '#14345f', inkSoft: '#48628a', card: '#f7fbff',
+      full: '#f4b63f', fullStroke: '#7a4d05', paused: '#cfdcee', accent: '#1d5fc4', accentWarm: '#e8741c',
+      good: '#2f9e5b', danger: '#d23b2f', gold: '#c9861a', white: '#ffffff',
+    },
+  },
+  {
+    id: 'sunset',
+    name: '暖阳',
+    desc: '黄昏暖纸（累计送达 250 解锁）',
+    require: { totalDelivered: 250 },
+    palette: {
+      bg: '#f8efe0', dot: 'rgba(150, 84, 20, 0.08)', ink: '#3a2618', inkSoft: '#7b6350', card: '#fffaf0',
+      full: '#f4b63f', fullStroke: '#7a4d05', paused: '#e6d8c2', accent: '#1d5fc4', accentWarm: '#e8741c',
+      good: '#2f9e5b', danger: '#d23b2f', gold: '#c9861a', white: '#ffffff',
+    },
+  },
+  {
+    id: 'mint',
+    name: '薄荷',
+    desc: '清爽绿调（解锁 8 个成就）',
+    require: { achievements: 8 },
+    palette: {
+      bg: '#e9f3ee', dot: 'rgba(26, 110, 80, 0.07)', ink: '#173a30', inkSoft: '#4c6f63', card: '#f7fcf9',
+      full: '#f4b63f', fullStroke: '#7a4d05', paused: '#cfe2d8', accent: '#1d5fc4', accentWarm: '#e8741c',
+      good: '#2f9e5b', danger: '#d23b2f', gold: '#c9861a', white: '#ffffff',
+    },
+  },
+];
+
+const ACHIEVEMENTS = [
+  { id: 'first', title: '初次送达', desc: '送达第 1 位乘客', check: (r) => r.delivered >= 1 },
+  { id: 'run50', title: '半百调度', desc: '单局送达 50 位', check: (r) => r.delivered >= 50 },
+  { id: 'run100', title: '百人楼宇', desc: '单局送达 100 位', check: (r) => r.delivered >= 100 },
+  { id: 'run150', title: '人潮涌动', desc: '单局送达 150 位', check: (r) => r.delivered >= 150 },
+  { id: 'combo25', title: '连击好手', desc: '单局最高连击 25', check: (r) => r.bestCombo >= 25 },
+  { id: 'combo80', title: '连击大师', desc: '单局最高连击 80', check: (r) => r.bestCombo >= 80 },
+  { id: 'car25', title: '王牌轿厢', desc: '同一部轿厢单局送达 25 人', check: (r) => r.maxCarDelivered >= 25 },
+  { id: 'zero', title: '零愤怒运营', desc: '无人愤怒离开并送达 80 位', check: (r) => r.angry === 0 && r.delivered >= 80 },
+  { id: 'time180', title: '稳住三分钟', desc: '单局坚持 180 秒', check: (r) => r.time >= 180 },
+  { id: 'top24', title: '摩天大楼', desc: '单局大楼达到 24 层', check: (r) => r.top >= 24 },
+  { id: 'up5', title: '升级规划', desc: '单局完成 5 次升级', check: (r) => r.upgrades >= 5 },
+  { id: 'zone15', title: '分区专家', desc: '分区井道内送达 15 位', check: (r) => r.zoneDelivered >= 15 },
+  { id: 'express15', title: '快线行家', desc: '快线轿厢送达 15 位', check: (r) => r.expressDelivered >= 15 },
+  { id: 'daily', title: '每日打卡', desc: '完成一次每日挑战', check: (r) => r.daily === true },
+  { id: 'streak3', title: '连续三天', desc: '每日挑战连续打卡 3 天', check: (r, p) => p.daily.streak >= 3 },
+  { id: 'four', title: '四楼巡礼', desc: '玩过全部 4 种楼宇', check: (r, p) => BUILDING_ORDER.every((b) => p.seenBuildings.includes(b)) },
+  { id: 'speedmax', title: '极限速度', desc: '把全楼提速升到 ×2.00', check: (r) => r.speedMaxed === true },
+  { id: 'cars8', title: '八梯齐发', desc: '单局拥有 8 部轿厢', check: (r) => r.cars >= 8 },
+];
+
+function defaultProfile() {
+  return {
+    v: PROFILE_VERSION,
+    totalDelivered: 0,
+    totalRuns: 0,
+    totalAngry: 0,
+    bestByBuilding: { classic: 0, residential: 0, office: 0, hospital: 0 },
+    seenBuildings: [],
+    achievements: {},
+    daily: { lastDate: null, streak: 0, best: {} },
+    skin: 'paper',
+    skinsUnlocked: ['paper'],
+  };
+}
+
+function normalizeProfile(raw) {
+  const base = defaultProfile();
+  if (!raw || typeof raw !== 'object') return base;
+  const p = base;
+  p.totalDelivered = Math.max(0, Number(raw.totalDelivered) || 0);
+  p.totalRuns = Math.max(0, Number(raw.totalRuns) || 0);
+  p.totalAngry = Math.max(0, Number(raw.totalAngry) || 0);
+  if (raw.bestByBuilding && typeof raw.bestByBuilding === 'object') {
+    for (const b of BUILDING_ORDER) p.bestByBuilding[b] = Math.max(0, Number(raw.bestByBuilding[b]) || 0);
+  }
+  if (Array.isArray(raw.seenBuildings)) p.seenBuildings = raw.seenBuildings.filter((b) => BUILDING_ORDER.includes(b));
+  if (raw.achievements && typeof raw.achievements === 'object') {
+    for (const a of ACHIEVEMENTS) if (raw.achievements[a.id]) p.achievements[a.id] = true;
+  }
+  if (raw.daily && typeof raw.daily === 'object') {
+    p.daily.lastDate = typeof raw.daily.lastDate === 'string' ? raw.daily.lastDate : null;
+    p.daily.streak = Math.max(0, Number(raw.daily.streak) || 0);
+    if (raw.daily.best && typeof raw.daily.best === 'object') {
+      for (const [k, v] of Object.entries(raw.daily.best)) {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(k) && Number.isFinite(Number(v))) p.daily.best[k] = Math.max(0, Number(v));
+      }
+    }
+  }
+  if (SKINS.some((s) => s.id === raw.skin)) p.skin = raw.skin;
+  const unlocked = new Set(['paper']);
+  for (const s of SKINS) if (raw.skinsUnlocked && Array.isArray(raw.skinsUnlocked) && raw.skinsUnlocked.includes(s.id)) unlocked.add(s.id);
+  p.skinsUnlocked = SKINS.filter((s) => unlocked.has(s.id)).map((s) => s.id);
+  return p;
+}
+
+function pad2(n) {
+  return String(n).padStart(2, '0');
+}
+
+function todayDateString(d = new Date()) {
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+}
+
+function shiftDateString(dateStr, deltaDays) {
+  const [y, m, d] = String(dateStr).split('-').map(Number);
+  const dt = new Date(Date.UTC(y, (m || 1) - 1, (d || 1) + deltaDays));
+  return `${dt.getUTCFullYear()}-${pad2(dt.getUTCMonth() + 1)}-${pad2(dt.getUTCDate())}`;
+}
+
+function dailySeedFromDate(dateStr) {
+  return Number(String(dateStr).replace(/-/g, '')) >>> 0 || 1;
+}
+
+function buildingUnlocked(profile, id) {
+  const B = BUILDINGS[id];
+  if (!B) return false;
+  if (!B.unlock) return true;
+  return (profile.totalDelivered || 0) >= B.unlock.totalDelivered;
+}
+
+function buildingUnlockProgress(profile, id) {
+  const B = BUILDINGS[id];
+  if (!B || !B.unlock) return { unlocked: true, need: 0, have: profile.totalDelivered || 0, text: '已开放' };
+  const need = B.unlock.totalDelivered;
+  const have = Math.min(need, profile.totalDelivered || 0);
+  return { unlocked: have >= need, need, have, text: have >= need ? '已解锁' : `累计送达 ${have}/${need}` };
+}
+
+function skinUnlocked(profile, id) {
+  const s = SKINS.find((v) => v.id === id);
+  if (!s) return false;
+  if (!s.require) return true;
+  const p = normalizeProfile(profile);
+  if (s.require.totalDelivered != null) return p.totalDelivered >= s.require.totalDelivered;
+  if (s.require.achievements != null) return Object.keys(p.achievements).length >= s.require.achievements;
+  return true;
+}
+
+function applyDaily(profile, date, delivered) {
+  const daily = profile.daily;
+  daily.best[date] = Math.max(daily.best[date] || 0, delivered);
+  const keys = Object.keys(daily.best).sort();
+  while (keys.length > 21) {
+    const k = keys.shift();
+    if (k !== date && k !== daily.lastDate) delete daily.best[k];
+  }
+  if (!daily.lastDate || date > daily.lastDate) {
+    if (daily.lastDate && shiftDateString(daily.lastDate, 1) === date) daily.streak += 1;
+    else daily.streak = 1;
+    daily.lastDate = date;
+  }
+  return daily;
+}
+
+function recentDaily(profile, days = 7, today = todayDateString()) {
+  const out = [];
+  for (let k = 0; k < days; k++) {
+    const date = shiftDateString(today, -k);
+    out.push({ date, best: profile.daily.best[date] || 0 });
+  }
+  return out;
+}
+
+// 一局结束：累计统计、楼宇纪录、每日打卡、成就、解锁
+function applyRun(profile, run) {
+  const p = normalizeProfile(JSON.parse(JSON.stringify(profile)));
+  const prevBuildings = BUILDING_ORDER.filter((id) => buildingUnlocked(p, id));
+  const prevSkins = SKINS.filter((s) => skinUnlocked(p, s.id)).map((s) => s.id);
+  const r = {
+    delivered: 0,
+    time: 0,
+    angry: 0,
+    bestCombo: 0,
+    top: 8,
+    upgrades: 0,
+    cars: 0,
+    maxCarDelivered: 0,
+    zoneDelivered: 0,
+    expressDelivered: 0,
+    speedMaxed: false,
+    daily: false,
+    building: 'classic',
+    date: null,
+    ...run,
+  };
+  p.totalRuns += 1;
+  p.totalDelivered += Math.max(0, r.delivered);
+  p.totalAngry += Math.max(0, r.angry);
+  if (BUILDINGS[r.building]) {
+    if (!p.seenBuildings.includes(r.building)) p.seenBuildings.push(r.building);
+    p.bestByBuilding[r.building] = Math.max(p.bestByBuilding[r.building] || 0, r.delivered);
+  }
+  if (r.daily && r.date) applyDaily(p, r.date, r.delivered);
+  const newAchievements = [];
+  for (const a of ACHIEVEMENTS) {
+    if (!p.achievements[a.id] && a.check(r, p)) {
+      p.achievements[a.id] = true;
+      newAchievements.push(a.id);
+    }
+  }
+  for (const s of SKINS) if (!p.skinsUnlocked.includes(s.id) && skinUnlocked(p, s.id)) p.skinsUnlocked.push(s.id);
+  p.skinsUnlocked = SKINS.filter((s) => p.skinsUnlocked.includes(s.id)).map((s) => s.id);
+  const newBuildings = BUILDING_ORDER.filter((id) => buildingUnlocked(p, id) && !prevBuildings.includes(id));
+  const newSkins = SKINS.filter((s) => skinUnlocked(p, s.id) && !prevSkins.includes(s.id)).map((s) => s.id);
+  return { profile: p, newAchievements, newBuildings, newSkins, run: r };
+}
+
+function profileSummary(profile) {
+  const p = normalizeProfile(profile);
+  return {
+    totalDelivered: p.totalDelivered,
+    totalRuns: p.totalRuns,
+    achievements: Object.keys(p.achievements).length,
+    achievementsTotal: ACHIEVEMENTS.length,
+    streak: p.daily.streak,
+    lastDaily: p.daily.lastDate,
+  };
+}
+
+// ---------- 续玩快照（整备/运行中自动保存，刷新或重开后恢复） ----------
+
+function serializeGame(g) {
+  if (!g || g.phase === 'over') return null;
+  const copy = {
+    ...g,
+    events: [],
+    drag: null,
+    toast: g.toast ? { ...g.toast } : null,
+  };
+  return { v: SNAPSHOT_VERSION, building: g.building || 'classic', savedAt: Date.now(), game: copy };
+}
+
+function restoreGame(snap) {
+  if (!snap || typeof snap !== 'object' || snap.v !== SNAPSHOT_VERSION) return null;
+  const src = snap.game;
+  if (!src || typeof src !== 'object') return null;
+  if (!Array.isArray(src.floors) || !Array.isArray(src.shafts) || !Array.isArray(src.cars)) return null;
+  if (!Number.isFinite(src.time) || !Number.isFinite(src.rng) || src.time < 0) return null;
+  if (src.phase === 'over') return null;
+  if (src.floors.length < 2 || !src.shafts.length || !src.cars.length) return null;
+  let g;
+  try {
+    g = JSON.parse(JSON.stringify(src));
+  } catch {
+    return null;
+  }
+  g.building = BUILDINGS[g.building] ? g.building : BUILDINGS[snap.building] ? snap.building : 'classic';
+  g.events = [];
+  g.drag = null;
+  if (g.toast && !Number.isFinite(g.toast.t)) g.toast = null;
+  if (!g.zones || !Number.isFinite(g.zones.lowMax) || !Number.isFinite(g.zones.midMax)) g.zones = defaultZones(g.top);
+  g.zones.lowMax = Math.max(2, Math.min(g.top - 2, Math.round(g.zones.lowMax)));
+  g.zones.midMax = Math.max(g.zones.lowMax + 1, Math.min(g.top - 1, Math.round(g.zones.midMax)));
+  g.zoom = clampZoom(g.zoom || 1);
+  // JSON 会把 Infinity 写成 null：计时器恢复为“不再触发”
+  for (const k of ['nextSpawnAt', 'nextWaveAt', 'nextFloorAt', 'nextUpgradeAt']) {
+    if (g[k] == null || !Number.isFinite(g[k])) g[k] = Infinity;
+  }
+  if (typeof g.zoneBoost !== 'boolean') g.zoneBoost = false;
+  if (!Number.isFinite(g.stairsRange)) g.stairsRange = 0;
+  if (typeof g.vipEnabled !== 'boolean') g.vipEnabled = false;
+  if (!Number.isFinite(g.zoneDelivered)) g.zoneDelivered = 0;
+  if (!Number.isFinite(g.expressDelivered)) g.expressDelivered = 0;
+  if (!Number.isFinite(g.stairsDelivered)) g.stairsDelivered = 0;
+  if (!Number.isFinite(g.maxCarDelivered)) g.maxCarDelivered = 0;
+  for (const s of g.shafts) if (!ZONE_KEYS.includes(s.zone)) s.zone = 'all';
+  for (const c of g.cars) {
+    if (!Array.isArray(c.passengers)) c.passengers = [];
+    if (!Number.isFinite(c.delivered)) c.delivered = 0;
+    if (!('stops' in c) || c.stops === undefined) c.stops = null;
+    else if (c.stops !== null) c.stops = normalizeCarStops(c.stops, g.top) ?? [];
+  }
+  if (g.phase === 'upgrade' && (!Array.isArray(g.pendingUpgrades) || !g.pendingUpgrades.length)) g.phase = 'playing';
+  else if (g.phase !== 'upgrade') g.phase = 'playing';
+  return g;
+}
+
 // ---------- src/art.js ----------
 // 模拟电梯 · 极简几何绘制（纸面点阵 + 墨线 + 蓝/橙/金/红强调色）
 // 所有坐标都是世界坐标（0..390, 0..844），由 main.js 负责 DPR 与缩放变换。
-// 渲染层只读取状态（g），不修改任何规则数据。
+// v1.2.0：10 种楼层业态独立几何图标（形状可辨，不只靠颜色）、分区色带/边界、缩放自适应、楼宇皮肤。
 
 
 const PALETTE = {
@@ -2020,6 +3593,26 @@ const PALETTE = {
   gold: '#c9861a',
   white: '#ffffff',
 };
+
+const PALETTE_DEFAULT = { ...PALETTE };
+let activeSkin = 'paper';
+const drawnBiz = new Set();
+
+function lastDrawnBiz() {
+  return [...drawnBiz];
+}
+
+// 切换楼宇皮肤调色板（paper 默认纸面）
+function applySkin(skinId) {
+  const skin = SKINS.find((s) => s.id === skinId) || SKINS[0];
+  activeSkin = skin.id;
+  Object.assign(PALETTE, PALETTE_DEFAULT, skin.palette);
+  return skin.id;
+}
+
+function currentSkin() {
+  return activeSkin;
+}
 
 const ART_FONT = '"Avenir Next", "Helvetica Neue", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif';
 
@@ -2051,6 +3644,265 @@ function patienceColor(frac) {
   return '#d23b2f';
 }
 
+// ---------- 10 种业态几何图标（24×24 归一化坐标，线条+少量填充） ----------
+// 每个图标轮廓不同：房子 / 公文包 / 刀叉 / 餐盘筷子 / 咖啡杯 / 购物袋 / 哑铃 / 十字 / 床 / 学士帽
+function drawBizIcon(ctx, biz, cx, cy, size, opts = {}) {
+  const def = FLOOR_BIZ[biz] || FLOOR_BIZ.residential;
+  drawnBiz.add(def.id);
+  const s = size / 24;
+  const color = opts.color || def.color;
+  const ink = opts.ink || PALETTE.ink;
+  const lw = Math.max(1.15, 2.0 / Math.max(0.45, s) * 0.72);
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(s, s);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = lw;
+  const fillShape = (fillAlpha) => {
+    ctx.save();
+    ctx.globalAlpha *= fillAlpha;
+    ctx.fill();
+    ctx.restore();
+  };
+  ctx.beginPath();
+  switch (def.id) {
+    case 'residential': {
+      // 房子：尖顶 + 方身 + 门
+      ctx.moveTo(-10, -1);
+      ctx.lineTo(0, -10);
+      ctx.lineTo(10, -1);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.rect(-6.8, -1, 13.6, 10);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.rect(-2.2, 3.4, 4.4, 5.6);
+      ctx.fill();
+      break;
+    }
+    case 'office': {
+      // 公文包：圆角箱体 + 提手 + 锁扣
+      artRoundRect(ctx, -10.5, -4, 21, 14, 3);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-4.2, -4);
+      ctx.lineTo(-4.2, -7.2);
+      ctx.quadraticCurveTo(-4.2, -8.6, -2.8, -8.6);
+      ctx.lineTo(2.8, -8.6);
+      ctx.quadraticCurveTo(4.2, -8.6, 4.2, -7.2);
+      ctx.lineTo(4.2, -4);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-10.5, 2.2);
+      ctx.lineTo(10.5, 2.2);
+      ctx.stroke();
+      ctx.beginPath();
+      artRoundRect(ctx, -2.3, 0.5, 4.6, 3.6, 1.2);
+      ctx.fill();
+      break;
+    }
+    case 'restaurant': {
+      // 刀叉：左叉右刀
+      ctx.lineWidth = Math.max(1.05, lw * 0.82);
+      for (const fx of [-5.4, -2.8, -0.2]) {
+        ctx.beginPath();
+        ctx.moveTo(fx, -10);
+        ctx.lineTo(fx, -4.4);
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.moveTo(-5.4, -4.4);
+      ctx.quadraticCurveTo(-5.4, -1.2, -2.8, -1.2);
+      ctx.quadraticCurveTo(-0.2, -1.2, -0.2, -4.4);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-2.8, -1.2);
+      ctx.lineTo(-2.8, 10);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(6.2, -10);
+      ctx.lineTo(6.2, 10);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(6.2, -10);
+      ctx.quadraticCurveTo(10.2, -6.6, 9.6, -2.6);
+      ctx.quadraticCurveTo(9.2, -0.2, 6.2, -0.2);
+      ctx.closePath();
+      fillShape(1);
+      ctx.stroke();
+      break;
+    }
+    case 'canteen': {
+      // 餐盘 + 筷子：大圆盘里一个小碗，右上两根筷子
+      ctx.beginPath();
+      ctx.arc(-1, 2.4, 8.2, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(-1, 2.4, 4.2, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(4.2, -10);
+      ctx.lineTo(-2.2, -3.8);
+      ctx.moveTo(8.6, -9.4);
+      ctx.lineTo(2.4, -2.6);
+      ctx.lineWidth = lw * 1.1;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(-1, 2.4, 1.3, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+    }
+    case 'cafe': {
+      // 咖啡杯：杯身 + 把手 + 三缕热气
+      ctx.beginPath();
+      ctx.moveTo(-7.5, -2.5);
+      ctx.lineTo(3.2, -2.5);
+      ctx.lineTo(3.2, 2.2);
+      ctx.quadraticCurveTo(3.2, 8.6, -2.2, 8.6);
+      ctx.quadraticCurveTo(-7.5, 8.6, -7.5, 2.2);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(3.2, -0.6);
+      ctx.quadraticCurveTo(9, -1.2, 9, 2.6);
+      ctx.quadraticCurveTo(9, 5.8, 3.2, 5.2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-5, 10.2);
+      ctx.lineTo(6.5, 10.2);
+      ctx.stroke();
+      ctx.lineWidth = Math.max(1.0, lw * 0.75);
+      for (const sx of [-4.6, -1.6, 1.4]) {
+        ctx.beginPath();
+        ctx.moveTo(sx, -4.8);
+        ctx.quadraticCurveTo(sx + 1.6, -6.4, sx, -7.8);
+        ctx.quadraticCurveTo(sx - 1.4, -9.2, sx + 0.2, -10.4);
+        ctx.stroke();
+      }
+      break;
+    }
+    case 'mall': {
+      // 购物袋：梯形袋身 + 弧形提手
+      ctx.beginPath();
+      ctx.moveTo(-7, -3.6);
+      ctx.lineTo(-9, 10);
+      ctx.lineTo(9, 10);
+      ctx.lineTo(7, -3.6);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-4.2, -3.6);
+      ctx.quadraticCurveTo(-4.2, -10.2, 0, -10.2);
+      ctx.quadraticCurveTo(4.2, -10.2, 4.2, -3.6);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, 3.4, 1.9, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+    }
+    case 'gym': {
+      // 哑铃：横杆 + 两侧杠铃片
+      ctx.lineWidth = Math.max(1.2, lw * 0.9);
+      ctx.beginPath();
+      ctx.moveTo(-5.4, 0);
+      ctx.lineTo(5.4, 0);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.rect(-10.6, -5.6, 3.6, 11.2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.rect(7, -5.6, 3.6, 11.2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.rect(-6.4, -3.6, 2.5, 7.2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.rect(3.9, -3.6, 2.5, 7.2);
+      ctx.fill();
+      break;
+    }
+    case 'hospital': {
+      // 医疗十字：粗十字 + 外圈圆角方框
+      artRoundRect(ctx, -10.2, -10.2, 20.4, 20.4, 4.5);
+      ctx.lineWidth = Math.max(1.0, lw * 0.7);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.rect(-2.6, -7.6, 5.2, 15.2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.rect(-7.6, -2.6, 15.2, 5.2);
+      ctx.fill();
+      break;
+    }
+    case 'hotel': {
+      // 床：床头板 + 床垫 + 枕头 + 床脚
+      ctx.beginPath();
+      ctx.moveTo(-9.6, -7.4);
+      ctx.lineTo(-9.6, 8.4);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-9.6, 1.6);
+      ctx.lineTo(5.4, 1.6);
+      ctx.quadraticCurveTo(9.6, 1.6, 9.6, 5.8);
+      ctx.lineTo(9.6, 8.4);
+      ctx.stroke();
+      ctx.beginPath();
+      artRoundRect(ctx, -7.6, -3.2, 5.6, 3.4, 1.2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-9.6, 8.4);
+      ctx.lineTo(9.6, 8.4);
+      ctx.lineWidth = Math.max(1.1, lw * 0.8);
+      ctx.stroke();
+      break;
+    }
+    case 'school': {
+      // 学士帽：菱形帽顶 + 帽身 + 流苏
+      ctx.beginPath();
+      ctx.moveTo(0, -8.4);
+      ctx.lineTo(11, -3.2);
+      ctx.lineTo(0, 2);
+      ctx.lineTo(-11, -3.2);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-5.4, 0.2);
+      ctx.lineTo(-5.4, 4.8);
+      ctx.quadraticCurveTo(0, 8.2, 5.4, 4.8);
+      ctx.lineTo(5.4, 0.2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(10.4, -2.6);
+      ctx.lineTo(10.4, 5.4);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(10.4, 6.4, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+    }
+    default: {
+      ctx.arc(0, 0, 7, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+  // 可选的浅色墨线轮廓底（提高纸面/小尺寸对比）
+  if (opts.halo) {
+    ctx.restore();
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(s, s);
+    ctx.globalAlpha = 0.18;
+    ctx.fillStyle = ink;
+    ctx.beginPath();
+    ctx.arc(0, 0, 11.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
 // ---------- 背景 ----------
 
 function drawPaper(ctx) {
@@ -2071,19 +3923,22 @@ function drawPaper(ctx) {
 
 function drawShell(ctx, g, cam, t) {
   const top = g.top;
-  const D = buildingHeight(top);
+  const z = g.zoom || 1;
+  const D = buildingHeight(top, z);
   const yTop = depthToScreen(D, cam);
   const yBot = depthToScreen(0, cam);
+  const fh = GEO.FLOOR_H * z;
 
-  // 楼层底色（按类型淡淡着色）
+  // 楼层底色（按业态淡淡着色）
   for (let i = 1; i <= top; i++) {
-    const yT = depthToScreen(floorTop(i), cam);
-    const yB = depthToScreen(floorBottom(i), cam);
+    const yT = depthToScreen(floorTop(i, z), cam);
+    const yB = depthToScreen(floorBottom(i, z), cam);
     if (yT > GEO.VIEW_BOTTOM + 2 || yB < GEO.VIEW_TOP - 2) continue;
     const F = g.floors[i - 1];
+    const biz = bizOf(F);
     ctx.save();
-    ctx.globalAlpha = F.type === 'lobby' ? 0.04 : 0.055;
-    ctx.fillStyle = FLOOR_TYPE_COLORS[F.type];
+    ctx.globalAlpha = F.type === 'lobby' ? 0.04 : 0.06;
+    ctx.fillStyle = F.type === 'lobby' ? PALETTE.ink : FLOOR_BIZ[biz].color;
     ctx.fillRect(18, yT, 354, yB - yT);
     ctx.restore();
   }
@@ -2128,13 +3983,13 @@ function drawShell(ctx, g, cam, t) {
   ctx.restore();
 
   // 顶部留白处的“加高中”虚影楼层：提示大楼还会继续长高
-  if (yTop - 150 > GEO.VIEW_TOP + 16) {
+  if (yTop - (150 * Math.min(1, z + 0.35)) > GEO.VIEW_TOP + 16 && fh > 10) {
     ctx.save();
-    ctx.strokeStyle = 'rgba(32, 36, 42, 0.2)';
+    ctx.strokeStyle = PALETTE.dot;
     ctx.lineWidth = 1.4;
     ctx.setLineDash([5, 7]);
-    for (let k = 1; k <= 2; k++) {
-      const gy = yTop - k * GEO.FLOOR_H;
+    for (let k = 1; k <= 3; k++) {
+      const gy = yTop - k * fh;
       if (gy < GEO.VIEW_TOP + 22) break;
       ctx.beginPath();
       ctx.moveTo(22 + k * 5, gy);
@@ -2142,11 +3997,12 @@ function drawShell(ctx, g, cam, t) {
       ctx.stroke();
     }
     ctx.setLineDash([]);
-    ctx.fillStyle = 'rgba(90, 99, 110, 0.8)';
+    ctx.fillStyle = PALETTE.inkSoft;
     ctx.font = `800 10.5px ${ART_FONT}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    const ly = Math.max(GEO.VIEW_TOP + 36, yTop - Math.min(2, Math.ceil((yTop - GEO.VIEW_TOP - 40) / GEO.FLOOR_H)) * GEO.FLOOR_H - 16);
+    const lyRaw = yTop - Math.min(3, Math.max(1, Math.floor((yTop - GEO.VIEW_TOP - 40) / fh))) * fh - 16;
+    const ly = Math.max(GEO.VIEW_TOP + 108, Math.min(yTop - 34, lyRaw));
     ctx.fillText(`大楼继续加高中 · 每 ${RULES.floorGrowSeconds} 秒 +${RULES.floorGrowStep} 层`, GEO.W / 2, ly);
     ctx.restore();
   }
@@ -2171,9 +4027,9 @@ function drawShell(ctx, g, cam, t) {
     ctx.restore();
   }
 
-  // 楼板线
+  // 楼板线（每 5 层略重，方便缩放后数楼层）
   for (let i = 2; i <= top; i++) {
-    const y = depthToScreen(floorBottom(i), cam);
+    const y = depthToScreen(floorBottom(i, z), cam);
     if (y < GEO.VIEW_TOP - 2 || y > GEO.VIEW_BOTTOM + 2) continue;
     ctx.save();
     if (i === 2) {
@@ -2181,8 +4037,9 @@ function drawShell(ctx, g, cam, t) {
       ctx.lineWidth = 1.7;
       ctx.setLineDash([7, 6]);
     } else {
-      ctx.strokeStyle = 'rgba(32, 36, 42, 0.26)';
-      ctx.lineWidth = 1.3;
+      const major = i % 5 === 0;
+      ctx.strokeStyle = `rgba(32, 36, 42, ${major ? 0.34 : 0.24})`;
+      ctx.lineWidth = major ? 1.6 : 1.3;
     }
     ctx.beginPath();
     ctx.moveTo(16.4, y);
@@ -2200,14 +4057,14 @@ function drawShell(ctx, g, cam, t) {
     const thumbH = Math.max(26, (GEO.VIEW_H / D) * trackH);
     const thumbY = trackTop + Math.min(1, Math.max(0, 1 - (cam + GEO.VIEW_H) / D)) * (trackH - thumbH);
     ctx.save();
-    ctx.strokeStyle = 'rgba(32, 36, 42, 0.14)';
+    ctx.strokeStyle = PALETTE.dot;
     ctx.lineWidth = 3;
     ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(385, trackTop);
     ctx.lineTo(385, trackBot);
     ctx.stroke();
-    ctx.strokeStyle = 'rgba(32, 36, 42, 0.5)';
+    ctx.strokeStyle = PALETTE.inkSoft;
     ctx.lineWidth = 3.4;
     ctx.beginPath();
     ctx.moveTo(385, thumbY + 3);
@@ -2217,62 +4074,147 @@ function drawShell(ctx, g, cam, t) {
   }
 }
 
+// ---------- 分区色带 / 边界线（可拖拽调整低/中/高区） ----------
+
+function drawZones(ctx, g, cam, t, drag) {
+  const z = g.zoom || 1;
+  if (g.top < 3) return;
+  // 分区淡色带
+  for (const zone of ['low', 'mid', 'high']) {
+    const r = zoneRange(g, zone);
+    const lo = Math.max(1, r.lo);
+    const hi = Math.min(g.top, r.hi);
+    if (hi < lo) continue;
+    const yT = depthToScreen(floorTop(hi, z), cam);
+    const yB = depthToScreen(floorBottom(lo, z), cam);
+    if (yB < GEO.VIEW_TOP - 4 || yT > GEO.VIEW_BOTTOM + 4) continue;
+    ctx.save();
+    ctx.globalAlpha = g.shafts.some((s) => s.zone === zone) ? 0.075 : 0.035;
+    ctx.fillStyle = ZONE_COLORS[zone];
+    ctx.fillRect(16.4, Math.max(GEO.VIEW_TOP, yT), 357.2, Math.min(GEO.VIEW_BOTTOM, yB) - Math.max(GEO.VIEW_TOP, yT));
+    ctx.restore();
+  }
+  // 两条分界线：低/中（floor lowMax 顶）与 中/高（floor midMax 顶）
+  const bounds = [
+    { which: 'lowMax', floor: g.zones.lowMax, label: (f) => `低区 1–${f}F` },
+    { which: 'midMax', floor: g.zones.midMax, label: (f) => `中区 ${g.zones.lowMax + 1}–${f}F` },
+  ];
+  for (const b of bounds) {
+    const active = drag && drag.mode === 'boundary' && drag.which === b.which;
+    const useFloor = active && drag.floor != null ? drag.floor : b.floor;
+    const depth = floorTop(useFloor, z);
+    const y = depthToScreen(depth, cam);
+    if (y < GEO.VIEW_TOP - 8 || y > GEO.VIEW_BOTTOM + 8) continue;
+    const color = b.which === 'lowMax' ? ZONE_COLORS.low : ZONE_COLORS.mid;
+    ctx.save();
+    ctx.strokeStyle = active ? PALETTE.ink : color;
+    ctx.globalAlpha = active ? 0.95 : 0.5;
+    ctx.lineWidth = active ? 2.4 : 1.4;
+    ctx.setLineDash(active ? [2, 4] : [8, 6]);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(17, y);
+    ctx.lineTo(372, y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    // 边界标签药丸
+    const text = active ? `拖到第 ${useFloor} 层上方` : b.label(useFloor);
+    const small = z < 0.55;
+    const fs = small ? 8 : 9.5;
+    ctx.font = `800 ${fs}px ${ART_FONT}`;
+    const tw = ctx.measureText(text).width;
+    const px = 60;
+    const py = y - (small ? 7 : 8.5);
+    ctx.globalAlpha = 0.94;
+    ctx.fillStyle = PALETTE.card;
+    artRoundRect(ctx, px, py, tw + 12, small ? 11 : 13, 6.5);
+    ctx.fill();
+    ctx.strokeStyle = active ? PALETTE.ink : color;
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.fillStyle = active ? PALETTE.ink : color;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, px + 6, py + (small ? 5.8 : 6.8));
+    // 右侧可拖动圆钮（⇕）
+    ctx.globalAlpha = 1;
+    const kx = 362;
+    ctx.fillStyle = active ? PALETTE.ink : PALETTE.card;
+    ctx.beginPath();
+    ctx.arc(kx, y, active ? 8.5 : 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.strokeStyle = active ? PALETTE.white : color;
+    ctx.lineWidth = 1.5;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(kx - 2.6, y - 1.6);
+    ctx.lineTo(kx, y - 3.8);
+    ctx.lineTo(kx + 2.6, y - 1.6);
+    ctx.moveTo(kx - 2.6, y + 1.6);
+    ctx.lineTo(kx, y + 3.8);
+    ctx.lineTo(kx + 2.6, y + 1.6);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
 function drawFloorLabels(ctx, g, cam) {
   const top = g.top;
+  const z = g.zoom || 1;
   const blink = 0.55 + 0.45 * Math.sin(g.time * 10);
+  const fh = GEO.FLOOR_H * z;
+  const iconSize = Math.max(8, Math.min(17, fh * 0.46));
+  const fs = Math.max(8, Math.min(11, 7.8 + 3.2 * z));
   for (let i = 1; i <= top; i++) {
-    const cy = depthToScreen(floorCenter(i), cam);
+    const cy = depthToScreen(floorCenter(i, z), cam);
     if (cy < GEO.VIEW_TOP - 28 || cy > GEO.VIEW_BOTTOM + 28) continue;
     const F = g.floors[i - 1];
     const lobby = i === 1;
-    // 编号
-    ctx.save();
-    ctx.font = `800 ${lobby ? 12 : 11.5}px ${ART_FONT}`;
-    ctx.textAlign = lobby ? 'center' : 'right';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = PALETTE.ink;
-    ctx.fillText(lobby ? '大厅' : `${i}F`, lobby ? 36 : 52, cy - 1.5);
-    if (!lobby) {
-      // 类型图形（住宅=方框 / 办公=菱形 / 商场=圆）
-      ctx.translate(25, cy - 1.5);
-      ctx.strokeStyle = FLOOR_TYPE_COLORS[F.type];
-      ctx.lineWidth = 1.9;
-      ctx.lineJoin = 'round';
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      if (F.type === 'residential') {
-        ctx.rect(-3.4, -3.4, 6.8, 6.8);
-      } else if (F.type === 'office') {
-        ctx.moveTo(0, -4.6);
-        ctx.lineTo(4.3, 0);
-        ctx.lineTo(0, 4.6);
-        ctx.lineTo(-4.3, 0);
-        ctx.closePath();
-      } else {
-        ctx.arc(0, 0, 3.9, 0, Math.PI * 2);
-      }
-      ctx.stroke();
+    const biz = bizOf(F);
+    // 左侧业态图标（几何线条，形状可辨）+ 楼层编号
+    if (lobby) {
+      ctx.save();
+      ctx.fillStyle = PALETTE.ink;
+      ctx.font = `800 12px ${ART_FONT}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('大厅', 35, cy - 2);
+      ctx.restore();
+    } else {
+      drawBizIcon(ctx, biz, 26, cy - 1, iconSize);
+      ctx.save();
+      ctx.fillStyle = PALETTE.ink;
+      ctx.font = `800 ${fs}px ${ART_FONT}`;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`${i}F`, 55, cy - 1);
+      ctx.restore();
     }
-    ctx.restore();
 
     // 拥挤度条（愤怒离开或大厅超员时出现）
     if (F.crowd > 0.012) {
       const frac = Math.min(1, F.crowd);
-      const y = cy + 9;
+      const barY = cy + Math.max(4.5, 9 * Math.max(0.6, z));
+      const barH = Math.max(2.4, 3.8 * Math.min(1, z + 0.15));
+      const barW = 30;
       ctx.save();
       ctx.fillStyle = 'rgba(32, 36, 42, 0.14)';
-      artRoundRect(ctx, 20, y, 32, 3.8, 1.9);
+      artRoundRect(ctx, 20, barY, barW, barH, barH / 2);
       ctx.fill();
-      ctx.fillStyle = frac > 0.66 ? PALETTE.danger : frac > 0.33 ? '#c97b1c' : '#5a636e';
-      artRoundRect(ctx, 20, y, Math.max(3.8, 32 * frac), 3.8, 1.9);
+      ctx.fillStyle = frac > 0.66 ? PALETTE.danger : frac > 0.33 ? '#c97b1c' : PALETTE.inkSoft;
+      artRoundRect(ctx, 20, barY, Math.max(barH, barW * frac), barH, barH / 2);
       ctx.fill();
       if (frac > 0.45) {
         ctx.globalAlpha = blink;
         ctx.fillStyle = PALETTE.danger;
-        ctx.font = `900 13px ${ART_FONT}`;
+        ctx.font = `900 ${Math.max(10, 13 * z + 2)}px ${ART_FONT}`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('!', 58.5, cy - 1);
+        ctx.fillText('!', 57, cy - 1);
       }
       ctx.restore();
     }
@@ -2280,7 +4222,7 @@ function drawFloorLabels(ctx, g, cam) {
 }
 
 function drawShafts(ctx, g, cam, drag) {
-  const yTop = depthToScreen(buildingHeight(g.top), cam);
+  const yTop = depthToScreen(buildingHeight(g.top, g.zoom || 1), cam);
   const yBot = depthToScreen(0, cam);
   for (const s of g.shafts) {
     // 拖拽轿厢时的目标井道高亮
@@ -2305,23 +4247,54 @@ function drawShafts(ctx, g, cam, drag) {
     ctx.moveTo(s.x, yBot);
     ctx.lineTo(s.x, yTop);
     ctx.stroke();
-    ctx.strokeStyle = 'rgba(32, 36, 42, 0.9)';
+    if (s.zone && s.zone !== 'all') {
+      ctx.strokeStyle = ZONE_COLORS[s.zone];
+      ctx.globalAlpha = 0.8;
+    } else {
+      ctx.strokeStyle = 'rgba(32, 36, 42, 0.9)';
+    }
     ctx.lineWidth = 4.4;
     ctx.beginPath();
     ctx.moveTo(s.x, yBot);
     ctx.lineTo(s.x, yTop);
     ctx.stroke();
     ctx.restore();
+    // 跳过层提示：同井道所有轿厢都设为自定义停靠且都跳过此层时，在井道右侧画小 ×
+    const shaftCars = g.cars.filter((c) => c.shaftId === s.id);
+    if (shaftCars.length && shaftCars.every((c) => c.stops != null)) {
+      const served = new Set();
+      for (const c of shaftCars) for (const f of c.stops) served.add(f);
+      const z = g.zoom || 1;
+      ctx.save();
+      ctx.strokeStyle = PALETTE.inkSoft;
+      ctx.globalAlpha = 0.62;
+      ctx.lineWidth = 1.7;
+      ctx.lineCap = 'round';
+      for (let f = 1; f <= g.top; f++) {
+        if (served.has(f)) continue;
+        const cy = depthToScreen(floorCenter(f, z), cam);
+        if (cy < GEO.VIEW_TOP + 4 || cy > GEO.VIEW_BOTTOM - 4) continue;
+        const mx = s.x + 12;
+        ctx.beginPath();
+        ctx.moveTo(mx - 3.2, cy - 3.2);
+        ctx.lineTo(mx + 3.2, cy + 3.2);
+        ctx.moveTo(mx + 3.2, cy - 3.2);
+        ctx.lineTo(mx - 3.2, cy + 3.2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
   }
 }
 
-// 井道顶端的编号把手（可横向拖拽）
+// 井道顶端的编号把手（可横向拖拽 / 点按切换分区），下方挂分区徽章
 function drawShaftHandles(ctx, g, drag) {
   const y = GEO.VIEW_TOP + 42;
   for (const s of g.shafts) {
     const active = drag && drag.mode === 'shaft' && drag.shaftId === s.id;
     const hover = drag && drag.mode === 'car' && drag.targetShaftId === s.id;
     const r = active || hover ? 11.5 : 10;
+    const zone = s.zone || 'all';
     ctx.save();
     ctx.strokeStyle = 'rgba(32, 36, 42, 0.5)';
     ctx.lineWidth = 2.4;
@@ -2342,6 +4315,23 @@ function drawShaftHandles(ctx, g, drag) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(String(s.id), s.x, y + 0.7);
+    // 分区徽章（全 / 低 / 中 / 高）
+    const zc = s.zone && s.zone !== 'all' ? ZONE_COLORS[zone] : PALETTE.inkSoft;
+    const label = zone === 'all' ? '全' : ZONE_NAMES[zone];
+    ctx.font = `800 8.5px ${ART_FONT}`;
+    const tw = ctx.measureText(label).width;
+    const bw = tw + 9;
+    const by = y + r + 9;
+    ctx.fillStyle = PALETTE.card;
+    artRoundRect(ctx, s.x - bw / 2, by, bw, 12, 6);
+    ctx.fill();
+    ctx.strokeStyle = zc;
+    ctx.lineWidth = 1.3;
+    ctx.stroke();
+    ctx.fillStyle = zc;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, s.x, by + 6.2);
     ctx.restore();
   }
 }
@@ -2351,30 +4341,37 @@ function drawShaftHandles(ctx, g, drag) {
 function drawQueue(ctx, g, F, cy, t) {
   const q = F.queue;
   if (!q.length) return;
+  const z = g.zoom || 1;
+  const fz = Math.max(0.52, Math.min(1, z)); // 队列随缩放压缩
   const shown = Math.min(q.length, 8);
-  const x0 = GEO.QUEUE_X + 4;
+  const x0 = GEO.QUEUE_X + 4 + (1 - fz) * 12;
+  const dx = GEO.QUEUE_DX * fz;
+  let urgentP = null;
+  for (const p of q) {
+    if (!urgentP || p.patience / p.patienceMax < urgentP.patience / urgentP.patienceMax) urgentP = p;
+  }
   for (let k = 0; k < shown; k++) {
     const p = q[k];
     const col = k % GEO.QUEUE_COLS;
     const row = Math.floor(k / GEO.QUEUE_COLS);
-    const x = x0 + col * GEO.QUEUE_DX;
-    const y = cy + (row === 0 ? -6.5 : 9.5);
+    const x = x0 + col * dx;
+    const y = cy + (row === 0 ? -7.2 : 9.6) * fz;
     const age = g.time + t - p.born;
-    const sc = age < 0.26 ? artEaseOutBack(age / 0.26) : 1;
+    const sc = (age < 0.26 ? artEaseOutBack(age / 0.26) : 1) * fz;
     const frac = Math.max(0, Math.min(1, p.patience / p.patienceMax));
     const low = frac < 0.2;
-    const jx = low ? Math.sin((g.time + t) * 42 + p.id * 1.7) * 0.9 * ((0.2 - frac) / 0.2) : 0;
+    const jx = low ? Math.sin((g.time + t) * 42 + p.id * 1.7) * 0.9 * ((0.2 - frac) / 0.2) * fz : 0;
     const up = p.dest > F.i;
 
     // 耐心条
     ctx.save();
-    const bw = 12;
-    const by = y + 7.4;
+    const bw = 12 * fz;
+    const by = y + 7.4 * fz;
     ctx.fillStyle = 'rgba(32, 36, 42, 0.15)';
-    artRoundRect(ctx, x - bw / 2, by, bw, 2.5, 1.25);
+    artRoundRect(ctx, x - bw / 2, by, bw, 2.5 * fz, 1.25 * fz);
     ctx.fill();
     ctx.fillStyle = patienceColor(frac);
-    artRoundRect(ctx, x - bw / 2, by, Math.max(1.3, bw * frac), 2.5, 1.25);
+    artRoundRect(ctx, x - bw / 2, by, Math.max(1.3 * fz, bw * frac), 2.5 * fz, 1.25 * fz);
     ctx.fill();
     ctx.restore();
 
@@ -2412,16 +4409,48 @@ function drawQueue(ctx, g, F, cy, t) {
       ctx.stroke();
     }
     ctx.restore();
+
+    // 乘客头顶：目的意图 / 目的楼层业态小图标（与楼层类型严格对应）
+    const destBiz = p.destBiz || bizOf(g.floors[p.dest - 1]);
+    const mini = Math.max(5.8, 9.2 * fz);
+    const destDef = FLOOR_BIZ[destBiz] || FLOOR_BIZ.residential;
+    if (p === urgentP) {
+      // 最紧急乘客：头顶气泡显示 [业态/意图图标 + 目的楼层]
+      const col = destDef.color;
+      const bw = 29;
+      const bh = 11.5;
+      const bx = Math.max(296, Math.min(334, x + jx - bw / 2));
+      const by = y - 12.2 * fz;
+      ctx.save();
+      ctx.fillStyle = PALETTE.card;
+      ctx.globalAlpha = 0.95;
+      artRoundRect(ctx, bx, by, bw, bh, 5.5);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = p.urgent ? PALETTE.danger : col;
+      ctx.lineWidth = p.urgent ? 1.5 : 1.1;
+      ctx.stroke();
+      drawBizIcon(ctx, destBiz, bx + 7.6, by + bh / 2, 8.4);
+      ctx.fillStyle = PALETTE.ink;
+      ctx.font = `800 7.4px ${ART_FONT}`;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`${p.dest}F`, bx + 13.6, by + bh / 2 + 0.5);
+      ctx.restore();
+    } else {
+      drawBizIcon(ctx, destBiz, x + jx, y - 9.2 * fz, mini, { color: destDef.color });
+    }
   }
   if (q.length > 8) {
     ctx.save();
-    ctx.font = `800 11px ${ART_FONT}`;
+    ctx.font = `800 ${Math.max(8, 11 * fz)}px ${ART_FONT}`;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = PALETTE.ink;
-    ctx.fillText(`+${q.length - 8}`, x0 + 4 * GEO.QUEUE_DX - 2, cy + 1.5);
+    ctx.fillText(`+${q.length - 8}`, x0 + 4 * dx - 2, cy + 1.5);
     ctx.restore();
   }
+
   // 愤怒红叹号（刚有乘客愤怒离开）
   if (F.angryFlash > 0.02) {
     const k = 1 - F.angryFlash;
@@ -2429,13 +4458,13 @@ function drawQueue(ctx, g, F, cy, t) {
     ctx.globalAlpha = Math.min(1, F.angryFlash * 1.6);
     ctx.fillStyle = PALETTE.danger;
     ctx.beginPath();
-    ctx.arc(x0 + 2 * GEO.QUEUE_DX, cy - 27 - k * 14, 8.5, 0, Math.PI * 2);
+    ctx.arc(x0 + 2 * dx, cy - 25 - k * 14, 8.5, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = PALETTE.white;
     ctx.font = `900 12px ${ART_FONT}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('!', x0 + 2 * GEO.QUEUE_DX, cy - 26 - k * 14);
+    ctx.fillText('!', x0 + 2 * dx, cy - 24 - k * 14);
     ctx.restore();
   }
 }
@@ -2445,11 +4474,13 @@ function drawQueue(ctx, g, F, cy, t) {
 function drawCarBody(ctx, g, car, cx, cy, t, alpha = 1, flashBoost = 0) {
   const w = GEO.CAR_W;
   const h = GEO.CAR_H;
-  const full = car.passengers.length >= g.carCap;
+  const cap = carCapacity(g, car);
+  const full = car.passengers.length >= cap;
   const born = g.time + t - (car.born ?? -10);
   const pop = born < 0.3 ? artEaseOutBack(born / 0.3) : 1;
   const flash = Math.max(car.flash, flashBoost);
-  const s = pop * (1 + flash * 0.09);
+  const cs = carDrawScale(g);
+  const s = pop * (1 + flash * 0.09) * cs;
 
   ctx.save();
   ctx.globalAlpha = alpha;
@@ -2489,8 +4520,8 @@ function drawCarBody(ctx, g, car, cx, cy, t, alpha = 1, flashBoost = 0) {
   // 车内乘客点阵：按“离目的层的方向”着色
   const n = car.passengers.length;
   if (n > 0) {
-    const cols = g.carCap <= 6 ? 3 : g.carCap <= 10 ? 5 : 6;
-    const rows = Math.ceil(g.carCap / cols);
+    const cols = cap <= 6 ? 3 : cap <= 10 ? 5 : 6;
+    const rows = Math.ceil(cap / cols);
     const dx = 4.9;
     const dy = 4.8;
     const dw = (cols - 1) * dx;
@@ -2528,6 +4559,23 @@ function drawCarBody(ctx, g, car, cx, cy, t, alpha = 1, flashBoost = 0) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(car.express === 'odd' ? '单' : '双', w / 2 - 1.5, -h / 2 + 2.2);
+  }
+
+  // 自定义停靠集合角标（左上角：停靠层数；0 = 不停靠任何楼层）
+  if (car.stops != null) {
+    const n = car.stops.length;
+    ctx.fillStyle = n === 0 ? PALETTE.danger : PALETTE.accentWarm;
+    ctx.beginPath();
+    ctx.arc(-w / 2 + 2.4, -h / 2 + 2.4, 6.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = PALETTE.ink;
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    ctx.fillStyle = PALETTE.white;
+    ctx.font = `800 6.9px ${ART_FONT}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(n > 99 ? '99' : String(n), -w / 2 + 2.4, -h / 2 + 2.9);
   }
 
   // 运行方向小箭头（车厢上方）
@@ -2631,11 +4679,16 @@ function drawFloats(ctx, floats) {
 
 // ---------- 主绘制入口 ----------
 
-// options: { cam, timeOffset, floats, fx, drag }
+// options: { cam, timeOffset, floats, fx, drag, skin }
 function draw(ctx, g, options = {}) {
+  const skinId = options.skin || activeSkin;
+  const skin = SKINS.find((s) => s.id === skinId) || SKINS[0];
+  Object.assign(PALETTE, PALETTE_DEFAULT, skin.palette);
+  activeSkin = skin.id;
   const cam = options.cam || 0;
   const t = options.timeOffset || 0;
   const drag = options.drag || null;
+  drawnBiz.clear();
   drawPaper(ctx);
 
   ctx.save();
@@ -2644,12 +4697,13 @@ function draw(ctx, g, options = {}) {
   ctx.clip();
 
   drawShell(ctx, g, cam, t);
+  drawZones(ctx, g, cam, t, drag);
   drawFloorLabels(ctx, g, cam);
   drawShafts(ctx, g, cam, drag);
 
   // 候梯乘客
   for (let i = 1; i <= g.top; i++) {
-    const cy = depthToScreen(floorCenter(i), cam);
+    const cy = depthToScreen(floorCenter(i, g.zoom || 1), cam);
     if (cy < GEO.VIEW_TOP - 40 || cy > GEO.VIEW_BOTTOM + 40) continue;
     drawQueue(ctx, g, g.floors[i - 1], cy, t);
   }
@@ -2664,7 +4718,7 @@ function draw(ctx, g, options = {}) {
 
   // 视口上下分隔线
   ctx.save();
-  ctx.strokeStyle = 'rgba(32, 36, 42, 0.16)';
+  ctx.strokeStyle = PALETTE.dot;
   ctx.lineWidth = 1.2;
   ctx.beginPath();
   ctx.moveTo(0, GEO.VIEW_TOP + 0.5);
@@ -2692,7 +4746,7 @@ function createLiftAudio() {
     ui: 0.03, deliver: 0.035, angry: 0.09, crowdWarn: 0.9, wave: 0.5, upgradeOpen: 0.5,
     upgradePick: 0.2, build: 0.18, express: 0.2, buy: 0.15, carMove: 0.12, deny: 0.15,
     pauseOn: 0.05, pauseOff: 0.05, gamePause: 0.1, gameResume: 0.1, shaftTick: 0.055,
-    shaftSnap: 0.08, gameOver: 1, restart: 0.4,
+    shaftSnap: 0.08, gameOver: 1, restart: 0.4, zone: 0.12, zoom: 0.06,
   };
 
   let ctx = null;
@@ -2948,6 +5002,13 @@ function createLiftAudio() {
           tone({ t, freq: 210, freqEnd: 170, type: 'triangle', dur: 0.09, gain: 0.055 });
           tone({ t: t + 0.02, freq: 420, type: 'sine', dur: 0.1, gain: 0.03 });
           break;
+        case 'zone':
+          tone({ t, freq: 493.88, freqEnd: 659.25, type: 'triangle', dur: 0.1, gain: 0.05 });
+          tone({ t: t + 0.07, freq: 783.99, type: 'sine', dur: 0.14, gain: 0.035 });
+          break;
+        case 'zoom':
+          tone({ t, freq: 520, freqEnd: 660, type: 'sine', dur: 0.05, gain: 0.03 });
+          break;
         case 'gameOver':
           [392, 329.63, 277.18, 220].forEach((f, i) =>
             tone({ t: t + i * 0.17, freq: f, type: 'triangle', dur: 0.42, gain: 0.06 })
@@ -3055,7 +5116,7 @@ function createLiftAudio() {
 }
 
 // ---------- src/main.js ----------
-// 模拟电梯 · 页面胶水层：世界坐标缩放、指针拖拽/点按、镜头跟随、界面同步、动画循环
+// 模拟电梯 · 页面胶水层 v1.2.0：世界坐标缩放、楼宇/分区/缩放、续玩快照、每日/成就、界面同步
 
 
 
@@ -3066,6 +5127,8 @@ const canvas = document.getElementById('stage');
 const ctx = canvas.getContext('2d');
 const BEST_KEY = 'elevator-sim-best-v1';
 const HELP_KEY = 'elevator-sim-help-v1';
+const PROFILE_KEY = 'elevator-sim-profile-v2';
+const SNAPSHOT_KEY = 'elevator-sim-save-v2';
 const FIXED = 1 / 60;
 const SPEEDS = [1, 2, 3];
 const params = new URLSearchParams(location.search);
@@ -3105,16 +5168,46 @@ const ui = {
   overBest: el('over-best'),
   overDetail: el('over-detail'),
   overNew: el('over-newbest'),
+  overAch: el('over-achievements'),
   btnSpeed: el('btn-speed'),
   btnPause: el('btn-pause'),
   btnHelp: el('btn-help'),
-  btnRestart: el('btn-restart'),
+  btnBase: el('btn-base'),
   btnHelpClose: el('btn-help-close'),
   btnResume: el('btn-resume'),
   btnRestart2: el('btn-restart-2'),
   btnRetry: el('btn-retry'),
   btnDaily: el('btn-daily'),
+  btnHub: el('btn-hub'),
   btnSound: el('btn-sound'),
+  btnZoomIn: el('btn-zoom-in'),
+  btnZoomOut: el('btn-zoom-out'),
+  btnStops: el('btn-stops'),
+  stops: el('stops'),
+  stopsEyebrow: el('stops-eyebrow'),
+  stopsSummary: el('stops-summary'),
+  stopsPresets: el('stops-presets'),
+  stopsGrid: el('stops-grid'),
+  btnStopsClose: el('btn-stops-close'),
+  hub: el('hub'),
+  hubSub: el('hub-sub'),
+  hubBuildings: el('hub-buildings'),
+  hubDaily: el('hub-daily'),
+  hubSave: el('hub-save'),
+  btnStart: el('btn-start'),
+  btnResumeSave: el('btn-resume-save'),
+  btnHubDaily: el('btn-hub-daily'),
+  btnHubStats: el('btn-hub-stats'),
+  btnHubClose: el('btn-hub-close'),
+  stats: el('stats'),
+  statsSummary: el('stats-summary'),
+  statsBuildings: el('stats-buildings'),
+  statsAchievements: el('stats-achievements'),
+  statsAchCount: el('stats-ach-count'),
+  statsSkins: el('stats-skins'),
+  btnStatsClose: el('btn-stats-close'),
+  legendHelp: el('biz-legend'),
+  legendPause: el('biz-legend-pause'),
 };
 
 const UPGRADE_ICONS = {
@@ -3130,9 +5223,46 @@ const UPGRADE_ICONS = {
     '<svg viewBox="0 0 44 28" aria-hidden="true"><path d="M6 5 V23 M16 5 V23 M28 5 V23 M38 5 V23" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="2 4"/><rect x="12" y="9" width="9" height="10" rx="2.4" fill="currentColor"/><path d="M30 8 l5 6 -5 6" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   maintenance:
     '<svg viewBox="0 0 44 28" aria-hidden="true"><rect x="9" y="4" width="26" height="20" rx="6" fill="none" stroke="currentColor" stroke-width="3.2"/><path d="M22 9 V19 M17 14 H27" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>',
+  zones:
+    '<svg viewBox="0 0 44 28" aria-hidden="true"><path d="M8 4 V24 M22 4 V24 M36 4 V24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 3"/><rect x="3" y="15" width="7" height="7" rx="1.6" fill="currentColor"/><rect x="29" y="6" width="7" height="7" rx="1.6" fill="currentColor"/><path d="M12 19 H20 M29 14 V22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  stairs:
+    '<svg viewBox="0 0 44 28" aria-hidden="true"><path d="M5 23 H14 V17 H23 V11 H32 V5 H39" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="21" r="2.4" fill="currentColor"/><path d="M24 18 V13 l3 2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  vip:
+    '<svg viewBox="0 0 44 28" aria-hidden="true"><path d="M6 21 L9 8 L17 14 L22 5 L27 14 L35 8 L38 21 Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M8 24 H36" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="22" cy="15" r="1.8" fill="currentColor"/></svg>',
 };
 
-function loadBest() {
+// 业态图标 SVG（与 Canvas 的 10 种几何图标同构，用于图例/统计/玩法说明）
+const BIZ_SVG = {
+  residential:
+    '<path d="M2.5 11 L12 2.5 L21.5 11"/><rect x="5.5" y="11" width="13" height="9.5"/><rect x="9.9" y="15" width="4.2" height="5.5" fill="currentColor" stroke="none"/>',
+  office:
+    '<rect x="2" y="8" width="20" height="13" rx="3"/><path d="M8 8 V5.5 Q8 4 9.5 4 H14.5 Q16 4 16 5.5 V8"/><path d="M2 14.2 H22"/><rect x="10" y="12.6" width="4" height="3.2" rx="1" fill="currentColor" stroke="none"/>',
+  restaurant:
+    '<path d="M5 2 V8 M8 2 V8 M11 2 V8 M5 8 Q8 11 11 8 M8 8 V22"/><path d="M17 2 V22"/><path d="M17 2 Q21 6 20 10 Q19.5 12 17 12 Z" fill="currentColor"/>',
+  canteen:
+    '<circle cx="11.5" cy="13.5" r="7.5"/><circle cx="11.5" cy="13.5" r="3.8"/><path d="M16 2.5 L10 9 M20.5 3 L14.5 9.5"/><circle cx="11.5" cy="13.5" r="1.2" fill="currentColor" stroke="none"/>',
+  cafe:
+    '<path d="M4 8.5 H15 V13 Q15 19 9.5 19 Q4 19 4 13 Z"/><path d="M15 10 Q20 9.5 20 13.5 Q20 16 15 15.5"/><path d="M4.5 21.5 H16"/><path d="M7 5.5 Q9 4 7 1.5 M10.5 5.5 Q12.5 4 10.5 1.5"/>',
+  mall:
+    '<path d="M4.5 8 H19.5 L21 22 H3 Z"/><path d="M8 8 Q8 2 12 2 Q16 2 16 8"/><circle cx="12" cy="15" r="1.7" fill="currentColor" stroke="none"/>',
+  gym:
+    '<path d="M6 12 H18"/><rect x="2" y="6.5" width="3.4" height="11" rx="1" fill="currentColor" stroke="none"/><rect x="18.6" y="6.5" width="3.4" height="11" rx="1" fill="currentColor" stroke="none"/><rect x="5.8" y="8.5" width="2.4" height="7" rx="0.8" fill="currentColor" stroke="none"/><rect x="15.8" y="8.5" width="2.4" height="7" rx="0.8" fill="currentColor" stroke="none"/>',
+  hospital:
+    '<rect x="1.8" y="1.8" width="20.4" height="20.4" rx="4.5"/><path d="M9.4 5.4 H14.6 V9.4 H18.6 V14.6 H14.6 V18.6 H9.4 V14.6 H5.4 V9.4 H9.4 Z" fill="currentColor" stroke="none"/>',
+  hotel:
+    '<path d="M3 4 V20 M3 13 H15 Q19 13 19 17 V20 M3 20 H21"/><rect x="5" y="8.5" width="5.6" height="3.4" rx="1.2" fill="currentColor" stroke="none"/>',
+  school:
+    '<path d="M12 3 L23 8 L12 12.5 L1 8 Z"/><path d="M6.5 10.5 V15 Q12 18 17.5 15 V10.5"/><path d="M21.5 8.5 V16"/><circle cx="21.5" cy="17.5" r="1.4" fill="currentColor" stroke="none"/>',
+};
+
+function bizSvg(biz, size = 18) {
+  const def = FLOOR_BIZ[biz] || FLOOR_BIZ.residential;
+  return `<svg class="biz-svg" viewBox="0 0 24 24" width="${size}" height="${size}" style="color:${def.color}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${BIZ_SVG[biz] || ''}</svg>`;
+}
+
+// ---------- 存档 / 档案 ----------
+
+function loadLegacyBest() {
   try {
     return Math.max(0, Number(localStorage.getItem(BEST_KEY)) || 0);
   } catch {
@@ -3140,7 +5270,7 @@ function loadBest() {
   }
 }
 
-function saveBest(v) {
+function saveLegacyBest(v) {
   try {
     localStorage.setItem(BEST_KEY, String(v));
   } catch {
@@ -3148,8 +5278,72 @@ function saveBest(v) {
   }
 }
 
-let best = loadBest();
+function loadProfile() {
+  let raw = null;
+  try {
+    raw = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null');
+  } catch {
+    raw = null;
+  }
+  const p = normalizeProfile(raw);
+  const legacy = loadLegacyBest();
+  if (legacy > p.bestByBuilding.classic) p.bestByBuilding.classic = legacy;
+  return p;
+}
+
+function saveProfile(p) {
+  try {
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(p));
+  } catch {
+    /* 隐私模式下忽略 */
+  }
+}
+
+function loadSnapshotRaw() {
+  try {
+    return JSON.parse(localStorage.getItem(SNAPSHOT_KEY) || 'null');
+  } catch {
+    return null;
+  }
+}
+
+function loadSnapshotValid() {
+  const snap = loadSnapshotRaw();
+  if (!snap) return null;
+  const g = restoreGame(snap);
+  return g ? snap : null;
+}
+
+function saveSnapshotNow() {
+  if (!game || game.phase === 'over') return false;
+  // 对局尚未开始推进（仍在开局说明/整备）时不写快照，避免把空白局当成“上次对局”
+  if (game.time < 0.5 && game.upgradesTaken === 0) return false;
+  const snap = serializeGame(game);
+  if (!snap) return false;
+  try {
+    localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(snap));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function clearSnapshot() {
+  try {
+    localStorage.removeItem(SNAPSHOT_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
+let profile = loadProfile();
+let currentBuilding = 'classic';
+let selectedBuilding = 'classic';
 let game = null;
+let lastUnlocks = null;
+let runRecorded = false;
+let hubWasPlaying = false;
+let lastSnapshotReal = 0;
 let viewScale = 1;
 let pxRatio = 2;
 let cam = 0;
@@ -3164,7 +5358,12 @@ let floats = [];
 let fx = [];
 let dragState = null;
 let activePointer = null;
+let pointers = new Map();
+let pinch = null;
 let helpWasPlaying = false;
+let selectedCarId = 1;
+let stopsCarId = null;
+let stopsWasPlaying = false;
 let hintDismissed = false;
 let upgradeKey = '';
 let lastDelivered = 0;
@@ -3172,14 +5371,40 @@ let lastTimeSec = -1;
 let lastSpeedText = '';
 let crowdWarned = false;
 
-function dailySeed() {
-  const d = new Date();
-  return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
-}
-
 function formatTime(sec) {
   const s = Math.max(0, Math.floor(sec));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+// ---------- 皮肤 ----------
+
+function applySkinUI() {
+  const skin = SKINS.find((s) => s.id === profile.skin) || SKINS[0];
+  applySkin(skin.id);
+  const p = skin.palette;
+  const root = document.documentElement.style;
+  root.setProperty('--paper', p.bg);
+  root.setProperty('--paper-card', p.card);
+  root.setProperty('--ink', p.ink);
+  root.setProperty('--ink-soft', p.inkSoft);
+  app.dataset.skin = skin.id;
+}
+
+// ---------- 业态图例（玩法说明 / 暂停界面） ----------
+
+function renderLegends() {
+  const html = BIZ_KEYS.map((biz) => {
+    const def = FLOOR_BIZ[biz];
+    const intent = INTENTS[INTENT_OF_BIZ[biz]];
+    return (
+      `<div class="biz-item" data-biz="${biz}">` +
+      `<span class="biz-ico">${bizSvg(biz, 18)}</span>` +
+      `<span class="biz-txt"><b>${def.name}</b><i>${intent.name}</i><small>${def.peak} · ${def.desc}</small></span>` +
+      `</div>`
+    );
+  }).join('');
+  if (ui.legendHelp) ui.legendHelp.innerHTML = html;
+  if (ui.legendPause) ui.legendPause.innerHTML = html;
 }
 
 // ---------- 布局：390×844 设计坐标整体等比缩放 ----------
@@ -3198,16 +5423,15 @@ function layout() {
   }
 }
 
-function newGame(kind = '') {
-  const seed = kind === 'daily' ? dailySeed() : fixedSeed ?? (((Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0) || 1);
-  game = createGame(seed, best);
-  game.daily = kind === 'daily';
+function resetViewState() {
   accumulator = 0;
   upgradeKey = '';
   lastDelivered = 0;
   lastTimeSec = -1;
   activePointer = null;
   dragState = null;
+  pointers = new Map();
+  pinch = null;
   floats = [];
   fx = [];
   cam = 0;
@@ -3217,11 +5441,96 @@ function newGame(kind = '') {
   focusFloor = null;
   hintDismissed = false;
   crowdWarned = false;
-  ui.help.hidden = true;
   helpWasPlaying = false;
+  stopsCarId = null;
+  stopsWasPlaying = false;
+  selectedCarId = 1;
+  if (ui.stops) ui.stops.hidden = true;
+  lastSnapshotReal = 0;
+}
+
+function startBuildingGame(buildingId = 'classic') {
+  const id = BUILDINGS[buildingId] ? buildingId : 'classic';
+  return id;
+}
+
+function newGame(kind = '', buildingId = null, opts = {}) {
+  const b = startBuildingGame(buildingId || selectedBuilding || 'classic');
+  const dateStr = todayDateString();
+  let seed;
+  if (kind === 'daily') seed = dailySeedFromDate(dateStr);
+  else seed = fixedSeed ?? (((Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0) || 1);
+  const bestFor = Math.max(profile.bestByBuilding[b] || 0, b === 'classic' ? loadLegacyBest() : 0);
+  game = createGame(seed, bestFor, { building: b, daily: kind === 'daily', date: kind === 'daily' ? dateStr : null });
+  game.daily = kind === 'daily';
+  currentBuilding = b;
+  selectedBuilding = b;
+  runRecorded = false;
+  lastUnlocks = null;
+  resetViewState();
+  ui.help.hidden = true;
+  ui.hub.hidden = true;
+  ui.stats.hidden = true;
+  if (!opts.keepSnapshot) clearSnapshot();
+  if (!game.daily && b !== 'classic') {
+    game.toast = { text: `${BUILDINGS[b].name}：${BUILDINGS[b].tag}`, t: 3.0 };
+  }
   layout();
   syncUI();
   render();
+}
+
+function restoreFromSnapshot() {
+  const snap = loadSnapshotRaw();
+  const g = restoreGame(snap);
+  if (!g) {
+    clearSnapshot();
+    return false;
+  }
+  game = g;
+  currentBuilding = g.building;
+  selectedBuilding = g.building;
+  game.best = Math.max(game.best || 0, profile.bestByBuilding[currentBuilding] || 0, currentBuilding === 'classic' ? loadLegacyBest() : 0);
+  runRecorded = false;
+  lastUnlocks = null;
+  resetViewState();
+  ui.help.hidden = true;
+  ui.hub.hidden = true;
+  ui.stats.hidden = true;
+  cam = Math.min(cam, maxCam(game));
+  syncUI();
+  render();
+  return true;
+}
+
+// 一局结束：写入档案（累计、楼宇纪录、每日打卡、成就、解锁），清掉续玩快照
+function recordRunIfNeeded() {
+  if (!game || game.phase !== 'over' || runRecorded) return;
+  runRecorded = true;
+  const g = game;
+  const date = g.dailyDate || todayDateString();
+  const run = {
+    building: g.building || 'classic',
+    delivered: g.delivered,
+    time: g.time,
+    angry: g.angryTotal,
+    bestCombo: g.bestCombo,
+    top: g.top,
+    upgrades: g.upgradesTaken,
+    cars: g.cars.length,
+    maxCarDelivered: g.maxCarDelivered || 0,
+    zoneDelivered: g.zoneDelivered || 0,
+    expressDelivered: g.expressDelivered || 0,
+    speedMaxed: g.speedMult >= RULES.maxSpeedMult - 1e-6,
+    daily: !!g.daily,
+    date,
+  };
+  const res = applyRun(profile, run);
+  profile = res.profile;
+  lastUnlocks = { newAchievements: res.newAchievements, newBuildings: res.newBuildings, newSkins: res.newSkins };
+  saveProfile(profile);
+  if (currentBuilding === 'classic' || profile.bestByBuilding.classic > 0) saveLegacyBest(profile.bestByBuilding.classic || 0);
+  clearSnapshot();
 }
 
 // ---------- 坐标换算 ----------
@@ -3237,8 +5546,9 @@ function toClient(x, y) {
 }
 
 function render() {
+  if (!game) return;
   ctx.setTransform(pxRatio, 0, 0, pxRatio, 0, 0);
-  draw(ctx, game, { cam, timeOffset: 0, floats, fx, drag: dragPreview() });
+  draw(ctx, game, { cam, timeOffset: 0, floats, fx, drag: dragPreview(), skin: profile.skin });
 }
 
 function dragPreview() {
@@ -3247,6 +5557,7 @@ function dragPreview() {
     return { mode: 'car', carId: dragState.carId, x: dragState.x, y: dragState.y, targetShaftId: dragState.targetShaftId, targetValid: dragState.targetValid };
   }
   if (dragState.mode === 'shaft') return { mode: 'shaft', shaftId: dragState.shaftId };
+  if (dragState.mode === 'boundary') return { mode: 'boundary', which: dragState.which, floor: dragState.floor };
   return null;
 }
 
@@ -3266,32 +5577,96 @@ function shaftAtX(x, tol) {
 }
 
 function carAt(x, y) {
+  const cs = carDrawScale(game);
   for (let i = game.cars.length - 1; i >= 0; i--) {
     const car = game.cars[i];
     const shaft = game.shafts.find((s) => s.id === car.shaftId);
     if (!shaft) continue;
     const cy = depthToScreen(carDepth(game, car), cam);
-    if (Math.abs(x - shaft.x) <= GEO.CAR_W / 2 + 4 && Math.abs(y - cy) <= GEO.CAR_H / 2 + 5) return car;
+    if (Math.abs(x - shaft.x) <= (GEO.CAR_W * cs) / 2 + 5 && Math.abs(y - cy) <= (GEO.CAR_H * cs) / 2 + 6) return car;
   }
   return null;
 }
 
-// ---------- 指针：拖轿厢换井道 / 点轿厢暂停 / 拖井道把手 / 上下看楼 ----------
+function boundaryAt(p) {
+  if (p.x < 54 || p.x > 379) return null;
+  const z = game.zoom || 1;
+  let hit = null;
+  let bestD = 10;
+  for (const which of ['lowMax', 'midMax']) {
+    const y = depthToScreen(floorTop(game.zones[which], z), cam);
+    const d = Math.abs(p.y - y);
+    if (d <= bestD) {
+      bestD = d;
+      hit = { which, floor: game.zones[which] };
+    }
+  }
+  return hit;
+}
+
+// ---------- 缩放：双指 / ± 按钮 / Ctrl+滚轮 ----------
+
+function zoomAround(factor, anchorY = GEO.VIEW_TOP + GEO.VIEW_H / 2) {
+  if (!game) return 1;
+  const oldZ = game.zoom || 1;
+  const nz = clampZoom(oldZ * factor);
+  if (Math.abs(nz - oldZ) < 1e-6) return oldZ;
+  const anchorDepth = GEO.VIEW_BOTTOM - anchorY + cam;
+  const k = (anchorDepth - GEO.LOBBY_H) / oldZ;
+  setZoom(game, nz);
+  const newDepth = GEO.LOBBY_H + k * nz;
+  cam = Math.max(0, Math.min(maxCam(game), newDepth - (GEO.VIEW_BOTTOM - anchorY)));
+  camTarget = cam;
+  userCamUntil = game.time + 2.5;
+  return nz;
+}
+
+function zoomStep(factor) {
+  if (!game || game.phase !== 'playing') return game ? game.zoom || 1 : 1;
+  const nz = zoomAround(factor);
+  audio.sfx('zoom');
+  const visible = Math.max(1, Math.floor(GEO.VIEW_H / (GEO.FLOOR_H * nz)));
+  game.toast = { text: `视野 ×${nz.toFixed(2)} · 一屏约 ${visible} 层`, t: 1.5 };
+  syncUI();
+  render();
+  return nz;
+}
+
+// ---------- 指针：拖轿厢换井道 / 点轿厢暂停 / 拖井道把手+点按切分区 / 拖分区边界 / 双指缩放 / 上下看楼 ----------
 
 canvas.addEventListener('pointerdown', (e) => {
-  if (game.phase !== 'playing' || activePointer !== null) return;
-  activePointer = e.pointerId;
+  if (game.phase !== 'playing') return;
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   try {
     canvas.setPointerCapture(e.pointerId);
   } catch {
     /* 某些环境不支持捕获 */
   }
+  if (pointers.size === 2) {
+    // 进入双指缩放：取消正在进行的单指操作
+    dragState = null;
+    activePointer = null;
+    const pts = [...pointers.values()];
+    const mx = (pts[0].x + pts[1].x) / 2;
+    const my = (pts[0].y + pts[1].y) / 2;
+    const w = toWorld(mx, my);
+    pinch = {
+      startDist: Math.max(12, Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y)),
+      startZoom: game.zoom || 1,
+      anchorY: w.y,
+      anchorDepth: GEO.VIEW_BOTTOM - w.y + cam,
+    };
+    e.preventDefault();
+    return;
+  }
+  if (pinch || activePointer !== null) return;
+  activePointer = e.pointerId;
   const p = toWorld(e.clientX, e.clientY);
   hintDismissed = true;
   if (p.y >= GEO.VIEW_TOP + 28 && p.y <= GEO.VIEW_TOP + 58) {
     const handle = shaftAtX(p.x, 16);
     if (handle) {
-      dragState = { mode: 'shaft', shaftId: handle.id, grab: p.x - handle.x };
+      dragState = { mode: 'shaft', shaftId: handle.id, grab: p.x - handle.x, startX: p.x, moved: false };
       audio.sfx('shaftTick');
       e.preventDefault();
       return;
@@ -3314,12 +5689,37 @@ canvas.addEventListener('pointerdown', (e) => {
       targetValid: false,
     };
   } else {
+    const bd = boundaryAt(p);
+    if (bd) {
+      dragState = { mode: 'boundary', which: bd.which, floor: bd.floor, moved: false };
+      audio.sfx('shaftTick');
+      e.preventDefault();
+      return;
+    }
     dragState = { mode: 'pan', startY: p.y, startCam: cam, moved: false };
   }
   e.preventDefault();
 });
 
 canvas.addEventListener('pointermove', (e) => {
+  if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pinch && pointers.size >= 2) {
+    const pts = [...pointers.values()];
+    const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    const oldZ = game.zoom || 1;
+    const nz = clampZoom(pinch.startZoom * (dist / pinch.startDist));
+    if (Math.abs(nz - oldZ) > 1e-4) {
+      setZoom(game, nz);
+      const k = (pinch.anchorDepth - GEO.LOBBY_H) / pinch.startZoom;
+      const newDepth = GEO.LOBBY_H + k * nz;
+      cam = Math.max(0, Math.min(maxCam(game), newDepth - (GEO.VIEW_BOTTOM - pinch.anchorY)));
+      camTarget = cam;
+      userCamUntil = game.time + 2.2;
+      if (Math.abs(nz - oldZ) > 0.05 * oldZ) audio.sfx('zoom');
+    }
+    e.preventDefault();
+    return;
+  }
   if (e.pointerId !== activePointer || !dragState) return;
   const p = toWorld(e.clientX, e.clientY);
   if (dragState.mode === 'car') {
@@ -3338,10 +5738,32 @@ canvas.addEventListener('pointermove', (e) => {
       }
     }
   } else if (dragState.mode === 'shaft') {
-    const s = game.shafts.find((v) => v.id === dragState.shaftId);
-    const ox = s ? s.x : 0;
-    moveShaftTo(game, dragState.shaftId, p.x - dragState.grab);
-    if (s && s.x !== ox) audio.sfx('shaftTick');
+    if (!dragState.moved && Math.abs(p.x - dragState.startX) > 4) dragState.moved = true;
+    if (dragState.moved) {
+      const s = game.shafts.find((v) => v.id === dragState.shaftId);
+      const ox = s ? s.x : 0;
+      moveShaftTo(game, dragState.shaftId, p.x - dragState.grab);
+      if (s && s.x !== ox) audio.sfx('shaftTick');
+    }
+  } else if (dragState.mode === 'boundary') {
+    const z = game.zoom || 1;
+    const depth = GEO.VIEW_BOTTOM - p.y + cam;
+    let bestF = dragState.floor;
+    let bestD = Infinity;
+    for (let f = 2; f <= game.top - 1; f++) {
+      const d = Math.abs(floorTop(f, z) - depth);
+      if (d < bestD) {
+        bestD = d;
+        bestF = f;
+      }
+    }
+    const old = game.zones[dragState.which];
+    const v = setZoneBoundary(game, dragState.which, bestF);
+    if (v !== null) {
+      dragState.floor = v;
+      dragState.moved = true;
+      if (v !== old) audio.sfx('shaftTick');
+    }
   } else if (dragState.mode === 'pan') {
     const dy = p.y - dragState.startY;
     if (Math.abs(dy) > 4) dragState.moved = true;
@@ -3355,6 +5777,17 @@ canvas.addEventListener('pointermove', (e) => {
 });
 
 function finishPointer(e, cancelled) {
+  pointers.delete(e.pointerId);
+  if (pinch) {
+    if (pointers.size < 2) {
+      pinch = null;
+      if (game.phase === 'playing') saveSnapshotNow();
+    }
+    if (e.pointerId !== activePointer) {
+      syncUI();
+      return;
+    }
+  }
   if (e.pointerId !== activePointer) return;
   activePointer = null;
   const ds = dragState;
@@ -3369,7 +5802,14 @@ function finishPointer(e, cancelled) {
     const car = game.cars.find((c) => c.id === ds.carId);
     if (car) {
       if (!ds.moved) {
-        if (performance.now() - ds.startT < 600) toggleCarPause(game, car.id);
+        const held = performance.now() - ds.startT;
+        selectedCarId = car.id;
+        if (held >= 450) {
+          // 长按轿厢：打开「停靠楼层」面板（内部会暂停并保存快照）
+          openStopsPanel(car.id);
+          return;
+        }
+        toggleCarPause(game, car.id);
       } else if (ds.targetShaftId != null) {
         const res = moveCarToShaft(game, car.id, ds.targetShaftId);
         if (!res.moved && res.reason === 'same') {
@@ -3386,24 +5826,33 @@ function finishPointer(e, cancelled) {
   } else if (ds.mode === 'shaft') {
     const s = game.shafts.find((v) => v.id === ds.shaftId);
     if (s) {
-      let lane = null;
-      let bestD = 12;
-      for (const lx of GEO.LANES) {
-        const d = Math.abs(s.x - lx);
-        if (d <= bestD) {
-          bestD = d;
-          lane = lx;
+      if (!ds.moved) {
+        // 点按编号把手：循环切换 全线 → 低区 → 中区 → 高区
+        cycleShaftZone(game, s.id);
+      } else {
+        let lane = null;
+        let bestD = 12;
+        for (const lx of GEO.LANES) {
+          const d = Math.abs(s.x - lx);
+          if (d <= bestD) {
+            bestD = d;
+            lane = lx;
+          }
         }
+        if (lane != null) moveShaftTo(game, s.id, lane);
+        audio.sfx('shaftSnap');
       }
-      if (lane != null) moveShaftTo(game, s.id, lane);
-      audio.sfx('shaftSnap');
     }
+  } else if (ds.mode === 'boundary') {
+    game.toast = { text: `分区调整：${zoneSummary(game)}`, t: 2.4 };
+    audio.sfx('shaftSnap');
   } else if (ds.mode === 'pan' && ds.moved) {
     userCamUntil = game.time + 4.5;
   }
   drainEvents();
   advanceFx(0);
   updateCamera(0.016);
+  if (game.phase === 'playing') saveSnapshotNow();
   render();
   syncUI();
 }
@@ -3415,9 +5864,15 @@ canvas.addEventListener(
   'wheel',
   (e) => {
     if (game.phase !== 'playing') return;
-    cam = Math.max(0, Math.min(maxCam(game), cam - e.deltaY * 0.55));
-    camTarget = cam;
-    userCamUntil = game.time + 3.5;
+    if (e.ctrlKey || e.metaKey) {
+      const w = toWorld(e.clientX, e.clientY);
+      zoomStep(e.deltaY < 0 ? GEO.ZOOM_STEP : 1 / GEO.ZOOM_STEP);
+      void w;
+    } else {
+      cam = Math.max(0, Math.min(maxCam(game), cam - e.deltaY * 0.55));
+      camTarget = cam;
+      userCamUntil = game.time + 3.5;
+    }
     e.preventDefault();
   },
   { passive: false },
@@ -3430,6 +5885,27 @@ window.addEventListener('keydown', (e) => {
   if (!ui.help.hidden) {
     if (e.code === 'Escape' || e.code === 'Enter') {
       closeHelp();
+      e.preventDefault();
+    }
+    return;
+  }
+  if (!ui.stops.hidden) {
+    if (e.code === 'Escape' || e.code === 'Enter') {
+      closeStopsPanel();
+      e.preventDefault();
+    }
+    return;
+  }
+  if (!ui.stats.hidden) {
+    if (e.code === 'Escape' || e.code === 'Enter') {
+      ui.stats.hidden = true;
+      e.preventDefault();
+    }
+    return;
+  }
+  if (!ui.hub.hidden) {
+    if (e.code === 'Escape') {
+      closeHub(true);
       e.preventDefault();
     }
     return;
@@ -3462,6 +5938,16 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'Space' && !e.repeat) {
     cycleSpeed();
     e.preventDefault();
+    return;
+  }
+  if ((e.code === 'Equal' || e.code === 'NumpadAdd') && !e.repeat) {
+    zoomStep(GEO.ZOOM_STEP);
+    e.preventDefault();
+    return;
+  }
+  if ((e.code === 'Minus' || e.code === 'NumpadSubtract') && !e.repeat) {
+    zoomStep(1 / GEO.ZOOM_STEP);
+    e.preventDefault();
   }
 });
 
@@ -3472,7 +5958,10 @@ function togglePause() {
     pause(game);
     dragState = null;
     activePointer = null;
+    pinch = null;
+    pointers = new Map();
     audio.sfx('gamePause');
+    saveSnapshotNow();
   } else if (game.phase === 'paused') {
     resume(game);
     audio.sfx('gameResume');
@@ -3489,9 +5978,389 @@ function cycleSpeed() {
 
 // 重开（带声音；首次启动的 newGame 不响）
 function restartGame(kind = '') {
-  newGame(kind);
+  newGame(kind, currentBuilding);
   audio.sfx('restart');
 }
+
+// ---------- 调度基地：楼宇选择 / 继续对局 / 每日挑战 ----------
+
+function refreshHub() {
+  if (!buildingUnlocked(profile, selectedBuilding)) selectedBuilding = 'classic';
+  ui.hubSub.textContent = `累计送达 ${profile.totalDelivered} 位 · 成就 ${profileSummary(profile).achievements}/${ACHIEVEMENTS.length} · 挑一栋楼开始调度`;
+  ui.hubBuildings.innerHTML = BUILDING_ORDER.map((id) => {
+    const B = BUILDINGS[id];
+    const prog = buildingUnlockProgress(profile, id);
+    const sel = id === selectedBuilding;
+    const best = profile.bestByBuilding[id] || 0;
+    const fl = [];
+    for (let f = 2; f <= B.initialFloors; f++) {
+      const biz = (B.fixedFloors && B.fixedFloors[f]) || null;
+      if (biz) fl.push(bizSvg(biz, 13));
+    }
+    return (
+      `<button type="button" class="bld-card${sel ? ' selected' : ''}${prog.unlocked ? '' : ' locked'}" data-building="${id}">` +
+      `<span class="bld-head"><b>${B.name}</b><i>${B.tag}</i>${sel ? '<em>已选</em>' : ''}</span>` +
+      `<small class="bld-desc">${B.desc}</small>` +
+      `<span class="bld-icons" aria-hidden="true">${fl.join('')}</span>` +
+      `<span class="bld-meta"><span>起始 ${B.initialFloors} 层 · 最佳 ${best}</span><span class="bld-lock">${prog.unlocked ? '✓ 已解锁' : `🔒 ${prog.text}`}</span></span>` +
+      `</button>`
+    );
+  }).join('');
+  ui.hubBuildings.querySelectorAll('.bld-card').forEach((node) => {
+    node.addEventListener('click', () => {
+      const id = node.dataset.building;
+      if (!buildingUnlocked(profile, id)) {
+        audio.sfx('deny');
+        const prog = buildingUnlockProgress(profile, id);
+        ui.hubSub.textContent = `${BUILDINGS[id].name} 未解锁：${prog.text}（再送达 ${prog.need - prog.have} 位即可开放）`;
+        return;
+      }
+      selectedBuilding = id;
+      audio.sfx('ui');
+      refreshHub();
+    });
+  });
+  const today = todayDateString();
+  const todayBest = profile.daily.best[today] || 0;
+  const recent = [];
+  for (let k = 1; k <= 2; k++) {
+    const d = shiftDateString(today, -k);
+    if (profile.daily.best[d]) recent.push(`${d.slice(5)} ${profile.daily.best[d]}`);
+  }
+  ui.hubDaily.textContent = `每日挑战 ${today} · 今日最佳 ${todayBest} · 连续 ${profile.daily.streak} 天${recent.length ? ` · 近期 ${recent.join(' / ')}` : ''}`;
+  const snap = loadSnapshotValid();
+  if (snap) {
+    const sg = snap.game;
+    const sb = BUILDINGS[sg.building] || BUILDINGS.classic;
+    ui.hubSave.textContent = `发现自动存档：${sb.name} · 送达 ${sg.delivered} · 坚持 ${formatTime(sg.time)} · 大楼 ${sg.top} 层`;
+    ui.btnResumeSave.hidden = false;
+  } else {
+    ui.hubSave.textContent = '对局中会自动存档；刷新或重开后可以「继续上次对局」。';
+    ui.btnResumeSave.hidden = true;
+  }
+  const selB = BUILDINGS[selectedBuilding] || BUILDINGS.classic;
+  ui.btnStart.textContent = `开始调度 · ${selB.name}`;
+  ui.btnHubDaily.textContent = `每日挑战 · ${selB.name}`;
+  ui.btnHubClose.hidden = game.phase === 'over';
+}
+
+function openHub() {
+  if (!ui.hub.hidden) return;
+  if (game.phase === 'playing') {
+    hubWasPlaying = true;
+    pause(game);
+    dragState = null;
+    activePointer = null;
+    pinch = null;
+    pointers = new Map();
+    saveSnapshotNow();
+  } else {
+    hubWasPlaying = false;
+  }
+  selectedBuilding = currentBuilding;
+  refreshHub();
+  ui.hub.hidden = false;
+  syncUI();
+  render();
+}
+
+function closeHub(resumePlay = true) {
+  ui.hub.hidden = true;
+  if (resumePlay && hubWasPlaying && game.phase === 'paused') {
+    resume(game);
+    audio.sfx('gameResume');
+  }
+  hubWasPlaying = false;
+  syncUI();
+  render();
+}
+
+function startFromHub(kind = '') {
+  const b = selectedBuilding;
+  if (!buildingUnlocked(profile, b)) {
+    audio.sfx('deny');
+    return;
+  }
+  hubWasPlaying = false;
+  ui.stats.hidden = true;
+  newGame(kind, b);
+  audio.sfx('restart');
+}
+
+function resumeSaveFromHub() {
+  if (restoreFromSnapshot()) {
+    audio.sfx('gameResume');
+  } else {
+    audio.sfx('deny');
+    refreshHub();
+  }
+}
+
+// ---------- 统计与成就 ----------
+
+function refreshStats() {
+  const sum = profileSummary(profile);
+  const cards = [
+    ['累计送达', String(profile.totalDelivered)],
+    ['对局数', String(profile.totalRuns)],
+    ['成就', `${sum.achievements}/${sum.achievementsTotal}`],
+    ['每日连续', `${profile.daily.streak} 天`],
+  ];
+  ui.statsSummary.innerHTML = cards.map(([k, v]) => `<div class="stat-card"><span>${k}</span><b>${v}</b></div>`).join('');
+  ui.statsBuildings.innerHTML = BUILDING_ORDER.map((id) => {
+    const B = BUILDINGS[id];
+    const prog = buildingUnlockProgress(profile, id);
+    const best = profile.bestByBuilding[id] || 0;
+    const seen = profile.seenBuildings.includes(id);
+    const fl = [];
+    for (let f = 2; f <= Math.min(B.initialFloors, 6); f++) {
+      const biz = (B.fixedFloors && B.fixedFloors[f]) || null;
+      if (biz) fl.push(bizSvg(biz, 14));
+    }
+    return (
+      `<div class="stats-row${prog.unlocked ? '' : ' locked'}">` +
+      `<span class="stats-bld">${bizSvg((B.fixedFloors && B.fixedFloors[3]) || 'office', 16)}<b>${B.name}</b>${fl.join('')}</span>` +
+      `<span class="stats-val">${prog.unlocked ? `最佳 ${best}${seen ? '' : ' · 尚未开局'}` : `🔒 ${prog.text}`}</span>` +
+      `</div>`
+    );
+  }).join('');
+  ui.statsAchCount.textContent = `${sum.achievements}/${ACHIEVEMENTS.length}`;
+  ui.statsAchievements.innerHTML = ACHIEVEMENTS.map((a) => {
+    const got = !!profile.achievements[a.id];
+    return `<div class="ach${got ? ' got' : ''}" data-ach="${a.id}"><b>${got ? '✓ ' : '○ '}${a.title}</b><small>${a.desc}</small></div>`;
+  }).join('');
+  ui.statsSkins.innerHTML = SKINS.map((s) => {
+    const ok = skinUnlocked(profile, s.id);
+    const cur = profile.skin === s.id;
+    const sw = `<i style="background:${s.palette.bg};border-color:${s.palette.ink}"></i>`;
+    return (
+      `<button type="button" class="skin-btn${cur ? ' selected' : ''}${ok ? '' : ' locked'}" data-skin="${s.id}">` +
+      `<span class="skin-swatch" style="background:${s.palette.bg};color:${s.palette.ink}">${sw}<b>Aa</b></span>` +
+      `<span class="skin-txt"><b>${s.name}</b><small>${s.desc}</small></span>` +
+      `</button>`
+    );
+  }).join('');
+  ui.statsSkins.querySelectorAll('.skin-btn').forEach((node) => {
+    node.addEventListener('click', () => {
+      const id = node.dataset.skin;
+      if (!skinUnlocked(profile, id)) {
+        audio.sfx('deny');
+        return;
+      }
+      profile.skin = id;
+      saveProfile(profile);
+      applySkinUI();
+      audio.sfx('ui');
+      refreshStats();
+      render();
+    });
+  });
+}
+
+function openStats() {
+  refreshStats();
+  ui.stats.hidden = false;
+}
+
+// ---------- 停靠楼层面板（长按轿厢 / 点「停靠」按钮） ----------
+
+function buildStopsPanel(keepScroll = null) {
+  const g = game;
+  const car = g.cars.find((c) => c.id === stopsCarId);
+  if (!car) return;
+  const summary = carStopsSummary(g, car);
+  ui.stopsEyebrow.textContent = `停靠楼层 · ${car.id} 号轿厢`;
+  ui.stopsSummary.textContent = `当前停靠：${summary}`;
+  ui.stopsPresets.innerHTML = CAR_STOP_PRESETS.map((p) => `<button type="button" class="preset-btn" data-preset="${p.key}">${p.name}</button>`).join('');
+  ui.stopsPresets.querySelectorAll('.preset-btn').forEach((btn) => {
+    btn.classList.toggle('active', presetMatches(g, car, btn.dataset.preset));
+    btn.addEventListener('click', () => {
+      const sc = ui.stopsGrid.scrollTop;
+      applyCarStopPreset(g, car.id, btn.dataset.preset, { silent: true });
+      audio.sfx('ui');
+      refreshStopsPanel(sc);
+    });
+  });
+  const set = new Set(carStopsList(g, car));
+  const rows = [];
+  for (let f = g.top; f >= 1; f--) {
+    const F = g.floors[f - 1];
+    const biz = f === 1 ? null : bizOf(F);
+    const on = set.has(f);
+    rows.push(
+      `<button type="button" class="stop-floor${on ? ' on' : ''}" data-floor="${f}" aria-pressed="${on}">` +
+        `<span class="sf-ico">${f === 1 ? '<b class="sf-lobby">1F</b>' : bizSvg(biz, 17)}</span>` +
+        `<span class="sf-txt"><b>${f === 1 ? '大厅 1F' : `${f}F`}</b><small>${f === 1 ? '出入口 · 大厅' : FLOOR_BIZ[biz].name}</small></span>` +
+        `<em class="sf-state">${on ? '停' : '跳'}</em>` +
+        `</button>`,
+    );
+  }
+  ui.stopsGrid.innerHTML = rows.join('');
+  // 默认把当前轿厢所在楼层滚进可见区域
+  ui.stopsGrid.querySelectorAll('.stop-floor').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const sc = ui.stopsGrid.scrollTop;
+      toggleCarStop(g, car.id, Number(btn.dataset.floor));
+      audio.sfx('ui');
+      refreshStopsPanel(sc);
+    });
+  });
+  if (keepScroll != null) {
+    ui.stopsGrid.scrollTop = keepScroll;
+  } else {
+    // 初次打开：把当前轿厢所在楼层滚进可见区域
+    const target = ui.stopsGrid.querySelector(`.stop-floor[data-floor="${Math.max(1, Math.round(car.pos))}"]`);
+    if (target && typeof target.offsetTop === 'number') {
+      const rowH = Math.max(30, target.offsetHeight || 34);
+      ui.stopsGrid.scrollTop = Math.max(0, target.offsetTop - rowH * 2.5);
+    }
+  }
+}
+
+function presetMatches(g, car, key) {
+  const list = carStopsList(g, car);
+  const all = carStopsAll(car);
+  if (key === 'all') return all;
+  if (all) return false;
+  const want = [];
+  if (key === 'clear') return list.length === 0;
+  if (key === 'odd') for (let f = 1; f <= g.top; f += 2) want.push(f);
+  else if (key === 'even') for (let f = 2; f <= g.top; f += 2) want.push(f);
+  else if (key === 'low' || key === 'mid' || key === 'high') {
+    const r = zoneRange(g, key);
+    for (let f = r.lo; f <= r.hi; f++) want.push(f);
+  } else return false;
+  return want.length === list.length && want.every((f, i) => f === list[i]);
+}
+
+function refreshStopsPanel(scrollTop = null) {
+  buildStopsPanel(scrollTop);
+  syncUI();
+  render();
+  if (game.phase !== 'over') saveSnapshotNow();
+}
+
+function openStopsPanel(carId = selectedCarId) {
+  if (!game || game.phase === 'over') return false;
+  const car = game.cars.find((c) => c.id === carId) || game.cars.find((c) => c.id === selectedCarId) || game.cars[0];
+  if (!car) return false;
+  selectedCarId = car.id;
+  stopsCarId = car.id;
+  if (game.phase === 'playing') {
+    stopsWasPlaying = true;
+    pause(game);
+    dragState = null;
+    activePointer = null;
+    pinch = null;
+    pointers = new Map();
+    saveSnapshotNow();
+  } else {
+    stopsWasPlaying = false;
+  }
+  buildStopsPanel(null);
+  ui.stops.hidden = false;
+  syncUI();
+  render();
+  return true;
+}
+
+function closeStopsPanel() {
+  if (ui.stops.hidden) return;
+  ui.stops.hidden = true;
+  stopsCarId = null;
+  if (stopsWasPlaying && game.phase === 'paused') {
+    resume(game);
+    audio.sfx('gameResume');
+  }
+  stopsWasPlaying = false;
+  saveSnapshotNow();
+  syncUI();
+  render();
+}
+
+// ---------- 玩法说明 ----------
+
+function openHelp() {
+  if (game.phase === 'playing') {
+    helpWasPlaying = true;
+    pause(game);
+    dragState = null;
+    activePointer = null;
+    pinch = null;
+    pointers = new Map();
+    saveSnapshotNow();
+  } else {
+    helpWasPlaying = false;
+  }
+  ui.help.hidden = false;
+  syncUI();
+}
+
+function closeHelp() {
+  ui.help.hidden = true;
+  if (helpWasPlaying && game.phase === 'paused') {
+    resume(game);
+    audio.sfx('gameResume');
+  }
+  helpWasPlaying = false;
+  syncUI();
+  render();
+  // 若存在自动存档，首次/再次进入时弹出基地，提供「继续上次对局」
+  if (loadSnapshotValid() && ui.hub.hidden) openHub();
+}
+
+ui.btnPause.addEventListener('click', togglePause);
+ui.btnSpeed.addEventListener('click', cycleSpeed);
+ui.btnHelp.addEventListener('click', openHelp);
+ui.btnBase.addEventListener('click', openHub);
+ui.btnHelpClose.addEventListener('click', closeHelp);
+ui.btnResume.addEventListener('click', () => {
+  resume(game);
+  audio.sfx('gameResume');
+  syncUI();
+  render();
+});
+ui.btnRestart2.addEventListener('click', () => restartGame());
+ui.btnRetry.addEventListener('click', () => restartGame());
+ui.btnDaily.addEventListener('click', () => restartGame('daily'));
+ui.btnHub.addEventListener('click', openHub);
+ui.btnZoomIn.addEventListener('click', () => zoomStep(GEO.ZOOM_STEP));
+ui.btnZoomOut.addEventListener('click', () => zoomStep(1 / GEO.ZOOM_STEP));
+ui.btnStops.addEventListener('click', () => {
+  if (game.phase !== 'playing') return;
+  openStopsPanel(selectedCarId);
+});
+ui.btnStopsClose.addEventListener('click', closeStopsPanel);
+ui.btnStart.addEventListener('click', () => startFromHub(''));
+ui.btnHubDaily.addEventListener('click', () => startFromHub('daily'));
+ui.btnResumeSave.addEventListener('click', resumeSaveFromHub);
+ui.btnHubStats.addEventListener('click', openStats);
+ui.btnHubClose.addEventListener('click', () => closeHub(true));
+ui.btnStatsClose.addEventListener('click', () => {
+  ui.stats.hidden = true;
+});
+ui.btnBuy.addEventListener('click', () => {
+  if (game.phase !== 'playing') return;
+  const r = buyCar(game);
+  if (r.ok) hintDismissed = true;
+  else audio.sfx('deny');
+  drainEvents();
+  advanceFx(0);
+  syncUI();
+  render();
+});
+
+window.addEventListener('resize', () => {
+  layout();
+  render();
+});
+
+window.addEventListener('pagehide', () => {
+  if (game && game.phase !== 'over') saveSnapshotNow();
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && game && game.phase !== 'over') saveSnapshotNow();
+});
 
 // ---------- 声音开关（localStorage: elevator-sim-sound-v1） ----------
 
@@ -3520,65 +6389,12 @@ function pickUpgrade(i) {
     advanceFx(0);
     upgradeKey = '';
     updateCamera(0.016);
+    saveSnapshotNow();
     syncUI();
     render();
   }
   return ok;
 }
-
-function openHelp() {
-  if (game.phase === 'playing') {
-    helpWasPlaying = true;
-    pause(game);
-    dragState = null;
-    activePointer = null;
-  } else {
-    helpWasPlaying = false;
-  }
-  ui.help.hidden = false;
-  syncUI();
-}
-
-function closeHelp() {
-  ui.help.hidden = true;
-  if (helpWasPlaying && game.phase === 'paused') {
-    resume(game);
-    audio.sfx('gameResume');
-  }
-  helpWasPlaying = false;
-  syncUI();
-  render();
-}
-
-ui.btnPause.addEventListener('click', togglePause);
-ui.btnSpeed.addEventListener('click', cycleSpeed);
-ui.btnRestart.addEventListener('click', () => restartGame());
-ui.btnHelp.addEventListener('click', openHelp);
-ui.btnHelpClose.addEventListener('click', closeHelp);
-ui.btnResume.addEventListener('click', () => {
-  resume(game);
-  audio.sfx('gameResume');
-  syncUI();
-  render();
-});
-ui.btnRestart2.addEventListener('click', () => restartGame());
-ui.btnRetry.addEventListener('click', () => restartGame());
-ui.btnDaily.addEventListener('click', () => restartGame('daily'));
-ui.btnBuy.addEventListener('click', () => {
-  if (game.phase !== 'playing') return;
-  const r = buyCar(game);
-  if (r.ok) hintDismissed = true;
-  else audio.sfx('deny');
-  drainEvents();
-  advanceFx(0);
-  syncUI();
-  render();
-});
-
-window.addEventListener('resize', () => {
-  layout();
-  render();
-});
 
 // ---------- 事件 → 视觉反馈（飘字 / 波纹） ----------
 
@@ -3611,22 +6427,28 @@ function drainEvents() {
       if (e.type === 'delivered') {
         const pt = carPointOf(e.carId);
         const x = pt ? pt.x : shaftXOf(1);
-        const y = pt ? pt.y - 22 : depthToScreen(floorCenter(e.floor), cam) - 22;
-        addFloat(x, y, e.bonus ? `+1 连击×${e.combo}` : '+1', e.bonus ? '#c9861a' : '#2f9e5b', e.bonus ? 15 : 14, e.bonus ? 1.05 : 0.8);
+        const y = pt ? pt.y - 22 : depthToScreen(floorCenter(e.floor, game.zoom || 1), cam) - 22;
+        addFloat(x, y, e.bonus ? `+1 连击×${e.combo}` : e.vip ? '+2 贵宾' : '+1', e.bonus ? '#c9861a' : e.vip ? '#1f5fb8' : '#2f9e5b', e.bonus ? 15 : 14, e.bonus ? 1.05 : 0.8);
         if (pt) addRing(pt.x, pt.y, '#2f9e5b', 9, 27, 0.42);
+        audio.sfx('deliver', { combo: e.combo, bonus: e.bonus });
+      } else if (e.type === 'stairs') {
+        const y = depthToScreen(floorCenter(e.floor, game.zoom || 1), cam);
+        addFloat(326, y - 6, `楼梯 +1`, '#5a636e', 11.5, 0.8);
         audio.sfx('deliver', { combo: e.combo, bonus: e.bonus });
       } else if (e.type === 'exchange') {
         const pt = carPointOf(e.carId);
         if (pt) addRing(pt.x, pt.y, 'rgba(32, 36, 42, 0.55)', 12, 25, 0.3);
       } else if (e.type === 'angry') {
-        const y = depthToScreen(floorCenter(e.floor), cam);
+        const y = depthToScreen(floorCenter(e.floor, game.zoom || 1), cam);
         addRing(330, y, '#d23b2f', 10, 36, 0.6);
         addFloat(330, y - 12, '愤怒离开', '#d23b2f', 12, 1.05);
         audio.sfx('angry');
       } else if (e.type === 'wave') {
-        const y = depthToScreen(floorCenter(e.floor), cam);
+        const y = depthToScreen(floorCenter(e.floor, game.zoom || 1), cam);
         addRing(330, y, '#e8741c', 10, 40, 0.7);
         addFloat(330, y - 2, `急客 ×${e.n}`, '#c25a0c', 13, 1.3);
+        audio.sfx('wave');
+      } else if (e.type === 'bizPeak') {
         audio.sfx('wave');
       } else if (e.type === 'floors') {
         addFloat(GEO.W / 2, GEO.VIEW_TOP + 82, `大楼加高 +${e.count} 层`, '#1d5fc4', 16, 1.8);
@@ -3634,12 +6456,12 @@ function drainEvents() {
         audio.sfx('build');
       } else if (e.type === 'carAdded') {
         const x = shaftXOf(e.shaftId);
-        const y = depthToScreen(floorCenter(e.floor), cam);
+        const y = depthToScreen(floorCenter(e.floor, game.zoom || 1), cam);
         addFloat(x, y - 24, `新轿厢 ${e.carId} 号`, '#1d5fc4', 13, 1.3);
         audio.sfx('build');
       } else if (e.type === 'carMoved') {
         const x = shaftXOf(e.to);
-        const y = depthToScreen(floorCenter(e.floor), cam);
+        const y = depthToScreen(floorCenter(e.floor, game.zoom || 1), cam);
         addRing(x, y, '#1d5fc4', 12, 34, 0.5);
         addFloat(x, y - 24, `→ ${e.to} 号井道`, '#1d5fc4', 12.5, 1.0);
         audio.sfx('carMove');
@@ -3651,6 +6473,12 @@ function drainEvents() {
         addRing(e.x, GEO.VIEW_TOP + 42, '#1d5fc4', 14, 44, 0.7);
         addFloat(e.x, GEO.VIEW_TOP + 68, `新井道 ${e.shaftId} 号`, '#1d5fc4', 13, 1.4);
         audio.sfx('build');
+      } else if (e.type === 'carStops') {
+        if (!e.silent) audio.sfx('ui');
+      } else if (e.type === 'zone') {
+        addRing(shaftXOf(e.shaftId), GEO.VIEW_TOP + 42, e.zone === 'all' ? '#5a636e' : '#1f5fb8', 12, 38, 0.55);
+        addFloat(shaftXOf(e.shaftId), GEO.VIEW_TOP + 70, `${ZONE_NAMES[e.zone]}`, '#1f5fb8', 12.5, 1.2);
+        audio.sfx('zone');
       } else if (e.type === 'express') {
         const pt = carPointOf(e.carId);
         if (pt) {
@@ -3660,6 +6488,7 @@ function drainEvents() {
         audio.sfx('express');
       } else if (e.type === 'upgradeOpen') {
         audio.sfx('upgradeOpen');
+        saveSnapshotNow();
       } else if (e.type === 'upgrade') {
         audio.sfx('upgradePick');
       } else if (e.type === 'bought') {
@@ -3698,6 +6527,7 @@ function advanceFx(dt) {
 
 function autoFocusDepth() {
   if (!game) return null;
+  const z = game.zoom || 1;
   let bestFloor = null;
   let bestScore = 0;
   for (const F of game.floors) {
@@ -3712,15 +6542,16 @@ function autoFocusDepth() {
     const cur = game.floors[focusFloor - 1];
     if (cur) {
       const u = floorUrgency(game, cur);
-      if ((u.waiting > 0 || u.crowd > 0.02) && u.score >= bestScore - 0.2) return floorCenter(focusFloor);
+      if ((u.waiting > 0 || u.crowd > 0.02) && u.score >= bestScore - 0.2) return floorCenter(focusFloor, z);
     }
   }
   focusFloor = bestFloor ? bestFloor.i : null;
-  return bestFloor ? floorCenter(bestFloor.i) : null;
+  return bestFloor ? floorCenter(bestFloor.i, z) : null;
 }
 
 function updateCamera(dt) {
   const mc = maxCam(game);
+  cam = Math.max(0, Math.min(mc, cam));
   const manual = game.phase === 'playing' && game.time < userCamUntil;
   let target = camTarget;
   if (!manual) {
@@ -3746,7 +6577,7 @@ function updateCamera(dt) {
 function buildUpgrade() {
   const g = game;
   ui.upgradeTitle.textContent = `第 ${g.upgradesTaken} 次升级`;
-  ui.upgradeSub.textContent = `已送达 ${g.delivered} 位 · 大楼 ${g.top} 层 · 挑一项，继续运营`;
+  ui.upgradeSub.textContent = `${BUILDINGS[g.building].name} · 已送达 ${g.delivered} 位 · 大楼 ${g.top} 层 · 挑一项，继续运营`;
   ui.upgradeOptions.innerHTML = '';
   g.pendingUpgrades.forEach((opt, i) => {
     const btn = document.createElement('button');
@@ -3765,11 +6596,15 @@ function buildUpgrade() {
 
 function syncUI() {
   const g = game;
+  if (!g) return;
+  if (g.phase === 'over') recordRunIfNeeded();
   const phase = g.phase;
   app.dataset.phase = phase;
   app.dataset.paused = phase === 'paused' ? 'true' : 'false';
   app.dataset.speed = String(SPEEDS[speedIdx]);
   app.dataset.upgrades = String(g.upgradesTaken);
+  app.dataset.building = g.building || 'classic';
+  app.dataset.zoom = String(g.zoom || 1);
 
   if (ui.delivered.textContent !== String(g.delivered)) {
     ui.delivered.textContent = String(g.delivered);
@@ -3792,13 +6627,16 @@ function syncUI() {
   }
   ui.shafts.textContent = String(g.shafts.length);
 
-  // 时段胶囊
+  // 时段胶囊 + 当前业态作息
   const ph = trafficPhase(g);
   ui.phasePill.dataset.phase = ph.key;
-  ui.phasePill.textContent = `${ph.name} ${Math.ceil(ph.remain)}s`;
+  const peaks = activeBizPeaks(g);
+  ui.phasePill.textContent = `${peaks.length ? peaks[peaks.length - 1].name : ph.name} ${Math.ceil(ph.remain)}s`;
 
   // 资源与加开轿厢
-  ui.dockInfo.textContent = `${g.shafts.length} 井道 · ${g.cars.length} 轿厢 · 容量 ${g.carCap}${g.speedMult > 1.0001 ? ` · ×${g.speedMult.toFixed(2)}` : ''}`;
+  const B = BUILDINGS[g.building] || BUILDINGS.classic;
+  ui.dockInfo.textContent = `${B.name} · ${g.shafts.length}井 ${g.cars.length}轿 · 容${g.carCap}${g.speedMult > 1.0001 ? ` · ×${g.speedMult.toFixed(2)}` : ''}`;
+  ui.dockInfo.title = ui.dockInfo.textContent;
   const cost = carCost(g);
   const room = canPlaceCar(g);
   ui.buyCost.textContent = String(cost);
@@ -3821,7 +6659,7 @@ function syncUI() {
   ui.upgradeCount.textContent = `已升级 ${g.upgradesTaken} 次`;
 
   // 提示条
-  ui.hint.classList.toggle('show', phase === 'playing' && !hintDismissed && g.time < 14 && ui.help.hidden && !g.toast);
+  ui.hint.classList.toggle('show', phase === 'playing' && !hintDismissed && g.time < 14 && ui.help.hidden && !g.toast && ui.hub.hidden);
 
   // 消息
   if (g.toast) {
@@ -3839,6 +6677,10 @@ function syncUI() {
   }
   ui.btnPause.textContent = phase === 'paused' ? '继续' : '暂停';
   ui.btnPause.disabled = !(phase === 'playing' || phase === 'paused');
+  ui.btnZoomIn.disabled = !(phase === 'playing') || (g.zoom || 1) >= GEO.MAX_ZOOM - 1e-6;
+  ui.btnZoomOut.disabled = !(phase === 'playing') || (g.zoom || 1) <= GEO.MIN_ZOOM + 1e-6;
+  ui.btnStops.disabled = !(phase === 'playing');
+  ui.btnStops.title = `设置 ${selectedCarId} 号轿厢的停靠楼层（${carStopsSummary(g, g.cars.find((c) => c.id === selectedCarId) || g.cars[0])}）`;
 
   // 弹窗
   ui.upgrade.hidden = phase !== 'upgrade';
@@ -3851,32 +6693,41 @@ function syncUI() {
   } else {
     upgradeKey = '';
   }
-  ui.paused.hidden = phase !== 'paused' || !ui.help.hidden;
-  ui.over.hidden = phase !== 'over';
+  ui.paused.hidden = phase !== 'paused' || !ui.help.hidden || !ui.hub.hidden || !ui.stops.hidden;
+  ui.over.hidden = phase !== 'over' || !ui.hub.hidden || !ui.stops.hidden;
   if (phase === 'over') {
     ui.overScore.textContent = String(g.delivered);
     ui.overTime.textContent = formatTime(g.time);
     ui.overBest.textContent = String(g.best);
     ui.overNew.hidden = !g.newBest;
     if (g.failReason === 'lobby') {
-      ui.overEyebrow.textContent = '大楼瘫痪 · 大厅超员';
+      ui.overEyebrow.textContent = `${B.name} · 大厅超员`;
       ui.overTitle.textContent = '大厅挤爆了';
     } else {
-      ui.overEyebrow.textContent = '大楼瘫痪 · 楼层拥挤';
+      ui.overEyebrow.textContent = `${B.name} · 楼层拥挤`;
       ui.overTitle.textContent = `${g.failFloor ?? '?'} 层挤爆了`;
     }
+    const dailyNote = g.daily ? ` · 每日挑战 ${g.dailyDate || ''} 今日最佳 ${profile.daily.best[g.dailyDate || todayDateString()] || g.delivered}` : '';
     ui.overDetail.textContent =
-      `坚持 ${formatTime(g.time)} · 送达 ${g.delivered} 位 · 大楼 ${g.top} 层${g.daily ? ' · 每日挑战' : ''}\n` +
-      `最高连击 ×${g.bestCombo} · 愤怒离开 ${g.angryTotal} 位 · 升级 ${g.upgradesTaken} 次`;
-  }
-  if (g.best > best) {
-    best = g.best;
-    saveBest(best);
+      `坚持 ${formatTime(g.time)} · 送达 ${g.delivered} 位 · 大楼 ${g.top} 层\n` +
+      `最高连击 ×${g.bestCombo} · 愤怒离开 ${g.angryTotal} 位 · 升级 ${g.upgradesTaken} 次\n` +
+      `分区送达 ${g.zoneDelivered || 0} · 楼梯分流 ${g.stairsDelivered || 0} · 连续 ${profile.daily.streak} 天${dailyNote}`;
+    const notes = [];
+    if (lastUnlocks) {
+      if (lastUnlocks.newAchievements.length) {
+        notes.push('新成就：' + lastUnlocks.newAchievements.map((id) => ACHIEVEMENTS.find((a) => a.id === id)?.title || id).join('、'));
+      }
+      if (lastUnlocks.newBuildings.length) notes.push('解锁楼宇：' + lastUnlocks.newBuildings.map((id) => BUILDINGS[id].name).join('、'));
+      if (lastUnlocks.newSkins.length) notes.push('解锁皮肤：' + lastUnlocks.newSkins.map((id) => SKINS.find((s) => s.id === id)?.name || id).join('、'));
+    }
+    ui.overAch.hidden = notes.length === 0;
+    if (notes.length) ui.overAch.textContent = notes.join(' · ');
   }
   app.dataset.floor = String(g.top);
   app.dataset.delivered = String(g.delivered);
   app.dataset.cars = String(g.cars.length);
   app.dataset.cam = cam.toFixed(1);
+  app.dataset.zoom = String(g.zoom || 1);
 }
 
 // ---------- 主循环 ----------
@@ -3902,6 +6753,12 @@ function frame(ts) {
   drainEvents();
   advanceFx(real);
   updateCamera(real);
+  // 运行/整备中自动快照（约每 1.5 秒写一次 localStorage）
+  const nowReal = Date.now();
+  if (game.phase !== 'over' && nowReal - lastSnapshotReal > 1500) {
+    lastSnapshotReal = nowReal;
+    saveSnapshotNow();
+  }
   render();
   syncUI();
   requestAnimationFrame(frame);
@@ -3931,6 +6788,18 @@ function upgradeClient(i) {
   return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
 }
 
+function boundaryClient(which) {
+  const floor = game.zones[which];
+  const y = depthToScreen(floorTop(floor, game.zoom || 1), cam);
+  return toClient(362, y);
+}
+
+function zoomClient(which) {
+  const id = which === 'out' ? 'btn-zoom-out' : 'btn-zoom-in';
+  const r = el(id).getBoundingClientRect();
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+}
+
 window.__lift = {
   get game() {
     return game;
@@ -3938,12 +6807,28 @@ window.__lift = {
   get audio() {
     return audio;
   },
-  newGame,
+  get profile() {
+    return profile;
+  },
+  get building() {
+    return currentBuilding;
+  },
+  bizTypes: BIZ_KEYS,
+  intents: INTENT_KEYS,
+  floorBiz: FLOOR_BIZ,
+  drawnBiz() {
+    return lastDrawnBiz();
+  },
+  newGame(kind = '', building = 'classic') {
+    newGame(kind, building);
+  },
   advance,
   chooseUpgrade(i) {
     return pickUpgrade(i);
   },
   upgradeClient,
+  boundaryClient,
+  zoomClient,
   carClient(id) {
     const car = game.cars.find((c) => c.id === id);
     if (!car) return null;
@@ -3968,7 +6853,16 @@ window.__lift = {
   },
   dragInfo() {
     if (!dragState) return null;
-    return { mode: dragState.mode, carId: dragState.carId ?? null, shaftId: dragState.shaftId ?? null, moved: !!dragState.moved, targetShaftId: dragState.targetShaftId ?? null, targetValid: !!dragState.targetValid };
+    return {
+      mode: dragState.mode,
+      carId: dragState.carId ?? null,
+      shaftId: dragState.shaftId ?? null,
+      which: dragState.which ?? null,
+      floor: dragState.floor ?? null,
+      moved: !!dragState.moved,
+      targetShaftId: dragState.targetShaftId ?? null,
+      targetValid: !!dragState.targetValid,
+    };
   },
   setSpeed(n) {
     const i = SPEEDS.indexOf(n);
@@ -3979,13 +6873,77 @@ window.__lift = {
   togglePause,
   openHelp,
   closeHelp,
+  openHub,
+  closeHub,
+  openStats,
+  openStopsPanel(carId) {
+    return openStopsPanel(carId == null ? selectedCarId : carId);
+  },
+  closeStopsPanel,
+  stopsInfo(carId) {
+    const car = game.cars.find((c) => c.id === (carId == null ? selectedCarId : carId));
+    if (!car) return null;
+    return { carId: car.id, stops: car.stops ? [...car.stops] : null, list: carStopsList(game, car), all: carStopsAll(car), summary: carStopsSummary(game, car) };
+  },
+  selectBuilding(id) {
+    if (!BUILDINGS[id]) return false;
+    if (!buildingUnlocked(profile, id)) return false;
+    selectedBuilding = id;
+    refreshHub();
+    return true;
+  },
+  startBuilding(id, kind = '') {
+    if (!BUILDINGS[id] || !buildingUnlocked(profile, id)) return false;
+    selectedBuilding = id;
+    newGame(kind, id);
+    return true;
+  },
+  resumeSave() {
+    return restoreFromSnapshot();
+  },
+  saveSnapshot() {
+    return saveSnapshotNow();
+  },
+  snapshotInfo() {
+    const raw = loadSnapshotRaw();
+    if (!raw) return null;
+    return { savedAt: raw.savedAt, building: raw.game?.building, time: raw.game?.time, delivered: raw.game?.delivered, top: raw.game?.top, phase: raw.game?.phase };
+  },
+  dailyInfo() {
+    const today = todayDateString();
+    return { today, seed: dailySeedFromDate(today), best: profile.daily.best[today] || 0, streak: profile.daily.streak, lastDate: profile.daily.lastDate, recent: { ...profile.daily.best } };
+  },
+  grantTestProgress(totalDelivered, patch = {}) {
+    // 仅用于自动化验收构造档案（不改动对局规则）
+    if (Number.isFinite(totalDelivered)) profile.totalDelivered = Math.max(profile.totalDelivered, totalDelivered);
+    if (patch.seenBuildings) profile.seenBuildings = [...new Set([...profile.seenBuildings, ...patch.seenBuildings])];
+    saveProfile(profile);
+    refreshHub();
+    return profile;
+  },
+  zoomIn() {
+    return zoomStep(GEO.ZOOM_STEP);
+  },
+  zoomOut() {
+    return zoomStep(1 / GEO.ZOOM_STEP);
+  },
   render,
   syncUI,
   get cam() {
     return cam;
   },
   get view() {
-    return { scale: viewScale, dpr: pxRatio, cam, camTarget, userCamUntil, maxCam: maxCam(game) };
+    return {
+      scale: viewScale,
+      dpr: pxRatio,
+      cam,
+      camTarget,
+      userCamUntil,
+      maxCam: maxCam(game),
+      zoom: game.zoom || 1,
+      minZoom: GEO.MIN_ZOOM,
+      maxZoom: GEO.MAX_ZOOM,
+    };
   },
 };
 
@@ -3993,18 +6951,24 @@ window.__lift = {
 
 audio.installUnlock();
 syncSoundButton();
-newGame();
-render();
-syncUI();
-requestAnimationFrame(frame);
+applySkinUI();
+renderLegends();
+const bootSnap = loadSnapshotValid();
+newGame('', 'classic', { keepSnapshot: true });
+let firstHelp = false;
 try {
   if (!localStorage.getItem(HELP_KEY)) {
     localStorage.setItem(HELP_KEY, '1');
-    openHelp();
+    firstHelp = true;
   }
 } catch {
   /* 忽略隐私模式 */
 }
+if (firstHelp) openHelp();
+else if (bootSnap) openHub();
+render();
+syncUI();
+requestAnimationFrame(frame);
 
 })();
 </script>

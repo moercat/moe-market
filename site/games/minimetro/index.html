@@ -640,6 +640,843 @@ button.ghost:hover {
 .rules li { margin-bottom: 5px; }
 .rules b { color: var(--ink); }
 .result dl div + div { margin-top: 4px; }
+
+/* ---------- 1.3.0：城市选择 / 每日 / 统计 ---------- */
+
+#home { z-index: 30; }
+#daily, #stats { z-index: 32; }
+#help { z-index: 40; }
+#paused { z-index: 22; }
+#over { z-index: 24; }
+
+.card-wide {
+  width: min(760px, 100%);
+}
+
+.home-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.home-tally {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.home-tally b {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.city-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 10px 0 4px;
+}
+
+.city-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 var(--ink);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+}
+
+.city-card:hover:not(:disabled),
+.city-card:focus-visible {
+  background: #fffdf6;
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0 var(--ink);
+  outline: none;
+}
+
+.city-card:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.city-card.locked {
+  border-style: dashed;
+  border-color: var(--ink-soft);
+  background: transparent;
+  box-shadow: none;
+  opacity: 0.62;
+  cursor: not-allowed;
+}
+
+.city-name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.city-tag {
+  flex: none;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper-card);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.city-card.locked .city-tag {
+  background: var(--ink-soft);
+}
+
+.city-desc {
+  font-size: 11.5px;
+  line-height: 1.38;
+  color: var(--ink-soft);
+}
+
+.city-rule {
+  font-size: 11px;
+  line-height: 1.35;
+  font-weight: 700;
+}
+
+.city-foot {
+  margin-top: auto;
+  padding-top: 5px;
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--ink-soft);
+}
+
+.city-best {
+  color: var(--good);
+  font-size: 13px;
+}
+
+.city-card.locked .city-foot {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.home-actions {
+  margin-top: 12px;
+}
+
+.daily-meta {
+  margin: 0 0 10px;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.daily-meta b {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.daily-history {
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  padding: 6px 10px;
+  font-size: 12px;
+  max-height: 190px;
+  overflow: auto;
+  background: var(--paper);
+}
+
+.daily-row {
+  display: grid;
+  grid-template-columns: 1.15fr 1.6fr 0.6fr 0.45fr;
+  gap: 6px;
+  align-items: center;
+  padding: 5px 2px;
+  border-bottom: 1px dashed var(--line);
+  font-variant-numeric: tabular-nums;
+}
+
+.daily-row:last-child {
+  border-bottom: none;
+}
+
+.daily-head {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+}
+
+.daily-row.today {
+  color: var(--good);
+  font-weight: 800;
+}
+
+.daily-empty {
+  margin: 8px 2px;
+  color: var(--ink-soft);
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0 8px;
+}
+
+.stat-box {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1.5px solid var(--ink);
+  border-radius: 12px;
+  background: var(--paper);
+}
+
+.stat-box span {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+}
+
+.stat-box b {
+  font-size: 20px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats-cities {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.stat-city {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+  font-size: 12px;
+}
+
+.stat-city.locked {
+  opacity: 0.55;
+}
+
+.stat-city span {
+  font-weight: 700;
+}
+
+.stat-city b {
+  margin-left: auto;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-city em {
+  font-style: normal;
+  font-size: 10.5px;
+  color: var(--ink-soft);
+}
+
+.ach-head {
+  margin: 0 0 5px;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.ach-head b {
+  color: var(--ink);
+}
+
+.ach-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  max-height: 232px;
+  overflow: auto;
+  padding-right: 2px;
+}
+
+.ach-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  opacity: 0.5;
+}
+
+.ach-item.unlocked {
+  opacity: 1;
+  border-color: var(--ink);
+  background: #fffdf6;
+}
+
+.ach-icon {
+  flex: none;
+  font-size: 17px;
+  line-height: 1;
+}
+
+.ach-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.ach-text b {
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.ach-text small {
+  font-size: 10px;
+  line-height: 1.25;
+  color: var(--ink-soft);
+}
+
+.ach-mark {
+  flex: none;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--ink-soft);
+}
+
+.ach-item.unlocked .ach-mark {
+  color: var(--good);
+}
+
+.over-ach {
+  margin: 8px 0 0;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(47, 158, 91, 0.12);
+  color: #1e6e3e;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.icon-btn.light-btn {
+  background: var(--paper-card);
+  color: var(--ink);
+}
+
+@media (max-width: 560px) {
+  .city-list {
+    grid-template-columns: 1fr;
+  }
+
+  .city-card {
+    padding: 9px 10px;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stats-cities {
+    grid-template-columns: 1fr;
+  }
+
+  .ach-list {
+    grid-template-columns: 1fr;
+    max-height: 220px;
+  }
+
+  .home-head {
+    display: block;
+  }
+}
+
+@media (max-height: 520px) {
+  .card {
+    padding: 14px 18px 12px;
+  }
+
+  .card h2 {
+    font-size: 22px;
+    margin: 4px 0 2px;
+  }
+
+  .card .sub {
+    margin: 4px 0 10px;
+    font-size: 12.5px;
+  }
+
+  .city-list {
+    gap: 8px;
+    margin: 6px 0 2px;
+  }
+
+  .city-card {
+    padding: 8px 10px;
+    gap: 3px;
+  }
+
+  .city-name {
+    font-size: 15px;
+  }
+
+  .city-desc {
+    font-size: 11px;
+  }
+
+  .home-actions {
+    margin-top: 8px;
+  }
+
+  .stats-grid {
+    margin: 6px 0;
+  }
+
+  .stat-box {
+    padding: 5px 8px;
+  }
+
+  .stat-box b {
+    font-size: 17px;
+  }
+
+  .ach-list {
+    max-height: 104px;
+  }
+
+  .daily-history {
+    max-height: 104px;
+  }
+}
+
+/* ---------- 1.3.0 主题 / 插画 / 徽章 ---------- */
+
+#app {
+  --accent: #20242a;
+}
+
+#app[data-city="harbor"] {
+  --accent: #1f74c8;
+  --paper: #eaf2f4;
+  --paper-card: #f7fbfc;
+  --ink: #152b35;
+  --ink-soft: #50707c;
+}
+
+#app[data-city="oldtown"] {
+  --accent: #8a5a36;
+  --paper: #f1e7d8;
+  --paper-card: #fcf6ec;
+  --ink: #2a211c;
+  --ink-soft: #6d5b4d;
+}
+
+.week-track i {
+  background: var(--accent);
+}
+
+.icon-btn {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.icon-btn.light-btn {
+  background: var(--paper-card);
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.icon-btn.light-btn.active {
+  background: #0f7f9a;
+  color: #fff;
+  border-color: #0f7f9a;
+}
+
+.score .label {
+  color: var(--ink-soft);
+}
+
+.goal-inline {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(251, 250, 245, 0.72);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.goal-inline.done {
+  color: #fff;
+  background: var(--good);
+  border-color: var(--good);
+}
+
+.home-road {
+  margin: 2px 0 8px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+
+.city-art {
+  display: block;
+  width: 100%;
+  height: 46px;
+  margin: 2px 0 3px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #f6f3e9;
+}
+
+.city-art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.card-home,
+.card-daily,
+.card-stats {
+  border-top-width: 6px;
+}
+
+.card-daily {
+  border-top-color: #1f74c8;
+}
+
+.card-stats {
+  border-top-color: #2f9e5b;
+}
+
+.daily-goal {
+  margin: 0 0 8px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(31, 116, 200, 0.28);
+  background: #e8f3f8;
+  color: #1f5f86;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.daily-goal b {
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-box {
+  position: relative;
+  padding: 8px 10px 8px 38px;
+}
+
+.stat-ic {
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px;
+  height: 20px;
+  display: block;
+  line-height: 0;
+}
+
+.stat-ic svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.stat-box:nth-child(1) .stat-ic {
+  color: #2f9e5b;
+}
+
+.stat-box:nth-child(2) .stat-ic {
+  color: #1f74c8;
+}
+
+.stat-box:nth-child(3) .stat-ic {
+  color: #8a5a36;
+}
+
+.stat-box:nth-child(4) .stat-ic {
+  color: #d9531e;
+}
+
+.stat-city {
+  align-items: center;
+  gap: 7px;
+}
+
+.stat-city-emblem {
+  flex: none;
+  display: block;
+  width: 38px;
+  height: 22px;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+
+.stat-city-emblem svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.stat-city-name {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.stat-city-name em {
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.stat-city b {
+  margin-left: auto;
+}
+
+.ach-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  line-height: 0;
+  color: var(--ink-soft);
+}
+
+.ach-icon svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ach-item.unlocked .ach-icon {
+  color: var(--badge, var(--good));
+}
+
+@media (max-height: 520px) {
+  .city-art {
+    height: 32px;
+    margin: 1px 0 2px;
+  }
+
+  .home-road {
+    margin: 0 0 4px;
+    font-size: 10.5px;
+    line-height: 1.3;
+  }
+
+  .stat-box {
+    padding: 5px 8px 5px 34px;
+  }
+
+  .stat-ic {
+    left: 8px;
+    width: 18px;
+    height: 18px;
+  }
+
+  .stat-ic svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+/* 矮横屏（667×360 / 844×390）首页完整展示三张卡与按钮，不靠内部滚动 */
+@media (max-height: 420px) {
+  .card {
+    padding: 10px 14px 10px;
+  }
+
+  .card-home .eyebrow {
+    font-size: 10px;
+    margin-bottom: 1px;
+  }
+
+  .card h2 {
+    font-size: 20px;
+  }
+
+  .home-road {
+    margin: 0 0 4px;
+    font-size: 10px;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .city-list {
+    gap: 7px;
+    margin: 4px 0 2px;
+  }
+
+  .city-card {
+    padding: 6px 8px;
+    gap: 2px;
+  }
+
+  .city-art {
+    height: 26px;
+    margin: 0 0 1px;
+  }
+
+  .city-name {
+    font-size: 14px;
+  }
+
+  .city-desc {
+    font-size: 10.2px;
+    line-height: 1.28;
+  }
+
+  .city-rule {
+    font-size: 10px;
+    line-height: 1.28;
+  }
+
+  .city-foot {
+    font-size: 10px;
+    padding-top: 2px;
+  }
+
+  .home-actions {
+    margin-top: 6px;
+    gap: 8px;
+  }
+
+  button.primary,
+  button.ghost {
+    padding: 7px 13px;
+    font-size: 13px;
+  }
+
+  kbd {
+    min-width: 22px;
+    height: 22px;
+    font-size: 11px;
+  }
+}
+
+/* 320 竖屏窄宽：压缩首页卡片，三张城市卡与操作按钮一屏可见 */
+@media (max-width: 380px) {
+  .card-home .eyebrow {
+    display: none;
+  }
+
+  .card-home h2 {
+    font-size: 21px;
+    margin: 2px 0;
+  }
+
+  .card-home .home-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .card-home .home-tally {
+    font-size: 10.5px;
+  }
+
+  .card-home .home-road {
+    margin: 0 0 5px;
+    font-size: 10.5px;
+    line-height: 1.3;
+    white-space: normal;
+  }
+
+  .card-home .city-list {
+    gap: 6px;
+    margin: 5px 0 2px;
+  }
+
+  .card-home .city-card {
+    padding: 6px 8px;
+    gap: 2px;
+  }
+
+  .card-home .city-art {
+    height: 26px;
+    margin: 0;
+  }
+
+  .card-home .city-name {
+    font-size: 14px;
+  }
+
+  .card-home .city-desc {
+    display: none;
+  }
+
+  .card-home .city-rule {
+    font-size: 10px;
+    line-height: 1.3;
+  }
+
+  .card-home .city-foot {
+    font-size: 10px;
+    padding-top: 2px;
+  }
+
+  .card-home .home-actions {
+    margin-top: 6px;
+    gap: 6px;
+  }
+
+  .card-home .home-actions button {
+    padding: 7px 11px;
+    font-size: 12.5px;
+  }
+
+  .card-home .home-actions kbd {
+    min-width: 20px;
+    height: 20px;
+    font-size: 10px;
+  }
+}
 </style>
 </head>
 <body>
@@ -649,26 +1486,77 @@ button.ghost:hover {
 
   <header class="hud">
     <section class="score" aria-label="运营成绩">
-      <span class="label">已送达乘客</span>
+      <span class="label"><span id="city-label">平原环流</span> · 已送达乘客</span>
       <div class="score-row">
         <strong id="stat-delivered" class="bump-target">0</strong>
         <span id="stat-week" class="week">第 1 周</span>
+        <span id="stat-goal" class="goal-inline">目标 0/120</span>
       </div>
     </section>
     <section class="chips" aria-label="线路与资源">
       <span class="chip"><i>线路</i><b id="chip-lines">0/3</b></span>
       <span class="chip"><i>列车</i><b id="chip-trains">0</b></span>
       <span class="chip optional"><i>车厢</i><b id="chip-carriages">0</b></span>
-      <span class="chip"><i>桥梁</i><b id="chip-bridges">0/3</b></span>
+      <span class="chip"><i id="chip-bridges-label">桥梁</i><b id="chip-bridges">0/3</b></span>
       <button id="btn-sound" class="icon-btn sound-btn" type="button" aria-label="静音" aria-pressed="false" title="静音">🔊</button>
-      <button id="btn-help" class="icon-btn" type="button" aria-label="玩法说明">?</button>
+      <button id="btn-speed" class="icon-btn light-btn" type="button" aria-label="切换 1× / 2× 速度" title="切换速度 (T)">1×</button>
+      <button id="btn-ferry" class="icon-btn light-btn ferry-btn" type="button" aria-label="切换轮渡航线模式" title="河港特色：横跨水域，不耗桥隧" hidden>⛴ 轮渡</button>
+      <button id="btn-undo" class="icon-btn light-btn" type="button" aria-label="撤销上一步改线" title="撤销上一步 (Z)" disabled>↶</button>
+      <button id="btn-help" class="icon-btn" type="button" aria-label="玩法图鉴" title="玩法图鉴">?</button>
       <button id="btn-pause" class="icon-btn" type="button" aria-label="暂停或继续">暂停</button>
       <button id="btn-restart" class="icon-btn" type="button" aria-label="重新开始">重开</button>
     </section>
   </header>
 
-  <p id="hint" class="hint">拖两个车站连线 · 拖端点延伸/改线 · 端点拖到线路另一端成环线 · 松手空白取下端点 · P 暂停</p>
+  <p id="hint" class="hint">拖两站连线 · 拖端点延伸（原线保留）· 拖线路中段到车站可插入（A-B→A-C-B）· 拖中间站到新站可加在旁边 · 端点拖到另一端成环线 · 空白处取下端点 · Z 撤销 · T 变速</p>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- 城市选择（首页） -->
+  <section id="home" class="modal home-modal">
+    <div class="card card-wide card-home">
+      <p class="eyebrow">模拟地铁 1.3.0 · 横屏极简调度</p>
+      <div class="home-head">
+        <h2>选择要运营的城市</h2>
+        <p class="home-tally">累计送达 <b id="home-total">0</b> 位 · 最佳 <b id="home-weeks">0</b> 周</p>
+      </div>
+      <p class="home-road">从单城地铁出发，未来将接入轻轨、轮渡、火车与飞机，成为多式联运的模拟城市。</p>
+      <div id="city-list" class="city-list"></div>
+      <div class="actions home-actions">
+        <button id="btn-daily-home" class="primary" type="button">每日挑战 <kbd>D</kbd></button>
+        <button id="btn-stats" class="ghost" type="button">统计与成就</button>
+        <button id="btn-help-home" class="ghost" type="button">玩法图鉴</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="daily" class="modal" hidden aria-labelledby="daily-title">
+    <div class="card card-daily">
+      <p class="eyebrow">每日挑战 · 固定日期种子</p>
+      <h2 id="daily-title">今日挑战</h2>
+      <p id="daily-desc" class="sub"></p>
+      <p class="daily-goal">今日客流目标：送达 <b id="daily-goal">100</b> 位</p>
+      <p class="daily-meta">连续 <b id="daily-streak">0</b> 天 · 种子 <b id="daily-seed">0</b> · 固定城市与变体，每日 0 点刷新</p>
+      <div id="daily-history" class="daily-history"></div>
+      <div class="actions">
+        <button id="btn-daily-start" class="primary" type="button">开始今日挑战 <kbd>D</kbd></button>
+        <button id="btn-daily-close" class="ghost" type="button">返回</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="stats" class="modal" hidden aria-labelledby="stats-title">
+    <div class="card card-wide card-stats">
+      <p class="eyebrow">运营档案</p>
+      <h2 id="stats-title">统计与成就</h2>
+      <div id="stats-summary" class="stats-grid"></div>
+      <div id="stats-cities" class="stats-cities"></div>
+      <p class="ach-head">成就 <b id="ach-count">0/16</b></p>
+      <div id="achievement-list" class="ach-list"></div>
+      <div class="actions">
+        <button id="btn-stats-close" class="primary" type="button">关闭</button>
+      </div>
+    </div>
+  </section>
 
   <section id="upgrade" class="modal" hidden aria-labelledby="upgrade-title">
     <div class="card">
@@ -681,15 +1569,23 @@ button.ghost:hover {
 
   <section id="help" class="modal" hidden aria-labelledby="help-title">
     <div class="card">
-      <p class="eyebrow">玩法说明</p>
+      <p class="eyebrow">玩法图鉴</p>
       <h2 id="help-title">怎么玩模拟地铁</h2>
       <ul class="rules">
-        <li><b>连线</b>：从任意车站拖到另一座车站即新建彩色线路（初始 3 条，周六升级可加）。</li>
-        <li><b>改线</b>：拖线路<b>端点</b>到新车站＝延伸；拖到空白处松手＝取下端点；把端点拖到线路另一端＝<b>闭合为环线</b>（列车单向循环，再拖出来即断开）。</li>
-        <li><b>乘客</b>：只在“线路经过目的形状”的列车上车，到同形状车站下车 +1。线路越多、换乘越顺，送得越快。</li>
-        <li><b>河流</b>：跨河线段占用桥梁额度，取下端点自动退还。</li>
-        <li><b>每周升级</b>：每 36 秒三选一：新线路 / 新车头 / 车厢 / 桥梁 / 站台扩容 / 列车提速。</li>
-        <li><b>失败</b>：车站候车超过上限（默认 6 人，站台扩容后更高）会累积红圈，走满即瘫痪。</li>
+        <li><b>连线</b>：从任意车站拖到另一座车站即新建彩色线路（初始 3 条，每周升级可加）。</li>
+        <li><b>改线</b>：拖线路<b>端点</b>到新车站＝延伸（拖拽中端点站保留可见，候选线路为 A-B-C）；拖到空白处松手＝取下端点（两站线拆完即删除）；把端点拖到线路另一端＝<b>闭合为环线</b>（列车单向循环，再拖出来即断开）。</li>
+        <li><b>插入中间站</b>：按住线路<b>中间的一段线</b>拖到某座未在该线上的车站 C＝把 C 插入两端之间（A-B → A-C-B）；按住线路上的<b>中间站</b>拖到新站＝把新站加在该站旁边。</li>
+        <li><b>撤销</b>：右上角 ↶ 或键盘 <b>Z</b> 撤销上一步改线，误删线路也能恢复。</li>
+        <li><b>乘客与目的</b>：每位乘客头顶的目的形状＝要去的目的站；新乘客出发时车站在上方弹出<b>目的形状/意图气泡</b>，候车队列按目的形状分组排列，形状越大越优先拥挤预警。只在“线路经过目的形状”的列车上车，到同形状站下车。</li>
+        <li><b>乘客类型</b>：<b style="color:#262b32">通勤客</b>（深色，耐心 34s，+1）；<b style="color:#1f74c8">游客</b>（蓝色带白点，耐心 52s，常去景点/商业，+1）；<b style="color:#d9531e">赶时间客</b>（橙红带闪电，耐心 20s，焦躁会加速拥挤，送达 +2）；<b style="color:#6b4bb8">大件客</b>（紫色大形状+行李方块，耐心 30s，上车占 2 个载客位，+1）。等待超过耐心的乘客出现红色虚线圈并加速拥挤累积（每人 +10%，上限 +120%）。</li>
+        <li><b>车站类型</b>：站体左下角徽标——<b>住宅站</b>（屋顶，发车 ×1.10，吸引 ×0.82）；<b>商业站</b>（店铺，发车 ×0.95，吸引 ×1.38）；<b>景点站</b>（星芒，发车 ×0.88，吸引 ×1.55，游客多去）；<b>枢纽站</b>（双箭头，两线以上经停发车 +15%，吸引 ×1.15）。</li>
+        <li><b>桥梁/桥隧</b>：跨河、穿山（旧城山体）或横跨港湾（河港水域）的线段各占用 1 次额度，取下端点自动退还；HUD 实时显示已用/总量，不足时连线预览变红并提示。</li>
+        <li><b>每周升级</b>（三选一）：新线路 / 新车头 / 车厢 / 桥梁 / 站台扩容 / 列车提速 / <b>换乘枢纽</b>（单站候车上限 +3）/ <b>快车</b>（单线速度 +20%）。</li>
+        <li><b>三座城市</b>：<b>平原环流</b>（草甸点阵、缓弯河，环线速度 +10%，初始 3 桥隧）；<b>河港</b>（蓝调海浪纹、斜穿大河+内陆港湾、桥隧 2/6，拥有 1 条<b>轮渡航线</b>：按 ⛴ 轮渡按钮后跨水域连线，不占桥隧、载客 8 人、速度 ×0.85，累计送达 150 解锁）；<b>旧城山城</b>（砖石纹理、S 河+两座山体，穿山与跨河耗隧道 3/8，站距 0.8×、稀有站 14 秒登场，累计送达 450 或解锁「六周奇迹」）。</li>
+        <li><b>今日客流目标</b>：每座城市与每日变体都有不同送达目标（平原 120 / 河港 100 / 旧城 90；每日变体 ±5～15），进度显示在分数旁，达成后提示并计入结算。</li>
+        <li><b>每日挑战</b>：每天固定日期种子、城市与变体（标准 / 通勤高峰 / 桥隧吃紧 / 稀有站潮 / 小站台 / 快车日），本地保存最近 7 天成绩与连续天数。</li>
+        <li><b>失败</b>：车站候车超过上限（默认 6 人；站台与换乘枢纽可提高）会累积醒目红圈，走满即瘫痪。</li>
+        <li><b>路线图</b>：1.3 已预留线路交通工具字段（地铁/轮渡已启用，河港有轮渡特色）；后续 1.4+ 规划轻轨、火车、飞机，逐步从单城地铁发展为多式联运的模拟城市。</li>
       </ul>
       <div class="actions"><button id="btn-help-close" class="primary" type="button">知道了</button></div>
     </div>
@@ -699,9 +1595,11 @@ button.ghost:hover {
     <div class="card card-small">
       <p class="eyebrow">暂停</p>
       <h2 id="paused-title">列车临时停靠</h2>
-      <p class="sub">线路和乘客都停在原地，等你回来。</p>
+      <p class="sub">线路和乘客都停在原地，等你回来。可按 T 切换 1× / 2× 速度。</p>
       <div class="actions">
         <button id="btn-resume" class="primary" type="button">继续运营 <kbd>P</kbd></button>
+        <button id="btn-pause-help" class="ghost" type="button">玩法图鉴</button>
+        <button id="btn-pause-cities" class="ghost" type="button">切换城市</button>
         <button id="btn-restart-2" class="ghost" type="button">重新开始 <kbd>R</kbd></button>
       </div>
     </div>
@@ -709,7 +1607,7 @@ button.ghost:hover {
 
   <section id="over" class="modal" hidden aria-labelledby="over-title">
     <div class="card card-small">
-      <p class="eyebrow">线路瘫痪</p>
+      <p class="eyebrow" id="over-eyebrow">线路瘫痪</p>
       <h2 id="over-title">有车站挤爆了</h2>
       <div class="result">
         <div class="result-main">
@@ -719,13 +1617,15 @@ button.ghost:hover {
         </div>
         <dl>
           <div><dt>本周送达</dt><dd id="over-week">0</dd></div>
-          <div><dt>最佳</dt><dd id="over-best">0</dd></div>
+          <div><dt>本城最佳</dt><dd id="over-best">0</dd></div>
         </dl>
       </div>
       <p id="over-detail" class="sub"></p>
+      <div id="over-ach" class="over-ach" hidden></div>
       <div class="actions">
         <button id="btn-retry" class="primary" type="button">再开一张图 <kbd>Enter</kbd></button>
         <button id="btn-daily" class="ghost" type="button">每日挑战</button>
+        <button id="btn-over-home" class="ghost" type="button">返回城市</button>
       </div>
     </div>
   </section>
@@ -748,6 +1648,71 @@ const LINE_COLORS = [
 ];
 
 const SPECIAL_SHAPES = new Set(['pentagon', 'diamond', 'star', 'cross']);
+
+// 乘客类型：目的形状 = 目的地目标；类型决定耐心、占位与送达分值
+const PASSENGER_TYPES = {
+  commuter: { id: 'commuter', name: '通勤客', patience: 34, slots: 1, reward: 1, color: '#262b32', desc: '耐心适中（34s），去商业/枢纽多，送达 +1' },
+  tourist: { id: 'tourist', name: '游客', patience: 52, slots: 1, reward: 1, color: '#1f74c8', desc: '耐心高（52s），常去景点/商业，送达 +1' },
+  rush: { id: 'rush', name: '赶时间客', patience: 20, slots: 1, reward: 2, color: '#d9531e', desc: '耐心低（20s），焦躁会加速拥挤，送达 +2' },
+  bulky: { id: 'bulky', name: '大件客', patience: 30, slots: 2, reward: 1, color: '#6b4bb8', desc: '候车耐心 30s，上车占 2 个载客位，送达 +1' },
+};
+
+// 车站类型：影响发车频率、成为目的地的吸引力与乘客构成
+// 交通工具/线路类型预留：当前仅 metro（全部城市）与 harbor 特色 ferry 启用；
+// lightrail / train / plane 为 1.4+ 路线图占位，line.mode 字段已贯穿规则、渲染与存档。
+const TRANSPORT_MODES = {
+  metro: { id: 'metro', name: '地铁', capacity: 6, speedMult: 1, costBridges: true, status: 'active', desc: '基础轨道交通：跨河/穿山/过港湾消耗桥隧额度' },
+  ferry: { id: 'ferry', name: '轮渡', capacity: 8, speedMult: 0.85, costBridges: false, status: 'active', desc: '河港特色：单局 1 条，必须横跨水域，不耗桥隧，载客 8 人、速度 ×0.85' },
+  lightrail: { id: 'lightrail', name: '轻轨', capacity: 6, speedMult: 1.15, costBridges: true, status: 'planned', desc: '1.4+ 规划：高架轻轨，短站距与山城穿行' },
+  train: { id: 'train', name: '火车', capacity: 12, speedMult: 1.25, costBridges: true, status: 'planned', desc: '1.5+ 规划：城际火车，大运量长站距' },
+  plane: { id: 'plane', name: '飞机', capacity: 4, speedMult: 2.4, costBridges: false, status: 'planned', desc: '远期规划：机场快线，越障跨城' },
+};
+
+function modeOf(line) {
+  return TRANSPORT_MODES[(line && line.mode) || 'metro'] || TRANSPORT_MODES.metro;
+}
+
+function ferryUsed(g) {
+  return g.lines.filter((l) => l.mode === 'ferry').length;
+}
+
+function setBuildMode(g, mode) {
+  if (mode === 'ferry') {
+    if (!g.ferryLimit) {
+      toast(g, '只有河港可以开行轮渡');
+      return false;
+    }
+    if (ferryUsed(g) >= g.ferryLimit) {
+      toast(g, '本局轮渡航线已用完');
+      return false;
+    }
+    g.buildMode = 'ferry';
+    return true;
+  }
+  g.buildMode = 'metro';
+  return true;
+}
+
+const STATION_KINDS = {
+  residential: { id: 'residential', name: '住宅站', glyph: 'house', spawn: 1.1, attract: 0.82, desc: '发车更多（×1.10），较少成为目的地' },
+  commercial: { id: 'commercial', name: '商业站', glyph: 'shop', spawn: 0.95, attract: 1.38, desc: '吸引更多目的地（×1.38），通勤/赶时间客多' },
+  attraction: { id: 'attraction', name: '景点站', glyph: 'star', spawn: 0.88, attract: 1.55, desc: '吸引力最高（×1.55），游客目的地首选' },
+  hub: { id: 'hub', name: '枢纽站', glyph: 'hub', spawn: 1.0, attract: 1.15, desc: '两线以上经停时发车 +15%，换乘客流多' },
+};
+
+const BASE_MIX = { commuter: 0.6, tourist: 0.16, rush: 0.16, bulky: 0.08 };
+const KIND_MIX = {
+  residential: { commuter: 0.64, tourist: 0.1, rush: 0.18, bulky: 0.08 },
+  commercial: { commuter: 0.5, tourist: 0.25, rush: 0.17, bulky: 0.08 },
+  attraction: { commuter: 0.44, tourist: 0.38, rush: 0.1, bulky: 0.08 },
+  hub: { commuter: 0.52, tourist: 0.22, rush: 0.18, bulky: 0.08 },
+};
+const DEST_BIAS = {
+  commuter: { residential: 0.95, commercial: 1.1, attraction: 0.85, hub: 1.1 },
+  tourist: { residential: 0.55, commercial: 1.5, attraction: 2.3, hub: 1.15 },
+  rush: { residential: 0.75, commercial: 1.75, attraction: 0.85, hub: 1.3 },
+  bulky: { residential: 1.45, commercial: 1.2, attraction: 0.75, hub: 0.95 },
+};
 
 const SHAPE_NAMES = {
   circle: '圆形',
@@ -790,9 +1755,354 @@ const UPGRADE_INFO = {
   locomotive: { key: 'locomotive', title: '新车头', copy: '为最繁忙的线路加开一列车' },
   carriage: { key: 'carriage', title: '车厢', copy: '为最长的线路加挂一节车厢，每列车多载 6 人' },
   bridge: { key: 'bridge', title: '桥梁', copy: '多一次跨越河流的额度' },
+  hub: { key: 'hub', title: '换乘枢纽', copy: '在最繁忙的车站设立枢纽，该站候车上限 +3' },
+  express: { key: 'express', title: '快车', copy: '为最繁忙的线路开行快车，该线列车速度 +20%' },
   platform: { key: 'platform', title: '站台扩容', copy: '所有车站的候车上限 +2 人，更耐挤' },
   speed: { key: 'speed', title: '列车提速', copy: '所有列车速度 +15%' },
 };
+
+// ---------- 城市、每日挑战与成就 ----------
+
+const CITY_ORDER = ['plains', 'harbor', 'oldtown'];
+
+const CITIES = {
+  plains: {
+    id: 'plains',
+    name: '平原环流',
+    tag: '基础',
+    desc: '草原上的缓弯河道与环状线网，闭合环线列车速度 +10%。',
+    rule: '桥隧 3/9 · 环线速度 +10% · 24 秒后稀有站',
+    unlock: { free: true },
+    unlockText: '默认开放',
+    river: { kind: 'horiz', width: 1, curve: 1, base: 0.55, amp: 1 },
+    initialBridges: 3,
+    maxBridges: 9,
+    initialLineCap: 3,
+    stationSpacing: 1,
+    stationIntervalScale: 1,
+    specialFrom: 24,
+    specialCap: 0.28,
+    shapePool: null,
+    passengerRate: 1,
+    overcrowdTime: 22,
+    queueLimit: 6,
+    initSpread: 1,
+    loopSpeedBonus: 0.1,
+    lakes: 0,
+    mountains: 0,
+    goal: 120,
+    kindWeights: { residential: 0.38, commercial: 0.24, attraction: 0.18, hub: 0.2 },
+    passengerBias: null,
+  },
+  harbor: {
+    id: 'harbor',
+    name: '河港',
+    tag: '跨河',
+    desc: '斜向海湾大河穿过蓝调港城，还有一处内陆港湾；桥隧只有 2 次。',
+    rule: '桥隧 2/6 · 港湾轮渡 1 条 · 双水域',
+    unlock: { delivered: 150 },
+    unlockText: '累计送达 150 位解锁',
+    river: { kind: 'diag', width: 1.3, curve: 0.75, base: 0.5, amp: 1.15 },
+    initialBridges: 2,
+    maxBridges: 6,
+    initialLineCap: 3,
+    stationSpacing: 0.95,
+    stationIntervalScale: 0.95,
+    specialFrom: 20,
+    specialCap: 0.3,
+    shapePool: [
+      ['circle', 26],
+      ['triangle', 21],
+      ['square', 25],
+      ['pentagon', 10],
+      ['diamond', 8],
+      ['star', 6],
+      ['cross', 4],
+    ],
+    passengerRate: 1.05,
+    overcrowdTime: 22,
+    queueLimit: 6,
+    initSpread: 0.95,
+    loopSpeedBonus: 0,
+    lakes: 1,
+    lakeRadius: 0.1,
+    mountains: 0,
+    ferryLimit: 1,
+    goal: 100,
+    kindWeights: { residential: 0.3, commercial: 0.3, attraction: 0.16, hub: 0.24 },
+    passengerBias: { tourist: 1.4, bulky: 1.15 },
+  },
+  oldtown: {
+    id: 'oldtown',
+    name: '旧城山城',
+    tag: '山城',
+    desc: '砖石山城被两座山体分割，穿山与跨河都消耗隧道额度；新站更密、稀有站 14 秒登场。',
+    rule: '桥隧 3/8 · 两座山体隧道 · 站距 0.8× · 稀有站 14 秒起',
+    unlock: { delivered: 450, achievement: 'week_6' },
+    unlockText: '累计送达 450 位或解锁「六周奇迹」',
+    river: { kind: 'horiz', width: 1, curve: 1.9, base: 0.5, amp: 1.55 },
+    initialBridges: 3,
+    maxBridges: 8,
+    initialLineCap: 3,
+    stationSpacing: 0.8,
+    stationIntervalScale: 0.72,
+    specialFrom: 14,
+    specialCap: 0.36,
+    shapePool: [
+      ['circle', 26],
+      ['triangle', 22],
+      ['square', 20],
+      ['pentagon', 12],
+      ['diamond', 10],
+      ['star', 9],
+      ['cross', 7],
+    ],
+    passengerRate: 1.08,
+    overcrowdTime: 20,
+    queueLimit: 6,
+    initSpread: 0.9,
+    loopSpeedBonus: 0,
+    lakes: 0,
+    mountains: 2,
+    mountainRadius: 0.075,
+    goal: 90,
+    kindWeights: { residential: 0.44, commercial: 0.2, attraction: 0.14, hub: 0.22 },
+    passengerBias: { commuter: 1.25, rush: 1.1, tourist: 0.7 },
+  },
+};
+
+const DAILY_VARIANTS = {
+  standard: { id: 'standard', name: '标准运营', desc: '经典规则，没有额外修饰', goalDelta: 0 },
+  rush: { id: 'rush', name: '通勤高峰', desc: '乘客生成速度 +16%，赶时间客更多', passengerRate: 1.16, goalDelta: 15, mixBias: { rush: 1.35, commuter: 1.15, tourist: 0.7 } },
+  narrow: { id: 'narrow', name: '桥隧吃紧', desc: '初始桥隧额度 -1（最少 1 次）', bridgesDelta: -1, goalDelta: -5 },
+  rare: { id: 'rare', name: '稀有站潮', desc: '稀有站提前 10 秒出现且占比更高', specialFromDelta: -10, specialCapDelta: 0.06, goalDelta: 0, mixBias: { tourist: 1.3 } },
+  small: { id: 'small', name: '小站台', desc: '候车上限 5 人，拥挤累积更快', queueLimitDelta: -1, overcrowdDelta: -4, goalDelta: -5 },
+  express: { id: 'express', name: '快车日', desc: '列车初始速度 +15%', speedMult: 1.15, goalDelta: 10 },
+};
+
+const ACHIEVEMENTS = [
+  { id: 'first', name: '第一班车', desc: '累计送达 1 位乘客', icon: '🚇', test: (p) => p.totalDelivered >= 1 },
+  { id: 'deliver_100', name: '百人通勤', desc: '累计送达 100 位乘客', icon: '💯', test: (p) => p.totalDelivered >= 100 },
+  { id: 'deliver_500', name: '城市动脉', desc: '累计送达 500 位乘客', icon: '🏙️', test: (p) => p.totalDelivered >= 500 },
+  { id: 'deliver_2000', name: '地铁大亨', desc: '累计送达 2000 位乘客', icon: '🏆', test: (p) => p.totalDelivered >= 2000 },
+  { id: 'week_3', name: '站稳脚跟', desc: '单局撑到第 3 周', icon: '📅', test: (p) => p.bestWeeks >= 3 },
+  { id: 'week_6', name: '六周奇迹', desc: '单局撑到第 6 周', icon: '🗓️', test: (p) => p.bestWeeks >= 6 },
+  { id: 'week_10', name: '运营大师', desc: '单局撑到第 10 周', icon: '👑', test: (p) => p.bestWeeks >= 10 },
+  { id: 'lines_4', name: '四通八达', desc: '单局同时拥有 4 条线路', icon: '🛤️', test: (p, r) => !!r && r.linesPeak >= 4 },
+  {
+    id: 'loop_transfer',
+    name: '单圈换乘',
+    desc: '一局中闭合经过换乘站的环线并送达 30 人',
+    icon: '🔁',
+    test: (p, r) => !!r && r.flags.loopTransfer && r.delivered >= 30,
+  },
+  {
+    id: 'no_crowd_week4',
+    name: '从容不迫',
+    desc: '单局撑到第 4 周且从未有车站超载',
+    icon: '🧘',
+    test: (p, r) => !!r && r.week >= 4 && !r.flags.everOverLimit,
+  },
+  { id: 'hub_2', name: '枢纽规划', desc: '一局中设立 2 个换乘枢纽', icon: '🏗️', test: (p, r) => !!r && r.flags.hubPicks >= 2 },
+  { id: 'express_2', name: '快车时代', desc: '一局中开出 2 条快车线路', icon: '⚡', test: (p, r) => !!r && r.flags.expressPicks >= 2 },
+  { id: 'daily_first', name: '每日打卡', desc: '完成 1 次每日挑战', icon: '📆', test: (p) => p.daily.totalRuns >= 1 },
+  { id: 'daily_3', name: '三日连乘', desc: '每日挑战连续 3 天', icon: '🔥', test: (p) => p.daily.streak >= 3 },
+  { id: 'harbor_100', name: '河港舵手', desc: '河港单局送达 100 位乘客', icon: '⛴️', test: (p) => p.cities.harbor.best >= 100 },
+  { id: 'oldtown_100', name: '旧城向导', desc: '旧城单局送达 100 位乘客', icon: '🏘️', test: (p) => p.cities.oldtown.best >= 100 },
+];
+
+function defaultProfile() {
+  return {
+    version: 1,
+    totalDelivered: 0,
+    gamesPlayed: 0,
+    bestWeeks: 0,
+    cities: {
+      plains: { best: 0, weeks: 0, runs: 0 },
+      harbor: { best: 0, weeks: 0, runs: 0 },
+      oldtown: { best: 0, weeks: 0, runs: 0 },
+    },
+    achievements: {},
+    daily: { lastKey: '', streak: 0, totalRuns: 0, history: [] },
+  };
+}
+
+function dateKeyOf(d = new Date()) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function dayNumberOf(key) {
+  const [y, m, d] = String(key).split('-').map(Number);
+  if (!y || !m || !d) return 0;
+  return Math.floor(Date.UTC(y, m - 1, d) / 86400000);
+}
+
+function dailyChallenge(date = new Date()) {
+  const dateKey = typeof date === 'string' ? date : dateKeyOf(date);
+  const seed = Number(dateKey.replace(/-/g, '')) || 1;
+  const dn = dayNumberOf(dateKey);
+  const city = CITY_ORDER[((dn % 3) + 3) % 3];
+  const vkeys = Object.keys(DAILY_VARIANTS);
+  const variant = vkeys[(((Math.floor(dn / 3) + dn) % vkeys.length) + vkeys.length) % vkeys.length];
+  const c = CITIES[city];
+  const v = DAILY_VARIANTS[variant];
+  const goal = Math.max(40, (c.goal || 100) + (v.goalDelta || 0));
+  return {
+    dateKey,
+    seed,
+    city,
+    variant,
+    cityName: c.name,
+    variantName: v.name,
+    goal,
+    desc: `${c.name}：${c.rule}。今日变体「${v.name}」：${v.desc}。今日客流目标：送达 ${goal} 位。`,
+  };
+}
+
+function num(v, fallback = 0) {
+  const n = Number(v);
+  return Number.isFinite(n) && n >= 0 ? n : fallback;
+}
+
+function normalizeProfile(data, legacyBest = 0) {
+  const p = defaultProfile();
+  const src = data && typeof data === 'object' ? data : {};
+  p.totalDelivered = num(src.totalDelivered);
+  p.gamesPlayed = num(src.gamesPlayed);
+  p.bestWeeks = num(src.bestWeeks);
+  const cities = src.cities && typeof src.cities === 'object' ? src.cities : {};
+  for (const id of CITY_ORDER) {
+    const c = cities[id] && typeof cities[id] === 'object' ? cities[id] : {};
+    p.cities[id] = { best: num(c.best), weeks: num(c.weeks), runs: num(c.runs) };
+  }
+  const legacy = num(legacyBest);
+  if (legacy > p.cities.plains.best) p.cities.plains.best = legacy;
+  const ach = src.achievements && typeof src.achievements === 'object' ? src.achievements : {};
+  for (const a of ACHIEVEMENTS) if (ach[a.id]) p.achievements[a.id] = 1;
+  const daily = src.daily && typeof src.daily === 'object' ? src.daily : {};
+  p.daily.lastKey = typeof daily.lastKey === 'string' ? daily.lastKey : '';
+  p.daily.streak = num(daily.streak);
+  p.daily.totalRuns = num(daily.totalRuns);
+  if (Array.isArray(daily.history)) {
+    p.daily.history = daily.history
+      .filter((h) => h && typeof h.date === 'string')
+      .map((h) => ({
+        date: h.date,
+        seed: num(h.seed),
+        city: CITIES[h.city] ? h.city : 'plains',
+        variant: DAILY_VARIANTS[h.variant] ? h.variant : 'standard',
+        delivered: num(h.delivered),
+        week: num(h.week, 1),
+        attempts: Math.max(1, num(h.attempts, 1)),
+      }))
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .slice(-7);
+  }
+  return p;
+}
+
+function cityUnlockState(cityId, profile) {
+  const c = CITIES[cityId];
+  if (!c) return { unlocked: false, text: '', progress: 0 };
+  const u = c.unlock;
+  if (u.free) return { unlocked: true, text: '默认开放', progress: 1 };
+  const total = profile ? profile.totalDelivered : 0;
+  const hasAch = !!(profile && profile.achievements && profile.achievements[u.achievement]);
+  const deliveredOk = u.delivered != null && total >= u.delivered;
+  if (deliveredOk || hasAch) return { unlocked: true, text: '已解锁', progress: 1 };
+  const parts = [];
+  let progress = 0;
+  if (u.delivered != null) {
+    progress = Math.max(progress, Math.min(1, total / u.delivered));
+    parts.push(`${total}/${u.delivered}`);
+  }
+  if (u.achievement) {
+    const a = ACHIEVEMENTS.find((x) => x.id === u.achievement);
+    parts.push(`或解锁「${a ? a.name : u.achievement}」`);
+  }
+  return { unlocked: false, text: parts.join(' '), progress };
+}
+
+function isCityUnlocked(cityId, profile) {
+  return cityUnlockState(cityId, profile).unlocked;
+}
+
+function checkAchievements(profile, run = null) {
+  if (!profile.achievements) profile.achievements = {};
+  const unlocked = [];
+  for (const a of ACHIEVEMENTS) {
+    if (profile.achievements[a.id]) continue;
+    if (a.test(profile, run)) {
+      profile.achievements[a.id] = 1;
+      unlocked.push(a.id);
+    }
+  }
+  return unlocked;
+}
+
+function recordRun(profile, run) {
+  const p = profile;
+  if (!p.cities) p.cities = defaultProfile().cities;
+  if (!p.daily) p.daily = defaultProfile().daily;
+  const cityId = CITIES[run.city] ? run.city : 'plains';
+  if (!p.cities[cityId]) p.cities[cityId] = { best: 0, weeks: 0, runs: 0 };
+  const city = p.cities[cityId];
+  const prevCityBest = city.best || 0;
+  const delivered = num(run.delivered);
+  const week = Math.max(1, num(run.week, 1));
+  p.totalDelivered = num(p.totalDelivered) + delivered;
+  p.gamesPlayed = num(p.gamesPlayed) + 1;
+  p.bestWeeks = Math.max(num(p.bestWeeks), week);
+  city.runs = num(city.runs) + 1;
+  city.best = Math.max(prevCityBest, delivered);
+  city.weeks = Math.max(num(city.weeks), week);
+
+  let streak = p.daily.streak || 0;
+  if (run.daily && run.dateKey) {
+    p.daily.totalRuns = num(p.daily.totalRuns) + 1;
+    const hist = Array.isArray(p.daily.history) ? p.daily.history : [];
+    let entry = hist.find((h) => h.date === run.dateKey);
+    if (!entry) {
+      entry = {
+        date: run.dateKey,
+        seed: run.seed,
+        city: cityId,
+        variant: run.variant || 'standard',
+        delivered,
+        week,
+        attempts: 1,
+      };
+      hist.push(entry);
+    } else {
+      entry.attempts = num(entry.attempts, 1) + 1;
+      if (delivered >= entry.delivered) {
+        entry.delivered = delivered;
+        entry.week = week;
+      }
+    }
+    hist.sort((a, b) => a.date.localeCompare(b.date));
+    p.daily.history = hist.slice(-7);
+    const last = p.daily.lastKey || '';
+    if (!last) streak = 1;
+    else if (last === run.dateKey) streak = Math.max(1, streak);
+    else if (dayNumberOf(run.dateKey) - dayNumberOf(last) === 1) streak = streak + 1;
+    else if (dayNumberOf(run.dateKey) > dayNumberOf(last)) streak = 1;
+    if (run.dateKey > last) p.daily.lastKey = run.dateKey;
+  }
+  p.daily.streak = streak;
+  const unlocked = checkAchievements(p, {
+    ...run,
+    city: cityId,
+    week,
+    delivered,
+    linesPeak: run.linesPeak != null ? run.linesPeak : run.lines || 0,
+    flags: run.flags || {},
+  });
+  return { prevCityBest, newCityBest: delivered > prevCityBest, newBestWeeks: week >= p.bestWeeks, unlocked };
+}
 
 // ---------- 基础工具 ----------
 
@@ -860,28 +2170,88 @@ function segmentCrossings(g, ax, ay, bx, by) {
 
 function makeRiver(g) {
   const { W, H } = g;
-  const horizontal = W >= H * 0.85;
+  const cfg = (g.cityCfg && g.cityCfg.river) || { kind: 'horiz', width: 1, curve: 1, base: 0.55, amp: 1 };
   const pts = [];
   const n = 16;
-  if (horizontal) {
-    const base = H * (0.55 + (rnd(g) - 0.5) * 0.08);
-    const amp = H * (0.06 + rnd(g) * 0.045);
+  if (cfg.kind === 'diag') {
+    // 河港：斜穿两岸的大河，带轻微 S 弯
+    const amp = W * (0.04 + rnd(g) * 0.03) * (cfg.amp || 1);
     const ph = rnd(g) * Math.PI * 2;
+    const flip = rnd(g) < 0.5 ? 1 : -1;
+    const x0 = flip > 0 ? 0.1 : 0.9;
+    const x1 = flip > 0 ? 0.9 : 0.1;
     for (let i = 0; i <= n; i++) {
       const t = i / n;
-      pts.push({ x: -30 + (W + 60) * t, y: base + Math.sin(t * Math.PI * 1.7 + ph) * amp });
+      const wob = Math.sin(t * Math.PI * 1.8 + ph) * amp;
+      pts.push({ x: W * (x0 + (x1 - x0) * t) + wob * H / Math.max(1, H), y: -30 + (H + 60) * t });
     }
   } else {
-    const base = W * (0.55 + (rnd(g) - 0.5) * 0.08);
-    const amp = W * (0.06 + rnd(g) * 0.045);
-    const ph = rnd(g) * Math.PI * 2;
-    for (let i = 0; i <= n; i++) {
-      const t = i / n;
-      pts.push({ x: base + Math.sin(t * Math.PI * 1.7 + ph) * amp, y: -30 + (H + 60) * t });
+    const horizontal = W >= H * 0.85;
+    if (horizontal) {
+      const base = H * ((cfg.base || 0.55) + (rnd(g) - 0.5) * 0.08);
+      const amp = H * (cfg.curve > 1 ? 0.05 + rnd(g) * 0.035 : 0.06 + rnd(g) * 0.045) * (cfg.amp || 1);
+      const ph = rnd(g) * Math.PI * 2;
+      const waves = cfg.curve > 1 ? 1.25 : 1.7;
+      for (let i = 0; i <= n; i++) {
+        const t = i / n;
+        let y = base + Math.sin(t * Math.PI * waves + ph) * amp;
+        if (cfg.curve > 1) y += Math.sin(t * Math.PI * 3.1 + ph * 1.7) * amp * 0.3;
+        pts.push({ x: -30 + (W + 60) * t, y });
+      }
+    } else {
+      const base = W * ((cfg.base || 0.55) + (rnd(g) - 0.5) * 0.08);
+      const amp = W * (0.06 + rnd(g) * 0.045) * (cfg.amp || 1);
+      const ph = rnd(g) * Math.PI * 2;
+      for (let i = 0; i <= n; i++) {
+        const t = i / n;
+        pts.push({ x: base + Math.sin(t * Math.PI * 1.7 + ph) * amp, y: -30 + (H + 60) * t });
+      }
     }
   }
   g.river = pts;
-  g.riverWidth = Math.max(20, Math.min(34, Math.min(W, H) * 0.05));
+  g.riverWidth = Math.max(20, Math.min(44, Math.min(W, H) * 0.05 * (cfg.width || 1)));
+}
+
+// 河港的内陆港湾（水域）与旧城的山体（隧道）：生成时避开河流、彼此与车站
+function makeTerrain(g) {
+  const cfg = g.cityCfg || {};
+  const M = stationMargins(g);
+  const minDim = Math.min(g.W, g.H);
+  const clearOfRiver = (x, y, r) => distToRiver(g, x, y) > r + g.riverWidth / 2 + 14;
+  const clearOf = (list, x, y, r, pad) => list.every((o) => Math.hypot(o.x - x, o.y - y) > o.r + r + pad);
+  if (cfg.lakes) {
+    const r = Math.max(30, minDim * (cfg.lakeRadius || 0.1));
+    for (let k = 0; k < 120; k++) {
+      // 港湾偏向地图四角之一，避免占据中心
+      const cornerX = rnd(g) < 0.5 ? 0 : 1;
+      const cornerY = rnd(g) < 0.5 ? 0 : 1;
+      const x = cornerX ? g.W - M.r - r - rnd(g) * g.W * 0.16 : M.l + r + rnd(g) * g.W * 0.16;
+      const y = cornerY ? g.H - M.b - r - rnd(g) * g.H * 0.16 : M.t + r + rnd(g) * g.H * 0.16;
+      if (x - r < 8 || x + r > g.W - 8 || y - r < 8 || y + r > g.H - 8) continue;
+      if (!clearOfRiver(x, y, r)) continue;
+      g.lakes.push({ x, y, r });
+      break;
+    }
+  }
+  if (cfg.mountains) {
+    const r = Math.max(26, minDim * (cfg.mountainRadius || 0.075));
+    for (let i = 0; i < cfg.mountains; i++) {
+      for (let k = 0; k < 160; k++) {
+        const x = M.l + r + rnd(g) * Math.max(1, g.W - M.l - M.r - r * 2);
+        const y = M.t + r + rnd(g) * Math.max(1, g.H - M.t - M.b - r * 2);
+        if (!clearOfRiver(x, y, r * 0.8)) continue;
+        if (!clearOf(g.mountains, x, y, r, 34)) continue;
+        g.mountains.push({ x, y, r });
+        break;
+      }
+    }
+  }
+}
+
+function terrainBlocks(g, x, y, pad = 16) {
+  for (const m of g.mountains || []) if (Math.hypot(m.x - x, m.y - y) < m.r + pad) return true;
+  for (const l of g.lakes || []) if (Math.hypot(l.x - x, l.y - y) < l.r + pad) return true;
+  return false;
 }
 
 function stationMargins(g) {
@@ -905,7 +2275,8 @@ function minDistToStations(g, x, y) {
 
 function placeStation(g, opts = {}) {
   const M = stationMargins(g);
-  const base = opts.minDist ?? Math.max(84, Math.min(118, Math.min(g.W, g.H) * 0.16));
+  const spacing = g.stationSpacing || 1;
+  const base = (opts.minDist ?? Math.max(84, Math.min(118, Math.min(g.W, g.H) * 0.16))) * spacing;
   const clear = g.riverWidth / 2 + 16;
   let best = null;
   let bestScore = -Infinity;
@@ -916,6 +2287,7 @@ function placeStation(g, opts = {}) {
       const y = M.t + rnd(g) * Math.max(1, g.H - M.t - M.b);
       const dRiver = distToRiver(g, x, y);
       if (dRiver < clear) continue;
+      if (terrainBlocks(g, x, y, 20)) continue;
       const dMin = minDistToStations(g, x, y);
       if (dMin >= md) return { x, y };
       const score = Math.min(dMin, md * 1.4) + Math.min(dRiver, 70) * 0.3;
@@ -928,6 +2300,15 @@ function placeStation(g, opts = {}) {
   return best;
 }
 
+function pickStationKind(g) {
+  const cw = (g.cityCfg && g.cityCfg.kindWeights) || { residential: 0.38, commercial: 0.24, attraction: 0.18, hub: 0.2 };
+  const total = g.stations.length;
+  const pool = Object.keys(STATION_KINDS)
+    .filter((k) => k !== 'hub' || total >= 4)
+    .map((k) => [k, cw[k] != null ? cw[k] : 0.1]);
+  return weightedPick(g, pool);
+}
+
 function addStation(g, shape, opts = {}) {
   const pos = placeStation(g, opts);
   if (!pos) return null;
@@ -936,10 +2317,12 @@ function addStation(g, shape, opts = {}) {
     x: pos.x,
     y: pos.y,
     shape,
+    kind: opts.kind || pickStationKind(g),
     r: SPECIAL_SHAPES.has(shape) ? 18 : 15,
     queue: [],
     overcrowd: 0,
     pulse: 0,
+    intent: null,
     born: g.time,
     nextPassenger: g.time + 2.4 + rnd(g) * 3.2,
   };
@@ -948,35 +2331,77 @@ function addStation(g, shape, opts = {}) {
 }
 
 function pickStationShape(g) {
-  const counts = new Map();
   let special = 0;
-  for (const s of g.stations) {
-    counts.set(s.shape, (counts.get(s.shape) || 0) + 1);
-    if (SPECIAL_SHAPES.has(s.shape)) special += 1;
-  }
+  for (const s of g.stations) if (SPECIAL_SHAPES.has(s.shape)) special += 1;
   const total = g.stations.length;
-  const pool = SHAPE_POOL.filter(([shape]) => {
+  const src = g.shapePool || SHAPE_POOL;
+  const specialFrom = g.specialFrom != null ? g.specialFrom : 24;
+  const specialCap = g.specialCap != null ? g.specialCap : 0.28;
+  const pool = src.filter(([shape]) => {
     if (shape === 'cross' && total < 8) return false;
     if (SPECIAL_SHAPES.has(shape)) {
-      if (g.time < 24) return false; // 首周只出现基础形状
-      if (special / Math.max(1, total) >= 0.28) return false;
+      if (g.time < specialFrom) return false;
+      if (special / Math.max(1, total) >= specialCap) return false;
     }
     return true;
   });
-  return weightedPick(g, pool.length ? pool : SHAPE_POOL.slice(0, 3));
+  return weightedPick(g, pool.length ? pool : src.filter(([shape]) => !SPECIAL_SHAPES.has(shape)));
 }
 
 function stationInterval(g) {
-  return Math.max(6, 12.5 - 0.42 * (g.stations.length - 3)) + rnd(g) * 2.5;
+  const s = g.stationIntervalScale || 1;
+  return Math.max(6 * s, (12.5 - 0.42 * (g.stations.length - 3)) * s) + rnd(g) * 2.5 * s;
 }
 
 function passengerInterval(g) {
-  return Math.max(2.4, 5.2 - g.week * 0.22) + rnd(g) * 2.4;
+  const rate = g.passengerRate || 1;
+  return (Math.max(2.4, 5.2 - g.week * 0.22) + rnd(g) * 2.4) / rate;
+}
+
+function lineSpeedMult(line) {
+  return Math.min(1.6, 1 + 0.2 * (line.express || 0));
+}
+
+function cityLineSpeed(g, line) {
+  const bonus = line.loop && g.cityCfg && g.cityCfg.loopSpeedBonus ? 1 + g.cityCfg.loopSpeedBonus : 1;
+  return lineSpeedMult(line) * bonus * modeOf(line).speedMult;
+}
+
+// 山体/港湾穿越次数：与跨河一样消耗桥隧额度
+function terrainCrossings(g, ax, ay, bx, by) {
+  let n = 0;
+  for (const m of g.mountains || []) {
+    if (distToSegment(m.x, m.y, ax, ay, bx, by) < m.r * 0.78) n += 1;
+  }
+  for (const l of g.lakes || []) {
+    if (distToSegment(l.x, l.y, ax, ay, bx, by) < l.r * 0.82) n += 1;
+  }
+  return n;
+}
+
+function resolveModifiers(city, variant) {
+  const v = variant && DAILY_VARIANTS[variant] ? DAILY_VARIANTS[variant] : null;
+  return {
+    variantId: v ? v.id : 'standard',
+    initialBridges: Math.max(1, city.initialBridges + (v?.bridgesDelta || 0)),
+    maxBridges: city.maxBridges,
+    initialLineCap: city.initialLineCap,
+    queueLimit: Math.max(3, city.queueLimit + (v?.queueLimitDelta || 0)),
+    overcrowdTime: Math.max(8, city.overcrowdTime + (v?.overcrowdDelta || 0)),
+    stationIntervalScale: city.stationIntervalScale * (v?.stationIntervalScale || 1),
+    passengerRate: city.passengerRate * (v?.passengerRate || 1),
+    specialFrom: Math.max(6, city.specialFrom + (v?.specialFromDelta || 0)),
+    specialCap: Math.min(0.45, city.specialCap + (v?.specialCapDelta || 0)),
+    speedMult: v?.speedMult || 1,
+  };
 }
 
 // ---------- 创建对局 ----------
 
-function createGame(seed = 1, W = 1000, H = 640, best = 0) {
+function createGame(seed = 1, W = 1000, H = 640, best = 0, opts = {}) {
+  const cityId = opts && CITIES[opts.city] ? opts.city : 'plains';
+  const city = CITIES[cityId];
+  const mods = resolveModifiers(city, opts && opts.variant);
   const g = {
     seed: seed >>> 0 || 1,
     rng: seed >>> 0 || 1,
@@ -991,15 +2416,28 @@ function createGame(seed = 1, W = 1000, H = 640, best = 0) {
     best,
     newBest: false,
     nextWeekAt: RULES.weekSeconds,
-    queueLimit: RULES.queueLimit,
-    speedMult: 1,
-    daily: false,
+    queueLimit: mods.queueLimit,
+    overcrowdTime: mods.overcrowdTime,
+    speedMult: mods.speedMult,
+    rate: 1,
+    daily: !!(opts && opts.daily),
+    dateKey: (opts && opts.dateKey) || null,
+    city: cityId,
+    cityCfg: city,
+    variant: mods.variantId,
     stations: [],
     lines: [],
     river: [],
     riverWidth: 28,
-    lineCap: RULES.initialLineCap,
-    bridgesTotal: RULES.initialBridges,
+    lakes: [],
+    mountains: [],
+    goalTarget: Math.max(40, (city.goal || 100) + ((DAILY_VARIANTS[mods.variantId] && DAILY_VARIANTS[mods.variantId].goalDelta) || 0)),
+    goalDone: false,
+    ferryLimit: city.ferryLimit || 0,
+    buildMode: 'metro',
+    lineCap: mods.initialLineCap,
+    maxBridges: mods.maxBridges,
+    bridgesTotal: mods.initialBridges,
     bridgesUsed: 0,
     nextStationAt: 10,
     nextLineId: 1,
@@ -1011,17 +2449,64 @@ function createGame(seed = 1, W = 1000, H = 640, best = 0) {
     events: [],
     pendingUpgrades: [],
     failStation: null,
+    undo: [],
+    seenShapes: new Set(['circle', 'triangle', 'square']),
+    shapePool: city.shapePool,
+    specialFrom: mods.specialFrom,
+    specialCap: mods.specialCap,
+    stationIntervalScale: mods.stationIntervalScale,
+    passengerRate: mods.passengerRate,
+    stationSpacing: city.stationSpacing,
+    runFlags: {
+      loopTransfer: false,
+      everOverLimit: false,
+      hubPicks: 0,
+      expressPicks: 0,
+      linesPeak: 0,
+      maxOvercrowd: 0,
+      maxQueue: 0,
+      goalReached: false,
+      rewardBonus: 0,
+    },
   };
   // 列车速度随地图尺寸缩放，保证不同屏幕上的“站间耗时”一致
   g.scale = Math.min(1.6, Math.max(0.62, Math.sqrt((W * H) / (1000 * 640))));
   g.trainSpeed = RULES.trainSpeed * g.scale;
   makeRiver(g);
-  const initMd = Math.max(104, Math.min(g.W, g.H) * 0.2);
-  addStation(g, 'circle', { minDist: initMd });
-  addStation(g, 'triangle', { minDist: initMd });
-  addStation(g, 'square', { minDist: initMd });
+  makeTerrain(g);
+  const initMd = Math.max(104, Math.min(g.W, g.H) * 0.2) * (city.initSpread || 1);
+  addStation(g, 'circle', { minDist: initMd, kind: 'residential' });
+  addStation(g, 'triangle', { minDist: initMd, kind: 'commercial' });
+  addStation(g, 'square', { minDist: initMd, kind: 'attraction' });
   g.nextStationAt = 6 + rnd(g) * 2.5;
   return g;
+}
+
+function setRate(g, rate) {
+  g.rate = Number(rate) >= 1.5 ? 2 : 1;
+  return g.rate;
+}
+
+function toggleRate(g) {
+  return setRate(g, g.rate === 2 ? 1 : 2);
+}
+
+function summarizeRun(g) {
+  return {
+    city: g.city,
+    seed: g.seed,
+    delivered: g.delivered,
+    week: g.week,
+    time: Math.round(g.time * 10) / 10,
+    daily: !!g.daily,
+    dateKey: g.dateKey || null,
+    variant: g.variant || 'standard',
+    stations: g.stations.length,
+    lines: g.lines.length,
+    failShape: g.failStation != null ? g.stations[g.failStation].shape : null,
+    flags: { ...g.runFlags },
+    linesPeak: Math.max(g.runFlags.linesPeak || 0, g.lines.length),
+  };
 }
 
 // ---------- 提示与特效 ----------
@@ -1080,22 +2565,49 @@ function step(g, dt) {
   if (g.time >= g.nextStationAt) {
     const shape = pickStationShape(g);
     const added = addStation(g, shape);
+    if (added) {
+      const name = SHAPE_NAMES[shape] || shape;
+      if (!g.seenShapes.has(shape)) {
+        g.seenShapes.add(shape);
+        toast(g, `新形状登场：${name}站`);
+      } else {
+        toast(g, `新站出现：${name}站`);
+      }
+      ring(g, added.x, added.y, '#1f74c8', 8, 36, 0.75);
+    }
     g.nextStationAt = g.time + (added ? stationInterval(g) : 3);
   }
 
-  // 乘客生成与脉冲衰减
+  // 乘客生成、意图气泡与脉冲衰减
   for (const s of g.stations) {
     if (s.pulse > 0) s.pulse = Math.max(0, s.pulse - dt * 3.5);
+    if (s.intent) {
+      s.intent.t -= dt;
+      if (s.intent.t <= 0) s.intent = null;
+    }
     if (g.time >= s.nextPassenger) {
       spawnPassenger(g, s);
-      s.nextPassenger = g.time + passengerInterval(g);
+      s.nextPassenger = g.time + passengerInterval(g) / stationSpawnMult(g, s);
     }
   }
 
-  // 拥挤度：候车超过站台上限（默认 6，可扩容）开始累积，累积到 1 即线路瘫痪
+  // 拥挤度：候车超过站台上限（默认 6，可扩容；换乘枢纽额外 +3）开始累积，累积到 1 即线路瘫痪
+  // 焦躁乘客（等待超过各自耐心）会加速拥挤累积
   for (const s of g.stations) {
-    if (s.queue.length > g.queueLimit) s.overcrowd += dt / RULES.overcrowdTime;
-    else s.overcrowd = Math.max(0, s.overcrowd - dt / RULES.recoverTime);
+    const limit = g.queueLimit + (s.hubBonus || 0);
+    if (s.queue.length > limit) {
+      let impatient = 0;
+      for (const p of s.queue) {
+        if (p.patience != null && g.time - p.born > p.patience) impatient += 1;
+      }
+      const pressure = 1 + Math.min(1.2, impatient * 0.1);
+      s.overcrowd += (dt / (g.overcrowdTime || RULES.overcrowdTime)) * pressure;
+      g.runFlags.everOverLimit = true;
+    } else {
+      s.overcrowd = Math.max(0, s.overcrowd - dt / RULES.recoverTime);
+    }
+    if (s.overcrowd > g.runFlags.maxOvercrowd) g.runFlags.maxOvercrowd = s.overcrowd;
+    if (s.queue.length > g.runFlags.maxQueue) g.runFlags.maxQueue = s.queue.length;
     if (s.overcrowd >= 1) {
       gameOver(g, s);
       return;
@@ -1106,48 +2618,102 @@ function step(g, dt) {
   for (const line of g.lines) {
     for (const tr of line.trains) updateTrain(g, line, tr, dt);
   }
+
+  // 今日客流目标
+  if (!g.goalDone && g.delivered >= g.goalTarget) {
+    g.goalDone = true;
+    g.runFlags.goalReached = true;
+    toast(g, `今日客流目标达成：送达 ${g.goalTarget} 位！`);
+  }
+}
+
+function stationSpawnMult(g, s) {
+  const k = STATION_KINDS[s.kind] || STATION_KINDS.residential;
+  let m = k.spawn;
+  if (s.kind === 'hub' && linesAt(g, s.id).length >= 2) m *= 1.15;
+  return m;
+}
+
+function pickPassengerType(g, s) {
+  const base = KIND_MIX[s.kind] || BASE_MIX;
+  const cityBias = (g.cityCfg && g.cityCfg.passengerBias) || {};
+  const v = DAILY_VARIANTS[g.variant];
+  const vBias = (v && v.mixBias) || {};
+  const pool = Object.keys(PASSENGER_TYPES).map((k) => [
+    k,
+    (base[k] != null ? base[k] : BASE_MIX[k]) * (cityBias[k] || 1) * (vBias[k] || 1),
+  ]);
+  return weightedPick(g, pool);
 }
 
 function spawnPassenger(g, s) {
-  const weights = [];
+  const ptype = pickPassengerType(g, s);
+  const bias = DEST_BIAS[ptype] || DEST_BIAS.commuter;
+  const choices = [];
   let total = 0;
   for (const o of g.stations) {
     if (o.id === s.id || o.shape === s.shape) continue;
-    weights.push(o.shape);
-    total += 1;
+    const okind = o.kind || 'residential';
+    const ok = STATION_KINDS[okind] || STATION_KINDS.residential;
+    const w = ok.attract * (bias[okind] || 1);
+    choices.push([o.shape, w]);
+    total += w;
   }
-  if (!weights.length) return;
-  const dest = weights[Math.floor(rnd(g) * total)];
-  s.queue.push({ id: g.nextPassengerId++, dest, born: g.time });
+  if (!choices.length) return;
+  let r = rnd(g) * total;
+  let dest = choices[choices.length - 1][0];
+  for (const [sh, w] of choices) {
+    r -= w;
+    if (r <= 0) {
+      dest = sh;
+      break;
+    }
+  }
+  const def = PASSENGER_TYPES[ptype];
+  s.queue.push({ id: g.nextPassengerId++, dest, born: g.time, type: ptype, patience: def.patience, slots: def.slots, reward: def.reward });
+  s.intent = { dest, type: ptype, t: 1.8 };
 }
 
 function capacityOf(line) {
-  return RULES.baseCapacity + RULES.carriageCapacity * line.carriages;
+  const base = modeOf(line).id === 'metro' ? RULES.baseCapacity : modeOf(line).capacity;
+  return base + RULES.carriageCapacity * line.carriages;
+}
+
+function usedSlots(tr) {
+  let n = 0;
+  for (const p of tr.passengers) n += p.slots || 1;
+  return n;
 }
 
 function exchange(g, line, tr, st) {
   const cap = capacityOf(line);
   let changed = false;
-  // 到站乘客下车
+  // 到站乘客下车（赶时间客送达 +2）
   for (let i = tr.passengers.length - 1; i >= 0; i--) {
     if (tr.passengers[i].dest === st.shape) {
+      const p = tr.passengers[i];
+      const reward = p.reward || 1;
       tr.passengers.splice(i, 1);
-      g.delivered += 1;
-      g.weekDelivered += 1;
+      g.delivered += reward;
+      g.weekDelivered += reward;
+      if (reward > 1) g.runFlags.rewardBonus = (g.runFlags.rewardBonus || 0) + (reward - 1);
       changed = true;
       ring(g, st.x, st.y, '#2f9e5b', st.r + 2, st.r + 20, 0.4);
-      g.events.push({ type: 'delivered', x: st.x, y: st.y });
+      g.events.push({ type: 'delivered', x: st.x, y: st.y, reward });
     }
   }
-  // 候车乘客上车：只上“本线路能到达其目的形状”的列车
-  if (st.queue.length && tr.passengers.length < cap) {
+  // 候车乘客上车：只上“本线路能到达其目的形状”的列车；大件客占 2 个载客位
+  if (st.queue.length && usedSlots(tr) < cap) {
     const reachable = new Set();
     for (const id of line.stations) reachable.add(g.stations[id].shape);
-    for (let i = 0; i < st.queue.length && tr.passengers.length < cap; ) {
+    let used = usedSlots(tr);
+    for (let i = 0; i < st.queue.length && used < cap; ) {
       const p = st.queue[i];
-      if (reachable.has(p.dest)) {
+      const need = p.slots || 1;
+      if (reachable.has(p.dest) && used + need <= cap) {
         st.queue.splice(i, 1);
         tr.passengers.push(p);
+        used += need;
         changed = true;
       } else {
         i += 1;
@@ -1166,7 +2732,7 @@ function updateTrain(g, line, tr, dt) {
     return;
   }
   const eps = 1e-7;
-  let budget = g.trainSpeed * g.speedMult * dt;
+  let budget = g.trainSpeed * g.speedMult * cityLineSpeed(g, line) * dt;
   let guard = 0;
   if (line.loop) {
     // 环线：单向循环，p ∈ [0, n)，p=整数时停靠站点 (p mod n)
@@ -1283,14 +2849,17 @@ function gameOver(g, station) {
 
 function rollUpgrades(g) {
   const pool = [];
+  const maxBridges = g.maxBridges || RULES.maxBridges;
   if (g.lineCap < LINE_COLORS.length) pool.push(['line', 3]);
   pool.push(['locomotive', 3.2]);
   pool.push(['carriage', 3]);
-  if (g.bridgesTotal < RULES.maxBridges) {
-    pool.push(['bridge', g.bridgesTotal - g.bridgesUsed <= 1 ? 4.5 : 1.6]);
+  if (g.bridgesTotal < maxBridges) {
+    pool.push(['bridge', g.bridgesTotal - g.bridgesUsed <= 1 ? 4.8 : 1.6]);
   }
   if (g.queueLimit < RULES.maxQueueLimit) pool.push(['platform', 2.6]);
   if (g.speedMult < RULES.maxSpeedMult - 1e-9) pool.push(['speed', 2.4]);
+  if (g.stations.some((s) => (s.hubBonus || 0) < 9)) pool.push(['hub', 2.4]);
+  if (g.lines.length && g.lines.some((l) => (l.express || 0) < 3)) pool.push(['express', 2.5]);
   const picks = [];
   let guard = 0;
   while (picks.length < 3 && guard++ < 40) {
@@ -1318,8 +2887,9 @@ function applyUpgrade(g, key) {
     return '可以再画一条新线路了';
   }
   if (key === 'bridge') {
-    g.bridgesTotal = Math.min(RULES.maxBridges, g.bridgesTotal + 1);
-    return '多了一次跨河额度';
+    const maxBridges = g.maxBridges || RULES.maxBridges;
+    g.bridgesTotal = Math.min(maxBridges, g.bridgesTotal + 1);
+    return `多了一次跨河桥隧额度（${g.bridgesTotal}/${maxBridges}）`;
   }
   if (key === 'platform') {
     g.queueLimit = Math.min(RULES.maxQueueLimit, g.queueLimit + 2);
@@ -1329,9 +2899,45 @@ function applyUpgrade(g, key) {
     g.speedMult = Math.min(RULES.maxSpeedMult, Math.round((g.speedMult + 0.15) * 100) / 100);
     return `所有列车提速 15%（当前 ×${g.speedMult.toFixed(2)}）`;
   }
+  if (key === 'hub') {
+    let best = null;
+    let bestScore = -Infinity;
+    for (const s of g.stations) {
+      if ((s.hubBonus || 0) >= 9) continue;
+      const transfer = linesAt(g, s.id).length;
+      const score = transfer * 12 + s.queue.length * 2 + s.overcrowd * 30 + (transfer >= 2 ? 20 : 0);
+      if (score > bestScore) {
+        bestScore = score;
+        best = s;
+      }
+    }
+    if (!best) return '';
+    best.hubBonus = Math.min(9, (best.hubBonus || 0) + 3);
+    best.hubCount = (best.hubCount || 0) + 1;
+    g.runFlags.hubPicks += 1;
+    return `换乘枢纽落成：${SHAPE_NAMES[best.shape]}站候车上限 +3（现 ${g.queueLimit + best.hubBonus} 人）`;
+  }
   if (!g.lines.length) {
-    g.bridgesTotal = Math.min(RULES.maxBridges, g.bridgesTotal + 1);
+    const maxBridges = g.maxBridges || RULES.maxBridges;
+    g.bridgesTotal = Math.min(maxBridges, g.bridgesTotal + 1);
     return '还没有线路，先获得一次跨河额度';
+  }
+  if (key === 'express') {
+    let best = null;
+    let bestScore = -Infinity;
+    for (const l of g.lines) {
+      if ((l.express || 0) >= 3) continue;
+      const score = l.stations.length / Math.max(1, l.trains.length) / cityLineSpeed(g, l);
+      if (score > bestScore) {
+        bestScore = score;
+        best = l;
+      }
+    }
+    if (!best) return '';
+    best.express = (best.express || 0) + 1;
+    best.touched = ++g.touchCounter;
+    g.runFlags.expressPicks += 1;
+    return `${LINE_COLORS[best.colorIndex].name}开行快车：该线速度 +20%（×${lineSpeedMult(best).toFixed(2)}）`;
   }
   if (key === 'locomotive') {
     let best = null;
@@ -1371,23 +2977,29 @@ function crossCount(g, ids, loop = false) {
   for (let i = 0; i < ids.length - 1; i++) {
     const a = g.stations[ids[i]];
     const b = g.stations[ids[i + 1]];
-    n += segmentCrossings(g, a.x, a.y, b.x, b.y);
+    n += segmentCrossings(g, a.x, a.y, b.x, b.y) + terrainCrossings(g, a.x, a.y, b.x, b.y);
   }
   if (loop && ids.length >= 2) {
     const a = g.stations[ids[ids.length - 1]];
     const b = g.stations[ids[0]];
-    n += segmentCrossings(g, a.x, a.y, b.x, b.y);
+    n += segmentCrossings(g, a.x, a.y, b.x, b.y) + terrainCrossings(g, a.x, a.y, b.x, b.y);
   }
   return n;
 }
 
 function lineCrossings(g, line) {
+  if (line.mode === 'ferry') return 0;
   return crossCount(g, line.stations, !!line.loop);
+}
+
+function lineCrossCost(g, line, stations, loop) {
+  if (line && line.mode === 'ferry') return 0;
+  return crossCount(g, stations, loop);
 }
 
 function refreshBridges(g) {
   let used = 0;
-  for (const l of g.lines) used += crossCount(g, l.stations, !!l.loop);
+  for (const l of g.lines) used += lineCrossCost(g, l, l.stations, !!l.loop);
   g.bridgesUsed = used;
 }
 
@@ -1425,6 +3037,31 @@ function stationAt(g, x, y, pad = 12) {
   return best;
 }
 
+// 点 (x,y) 落在哪条线路的哪一段上（返回最近的一段；用于拖动线段插入中间站）
+function lineSegmentAt(g, x, y, pad = 16) {
+  let best = null;
+  for (const line of g.lines) {
+    const st = line.stations;
+    if (st.length < 2) continue;
+    const segCount = line.loop ? st.length : st.length - 1;
+    for (let i = 0; i < segCount; i++) {
+      const A = g.stations[st[i]];
+      const B = g.stations[line.loop && i === st.length - 1 ? 0 : st[i + 1]];
+      if (!A || !B) continue;
+      const dx = B.x - A.x;
+      const dy = B.y - A.y;
+      const len2 = dx * dx + dy * dy || 1;
+      let u = ((x - A.x) * dx + (y - A.y) * dy) / len2;
+      u = Math.max(0, Math.min(1, u));
+      const px = A.x + dx * u;
+      const py = A.y + dy * u;
+      const d = Math.hypot(x - px, y - py);
+      if (d <= pad && (!best || d < best.d)) best = { lineId: line.id, index: i, t: u, px, py, d };
+    }
+  }
+  return best;
+}
+
 function pathLength(g, ids) {
   let n = 0;
   for (let i = 0; i < ids.length - 1; i++) {
@@ -1436,8 +3073,9 @@ function pathLength(g, ids) {
 }
 
 function bridgeOkForLine(g, line, newStations, loop = false) {
-  const others = g.bridgesUsed - crossCount(g, line.stations, !!line.loop);
-  return others + crossCount(g, newStations, loop) <= g.bridgesTotal;
+  if (line.mode === 'ferry') return true;
+  const others = g.bridgesUsed - lineCrossCost(g, line, line.stations, !!line.loop);
+  return others + lineCrossCost(g, line, newStations, loop) <= g.bridgesTotal;
 }
 
 // 把新站插到线路上某站旁边：优先不增加跨河，其次绕路最少
@@ -1464,9 +3102,69 @@ function evaluateDrag(g, drag) {
     targetSid: null,
     lineId: null,
     newStations: null,
+    segA: null,
+    segB: null,
+    newLoop: false,
   };
-  const S = g.stations[drag.fromSid];
-  if (!S || drag.mode === 'inert') return base;
+  const S = drag.fromSid != null ? g.stations[drag.fromSid] : null;
+  if (drag.mode === 'inert') return base;
+
+  // 从线路中间的一段拖到车站：把车站插进这一段（A-B 拖到 C → A-C-B）
+  if (drag.mode === 'insert' && !S) {
+    const line = g.lines.find((l) => l.id === drag.lineId);
+    if (!line || line.stations.length < 2) return base;
+    const n = line.stations.length;
+    const idx = Math.min(Math.max(0, drag.segIndex | 0), line.loop ? n - 1 : n - 2);
+    const aId = line.stations[idx];
+    const bId = line.loop && idx === n - 1 ? line.stations[0] : line.stations[idx + 1];
+    const colorIndex = line.colorIndex;
+    const color = LINE_COLORS[colorIndex].hex;
+    const anchor = { x: drag.downX, y: drag.downY };
+    const info = { ...base, colorIndex, color, anchor, lineId: line.id, segA: aId, segB: bId, newLoop: !!line.loop };
+    const T = drag.targetSid != null ? g.stations[drag.targetSid] : null;
+    if (!T) return { ...info, kind: 'idle', rubberEnd: { x: drag.x, y: drag.y } };
+    if (T.id === aId || T.id === bId) return { ...info, kind: 'noop', targetSid: T.id, rubberEnd: null };
+    if (line.stations.includes(T.id)) {
+      return { ...info, kind: 'insert', valid: false, reason: '同一线路不能重复经过同一座车站', targetSid: T.id, rubberEnd: null };
+    }
+    let newStations;
+    if (line.loop && idx === n - 1) newStations = [...line.stations, T.id];
+    else newStations = [...line.stations.slice(0, idx + 1), T.id, ...line.stations.slice(idx + 1)];
+    const newLoop = !!line.loop;
+    let ok = bridgeOkForLine(g, line, newStations, newLoop);
+    let reason = ok ? '' : '桥梁/隧道不足，无法跨越河流或山体';
+    if (ok && line.mode === 'ferry' && crossCount(g, newStations, newLoop) === 0) { ok = false; reason = '轮渡必须横跨水域'; }
+    return { ...info, kind: 'insert', valid: ok, reason, targetSid: T.id, rubberEnd: null, newStations };
+  }
+
+  // 从线路上的中间站拖到新站：把新站插在该中间站旁（选绕路/跨河更少的一侧）
+  if (drag.mode === 'mid' && S) {
+    const line = g.lines.find((l) => l.id === drag.lineId);
+    if (!line) return base;
+    const old = line.stations;
+    const i = old.indexOf(S.id);
+    if (i < 0) return base;
+    const colorIndex = line.colorIndex;
+    const color = LINE_COLORS[colorIndex].hex;
+    const anchor = { x: S.x, y: S.y };
+    const info = { ...base, colorIndex, color, anchor, lineId: line.id, segA: S.id, segB: null, newLoop: !!line.loop };
+    const T = drag.targetSid != null ? g.stations[drag.targetSid] : null;
+    if (!T || T.id === S.id) return { ...info, kind: T ? 'noop' : 'idle', rubberEnd: T ? null : { x: drag.x, y: drag.y } };
+    if (line.stations.includes(T.id)) {
+      return { ...info, kind: 'insert', valid: false, reason: '同一线路不能重复经过同一座车站', targetSid: T.id, rubberEnd: null };
+    }
+    const before = [...old.slice(0, i), T.id, ...old.slice(i)];
+    const after = [...old.slice(0, i + 1), T.id, ...old.slice(i + 1)];
+    const rank = (arr) => crossCount(g, arr, !!line.loop) * 1e6 + pathLength(g, arr);
+    const newStations = rank(before) <= rank(after) ? before : after;
+    const newLoop = !!line.loop;
+    let ok = bridgeOkForLine(g, line, newStations, newLoop);
+    let reason = ok ? '' : '桥梁/隧道不足，无法跨越河流或山体';
+    if (ok && line.mode === 'ferry' && crossCount(g, newStations, newLoop) === 0) { ok = false; reason = '轮渡必须横跨水域'; }
+    return { ...info, kind: 'insert', valid: ok, reason, targetSid: T.id, rubberEnd: { x: T.x, y: T.y }, newStations };
+  }
+
+  if (!S) return base;
 
   if (drag.mode === 'new') {
     const T = drag.targetSid != null && drag.targetSid !== S.id ? g.stations[drag.targetSid] : null;
@@ -1475,6 +3173,38 @@ function evaluateDrag(g, drag) {
     if (!T) {
       const ci = nextColorIndex(g);
       return { ...base, kind: 'idle', colorIndex: ci, color: LINE_COLORS[ci].hex, anchor, rubberEnd };
+    }
+    // 河港特色：轮渡航线（不耗桥隧、必须横跨水域、单局 1 条、不占用普通线路额度）
+    if (g.buildMode === 'ferry') {
+      const ci = nextColorIndex(g);
+      const color = LINE_COLORS[ci].hex;
+      const newStations = [S.id, T.id];
+      const water = crossCount(g, newStations);
+      let ok = true;
+      let reason = '';
+      if (!g.ferryLimit) {
+        ok = false;
+        reason = '只有河港可以开行轮渡';
+      } else if (ferryUsed(g) >= g.ferryLimit) {
+        ok = false;
+        reason = '本局轮渡航线已用完';
+      } else if (water === 0) {
+        ok = false;
+        reason = '轮渡必须横跨水域';
+      }
+      return {
+        ...base,
+        kind: 'create',
+        mode: 'ferry',
+        valid: ok,
+        reason,
+        colorIndex: ci,
+        color,
+        anchor,
+        rubberEnd,
+        targetSid: T.id,
+        newStations,
+      };
     }
     // 还有空余线路额度：无论目标站是否已有线路，都新建一条线（两站即可换乘）
     if (g.lines.length < g.lineCap) {
@@ -1487,7 +3217,7 @@ function evaluateDrag(g, drag) {
         ...base,
         kind: 'create',
         valid: ok,
-        reason: ok ? '' : '桥梁不足，无法跨过河流',
+        reason: ok ? '' : '桥梁/隧道不足，无法跨越河流或山体',
         colorIndex: ci,
         color,
         anchor,
@@ -1518,7 +3248,7 @@ function evaluateDrag(g, drag) {
         kind,
         newLoop: false,
         valid: ok,
-        reason: ok ? '' : '桥梁不足，无法跨过河流',
+        reason: ok ? '' : '桥梁/隧道不足，无法跨越河流或山体',
         colorIndex: line.colorIndex,
         color: LINE_COLORS[line.colorIndex].hex,
         anchor,
@@ -1550,8 +3280,8 @@ function evaluateDrag(g, drag) {
     if (n < 2) return base;
     const endIdx = drag.end === 'first' ? 0 : n - 1;
     if (line.stations[endIdx] !== S.id) return base;
-    const neighbor = g.stations[drag.end === 'first' ? line.stations[1] : line.stations[n - 2]];
-    const anchor = { x: neighbor.x, y: neighbor.y };
+    // 预览始终从被拖动的端点出发，原线路保持可见（不再把端点站“摘掉”显示成邻居→目标）
+    const anchor = { x: S.x, y: S.y };
     const color = LINE_COLORS[line.colorIndex].hex;
     const T = drag.targetSid != null ? g.stations[drag.targetSid] : null;
     const rest = drag.end === 'first' ? line.stations.slice(1) : line.stations.slice(0, -1);
@@ -1581,7 +3311,7 @@ function evaluateDrag(g, drag) {
         ...base,
         kind: 'close',
         valid: ok,
-        reason: ok ? '' : '桥梁不足，无法跨过河流',
+        reason: ok ? '' : '桥梁/隧道不足，无法跨越河流或山体',
         colorIndex: line.colorIndex,
         color,
         anchor,
@@ -1605,7 +3335,7 @@ function evaluateDrag(g, drag) {
       ...base,
       kind: 'extend',
       valid: ok,
-      reason: ok ? '' : '桥梁不足，无法跨过河流',
+      reason: ok ? '' : '桥梁/隧道不足，无法跨越河流或山体',
       colorIndex: line.colorIndex,
       color,
       anchor,
@@ -1619,14 +3349,76 @@ function evaluateDrag(g, drag) {
   return base;
 }
 
+function snapshotLines(g) {
+  return g.lines.map((l) => ({
+    id: l.id,
+    colorIndex: l.colorIndex,
+    stations: [...l.stations],
+    loop: !!l.loop,
+    mode: l.mode || 'metro',
+    carriages: l.carriages,
+    express: l.express || 0,
+    touched: l.touched,
+    trains: l.trains.map((t) => ({
+      p: t.p,
+      dir: t.dir,
+      dwell: t.dwell,
+      lastStopId: t.lastStopId,
+      passengers: t.passengers.map((p) => ({ ...p })),
+    })),
+  }));
+}
+
+function pushUndo(g) {
+  if (!g.undo) g.undo = [];
+  g.undo.push(snapshotLines(g));
+  if (g.undo.length > 20) g.undo.shift();
+}
+
+function restoreSnapshot(g, snap) {
+  g.lines = snap.map((l) => ({
+    ...l,
+    stations: [...l.stations],
+    trains: l.trains.map((t) => ({ ...t, passengers: t.passengers.map((p) => ({ ...p })) })),
+  }));
+  refreshBridges(g);
+}
+
+function undo(g) {
+  if (!g.undo || !g.undo.length || g.phase === 'over') return false;
+  const snap = g.undo.pop();
+  restoreSnapshot(g, snap);
+  g.drag = null;
+  toast(g, '已撤销上一步');
+  return true;
+}
+
+function markLinePeak(g) {
+  g.runFlags.linesPeak = Math.max(g.runFlags.linesPeak || 0, g.lines.length);
+}
+
+function checkLoopTransfer(g, line) {
+  if (!line.loop) return;
+  const shared = g.lines.some((o) => o !== line && o.stations.some((id) => line.stations.includes(id)));
+  if (shared) g.runFlags.loopTransfer = true;
+}
+
 function setLineStations(g, line, newStations, loop = false) {
   if (!newStations) return false;
-  if (newStations.length < 2) return removeLine(g, line);
-  const others = g.bridgesUsed - crossCount(g, line.stations, !!line.loop);
-  if (others + crossCount(g, newStations, loop) > g.bridgesTotal) {
-    toast(g, '桥梁不足，无法跨过河流');
+  if (newStations.length < 2) {
+    pushUndo(g);
+    return removeLine(g, line);
+  }
+  const others = g.bridgesUsed - lineCrossCost(g, line, line.stations, !!line.loop);
+  if (line.mode === 'ferry' && crossCount(g, newStations, loop) === 0) {
+    toast(g, '轮渡航线必须横跨水域');
     return false;
   }
+  if (others + lineCrossCost(g, line, newStations, loop) > g.bridgesTotal) {
+    toast(g, '桥梁/隧道不足，无法跨越河流或山体');
+    return false;
+  }
+  pushUndo(g);
   const old = line.stations;
   // 以“第一个仍留在新线路里的旧站”为锚点，整体平移列车的线路坐标
   let shift = 0;
@@ -1653,6 +3445,7 @@ function setLineStations(g, line, newStations, loop = false) {
     tr.dwell = Math.min(tr.dwell, 0.15);
   }
   refreshBridges(g);
+  checkLoopTransfer(g, line);
   return true;
 }
 
@@ -1686,17 +3479,33 @@ function removeLine(g, line) {
 function pointerDown(g, x, y) {
   if (g.phase !== 'playing') return false;
   g.drag = null;
+  const drag = { mode: 'new', fromSid: null, downX: x, downY: y, x, y, targetSid: null, lineId: null, end: null, atSid: null, segIndex: null, eval: null };
   const s = stationAt(g, x, y, 14);
-  if (!s) return false;
-  const drag = { mode: 'new', fromSid: s.id, downX: x, downY: y, x, y, targetSid: null, lineId: null, end: null, eval: null };
-  const ends = endpointLinesAt(g, s.id);
-  if (ends.length) {
-    const line = mostTouched(ends);
-    drag.mode = 'extend';
-    drag.lineId = line.id;
-    drag.end = line.stations[0] === s.id ? 'first' : 'last';
-  } else if (linesAt(g, s.id).length) {
-    drag.mode = 'inert';
+  if (s) {
+    drag.fromSid = s.id;
+    const ends = endpointLinesAt(g, s.id);
+    if (ends.length) {
+      const line = mostTouched(ends);
+      drag.mode = 'extend';
+      drag.lineId = line.id;
+      drag.end = line.stations[0] === s.id ? 'first' : 'last';
+    } else {
+      const through = linesAt(g, s.id);
+      if (through.length) {
+        // 中间站也能拖：把新站插到该站旁边（或拖到空白取消）
+        const line = mostTouched(through);
+        drag.mode = 'mid';
+        drag.lineId = line.id;
+        drag.atSid = s.id;
+      }
+    }
+  } else {
+    // 按在线路中段：可把这段拖到某个车站，把它插进两个端点之间
+    const seg = lineSegmentAt(g, x, y, 16);
+    if (!seg) return false;
+    drag.mode = 'insert';
+    drag.lineId = seg.lineId;
+    drag.segIndex = seg.index;
   }
   g.drag = drag;
   pointerMove(g, x, y);
@@ -1731,40 +3540,69 @@ function pointerUp(g, x, y) {
     return false;
   }
   if (ev.kind === 'create') {
-    if (g.lines.length >= g.lineCap) {
-      toast(g, '没有空闲线路了');
-      return false;
+    const mode = ev.mode === 'ferry' || g.buildMode === 'ferry' ? 'ferry' : 'metro';
+    if (mode === 'ferry') {
+      if (!g.ferryLimit) {
+        toast(g, '只有河港可以开行轮渡');
+        return false;
+      }
+      if (ferryUsed(g) >= g.ferryLimit) {
+        toast(g, '本局轮渡航线已用完');
+        return false;
+      }
+      if (crossCount(g, ev.newStations) === 0) {
+        toast(g, '轮渡必须横跨水域');
+        return false;
+      }
+    } else {
+      if (g.lines.length >= g.lineCap) {
+        toast(g, '没有空闲线路了');
+        return false;
+      }
+      if (crossCount(g, ev.newStations) > g.bridgesTotal - g.bridgesUsed) {
+        toast(g, '桥梁/隧道不足，无法跨越河流或山体');
+        return false;
+      }
     }
-    if (crossCount(g, ev.newStations) > g.bridgesTotal - g.bridgesUsed) {
-      toast(g, '桥梁不足，无法跨过河流');
-      return false;
-    }
+    pushUndo(g);
     const line = {
       id: g.nextLineId++,
       colorIndex: ev.colorIndex,
       stations: ev.newStations.slice(),
+      loop: false,
+      mode,
       trains: [],
       carriages: 0,
+      express: 0,
       touched: ++g.touchCounter,
     };
     g.lines.push(line);
     line.trains.push(makeTrain(g, line));
     refreshBridges(g);
+    markLinePeak(g);
+    if (mode === 'ferry') {
+      g.buildMode = 'metro';
+      toast(g, `${LINE_COLORS[ev.colorIndex].name}轮渡航线已开通（不占桥隧）`);
+    } else {
+      toast(g, `${LINE_COLORS[ev.colorIndex].name}已开通`);
+    }
     return true;
   }
   const line = g.lines.find((l) => l.id === ev.lineId);
   if (!line) return false;
   if (ev.kind === 'shorten') return setLineStations(g, line, ev.newStations, false);
   if (ev.kind === 'close') return setLineStations(g, line, ev.newStations, true);
-  if (ev.kind === 'extend' || ev.kind === 'attach' || ev.kind === 'insert') {
+  if (ev.kind === 'insert') return setLineStations(g, line, ev.newStations, !!ev.newLoop);
+  if (ev.kind === 'extend' || ev.kind === 'attach') {
     return setLineStations(g, line, ev.newStations, false);
   }
   return false;
 }
 
 // ---------- src/art.js ----------
-// 模拟地铁 · 极简几何绘制
+// 模拟地铁 · 极简几何绘制（1.3.0 三城主题）
 // 所有坐标都是世界坐标（0..g.W, 0..g.H），由 main.js 负责 DPR 与缩放变换。
+// 每个城市有独立配色、背景纹理与地形：平原草甸点阵 / 河港海湾波纹+港湾 / 旧城砖石+山体。
 
 
 const PALETTE = {
@@ -1781,8 +3619,73 @@ const PALETTE = {
   white: '#ffffff',
 };
 
+const THEMES = {
+  plains: {
+    bg: '#f2efe6',
+    dot: 'rgba(64, 112, 72, 0.10)',
+    field: 'rgba(122, 160, 108, 0.10)',
+    river: '#c3dcea',
+    riverEdge: 'rgba(104, 146, 160, 0.28)',
+    riverLight: 'rgba(255, 255, 255, 0.4)',
+    ink: '#20242a',
+    inkSoft: '#5a636e',
+    stationFill: '#fbfaf5',
+    passenger: '#262b32',
+    danger: '#d23b2f',
+    good: '#2f9e5b',
+    white: '#ffffff',
+    texture: 'meadow',
+  },
+  harbor: {
+    bg: '#e7f0f3',
+    dot: 'rgba(31, 116, 200, 0.12)',
+    river: '#a3cade',
+    riverEdge: 'rgba(47, 108, 140, 0.35)',
+    riverLight: 'rgba(255, 255, 255, 0.46)',
+    water: '#9ec8de',
+    waterLight: 'rgba(255, 255, 255, 0.5)',
+    ink: '#152b35',
+    inkSoft: '#50707c',
+    stationFill: '#f7fbfc',
+    passenger: '#1c3038',
+    danger: '#d23b2f',
+    good: '#1f8a70',
+    white: '#ffffff',
+    texture: 'waves',
+  },
+  oldtown: {
+    bg: '#efe4d4',
+    dot: 'rgba(120, 72, 40, 0.13)',
+    river: '#b2ccc4',
+    riverEdge: 'rgba(80, 110, 100, 0.32)',
+    riverLight: 'rgba(255, 255, 255, 0.36)',
+    ink: '#2a211c',
+    inkSoft: '#6d5b4d',
+    stationFill: '#fbf5ea',
+    passenger: '#33261f',
+    danger: '#c93a2c',
+    good: '#2f8752',
+    white: '#ffffff',
+    mountain: '#c8b196',
+    mountainDark: '#94795f',
+    mountainLight: '#dfceb9',
+    texture: 'bricks',
+  },
+};
+
+function themeOf(g) {
+  return THEMES[g.city] || THEMES.plains;
+}
+
 const LINE_W = 7.5;
 const FONT = '"Avenir Next", "Helvetica Neue", "PingFang SC", "Noto Sans SC", system-ui, sans-serif';
+const PTYPE_COLORS = {
+  commuter: '#262b32',
+  tourist: '#1f74c8',
+  rush: '#d9531e',
+  bulky: '#6b4bb8',
+};
+const SHAPE_ORDER = ['circle', 'triangle', 'square', 'pentagon', 'diamond', 'star', 'cross'];
 
 // ---------- 形状路径 ----------
 
@@ -1861,41 +3764,223 @@ function easeOutBack(t) {
   return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
 }
 
-// ---------- 图元 ----------
+// ---------- 背景与地形 ----------
 
 function drawBackground(ctx, g) {
-  ctx.fillStyle = PALETTE.bg;
+  const th = themeOf(g);
+  ctx.fillStyle = th.bg;
   ctx.fillRect(0, 0, g.W, g.H);
-  // 极淡的点阵，给空白一点纸面质感
-  ctx.fillStyle = PALETTE.dot;
-  const step = 34;
-  for (let y = step; y < g.H; y += step) {
-    for (let x = step; x < g.W; x += step) {
+  ctx.save();
+  if (th.texture === 'meadow') {
+    // 平原：草甸点阵 + 淡淡的田垄弧线
+    ctx.strokeStyle = th.field;
+    ctx.lineWidth = 1.4;
+    for (let k = 0; k < 4; k++) {
       ctx.beginPath();
-      ctx.arc(x, y, 1.1, 0, Math.PI * 2);
+      const cy = g.H * (0.16 + k * 0.23);
+      for (let x = 0; x <= g.W; x += 32) {
+        const y = cy + Math.sin(x / g.W * Math.PI * 2.4 + k * 1.3) * g.H * 0.035;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+    ctx.fillStyle = th.dot;
+    const step = 34;
+    for (let y = step * 0.6; y < g.H; y += step) {
+      for (let x = step * 0.6; x < g.W; x += step) {
+        const ix = Math.round(x / step);
+        const iy = Math.round(y / step);
+        if ((ix + iy) % 5 === 0) {
+          // 草丛小 v 标记
+          ctx.beginPath();
+          ctx.moveTo(x - 2.4, y + 1.8);
+          ctx.lineTo(x, y - 1.4);
+          ctx.lineTo(x + 2.4, y + 1.8);
+          ctx.strokeStyle = th.dot;
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.arc(x, y, 1.1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+  } else if (th.texture === 'waves') {
+    // 河港：交错的海浪短纹
+    ctx.strokeStyle = th.dot;
+    ctx.lineWidth = 1.3;
+    ctx.lineCap = 'round';
+    const stepX = 44;
+    const stepY = 26;
+    let row = 0;
+    for (let y = 14; y < g.H + 12; y += stepY, row++) {
+      for (let x = (row % 2) * (stepX / 2) - 10; x < g.W + 20; x += stepX) {
+        ctx.beginPath();
+        ctx.moveTo(x - 8, y);
+        ctx.quadraticCurveTo(x - 4, y - 3.2, x, y);
+        ctx.quadraticCurveTo(x + 4, y + 3.2, x + 8, y);
+        ctx.stroke();
+      }
+    }
+  } else {
+    // 旧城：错缝砖石纹理
+    ctx.strokeStyle = th.dot;
+    ctx.lineWidth = 1.1;
+    const bh = 22;
+    const bw = 46;
+    let row = 0;
+    for (let y = bh; y < g.H; y += bh, row++) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(g.W, y);
+      ctx.stroke();
+      const off = (row % 2) * (bw / 2);
+      for (let x = off; x < g.W; x += bw) {
+        ctx.beginPath();
+        ctx.moveTo(x, y - bh);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+      }
+    }
+    // 零星屋顶小三角暗纹
+    ctx.fillStyle = th.dot;
+    for (let y = 42; y < g.H; y += 118) {
+      for (let x = 38 + ((y / 118) % 2) * 54; x < g.W; x += 108) {
+        ctx.beginPath();
+        ctx.moveTo(x, y - 5);
+        ctx.lineTo(x + 6, y + 3);
+        ctx.lineTo(x - 6, y + 3);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+  }
+  ctx.restore();
+}
+
+function drawTerrain(ctx, g) {
+  const th = themeOf(g);
+  // 河港内陆港湾 / 水域
+  for (const l of g.lakes || []) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(l.x, l.y, l.r, 0, Math.PI * 2);
+    ctx.fillStyle = th.water || th.river;
+    ctx.fill();
+    ctx.strokeStyle = th.riverEdge;
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
+    ctx.strokeStyle = th.waterLight || th.riverLight;
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    for (let k = 0; k < 3; k++) {
+      const yy = l.y - l.r * 0.32 + k * l.r * 0.32;
+      const ww = l.r * (0.38 - Math.abs(k - 1) * 0.08);
+      ctx.beginPath();
+      ctx.moveTo(l.x - ww, yy);
+      ctx.quadraticCurveTo(l.x - ww / 2, yy - 4, l.x, yy);
+      ctx.quadraticCurveTo(l.x + ww / 2, yy + 4, l.x + ww, yy);
+      ctx.stroke();
+    }
+    // 码头桩点
+    ctx.fillStyle = th.riverEdge;
+    for (let a = 0; a < 8; a++) {
+      const ang = (a / 8) * Math.PI * 2 + 0.4;
+      ctx.beginPath();
+      ctx.arc(l.x + Math.cos(ang) * (l.r + 6), l.y + Math.sin(ang) * (l.r + 6), 1.7, 0, Math.PI * 2);
       ctx.fill();
     }
+    ctx.restore();
+  }
+  // 旧城山体：圆润山峰 + 等高线
+  for (const m of g.mountains || []) {
+    ctx.save();
+    ctx.translate(m.x, m.y);
+    const w = m.r * 1.05;
+    const h = m.r * 1.55;
+    ctx.beginPath();
+    ctx.moveTo(-w, h * 0.62);
+    ctx.quadraticCurveTo(-w * 0.42, h * 0.2, -w * 0.16, -h * 0.55);
+    ctx.quadraticCurveTo(0, -h * 0.95, w * 0.16, -h * 0.55);
+    ctx.quadraticCurveTo(w * 0.44, h * 0.2, w, h * 0.62);
+    ctx.quadraticCurveTo(0, h * 0.82, -w, h * 0.62);
+    ctx.closePath();
+    ctx.fillStyle = th.mountain || '#c8b196';
+    ctx.fill();
+    ctx.strokeStyle = th.mountainDark || '#94795f';
+    ctx.lineWidth = 2.6;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+    // 山体阴影与等高线
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = 'rgba(255,255,255,0.16)';
+    ctx.beginPath();
+    ctx.moveTo(-w * 0.16, -h * 0.55);
+    ctx.lineTo(w * 0.16, -h * 0.55);
+    ctx.lineTo(w * 0.42, h * 0.62);
+    ctx.lineTo(w * 0.02, h * 0.62);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = th.mountainLight || '#dfceb9';
+    ctx.lineWidth = 2;
+    for (let k = 0; k < 2; k++) {
+      ctx.beginPath();
+      ctx.ellipse(0, h * (0.12 + k * 0.24), w * (0.56 - k * 0.15), h * (0.2 - k * 0.04), 0, Math.PI * 1.06, Math.PI * 1.94);
+      ctx.stroke();
+    }
+    ctx.restore();
+    // 雪顶/山脊线
+    ctx.beginPath();
+    ctx.moveTo(-w * 0.14, -h * 0.45);
+    ctx.lineTo(0, -h * 0.68);
+    ctx.lineTo(w * 0.14, -h * 0.45);
+    ctx.strokeStyle = th.mountainLight || '#dfceb9';
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+    ctx.restore();
   }
 }
 
 function drawRiver(ctx, g) {
   const r = g.river;
   if (!r || r.length < 2) return;
+  const th = themeOf(g);
   ctx.save();
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
-  ctx.strokeStyle = PALETTE.river;
+  ctx.strokeStyle = th.riverEdge || th.river;
+  ctx.lineWidth = g.riverWidth + 3;
+  ctx.beginPath();
+  r.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+  ctx.stroke();
+  ctx.strokeStyle = th.river;
   ctx.lineWidth = g.riverWidth;
   ctx.beginPath();
   r.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
   ctx.stroke();
-  ctx.strokeStyle = PALETTE.riverLight;
+  ctx.strokeStyle = th.riverLight;
   ctx.lineWidth = Math.max(3, g.riverWidth * 0.22);
   ctx.beginPath();
   r.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
   ctx.stroke();
+  // 河港加一点流动波纹
+  if (th.texture === 'waves') {
+    ctx.strokeStyle = 'rgba(255,255,255,0.36)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([7, 16]);
+    ctx.beginPath();
+    r.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
   ctx.restore();
 }
+
+// ---------- 线路与车站 ----------
 
 function strokePath(ctx, g, ids, color, width = LINE_W, dash = null, closed = false) {
   if (ids.length < 2) return;
@@ -1922,26 +4007,46 @@ function strokePath(ctx, g, ids, color, width = LINE_W, dash = null, closed = fa
 function drawLines(ctx, g) {
   for (const line of g.lines) {
     const color = LINE_COLORS[line.colorIndex].hex;
-    let ids = line.stations;
-    let closed = !!line.loop;
-    const dragging = g.drag && g.drag.mode === 'extend' && g.drag.lineId === line.id;
-    if (dragging && g.drag.eval && g.drag.eval.kind !== 'noop') {
-      ids = g.drag.end === 'first' ? ids.slice(1) : ids.slice(0, -1);
-      closed = false;
+    // 拖拽期间原线路保持完整可见（端点站不消失），候选线路由 drawDragPreview 叠加
+    const ids = line.stations;
+    const closed = !!line.loop;
+    if (line.mode === 'ferry') {
+      // 轮渡航线：水面虚线航道
+      strokePath(ctx, g, ids, color, 5.4, [12, 8], closed);
+      strokePath(ctx, g, ids, 'rgba(255,255,255,0.6)', 1.8, [3, 17], closed);
+    } else {
+      strokePath(ctx, g, ids, color, LINE_W, null, closed);
+      if (line.express) {
+        // 快车：线路上叠加白色虚线
+        strokePath(ctx, g, ids, 'rgba(255,255,255,0.62)', 2 + Math.min(2, line.express), [4, 10], closed);
+      }
     }
-    strokePath(ctx, g, ids, color, LINE_W, null, closed);
   }
 }
 
 function drawStation(ctx, g, s, t) {
+  const th = themeOf(g);
   const age = g.time + t - s.born;
   const pop = age < 0.4 ? easeOutBack(age / 0.4) : 1;
+  const cap = (g.queueLimit || 6) + (s.hubBonus || 0);
+  const over = s.queue.length > cap;
   const danger = s.overcrowd > 0.68;
   const jitter = danger ? Math.sin((g.time + t) * 46 + s.id * 2.3) * 1.8 * ((s.overcrowd - 0.68) / 0.32) : 0;
+  const alarm = s.overcrowd > 0.015 || over;
 
   ctx.save();
   ctx.translate(s.x + jitter, s.y - Math.abs(jitter) * 0.4);
   ctx.scale(pop, pop);
+
+  // 拥挤预警：更醒目的红色呼吸光晕
+  if (alarm) {
+    const pulse = 0.5 + 0.5 * Math.sin((g.time + t) * 7 + s.id);
+    const alpha = 0.1 + 0.16 * Math.min(1, s.overcrowd * 2 + (over ? 0.25 : 0)) + pulse * 0.06;
+    ctx.beginPath();
+    ctx.arc(0, 0, s.r + 15 + pulse * 4, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(210, 59, 47, ${alpha})`;
+    ctx.fill();
+  }
 
   // 收车/上客时的柔光脉冲
   if (s.pulse > 0.01) {
@@ -1952,43 +4057,137 @@ function drawStation(ctx, g, s, t) {
     ctx.stroke();
   }
 
-  // 站体：纸色填充盖住身后的线路，深色描边
+  // 站体：主题纸色填充盖住身后的线路，深色描边
   shapePath(ctx, s.shape, s.r);
-  ctx.fillStyle = PALETTE.stationFill;
+  ctx.fillStyle = th.stationFill;
   ctx.fill();
   ctx.lineJoin = 'round';
-  ctx.strokeStyle = danger ? PALETTE.danger : PALETTE.ink;
+  ctx.strokeStyle = danger ? th.danger : th.ink;
   ctx.lineWidth = 4.4;
   ctx.stroke();
 
-  // 拥挤计时环
-  if (s.overcrowd > 0.015) {
-    const frac = Math.min(1, s.overcrowd);
-    const rr = s.r + 10;
-    const col = frac > 0.66 ? '#d23b2f' : frac > 0.33 ? '#c97b1c' : '#4c545e';
+  // 车站类型徽标（住宅/商业/景点/枢纽）
+  if (s.kind) {
+    const bx = -s.r * 0.95;
+    const by = s.r * 0.78;
     ctx.beginPath();
-    ctx.arc(0, 0, rr, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac);
-    ctx.strokeStyle = col;
-    ctx.lineWidth = 3.6;
-    ctx.lineCap = 'round';
+    ctx.arc(bx, by, 6.2, 0, Math.PI * 2);
+    ctx.fillStyle = th.stationFill;
+    ctx.fill();
+    ctx.strokeStyle = th.ink;
+    ctx.lineWidth = 1.5;
     ctx.stroke();
+    ctx.strokeStyle = th.ink;
+    ctx.lineWidth = 1.35;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    if (s.kind === 'residential') {
+      ctx.moveTo(bx - 3.2, by + 0.2);
+      ctx.lineTo(bx, by - 2.9);
+      ctx.lineTo(bx + 3.2, by + 0.2);
+      ctx.moveTo(bx - 2.1, by + 0.2);
+      ctx.lineTo(bx - 2.1, by + 3);
+      ctx.lineTo(bx + 2.1, by + 3);
+      ctx.lineTo(bx + 2.1, by + 0.2);
+    } else if (s.kind === 'commercial') {
+      ctx.rect(bx - 2.7, by - 1.6, 5.4, 4.4);
+      ctx.moveTo(bx - 3.1, by - 1.6);
+      ctx.lineTo(bx - 2.2, by - 3.2);
+      ctx.lineTo(bx + 2.2, by - 3.2);
+      ctx.lineTo(bx + 3.1, by - 1.6);
+    } else if (s.kind === 'attraction') {
+      ctx.moveTo(bx, by - 3.4);
+      ctx.lineTo(bx + 1.1, by - 0.9);
+      ctx.lineTo(bx + 3.4, by);
+      ctx.lineTo(bx + 1.1, by + 0.9);
+      ctx.lineTo(bx, by + 3.4);
+      ctx.lineTo(bx - 1.1, by + 0.9);
+      ctx.lineTo(bx - 3.4, by);
+      ctx.lineTo(bx - 1.1, by - 0.9);
+      ctx.closePath();
+    } else {
+      // hub：双箭头换乘
+      ctx.moveTo(bx - 3, by - 0.8);
+      ctx.lineTo(bx + 1.4, by - 0.8);
+      ctx.lineTo(bx + 0.2, by - 2.1);
+      ctx.moveTo(bx + 3, by + 0.8);
+      ctx.lineTo(bx - 1.4, by + 0.8);
+      ctx.lineTo(bx - 0.2, by + 2.1);
+    }
+    ctx.stroke();
+  }
+
+  // 换乘枢纽：蓝色双环标记
+  if (s.hubBonus) {
+    ctx.beginPath();
+    ctx.arc(0, 0, s.r + 5.5, 0, Math.PI * 2);
+    ctx.strokeStyle = '#1f74c8';
+    ctx.lineWidth = 2.2;
+    ctx.setLineDash([4, 3]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // 拥挤计时环
+  if (s.overcrowd > 0.015 || over) {
+    const frac = Math.min(1, s.overcrowd);
+    const rr = s.r + 10.5;
+    const col = over || frac > 0.66 ? '#d23b2f' : frac > 0.33 ? '#c97b1c' : '#4c545e';
+    ctx.beginPath();
+    ctx.arc(0, 0, rr, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(210, 59, 47, 0.2)';
+    ctx.lineWidth = 5;
+    ctx.stroke();
+    if (frac > 0.005) {
+      ctx.beginPath();
+      ctx.arc(0, 0, rr, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac);
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+    }
+  }
+
+  // 超载感叹号角标
+  if (over || s.overcrowd > 0.5) {
+    const bx = s.r * 0.82 + 2;
+    const by = -s.r - 8;
+    ctx.beginPath();
+    ctx.arc(bx, by, 8.5, 0, Math.PI * 2);
+    ctx.fillStyle = th.danger;
+    ctx.fill();
+    ctx.strokeStyle = th.stationFill;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = th.white;
+    ctx.font = `800 12px ${FONT}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('!', bx, by + 0.5);
   }
   ctx.restore();
 }
 
 function drawQueue(ctx, g, s, t) {
+  const th = themeOf(g);
   const q = s.queue;
   if (!q.length) return;
+  // 候车队列按目的形状分组展示，形状=目的地，颜色/标记=乘客类型
+  const sorted = q.slice().sort((a, b) => {
+    const ia = SHAPE_ORDER.indexOf(a.dest);
+    const ib = SHAPE_ORDER.indexOf(b.dest);
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || (a.id || 0) - (b.id || 0);
+  });
   const side = s.x > g.W - 118 ? -1 : 1;
   const sx = s.x + side * (s.r + 13);
   const perRow = 6;
-  const dx = 10.6;
-  const dy = 11.8;
+  const dx = 10.8;
+  const dy = 12;
   ctx.save();
-  ctx.fillStyle = PALETTE.passenger;
   const maxShown = 12;
-  for (let i = 0; i < Math.min(q.length, maxShown); i++) {
-    const p = q[i];
+  for (let i = 0; i < Math.min(sorted.length, maxShown); i++) {
+    const p = sorted[i];
     const age = g.time + t - p.born;
     if (age < 0) continue;
     const sc = age < 0.24 ? easeOutBack(age / 0.24) : 1;
@@ -1996,41 +4195,181 @@ function drawQueue(ctx, g, s, t) {
     const row = Math.floor(i / perRow);
     const px = sx + side * col * dx;
     const py = s.y - 4.5 + row * dy;
+    const type = PTYPE_COLORS[p.type] ? p.type : 'commuter';
+    const color = PTYPE_COLORS[type];
+    const impatient = p.patience != null && age > p.patience;
+    const size = type === 'bulky' ? 5.8 : 4.9;
     ctx.save();
     ctx.translate(px, py);
     ctx.scale(sc, sc);
-    shapePath(ctx, p.dest, 4.9);
+    shapePath(ctx, p.dest, size);
+    ctx.fillStyle = color;
     ctx.fill();
+    if (type === 'tourist') {
+      // 游客：中心白点
+      ctx.beginPath();
+      ctx.arc(0, 0, 1.25, 0, Math.PI * 2);
+      ctx.fillStyle = th.stationFill;
+      ctx.fill();
+    } else if (type === 'rush') {
+      // 赶时间客：右上小闪电点
+      ctx.beginPath();
+      ctx.moveTo(3.4, -5.4);
+      ctx.lineTo(5.6, -5.4);
+      ctx.lineTo(4.4, -3.4);
+      ctx.lineTo(6.0, -3.4);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+    } else if (type === 'bulky') {
+      // 大件客：右下小行李方块
+      ctx.fillStyle = color;
+      ctx.fillRect(size * 0.35, size * 0.25, 3.6, 3.6);
+    }
+    if (impatient) {
+      ctx.beginPath();
+      ctx.arc(0, 0, size + 2.3, 0, Math.PI * 2);
+      ctx.strokeStyle = th.danger;
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([2.2, 1.8]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
     ctx.restore();
   }
-  if (q.length > maxShown) {
+  if (sorted.length > maxShown) {
     ctx.font = `700 11px ${FONT}`;
     ctx.textBaseline = 'middle';
     ctx.textAlign = side > 0 ? 'left' : 'right';
-    ctx.fillStyle = PALETTE.ink;
-    ctx.fillText(`+${q.length - maxShown}`, sx + side * (Math.floor(maxShown / perRow) ? 0 : 0) + side * 3.5 * dx, s.y - 4.5 + 2 * dy);
+    ctx.fillStyle = th.ink;
+    ctx.fillText(`+${sorted.length - maxShown}`, sx + side * 3.5 * dx, s.y - 4.5 + 2 * dy);
   }
   ctx.restore();
 }
 
+// 新乘客出发时的目的形状/意图气泡（短暂浮现于车站上方）
+function drawIntents(ctx, g, t) {
+  const th = themeOf(g);
+  for (const s of g.stations) {
+    const it = s.intent;
+    if (!it || it.t <= 0) continue;
+    const k = 1 - Math.min(1, Math.max(0, it.t / 1.8));
+    const alpha = Math.min(1, it.t / 0.4);
+    const bx = s.x;
+    const by = s.y - s.r - 27 - k * 8;
+    const color = PTYPE_COLORS[it.type] || PTYPE_COLORS.commuter;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    roundRect(ctx, bx - 14, by - 11, 28, 22, 7);
+    ctx.fillStyle = th.stationFill;
+    ctx.fill();
+    ctx.strokeStyle = th.ink;
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(bx - 5, by + 10.5);
+    ctx.lineTo(bx, by + 16);
+    ctx.lineTo(bx + 5, by + 10.5);
+    ctx.closePath();
+    ctx.fillStyle = th.stationFill;
+    ctx.fill();
+    ctx.strokeStyle = th.ink;
+    ctx.stroke();
+    // 覆盖气泡与尾巴交界的边
+    ctx.beginPath();
+    ctx.moveTo(bx - 4.6, by + 10.2);
+    ctx.lineTo(bx + 4.6, by + 10.2);
+    ctx.strokeStyle = th.stationFill;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.save();
+    ctx.translate(bx, by - 0.5);
+    shapePath(ctx, it.dest, 5.6);
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.restore();
+    ctx.restore();
+  }
+}
+
 function drawTrain(ctx, g, line, tr) {
+  const th = themeOf(g);
   const pose = trainPose(g, line, tr);
   const color = LINE_COLORS[line.colorIndex].hex;
   const slotCount = 6 * (1 + line.carriages);
-  const len = 14 + 4.55 * slotCount; // 6 人 ≈ 41px，每节车厢 +27px
+  const len = 14 + 4.55 * slotCount;
   const h = 13.5;
   ctx.save();
   ctx.translate(pose.x, pose.y);
   ctx.rotate(pose.angle);
 
+  if (line.mode === 'ferry') {
+    // 轮渡：船体 + 船舱 + 尾流
+    const hullW = Math.max(26, len * 0.72);
+    ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+    ctx.lineWidth = 1.8;
+    ctx.lineCap = 'round';
+    for (let k = 0; k < 2; k++) {
+      ctx.beginPath();
+      ctx.moveTo(-hullW / 2 - 10 - k * 5, -3 + k * 6);
+      ctx.lineTo(-hullW / 2 - 4 - k * 5, -3 + k * 6);
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.moveTo(-hullW / 2, -h / 2);
+    ctx.lineTo(hullW / 2 - 3, -h / 2);
+    ctx.quadraticCurveTo(hullW / 2 + 8, 0, hullW / 2 - 3, h / 2);
+    ctx.lineTo(-hullW / 2, h / 2);
+    ctx.quadraticCurveTo(-hullW / 2 + 5, 0, -hullW / 2, -h / 2);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.strokeStyle = th.ink;
+    ctx.lineWidth = 2.4;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+    // 船舱
+    roundRect(ctx, -hullW * 0.22, -h * 0.34, hullW * 0.4, h * 0.68, 3);
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    ctx.fill();
+    ctx.strokeStyle = th.ink;
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    // 乘客点
+    ctx.fillStyle = color;
+    const ferryShown = Math.min(slotCount, tr.passengers.length);
+    for (let i = 0; i < ferryShown; i++) {
+      ctx.beginPath();
+      ctx.arc(-hullW * 0.15 + i * 4, 0, 1.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+    return;
+  }
+
   // 车体
   roundRect(ctx, -len / 2, -h / 2, len, h, 5);
   ctx.fillStyle = color;
   ctx.fill();
-  ctx.strokeStyle = PALETTE.ink;
+  ctx.strokeStyle = th.ink;
   ctx.lineWidth = 2.6;
   ctx.lineJoin = 'round';
   ctx.stroke();
+
+  // 快车车头双箭头
+  if (line.express) {
+    ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+    ctx.lineWidth = 1.8;
+    ctx.lineCap = 'round';
+    for (let k = 0; k < 2; k++) {
+      const cx = -len / 2 + 2 + k * 4;
+      ctx.beginPath();
+      ctx.moveTo(cx, -3.2);
+      ctx.lineTo(cx + 3, 0);
+      ctx.lineTo(cx, 3.2);
+      ctx.stroke();
+    }
+  }
 
   // 车头标记（前端小白三角）
   ctx.beginPath();
@@ -2044,7 +4383,7 @@ function drawTrain(ctx, g, line, tr) {
   // 车内乘客：每 6 人一节
   const startX = -len / 2 + 6.2;
   const gap = 4.55;
-  ctx.fillStyle = PALETTE.white;
+  ctx.fillStyle = th.white;
   const shown = Math.min(slotCount, tr.passengers.length);
   for (let i = 0; i < shown; i++) {
     ctx.save();
@@ -2068,19 +4407,39 @@ function roundRect(ctx, x, y, w, h, r) {
 }
 
 function drawDragPreview(ctx, g) {
+  const th = themeOf(g);
   const drag = g.drag;
   const ev = drag && drag.eval;
   if (!ev || !ev.anchor || ev.kind === 'noop') return;
   const target = ev.targetSid != null ? g.stations[ev.targetSid] : null;
-  const color = ev.valid ? ev.color : PALETTE.danger;
+  const color = ev.valid ? ev.color : th.danger;
   const end = ev.rubberEnd;
-  if (end) {
+  if (ev.kind === 'insert' && target) {
+    // 插入预览：原线路保持可见，另外叠加“端点 A → 目标站 → 端点 B”的候选折线
+    const A = ev.segA != null ? g.stations[ev.segA] : null;
+    const B = ev.segB != null ? g.stations[ev.segB] : null;
+    if (A) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = 0.86;
+      ctx.lineWidth = LINE_W;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.setLineDash(ev.valid ? [] : [10, 8]);
+      ctx.beginPath();
+      ctx.moveTo(A.x, A.y);
+      ctx.lineTo(target.x, target.y);
+      if (B) ctx.lineTo(B.x, B.y);
+      ctx.stroke();
+      ctx.restore();
+    }
+  } else if (end) {
     ctx.save();
     ctx.strokeStyle = color;
-    ctx.globalAlpha = 0.82;
+    ctx.globalAlpha = ev.kind === 'idle' && ev.segA != null ? 0.5 : 0.82;
     ctx.lineWidth = LINE_W;
     ctx.lineCap = 'round';
-    ctx.setLineDash(ev.kind === 'shorten' ? [11, 9] : ev.valid ? [] : [10, 8]);
+    ctx.setLineDash(ev.kind === 'shorten' || (ev.kind === 'idle' && ev.segA != null) ? [11, 9] : ev.valid ? [] : [10, 8]);
     ctx.beginPath();
     ctx.moveTo(ev.anchor.x, ev.anchor.y);
     ctx.lineTo(end.x, end.y);
@@ -2117,12 +4476,15 @@ function drawEffects(ctx, g, t) {
 // 主绘制入口。t 为渲染插值/动画用的时间偏移（暂停时为 0）。
 function draw(ctx, g, options = {}) {
   const t = options.timeOffset || 0;
+  const th = themeOf(g);
   drawBackground(ctx, g);
+  drawTerrain(ctx, g);
   drawRiver(ctx, g);
   drawLines(ctx, g);
   drawDragPreview(ctx, g);
   for (const s of g.stations) drawStation(ctx, g, s, t);
   for (const s of g.stations) drawQueue(ctx, g, s, t);
+  drawIntents(ctx, g, t);
   for (const line of g.lines) {
     for (const tr of line.trains) drawTrain(ctx, g, line, tr);
   }
@@ -2137,11 +4499,11 @@ function draw(ctx, g, options = {}) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.lineWidth = 4;
-    ctx.strokeStyle = PALETTE.bg;
+    ctx.strokeStyle = th.bg;
     ctx.lineJoin = 'round';
     const y = f.y - k * 22;
     ctx.strokeText(f.text, f.x, y);
-    ctx.fillStyle = f.color || PALETTE.good;
+    ctx.fillStyle = f.color || th.good;
     ctx.fillText(f.text, f.x, y);
     ctx.restore();
   }
@@ -2345,7 +4707,7 @@ function createSfx(opts) {
 }
 
 // ---------- src/main.js ----------
-// 模拟地铁 · 页面胶水层：画布缩放、输入、界面同步、动画循环
+// 模拟地铁 · 页面胶水层：画布缩放、输入、界面同步、存档、城市/每日/成就、动画循环
 
 
 
@@ -2353,7 +4715,9 @@ function createSfx(opts) {
 const app = document.getElementById('app');
 const canvas = document.getElementById('stage');
 const ctx = canvas.getContext('2d');
-const BEST_KEY = 'mini-metro-best-v1';
+const LEGACY_BEST_KEY = 'mini-metro-best-v1';
+const PROFILE_KEY = 'mini-metro-profile-v1';
+const HELP_KEY = 'mini-metro-help-v3';
 const FIXED = 1 / 120;
 const params = new URLSearchParams(location.search);
 const fixedSeed = params.has('seed') ? Number(params.get('seed')) >>> 0 || 1 : null;
@@ -2363,32 +4727,65 @@ const ui = {
   delivered: el('stat-delivered'),
   week: el('stat-week'),
   weekFill: el('week-fill'),
+  cityLabel: el('city-label'),
+  statGoal: el('stat-goal'),
   chipLines: el('chip-lines'),
   chipTrains: el('chip-trains'),
   chipCarriages: el('chip-carriages'),
   chipBridges: el('chip-bridges'),
+  chipBridgesLabel: el('chip-bridges-label'),
   toast: el('toast'),
   upgrade: el('upgrade'),
   upgradeTitle: el('upgrade-title'),
   upgradeSub: el('upgrade-sub'),
   upgradeOptions: el('upgrade-options'),
   over: el('over'),
+  overEyebrow: el('over-eyebrow'),
   overScore: el('over-score'),
   overDetail: el('over-detail'),
   overBest: el('over-best'),
   overWeek: el('over-week'),
   overNew: el('over-newbest'),
+  overAch: el('over-ach'),
   paused: el('paused'),
   btnPause: el('btn-pause'),
   btnRestart: el('btn-restart'),
   btnRetry: el('btn-retry'),
   btnResume: el('btn-resume'),
+  btnPauseHelp: el('btn-pause-help'),
+  btnPauseCities: el('btn-pause-cities'),
   btnRestart2: el('btn-restart-2'),
   btnDaily: el('btn-daily'),
+  btnOverHome: el('btn-over-home'),
   btnHelp: el('btn-help'),
   help: el('help'),
   btnHelpClose: el('btn-help-close'),
   btnSound: el('btn-sound'),
+  btnSpeed: el('btn-speed'),
+  btnFerry: el('btn-ferry'),
+  btnUndo: el('btn-undo'),
+  home: el('home'),
+  homeTotal: el('home-total'),
+  homeWeeks: el('home-weeks'),
+  cityList: el('city-list'),
+  btnDailyHome: el('btn-daily-home'),
+  btnStats: el('btn-stats'),
+  btnHelpHome: el('btn-help-home'),
+  daily: el('daily'),
+  dailyTitle: el('daily-title'),
+  dailyDesc: el('daily-desc'),
+  dailyGoal: el('daily-goal'),
+  dailyStreak: el('daily-streak'),
+  dailySeed: el('daily-seed'),
+  dailyHistory: el('daily-history'),
+  btnDailyStart: el('btn-daily-start'),
+  btnDailyClose: el('btn-daily-close'),
+  stats: el('stats'),
+  statsSummary: el('stats-summary'),
+  statsCities: el('stats-cities'),
+  achCount: el('ach-count'),
+  achievementList: el('achievement-list'),
+  btnStatsClose: el('btn-stats-close'),
 };
 
 const sfx = createSfx({
@@ -2422,6 +4819,8 @@ const UPGRADE_ICONS = {
   line: '<svg viewBox="0 0 44 28" aria-hidden="true"><path d="M4 22 L15 8 L29 19 L40 6" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   platform: '<svg viewBox="0 0 44 28" aria-hidden="true"><rect x="5" y="8" width="34" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="3.4"/><path d="M11 24 h4 M20 24 h4 M29 24 h4" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>',
   speed: '<svg viewBox="0 0 44 28" aria-hidden="true"><path d="M4 20 H18 M10 14 H26 M14 8 H34 M30 8 l6 6 -6 6" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  express: '<svg viewBox="0 0 44 28" aria-hidden="true"><path d="M5 21 H27 M9 14 H35 M15 7 H39 M33 13 l7 1 -6 4" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  hub: '<svg viewBox="0 0 44 28" aria-hidden="true"><circle cx="22" cy="14" r="9" fill="none" stroke="currentColor" stroke-width="3.2"/><circle cx="22" cy="14" r="3" fill="currentColor"/><path d="M4 14 H10 M34 14 H40 M22 2 V6 M22 22 V26" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
   locomotive:
     '<svg viewBox="0 0 44 28" aria-hidden="true"><rect x="4" y="6" width="36" height="12" rx="4" fill="none" stroke="currentColor" stroke-width="3.6"/><path d="M11 22 h4 M29 22 h4" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>',
   carriage:
@@ -2430,24 +4829,129 @@ const UPGRADE_ICONS = {
     '<svg viewBox="0 0 44 28" aria-hidden="true"><path d="M3 21 H41 M5 21 Q22 0 39 21" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><path d="M13 21 V9 M31 21 V9" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>',
 };
 
-function loadBest() {
+// 每座城市的专属主题插画/徽标（城市卡片与图鉴共用，三城构图互不复用）
+const CITY_EMBLEMS = {
+  plains:
+    '<svg viewBox="0 0 160 48" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+    '<rect width="160" height="48" fill="#eef0dc"/>' +
+    '<circle cx="128" cy="12" r="8" fill="#f0b322" opacity=".85"/>' +
+    '<path d="M0 36 Q30 22 62 34 T120 32 T160 36 V48 H0Z" fill="#b9d0a4"/>' +
+    '<path d="M0 42 Q40 31 80 41 T160 40 V48 H0Z" fill="#93b78a"/>' +
+    '<path d="M12 34 C34 34 40 16 62 18 C82 20 86 34 108 30" fill="none" stroke="#e2402f" stroke-width="3" stroke-linecap="round"/>' +
+    '<circle cx="12" cy="34" r="4" fill="#fbfaf5" stroke="#20242a" stroke-width="2"/>' +
+    '<polygon points="62,11 68,22 56,22" fill="#fbfaf5" stroke="#20242a" stroke-width="2"/>' +
+    '<rect x="112" y="25" width="7" height="7" fill="#fbfaf5" stroke="#20242a" stroke-width="2"/>' +
+    '<path d="M18 12 q3 -5 6 0 M24 10 q3 -5 6 0" stroke="#6e9a70" stroke-width="1.2" fill="none" stroke-linecap="round"/>' +
+    '<path d="M138 41 q4 -6 8 0 M146 41 q4 -6 8 0" stroke="#6e9a70" stroke-width="1.2" fill="none" stroke-linecap="round"/>' +
+    '<path d="M40 9 q5 0 7 -4 q2 4 7 4 q-4 1 -7 4 q-3 -3 -7 -4Z" fill="#f6c453" opacity=".7"/>' +
+    '</svg>',
+  harbor:
+    '<svg viewBox="0 0 160 48" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+    '<rect width="160" height="48" fill="#e2eff3"/>' +
+    '<circle cx="134" cy="10" r="6" fill="#f4c95d"/>' +
+    '<path d="M58 0 H104 L136 36 H84 Z" fill="#a9d0e2"/>' +
+    '<path d="M0 36 H160 V48 H0Z" fill="#8ebfd7"/>' +
+    '<path d="M0 39 Q10 36 20 39 T40 39 T60 39 T80 39 T100 39 T120 39 T140 39 T160 39" stroke="#fff" stroke-opacity=".6" fill="none" stroke-width="1.4"/>' +
+    '<path d="M56 36 L84 36 L122 0 H96 L56 36Z" fill="#d8c9a8" opacity=".75"/>' +
+    '<path d="M16 36 V14 H26 V36 M13 14 H29 M20 14 V8 M20 8 H27 L25 11" fill="none" stroke="#20242a" stroke-width="2" stroke-linejoin="round"/>' +
+    '<path d="M18 19 H24 M18 24 H24" stroke="#e2402f" stroke-width="2"/>' +
+    '<path d="M38 32 Q70 8 102 32" fill="none" stroke="#e2402f" stroke-width="3" stroke-linecap="round"/>' +
+    '<path d="M38 32 H102 M54 23 V33 M70 17 V33 M86 23 V33" stroke="#20242a" stroke-width="1.6" fill="none"/>' +
+    '<path d="M108 34 H126 L122 40 H112 Z" fill="#fbfaf5" stroke="#20242a" stroke-width="1.6"/>' +
+    '<path d="M117 34 V26 L124 30 H117" fill="#fbfaf5" stroke="#20242a" stroke-width="1.4"/>' +
+    '<path d="M140 18 q4 -4 8 0 M142 23 q2 -2 4 0" stroke="#50707c" stroke-width="1.2" fill="none" stroke-linecap="round"/>' +
+    '</svg>',
+  oldtown:
+    '<svg viewBox="0 0 160 48" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+    '<rect width="160" height="48" fill="#f3e6d3"/>' +
+    '<circle cx="128" cy="11" r="7" fill="#e9b872" opacity=".9"/>' +
+    '<path d="M0 43 L28 14 L50 34 L78 6 L110 38 L132 21 L160 43 V48 H0Z" fill="#c8b196"/>' +
+    '<path d="M28 14 L36 26 L22 26 Z" fill="#f6ecdd"/>' +
+    '<path d="M78 6 L86 21 L70 21 Z" fill="#f6ecdd"/>' +
+    '<path d="M78 6 L102 26 L54 26 Z" fill="#b59b80" opacity=".5"/>' +
+    '<path d="M0 43 Q34 38 60 43 T120 43 T160 43" fill="none" stroke="#b2ccc4" stroke-width="4"/>' +
+    '<path d="M58 44 V31 H78 V44 M54 31 L68 23 L82 31 M63 44 V37 H72 V44" fill="#fbf5ea" stroke="#2a211c" stroke-width="2" stroke-linejoin="round"/>' +
+    '<path d="M144 32 L150 24 L156 32 Z" fill="#8f6a4a" stroke="#2a211c" stroke-width="1.6"/>' +
+    '<path d="M6 26 L11 20 L16 26 Z" fill="#8f6a4a" stroke="#2a211c" stroke-width="1.4"/>' +
+    '<path d="M96 38 q6 -4 12 0" stroke="#6d5b4d" stroke-width="1.2" fill="none" stroke-linecap="round"/>' +
+    '<path d="M16 40 q5 -5 10 0" stroke="#6d5b4d" stroke-width="1.2" fill="none" stroke-linecap="round"/>' +
+    '</svg>',
+};
+
+// 16 枚成就独立几何徽章（非重复 emoji；每个 id 单独构图）
+const ACH_ICONS = {
+  first:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="13" rx="4"/><path d="M5 11h14M9 21l2-4M15 21l-2-4"/><circle cx="9" cy="14" r="1.3"/><circle cx="15" cy="14" r="1.3"/></svg>',
+  deliver_100:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="3"/><text x="12" y="15.5" text-anchor="middle" font-size="9" font-weight="800" fill="currentColor" stroke="none">100</text></svg>',
+  deliver_500:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11h4v9M10 20V6h4v14M16 20v-7h4v7M2 20h20"/><path d="M6 8V6M17 10V8"/></svg>',
+  deliver_2000:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0V4ZM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 21h8"/></svg>',
+  week_3:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/><circle cx="9" cy="14.5" r="1.2"/><circle cx="12" cy="14.5" r="1.2"/><circle cx="15" cy="14.5" r="1.2"/></svg>',
+  week_6:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M6 4h11l-2 4 2 4H6"/><text x="12" y="18" text-anchor="middle" font-size="8" font-weight="800" fill="currentColor" stroke="none">6</text></svg>',
+  week_10:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18l2-10 5 4 2-7 2 7 5-4 2 10H3Z"/><path d="M5 21h14"/><circle cx="12" cy="14" r="1.2"/></svg>',
+  lines_4:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18c4 0 4-12 8-12s4 12 8 12"/><path d="M4 6c4 0 4 12 8 12s4-12 8-12"/><circle cx="4" cy="18" r="1.6"/><circle cx="12" cy="6" r="1.6"/><circle cx="20" cy="18" r="1.6"/><circle cx="12" cy="18" r="1.6"/></svg>',
+  loop_transfer:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10a7 7 0 0 1 12-3.5M19 14a7 7 0 0 1-12 3.5"/><path d="M17 3v3.5h-3.5M7 21v-3.5h3.5"/><circle cx="8" cy="15" r="1.5"/><circle cx="16" cy="9" r="1.5"/></svg>',
+  no_crowd_week4:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3Z"/><path d="M8.5 12l2.4 2.4 4.6-5"/></svg>',
+  hub_2:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 9V4M12 20v-5M9 12H4M20 12h-5"/><circle cx="12" cy="4" r="1.4"/><circle cx="12" cy="20" r="1.4"/><circle cx="4" cy="12" r="1.4"/><circle cx="20" cy="12" r="1.4"/></svg>',
+  express_2:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L5 14h6l-1 8 9-13h-6l0-7Z"/></svg>',
+  daily_first:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>',
+  daily_3:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2.5-4.5C10 11 12 8.5 12 3Z"/><path d="M12 13c.8 1.6 2 2.2 2 4a2 2 0 0 1-4 0c0-1.4.8-2.2 2-4Z"/></svg>',
+  harbor_100:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6" r="2.4"/><path d="M12 4v15M5 12H4a8 8 0 0 0 16 0h-1M8 21h8M12 19v2"/><path d="M3 15c2 0 2-1.5 4-1.5S9 15 11 15s2-1.5 4-1.5 2 1.5 4 1.5"/></svg>',
+  oldtown_100:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21L9 7l4 7 3-4 6 11H2Z"/><path d="M9 7l2 5H7l2-5ZM6 21v-4h4v4"/><path d="M15 21v-5h3v5"/></svg>',
+};
+const ACH_HUES = [8, 22, 38, 48, 74, 96, 120, 150, 174, 196, 214, 232, 258, 282, 310, 338];
+
+const STAT_ICONS = {
+  delivered: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="12" r="4.2"/><path d="M14 9h7M14 13h5M14 17h7"/></svg>',
+  weeks: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8 14h3M13 14h3M8 17h2"/></svg>',
+  games: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="13" rx="4"/><path d="M8 18l-1 3M16 18l1 3M4 12h16M9 9v3M15 9v3"/></svg>',
+  streak: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1.2 4.5 6 5.6 6 11a6 6 0 0 1-12 0c0-2.2 1-3.8 2.8-5C9.5 10 12 7.5 12 2Z"/><path d="M12 13c1 1.8 2.4 2.4 2.4 4.2a2.4 2.4 0 0 1-4.8 0c0-1.6.9-2.4 2.4-4.2Z"/></svg>',
+};
+
+function loadProfile() {
+  let raw = null;
+  let legacyBest = 0;
   try {
-    return Math.max(0, Number(localStorage.getItem(BEST_KEY)) || 0);
+    const s = localStorage.getItem(PROFILE_KEY);
+    raw = s ? JSON.parse(s) : null;
   } catch {
-    return 0;
+    raw = null;
   }
+  try {
+    legacyBest = Math.max(0, Number(localStorage.getItem(LEGACY_BEST_KEY)) || 0);
+  } catch {
+    legacyBest = 0;
+  }
+  return normalizeProfile(raw, legacyBest);
 }
 
-function saveBest(v) {
+let profile = loadProfile();
+
+function saveProfile() {
   try {
-    localStorage.setItem(BEST_KEY, String(v));
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+    if (profile.cities.plains.best > 0) localStorage.setItem(LEGACY_BEST_KEY, String(profile.cities.plains.best));
   } catch {
     /* 隐私模式下忽略 */
   }
 }
 
-let best = loadBest();
 let game = null;
+let currentMode = { city: 'plains', daily: false, dateKey: null, variant: 'standard' };
 let view = { cw: 0, ch: 0, scale: 1, offX: 0, offY: 0 };
 let accumulator = 0;
 let lastTs = 0;
@@ -2456,6 +4960,11 @@ let lastDelivered = 0;
 let activePointer = null;
 const floats = [];
 let helpWasPlaying = false;
+let homeOpen = true;
+let dailyWasPlaying = false;
+let statsWasPlaying = false;
+let runRecorded = false;
+let lastUnlocks = [];
 const crowdWarn = new Map();
 
 // 首次用户手势后解锁 WebAudio（静音时只记录手势，不创建 AudioContext）
@@ -2465,41 +4974,245 @@ function gestureUnlock() {
 window.addEventListener('pointerdown', gestureUnlock, { capture: true, passive: true });
 window.addEventListener('keydown', gestureUnlock, { capture: true });
 
-function dailySeed() {
-  const d = new Date();
-  return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+function randomSeed() {
+  return ((Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0) || 1;
 }
 
-function newGame(challenge = false) {
+function newGame(opts = {}) {
+  const city = CITIES[opts.city] ? opts.city : (CITIES[currentMode.city] ? currentMode.city : 'plains');
+  const isDaily = opts.daily !== undefined ? !!opts.daily : false;
+  const info = isDaily ? dailyChallenge(opts.dateKey || dateKeyOf(new Date())) : null;
+  const seed = opts.seed != null ? opts.seed : isDaily ? info.seed : (fixedSeed ?? randomSeed());
   const cw = app.clientWidth || window.innerWidth;
   const ch = app.clientHeight || window.innerHeight;
-  const seed = challenge ? dailySeed() : (fixedSeed ?? (((Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0) || 1));
-  game = createGame(seed, cw, ch, best);
-  game.daily = challenge;
+  const cityBest = (profile.cities[city] && profile.cities[city].best) || 0;
+  game = createGame(seed, cw, ch, cityBest, {
+    city,
+    daily: isDaily,
+    dateKey: info ? info.dateKey : null,
+    variant: info ? info.variant : opts.variant || 'standard',
+  });
+  currentMode = { city, daily: isDaily, dateKey: info ? info.dateKey : null, variant: game.variant };
+  app.dataset.city = city;
   accumulator = 0;
   upgradeKey = '';
   lastDelivered = 0;
   activePointer = null;
   floats.length = 0;
   crowdWarn.clear();
+  runRecorded = false;
+  lastUnlocks = [];
+  return game;
+}
+
+function restartSame() {
+  if (currentMode.daily) return newGame({ city: currentMode.city, daily: true, dateKey: currentMode.dateKey });
+  return newGame({ city: currentMode.city });
+}
+
+function maybeShowFirstHelp() {
+  try {
+    if (!localStorage.getItem(HELP_KEY)) {
+      localStorage.setItem(HELP_KEY, '1');
+      openHelp();
+    }
+  } catch {
+    /* 忽略隐私模式 */
+  }
 }
 
 function openHelp() {
-  if (game.phase === 'playing') {
+  if (game && game.phase === 'playing' && !homeOpen) {
     helpWasPlaying = true;
     pause(game);
-  } else helpWasPlaying = false;
+  } else {
+    helpWasPlaying = false;
+  }
   ui.help.hidden = false;
 }
 function closeHelp() {
   ui.help.hidden = true;
-  if (helpWasPlaying && game.phase === 'paused') resume(game);
+  if (helpWasPlaying && game.phase === 'paused' && !homeOpen) resume(game);
   helpWasPlaying = false;
+  render();
+  syncUI();
+}
+
+// ---------- 城市选择 / 每日 / 统计 ----------
+
+function renderCityList() {
+  if (!ui.cityList) return;
+  ui.homeTotal.textContent = String(profile.totalDelivered);
+  ui.homeWeeks.textContent = String(profile.bestWeeks);
+  ui.cityList.innerHTML = '';
+  for (const id of CITY_ORDER) {
+    const c = CITIES[id];
+    const st = cityUnlockState(id, profile);
+    const rec = profile.cities[id] || { best: 0, weeks: 0 };
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `city-card${st.unlocked ? '' : ' locked'}`;
+    btn.dataset.city = id;
+    btn.disabled = !st.unlocked;
+    btn.setAttribute('aria-disabled', st.unlocked ? 'false' : 'true');
+    const foot = st.unlocked
+      ? `最佳 <b class="city-best">${rec.best}</b> · 最远 ${rec.weeks} 周`
+      : `🔒 ${st.text}`;
+    btn.innerHTML =
+      `<span class="city-name">${c.name}<span class="city-tag">${c.tag}</span></span>` +
+      `<span class="city-art">${CITY_EMBLEMS[id] || ''}</span>` +
+      `<span class="city-desc">${c.desc}</span>` +
+      `<span class="city-rule">${c.rule} · 今日目标 ${c.goal} 位</span>` +
+      `<span class="city-foot">${foot}</span>`;
+    ui.cityList.appendChild(btn);
+  }
+}
+
+function openHome() {
+  if (game && game.phase === 'playing') pause(game);
+  homeOpen = true;
+  app.dataset.city = 'home';
+  ui.home.hidden = false;
+  ui.help.hidden = true;
+  ui.daily.hidden = true;
+  ui.stats.hidden = true;
+  renderCityList();
+  render();
+  syncUI();
+}
+
+function chooseCity(cityId) {
+  if (!CITIES[cityId] || !cityUnlockState(cityId, profile).unlocked) return false;
+  homeOpen = false;
+  ui.home.hidden = true;
+  ui.daily.hidden = true;
+  ui.stats.hidden = true;
+  ui.help.hidden = true;
+  newGame({ city: cityId });
+  maybeShowFirstHelp();
+  render();
+  syncUI();
+  return true;
+}
+
+function buildDaily() {
+  const info = dailyChallenge();
+  ui.dailyTitle.textContent = `${info.cityName} · ${info.variantName}`;
+  ui.dailyDesc.textContent = info.desc;
+  if (ui.dailyGoal) ui.dailyGoal.textContent = String(info.goal);
+  ui.dailyStreak.textContent = String(profile.daily.streak || 0);
+  ui.dailySeed.textContent = String(info.seed);
+  const hist = (profile.daily.history || []).slice().sort((a, b) => b.date.localeCompare(a.date));
+  if (!hist.length) {
+    ui.dailyHistory.innerHTML = '<p class="daily-empty">还没有每日成绩，今天开始第一天。</p>';
+    return;
+  }
+  ui.dailyHistory.innerHTML =
+    '<div class="daily-row daily-head"><span>日期</span><span>城市 / 变体</span><span>送达</span><span>周</span></div>' +
+    hist
+      .map((h) => {
+        const c = CITIES[h.city] || CITIES.plains;
+        const v = DAILY_VARIANTS[h.variant] || DAILY_VARIANTS.standard;
+        const today = h.date === info.dateKey ? ' today' : '';
+        return (
+          `<div class="daily-row${today}"><span>${h.date.slice(5)}${today ? ' 今天' : ''}</span>` +
+          `<span>${c.name}·${v.name}</span><span><b>${h.delivered}</b></span><span>${h.week}</span></div>`
+        );
+      })
+      .join('');
+}
+
+function openDaily() {
+  if (game && game.phase === 'playing' && !homeOpen) {
+    dailyWasPlaying = true;
+    pause(game);
+  } else {
+    dailyWasPlaying = false;
+  }
+  ui.daily.hidden = false;
+  buildDaily();
+  render();
+  syncUI();
+}
+function closeDaily() {
+  ui.daily.hidden = true;
+  if (dailyWasPlaying && game.phase === 'paused' && !homeOpen && ui.help.hidden && ui.stats.hidden) resume(game);
+  dailyWasPlaying = false;
+  render();
+  syncUI();
+}
+function startDaily() {
+  const info = dailyChallenge();
+  homeOpen = false;
+  dailyWasPlaying = false;
+  ui.home.hidden = true;
+  ui.daily.hidden = true;
+  ui.stats.hidden = true;
+  ui.help.hidden = true;
+  newGame({ city: info.city, daily: true, dateKey: info.dateKey, seed: info.seed });
+  maybeShowFirstHelp();
+  render();
+  syncUI();
+  return true;
+}
+
+function buildStats() {
+  const unlockedCount = ACHIEVEMENTS.filter((a) => profile.achievements[a.id]).length;
+  const cards = [
+    ['delivered', '累计送达', profile.totalDelivered],
+    ['weeks', '最远周数', profile.bestWeeks],
+    ['games', '运营局数', profile.gamesPlayed],
+    ['streak', '每日连续', `${profile.daily.streak || 0} 天`],
+  ];
+  ui.statsSummary.innerHTML = cards
+    .map(([key, label, val]) => `<div class="stat-box"><span class="stat-ic">${STAT_ICONS[key]}</span><span>${label}</span><b>${val}</b></div>`)
+    .join('');
+  ui.statsCities.innerHTML = CITY_ORDER.map((id) => {
+    const c = CITIES[id];
+    const rec = profile.cities[id] || { best: 0, weeks: 0 };
+    const st = cityUnlockState(id, profile);
+    return (
+      `<div class="stat-city${st.unlocked ? '' : ' locked'}"><span class="stat-city-emblem">${CITY_EMBLEMS[id]}</span>` +
+      `<span class="stat-city-name">${c.name}<em>最远 ${rec.weeks} 周</em></span>` +
+      `<b>${rec.best}</b></div>`
+    );
+  }).join('');
+  ui.achCount.textContent = `${unlockedCount}/${ACHIEVEMENTS.length}`;
+  ui.achievementList.innerHTML = ACHIEVEMENTS.map((a, i) => {
+    const on = !!profile.achievements[a.id];
+    const color = `hsl(${ACH_HUES[i % ACH_HUES.length]}, 58%, 40%)`;
+    return (
+      `<div class="ach-item${on ? ' unlocked' : ''}" data-ach="${a.id}" style="--badge:${color}">` +
+      `<span class="ach-icon">${ACH_ICONS[a.id] || ''}</span><span class="ach-text"><b>${a.name}</b><small>${a.desc}</small></span>` +
+      `<span class="ach-mark">${on ? '✓' : '锁'}</span></div>`
+    );
+  }).join('');
+}
+
+function openStats() {
+  if (game && game.phase === 'playing' && !homeOpen) {
+    statsWasPlaying = true;
+    pause(game);
+  } else {
+    statsWasPlaying = false;
+  }
+  ui.stats.hidden = false;
+  buildStats();
+  render();
+  syncUI();
+}
+function closeStats() {
+  ui.stats.hidden = true;
+  if (statsWasPlaying && game.phase === 'paused' && !homeOpen && ui.help.hidden && ui.daily.hidden) resume(game);
+  statsWasPlaying = false;
+  render();
+  syncUI();
 }
 
 // ---------- 画布与坐标 ----------
 
 function render() {
+  if (!game) return;
   const cw = app.clientWidth || window.innerWidth;
   const ch = app.clientHeight || window.innerHeight;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -2534,7 +5247,7 @@ function toClient(x, y) {
 // ---------- 指针输入（鼠标 / 触屏统一用 Pointer Events） ----------
 
 canvas.addEventListener('pointerdown', (e) => {
-  if (game.phase !== 'playing' || activePointer !== null) return;
+  if (homeOpen || game.phase !== 'playing' || activePointer !== null) return;
   activePointer = e.pointerId;
   try {
     canvas.setPointerCapture(e.pointerId);
@@ -2574,6 +5287,37 @@ canvas.addEventListener('pointercancel', endPointer);
 
 window.addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (!ui.help.hidden) {
+    if (e.code === 'Escape' || e.code === 'Enter') {
+      closeHelp();
+      e.preventDefault();
+    }
+    return;
+  }
+  if (!ui.daily.hidden) {
+    if (e.code === 'Escape') {
+      closeDaily();
+      e.preventDefault();
+    } else if (e.code === 'KeyD' && !e.repeat) {
+      startDaily();
+      e.preventDefault();
+    }
+    return;
+  }
+  if (!ui.stats.hidden) {
+    if (e.code === 'Escape' || e.code === 'Enter') {
+      closeStats();
+      e.preventDefault();
+    }
+    return;
+  }
+  if (homeOpen) {
+    if (e.code === 'KeyD' && !e.repeat) {
+      openDaily();
+      e.preventDefault();
+    }
+    return;
+  }
   if (game.phase === 'upgrade') {
     if (e.code === 'Digit1' || e.code === 'Numpad1') {
       chooseUpgradeWithSfx(game, 0);
@@ -2589,19 +5333,44 @@ window.addEventListener('keydown', (e) => {
   }
   if (game.phase === 'over') {
     if ((e.code === 'Enter' || e.code === 'Space') && !e.repeat) {
-      newGame();
+      restartSame();
       e.preventDefault();
     }
+    return;
+  }
+  if (e.code === 'KeyZ' && !e.repeat) {
+    if (undoMove(game)) sfx.play('detach');
+    render();
+    syncUI();
+    e.preventDefault();
+    return;
+  }
+  if (e.code === 'KeyT' && !e.repeat) {
+    toggleRate(game);
+    render();
+    syncUI();
+    e.preventDefault();
+    return;
+  }
+  if (e.code === 'KeyF' && !e.repeat && game.ferryLimit) {
+    setBuildMode(game, game.buildMode === 'ferry' ? 'metro' : 'ferry');
+    render();
+    syncUI();
+    e.preventDefault();
     return;
   }
   if (e.code === 'KeyP' || e.code === 'Escape') {
     if (game.phase === 'playing') pause(game);
     else if (game.phase === 'paused') resume(game);
+    render();
+    syncUI();
     e.preventDefault();
     return;
   }
   if (game.phase === 'paused' && e.code === 'KeyR' && !e.repeat) {
-    newGame();
+    restartSame();
+    render();
+    syncUI();
     e.preventDefault();
   }
 });
@@ -2611,14 +5380,67 @@ window.addEventListener('keydown', (e) => {
 ui.btnPause.addEventListener('click', () => {
   if (game.phase === 'playing') pause(game);
   else if (game.phase === 'paused') resume(game);
+  render();
+  syncUI();
 });
-ui.btnRestart.addEventListener('click', () => newGame());
-ui.btnRetry.addEventListener('click', () => newGame());
-ui.btnResume.addEventListener('click', () => resume(game));
-ui.btnRestart2.addEventListener('click', () => newGame());
-ui.btnDaily.addEventListener('click', () => newGame(true));
+ui.btnRestart.addEventListener('click', () => {
+  restartSame();
+  render();
+  syncUI();
+});
+ui.btnRetry.addEventListener('click', () => {
+  restartSame();
+  render();
+  syncUI();
+});
+ui.btnResume.addEventListener('click', () => {
+  resume(game);
+  render();
+  syncUI();
+});
+ui.btnRestart2.addEventListener('click', () => {
+  restartSame();
+  render();
+  syncUI();
+});
+ui.btnPauseHelp.addEventListener('click', () => openHelp());
+ui.btnPauseCities.addEventListener('click', () => openHome());
+ui.btnDaily.addEventListener('click', () => openDaily());
+ui.btnOverHome.addEventListener('click', () => openHome());
 ui.btnHelp.addEventListener('click', () => openHelp());
 ui.btnHelpClose.addEventListener('click', () => closeHelp());
+ui.btnHelpHome.addEventListener('click', () => openHelp());
+ui.btnDailyHome.addEventListener('click', () => openDaily());
+ui.btnDailyStart.addEventListener('click', () => startDaily());
+ui.btnDailyClose.addEventListener('click', () => closeDaily());
+ui.btnStats.addEventListener('click', () => openStats());
+ui.btnStatsClose.addEventListener('click', () => closeStats());
+ui.btnSpeed.addEventListener('click', () => {
+  if (!game) return;
+  toggleRate(game);
+  render();
+  syncUI();
+});
+if (ui.btnFerry) {
+  ui.btnFerry.addEventListener('click', () => {
+    if (!game || game.phase === 'over') return;
+    setBuildMode(game, game.buildMode === 'ferry' ? 'metro' : 'ferry');
+    render();
+    syncUI();
+  });
+}
+ui.btnUndo.addEventListener('click', () => {
+  if (undoMove(game)) sfx.play('detach');
+  render();
+  syncUI();
+});
+if (ui.cityList) {
+  ui.cityList.addEventListener('click', (e) => {
+    const btn = e.target.closest('.city-card');
+    if (!btn || btn.disabled) return;
+    chooseCity(btn.dataset.city);
+  });
+}
 if (ui.btnSound) {
   ui.btnSound.addEventListener('click', () => {
     const muted = sfx.toggle();
@@ -2654,10 +5476,31 @@ function buildUpgrade() {
   });
 }
 
+function recordGameOver() {
+  const summary = summarizeRun(game);
+  const res = recordRun(profile, summary);
+  saveProfile();
+  lastUnlocks = res.unlocked.slice();
+  ui.overNew.hidden = !game.newBest;
+  if (game.newBest && res.newCityBest) ui.overEyebrow.textContent = game.daily ? '每日挑战 · 新纪录' : '线路瘫痪 · 新纪录';
+  return res;
+}
+
 function syncUI() {
   const g = game;
+  const phase = g.phase;
+  const prevPhase = app.dataset.phase;
+  if (phase === 'over' && prevPhase !== 'over' && !runRecorded) {
+    runRecorded = true;
+    recordGameOver();
+  }
   ui.delivered.textContent = String(g.delivered);
   ui.week.textContent = `第 ${g.week} 周`;
+  ui.cityLabel.textContent = `${CITIES[g.city].name}${g.daily ? ' · 每日' : ''}`;
+  if (ui.statGoal) {
+    ui.statGoal.textContent = g.goalDone ? `目标达成 ${g.goalTarget}/${g.goalTarget}` : `目标 ${Math.min(g.delivered, g.goalTarget)}/${g.goalTarget}`;
+    ui.statGoal.classList.toggle('done', !!g.goalDone);
+  }
   const weekStart = g.nextWeekAt - RULES.weekSeconds;
   const frac = Math.min(1, Math.max(0, (g.time - weekStart) / RULES.weekSeconds));
   ui.weekFill.style.width = `${(frac * 100).toFixed(1)}%`;
@@ -2672,17 +5515,22 @@ function syncUI() {
   ui.chipTrains.textContent = String(trains);
   ui.chipCarriages.textContent = String(carriages);
   ui.chipBridges.textContent = `${g.bridgesUsed}/${g.bridgesTotal}`;
+  ui.chipBridgesLabel.textContent = g.city === 'harbor' ? '桥隧' : '桥梁';
   ui.chipBridges.parentElement.classList.toggle('warn', g.bridgesTotal - g.bridgesUsed <= 0);
+  if (ui.btnSpeed) ui.btnSpeed.textContent = g.rate === 2 ? '2×' : '1×';
+  if (ui.btnFerry) {
+    ui.btnFerry.hidden = !(g.ferryLimit > 0) || homeOpen;
+    ui.btnFerry.textContent = `⛴ 轮渡 ${ferryUsed(g)}/${g.ferryLimit || 0}`;
+    ui.btnFerry.classList.toggle('active', g.buildMode === 'ferry');
+    ui.btnFerry.disabled = phase === 'over' || phase === 'upgrade';
+  }
+  if (ui.btnUndo) ui.btnUndo.disabled = !(g.undo && g.undo.length) || phase === 'over';
 
   if (g.delivered !== lastDelivered) {
     lastDelivered = g.delivered;
     ui.delivered.classList.remove('bump');
     void ui.delivered.offsetWidth;
     ui.delivered.classList.add('bump');
-  }
-  if (g.best > best) {
-    best = g.best;
-    saveBest(best);
   }
 
   if (g.toast) {
@@ -2692,14 +5540,13 @@ function syncUI() {
     ui.toast.classList.remove('show');
   }
 
-  const phase = g.phase;
-  const prevPhase = app.dataset.phase;
   app.dataset.phase = phase;
   if (phase === 'over' && prevPhase !== 'over') sfx.play('over');
   // 车站拥挤警告：刚超过候车上限时轻提示，拥挤度过半再提醒一次
   const crowdedNow = new Set();
   for (const s of g.stations) {
-    if (s.queue.length > g.queueLimit && s.overcrowd > 0.015) {
+    const cap = g.queueLimit + (s.hubBonus || 0);
+    if (s.queue.length > cap && s.overcrowd > 0.015) {
       crowdedNow.add(s.id);
       const level = s.overcrowd >= 0.55 ? 2 : 1;
       if ((crowdWarn.get(s.id) || 0) < level) {
@@ -2718,18 +5565,29 @@ function syncUI() {
       sfx.play('week');
     }
   }
-  ui.paused.hidden = phase !== 'paused' || !ui.help.hidden;
-  ui.over.hidden = phase !== 'over';
+  ui.paused.hidden = phase !== 'paused' || !ui.help.hidden || homeOpen || !ui.daily.hidden || !ui.stats.hidden;
+  ui.over.hidden = phase !== 'over' || homeOpen;
   if (phase === 'over') {
     ui.overScore.textContent = String(g.delivered);
     ui.overBest.textContent = String(g.best);
     ui.overWeek.textContent = String(g.weekDelivered);
+    ui.overEyebrow.textContent = (g.daily ? '每日挑战' : CITIES[g.city].name) + (g.newBest ? ' · 新纪录' : ' · 线路瘫痪');
     const st = g.failStation != null ? g.stations[g.failStation] : null;
-    ui.overDetail.textContent = `撑到第 ${g.week} 周 · 本周送达 ${g.weekDelivered} 位` + (st ? ` · ${SHAPE_NAMES[st.shape]}站拥挤瘫痪` : '') + (g.daily ? ' · 每日挑战' : '');
+    ui.overDetail.textContent = `撑到第 ${g.week} 周 · 本周送达 ${g.weekDelivered} 位` + (st ? ` · ${SHAPE_NAMES[st.shape]}站拥挤瘫痪` : '') + (g.goalDone ? ' · 客流目标达成' : '');
     ui.overNew.hidden = !g.newBest;
+    if (lastUnlocks.length) {
+      const names = lastUnlocks.map((id) => {
+        const a = ACHIEVEMENTS.find((x) => x.id === id);
+        return a ? a.name : id;
+      });
+      ui.overAch.hidden = false;
+      ui.overAch.textContent = `新成就：${names.join(' · ')}`;
+    } else {
+      ui.overAch.hidden = true;
+    }
   }
   ui.btnPause.textContent = phase === 'paused' ? '继续' : '暂停';
-  ui.btnPause.disabled = !(phase === 'playing' || phase === 'paused');
+  ui.btnPause.disabled = !(phase === 'playing' || phase === 'paused') || homeOpen;
 }
 
 // ---------- 主循环 ----------
@@ -2756,10 +5614,10 @@ function frame(ts) {
   let dt = (ts - lastTs) / 1000;
   lastTs = ts;
   if (dt > 0.1) dt = 0.1;
-  if (game.phase === 'playing') {
-    accumulator += dt;
+  if (game.phase === 'playing' && !homeOpen) {
+    accumulator += dt * (game.rate === 2 ? 2 : 1);
     let guard = 0;
-    while (accumulator >= FIXED && guard++ < 30) {
+    while (accumulator >= FIXED && guard++ < 60) {
       step(game, FIXED);
       accumulator -= FIXED;
       if (game.phase !== 'playing') {
@@ -2782,7 +5640,40 @@ window.__metro = {
   get game() {
     return game;
   },
+  get profile() {
+    return profile;
+  },
+  get mode() {
+    return { ...currentMode };
+  },
+  get lastUnlocks() {
+    return lastUnlocks.slice();
+  },
   newGame,
+  restartSame,
+  chooseCity,
+  startDaily,
+  openHome,
+  openDaily,
+  closeDaily,
+  openStats,
+  closeStats,
+  openHelp,
+  closeHelp,
+  toggleFerry() {
+    if (!game) return false;
+    const ok = setBuildMode(game, game.buildMode === 'ferry' ? 'metro' : 'ferry');
+    render();
+    syncUI();
+    return ok;
+  },
+  setRate(rate) {
+    if (!game) return 1;
+    const r = setRate(game, rate);
+    render();
+    syncUI();
+    return r;
+  },
   advance(seconds) {
     const n = Math.round(seconds / FIXED);
     for (let i = 0; i < n && game.phase === 'playing'; i++) step(game, FIXED);
@@ -2801,21 +5692,26 @@ window.__metro = {
     return game.drag ? { ...game.drag, eval: game.drag.eval } : null;
   },
   chooseUpgrade: chooseUpgradeWithSfx,
+  undo() {
+    const ok = undoMove(game);
+    render();
+    syncUI();
+    return ok;
+  },
   render,
   syncUI,
   sfx,
 };
 
-newGame();
+// 初始：首页城市选择（背景停靠一张默认地图）
+newGame({ city: 'plains', seed: fixedSeed ?? 1 });
+pause(game);
+homeOpen = true;
+app.dataset.city = 'home';
+renderCityList();
+syncUI();
+render();
 requestAnimationFrame(frame);
-try {
-  if (!localStorage.getItem('mini-metro-help-v2')) {
-    localStorage.setItem('mini-metro-help-v2', '1');
-    openHelp();
-  }
-} catch {
-  /* 忽略隐私模式 */
-}
 
 })();
 </script>

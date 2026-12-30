@@ -42,9 +42,12 @@ b, strong { font-weight: 800; }
 .brand { display: flex; align-items: center; gap: 4px; font-size: 12.5px; letter-spacing: 0.5px; flex: none; }
 .brand-mark { width: 14px; height: 14px; border-radius: 4px; background: linear-gradient(135deg, var(--red) 0 50%, var(--blue) 50% 100%); border: 1.5px solid var(--ink); display: inline-block; }
 .tb-round { flex: none; padding: 2px 7px; overflow: hidden; text-overflow: ellipsis; max-width: 150px; border: 1.2px solid var(--ink); border-radius: 999px; background: var(--paper); font-size: 10px; font-weight: 800; white-space: nowrap; }
-.tb-round.pve { background: #e9f1fb; }
-.tb-round.draft { background: #fdf1cf; }
+.tb-round.pve { background: #e3f3e8; border-color: #2f9e5b; }
+.tb-round.draft { background: #fdf1cf; border-color: #c78a10; }
+.tb-round.pvp { background: #fbe3df; border-color: #e2402f; }
 .tb-round.battle { background: var(--ink); color: #fff; }
+.prep-timer { flex: none; padding: 1px 6px; border: 1.2px solid var(--ink); border-radius: 999px; background: var(--ink); color: #fff; font-size: 9.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.prep-timer.low { background: var(--red); border-color: var(--red); }
 .tb-players { flex: 1; display: flex; gap: 3px; align-items: center; justify-content: center; min-width: 0; }
 .p-chip { position: relative; display: flex; align-items: center; gap: 2px; height: 19px; padding: 0 2px; border: 1.2px solid var(--ink); border-radius: 6px; background: var(--paper); flex: none; }
 .p-chip.me { background: #fff6d8; border-width: 1.8px; }
@@ -71,7 +74,10 @@ b, strong { font-weight: 800; }
 .eco-row { display: flex; align-items: center; gap: 4px; height: 16px; font-size: 10px; }
 .eco-tag { font-size: 9px; color: var(--ink2); font-weight: 700; width: 24px; flex: none; }
 .eco-row b { font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.gold-row { cursor: pointer; border-radius: 5px; margin: -1px -2px; padding: 0 2px; }
+.gold-row:hover { background: #fff3cf; }
 .gold-row b { color: #a36a00; font-size: 15px; }
+.gold-caret { font-size: 7px; color: var(--ink2); margin-left: 1px; }
 .eco-sub { font-size: 8.5px; color: var(--ink2); margin-left: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hp-bar { flex: 1; height: 7px; border-radius: 4px; border: 1.2px solid var(--ink); background: #fff; overflow: hidden; }
 .hp-bar i { display: block; height: 100%; background: var(--green); transition: width 0.25s; }
@@ -85,6 +91,8 @@ b, strong { font-weight: 800; }
 .fight-btn:active { transform: translate(1.5px, 1.5px); box-shadow: 0.5px 0.5px 0 var(--ink); }
 .fight-btn:disabled { background: #b9b4a6; box-shadow: none; }
 .fight-btn.draft { background: var(--gold); color: var(--ink); }
+.fight-btn.pve { background: var(--green); }
+.fight-btn.pvp { background: var(--red); }
 .battle-ctl { display: flex; gap: 4px; }
 .ctl-btn { flex: 1; height: 26px; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--card); font-size: 10px; font-weight: 800; box-shadow: 1.5px 1.5px 0 var(--ink); }
 .ctl-btn.skip { background: var(--ink); color: #fff; }
@@ -99,7 +107,9 @@ b, strong { font-weight: 800; }
 .sel-head b { font-size: 12px; }
 .sel-head .tag { font-size: 8px; padding: 0 4px; border: 1px solid var(--ink); border-radius: 999px; background: var(--paper); font-weight: 700; }
 .sel-stats { font-size: 8.8px; color: var(--ink2); margin-bottom: 2px; }
-.sel-skill { font-size: 8.8px; margin-bottom: 3px; }
+.sel-role { font-size: 8.4px; margin-bottom: 2px; color: var(--ink); }
+.sel-role b { color: var(--blue); }
+.sel-skill { font-size: 8.6px; margin-bottom: 3px; }
 .sel-skill b { color: var(--purple); }
 .sel-items { display: flex; flex-wrap: wrap; gap: 2px; margin-bottom: 3px; }
 .sel-item { display: inline-flex; align-items: center; gap: 1px; padding: 0 3px 0 1px; border: 1px solid var(--ink); border-radius: 5px; background: var(--paper); font-size: 8px; font-weight: 700; }
@@ -109,13 +119,22 @@ b, strong { font-weight: 800; }
 .sel-actions .equip-hint { flex: 2; background: #fff4d2; }
 
 /* ---------- 右栏 ---------- */
-.opp-line { display: flex; align-items: center; gap: 4px; padding: 3px 5px; border: 1.3px solid var(--ink); border-radius: 7px; background: var(--paper); margin-bottom: 4px; min-height: 22px; }
+.opp-line { display: flex; align-items: center; gap: 4px; padding: 2px 5px; border: 1.3px solid var(--ink); border-radius: 7px; background: var(--paper); margin-bottom: 2px; min-height: 20px; }
 .opp-tag { font-size: 8.5px; font-weight: 800; background: var(--ink); color: #fff; padding: 1px 4px; border-radius: 4px; flex: none; }
 .opp-line b { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sec-title { display: flex; align-items: baseline; justify-content: space-between; font-size: 9.5px; font-weight: 800; margin: 3px 0 2px; }
+.opp-meta { display: flex; align-items: center; gap: 3px; min-height: 17px; margin-bottom: 2px; font-size: 8px; color: var(--ink2); white-space: nowrap; overflow: hidden; }
+.opp-meta .om-persona, .opp-meta .om-theme { color: #fff; font-size: 7.5px; font-weight: 800; padding: 1px 4px; border-radius: 4px; border: 1px solid var(--ink); flex: none; }
+.opp-meta .om-desc { overflow: hidden; text-overflow: ellipsis; font-size: 7.5px; }
+.opp-meta .om-hp { font-weight: 800; color: var(--ink); }
+.opp-meta .om-streak { font-weight: 800; color: var(--ink2); }
+.opp-meta .om-streak.win { color: var(--green); }
+.opp-meta .om-streak.lose { color: var(--red); }
+.opp-meta .om-lv { margin-left: auto; font-weight: 700; }
+.om-persona, .om-theme { display: inline-block; color: #fff; font-size: 8px; font-weight: 800; padding: 1px 5px; border-radius: 999px; border: 1px solid var(--ink); }
+.sec-title { display: flex; align-items: baseline; justify-content: space-between; font-size: 9.5px; font-weight: 800; margin: 2px 0 1px; }
 .sec-title em { font-style: normal; font-weight: 600; font-size: 8px; color: var(--ink2); }
-.bonds { display: flex; flex-direction: column; gap: 1.5px; }
-.bond { display: flex; align-items: center; gap: 3px; height: 18px; padding: 0 3px; border-radius: 5px; border: 1px solid transparent; font-size: 9px; opacity: 0.62; }
+.bonds { display: flex; flex-direction: column; gap: 1px; }
+.bond { display: flex; align-items: center; gap: 2px; height: 16.5px; padding: 0 2px; border-radius: 5px; border: 1px solid transparent; font-size: 8.5px; opacity: 0.62; }
 .bond canvas { flex: none; }
 .bond.on { opacity: 1; border-color: var(--ink); background: var(--paper); }
 .bond.t1 { background: #f3ecd8; }
@@ -127,17 +146,30 @@ b, strong { font-weight: 800; }
 .bond .b-tiers i { font-style: normal; font-size: 7.5px; font-weight: 800; width: 12px; height: 12px; line-height: 11px; text-align: center; border-radius: 3px; border: 1px solid var(--line2); color: var(--ink2); }
 .bond .b-tiers i.hit { background: var(--ink); color: #fff; border-color: var(--ink); }
 .bond .b-desc { font-size: 7.4px; color: var(--ink2); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bag { display: flex; flex-wrap: wrap; gap: 3px; min-height: 24px; align-content: flex-start; max-height: 52px; overflow-y: auto; padding: 1px; }
-.bag-chip { width: 24px; height: 24px; border: 1.3px solid var(--ink); border-radius: 6px; background: var(--paper); padding: 0; display: flex; align-items: center; justify-content: center; }
+.bag { display: flex; flex-wrap: wrap; gap: 3px; min-height: 22px; align-content: flex-start; max-height: 46px; overflow-y: auto; padding: 1px; }
+.bag-chip { width: 22px; height: 22px; border: 1.3px solid var(--ink); border-radius: 6px; background: var(--paper); padding: 0; display: flex; align-items: center; justify-content: center; }
+.bag-chip canvas { width: 18px !important; height: 18px !important; }
 .bag-chip.on { box-shadow: 0 0 0 2px var(--gold); background: #fff4d2; }
-.bag-empty { font-size: 8.5px; color: var(--ink2); padding: 5px 2px; }
-.augs { display: flex; flex-wrap: wrap; gap: 2px; min-height: 18px; max-height: 38px; overflow-y: auto; }
+.bag-empty { font-size: 8.5px; color: var(--ink2); padding: 4px 2px; }
+.augs { display: flex; flex-wrap: wrap; gap: 2px; min-height: 16px; max-height: 34px; overflow-y: auto; }
 .aug-chip { font-size: 8px; font-weight: 800; padding: 2px 4px; border-radius: 5px; border: 1.2px solid var(--ink); background: var(--paper); }
 
 /* ---------- 商店 ---------- */
 #shopbar { position: absolute; left: 138px; top: 290px; width: 554px; height: 98px; z-index: 4; background: var(--card); border: 1.5px solid var(--ink); border-radius: 10px; padding: 3px 5px 4px; display: flex; flex-direction: column; }
-.tip { height: 15px; line-height: 15px; font-size: 9px; color: var(--ink2); padding: 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tip-row { height: 15px; display: flex; align-items: center; gap: 4px; flex: none; }
+.tip { flex: 1; min-width: 0; height: 15px; line-height: 15px; font-size: 8.6px; color: var(--ink2); padding: 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tip b { color: var(--ink); }
+.shop-odds { display: flex; align-items: center; gap: 2px; flex: none; font-size: 7.4px; color: var(--ink2); white-space: nowrap; }
+.shop-odds b { font-size: 7.4px; color: var(--ink); }
+.shop-odds i { font-style: normal; font-weight: 800; padding: 0 3px; border-radius: 4px; border: 1px solid var(--line2); background: var(--paper); }
+.shop-odds .o1 { color: #5c6570; }
+.shop-odds .o2 { color: #2f9e5b; }
+.shop-odds .o3 { color: #1f74c8; }
+.shop-odds .o4 { color: #8657c9; }
+.shop-odds .o5 { color: #c78a10; }
+.lock-btn { flex: none; height: 15px; padding: 0 5px; border: 1.2px solid var(--ink); border-radius: 6px; background: var(--paper); font-size: 8px; font-weight: 800; line-height: 13px; white-space: nowrap; }
+.lock-btn.on { background: var(--gold); color: var(--ink); box-shadow: 0 0 0 1.2px var(--gold); }
+.lock-btn:disabled { opacity: 0.45; }
 .shop-row { flex: 1; display: flex; gap: 4px; min-height: 0; }
 .shop { flex: 1; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
 .shop-card { position: relative; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--paper); padding: 3px 3px 2px; display: flex; flex-direction: column; align-items: stretch; text-align: left; overflow: hidden; min-width: 0; }
@@ -156,6 +188,7 @@ b, strong { font-weight: 800; }
 .shop-card .sc-coin.disc { background: #d8f0df; }
 .shop-card .sc-pair { position: absolute; left: 3px; bottom: 3px; font-size: 7.5px; font-weight: 800; padding: 0 4px; border-radius: 999px; background: var(--gold); border: 1px solid var(--ink); }
 .shop-card .sc-comb { position: absolute; right: 3px; bottom: 3px; font-size: 7.5px; font-weight: 800; padding: 0 4px; border-radius: 999px; background: var(--green); color: #fff; border: 1px solid var(--ink); }
+.shop-card .sc-pool { position: absolute; right: 3px; top: 22px; font-size: 7px; font-weight: 800; color: var(--ink2); background: rgba(242, 239, 230, 0.9); border-radius: 4px; padding: 0 2px; line-height: 10px; }
 .shop-side { width: 68px; display: flex; flex-direction: column; gap: 4px; flex: none; }
 .side-btn { flex: 1; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--paper); padding: 2px 3px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 1.5px 1.5px 0 var(--ink); }
 .side-btn b { font-size: 10px; }
@@ -356,6 +389,7 @@ b, strong { font-weight: 800; }
 .cx-rules code { background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 0 3px; font-size: 9px; }
 .ach-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
 .ach-item { display: flex; gap: 7px; align-items: center; padding: 5px 7px; border: 1.3px solid var(--ink); border-radius: 9px; background: var(--paper); }
+.ach-item:not(.done) { opacity: 0.68; }
 .ach-item.done { background: #fff4d2; }
 .ach-item .medal { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--ink); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; background: #fff; flex: none; }
 .ach-item.done .medal { background: var(--gold); }
@@ -384,6 +418,74 @@ b, strong { font-weight: 800; }
 .unit-detail .ud-stat b { display: block; font-size: 11px; }
 .unit-detail p { margin: 2px 0; font-size: 9.5px; line-height: 1.5; }
 
+/* ---------- 经济明细浮层 ---------- */
+.gold-break { position: absolute; left: 140px; top: 100px; width: 232px; z-index: 18; background: var(--card); border: 1.6px solid var(--ink); border-radius: 10px; box-shadow: 3px 3px 0 var(--ink); padding: 7px 8px; font-size: 9px; }
+.gold-break .gb-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; padding-bottom: 3px; border-bottom: 1.2px solid var(--ink); }
+.gold-break .gb-head b { font-size: 11px; }
+.gold-break .gb-head span { font-size: 10px; font-weight: 800; color: #a36a00; }
+.gold-break .gb-row { display: grid; grid-template-columns: 62px 1fr 30px; gap: 4px; align-items: baseline; padding: 2px 0; border-bottom: 1px dashed var(--line); }
+.gold-break .gb-row span { font-weight: 800; }
+.gold-break .gb-row em { font-style: normal; color: var(--ink2); font-size: 8px; line-height: 1.25; }
+.gold-break .gb-row b { text-align: right; color: #a36a00; font-variant-numeric: tabular-nums; }
+.gold-break .gb-foot { margin-top: 4px; font-size: 8px; color: var(--ink2); line-height: 1.35; }
+
+/* ---------- 回合结算：阶段标识 + 伤害统计面板 ---------- */
+#m-round .sheet { width: 706px; }
+.rr-eyebrow { display: flex; align-items: center; gap: 6px; }
+.rr-stage { color: #fff; font-size: 8px; font-weight: 800; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--ink); letter-spacing: 0.5px; }
+.rr-stage.st-pve { background: var(--green); }
+.rr-stage.st-draft { background: var(--gold); color: var(--ink); }
+.rr-stage.st-pvp { background: var(--red); }
+.rr-theme { font-size: 8.5px; font-weight: 800; color: var(--ink2); }
+.rr-wrap { display: grid; grid-template-columns: 1fr; gap: 8px; min-height: 0; }
+.rr-wrap.two { grid-template-columns: minmax(0, 1fr) 248px; }
+.rr-left { min-width: 0; }
+.rr-main.win { border-color: var(--green); }
+.rr-main.lose { border-color: var(--red); }
+.rr-main.draft { border-color: var(--gold2); }
+.rr-damage { border: 1.5px solid var(--ink); border-radius: 10px; background: var(--paper); padding: 5px 6px; display: flex; flex-direction: column; min-height: 0; max-height: 238px; overflow: hidden; }
+.dp-head { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1.2px solid var(--ink); padding-bottom: 2px; margin-bottom: 3px; }
+.dp-head b { font-size: 11px; }
+.dp-head span { font-size: 8px; color: var(--ink2); font-weight: 700; }
+.dp-total { display: flex; justify-content: space-between; gap: 4px; font-size: 8px; color: var(--ink2); margin-bottom: 3px; }
+.dp-total b { font-size: 9.5px; color: var(--ink); }
+.dp-rows { display: flex; flex-direction: column; gap: 1.5px; overflow-y: auto; min-height: 0; padding-right: 1px; }
+.dp-row { display: grid; grid-template-columns: 16px 56px 1fr auto auto auto; align-items: center; gap: 3px; font-size: 8px; line-height: 13px; }
+.dp-row canvas { width: 16px !important; height: 16px !important; }
+.dp-name { font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dp-bars { height: 5px; border-radius: 3px; background: rgba(32, 36, 42, 0.12); overflow: hidden; }
+.dp-bar-d { display: block; height: 100%; background: var(--red); border-radius: 3px; }
+.dp-num { font-variant-numeric: tabular-nums; color: var(--ink2); white-space: nowrap; font-size: 7.6px; }
+.dp-num:nth-last-child(3) { color: #a33a2a; font-weight: 800; }
+.dp-bonds { margin-top: 4px; padding-top: 3px; border-top: 1px dashed var(--line2); }
+.dp-sub { font-size: 8px; font-weight: 800; color: var(--ink2); margin-bottom: 2px; }
+.dp-procs { display: flex; flex-wrap: wrap; gap: 2px; }
+.dp-proc { display: inline-flex; align-items: center; gap: 2px; font-size: 7.8px; font-weight: 700; padding: 0 4px 0 2px; border: 1px solid var(--line2); border-radius: 5px; background: var(--card); }
+.dp-proc em { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+.dp-proc b { margin-left: 1px; }
+.dp-none { font-size: 8px; color: var(--ink2); }
+.draft-theme-line { font-size: 9px; border-left: 3px solid var(--gold); padding: 3px 6px; background: var(--paper); border-radius: 5px; margin-bottom: 4px; line-height: 1.4; }
+
+/* ---------- 图鉴定位 / 棋子详情 ---------- */
+.cx-unit .cu-role-tag { font-size: 7.5px; font-weight: 800; padding: 0 4px; border-radius: 4px; background: var(--ink); color: #fff; }
+.cx-unit .cu-target { font-size: 8.4px; color: var(--ink); margin-top: 1px; line-height: 1.35; }
+.sheet-unit { width: 548px; }
+.ud-role { margin-top: 5px; padding: 4px 5px; border: 1.3px solid var(--ink); border-radius: 7px; background: var(--paper); font-size: 8.5px; line-height: 1.4; text-align: left; }
+.ud-role b { color: var(--blue); font-size: 10px; }
+.ud-skillval { background: #fff4d2; border: 1px solid var(--gold2); border-radius: 6px; padding: 3px 6px; }
+.ud-bonds { margin: 4px 0; font-size: 8.5px; line-height: 1.5; }
+.ud-bond-title { font-weight: 800; font-size: 8.5px; color: var(--ink2); margin-bottom: 1px; }
+.ud-bond-row { margin-bottom: 1px; }
+.ub-member { display: inline-block; padding: 0 4px; margin: 1px 2px 1px 0; border-radius: 4px; border: 1px solid var(--line2); background: var(--paper); font-size: 8px; }
+.ub-member.owned { border-color: var(--green); color: #1e6b3c; font-weight: 800; }
+.ub-member.self { background: var(--gold); border-color: var(--ink); color: var(--ink); font-weight: 800; }
+.ach-item .medal { padding: 0; }
+.ach-item .medal canvas { display: block; width: 20px !important; height: 20px !important; }
+.pass-grid { grid-template-columns: repeat(5, 1fr); }
+.pass-item .pr-emote { width: auto; height: auto; padding: 0; border: none; background: transparent; font-size: 8px; font-weight: 800; text-align: center; line-height: 1.1; }
+.guide-art .row.wrap { flex-wrap: wrap; max-width: 440px; gap: 5px; }
+.guide-art .row.wrap .mini-tok { flex-direction: row; }
+
 /* ---------- toast ---------- */
 .toast { position: absolute; left: 50%; top: 30px; z-index: 60; transform: translateX(-50%) translateY(-8px); background: var(--ink); color: #fff; font-size: 10.5px; font-weight: 700; padding: 5px 12px; border-radius: 999px; opacity: 0; pointer-events: none; transition: opacity 0.18s, transform 0.18s; white-space: nowrap; max-width: 520px; overflow: hidden; text-overflow: ellipsis; }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
@@ -398,6 +500,7 @@ b, strong { font-weight: 800; }
       <header id="topbar">
         <div class="brand"><span class="brand-mark" aria-hidden="true"></span><b>小小棋阵</b></div>
         <div id="tb-round" class="tb-round">第 1 回合</div>
+        <span id="prep-timer" class="prep-timer" hidden title="备战倒计时：倒计时结束自动开战（可在设置里调整为不限/30/20/12 秒）"></span>
         <div id="tb-players" class="tb-players" aria-label="8 位棋手生命"></div>
         <div class="tb-right">
           <button class="hud-chip" data-act="codex" type="button">图鉴</button>
@@ -410,7 +513,7 @@ b, strong { font-weight: 800; }
 
       <aside id="left" class="panel" aria-label="经济与操作">
         <div class="eco-box">
-          <div class="eco-row gold-row"><span class="eco-tag">金币</span><b id="gold-num">10</b><span class="eco-sub" id="gold-sub">利息 +0</span></div>
+          <div class="eco-row gold-row" id="gold-row" data-act="gold-detail" role="button" tabindex="0" title="点击展开/收起下回合经济收入明细"><span class="eco-tag">金币</span><b id="gold-num">10</b><span class="eco-sub" id="gold-sub">利息 +0</span><span class="gold-caret">▾</span></div>
           <div class="eco-row"><span class="eco-tag">生命</span><div class="hp-bar"><i id="hp-bar-fill"></i></div><b id="hp-num">60</b></div>
           <div class="eco-row"><span class="eco-tag">等级</span><b id="lvl-num">2</b><div class="xp-mini"><i id="xp-bar-fill"></i></div><span class="eco-sub" id="xp-sub">0/2</span></div>
           <div class="eco-row"><span class="eco-tag">人口</span><b id="pop-num">0/2</b><span class="eco-sub" id="streak-sub">无连胜</span></div>
@@ -436,6 +539,7 @@ b, strong { font-weight: 800; }
 
       <aside id="right" class="panel" aria-label="羁绊、装备与符文">
         <div class="opp-line"><span class="opp-tag" id="opp-tag">下一战</span><b id="opp-name">—</b></div>
+        <div class="opp-meta" id="opp-meta"></div>
         <div class="sec-title"><span>羁绊</span><em id="bond-sub">上阵 2/4/6 激活</em></div>
         <div id="bonds" class="bonds"></div>
         <div class="sec-title"><span>装备背包</span><em id="bag-sub">点装备再点棋子</em></div>
@@ -445,7 +549,11 @@ b, strong { font-weight: 800; }
       </aside>
 
       <footer id="shopbar" aria-label="商店">
-        <div id="tip" class="tip"></div>
+        <div class="tip-row">
+          <div id="tip" class="tip"></div>
+          <span id="shop-odds" class="shop-odds" title="当前等级各费用刷新概率"></span>
+          <button id="btn-lock" class="lock-btn" data-act="lock-shop" type="button" title="锁定商店：下回合开始时保留这 5 张牌（手动刷新或升级会解除）">🔒 锁定</button>
+        </div>
         <div class="shop-row">
           <div id="shop" class="shop"></div>
           <div class="shop-side">
@@ -454,6 +562,8 @@ b, strong { font-weight: 800; }
           </div>
         </div>
       </footer>
+
+      <div id="gold-break" class="gold-break" hidden></div>
 
       <!-- 弹窗层 -->
       <section id="m-title" class="modal" aria-label="标题与模式选择"><div class="sheet" id="title-sheet"></div></section>
@@ -481,7 +591,8 @@ b, strong { font-weight: 800; }
 //      → 羁绊与属性 → 自动战斗 simulateBattle（0.1s 步进，返回事件序列）→ 回合流转（PVE / PVP / 选秀 / 强化符文）
 //      → 对局总结 → 局外成长（累计棋魂积分、通行证解锁、成就、战绩、每日/每周变体）→ 存档
 
-const VERSION = 2;
+const VERSION = 3;
+const ACCEPT_VERSIONS = [2, 3]; // 1.2.0 兼容读取 1.1.x 的未完成对局存档
 const COLS = 6;
 const ROWS = 4;
 const BOARD_N = COLS * ROWS; // 24 格/方（6×8 双方各 4 行）
@@ -514,7 +625,7 @@ const MANA_HIT = 5;
 const AUG_ROUNDS = [2, 7, 12, 17];
 const PVE_STEP = 5;
 
-// ============================================================ 羁绊（8 条：4 种族 + 4 职业，2/4/6 档）
+// ============================================================ 羁绊（10 条：5 种族 + 5 职业，2/4/6 档）
 const BONDS = {
   crown: { name: '王庭', kind: '种族', color: '#c78a10', glyph: 'crown', tiers: [2, 4, 6], tierDesc: ['王庭 +25 护甲、+15% 生命', '王庭 +55 护甲、+30% 生命', '王庭 +100 护甲、+50% 生命，开局 15% 护盾'] },
   forest: { name: '森林', kind: '种族', color: '#2f9e5b', glyph: 'leaf', tiers: [2, 4, 6], tierDesc: ['全队 +10% 攻速', '全队 +20% 攻速，森林 +12% 吸血', '全队 +35% 攻速，森林 +25% 吸血、+15% 生命'] },
@@ -524,59 +635,100 @@ const BONDS = {
   ranger: { name: '游侠', kind: '职业', color: '#1f74c8', glyph: 'bow', tiers: [2, 4, 6], tierDesc: ['游侠 +15% 攻速、+12% 暴击', '游侠 +30% 攻速、+25% 暴击', '游侠 +50% 攻速、+40% 暴击、+30% 暴击伤害'] },
   mage: { name: '法师', kind: '职业', color: '#1b9aaa', glyph: 'orb', tiers: [2, 4, 6], tierDesc: ['法师 +25% 法强', '法师 +55% 法强、技能伤害 +15%', '法师 +95% 法强、技能伤害 +30%、开局 +20 法力'] },
   mystic: { name: '秘术', kind: '职业', color: '#c2568f', glyph: 'cross', tiers: [2, 4, 6], tierDesc: ['全队每秒回复 1% 生命', '全队每秒回复 2% 生命、治疗护盾 +25%', '全队每秒回复 3.2% 生命、治疗护盾 +50%、全队 +20 法强'] },
+  astral: { name: '星界', kind: '种族', color: '#4152a8', glyph: 'comet', tiers: [2, 4, 6], tierDesc: ['全队技能伤害 +8%', '全队技能伤害 +15%，星界棋子法强 +20%', '全队技能伤害 +25%，星界棋子法强 +45%、开局 +15 法力'] },
+  warden: { name: '守望', kind: '职业', color: '#4f7a6a', glyph: 'wall', tiers: [2, 4, 6], tierDesc: ['全队受到伤害 -4%', '全队受到伤害 -8%，守望棋子 +20 护甲', '全队受到伤害 -14%，守望棋子 +45 护甲、开局 12% 护盾'] },
 };
 const BOND_IDS = Object.keys(BONDS);
 
-// ============================================================ 24 个棋子（1–5 费；每个种族 6 个、每个职业 6 个，2/4/6 档可达）
+// ============================================================ 30 个棋子（1–5 费各 6 个；10 条羁绊各 6 名成员，2/4/6 档可达）
 const UNITS = {
   // ---- 1 费 ----
-  shield: { name: '盾卫', cost: 1, bonds: ['crown', 'warrior'], shape: 'square', color: '#1f74c8', glyph: 'shield', hp: 560, atk: 36, as: 0.7, range: 1, armor: 45, mana: 60, skill: 'shield', skillName: '坚壁', desc: '获得 25% 最大生命护盾，并嘲讽 2 格内敌人 2.5 秒' },
-  archer: { name: '弓手', cost: 1, bonds: ['forest', 'ranger'], shape: 'circle', color: '#2f9e5b', glyph: 'arrow', hp: 420, atk: 44, as: 0.9, range: 3, armor: 15, mana: 65, skill: 'snipe', skillName: '穿云箭', desc: '对当前目标造成 220% 攻击的物理伤害（可暴击）' },
-  apprentice: { name: '学徒', cost: 1, bonds: ['crown', 'mage'], shape: 'triangle', color: '#e8961e', glyph: 'orb', hp: 430, atk: 40, as: 0.75, range: 3, armor: 12, mana: 60, skill: 'bolt', skillName: '奥术飞弹', desc: '对当前目标造成 260% 攻击的法术伤害' },
-  sprout: { name: '草灵', cost: 1, bonds: ['forest', 'mystic'], shape: 'hexagon', color: '#1b9aaa', glyph: 'leaf', hp: 450, atk: 38, as: 0.75, range: 3, armor: 15, mana: 60, skill: 'heal', skillName: '回春', desc: '治疗生命比例最低的友军 320% 攻击的生命' },
-  brute: { name: '蛮兵', cost: 1, bonds: ['wild', 'warrior'], shape: 'diamond', color: '#e2601f', glyph: 'axe', hp: 600, atk: 42, as: 0.7, range: 1, armor: 35, mana: 65, skill: 'aoe_self', skillName: '旋风斩', desc: '对周围 1.6 格内所有敌人造成 125% 攻击的物理伤害' },
+  shield: { name: '盾卫', cost: 1, bonds: ['crown', 'warrior'], shape: 'square', color: '#1f74c8', color2: '#f0b322', frame: 'shieldEdge', glyph: 'shield', hp: 560, atk: 36, as: 0.7, range: 1, armor: 45, mana: 60, skill: 'shield', skillName: '坚壁', desc: '获得 25% 最大生命护盾，并嘲讽 2 格内敌人 2.5 秒' },
+  archer: { name: '弓手', cost: 1, bonds: ['forest', 'ranger'], shape: 'circle', color: '#2f9e5b', color2: '#d9f0c0', frame: 'wings', glyph: 'arrow', hp: 420, atk: 44, as: 0.9, range: 3, armor: 15, mana: 65, skill: 'snipe', skillName: '穿云箭', desc: '对当前目标造成 220% 攻击的物理伤害（可暴击）' },
+  apprentice: { name: '学徒', cost: 1, bonds: ['crown', 'mage'], shape: 'triangle', color: '#e8961e', color2: '#fff0c2', frame: 'halo', glyph: 'orb', hp: 430, atk: 40, as: 0.75, range: 3, armor: 12, mana: 60, skill: 'bolt', skillName: '奥术飞弹', desc: '对当前目标造成 260% 攻击的法术伤害' },
+  sprout: { name: '草灵', cost: 1, bonds: ['forest', 'mystic'], shape: 'hexagon', color: '#1b9aaa', color2: '#a8e6a1', frame: 'plume', glyph: 'leaf', hp: 450, atk: 38, as: 0.75, range: 3, armor: 15, mana: 60, skill: 'heal', skillName: '回春', desc: '治疗生命比例最低的友军 320% 攻击的生命' },
+  brute: { name: '蛮兵', cost: 1, bonds: ['wild', 'warrior'], shape: 'diamond', color: '#e2601f', color2: '#ffd08a', frame: 'horns', glyph: 'axe', hp: 600, atk: 42, as: 0.7, range: 1, armor: 35, mana: 65, skill: 'aoe_self', skillName: '旋风斩', desc: '对周围 1.6 格内所有敌人造成 125% 攻击的物理伤害' },
+  sparrow: { name: '星雀', cost: 1, bonds: ['astral', 'warden'], shape: 'circle', color: '#4aa3c7', color2: '#d8f4ff', frame: 'antenna', glyph: 'comet', hp: 430, atk: 46, as: 0.85, range: 3, armor: 15, mana: 60, skill: 'starfeather', skillName: '星羽', desc: '对当前目标造成 210% 攻击的法术伤害，并治疗生命比例最低的友军 100% 攻击的生命' },
   // ---- 2 费 ----
-  berserker: { name: '狂战士', cost: 2, bonds: ['wild', 'warrior'], shape: 'star', color: '#e2402f', glyph: 'axe', hp: 640, atk: 54, as: 0.8, range: 1, armor: 30, mana: 60, skill: 'bloodrage', skillName: '血怒', desc: '4 秒内攻速 +60%、吸血 +30%；生命低于 50% 时攻速改为 +90%' },
-  assassin: { name: '刺客', cost: 2, bonds: ['shadow', 'ranger'], shape: 'diamond', color: '#4b3f72', glyph: 'dagger', hp: 520, atk: 58, as: 1.0, range: 1, armor: 18, mana: 55, skill: 'ambush', skillName: '暗影突袭', desc: '开局跃至敌方后排；对 2 格内最残血敌人造成 260% 攻击伤害（目标半血以下再 +25%）', jump: true },
-  druid: { name: '德鲁伊', cost: 2, bonds: ['forest', 'mystic'], shape: 'hexagon', color: '#4c9a2a', glyph: 'staff', hp: 560, atk: 46, as: 0.7, range: 2, armor: 22, mana: 60, skill: 'summon', skillName: '召唤藤蔓', desc: '召唤 1 个藤蔓（继承 45% 生命、60% 攻击，最多 2 个）；满员时改为 180% 法术伤害' },
-  scout: { name: '斥候', cost: 2, bonds: ['crown', 'ranger'], shape: 'triangle', color: '#d99a1b', glyph: 'bolt', hp: 500, atk: 50, as: 0.95, range: 3, armor: 15, mana: 60, skill: 'rapid', skillName: '速射', desc: '向最近敌人射出 3 箭（每箭 115% 攻击），随后 3 秒攻速 +25%' },
-  pyromancer: { name: '幽火术士', cost: 2, bonds: ['shadow', 'mage'], shape: 'pentagon', color: '#7a4fd0', glyph: 'flame', hp: 520, atk: 52, as: 0.7, range: 3, armor: 15, mana: 65, skill: 'fireball', skillName: '爆裂火球', desc: '对目标造成 200% 法术伤害，并对 1.2 格内敌人造成 110% 溅射' },
+  berserker: { name: '狂战士', cost: 2, bonds: ['wild', 'warrior'], shape: 'star', color: '#e2402f', color2: '#ffb199', frame: 'spikes', glyph: 'flame', hp: 640, atk: 54, as: 0.8, range: 1, armor: 30, mana: 60, skill: 'bloodrage', skillName: '血怒', desc: '4 秒内攻速 +60%、吸血 +30%；生命低于 50% 时攻速改为 +90%' },
+  assassin: { name: '刺客', cost: 2, bonds: ['shadow', 'ranger'], shape: 'diamond', color: '#4b3f72', color2: '#b9a7ff', frame: 'orbit', glyph: 'dagger', hp: 520, atk: 58, as: 1.0, range: 1, armor: 18, mana: 55, skill: 'ambush', skillName: '暗影突袭', desc: '开局跃至敌方后排；对 2 格内最残血敌人造成 260% 攻击伤害（目标半血以下再 +25%）', jump: true },
+  druid: { name: '德鲁伊', cost: 2, bonds: ['forest', 'mystic'], shape: 'hexagon', color: '#4c9a2a', color2: '#e3ffb0', frame: 'antenna', glyph: 'staff', hp: 560, atk: 46, as: 0.7, range: 2, armor: 22, mana: 60, skill: 'summon', skillName: '召唤藤蔓', desc: '召唤 1 个藤蔓（继承 45% 生命、60% 攻击，最多 2 个）；满员时改为 180% 法术伤害' },
+  scout: { name: '斥候', cost: 2, bonds: ['crown', 'ranger'], shape: 'triangle', color: '#d99a1b', color2: '#fff3c4', frame: 'plume', glyph: 'bow', hp: 500, atk: 50, as: 0.95, range: 3, armor: 15, mana: 60, skill: 'rapid', skillName: '速射', desc: '向最近敌人射出 3 箭（每箭 115% 攻击），随后 3 秒攻速 +25%' },
+  pyromancer: { name: '幽火术士', cost: 2, bonds: ['shadow', 'mage'], shape: 'pentagon', color: '#7a4fd0', color2: '#ff9d5c', frame: 'tail', glyph: 'meteor', hp: 520, atk: 52, as: 0.7, range: 3, armor: 15, mana: 65, skill: 'fireball', skillName: '爆裂火球', desc: '对目标造成 200% 法术伤害，并对 1.2 格内敌人造成 110% 溅射' },
+  starguard: { name: '星卫', cost: 2, bonds: ['astral', 'warden'], shape: 'square', color: '#6a7fb8', color2: '#d2dcff', frame: 'horns', glyph: 'wall', hp: 660, atk: 50, as: 0.7, range: 1, armor: 42, mana: 60, skill: 'starwall', skillName: '星盾', desc: '获得 20% 最大生命护盾，并嘲讽 1.6 格内敌人 1.8 秒' },
   // ---- 3 费 ----
-  knight: { name: '骑士', cost: 3, bonds: ['crown', 'warrior'], shape: 'octagon', color: '#2c62b8', glyph: 'lance', hp: 780, atk: 58, as: 0.7, range: 1, armor: 50, mana: 65, skill: 'charge', skillName: '冲锋', desc: '冲向 4 格内敌人，造成 190% 攻击伤害并眩晕 1.5 秒，自身获得 18% 最大生命护盾' },
-  ranger: { name: '游侠', cost: 3, bonds: ['forest', 'ranger'], shape: 'star', color: '#23935a', glyph: 'bow', hp: 640, atk: 62, as: 0.9, range: 3, armor: 18, mana: 65, skill: 'arrows', skillName: '箭雨', desc: '向最多 3 个最近的敌人各射一箭，每箭 150% 攻击的物理伤害' },
-  wizard: { name: '巫师', cost: 3, bonds: ['shadow', 'mage'], shape: 'hexagon', color: '#8657c9', glyph: 'meteor', hp: 640, atk: 66, as: 0.65, range: 3, armor: 18, mana: 75, skill: 'meteor', skillName: '陨石术', desc: '在 4 格内敌人最密集处降下陨石，对 1.6 格内所有敌人造成 250% 法术伤害' },
-  paladin: { name: '圣女', cost: 3, bonds: ['crown', 'mystic'], shape: 'octagon', color: '#f0b322', glyph: 'cross', hp: 700, atk: 52, as: 0.7, range: 2, armor: 30, mana: 65, skill: 'sanctuary', skillName: '圣光庇护', desc: '治疗生命比例最低的 2 名友军各 200% 攻击，并给予 14% 最大生命护盾' },
-  lancer: { name: '猎手', cost: 3, bonds: ['wild', 'ranger'], shape: 'triangle', color: '#ee7d1f', glyph: 'spear', hp: 680, atk: 64, as: 0.8, range: 3, armor: 20, mana: 60, skill: 'spear', skillName: '破甲标枪', desc: '对目标造成 220% 攻击伤害，并对 1.2 格内敌人造成 110% 溅射' },
+  knight: { name: '骑士', cost: 3, bonds: ['crown', 'warrior'], shape: 'octagon', color: '#2c62b8', color2: '#9fd0ff', frame: 'crown', glyph: 'lance', hp: 780, atk: 58, as: 0.7, range: 1, armor: 50, mana: 65, skill: 'charge', skillName: '冲锋', desc: '冲向 4 格内敌人，造成 190% 攻击伤害并眩晕 1.5 秒，自身获得 18% 最大生命护盾' },
+  ranger: { name: '游侠', cost: 3, bonds: ['forest', 'ranger'], shape: 'star', color: '#23935a', color2: '#c8f7a8', frame: 'wings', glyph: 'fan', hp: 640, atk: 62, as: 0.9, range: 3, armor: 18, mana: 65, skill: 'arrows', skillName: '箭雨', desc: '向最多 3 个最近的敌人各射一箭，每箭 150% 攻击的物理伤害' },
+  wizard: { name: '巫师', cost: 3, bonds: ['shadow', 'mage'], shape: 'hexagon', color: '#8657c9', color2: '#e0c7ff', frame: 'orbit', glyph: 'star', hp: 640, atk: 66, as: 0.65, range: 3, armor: 18, mana: 75, skill: 'meteor', skillName: '陨石术', desc: '在 4 格内敌人最密集处降下陨石，对 1.6 格内所有敌人造成 250% 法术伤害' },
+  paladin: { name: '圣女', cost: 3, bonds: ['crown', 'mystic'], shape: 'octagon', color: '#f0b322', color2: '#fff7d0', frame: 'halo', glyph: 'cross', hp: 700, atk: 52, as: 0.7, range: 2, armor: 30, mana: 65, skill: 'sanctuary', skillName: '圣光庇护', desc: '治疗生命比例最低的 2 名友军各 200% 攻击，并给予 14% 最大生命护盾' },
+  lancer: { name: '猎手', cost: 3, bonds: ['wild', 'ranger'], shape: 'triangle', color: '#ee7d1f', color2: '#ffd0a0', frame: 'horns', glyph: 'spear', hp: 680, atk: 64, as: 0.8, range: 3, armor: 20, mana: 60, skill: 'spear', skillName: '破甲标枪', desc: '对目标造成 220% 攻击伤害，并对 1.2 格内敌人造成 110% 溅射' },
+  oracle: { name: '星语者', cost: 3, bonds: ['astral', 'warden'], shape: 'triangle', color: '#8b6fd6', color2: '#ffe7a8', frame: 'orbit', glyph: 'sun', hp: 620, atk: 64, as: 0.7, range: 3, armor: 18, mana: 65, skill: 'starfall', skillName: '星落', desc: '在目标处引爆 1.4 格星落，造成 190% 攻击的法术伤害，并为自己回复 12 法力' },
   // ---- 4 费 ----
-  archmage: { name: '大法师', cost: 4, bonds: ['crown', 'mage'], shape: 'star', color: '#1b9aaa', glyph: 'bolt', hp: 760, atk: 74, as: 0.65, range: 4, armor: 20, mana: 70, skill: 'arcane', skillName: '奥术洪流', desc: '在目标处引爆 1.5 格奥术洪流，造成 210% 法术伤害，并为自己回复 20 法力' },
-  treant: { name: '树妖', cost: 4, bonds: ['forest', 'warrior'], shape: 'hexagon', color: '#2f7a4f', glyph: 'staff', hp: 960, atk: 70, as: 0.65, range: 1, armor: 50, mana: 65, skill: 'roots', skillName: '根须缠绕', desc: '对 1.6 格内敌人造成 130% 攻击伤害并定身 1.6 秒，自身回复 15% 最大生命' },
-  necromancer: { name: '死灵法师', cost: 4, bonds: ['shadow', 'mystic'], shape: 'pentagon', color: '#6b4a9e', glyph: 'skull', hp: 820, atk: 68, as: 0.65, range: 3, armor: 22, mana: 70, skill: 'necro', skillName: '亡者召唤', desc: '召唤 2 个骷髅（继承 50% 生命、55% 攻击，最多 3 个）；满员时改为 180% 法术伤害' },
-  nightblade: { name: '夜刃', cost: 4, bonds: ['shadow', 'warrior'], shape: 'diamond', color: '#8e3fa8', glyph: 'blade', hp: 840, atk: 80, as: 0.8, range: 1, armor: 35, mana: 60, skill: 'shadowstep', skillName: '影袭', desc: '开局跃至敌方后排；闪至最残血敌人身旁造成 210% 攻击伤害（目标半血以下再 +50%）', jump: true },
-  colossus: { name: '巨像', cost: 4, bonds: ['wild', 'mystic'], shape: 'square', color: '#b0562a', glyph: 'mountain', hp: 1050, atk: 62, as: 0.55, range: 1, armor: 60, mana: 70, skill: 'quake', skillName: '震地', desc: '震击 1.6 格内敌人造成 150% 法术伤害并眩晕 1.3 秒，自身获得 22% 最大生命护盾' },
+  archmage: { name: '大法师', cost: 4, bonds: ['crown', 'mage'], shape: 'star', color: '#1b9aaa', color2: '#b8fff4', frame: 'halo', glyph: 'hat', hp: 760, atk: 74, as: 0.65, range: 4, armor: 20, mana: 70, skill: 'arcane', skillName: '奥术洪流', desc: '在目标处引爆 1.5 格奥术洪流，造成 210% 法术伤害，并为自己回复 20 法力' },
+  treant: { name: '树妖', cost: 4, bonds: ['forest', 'warrior'], shape: 'hexagon', color: '#2f7a4f', color2: '#b7e4a0', frame: 'spikes', glyph: 'root', hp: 960, atk: 70, as: 0.65, range: 1, armor: 50, mana: 65, skill: 'roots', skillName: '根须缠绕', desc: '对 1.6 格内敌人造成 130% 攻击伤害并定身 1.6 秒，自身回复 15% 最大生命' },
+  necromancer: { name: '死灵法师', cost: 4, bonds: ['shadow', 'mystic'], shape: 'pentagon', color: '#6b4a9e', color2: '#c9b6ff', frame: 'orbit', glyph: 'skull', hp: 820, atk: 68, as: 0.65, range: 3, armor: 22, mana: 70, skill: 'necro', skillName: '亡者召唤', desc: '召唤 2 个骷髅（继承 50% 生命、55% 攻击，最多 3 个）；满员时改为 180% 法术伤害' },
+  nightblade: { name: '夜刃', cost: 4, bonds: ['shadow', 'warrior'], shape: 'diamond', color: '#8e3fa8', color2: '#ff9de0', frame: 'tail', glyph: 'moon', hp: 840, atk: 80, as: 0.8, range: 1, armor: 35, mana: 60, skill: 'shadowstep', skillName: '影袭', desc: '开局跃至敌方后排；闪至最残血敌人身旁造成 210% 攻击伤害（目标半血以下再 +50%）', jump: true },
+  colossus: { name: '巨像', cost: 4, bonds: ['wild', 'mystic'], shape: 'square', color: '#b0562a', color2: '#f2c08a', frame: 'spikes', glyph: 'mountain', hp: 1050, atk: 62, as: 0.55, range: 1, armor: 60, mana: 70, skill: 'quake', skillName: '震地', desc: '震击 1.6 格内敌人造成 150% 法术伤害并眩晕 1.3 秒，自身获得 22% 最大生命护盾' },
+  templar: { name: '圣殿骑士', cost: 4, bonds: ['astral', 'warden'], shape: 'hexagon', color: '#c9a227', color2: '#fff2b0', frame: 'crown', glyph: 'blade', hp: 900, atk: 72, as: 0.7, range: 1, armor: 52, mana: 65, skill: 'starstrike', skillName: '星辉冲锋', desc: '冲向 4 格内敌人造成 200% 攻击伤害并眩晕 1.2 秒，同时为生命比例最低的友军提供 15% 最大生命护盾' },
   // ---- 5 费 ----
-  fairy: { name: '花仙', cost: 5, bonds: ['forest', 'mage'], shape: 'pentagon', color: '#e0568a', glyph: 'flower', hp: 900, atk: 88, as: 0.7, range: 4, armor: 25, mana: 70, skill: 'flower', skillName: '花语', desc: '治疗所有友军 180% 攻击的生命，并短暂提升全队 10% 攻速 3 秒' },
-  shaman: { name: '萨满', cost: 5, bonds: ['wild', 'mage'], shape: 'star', color: '#f08a1f', glyph: 'bolt', hp: 980, atk: 92, as: 0.65, range: 3, armor: 28, mana: 65, skill: 'chain', skillName: '闪电链', desc: '闪电在最多 4 个最近的敌人间跳跃，每次造成 170% 法术伤害' },
-  shadowhunter: { name: '幽影猎手', cost: 5, bonds: ['shadow', 'ranger'], shape: 'circle', color: '#3d3460', glyph: 'arrow', hp: 940, atk: 98, as: 0.9, range: 4, armor: 25, mana: 70, skill: 'pierce', skillName: '穿刺之箭', desc: '对生命比例最低的敌人造成 270% 攻击伤害，并对 1.3 格内敌人造成 130% 法术伤害' },
-  beastking: { name: '兽王', cost: 5, bonds: ['wild', 'mystic'], shape: 'octagon', color: '#c0531f', glyph: 'paw', hp: 1100, atk: 86, as: 0.75, range: 1, armor: 45, mana: 65, skill: 'pack', skillName: '兽群呼唤', desc: '召唤 2 只狼灵（继承 55% 生命、70% 攻击，最多 2 只），自身攻速 +40% 持续 3.5 秒' },
+  fairy: { name: '花仙', cost: 5, bonds: ['forest', 'mage'], shape: 'pentagon', color: '#e0568a', color2: '#ffd0e2', frame: 'wings', glyph: 'flower', hp: 900, atk: 88, as: 0.7, range: 4, armor: 25, mana: 70, skill: 'flower', skillName: '花语', desc: '治疗所有友军 180% 攻击的生命，并短暂提升全队 10% 攻速 3 秒' },
+  shaman: { name: '萨满', cost: 5, bonds: ['wild', 'mage'], shape: 'star', color: '#f08a1f', color2: '#ffe29a', frame: 'antenna', glyph: 'bolt', hp: 980, atk: 92, as: 0.65, range: 3, armor: 28, mana: 65, skill: 'chain', skillName: '闪电链', desc: '闪电在最多 4 个最近的敌人间跳跃，每次造成 170% 法术伤害' },
+  shadowhunter: { name: '幽影猎手', cost: 5, bonds: ['shadow', 'ranger'], shape: 'circle', color: '#3d3460', color2: '#a99cff', frame: 'tail', glyph: 'twin', hp: 940, atk: 98, as: 0.9, range: 4, armor: 25, mana: 70, skill: 'pierce', skillName: '穿刺之箭', desc: '对生命比例最低的敌人造成 270% 攻击伤害，并对 1.3 格内敌人造成 130% 法术伤害' },
+  beastking: { name: '兽王', cost: 5, bonds: ['wild', 'mystic'], shape: 'octagon', color: '#c0531f', color2: '#ffcf8f', frame: 'horns', glyph: 'paw', hp: 1100, atk: 86, as: 0.75, range: 1, armor: 45, mana: 65, skill: 'pack', skillName: '兽群呼唤', desc: '召唤 2 只狼灵（继承 55% 生命、70% 攻击，最多 2 只），自身攻速 +40% 持续 3.5 秒' },
+  stardrake: { name: '星界龙', cost: 5, bonds: ['astral', 'warden'], shape: 'pentagon', color: '#2c7a7b', color2: '#9ff0e8', frame: 'fin', glyph: 'wave', hp: 1020, atk: 90, as: 0.65, range: 2, armor: 32, mana: 70, skill: 'starbreath', skillName: '星界吐息', desc: '对目标及 1.6 格内敌人造成 170% 攻击的法术伤害，并为自己回复 12% 最大生命' },
+  starlord: { name: '星穹之主', cost: 5, bonds: ['astral', 'warden'], shape: 'star', color: '#4152a8', color2: '#ffd76a', frame: 'orbit', glyph: 'crown', hp: 1060, atk: 86, as: 0.7, range: 2, armor: 34, mana: 70, skill: 'starbless', skillName: '星穹结界', desc: '为全体友军提供 12% 最大生命护盾并治疗 140% 攻击的生命' },
 };
 const UNIT_IDS = Object.keys(UNITS);
+// 棋子定位/目标（图鉴、详情、商店展示；不改变战斗逻辑，只说明棋子在队伍里的职责）
+const UNIT_ROLES = {
+  shield: { role: '坦克', target: '嘲讽 2 格敌人，吸引火力保护后排' },
+  archer: { role: '远程输出', target: '单体点射当前目标' },
+  apprentice: { role: '法术输出', target: '奥术飞弹打当前目标' },
+  sprout: { role: '治疗', target: '治疗生命比例最低的友军' },
+  brute: { role: '前排群攻', target: '近身旋风斩清理周围敌人' },
+  sparrow: { role: '远程辅助', target: '星羽打目标并治疗最残友军' },
+  berserker: { role: '狂战', target: '前排换血，半血后攻速爆发' },
+  assassin: { role: '刺客', target: '开局跃至敌方后排，切最残血敌人' },
+  druid: { role: '召唤', target: '召唤藤蔓分摊伤害与火力' },
+  scout: { role: '速射', target: '连续 3 箭打最近敌人' },
+  pyromancer: { role: '范围法师', target: '火球溅射清理密集敌人' },
+  starguard: { role: '坦克', target: '嘲讽 1.6 格敌人并开护盾' },
+  knight: { role: '前排控制', target: '冲锋最残敌人并眩晕' },
+  ranger: { role: '群体射手', target: '箭雨同时覆盖 3 个敌人' },
+  wizard: { role: '范围法师', target: '陨石砸向最密集的敌群' },
+  paladin: { role: '治疗辅助', target: '治疗并护盾生命最低的 2 名友军' },
+  lancer: { role: '远程破甲', target: '标枪主目标并溅射周围' },
+  oracle: { role: '范围法师', target: '星落 AOE 清群并回复法力' },
+  archmage: { role: '范围法师', target: '奥术洪流打敌群并自我回蓝' },
+  treant: { role: '前排控制', target: '根须缠绕定身周围敌人并自愈' },
+  necromancer: { role: '召唤', target: '召唤最多 3 个骷髅分摊伤害' },
+  nightblade: { role: '刺客', target: '开局跃至敌方后排，斩杀残血' },
+  colossus: { role: '坦克控制', target: '震地眩晕周围敌人并开护盾' },
+  templar: { role: '前排冲锋', target: '冲锋眩晕敌人并为最残友军加盾' },
+  fairy: { role: '群体治疗', target: '治疗全体友军并提升攻速' },
+  shaman: { role: '群体法师', target: '闪电链最多跳跃 4 个敌人' },
+  shadowhunter: { role: '远程狙杀', target: '优先狙杀生命比例最低的敌人' },
+  beastking: { role: '召唤战士', target: '召唤狼灵并提升自身攻速' },
+  stardrake: { role: '范围法师', target: '吐息 AOE 清群并回复自身生命' },
+  starlord: { role: '辅助坦克', target: '为全体友军加盾并治疗' },
+};
 
 // 召唤物与野怪（不在卡池 / 图鉴棋子中）
 const SUMMONS = {
   vine: { name: '藤蔓', shape: 'circle', color: '#2f9e5b', glyph: 'leaf', hp: 1, atk: 1, as: 0.8, range: 1, armor: 20, mana: 999, skill: 'none' },
   skeleton: { name: '骷髅', shape: 'diamond', color: '#8b8f98', glyph: 'skull', hp: 1, atk: 1, as: 0.9, range: 1, armor: 10, mana: 999, skill: 'none' },
-  wolf: { name: '狼灵', shape: 'triangle', color: '#e2601f', glyph: 'fang', hp: 1, atk: 1, as: 1.0, range: 1, armor: 15, mana: 999, skill: 'none' },
+  wolfspirit: { name: '狼灵', shape: 'star', color: '#e2601f', glyph: 'paw', hp: 1, atk: 1, as: 1.0, range: 1, armor: 15, mana: 999, skill: 'none' },
 };
 const MONSTERS = {
   slime: { name: '史莱姆', shape: 'circle', color: '#7bbf4f', glyph: 'drop', hp: 230, atk: 20, as: 0.6, range: 1, armor: 12, mana: 999, skill: 'none' },
   wolf: { name: '灰狼', shape: 'triangle', color: '#6b7280', glyph: 'fang', hp: 250, atk: 32, as: 0.8, range: 1, armor: 15, mana: 999, skill: 'none' },
   imp: { name: '小恶魔', shape: 'diamond', color: '#d9534f', glyph: 'flame', hp: 340, atk: 34, as: 0.7, range: 3, armor: 12, mana: 60, skill: 'bolt' },
   golem: { name: '石像', shape: 'square', color: '#8d8d8d', glyph: 'mountain', hp: 720, atk: 44, as: 0.55, range: 1, armor: 45, mana: 999, skill: 'none' },
-  dragon: { name: '幼龙', shape: 'hexagon', color: '#c0392b', glyph: 'flame', hp: 1500, atk: 78, as: 0.65, range: 2, armor: 40, mana: 70, skill: 'fireball' },
+  dragon: { name: '幼龙', shape: 'hexagon', color: '#c0392b', glyph: 'breath', hp: 1500, atk: 78, as: 0.65, range: 2, armor: 40, mana: 70, skill: 'fireball' },
 };
 function unitDef(id) { return UNITS[id] || SUMMONS[id] || MONSTERS[id]; }
 
-// ============================================================ 装备（12 种）
+// ============================================================ 装备（14 种）
 const ITEMS = {
   sword: { name: '大剑', glyph: 'sword', color: '#e2402f', desc: '攻击力 +22%' },
   bow: { name: '反曲弓', glyph: 'bow', color: '#1f74c8', desc: '攻击速度 +30%' },
@@ -590,28 +742,32 @@ const ITEMS = {
   frost: { name: '冰霜之心', glyph: 'snow', color: '#1b9aaa', desc: '生命 +10%；开局使 2 格内敌人攻速 -22%' },
   hat: { name: '巫师帽', glyph: 'hat', color: '#7a4fd0', desc: '技能伤害 +30%' },
   aegis: { name: '圣盾之心', glyph: 'aegis', color: '#2c62b8', desc: '护甲 +20，开局获得 25% 最大生命护盾' },
+  crystal: { name: '星界水晶', glyph: 'prism', color: '#4152a8', desc: '法术强度 +20%，技能伤害 +10%，开局 +20 法力' },
+  thorn: { name: '荆棘壁垒', glyph: 'thorn', color: '#4f7a4a', desc: '护甲 +35，生命 +12%，开局获得 12% 最大生命护盾' },
 };
 const ITEM_IDS = Object.keys(ITEMS);
 
-// ============================================================ 强化符文（17 种，2/7/12/17 回合三选一）
+// ============================================================ 强化符文（19 种，2/7/12/17 回合三选一）
 const AUGMENTS = {
-  goldrain: { name: '金币雨', tag: '经济', color: '#f0b322', desc: '立即获得 12 金，之后每回合额外 +1 金' },
-  interest2: { name: '复利存折', tag: '经济', color: '#c78a10', desc: '利息上限 +2（每 10 金 +1 金，上限 7）' },
-  contract: { name: '佣金合同', tag: '经济', color: '#ee7d1f', desc: '每回合额外 +2 金' },
-  fastxp: { name: '速成教典', tag: '经济', color: '#1f74c8', desc: '立即 +10 经验，之后每回合额外 +1 经验' },
-  expand: { name: '扩编令', tag: '经济', color: '#2f9e5b', desc: '最大人口 +1（可上阵等级 + 1 个棋子）' },
-  discount: { name: '商店折扣', tag: '经济', color: '#1b9aaa', desc: '购买棋子费用 -1（最低 1 金）' },
-  bargain: { name: '讲价高手', tag: '经济', color: '#8657c9', desc: '刷新商店费用 -1（2 金 → 1 金）' },
-  loot: { name: '寻宝直觉', tag: '经济', color: '#c2568f', desc: '立即获得 1 件随机装备；野怪回合额外掉落 1 件装备' },
-  warspirit: { name: '战意', tag: '战斗', color: '#e2402f', desc: '全队攻击力 +12%' },
-  vitality: { name: '生机', tag: '战斗', color: '#2f9e5b', desc: '全队最大生命 +15%' },
-  haste: { name: '疾风', tag: '战斗', color: '#1f74c8', desc: '全队攻击速度 +12%' },
-  arcane: { name: '奥术共鸣', tag: '战斗', color: '#8657c9', desc: '全队法术强度 +25%' },
-  iron: { name: '铁壁', tag: '战斗', color: '#5c6570', desc: '全队护甲 +25' },
-  aegisAll: { name: '群体圣盾', tag: '战斗', color: '#2c62b8', desc: '全队开局获得 15% 最大生命护盾' },
-  manaflow: { name: '法力涌流', tag: '战斗', color: '#1b9aaa', desc: '全队开局 +25 法力' },
-  lethal: { name: '致命节奏', tag: '战斗', color: '#c78a10', desc: '全队暴击率 +20%' },
-  vampire: { name: '血族契约', tag: '战斗', color: '#b93222', desc: '全队吸血 +12%' },
+  goldrain: { name: '金币雨', tag: '经济', color: '#f0b322', glyph: 'rain', desc: '立即获得 12 金，之后每回合额外 +1 金' },
+  interest2: { name: '复利存折', tag: '经济', color: '#c78a10', glyph: 'stack', desc: '利息上限 +2（每 10 金 +1 金，上限 7）' },
+  contract: { name: '佣金合同', tag: '经济', color: '#ee7d1f', glyph: 'scroll', desc: '每回合额外 +2 金' },
+  fastxp: { name: '速成教典', tag: '经济', color: '#1f74c8', glyph: 'book', desc: '立即 +10 经验，之后每回合额外 +1 经验' },
+  expand: { name: '扩编令', tag: '经济', color: '#2f9e5b', glyph: 'flag', desc: '最大人口 +1（可上阵等级 + 1 个棋子）' },
+  discount: { name: '商店折扣', tag: '经济', color: '#1b9aaa', glyph: 'tag', desc: '购买棋子费用 -1（最低 1 金）' },
+  bargain: { name: '讲价高手', tag: '经济', color: '#8657c9', glyph: 'scale', desc: '刷新商店费用 -1（2 金 → 1 金）' },
+  loot: { name: '寻宝直觉', tag: '经济', color: '#c2568f', glyph: 'chest', desc: '立即获得 1 件随机装备；野怪回合额外掉落 1 件装备' },
+  warspirit: { name: '战意', tag: '战斗', color: '#e2402f', glyph: 'rage', desc: '全队攻击力 +12%' },
+  vitality: { name: '生机', tag: '战斗', color: '#2f9e5b', glyph: 'pulse', desc: '全队最大生命 +15%' },
+  haste: { name: '疾风', tag: '战斗', color: '#1f74c8', glyph: 'wing', desc: '全队攻击速度 +12%' },
+  arcane: { name: '奥术共鸣', tag: '战斗', color: '#8657c9', glyph: 'spiral', desc: '全队法术强度 +25%' },
+  iron: { name: '铁壁', tag: '战斗', color: '#5c6570', glyph: 'anvil', desc: '全队护甲 +25' },
+  aegisAll: { name: '群体圣盾', tag: '战斗', color: '#2c62b8', glyph: 'dome', desc: '全队开局获得 15% 最大生命护盾' },
+  manaflow: { name: '法力涌流', tag: '战斗', color: '#1b9aaa', glyph: 'flow', desc: '全队开局 +25 法力' },
+  lethal: { name: '致命节奏', tag: '战斗', color: '#c78a10', glyph: 'target', desc: '全队暴击率 +20%' },
+  vampire: { name: '血族契约', tag: '战斗', color: '#b93222', glyph: 'bat', desc: '全队吸血 +12%' },
+  insight: { name: '技能研习', tag: '战斗', color: '#4152a8', glyph: 'eye', desc: '全队技能伤害 +15%，开局 +10 法力' },
+  nestegg: { name: '储备金', tag: '经济', color: '#8a6d1f', glyph: 'egg', desc: '立即获得 8 金，利息上限 +1' },
 };
 const AUGMENT_IDS = Object.keys(AUGMENTS);
 
@@ -622,25 +778,29 @@ const TACTICIANS = {
   smith: { name: '铁匠学徒', color: '#e2601f', desc: '开局获得 1 件随机装备', bonus: 'item1' },
   beast: { name: '驯兽师', color: '#2f9e5b', desc: '开局获得 1 个随机 2 费棋子', bonus: 'unit2' },
   astro: { name: '星象家', color: '#8657c9', desc: '每回合额外 +1 金', bonus: 'gold1' },
+  mentor: { name: '导师', color: '#1b9aaa', desc: '每回合额外 +1 经验', bonus: 'xp1' },
+  quartermaster: { name: '军需官', color: '#4f7a6a', desc: '野怪回合额外掉落 1 件装备', bonus: 'drop1' },
 };
 const TACTICIAN_IDS = Object.keys(TACTICIANS);
 const BOARDS = {
-  paper: { name: '羊皮纸', desc: '经典纸面墨线', bg: '#f2efe6', cellA: '#ebe7db', cellB: '#f6f3ea', enemy: '#f3e3df', bench: '#e6e1d3', accent: '#e2402f' },
-  dusk: { name: '暮色蓝调', desc: '夜蓝纸面 · 250 棋魂', bg: '#e4e8f0', cellA: '#d6dcea', cellB: '#e9edf5', enemy: '#e3d9e8', bench: '#ccd4e4', accent: '#1f74c8' },
-  crimson: { name: '赤金战图', desc: '赤金纸面 · 700 棋魂', bg: '#f3e9dc', cellA: '#ecdcc8', cellB: '#f7efe4', enemy: '#eed3c8', bench: '#e2cfb8', accent: '#b93222' },
+  paper: { name: '羊皮纸', desc: '经典纸面墨线', bg: '#f2efe6', cellA: '#ebe7db', cellB: '#f6f3ea', enemy: '#f3e3df', bench: '#e6e1d3', accent: '#e2402f', pattern: 'linen', frame: '#20242a'  },
+  dusk: { name: '暮色蓝调', desc: '夜蓝纸面 · 250 棋魂', bg: '#e4e8f0', cellA: '#d6dcea', cellB: '#e9edf5', enemy: '#e3d9e8', bench: '#ccd4e4', accent: '#1f74c8', pattern: 'diagonal', frame: '#1f74c8'  },
+  crimson: { name: '赤金战图', desc: '赤金纸面 · 700 棋魂', bg: '#f3e9dc', cellA: '#ecdcc8', cellB: '#f7efe4', enemy: '#eed3c8', bench: '#e2cfb8', accent: '#b93222', pattern: 'lattice', frame: '#b93222'  },
+  jade: { name: '青玉棋坪', desc: '青玉纸面 · 1350 棋魂', bg: '#e6efe8', cellA: '#d8e6dc', cellB: '#edf4ee', enemy: '#e3e9df', bench: '#d2e0d6', accent: '#2f8f6b', pattern: 'scallop', frame: '#2f8f6b'  },
+  ink: { name: '玄墨鎏金', desc: '玄墨金线 · 1500 棋魂', bg: '#ece9e2', cellA: '#dedad0', cellB: '#f3f0e8', enemy: '#e6ddd2', bench: '#d6d1c5', accent: '#c78a10', pattern: 'brush', frame: '#c78a10'  },
 };
 const BOARD_IDS = Object.keys(BOARDS);
 const EMOTES = {
   q: { glyph: '?', name: '问号' }, like: { glyph: '赞', name: '点赞' }, cheer: { glyph: '冲', name: '加油' }, wow: { glyph: '!', name: '惊讶' },
   cheers: { glyph: '干杯', name: '干杯' }, six: { glyph: '666', name: '666' }, think: { glyph: '…', name: '思考' }, fish: { glyph: '摸鱼', name: '摸鱼' },
-  salute: { glyph: '敬礼', name: '敬礼' }, crown: { glyph: '皇冠', name: '皇冠' }, firework: { glyph: '烟花', name: '烟花' },
+  salute: { glyph: '敬礼', name: '敬礼' }, crown: { glyph: '皇冠', name: '皇冠' }, firework: { glyph: '烟花', name: '烟花' }, starry: { glyph: '星辉', name: '星辉' },
 };
 const EMOTE_IDS = Object.keys(EMOTES);
 const TITLES = {
-  rookie: '见习棋手', veteran: '佣兵宿将', master: '战术大师', grandmaster: '棋阵宗师', legend: '传说棋手', sage: '小小棋圣', eternal: '不朽棋魂',
+  rookie: '见习棋手', veteran: '佣兵宿将', master: '战术大师', grandmaster: '棋阵宗师', legend: '传说棋手', sage: '小小棋圣', eternal: '不朽棋魂', cosmic: '星穹领航',
 };
 
-// 通行证：每 50 棋魂升 1 级，共 24 级；奖励只增不减、不重置
+// 通行证：每 50 棋魂升 1 级，共 30 级；奖励只增不减、不重置
 const PASS_STEP = 50;
 const PASS_REWARDS = [
   { level: 1, pts: 0, kind: 'emote', id: 'q' },
@@ -667,6 +827,12 @@ const PASS_REWARDS = [
   { level: 22, pts: 1100, kind: 'emote', id: 'crown' },
   { level: 23, pts: 1150, kind: 'title', id: 'eternal' },
   { level: 24, pts: 1200, kind: 'emote', id: 'firework' },
+  { level: 25, pts: 1250, kind: 'tactician', id: 'mentor' },
+  { level: 26, pts: 1300, kind: 'title', id: 'cosmic' },
+  { level: 27, pts: 1350, kind: 'board', id: 'jade' },
+  { level: 28, pts: 1400, kind: 'tactician', id: 'quartermaster' },
+  { level: 29, pts: 1450, kind: 'emote', id: 'starry' },
+  { level: 30, pts: 1500, kind: 'board', id: 'ink' },
 ];
 function passLevelOf(points) { return Math.min(PASS_REWARDS.length, Math.floor(Math.max(0, points) / PASS_STEP) + 1); }
 function unlockedFor(points) {
@@ -690,9 +856,9 @@ function rewardLabel(r) {
 
 // 模式：新手（休闲）与进阶（排位）严格分开
 const MODES = {
-  casual: { name: '新手训练营', short: '新手', tag: '休闲', color: '#2f9e5b', desc: '8 人休闲局：AI 稍弱、伤害更低，容易拿第一。适合熟悉买牌、升星与羁绊。', ai: 0.2, startGold: 12, income: 5, xpRound: 2, dmgMul: 0.8, aiDmgMul: 0.9, ptsMul: 0.8 },
+  casual: { name: '新手训练营', short: '新手', tag: '休闲', color: '#2f9e5b', desc: '8 人休闲局：AI 稍弱（不存利息、少转型）、伤害更低，容易拿第一。适合熟悉买牌、升星与羁绊。', ai: 0.17, startGold: 12, income: 5, xpRound: 2, dmgMul: 0.8, aiDmgMul: 0.9, ptsMul: 0.8 },
   ranked: { name: '进阶排位', short: '进阶', tag: '排位', color: '#e2402f', desc: '8 人标准局：AI 会凑羁绊、抢装备、控经济，凭实力与理解登顶。', ai: 0.9, startGold: 10, income: 5, xpRound: 2, dmgMul: 1, aiDmgMul: 1, ptsMul: 1.2 },
-  blitz: { name: '疾风快棋', short: '疾风', tag: '快节奏', color: '#ee7d1f', desc: '20 金开局、每回合 +8 金与 +4 经验、伤害 ×1.4：约 6 分钟一局的爽快军备竞赛。', ai: 0.8, startGold: 20, income: 8, xpRound: 4, dmgMul: 1.4, aiDmgMul: 1.4, ptsMul: 1.1 },
+  blitz: { name: '疾风快棋', short: '疾风', tag: '快节奏', color: '#ee7d1f', desc: '20 金开局、每回合 +8 金与 +4 经验、伤害 ×1.65：约 12–14 回合、4–5 分钟一局的爽快军备竞赛。', ai: 0.72, startGold: 20, income: 8, xpRound: 4, dmgMul: 1.65, aiDmgMul: 1.65, ptsMul: 1.1 },
   daily: { name: '每日挑战', short: '每日', tag: '限时', color: '#1f74c8', desc: '每天固定种子 + 当日规则变体，全服同题；当天首次完成额外 +20 棋魂。', ai: 0.9, startGold: 10, income: 5, xpRound: 2, dmgMul: 1, aiDmgMul: 1, ptsMul: 1.2, daily: true },
   weekly: { name: '每周变体', short: '变体', tag: '轮换', color: '#8657c9', desc: '每周轮换一条全局规则（法师纪元 / 荒原狂欢 / 财源滚滚 / 双倍经验等），进阶 AI。', ai: 0.9, startGold: 10, income: 5, xpRound: 2, dmgMul: 1, aiDmgMul: 1, ptsMul: 1.15, variant: true },
 };
@@ -709,48 +875,70 @@ const VARIANTS = {
 };
 const VARIANT_IDS = Object.keys(VARIANTS);
 
-// 成就（20 个，完成后奖励棋魂积分，不重复发放）
+// 成就（25 个，完成后奖励棋魂积分，不重复发放）
 const ACHIEVEMENTS = [
-  { id: 'first_game', name: '初出茅庐', desc: '完成 1 局对局', pts: 10 },
-  { id: 'first_win', name: '首战告捷', desc: '首次获得第 1 名', pts: 20 },
-  { id: 'casual_champ', name: '训练营冠军', desc: '在新手训练营获得第 1 名', pts: 15 },
-  { id: 'ranked_top4', name: '排位强者', desc: '在进阶排位进入前 4 名', pts: 20 },
-  { id: 'ranked_champ', name: '进阶冠军', desc: '在进阶排位获得第 1 名', pts: 30 },
-  { id: 'trio', name: '三连鸡', desc: '累计获得 3 次第 1 名', pts: 30 },
-  { id: 'ten_games', name: '十局老手', desc: '累计完成 10 局对局', pts: 20 },
-  { id: 'veteran', name: '百战佣兵', desc: '累计完成 25 局对局', pts: 40 },
-  { id: 'three_star', name: '三星传说', desc: '合成 1 个 3 星棋子', pts: 25 },
-  { id: 'bond_master', name: '羁绊大师', desc: '单局同时激活 4 种羁绊', pts: 20 },
-  { id: 'full_legion', name: '满编军团', desc: '单局同时上阵 9 个棋子', pts: 20 },
-  { id: 'rich', name: '腰缠万贯', desc: '单局持有 50 金', pts: 20 },
-  { id: 'streak5', name: '五连胜', desc: '单局取得 5 连胜', pts: 25 },
-  { id: 'equip_master', name: '装备大师', desc: '单局棋子上装备 6 件', pts: 20 },
-  { id: 'aug_collector', name: '符文收藏', desc: '单局获得 3 个强化符文', pts: 15 },
-  { id: 'blitz_champ', name: '疾风闪电', desc: '在疾风快棋获得第 1 名', pts: 25 },
-  { id: 'daily_star', name: '每日之星', desc: '完成 1 次每日挑战', pts: 15 },
-  { id: 'weekly_hero', name: '变体达人', desc: '完成 1 次每周变体', pts: 15 },
-  { id: 'codex_scholar', name: '图鉴学者', desc: '在棋盘上使用过全部 24 种棋子', pts: 50 },
-  { id: 'points_master', name: '棋魂大师', desc: '累计棋魂积分达到 1000', pts: 50 },
+  { id: 'first_game', name: '初出茅庐', desc: '完成 1 局对局', pts: 10, glyph: 'flag', color: '#2f9e5b' },
+  { id: 'first_win', name: '首战告捷', desc: '首次获得第 1 名', pts: 20, glyph: 'crown', color: '#c78a10' },
+  { id: 'casual_champ', name: '训练营冠军', desc: '在新手训练营获得第 1 名', pts: 15, glyph: 'leaf', color: '#43a047' },
+  { id: 'ranked_top4', name: '排位强者', desc: '在进阶排位进入前 4 名', pts: 20, glyph: 'star', color: '#1f74c8' },
+  { id: 'ranked_champ', name: '进阶冠军', desc: '在进阶排位获得第 1 名', pts: 30, glyph: 'sword', color: '#e2402f' },
+  { id: 'trio', name: '三连鸡', desc: '累计获得 3 次第 1 名', pts: 30, glyph: 'flame', color: '#e2601f' },
+  { id: 'ten_games', name: '十局老手', desc: '累计完成 10 局对局', pts: 20, glyph: 'book', color: '#1b9aaa' },
+  { id: 'veteran', name: '百战佣兵', desc: '累计完成 25 局对局', pts: 40, glyph: 'shield', color: '#5c6570' },
+  { id: 'three_star', name: '三星传说', desc: '合成 1 个 3 星棋子', pts: 25, glyph: 'gem', color: '#d4a017' },
+  { id: 'bond_master', name: '羁绊大师', desc: '单局同时激活 4 种羁绊', pts: 20, glyph: 'spiral', color: '#8657c9' },
+  { id: 'full_legion', name: '满编军团', desc: '单局同时上阵 9 个棋子', pts: 20, glyph: 'fan', color: '#2b5fa8' },
+  { id: 'rich', name: '腰缠万贯', desc: '单局持有 50 金', pts: 20, glyph: 'coin', color: '#f0b322' },
+  { id: 'streak5', name: '五连胜', desc: '单局取得 5 连胜', pts: 25, glyph: 'bolt', color: '#d96a12' },
+  { id: 'equip_master', name: '装备大师', desc: '单局棋子上装备 6 件', pts: 20, glyph: 'hat', color: '#7a4fd0' },
+  { id: 'aug_collector', name: '符文收藏', desc: '单局获得 3 个强化符文', pts: 15, glyph: 'scroll', color: '#c2568f' },
+  { id: 'blitz_champ', name: '疾风闪电', desc: '在疾风快棋获得第 1 名', pts: 25, glyph: 'wave', color: '#16857f' },
+  { id: 'daily_star', name: '每日之星', desc: '完成 1 次每日挑战', pts: 15, glyph: 'sun', color: '#e8b84a' },
+  { id: 'weekly_hero', name: '变体达人', desc: '完成 1 次每周变体', pts: 15, glyph: 'moon', color: '#6d4bb0' },
+  { id: 'codex_scholar', name: '图鉴学者', desc: '在棋盘上使用过全部 30 种棋子', pts: 50, glyph: 'eye', color: '#2a6f8f' },
+  { id: 'points_master', name: '棋魂大师', desc: '累计棋魂积分达到 1000', pts: 50, glyph: 'orb', color: '#b93222' },
+  { id: 'six_trait', name: '六阶羁绊', desc: '单局激活任意 6 档（满档）羁绊', pts: 30, glyph: 'comet', color: '#4152a8' },
+  { id: 'double_three', name: '双三星', desc: '单局合成 2 个 3 星棋子', pts: 30, glyph: 'twin', color: '#8a6d1f' },
+  { id: 'interest_max', name: '利息达人', desc: '单局单次领取利息达到 5 金', pts: 20, glyph: 'stack', color: '#a8761c' },
+  { id: 'blitz_top4', name: '疾风好手', desc: '在疾风快棋进入前 4 名', pts: 20, glyph: 'wing', color: '#b85c00' },
+  { id: 'astral_six', name: '星界守望', desc: '单局同时上阵 6 个星界/守望棋子', pts: 25, glyph: 'wall', color: '#4f7a6a' },
 ];
 const ACHIEVEMENT_IDS = ACHIEVEMENTS.map((a) => a.id);
 
+// 7 位 AI 对手：每人一种性格/打法目标（买牌、存钱、升人口、刷新、站位/装备各有偏好）
+const AI_PERSONAS = {
+  steady: { name: '稳健运营', tag: '稳健', color: '#1f74c8', desc: '守住利息按节奏升人口，均衡买牌不冒进' },
+  hyperroll: { name: '赌狗刷新', tag: '赌狗', color: '#ee7d1f', desc: '压低人口大量刷新，追 1–2 费对子与三星' },
+  streaker: { name: '连胜强攻', tag: '强攻', color: '#e2402f', desc: '提前升人口买即时战力，靠连胜滚雪球' },
+  econ: { name: '连败蓄力', tag: '蓄力', color: '#8657c9', desc: '前期少花钱吃满利息，中后期再一波发力' },
+  lategame: { name: '后期大核', tag: '后期', color: '#1b9aaa', desc: '优先买经验冲高人口，围绕高费核心成型' },
+  hunter: { name: '刺客猎杀', tag: '猎杀', color: '#b93222', desc: '偏爱刺客与跃后排棋子，爆发装备优先给核心' },
+  balanced: { name: '全能均衡', tag: '均衡', color: '#2f9e5b', desc: '看来牌灵活调整，不偏科的全能打法' },
+};
 const AI_ROSTER = [
-  { name: '铁卫佣兵团', bonds: ['warrior', 'crown'], color: '#e2402f' },
-  { name: '银月游侠', bonds: ['ranger', 'forest'], color: '#1f74c8' },
-  { name: '赤焰狂战', bonds: ['warrior', 'wild'], color: '#e2601f' },
-  { name: '幽夜术士', bonds: ['mage', 'shadow'], color: '#8657c9' },
-  { name: '林语德鲁伊', bonds: ['mystic', 'forest'], color: '#2f9e5b' },
-  { name: '荒原号角', bonds: ['ranger', 'wild'], color: '#c78a10' },
-  { name: '星辉议会', bonds: ['mage', 'crown'], color: '#1b9aaa' },
+  { name: '铁卫佣兵团', bonds: ['warrior', 'crown'], color: '#e2402f', persona: 'steady' },
+  { name: '银月游侠', bonds: ['ranger', 'forest'], color: '#1f74c8', persona: 'hyperroll' },
+  { name: '赤焰狂战', bonds: ['warrior', 'wild'], color: '#e2601f', persona: 'streaker' },
+  { name: '幽夜术士', bonds: ['mage', 'shadow'], color: '#8657c9', persona: 'econ' },
+  { name: '林语德鲁伊', bonds: ['mystic', 'forest'], color: '#2f9e5b', persona: 'lategame' },
+  { name: '荒原号角', bonds: ['ranger', 'wild'], color: '#c78a10', persona: 'hunter' },
+  { name: '星辉议会', bonds: ['mage', 'crown'], color: '#1b9aaa', persona: 'balanced' },
 ];
 
-// 野怪波次（按 k = floor((round-1)/5)）
+// 野怪波次（按 k = floor((round-1)/5)；每波有不同主题/配色/奖励侧重）
 const PVE_WAVES = [
-  { name: '训练场木桩', units: [{ id: 'slime', r: 0, c: 1 }, { id: 'slime', r: 0, c: 4 }] },
-  { name: '灰狼群', units: [{ id: 'wolf', r: 0, c: 0 }, { id: 'wolf', r: 0, c: 2 }, { id: 'wolf', r: 0, c: 3 }, { id: 'wolf', r: 0, c: 5 }] },
-  { name: '石像守卫', units: [{ id: 'golem', r: 0, c: 1 }, { id: 'golem', r: 0, c: 4 }, { id: 'imp', r: 1, c: 2 }, { id: 'imp', r: 1, c: 3 }] },
-  { name: '暗影卫队', units: [{ id: 'golem', r: 0, c: 2 }, { id: 'wolf', r: 0, c: 0 }, { id: 'wolf', r: 0, c: 5 }, { id: 'imp', r: 1, c: 1 }, { id: 'imp', r: 1, c: 4 }] },
-  { name: '幼龙巢穴', units: [{ id: 'golem', r: 0, c: 1 }, { id: 'golem', r: 0, c: 4 }, { id: 'imp', r: 0, c: 2 }, { id: 'imp', r: 1, c: 3 }, { id: 'dragon', r: 1, c: 2 }] },
+  { name: '训练场木桩', theme: '热身试炼', color: '#2f9e5b', desc: '木桩史莱姆，适合练手与拿基础装备', units: [{ id: 'slime', r: 0, c: 1 }, { id: 'slime', r: 0, c: 4 }] },
+  { name: '灰狼群', theme: '月夜兽群', color: '#5c6570', desc: '灰狼成群突进，考验前排厚度', units: [{ id: 'wolf', r: 0, c: 0 }, { id: 'wolf', r: 0, c: 2 }, { id: 'wolf', r: 0, c: 3 }, { id: 'wolf', r: 0, c: 5 }] },
+  { name: '石像守卫', theme: '遗迹守卫', color: '#c78a10', desc: '石像扛伤 + 小恶魔远程消耗', units: [{ id: 'golem', r: 0, c: 1 }, { id: 'golem', r: 0, c: 4 }, { id: 'imp', r: 1, c: 2 }, { id: 'imp', r: 1, c: 3 }] },
+  { name: '暗影卫队', theme: '暗影突袭', color: '#8657c9', desc: '石像狼群恶魔混编，注意后排安全', units: [{ id: 'golem', r: 0, c: 2 }, { id: 'wolf', r: 0, c: 0 }, { id: 'wolf', r: 0, c: 5 }, { id: 'imp', r: 1, c: 1 }, { id: 'imp', r: 1, c: 4 }] },
+  { name: '幼龙巢穴', theme: '巨龙宝库', color: '#e2402f', desc: '幼龙镇守，击败可拿双装备', units: [{ id: 'golem', r: 0, c: 1 }, { id: 'golem', r: 0, c: 4 }, { id: 'imp', r: 0, c: 2 }, { id: 'imp', r: 1, c: 3 }, { id: 'dragon', r: 1, c: 2 }] },
+];
+// 选秀主题：按选秀轮次轮换，装备池向主题倾斜（奖励不同主题）
+const DRAFT_THEMES = [
+  { id: 'armory', name: '兵器库', desc: '攻击与攻速装备出现率更高', color: '#e2402f', prefer: ['sword', 'bow', 'ie', 'scythe'] },
+  { id: 'arcane', name: '法师塔', desc: '法系与技能装备出现率更高', color: '#8657c9', prefer: ['staff', 'hat', 'crystal', 'chalice'] },
+  { id: 'bastion', name: '守护殿堂', desc: '防装与护盾装备出现率更高', color: '#1f74c8', prefer: ['mail', 'aegis', 'belt', 'warmog', 'thorn'] },
+  { id: 'gale', name: '迅捷林', desc: '攻速、暴击与均衡装备出现率更高', color: '#2f9e5b', prefer: ['bow', 'ie', 'snow', 'thorn'] },
 ];
 function pveScale(k) { return k <= 4 ? [1, 1.1, 1.25, 1.45, 1.7][k] : 1.7 * Math.pow(1.22, k - 4); }
 
@@ -831,7 +1019,7 @@ function hasAug(p, id) { return p.augments.includes(id); }
 function buyCost(g, p, def) { return Math.max(1, def.cost - (p.augments.includes('discount') ? 1 : 0)); }
 function refreshCost(p) { return Math.max(1, REFRESH_COST - (p.augments.includes('bargain') ? 1 : 0)); }
 function interestOf(gold, cap = 5) { return Math.min(cap, Math.floor(gold / 10)); }
-function interestCap(g, p) { return 5 + (p.augments.includes('interest2') ? 2 : 0) + (g.variant === 'treasure' ? 2 : 0); }
+function interestCap(g, p) { return 5 + (p.augments.includes('interest2') ? 2 : 0) + (p.augments.includes('nestegg') ? 1 : 0) + (g.variant === 'treasure' ? 2 : 0); }
 
 function incomeBreakdown(g, p) {
   const cfg = MODES[g.mode];
@@ -879,6 +1067,8 @@ function unitStats(g, p, unit, bonds) {
       case 'ranger': if (member) { asMul += 0.15 + (tier >= 2 ? 0.15 : 0) + (tier >= 3 ? 0.20 : 0); critAdd += 0.12 + (tier >= 2 ? 0.13 : 0) + (tier >= 3 ? 0.15 : 0); if (tier >= 3) critDmgAdd += 0.30; } break;
       case 'mage': if (member) { spMul += 0.25 + (tier >= 2 ? 0.30 : 0) + (tier >= 3 ? 0.40 : 0); if (tier >= 2) skillDmgAdd += 0.15; if (tier >= 3) { skillDmgAdd += 0.15; manaStart += 20; } } break;
       case 'mystic': regenPct += tier >= 3 ? 0.032 : tier >= 2 ? 0.02 : 0.01; if (tier >= 2) healAdd += 0.25; if (tier >= 3) { healAdd += 0.25; spMul += 0.20; } break;
+      case 'astral': skillDmgAdd += tier >= 3 ? 0.25 : tier >= 2 ? 0.15 : 0.08; if (member) { if (tier >= 2) spMul += 0.20; if (tier >= 3) { spMul += 0.25; manaStart += 15; } } break;
+      case 'warden': dmgReduce += tier >= 3 ? 0.14 : tier >= 2 ? 0.08 : 0.04; if (member) { if (tier >= 2) armorAdd += 20; if (tier >= 3) { armorAdd += 25; shieldStartPct += 0.12; } } break;
       default: break;
     }
   }
@@ -896,6 +1086,8 @@ function unitStats(g, p, unit, bonds) {
       case 'frost': hpMul += 0.10; break;
       case 'hat': skillDmgAdd += 0.30; break;
       case 'aegis': armorAdd += 20; shieldStartPct += 0.25; break;
+      case 'crystal': spMul += 0.20; skillDmgAdd += 0.10; manaStart += 20; break;
+      case 'thorn': armorAdd += 35; hpMul += 0.12; shieldStartPct += 0.12; break;
       default: break;
     }
   }
@@ -910,16 +1102,19 @@ function unitStats(g, p, unit, bonds) {
     if (a.includes('manaflow')) manaStart += 25;
     if (a.includes('lethal')) critAdd += 0.20;
     if (a.includes('vampire')) lsAdd += 0.12;
+    if (a.includes('insight')) { skillDmgAdd += 0.15; manaStart += 10; }
   }
   if (g && g.variant === 'wild_fury') atkMul += 0.15;
   if (g && g.variant === 'giant_war') hpMul += 0.20;
   const maxHp = Math.round(def.hp * mul * hpMul);
+  const bondTiers = {};
+  for (const b of bs) if (b.tier > 0) bondTiers[b.id] = b.tier;
   return {
     id: unit.id, star: unit.star, maxHp, atk: Math.round(def.atk * ATK_SCALE * mul * atkMul), as: +(def.as * asMul).toFixed(3), range: def.range,
     armor: Math.round(def.armor + armorAdd), manaMax: def.mana, manaStart: Math.min(def.mana - 10, manaStart), manaOnHit,
     sp: spMul, skillDmg: 1 + skillDmgAdd, crit: Math.min(0.9, 0.05 + critAdd), critDmg: 1.5 + critDmgAdd, ls: lsAdd, regen: regenPct,
     healMul: 1 + healAdd, dmgReduce: Math.min(0.5, dmgReduce), shieldStart: Math.round(maxHp * shieldStartPct),
-    skill: def.skill, jump: !!def.jump, items: (unit.items || []).slice(),
+    skill: def.skill, jump: !!def.jump, items: (unit.items || []).slice(), bondTiers,
   };
 }
 
@@ -930,7 +1125,7 @@ function newPlayer(g, id, name, isHuman, tactician) {
     id, name, isHuman, tactician, hp: START_HP, gold: cfg.startGold, level: 2, xp: 0, streak: 0, alive: true,
     board: new Array(BOARD_N).fill(null), bench: new Array(BENCH_N).fill(null), items: [], augments: [],
     lastResult: null, wins: 0, losses: 0, eliminatedRound: 0, rank: 0, profile: null, shop: [],
-    stats: { maxGold: 0, maxStreak: 0, maxTraits: 0, maxBoard: 0, maxItems: 0, maxAug: 0, threeStars: 0 },
+    stats: { maxGold: 0, maxStreak: 0, maxTraits: 0, maxBoard: 0, maxItems: 0, maxAug: 0, threeStars: 0, maxInterest: 0, maxAstral: 0, maxWarden: 0, maxBondTier: 0, refreshes: 0 },
   };
 }
 function roundVariant(g) { return g.variant || null; }
@@ -965,6 +1160,10 @@ function startGame(opts = {}) {
     const a = AI_ROSTER[i];
     const ai = newPlayer(g, i + 1, a.name, false, TACTICIAN_IDS[Math.floor(rnd(g) * TACTICIAN_IDS.length)]);
     ai.profile = { bonds: a.bonds.slice(), color: a.color, skill: Math.max(0.15, Math.min(1, cfg.ai + (rnd(g) * 2 - 1) * 0.1)), noise: Math.floor(rnd(g) * 1e9) + 1 };
+    ai.profile.plan = a.bonds.slice();
+    ai.profile.planSince = 1;
+    ai.profile.pivots = 0;
+    ai.profile.persona = AI_PERSONAS[a.persona] ? a.persona : 'balanced';
     g.players.push(ai);
   }
   const me = g.players[0];
@@ -993,16 +1192,27 @@ function returnRosterToPool(g, p) {
 }
 
 // ============================================================ 商店 / 购买 / 出售 / 经验 / 装备 / 移动
-function refreshShopFor(g, p) {
+function refreshShopFor(g, p, force = false) {
+  // 玩家锁店：回合开始/自动重掷时保留当前商店；手动刷新与升级重掷会解除锁定
+  if (p.isHuman && g.shopLocked && !force && p.shop && p.shop.some(Boolean)) return p.shop;
   p.shop = rollShop(g, p.level);
+  return p.shop;
 }
 function refreshShop(g, pid) {
   const p = g.players[pid]; const cost = refreshCost(p);
   if (g.phase !== 'prep') return { ok: false, msg: '现在不能刷新' };
   if (p.gold < cost) return { ok: false, msg: '金币不足' };
-  p.gold -= cost; refreshShopFor(g, p); if (p.isHuman) g.shopRefreshes++;
+  p.gold -= cost;
+  if (p.isHuman && g.shopLocked) g.shopLocked = false; // 手动刷新解除锁定
+  refreshShopFor(g, p, true); p.stats.refreshes = (p.stats.refreshes || 0) + 1; if (p.isHuman) g.shopRefreshes++;
   return { ok: true, cost, shop: p.shop };
 }
+function setShopLock(g, locked) {
+  if (g.phase !== 'prep') return { ok: false, msg: '现在不能锁定商店' };
+  g.shopLocked = !!locked;
+  return { ok: true, locked: g.shopLocked };
+}
+function toggleShopLock(g) { return setShopLock(g, !g.shopLocked); }
 
 function canBuyUnit(g, pid, slot) {
   const p = g.players[pid]; const card = p.shop[slot];
@@ -1088,7 +1298,7 @@ function buyXp(g, pid) {
   if (p.gold < XP_COST) return { ok: false, msg: '金币不足' };
   p.gold -= XP_COST;
   const up = addXp(p, XP_BUY);
-  if (up > 0) refreshShopFor(g, p); // 升级后商店按新等级重掷（TFT 规则）
+  if (up > 0) { if (p.isHuman) g.shopLocked = false; refreshShopFor(g, p, true); } // 升级后商店按新等级重掷（TFT 规则）
   return { ok: true, levels: up, level: p.level };
 }
 
@@ -1136,47 +1346,93 @@ function unequipItem(g, pid, loc, slotIdx) {
   return { ok: true, item: it };
 }
 
-// 一键上阵：按 强度+羁绊契合 选最多 levelCap 个；近战前排、远程后排
+// ---------- 阵型与上阵优化（玩家一键上阵与 AI 共用） ----------
+function unitRole(def) { return def.jump ? 'assassin' : def.range <= 1 ? 'melee' : 'ranged'; }
+function boardUnitCopy(u) { return { uid: u.uid, id: u.id, star: u.star, items: (u.items || []).slice() }; }
+// 简单站位：近战前排居中、刺客（跃后排）放边路、远程后排居中；cols 决定站位优先级（低技能 AI 用普通顺序）
+function arrangeBoard(board, chosen, cols = [2, 3, 1, 4, 0, 5]) {
+  for (let i = 0; i < BOARD_N; i++) board[i] = null;
+  const free = new Set(Array.from({ length: BOARD_N }, (_, i) => i));
+  const placeRows = (list, rows, colOrder) => {
+    let ri = 0, ci = 0;
+    for (const u of list) {
+      let placed = false;
+      while (ri < rows.length && !placed) {
+        while (ci < colOrder.length && !free.has(rows[ri] * COLS + colOrder[ci])) ci++;
+        if (ci < colOrder.length) { const s = rows[ri] * COLS + colOrder[ci]; free.delete(s); board[s] = boardUnitCopy(u); placed = true; ci++; }
+        else { ri++; ci = 0; }
+      }
+    }
+  };
+  const melee = chosen.filter((u) => unitRole(UNITS[u.id]) === 'melee');
+  const jump = chosen.filter((u) => unitRole(UNITS[u.id]) === 'assassin');
+  const ranged = chosen.filter((u) => unitRole(UNITS[u.id]) === 'ranged');
+  placeRows(melee, [0, 1], cols);
+  placeRows(jump, [0, 1], [0, 5, 1, 4, 2, 3]);
+  placeRows(ranged, [3, 2], cols);
+  for (const u of chosen) {
+    if (board.some((x) => x && x.uid === u.uid)) continue;
+    const s = [...free].sort((a, b) => a - b)[0];
+    if (s == null) break;
+    free.delete(s); board[s] = boardUnitCopy(u);
+  }
+}
+// 选择最优上阵名单：价值之和 + 羁绊档位/进度加成；局部交换搜索，保证羁绊与战力兼顾
+function optimizeLineup(pool, cap, val) {
+  const items = pool.map((u) => ({ u, v: val(u) }));
+  items.sort((a, b) => b.v - a.v);
+  const valMap = new Map(items.map((x) => [x.u.uid, x.v]));
+  const score = (list) => {
+    let s = 0; for (const u of list) s += valMap.get(u.uid) || 0;
+    const counts = bondCounts(list);
+    for (const b of BOND_IDS) {
+      const c = counts[b]; if (!c) continue;
+      const t = bondTier(b, c);
+      s += t * 1.6 + (t < 3 ? Math.min(1, c / 4) * 0.5 : 0);
+    }
+    return s + 0.0001 * list.length;
+  };
+  let chosen = items.slice(0, cap).map((x) => x.u);
+  const inSet = new Set(chosen.map((u) => u.uid));
+  let best = score(chosen);
+  for (let iter = 0; iter < 40; iter++) {
+    let improved = false;
+    if (chosen.length < cap) {
+      for (const x of items) {
+        if (inSet.has(x.u.uid)) continue;
+        const s = score(chosen.concat([x.u]));
+        if (s > best + 1e-9) { chosen = chosen.concat([x.u]); inSet.add(x.u.uid); best = s; improved = true; break; }
+      }
+    }
+    for (let i = 0; i < chosen.length; i++) {
+      for (const x of items) {
+        if (inSet.has(x.u.uid)) continue;
+        const cand = chosen.slice(); cand[i] = x.u;
+        const s = score(cand);
+        if (s > best + 1e-9) { inSet.delete(chosen[i].uid); inSet.add(x.u.uid); chosen = cand; best = s; improved = true; break; }
+      }
+    }
+    if (!improved) break;
+  }
+  return chosen;
+}
+
+// 一键上阵：按 强度 + 羁绊协同 选最优 levelCap 个；近战前排、刺客边路、远程后排
 function autoDeploy(g, pid) {
   const p = g.players[pid];
   if (g.phase !== 'prep') return { ok: false, msg: '现在不能调整阵容' };
   const cap = levelCap(p, g);
   const pool = allUnits(p);
-  const bondWant = p.isHuman ? null : p.profile.bonds;
-  const score = (u) => unitPower(u) + (bondWant ? UNITS[u.id].bonds.filter((b) => bondWant.includes(b)).length * 0.9 * (0.4 + p.profile.skill) : 0);
-  pool.sort((a, b) => score(b) - score(a));
-  const chosen = pool.slice(0, cap);
-  // 清空
-  for (let i = 0; i < BOARD_N; i++) p.board[i] = null;
+  const val = (u) => unitPower(u) + (u.zone === 'board' ? 0.15 : 0);
+  const chosen = optimizeLineup(pool, cap, val);
+  arrangeBoard(p.board, chosen, [2, 3, 1, 4, 0, 5]);
   for (let i = 0; i < BENCH_N; i++) p.bench[i] = null;
-  const melee = chosen.filter((u) => UNITS[u.id].range <= 1).sort((a, b) => score(b) - score(a));
-  const ranged = chosen.filter((u) => UNITS[u.id].range > 1).sort((a, b) => score(b) - score(a));
-  const colOrder = [2, 3, 1, 4, 0, 5];
-  const place = (list, rows) => {
-    let ri = 0, ci = 0, used = 0;
-    for (const u of list) {
-      if (ri >= rows.length) break;
-      while (ci < colOrder.length && p.board[rows[ri] * COLS + colOrder[ci]]) ci++;
-      if (ci >= colOrder.length) { ri++; ci = 0; if (ri >= rows.length) break; }
-      p.board[rows[ri] * COLS + colOrder[ci]] = { uid: u.uid, id: u.id, star: u.star, items: u.items.slice() };
-      ci++; used++;
-    }
-    return used;
-  };
-  const mRows = [0, 1], rRows = [3, 2];
-  place(melee, mRows); place(ranged, rRows);
-  // 多余的（比如近战太多放不下前排）塞到剩余空位
-  const rest = chosen.slice(melee.length + ranged.length);
   let bi = 0;
-  for (const u of chosen) {
-    if (p.board.some((x) => x && x.uid === u.uid)) continue;
-    for (let s = 0; s < BOARD_N; s++) if (!p.board[s]) { p.board[s] = { uid: u.uid, id: u.id, star: u.star, items: u.items.slice() }; break; }
-  }
   for (const u of pool) {
-    if (p.board.some((x) => x && x.uid === u.uid) || p.bench.some((x) => x && x.uid === u.uid)) continue;
-    p.bench[bi++] = { uid: u.uid, id: u.id, star: u.star, items: u.items.slice() };
+    if (chosen.some((c) => c.uid === u.uid)) continue;
+    if (bi < BENCH_N) p.bench[bi++] = boardUnitCopy(u);
   }
-  return { ok: true, count: deployedCount(p) };
+  return { ok: true, count: deployedCount(p), bonds: activeBonds(boardUnits(p)).filter((b) => b.tier > 0).map((b) => b.id) };
 }
 
 // ============================================================ 强化符文
@@ -1190,6 +1446,7 @@ function applyAugment(g, p, id) {
   p.augments.push(id);
   p.stats.maxAug = Math.max(p.stats.maxAug, p.augments.length);
   if (id === 'goldrain') p.gold += 12;
+  if (id === 'nestegg') p.gold += 8;
   if (id === 'fastxp') addXp(p, 10);
   if (id === 'loot') { p.items.push(pick(g, ITEM_IDS)); }
   if (id === 'goldrain' || id === 'fastxp' || id === 'expand' || id === 'discount') refreshShopFor(g, p);
@@ -1246,9 +1503,12 @@ function simulateBattle(rosterA, rosterB, seed = 1, record = true) {
   const events = [];
   let t = 0;
   const emit = record ? (e) => { e.t = Math.round(t * 100) / 100; events.push(e); } : () => {};
+  const bondProcs = { a: {}, b: {} };
+  const proc = (u, bond, n = 1) => { if (!u || !u.side || !bondProcs[u.side]) return; bondProcs[u.side][bond] = (bondProcs[u.side][bond] || 0) + n; };
+  const isMember = (u, bond) => { const def = UNITS[u.id]; return !!(def && def.bonds.includes(bond)); };
   const mk = (sp, side) => {
     const u = { ...sp, side, uid: side + (uidSeq++), items: sp.items || [], asMul: 1, alive: true, hp: sp.maxHp, shield: sp.shieldStart || 0, mana: Math.max(0, sp.manaStart || 0),
-      atkTimer: 0.05 + rr() * 0.25, moveTimer: 0, stunT: 0, rootT: 0, tauntSrc: null, tauntT: 0, asBuffMul: 1, asBuffT: 0, lsBuff: 0, lsBuffT: 0, isSummon: !!sp.isSummon, dealt: 0, healed: 0 };
+      atkTimer: 0.05 + rr() * 0.25, moveTimer: 0, stunT: 0, rootT: 0, tauntSrc: null, tauntT: 0, asBuffMul: 1, asBuffT: 0, lsBuff: 0, lsBuffT: 0, isSummon: !!sp.isSummon, dealt: 0, healed: 0, taken: 0, bondTiers: sp.bondTiers || {} };
     return u;
   };
   for (const sp of rosterA) units.push(mk(sp, 'a'));
@@ -1280,12 +1540,17 @@ function simulateBattle(rosterA, rosterB, seed = 1, record = true) {
     let d = raw;
     if (kind === 'phys') d *= 100 / (100 + tgt.armor);
     else if (kind === 'magic') d *= 100 / (100 + tgt.armor * 0.35);
+    if ((tgt.dmgReduce || 0) > 0 && kind !== 'true') {
+      if (tgt.bondTiers.warrior > 0 && isMember(tgt, 'warrior')) proc(tgt, 'warrior');
+      if (tgt.bondTiers.warden > 0) proc(tgt, 'warden');
+    }
     d *= 1 - (tgt.dmgReduce || 0);
-    if (opts.crit) d *= src.critDmg;
+    if (opts.crit) { d *= src.critDmg; if (src.bondTiers.wild >= 2 && isMember(src, 'wild')) proc(src, 'wild'); if (src.bondTiers.ranger >= 1 && isMember(src, 'ranger')) proc(src, 'ranger'); }
     d = Math.max(1, d);
     let absorbed = 0;
     if (tgt.shield > 0) { absorbed = Math.min(tgt.shield, d); tgt.shield -= absorbed; d -= absorbed; }
     tgt.hp -= d;
+    tgt.taken += d + absorbed;
     if (src) src.dealt += d + absorbed;
     if (!opts.silent) emit({ type: 'dmg', uid: tgt.uid, src: src ? src.uid : null, amount: Math.round(d + absorbed), kind: opts.crit ? 'crit' : kind });
     if (!opts.noMana && tgt.alive) tgt.mana = Math.min(tgt.manaMax, tgt.mana + MANA_HIT);
@@ -1298,7 +1563,7 @@ function simulateBattle(rosterA, rosterB, seed = 1, record = true) {
     const amt = Math.round(raw ? amount : amount * (src ? src.healMul : 1));
     const real = Math.min(amt, Math.max(0, tgt.maxHp - tgt.hp));
     if (real <= 0) return 0;
-    tgt.hp += real; if (src) src.healed += real;
+    tgt.hp += real; if (src) { src.healed += real; if (src.bondTiers.mystic >= 2) proc(src, 'mystic'); }
     emit({ type: 'heal', uid: tgt.uid, src: src ? src.uid : null, amount: real });
     sync(tgt);
     return real;
@@ -1399,14 +1664,27 @@ function simulateBattle(rosterA, rosterB, seed = 1, record = true) {
     flower(u) { for (const a of pals(u)) { heal(u, a, u.atk * 1.8 * u.sp); a.asBuffMul = Math.max(a.asBuffMul, 1.1); a.asBuffT = Math.max(a.asBuffT, 3); } },
     chain(u) { const ts = nearestFoes(u, 4); for (const e of ts) { if (e.alive) magic(u, e, 1.7); } },
     pierce(u) { const tgt = lowestFoe(u, 4) || lowestFoe(u); if (!tgt) return; const tx = tgt.x, ty = tgt.y; phys(u, tgt, 2.7); for (const e of foesNear(u, tx, ty, 1.3)) if (e !== tgt) magic(u, e, 1.3); },
-    pack(u) { spawnSummon(u, 'wolf', 0.55, 0.7, 2); spawnSummon(u, 'wolf', 0.55, 0.7, 2); u.asBuffMul = Math.max(u.asBuffMul, 1.4); u.asBuffT = Math.max(u.asBuffT, 3.5); emit({ type: 'buff', uid: u.uid, kind: 'rage' }); },
+    pack(u) { spawnSummon(u, 'wolfspirit', 0.55, 0.7, 2); spawnSummon(u, 'wolfspirit', 0.55, 0.7, 2); u.asBuffMul = Math.max(u.asBuffMul, 1.4); u.asBuffT = Math.max(u.asBuffT, 3.5); emit({ type: 'buff', uid: u.uid, kind: 'rage' }); },
+    starfeather(u) { const tgt = pickTarget(u); if (!tgt) return; magic(u, tgt, 2.1); heal(u, lowestAlly(u), u.atk * 1.0 * u.sp); },
+    starwall(u) { addShield(u, u, u.maxHp * 0.20); for (const e of foesNear(u, u.x, u.y, 1.6)) taunt(u, e, 1.8); },
+    starfall(u) { const tgt = pickTarget(u); if (!tgt) return; const tx = tgt.x, ty = tgt.y; emit({ type: 'fx', kind: 'nova', x: tx, y: ty, r: 1.4 }); for (const e of foesNear(u, tx, ty, 1.4)) magic(u, e, 1.9); u.mana = Math.min(u.manaMax, u.mana + 12); sync(u); },
+    starstrike(u) { const tgt = lowestFoe(u, 4) || pickTarget(u); if (!tgt) return; teleportNear(u, tgt.x, tgt.y); phys(u, tgt, 2.0); stunT(tgt, 1.2); const ally = lowestAlly(u); if (ally) addShield(u, ally, ally.maxHp * 0.15); },
+    starbreath(u) { const tgt = pickTarget(u); if (!tgt) return; const tx = tgt.x, ty = tgt.y; emit({ type: 'fx', kind: 'meteor', x: tx, y: ty, r: 1.6 }); magic(u, tgt, 1.7); for (const e of foesNear(u, tx, ty, 1.6)) if (e !== tgt) magic(u, e, 1.7); heal(u, u, u.maxHp * 0.12); },
+    starbless(u) { for (const a of pals(u)) { heal(u, a, u.atk * 1.4 * u.sp); addShield(u, a, a.maxHp * 0.12); } },
   };
 
-  // ---- 开局：冰霜光环 + 刺客/夜刃跃后排
+  // ---- 开局：冰霜光环 + 羁绊开场触发（护盾/法力）+ 刺客/夜刃跃后排
   for (const u of units) {
     if ((u.items || []).includes('frost')) {
       for (const e of units) if (e.side !== u.side && Math.max(Math.abs(e.x - u.x), Math.abs(e.y - u.y)) <= 2) e.asMul = +(e.asMul * 0.78).toFixed(3);
     }
+  }
+  for (const u of units) {
+    const bt = u.bondTiers || {};
+    if (bt.crown >= 3 && isMember(u, 'crown')) proc(u, 'crown');
+    if (bt.warden >= 3 && isMember(u, 'warden')) proc(u, 'warden');
+    if (bt.shadow >= 3 && isMember(u, 'shadow')) proc(u, 'shadow');
+    if (bt.mage >= 3 && isMember(u, 'mage')) proc(u, 'mage');
   }
   // 开局跃后排：先按初始站位同时选定目标，再双方交替落位（避免先处理的一方占位/选目标占优）
   const jumpPlans = [];
@@ -1429,12 +1707,15 @@ function simulateBattle(rosterA, rosterB, seed = 1, record = true) {
     emit({ type: 'attack', uid: u.uid, target: tgt.uid, ranged: u.range > 1 });
     const dealt = deal(u, tgt, u.atk, 'phys', { crit: rr() < u.crit });
     const ls = u.ls + (u.lsBuffT > 0 ? u.lsBuff : 0);
-    if (ls > 0 && dealt > 0 && u.alive) heal(u, u, dealt * ls, true);
+    if (ls > 0 && dealt > 0 && u.alive) { heal(u, u, dealt * ls, true); if (u.bondTiers.forest >= 2 && isMember(u, 'forest') && u.ls >= 0.12) proc(u, 'forest'); }
     sync(u);
   }
   function cast(u) {
     u.mana = 0; sync(u);
     emit({ type: 'cast', uid: u.uid, skill: u.skill });
+    if (u.bondTiers.astral > 0) proc(u, 'astral');
+    if (u.bondTiers.shadow >= 2 && isMember(u, 'shadow')) proc(u, 'shadow');
+    if (u.bondTiers.mage >= 2 && isMember(u, 'mage')) proc(u, 'mage');
     const fn = SKILLS[u.skill]; if (fn) fn(u);
     if (u.alive) sync(u);
   }
@@ -1442,7 +1723,7 @@ function simulateBattle(rosterA, rosterB, seed = 1, record = true) {
     if (!u.alive) return;
     if (u.asBuffT > 0) { u.asBuffT -= dt; if (u.asBuffT <= 0) { u.asBuffMul = 1; u.asBuffT = 0; } }
     if (u.lsBuffT > 0) { u.lsBuffT -= dt; if (u.lsBuffT <= 0) { u.lsBuff = 0; u.lsBuffT = 0; } }
-    if (u.regen > 0 && u.hp < u.maxHp) { u.hp = Math.min(u.maxHp, u.hp + u.maxHp * u.regen * dt); if (Math.floor(t * 10) % 5 === 0) sync(u); }
+    if (u.regen > 0 && u.hp < u.maxHp) { u.hp = Math.min(u.maxHp, u.hp + u.maxHp * u.regen * dt); if (u.bondTiers.mystic > 0 && Math.round(t * 10) % 10 === 0) proc(u, 'mystic'); if (Math.floor(t * 10) % 5 === 0) sync(u); }
     if (u.rootT > 0) u.rootT -= dt;
     if (u.tauntT > 0) { u.tauntT -= dt; const s = findUnit(u.tauntSrc); if (!s || !s.alive) { u.tauntT = 0; u.tauntSrc = null; } }
     if (u.stunT > 0) { u.stunT -= dt; return; }
@@ -1492,22 +1773,59 @@ function simulateBattle(rosterA, rosterB, seed = 1, record = true) {
   const survivorsOf = (s) => units.filter((u) => u.alive && u.side === s && !u.isSummon).length;
   const surv = { a: survivorsOf('a'), b: survivorsOf('b') };
   emit({ type: 'end', winner, survivors: surv, duration });
-  const stats = units.map((u) => ({ uid: u.uid, side: u.side, id: u.id, star: u.star, isSummon: !!u.isSummon, dealt: Math.round(u.dealt), healed: Math.round(u.healed), alive: u.alive }));
-  return { winner, duration, events, survivorsA: surv.a, survivorsB: surv.b, stats };
+  const stats = units.map((u) => ({ uid: u.uid, side: u.side, id: u.id, star: u.star, isSummon: !!u.isSummon, dealt: Math.round(u.dealt), taken: Math.round(u.taken), healed: Math.round(u.healed), alive: u.alive }));
+  return { winner, duration, events, survivorsA: surv.a, survivorsB: surv.b, stats, bondProcs };
 }
 
 // ============================================================ 回合计时 / AI 决策
-const AUG_PRIORITY = ['expand', 'discount', 'goldrain', 'interest2', 'contract', 'fastxp', 'bargain', 'loot', 'warspirit', 'haste', 'vitality', 'vampire', 'arcane', 'iron', 'lethal', 'manaflow', 'aegisAll'];
+const AUG_PRIORITY = ['expand', 'discount', 'goldrain', 'interest2', 'contract', 'fastxp', 'bargain', 'nestegg', 'loot', 'insight', 'warspirit', 'haste', 'vitality', 'vampire', 'arcane', 'iron', 'lethal', 'manaflow', 'aegisAll'];
 function aiPickAugmentIdx(g, ai, offers) {
   let best = 0, bs = -1e9;
+  const k = ai.profile.skill;
+  const casters = boardUnits(ai).filter((u) => UNITS[u.id].bonds.some((b) => b === 'mage' || b === 'shadow' || b === 'astral' || b === 'mystic')).length;
   offers.forEach((id, i) => {
-    let s = 20 - AUG_PRIORITY.indexOf(id) * 0.55 + (rnd(g) - 0.5) * (1 - ai.profile.skill) * 8;
+    let s = 20 - AUG_PRIORITY.indexOf(id) * 0.55 + (rnd(g) - 0.5) * (1 - k) * 8;
     if (id === 'expand' && ai.level >= 8) s -= 3;
+    if (id === 'insight') s += casters * 0.7;
+    if (id === 'nestegg') s += 0.4 + (ai.gold >= 20 ? 0.4 : 0);
     if (s > bs) { bs = s; best = i; }
   });
   return best;
 }
+function aiPersonaOf(ai) { const key = (ai.profile && ai.profile.persona) || 'balanced'; return { key, ...(AI_PERSONAS[key] || AI_PERSONAS.balanced) }; }
+// ---------- AI 经济：按利息档位存钱（技能越高越会吃利息；新手档不存钱；性格影响存钱力度） ----------
+function aiInterestReserve(g, ai) {
+  const k = ai.profile.skill;
+  const persona = (ai.profile && ai.profile.persona) || 'balanced';
+  if (persona === 'hyperroll') return 0; // 赌狗：有钱就刷
+  const brk = Math.floor(ai.gold / 10) * 10;
+  if (g && g.mode === 'blitz') {
+    if (persona === 'econ' || persona === 'steady') return k >= 0.55 ? Math.min(20, brk) : 0;
+    return k >= 0.65 ? Math.min(20, brk) : 0;
+  }
+  if (k < 0.45) return 0;
+  if (persona === 'econ') return Math.min(50, brk); // 连败蓄力：严格吃利息
+  if (persona === 'streaker') return Math.min(10, brk); // 连胜强攻：留一点利息其余提战力
+  if (persona === 'hunter') return Math.min(30, brk);
+  const cap = k >= 0.85 ? 50 : 40;
+  return Math.min(cap, brk);
+}
+// 目标人口：不同性格节奏不同（赌狗压人口、强攻/后期提前升、蓄力前期慢后期追）
+function aiDesiredLevel(g, ai) {
+  const k = ai.profile.skill;
+  const persona = (ai.profile && ai.profile.persona) || 'balanced';
+  const fast = g.mode === 'blitz' ? 3 : 0;
+  const r = g.round + fast;
+  if (persona === 'hyperroll') return Math.min(6, 2 + Math.floor((r + 1) / 3.2));
+  if (persona === 'streaker') return Math.min(MAX_LEVEL, 2 + Math.floor((r + 1) / 2) + (g.round <= 8 ? 1 : 0));
+  if (persona === 'lategame') return Math.min(MAX_LEVEL, 2 + Math.floor((r + 3) / 2));
+  if (persona === 'econ') return g.round < 10 ? Math.min(MAX_LEVEL, 2 + Math.floor(r / 2.6)) : Math.min(MAX_LEVEL, 2 + Math.floor((r + 1) / 2));
+  if (k >= 0.7) return Math.min(MAX_LEVEL, 2 + Math.floor((r + 1) / 2));
+  return Math.min(MAX_LEVEL, 2 + Math.floor((r + 1) / (2 + (1 - k) * 1.15)));
+}
+// ---------- AI 羁绊规划与转型：新方向明显更强时切换并卖掉不合规划的 1 星散牌 ----------
 function aiPlanBonds(g, ai) {
+  const k = ai.profile.skill;
   const score = {}; for (const b of BOND_IDS) score[b] = 0;
   for (const u of allUnits(ai)) { const d = UNITS[u.id]; const w = d.cost * (u.star === 3 ? 6 : u.star === 2 ? 3 : 1); for (const b of d.bonds) score[b] += w; }
   const sets = {}; for (const b of BOND_IDS) sets[b] = new Set();
@@ -1515,21 +1833,61 @@ function aiPlanBonds(g, ai) {
   for (const b of BOND_IDS) {
     const n = sets[b].size;
     score[b] += n >= 4 ? 5 : n >= 2 ? 2.5 : n === 1 ? 1 : 0;
-    if (ai.profile.bonds.includes(b)) score[b] += 1.3 * ai.profile.skill;
+    if (ai.profile.bonds.includes(b)) score[b] += 1.3 * k;
   }
-  return BOND_IDS.slice().sort((x, y) => score[y] - score[x] || BOND_IDS.indexOf(x) - BOND_IDS.indexOf(y)).slice(0, 2);
+  const prev = ai.profile.plan || [];
+  const commit = 1.0 + 0.8 * k; // 当前规划的惯性：没有明确更优方向时不乱转
+  for (const b of prev) score[b] += commit;
+  const top = BOND_IDS.slice().sort((x, y) => score[y] - score[x] || prev.indexOf(x) - prev.indexOf(y) || BOND_IDS.indexOf(x) - BOND_IDS.indexOf(y));
+  let plan = top.slice(0, 2);
+  if (prev.length) {
+    const prevWeak = Math.min(...prev.map((b) => score[b] - commit)); // 对比计划里最弱的一条：新羁绊要明显强过它才替换
+    const margin = 2.6 - 1.8 * k; // 技能越高越容易果断转型
+    for (const b of plan) if (!prev.includes(b)) {
+      const rawGain = (score[b] - commit) - prevWeak;
+      if (rawGain < margin) { plan = prev.slice(); break; }
+    }
+  }
+  if (plan.join(',') !== prev.join(',')) {
+    ai.profile.plan = plan.slice();
+    ai.profile.planSince = g.round;
+    ai.profile.pivots = (ai.profile.pivots || 0) + 1;
+  }
+  return plan;
+}
+function aiSellOffPlan(g, ai, plan) {
+  let sold = 0;
+  for (const zone of ['bench', 'board']) {
+    const arr = zone === 'bench' ? ai.bench : ai.board;
+    for (let i = 0; i < arr.length && sold < 3; i++) {
+      const u = arr[i]; if (!u) continue;
+      const d = UNITS[u.id]; if (!d) continue;
+      if (d.bonds.some((b) => plan.includes(b))) continue;
+      if (u.star >= 2 || (u.items && u.items.length)) continue;
+      if (countCopies(ai, u.id, 1) >= 2 || countCopies(ai, u.id, 2) >= 1) continue; // 留对子
+      if (sellUnit(g, ai.id, { zone, idx: i }).ok) sold++;
+    }
+  }
+  return sold;
 }
 function aiBuyScore(g, ai, id, plan) {
   const def = UNITS[id]; const k = ai.profile.skill;
+  const persona = (ai.profile && ai.profile.persona) || 'balanced';
   let fit = 0; for (const b of def.bonds) fit += plan.includes(b) ? (plan[0] === b ? 1.15 : 0.9) : 0.05;
   const c1 = countCopies(ai, id, 1), c2 = countCopies(ai, id, 2);
   const pairMul = 0.35 + 0.65 * k;
-  const pair = (c1 === 2 ? 3.0 : c2 === 2 ? 4.6 : c1 === 1 ? 0.8 : c2 === 1 ? 1.8 : 0) * pairMul;
+  let pair = (c1 === 2 ? 3.0 : c2 === 2 ? 4.6 : c1 === 1 ? 0.8 : c2 === 1 ? 1.8 : 0) * pairMul;
   const board = boardUnits(ai).filter((u) => u.id !== id);
   const before = activeBonds(board).filter((b) => b.tier > 0).length;
   const after = activeBonds(board.concat([{ id, star: 1 }])).filter((b) => b.tier > 0).length;
-  const tierGain = (after - before) * 0.9 * k;
-  return def.cost * 1.05 + fit * (0.55 + 0.55 * k) + pair + tierGain + (rnd(g) - 0.5) * 2.6 * (1 - k);
+  let tierGain = (after - before) * 0.9 * k;
+  let bias = 0;
+  if (persona === 'hyperroll') { pair *= 1.35; bias += def.cost <= 2 ? 0.55 : def.cost >= 4 ? -0.8 : 0; }
+  else if (persona === 'hunter') { bias += def.jump ? 1.8 * k : 0; if (def.atk >= 70) bias += 0.5; }
+  else if (persona === 'lategame') { bias += def.cost >= 4 ? 0.9 * k : def.cost === 1 ? -0.3 : 0; }
+  else if (persona === 'streaker') { bias += (def.cost * 0.25 + (c1 === 2 ? 0.35 : 0)); }
+  else if (persona === 'steady') { fit *= 1.08; }
+  return def.cost * 1.05 + fit * (0.55 + 0.55 * k) + pair + tierGain + bias + (rnd(g) - 0.5) * 2.6 * (1 - k);
 }
 function aiWeakestBench(g, ai, plan) {
   const k = ai.profile.skill;
@@ -1547,15 +1905,31 @@ function aiPlayTurn(g, ai) {
   const k = ai.profile.skill;
   // 强化符文
   if (isAugRound(g.round)) { const offers = offerAugments(g, ai); applyAugment(g, ai, offers[aiPickAugmentIdx(g, ai, offers)]); }
-  // 升人口
-  let guard = 0;
-  const fast = g.mode === 'blitz' ? 3 : 0;
-  const desired = k >= 0.7 ? Math.min(MAX_LEVEL, 2 + Math.floor((g.round + fast + 1) / 2)) : Math.min(MAX_LEVEL, 2 + Math.floor((g.round + fast + 1) / (2 + (1 - k) * 1.15)));
-  // 买牌 / 刷新（与玩家同样的节奏：先买好牌 → 升人口顺带买 → 多余金币降金找对子）
+  // 规划与转型：计划变化时卖掉不合规划的 1 星散牌回笼金币
+  const prevPlan = (ai.profile.plan || []).join(',');
   const plan = aiPlanBonds(g, ai);
+  if (prevPlan && prevPlan !== plan.join(',')) aiSellOffPlan(g, ai, plan);
+  // 升人口目标（按性格与技能选择节奏）
+  let guard = 0;
+  const persona = (ai.profile && ai.profile.persona) || 'balanced';
+  const desired = aiDesiredLevel(g, ai);
+  const allIn = persona === 'hyperroll' ? true
+    : persona === 'econ' ? (ai.hp <= 15 || g.round >= 28)
+    : persona === 'streaker' ? (ai.hp <= 36 || g.round >= 24)
+    : persona === 'lategame' ? (ai.hp <= 20 || g.round >= 24)
+    : persona === 'hunter' ? (ai.hp <= 30 || g.round >= 24)
+    : persona === 'steady' ? (ai.hp <= 24 || g.round >= 26)
+    : (ai.hp <= 24 || g.round >= 26 || (g.mode === 'blitz' && (ai.hp <= 40 || g.round >= 11)));
+  // 存钱吃利息：只花当前利息档位以上的金币；前期上阵人数不足时优先补齐阵容
+  const reserveNow = () => {
+    if (allIn) return 0;
+    if (g.round <= 5 && boardUnits(ai).length < Math.min(levelCap(ai, g), 3)) return 0;
+    return aiInterestReserve(g, ai);
+  };
   const TH = 2.62 - k * 0.42;
   const tryBuy = () => {
     const benchFull = firstEmptyBench(ai) < 0;
+    const R = reserveNow();
     let bestSlot = -1, bestSc = -1e9;
     for (let s = 0; s < ai.shop.length; s++) {
       const card = ai.shop[s]; if (!card) continue;
@@ -1564,7 +1938,9 @@ function aiPlayTurn(g, ai) {
       const combine = countCopies(ai, card.id, 1) >= 2 || countCopies(ai, card.id, 2) >= 2;
       if (benchFull && !combine) continue;
       let sc = aiBuyScore(g, ai, card.id, plan);
-      if (sc < 6) { const after = ai.gold - cost; for (const bp of [10, 20, 30]) if (ai.gold >= bp && after < bp && ai.gold < 30) sc -= 1.4 * k; }
+      if (sc < 6) { const after = ai.gold - cost; for (const bp of [10, 20, 30, 40, 50]) if (ai.gold >= bp && after < bp && ai.gold < 50) sc -= 1.4 * k; }
+      // 破利息线只允许「合成升星」（且最多动用 10 金档位）
+      if (ai.gold - cost < R && !(combine && ai.gold - cost >= Math.max(0, R - 10))) continue;
       if (sc > bestSc) { bestSc = sc; bestSlot = s; }
     }
     if (bestSlot < 0 || bestSc <= TH) return false;
@@ -1576,67 +1952,126 @@ function aiPlayTurn(g, ai) {
     return buyUnit(g, ai.id, bestSlot).ok;
   };
   guard = 0;
-  while (guard++ < 14 && tryBuy()) { /* 连续买 */ }
+  while (guard++ < 14 && tryBuy()) { /* 先买好牌 */ }
   guard = 0;
   if (k > 0.25) {
     while (ai.level < desired && ai.gold >= XP_COST && guard++ < 10) {
+      const R = reserveNow();
+      const early = (g.round <= 2 && ai.level <= 3) || persona === 'lategame' || persona === 'streaker';
+      if (!early && ai.gold - XP_COST < R) break; // 同样守住利息线（后期/强攻性格优先升人口可动用存款）
       buyXp(g, ai.id);
       let c = 0; while (c++ < 14 && tryBuy()) { /* 升级顺带买 */ }
     }
   }
+  guard = 0; while (guard++ < 14 && tryBuy()) { /* 买经验后再补牌 */ }
   let maxRef = Math.round(1 + k * 1.1 + k * Math.floor(g.round / 4)) + (g.mode === 'blitz' ? 1 : 0);
   if (ai.level >= desired) maxRef += 1;
-  if (k >= 0.6) { if (ai.gold >= 40) maxRef += Math.round(k * 8); else if (ai.gold >= 30) maxRef += Math.round(k * 3); }
+  if (persona === 'hyperroll') maxRef = Math.round(maxRef * 1.6) + 3 + Math.floor(g.round / 2); // 赌狗：大量刷新
+  else if (persona === 'hunter') maxRef += 1;
+  else if (persona === 'econ' && g.round < 10) maxRef = Math.max(0, maxRef - 2);
+  else if (persona === 'lategame') maxRef = Math.max(0, maxRef - (ai.level < 8 ? 1 : 0));
+  if (k >= 0.6) { if (ai.gold >= 50) maxRef += Math.round(k * 8); else if (ai.gold >= 40) maxRef += Math.round(k * 3); }
   let refs = 0; guard = 0;
   while (refs < maxRef && guard++ < 90) {
     const cost = refreshCost(ai);
-    const keep = k >= 0.6 ? (ai.gold >= 10 ? 10 : 0) : (ai.gold >= 20 ? 10 : 0);
-    if (ai.gold - cost < keep) break;
+    if (ai.gold - cost < reserveNow()) break; // 刷新只花利息线以上的钱
     refreshShop(g, ai.id); refs++;
     let c = 0; while (c++ < 14 && tryBuy()) { /* 刷新后买 */ }
   }
   aiDeploy(g, ai, plan);
   aiEquip(g, ai);
 }
+// ---------- AI 站位：近战前排居中、刺客（跃后排）边路、远程后排居中 ----------
 function aiDeploy(g, ai, plan) {
   const k = ai.profile.skill; const cap = levelCap(ai, g);
+  if (!plan) plan = ai.profile.plan || aiPlanBonds(g, ai);
   const pool = allUnits(ai);
-  const score = (u) => unitPower(u) + UNITS[u.id].bonds.filter((b) => plan.includes(b)).length * (0.5 + 0.75 * k) + (u.zone === 'board' ? 0.3 : 0) + (rnd(g) - 0.5) * 2.4 * (1 - k);
-  const keep = pool.map((u) => ({ ...u }));
-  for (const u of pool) setUnitAt(ai, { zone: u.zone, idx: u.idx }, null);
-  keep.sort((a, b) => score(b) - score(a));
-  const chosen = keep.slice(0, cap);
-  const melee = chosen.filter((u) => UNITS[u.id].range <= 1).sort((a, b) => score(b) - score(a));
-  const ranged = chosen.filter((u) => UNITS[u.id].range > 1).sort((a, b) => score(b) - score(a));
-  const colOrder = k < 0.45 ? [0, 1, 2, 3, 4, 5] : [2, 3, 1, 4, 0, 5];
-  const put = (u, slot) => { ai.board[slot] = { uid: u.uid, id: u.id, star: u.star, items: u.items.slice() }; };
-  const freeSlots = (rows) => { const out = []; for (const r of rows) for (const c of colOrder) out.push(r * COLS + c); return out; };
-  const mSlots = freeSlots([0, 1]), rSlots = freeSlots([3, 2]);
-  let mi = 0, ri = 0;
-  for (const u of melee) { if (mi < mSlots.length) put(u, mSlots[mi++]); else if (ri < rSlots.length) put(u, rSlots[ri++]); }
-  for (const u of ranged) { if (ri < rSlots.length) put(u, rSlots[ri++]); else if (mi < mSlots.length) put(u, mSlots[mi++]); }
+  const persona = (ai.profile && ai.profile.persona) || 'balanced';
+  const noise = new Map(); for (const u of pool) noise.set(u.uid, (rnd(g) - 0.5) * 2.4 * (1 - k));
+  const val = (u) => {
+    const d = UNITS[u.id];
+    let s = unitPower(u) + d.bonds.filter((b) => plan.includes(b)).length * (0.5 + 0.75 * k) + (u.zone === 'board' ? 0.3 : 0) + noise.get(u.uid);
+    if (persona === 'hunter' && d.jump) s += 1.0 * (0.5 + 0.5 * k);
+    if (persona === 'lategame' && d.cost >= 4) s += 0.7 * k;
+    if (persona === 'hyperroll' && u.star >= 2) s += 0.5 * k;
+    return s;
+  };
+  const chosen = optimizeLineup(pool, cap, val);
+  const cols = k < 0.45 ? [0, 1, 2, 3, 4, 5] : k < 0.75 ? [1, 2, 3, 4, 0, 5] : [2, 3, 1, 4, 0, 5];
+  arrangeBoard(ai.board, chosen, cols);
+  for (let i = 0; i < BENCH_N; i++) ai.bench[i] = null;
   let bi = 0;
-  for (const u of keep) if (!chosen.includes(u)) ai.bench[bi++] = { uid: u.uid, id: u.id, star: u.star, items: u.items.slice() };
+  for (const u of pool) if (!chosen.some((c) => c.uid === u.uid)) { if (bi < BENCH_N) ai.bench[bi++] = boardUnitCopy(u); }
+}
+// ---------- AI 装备/选秀：按核心棋子定位分配，技能越高越准 ----------
+function aiItemRole(it) {
+  if (['sword', 'bow', 'ie', 'scythe'].includes(it)) return 'carry';
+  if (['staff', 'hat', 'chalice', 'crystal'].includes(it)) return 'caster';
+  return 'tank';
+}
+function aiRoleAffinity(it, def, u) {
+  const role = aiItemRole(it);
+  const starMul = u && u.star ? STAR_MUL[u.star] : 1;
+  const bondCaster = def.bonds.some((b) => b === 'mage' || b === 'mystic' || b === 'shadow' || b === 'astral');
+  if (role === 'carry') {
+    if (def.jump || def.range > 1 || def.as >= 0.85) return 60 + def.atk * def.as * starMul * 0.35;
+    if (def.as >= 0.75) return 40 + def.atk * starMul * 0.2;
+    return 18 + def.atk * starMul * 0.1;
+  }
+  if (role === 'caster') {
+    if (bondCaster || (def.range >= 3 && def.skill !== 'none')) return 55 + def.atk * starMul * 0.35;
+    return 16 + def.atk * starMul * 0.1;
+  }
+  return 25 + def.hp * 0.035 * starMul + (def.range <= 1 ? 25 : 0) + (def.bonds.includes('warden') || def.bonds.includes('warrior') ? 10 : 0);
+}
+function aiCoreUnit(ai) {
+  let best = null, bs = -1e9;
+  for (const u of allUnits(ai)) {
+    if (u.zone !== 'board' && boardUnits(ai).length) continue;
+    const def = UNITS[u.id]; if (!def) continue;
+    const s = unitPower(u) + (u.zone === 'board' ? 0.2 : 0);
+    if (s > bs) { bs = s; best = u; }
+  }
+  return best;
+}
+function aiPickDraftItem(g, ai, itemsList) {
+  if (!itemsList || !itemsList.length) return null;
+  const core = aiCoreUnit(ai);
+  const k = ai.profile.skill;
+  let best = itemsList[0], bs = -1e9;
+  const persona = (ai.profile && ai.profile.persona) || 'balanced';
+  for (const it of itemsList) {
+    let s = core ? aiRoleAffinity(it, UNITS[core.id], core) : 30;
+    const owned = allUnits(ai).reduce((a, u) => a + u.items.filter((x) => x === it).length, 0) + ai.items.filter((x) => x === it).length;
+    s -= owned * 3;
+    if (persona === 'hunter' && aiItemRole(it) === 'carry') s += 14;
+    if (persona === 'lategame' && core && UNITS[core.id].cost >= 4) s += UNITS[core.id].cost * 3;
+    if (persona === 'hyperroll' && core && core.star >= 2) s += 8;
+    s += (rnd(g) - 0.5) * 36 * (1 - k);
+    if (s > bs) { bs = s; best = it; }
+  }
+  return best;
 }
 function aiEquip(g, ai) {
   if (!ai.items.length) return;
   const k = ai.profile.skill;
+  const persona = (ai.profile && ai.profile.persona) || 'balanced';
   let guard = 0;
-  while (ai.items.length && guard++ < 12) {
+  while (ai.items.length && guard++ < 16) {
     const it = ai.items[0];
     const cands = allUnits(ai).filter((u) => u.zone === 'board' && u.items.length < MAX_ITEMS);
     if (!cands.length) break;
     let best = cands[0], bs = -1e9;
     for (const u of cands) {
       const d = UNITS[u.id];
-      let s = 0;
-      if (it === 'sword' || it === 'bow' || it === 'ie' || it === 'scythe') s = d.range > 1 || d.as >= 0.8 ? d.atk * d.as : d.atk * 0.6;
-      else if (it === 'staff' || it === 'hat' || it === 'chalice') s = d.skill !== 'none' && ['mage', 'mystic', 'shadow'].some((b) => d.bonds.includes(b)) ? d.atk * 1.4 : d.atk * 0.5;
-      else s = d.hp * 0.1 + (d.range <= 1 ? 20 : 0);
+      let s = aiRoleAffinity(it, d, u) + unitPower(u) * 3; // 核心棋子优先拿装备
+      if (persona === 'hunter' && (d.jump || aiItemRole(it) === 'carry')) s += 12;
+      if (persona === 'lategame' && d.cost >= 4) s += 10;
+      if (persona === 'hyperroll' && u.star >= 2) s += 9;
       s += (rnd(g) - 0.5) * 40 * (1 - k);
       if (s > bs) { bs = s; best = u; }
     }
-    equipItem(g, ai.id, { zone: best.zone, idx: best.idx }, ai.items.indexOf(it));
+    if (!equipItem(g, ai.id, { zone: best.zone, idx: best.idx }, 0).ok) break;
   }
 }
 
@@ -1647,19 +2082,24 @@ function updateStats(g, p) {
   s.maxStreak = Math.max(s.maxStreak, p.streak);
   const b = activeBonds(boardUnits(p));
   s.maxTraits = Math.max(s.maxTraits, b.filter((x) => x.tier > 0).length);
+  s.maxBondTier = Math.max(s.maxBondTier || 0, ...b.map((x) => x.tier));
   s.maxBoard = Math.max(s.maxBoard, deployedCount(p));
   let itemsOnUnits = 0; for (const u of allUnits(p)) itemsOnUnits += u.items.length;
   s.maxItems = Math.max(s.maxItems, itemsOnUnits);
   s.maxAug = Math.max(s.maxAug, p.augments.length);
+  s.maxInterest = Math.max(s.maxInterest || 0, interestOf(p.gold, interestCap(g, p)));
+  const bc = bondCounts(boardUnits(p));
+  s.maxAstral = Math.max(s.maxAstral || 0, bc.astral, bc.warden);
 }
 
 function grantIncome(g) {
   const cfg = MODES[g.mode];
   for (const p of g.players) {
     if (!p.alive) continue;
-    p.gold += incomeBreakdown(g, p).total;
-    let xp = cfg.xpRound + (g.variant === 'double_xp' ? 2 : 0) + (p.augments.includes('fastxp') ? 1 : 0);
-    if (!p.isHuman && g.mode === 'casual') xp = Math.max(1, xp - 0);
+    const bd = incomeBreakdown(g, p);
+    p.stats.maxInterest = Math.max(p.stats.maxInterest || 0, bd.interest);
+    p.gold += bd.total;
+    let xp = cfg.xpRound + (g.variant === 'double_xp' ? 2 : 0) + (p.augments.includes('fastxp') ? 1 : 0) + (p.tactician === 'mentor' ? 1 : 0);
     addXp(p, xp);
   }
 }
@@ -1748,13 +2188,13 @@ function startBattle(g) {
       me.lastResult = 'L'; me.losses++; if (me.streak > 0) me.streak = 0; me.streak--;
     } else {
       me.lastResult = 'W'; me.wins++;
-      let drops = 1 + (g.pveK >= 2 ? 1 : 0) + (g.variant === 'monster_vault' ? 1 : 0) + (me.augments.includes('loot') ? 1 : 0);
+      let drops = 1 + (g.pveK >= 2 ? 1 : 0) + (g.variant === 'monster_vault' ? 1 : 0) + (me.augments.includes('loot') ? 1 : 0) + (me.tactician === 'quartermaster' ? 1 : 0);
       drops = Math.min(4, drops);
       const gained = [];
       for (let i = 0; i < drops; i++) { if (me.items.length >= MAX_BAG) break; const it = pick(g, ITEM_IDS); me.items.push(it); gained.push(it); }
       report.itemsGained = gained;
     }
-    battle = { type: 'pve', events: res.events, winner: res.winner, duration: res.duration, oppName: `野怪 · ${g.pve ? g.pve.name : ''}`, dmgTaken: dmg, survivors: win ? res.survivorsA : surv, stats: res.stats, win };
+    battle = { type: 'pve', humanSide: 'a', events: res.events, winner: res.winner, duration: res.duration, oppName: `野怪 · ${g.pve ? g.pve.name : ''}`, dmgTaken: dmg, survivors: win ? res.survivorsA : surv, stats: res.stats, bondProcs: res.bondProcs, win };
     report.player = { win, oppName: battle.oppName, dmgTaken: dmg, survivors: win ? res.survivorsA : surv, type: 'pve' };
     // AI 也各自迎战同一波野怪：胜利拿装备、失败掉血（与玩家规则一致，保证 AI 装备同步成长）
     for (const p of g.players) {
@@ -1812,7 +2252,7 @@ function startBattle(g) {
         opp.lastResult = 'L'; opp.losses++; opp.streak = opp.streak <= 0 ? opp.streak - 1 : -1;
       }
       else { dmg = calcDamage(g, g.round, Math.max(1, surv), false, true); applyDamage(g, me, dmg, g.round, false); me.lastResult = 'L'; me.losses++; me.streak = me.streak <= 0 ? me.streak - 1 : -1; }
-      battle = { type: 'pvp', events: res.events, winner: res.winner, humanSide, duration: res.duration, oppName: opp.name, dmgTaken: dmg, survivors: win ? res.survivorsA : surv, stats: res.stats, win, draw: res.winner === 'draw' };
+      battle = { type: 'pvp', events: res.events, winner: res.winner, humanSide, duration: res.duration, oppName: opp.name, dmgTaken: dmg, survivors: win ? res.survivorsA : surv, stats: res.stats, bondProcs: res.bondProcs, win, draw: res.winner === 'draw' };
       report.player = { win, draw: res.winner === 'draw', oppName: opp.name, dmgTaken: dmg, survivors: win ? res.survivorsA : surv, type: 'pvp', oppId };
     }
   }
@@ -1861,23 +2301,24 @@ function openDraft(g) {
   const alive = g.players.filter((p) => p.alive).slice();
   shuffle(g, alive);
   alive.sort((a, b) => a.hp - b.hp || a.id - b.id);
-  const items = [];
-  const pool = ITEM_IDS.slice();
-  for (let i = 0; i < alive.length; i++) {
-    if (!pool.length) pool.push(...ITEM_IDS);
-    items.push(pool.splice(Math.floor(rnd(g) * pool.length), 1)[0]);
-  }
+  // 选秀主题：本轮装备池向主题倾斜，轮换出现（兵器库/法师塔/守护殿堂/迅捷林）
+  const di = Math.max(0, DRAFT_ROUNDS.indexOf(g.round));
+  const theme = DRAFT_THEMES[di % DRAFT_THEMES.length];
+  const ordered = shuffle(g, ITEM_IDS.slice()).sort((a, b) => (theme.prefer.includes(b) ? 1 : 0) - (theme.prefer.includes(a) ? 1 : 0));
+  const items = ordered.slice(0, alive.length);
   const pickOrder = alive.map((p) => p.id);
   const myTurn = pickOrder.indexOf(0);
   const prePicks = [];
   const remaining = items.slice();
   for (let i = 0; i < myTurn; i++) {
     const pid = pickOrder[i]; const p = g.players[pid];
-    const idx = Math.floor(rnd(g) * remaining.length);
+    // AI 按自己核心棋子的定位选装备（技能越低越随机），不再纯随机
+    const want = aiPickDraftItem(g, p, remaining);
+    const idx = Math.max(0, remaining.indexOf(want));
     const it = remaining.splice(idx, 1)[0];
     p.items.push(it); prePicks.push({ pid, name: p.name, item: it });
   }
-  g.draft = { items: remaining.slice(), pickOrder, myTurn, prePicks, orderNames: pickOrder.map((id) => g.players[id].name), picked: null };
+  g.draft = { items: remaining.slice(), pickOrder, myTurn, prePicks, orderNames: pickOrder.map((id) => g.players[id].name), picked: null, theme: { id: theme.id, name: theme.name, desc: theme.desc, color: theme.color } };
   return { ok: true, draft: g.draft };
 }
 function pickDraft(g, idx) {
@@ -1890,11 +2331,12 @@ function pickDraft(g, idx) {
   for (let i = d.myTurn + 1; i < d.pickOrder.length; i++) {
     const pid = d.pickOrder[i]; const p = g.players[pid];
     if (!left.length) break;
-    const j = Math.floor(rnd(g) * left.length);
+    const want = aiPickDraftItem(g, p, left);
+    const j = Math.max(0, left.indexOf(want));
     const got = left.splice(j, 1)[0];
     p.items.push(got); postPicks.push({ pid, name: p.name, item: got });
   }
-  const report = { round: g.round, stageType: 'draft', player: { type: 'draft', item: it, pickIndex: d.myTurn + 1, order: d.pickOrder.length }, others: postPicks.map((x) => ({ aName: x.name, bName: '', winner: '', dmg: 0, item: x.item })), eliminated: [], itemsGained: [it], note: '' };
+  const report = { round: g.round, stageType: 'draft', theme: d.theme || null, player: { type: 'draft', item: it, pickIndex: d.myTurn + 1, order: d.pickOrder.length }, others: postPicks.map((x) => ({ aName: x.name, bName: '', winner: '', dmg: 0, item: x.item })), eliminated: [], itemsGained: [it], note: '' };
   g.lastReport = report; g.phase = 'roundEnd';
   g.draft = null;
   return { ok: true, item: it, report };
@@ -1918,7 +2360,8 @@ function gameSummary(g) {
   return {
     mode: g.mode, variant: g.variant, dailyDate: g.dailyDate, seed: g.seed, won: rank === 1, rank, round: g.round, hp: me.hp, level: me.level,
     tactician: me.tactician, bonds, threeStars: s.threeStars, maxGold: s.maxGold, maxStreak: s.maxStreak, maxTraits: s.maxTraits, maxBoard: s.maxBoard,
-    maxItems: s.maxItems, maxAug: s.maxAug, used: Object.keys(g.usedIds || {}), augments: me.augments.slice(), date: dateKeyOf(new Date()),
+    maxItems: s.maxItems, maxAug: s.maxAug, maxInterest: s.maxInterest || 0, maxAstral: s.maxAstral || 0, maxWarden: s.maxWarden || 0, maxBondTier: s.maxBondTier || 0,
+    used: Object.keys(g.usedIds || {}), augments: me.augments.slice(), date: dateKeyOf(new Date()),
   };
 }
 
@@ -1939,7 +2382,7 @@ function defaultMeta() {
     life: { games: 0, wins: 0, top4: 0, rounds: 0, casualWins: 0, rankedTop4: 0, rankedWins: 0, blitzWins: 0, dailyDone: 0, weeklyDone: 0, threeStars: 0, maxGold: 0, maxStreak: 0, maxTraits: 0, maxBoard: 0, maxItems: 0, maxAug: 0, used: {} },
     ach: {}, records: [], daily: { date: '', done: 0, bestRank: 0 }, weekly: { key: '', played: 0, bestRank: 0 },
     best: {}, selected: { tactician: 'banner', board: 'paper', emote: 'q', title: '' },
-    settings: { sound: true, speed: 1, tips: true }, guide: { seen: false },
+    settings: { sound: true, speed: 1, tips: true, prepTime: 0 }, guide: { seen: false },
   };
 }
 function sanitizeMeta(raw) {
@@ -1951,6 +2394,8 @@ function sanitizeMeta(raw) {
   m.daily = { ...base.daily, ...(raw.daily || {}) }; m.weekly = { ...base.weekly, ...(raw.weekly || {}) };
   m.best = { ...(raw.best || {}) }; m.selected = { ...base.selected, ...(raw.selected || {}) }; m.settings = { ...base.settings, ...(raw.settings || {}) };
   m.guide = { ...base.guide, ...(raw.guide || {}) };
+  if (![0, 12, 20, 30].includes(Number(m.settings.prepTime))) m.settings.prepTime = 0;
+  if (![1, 2, 3].includes(Number(m.settings.speed))) m.settings.speed = 1;
   m.points = Math.max(0, Number(raw.points) || 0);
   const un = unlockedFor(m.points);
   if (!un.tacticians.includes(m.selected.tactician)) m.selected.tactician = 'banner';
@@ -1984,6 +2429,11 @@ function evaluateAchievements(meta, summary) {
     if (L.dailyDone >= 1) give('daily_star');
     if (L.weeklyDone >= 1) give('weekly_hero');
     if (Object.keys(L.used).length >= UNIT_IDS.length) give('codex_scholar');
+    if ((summary.maxBondTier || 0) >= 3) give('six_trait');
+    if ((summary.threeStars || 0) >= 2) give('double_three');
+    if ((summary.maxInterest || 0) >= 5) give('interest_max');
+    if (summary.mode === 'blitz' && summary.rank <= 4) give('blitz_top4');
+    if ((summary.maxAstral || 0) >= 6) give('astral_six');
   }
   if (meta.points >= 1000) give('points_master');
   return out;
@@ -2072,8 +2522,15 @@ function serializeRun(g) {
 function restoreRun(raw) {
   try {
     const g = typeof raw === 'string' ? JSON.parse(raw) : raw;
-    if (!g || g.v !== VERSION || !Array.isArray(g.players) || g.players.length !== 8 || !Array.isArray(g.players[0].board)) return null;
+    if (!g || !ACCEPT_VERSIONS.includes(g.v) || !Array.isArray(g.players) || g.players.length !== 8 || !Array.isArray(g.players[0].board)) return null;
     if (g.phase !== 'prep' && g.phase !== 'roundEnd') return null;
+    g.v = VERSION; // 1.1.x 存档升级到 1.2.0 结构
+    g.shopLocked = !!g.shopLocked;
+    for (const p of g.players) {
+      if (!p.stats) p.stats = {};
+      for (const k of ['maxInterest', 'maxAstral', 'maxWarden', 'maxBondTier']) if (typeof p.stats[k] !== 'number') p.stats[k] = 0;
+      if (p.profile && !Array.isArray(p.profile.plan)) p.profile.plan = (p.profile.bonds || []).slice();
+    }
     g.battle = g.battle ? { ...g.battle, events: [] } : null;
     return g;
   } catch { return null; }
@@ -2188,7 +2645,132 @@ function drawGlyph(ctx, glyph, cx, cy, r, color = '#fff', lw = null) {
     case 'moon': ctx.beginPath(); ctx.arc(cx, cy, s * 0.72, Math.PI * 0.3, Math.PI * 1.7); ctx.arc(cx + s * 0.34, cy, s * 0.52, Math.PI * 1.55, Math.PI * 0.45, true); ctx.closePath(); ctx.fill(); break;
     case 'star': { ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5; const rr2 = i % 2 ? s * 0.4 : s * 0.85; const x = cx + Math.cos(a) * rr2, y = cy + Math.sin(a) * rr2; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.closePath(); ctx.fill(); break; }
     case 'coin': ctx.beginPath(); ctx.arc(cx, cy, s * 0.78, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.arc(cx, cy, s * 0.36, 0, Math.PI * 2); ctx.stroke(); break;
+    // ---- 棋子独立徽记 ----
+    case 'comet': ctx.beginPath(); ctx.arc(cx - s * 0.35, cy + s * 0.35, s * 0.34, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.moveTo(cx - s * 0.05, cy + s * 0.05); ctx.lineTo(cx + s * 0.62, cy - s * 0.62); ctx.moveTo(cx + s * 0.12, cy + s * 0.32); ctx.lineTo(cx + s * 0.72, cy - s * 0.05); ctx.moveTo(cx + s * 0.32, cy + s * 0.5); ctx.lineTo(cx + s * 0.68, cy + s * 0.18); ctx.stroke(); break;
+    case 'wall': ctx.beginPath(); ctx.moveTo(cx - s * 0.68, cy - s * 0.55); ctx.lineTo(cx + s * 0.68, cy - s * 0.55); ctx.moveTo(cx - s * 0.68, cy); ctx.lineTo(cx + s * 0.68, cy); ctx.moveTo(cx - s * 0.68, cy + s * 0.55); ctx.lineTo(cx + s * 0.68, cy + s * 0.55); ctx.moveTo(cx - s * 0.25, cy - s * 0.55); ctx.lineTo(cx - s * 0.25, cy); ctx.moveTo(cx + s * 0.3, cy - s * 0.55); ctx.lineTo(cx + s * 0.3, cy); ctx.moveTo(cx, cy); ctx.lineTo(cx, cy + s * 0.55); ctx.moveTo(cx - s * 0.68, cy - s * 0.55); ctx.lineTo(cx - s * 0.68, cy + s * 0.55); ctx.moveTo(cx + s * 0.68, cy - s * 0.55); ctx.lineTo(cx + s * 0.68, cy + s * 0.55); ctx.stroke(); break;
+    case 'fan': ctx.beginPath(); ctx.moveTo(cx, cy + s * 0.62); ctx.lineTo(cx - s * 0.62, cy - s * 0.5); ctx.moveTo(cx, cy + s * 0.62); ctx.lineTo(cx, cy - s * 0.68); ctx.moveTo(cx, cy + s * 0.62); ctx.lineTo(cx + s * 0.62, cy - s * 0.5); ctx.stroke(); ctx.beginPath(); ctx.arc(cx - s * 0.62, cy - s * 0.5, s * 0.13, 0, Math.PI * 2); ctx.arc(cx, cy - s * 0.68, s * 0.13, 0, Math.PI * 2); ctx.arc(cx + s * 0.62, cy - s * 0.5, s * 0.13, 0, Math.PI * 2); ctx.fill(); break;
+    case 'root': ctx.beginPath(); ctx.moveTo(cx, cy - s * 0.72); ctx.lineTo(cx, cy + s * 0.1); ctx.moveTo(cx, cy - s * 0.1); ctx.lineTo(cx - s * 0.55, cy + s * 0.6); ctx.moveTo(cx, cy - s * 0.1); ctx.lineTo(cx + s * 0.55, cy + s * 0.6); ctx.moveTo(cx, cy + s * 0.1); ctx.lineTo(cx, cy + s * 0.72); ctx.moveTo(cx - s * 0.3, cy + s * 0.28); ctx.lineTo(cx - s * 0.62, cy + s * 0.22); ctx.moveTo(cx + s * 0.3, cy + s * 0.28); ctx.lineTo(cx + s * 0.62, cy + s * 0.22); ctx.stroke(); break;
+    case 'twin': ctx.beginPath(); ctx.moveTo(cx - s * 0.62, cy + s * 0.35); ctx.lineTo(cx + s * 0.1, cy - s * 0.6); ctx.lineTo(cx + s * 0.1, cy - s * 0.25); ctx.lineTo(cx + s * 0.68, cy - s * 0.25); ctx.moveTo(cx - s * 0.62, cy + s * 0.68); ctx.lineTo(cx + s * 0.1, cy - s * 0.02); ctx.lineTo(cx + s * 0.1, cy + s * 0.33); ctx.lineTo(cx + s * 0.68, cy + s * 0.33); ctx.stroke(); break;
+    case 'sun': ctx.beginPath(); ctx.arc(cx, cy, s * 0.36, 0, Math.PI * 2); ctx.stroke(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * s * 0.55, cy + Math.sin(a) * s * 0.55); ctx.lineTo(cx + Math.cos(a) * s * 0.82, cy + Math.sin(a) * s * 0.82); ctx.stroke(); } break;
+    case 'wave': ctx.beginPath(); ctx.moveTo(cx - s * 0.75, cy + s * 0.18); ctx.bezierCurveTo(cx - s * 0.45, cy - s * 0.55, cx - s * 0.1, cy - s * 0.55, cx, cy + s * 0.12); ctx.bezierCurveTo(cx + s * 0.12, cy + s * 0.72, cx + s * 0.5, cy + s * 0.7, cx + s * 0.75, cy - s * 0.2); ctx.stroke(); ctx.beginPath(); ctx.moveTo(cx - s * 0.7, cy + s * 0.55); ctx.bezierCurveTo(cx - s * 0.42, cy + s * 0.12, cx - s * 0.18, cy + s * 0.12, cx - s * 0.05, cy + s * 0.5); ctx.stroke(); break;
+    case 'breath': ctx.beginPath(); ctx.moveTo(cx - s * 0.72, cy); ctx.quadraticCurveTo(cx - s * 0.1, cy - s * 0.62, cx + s * 0.7, cy - s * 0.35); ctx.moveTo(cx - s * 0.72, cy + s * 0.1); ctx.quadraticCurveTo(cx, cy + s * 0.05, cx + s * 0.75, cy + s * 0.25); ctx.moveTo(cx - s * 0.62, cy + s * 0.25); ctx.quadraticCurveTo(cx - s * 0.05, cy + s * 0.6, cx + s * 0.52, cy + s * 0.62); ctx.stroke(); break;
+    // ---- 装备独立图标 ----
+    case 'prism': ctx.beginPath(); ctx.moveTo(cx, cy - s * 0.75); ctx.lineTo(cx + s * 0.68, cy + s * 0.55); ctx.lineTo(cx - s * 0.68, cy + s * 0.55); ctx.closePath(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(cx, cy - s * 0.75); ctx.lineTo(cx, cy + s * 0.55); ctx.moveTo(cx - s * 0.34, cy - s * 0.1); ctx.lineTo(cx + s * 0.34, cy - s * 0.1); ctx.stroke(); break;
+    case 'thorn': ctx.beginPath(); ctx.moveTo(cx - s * 0.55, cy + s * 0.7); ctx.lineTo(cx - s * 0.15, cy + s * 0.1); ctx.lineTo(cx - s * 0.4, cy - s * 0.15); ctx.lineTo(cx + s * 0.1, cy - s * 0.55); ctx.lineTo(cx + s * 0.35, cy - s * 0.2); ctx.lineTo(cx + s * 0.62, cy - s * 0.6); ctx.stroke(); ctx.beginPath(); ctx.moveTo(cx - s * 0.28, cy + s * 0.32); ctx.lineTo(cx - s * 0.62, cy + s * 0.18); ctx.moveTo(cx + s * 0.02, cy - s * 0.3); ctx.lineTo(cx + s * 0.05, cy + s * 0.12); ctx.moveTo(cx + s * 0.42, cy + s * 0.05); ctx.lineTo(cx + s * 0.66, cy + s * 0.3); ctx.stroke(); break;
+    // ---- 强化符文独立图标 ----
+    case 'rain': for (const [dx, dy] of [[-0.45, -0.35], [0, -0.55], [0.45, -0.35]]) { ctx.beginPath(); ctx.moveTo(cx + dx * s, cy + dy * s); ctx.lineTo(cx + dx * s - 0.12 * s, cy + (dy + 0.4) * s); ctx.stroke(); ctx.beginPath(); ctx.arc(cx + dx * s - 0.14 * s, cy + (dy + 0.55) * s, s * 0.17, 0, Math.PI * 2); ctx.fill(); } break;
+    case 'stack': for (let i = 0; i < 3; i++) { const yy = cy + s * 0.42 - i * s * 0.36; ctx.beginPath(); ctx.ellipse(cx, yy, s * 0.6, s * 0.22, 0, 0, Math.PI * 2); ctx.stroke(); } break;
+    case 'scroll': ctx.beginPath(); ctx.moveTo(cx - s * 0.5, cy - s * 0.55); ctx.lineTo(cx + s * 0.5, cy - s * 0.55); ctx.lineTo(cx + s * 0.5, cy + s * 0.55); ctx.lineTo(cx - s * 0.5, cy + s * 0.55); ctx.closePath(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(cx - s * 0.7, cy - s * 0.72); ctx.lineTo(cx - s * 0.5, cy - s * 0.55); ctx.lineTo(cx - s * 0.5, cy + s * 0.55); ctx.lineTo(cx - s * 0.7, cy + s * 0.72); ctx.moveTo(cx - s * 0.25, cy - s * 0.2); ctx.lineTo(cx + s * 0.28, cy - s * 0.2); ctx.moveTo(cx - s * 0.25, cy + s * 0.1); ctx.lineTo(cx + s * 0.28, cy + s * 0.1); ctx.moveTo(cx - s * 0.25, cy + s * 0.36); ctx.lineTo(cx + s * 0.1, cy + s * 0.36); ctx.stroke(); break;
+    case 'book': ctx.beginPath(); ctx.moveTo(cx, cy - s * 0.45); ctx.quadraticCurveTo(cx - s * 0.35, cy - s * 0.68, cx - s * 0.72, cy - s * 0.5); ctx.lineTo(cx - s * 0.72, cy + s * 0.5); ctx.quadraticCurveTo(cx - s * 0.35, cy + s * 0.32, cx, cy + s * 0.58); ctx.quadraticCurveTo(cx + s * 0.35, cy + s * 0.32, cx + s * 0.72, cy + s * 0.5); ctx.lineTo(cx + s * 0.72, cy - s * 0.5); ctx.quadraticCurveTo(cx + s * 0.35, cy - s * 0.68, cx, cy - s * 0.45); ctx.closePath(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(cx, cy - s * 0.45); ctx.lineTo(cx, cy + s * 0.58); ctx.stroke(); break;
+    case 'flag': ctx.beginPath(); ctx.moveTo(cx - s * 0.45, cy - s * 0.72); ctx.lineTo(cx - s * 0.45, cy + s * 0.75); ctx.stroke(); ctx.beginPath(); ctx.moveTo(cx - s * 0.45, cy - s * 0.62); ctx.lineTo(cx + s * 0.62, cy - s * 0.3); ctx.lineTo(cx - s * 0.45, cy + s * 0.05); ctx.closePath(); ctx.fill(); break;
+    case 'tag': ctx.beginPath(); ctx.moveTo(cx - s * 0.68, cy - s * 0.12); ctx.lineTo(cx - s * 0.15, cy - s * 0.68); ctx.lineTo(cx + s * 0.7, cy - s * 0.68); ctx.lineTo(cx + s * 0.7, cy + s * 0.12); ctx.lineTo(cx + s * 0.12, cy + s * 0.7); ctx.closePath(); ctx.stroke(); ctx.beginPath(); ctx.arc(cx + s * 0.3, cy - s * 0.3, s * 0.16, 0, Math.PI * 2); ctx.fill(); break;
+    case 'scale': ctx.beginPath(); ctx.moveTo(cx, cy - s * 0.72); ctx.lineTo(cx, cy + s * 0.68); ctx.moveTo(cx - s * 0.62, cy - s * 0.4); ctx.lineTo(cx + s * 0.62, cy - s * 0.4); ctx.moveTo(cx - s * 0.45, cy + s * 0.68); ctx.lineTo(cx + s * 0.45, cy + s * 0.68); ctx.stroke(); ctx.beginPath(); ctx.arc(cx - s * 0.62, cy - s * 0.12, s * 0.36, 0, Math.PI); ctx.stroke(); ctx.beginPath(); ctx.arc(cx + s * 0.62, cy - s * 0.12, s * 0.36, 0, Math.PI); ctx.stroke(); break;
+    case 'chest': ctx.beginPath(); ctx.moveTo(cx - s * 0.68, cy - s * 0.05); ctx.lineTo(cx - s * 0.6, cy - s * 0.55); ctx.quadraticCurveTo(cx, cy - s * 0.8, cx + s * 0.6, cy - s * 0.55); ctx.lineTo(cx + s * 0.68, cy - s * 0.05); ctx.closePath(); ctx.moveTo(cx - s * 0.68, cy - s * 0.05); ctx.lineTo(cx + s * 0.68, cy - s * 0.05); ctx.lineTo(cx + s * 0.62, cy + s * 0.65); ctx.lineTo(cx - s * 0.62, cy + s * 0.65); ctx.closePath(); ctx.stroke(); ctx.beginPath(); ctx.arc(cx, cy + s * 0.15, s * 0.16, 0, Math.PI * 2); ctx.fill(); break;
+    case 'rage': for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.moveTo(cx + i * s * 0.42 - s * 0.1, cy - s * 0.65); ctx.quadraticCurveTo(cx + i * s * 0.42 + s * 0.25, cy, cx + i * s * 0.42 - s * 0.12, cy + s * 0.68); ctx.stroke(); } break;
+    case 'pulse': ctx.beginPath(); ctx.moveTo(cx - s * 0.78, cy); ctx.lineTo(cx - s * 0.35, cy); ctx.lineTo(cx - s * 0.15, cy - s * 0.62); ctx.lineTo(cx + s * 0.1, cy + s * 0.62); ctx.lineTo(cx + s * 0.3, cy); ctx.lineTo(cx + s * 0.78, cy); ctx.stroke(); break;
+    case 'wing': ctx.beginPath(); ctx.moveTo(cx - s * 0.72, cy + s * 0.35); ctx.quadraticCurveTo(cx - s * 0.55, cy - s * 0.72, cx + s * 0.72, cy - s * 0.5); ctx.quadraticCurveTo(cx + s * 0.3, cy - s * 0.05, cx - s * 0.05, cy + s * 0.1); ctx.quadraticCurveTo(cx + s * 0.1, cy + s * 0.35, cx - s * 0.72, cy + s * 0.35); ctx.stroke(); ctx.beginPath(); ctx.moveTo(cx - s * 0.35, cy - s * 0.05); ctx.lineTo(cx + s * 0.38, cy - s * 0.42); ctx.moveTo(cx - s * 0.42, cy + s * 0.12); ctx.lineTo(cx + s * 0.15, cy - s * 0.2); ctx.stroke(); break;
+    case 'spiral': ctx.beginPath(); for (let i = 0; i <= 32; i++) { const a = i / 32 * Math.PI * 3.6; const rad = s * (0.08 + 0.72 * i / 32); const px = cx + Math.cos(a) * rad, py = cy + Math.sin(a) * rad; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.stroke(); break;
+    case 'anvil': ctx.beginPath(); ctx.moveTo(cx - s * 0.72, cy - s * 0.42); ctx.lineTo(cx + s * 0.72, cy - s * 0.42); ctx.lineTo(cx + s * 0.38, cy - s * 0.08); ctx.lineTo(cx + s * 0.3, cy + s * 0.18); ctx.lineTo(cx + s * 0.55, cy + s * 0.35); ctx.lineTo(cx + s * 0.55, cy + s * 0.62); ctx.lineTo(cx - s * 0.55, cy + s * 0.62); ctx.lineTo(cx - s * 0.55, cy + s * 0.35); ctx.lineTo(cx - s * 0.3, cy + s * 0.18); ctx.lineTo(cx - s * 0.38, cy - s * 0.08); ctx.closePath(); ctx.stroke(); break;
+    case 'dome': ctx.beginPath(); ctx.arc(cx, cy + s * 0.3, s * 0.68, Math.PI, 0); ctx.lineTo(cx + s * 0.68, cy + s * 0.52); ctx.lineTo(cx - s * 0.68, cy + s * 0.52); ctx.closePath(); ctx.stroke(); ctx.beginPath(); ctx.arc(cx, cy + s * 0.3, s * 0.32, Math.PI, 0); ctx.stroke(); break;
+    case 'flow': ctx.beginPath(); ctx.moveTo(cx - s * 0.62, cy - s * 0.35); ctx.bezierCurveTo(cx - s * 0.2, cy - s * 0.75, cx + s * 0.15, cy - s * 0.1, cx + s * 0.65, cy - s * 0.45); ctx.moveTo(cx - s * 0.65, cy + s * 0.05); ctx.bezierCurveTo(cx - s * 0.15, cy - s * 0.3, cx + s * 0.2, cy + s * 0.45, cx + s * 0.65, cy); ctx.moveTo(cx - s * 0.55, cy + s * 0.5); ctx.bezierCurveTo(cx - s * 0.1, cy + s * 0.2, cx + s * 0.1, cy + s * 0.68, cx + s * 0.45, cy + s * 0.42); ctx.stroke(); break;
+    case 'target': ctx.beginPath(); ctx.arc(cx, cy, s * 0.68, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.arc(cx, cy, s * 0.36, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.arc(cx, cy, s * 0.12, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.moveTo(cx - s * 0.86, cy); ctx.lineTo(cx - s * 0.55, cy); ctx.moveTo(cx + s * 0.55, cy); ctx.lineTo(cx + s * 0.86, cy); ctx.moveTo(cx, cy - s * 0.86); ctx.lineTo(cx, cy - s * 0.55); ctx.moveTo(cx, cy + s * 0.55); ctx.lineTo(cx, cy + s * 0.86); ctx.stroke(); break;
+    case 'bat': ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx - s * 0.75, cy - s * 0.45); ctx.lineTo(cx - s * 0.5, cy + s * 0.1); ctx.lineTo(cx - s * 0.7, cy + s * 0.45); ctx.lineTo(cx, cy + s * 0.2); ctx.lineTo(cx + s * 0.7, cy + s * 0.45); ctx.lineTo(cx + s * 0.5, cy + s * 0.1); ctx.lineTo(cx + s * 0.75, cy - s * 0.45); ctx.closePath(); ctx.fill(); break;
+    case 'eye': ctx.beginPath(); ctx.moveTo(cx - s * 0.78, cy); ctx.quadraticCurveTo(cx, cy - s * 0.62, cx + s * 0.78, cy); ctx.quadraticCurveTo(cx, cy + s * 0.62, cx - s * 0.78, cy); ctx.closePath(); ctx.stroke(); ctx.beginPath(); ctx.arc(cx, cy, s * 0.24, 0, Math.PI * 2); ctx.fill(); break;
+    case 'egg': ctx.beginPath(); ctx.ellipse(cx, cy + s * 0.05, s * 0.5, s * 0.66, 0, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.moveTo(cx - s * 0.22, cy - s * 0.75); ctx.lineTo(cx - s * 0.42, cy - s * 0.3); ctx.lineTo(cx - s * 0.5, cy + s * 0.2); ctx.moveTo(cx + s * 0.22, cy - s * 0.75); ctx.lineTo(cx + s * 0.42, cy - s * 0.3); ctx.lineTo(cx + s * 0.5, cy + s * 0.2); ctx.stroke(); break;
     default: ctx.beginPath(); ctx.arc(cx, cy, s * 0.45, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+
+// ---------- 棋子外轮廓框架（每种棋子 shape + frame 组合唯一，形成独立剪影） ----------
+function drawFrame(ctx, frame, cx, cy, r, def) {
+  const c2 = def.color2 || '#f6f1df';
+  ctx.save();
+  ctx.fillStyle = c2; ctx.strokeStyle = PAL.ink; ctx.lineWidth = Math.max(1, r * 0.14); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  const fillStroke = () => { ctx.fill(); ctx.stroke(); };
+  switch (frame) {
+    case 'horns': {
+      for (const s of [-1, 1]) {
+        ctx.beginPath(); ctx.moveTo(cx + s * r * 0.78, cy - r * 0.5); ctx.quadraticCurveTo(cx + s * r * 1.22, cy - r * 0.85, cx + s * r * 0.95, cy - r * 1.42);
+        ctx.quadraticCurveTo(cx + s * r * 0.62, cy - r * 1.0, cx + s * r * 0.28, cy - r * 0.82); ctx.closePath(); fillStroke();
+      }
+      break;
+    }
+    case 'crown': {
+      ctx.beginPath(); ctx.moveTo(cx - r * 0.72, cy - r * 0.5); ctx.lineTo(cx - r * 0.78, cy - r * 1.22); ctx.lineTo(cx - r * 0.32, cy - r * 0.86);
+      ctx.lineTo(cx, cy - r * 1.34); ctx.lineTo(cx + r * 0.32, cy - r * 0.86); ctx.lineTo(cx + r * 0.78, cy - r * 1.22); ctx.lineTo(cx + r * 0.72, cy - r * 0.5); ctx.closePath(); fillStroke();
+      break;
+    }
+    case 'wings': {
+      for (const s of [-1, 1]) {
+        ctx.beginPath(); ctx.moveTo(cx + s * r * 0.55, cy - r * 0.3); ctx.lineTo(cx + s * r * 1.42, cy - r * 0.78); ctx.lineTo(cx + s * r * 1.18, cy - r * 0.05);
+        ctx.lineTo(cx + s * r * 1.38, cy + r * 0.45); ctx.lineTo(cx + s * r * 0.6, cy + r * 0.35); ctx.closePath(); fillStroke();
+      }
+      break;
+    }
+    case 'halo': {
+      ctx.save(); ctx.strokeStyle = c2; ctx.lineWidth = Math.max(1.6, r * 0.24);
+      ctx.beginPath(); ctx.ellipse(cx, cy - r * 1.06, r * 0.66, r * 0.22, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = PAL.ink; ctx.lineWidth = Math.max(0.6, r * 0.07);
+      ctx.beginPath(); ctx.ellipse(cx, cy - r * 1.06, r * 0.82, r * 0.34, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+      break;
+    }
+    case 'antenna': {
+      for (const s of [-1, 1]) {
+        ctx.beginPath(); ctx.moveTo(cx + s * r * 0.28, cy - r * 0.68); ctx.lineTo(cx + s * r * 0.62, cy - r * 1.26); ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx + s * r * 0.66, cy - r * 1.32, r * 0.17, 0, Math.PI * 2); fillStroke();
+      }
+      break;
+    }
+    case 'plume': {
+      ctx.beginPath(); ctx.moveTo(cx, cy - r * 0.65); ctx.quadraticCurveTo(cx - r * 0.55, cy - r * 1.15, cx - r * 0.12, cy - r * 1.46);
+      ctx.quadraticCurveTo(cx + r * 0.42, cy - r * 1.2, cx, cy - r * 0.65); ctx.closePath(); fillStroke();
+      ctx.beginPath(); ctx.moveTo(cx, cy - r * 0.7); ctx.lineTo(cx - r * 0.08, cy - r * 1.25); ctx.stroke();
+      break;
+    }
+    case 'spikes': {
+      for (let i = 0; i < 4; i++) {
+        const a = Math.PI / 4 + i * Math.PI / 2; const nx = Math.cos(a), ny = Math.sin(a);
+        const bx = cx + nx * r * 0.7, by = cy + ny * r * 0.7; const tx = -ny, ty = nx;
+        ctx.beginPath(); ctx.moveTo(bx + tx * r * 0.22, by + ty * r * 0.22); ctx.lineTo(cx + nx * r * 1.38, cy + ny * r * 1.38); ctx.lineTo(bx - tx * r * 0.22, by - ty * r * 0.22); ctx.closePath(); fillStroke();
+      }
+      break;
+    }
+    case 'orbit': {
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(-0.52);
+      ctx.strokeStyle = c2; ctx.lineWidth = Math.max(1.2, r * 0.16);
+      ctx.beginPath(); ctx.ellipse(0, 0, r * 1.34, r * 0.52, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = PAL.ink; ctx.lineWidth = Math.max(0.6, r * 0.07);
+      ctx.beginPath(); ctx.ellipse(0, 0, r * 1.48, r * 0.64, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = c2; ctx.beginPath(); ctx.arc(r * 1.25, r * 0.18, r * 0.24, 0, Math.PI * 2); fillStroke(); ctx.restore();
+      break;
+    }
+    case 'tail': {
+      ctx.beginPath(); ctx.moveTo(cx + r * 0.45, cy + r * 0.55); ctx.quadraticCurveTo(cx + r * 1.45, cy + r * 0.85, cx + r * 1.05, cy - r * 0.25);
+      ctx.quadraticCurveTo(cx + r * 1.25, cy + r * 0.45, cx + r * 0.35, cy + r * 0.3); ctx.closePath(); fillStroke();
+      break;
+    }
+    case 'shieldEdge': {
+      ctx.beginPath(); ctx.moveTo(cx - r * 0.96, cy + r * 0.28); ctx.lineTo(cx - r * 0.78, cy + r * 1.1); ctx.lineTo(cx, cy + r * 1.42);
+      ctx.lineTo(cx + r * 0.78, cy + r * 1.1); ctx.lineTo(cx + r * 0.96, cy + r * 0.28); ctx.lineTo(cx + r * 0.52, cy + r * 0.52);
+      ctx.lineTo(cx, cy + r * 0.82); ctx.lineTo(cx - r * 0.52, cy + r * 0.52); ctx.closePath(); fillStroke();
+      break;
+    }
+    case 'fin': {
+      for (const s of [-1, 1]) {
+        ctx.beginPath(); ctx.moveTo(cx + s * r * 0.62, cy - r * 0.25); ctx.quadraticCurveTo(cx + s * r * 1.45, cy - r * 0.1, cx + s * r * 1.15, cy + r * 0.62);
+        ctx.lineTo(cx + s * r * 0.55, cy + r * 0.4); ctx.closePath(); fillStroke();
+      }
+      break;
+    }
+    case 'claws': {
+      for (const s of [-1, 1]) {
+        ctx.beginPath(); ctx.moveTo(cx + s * r * 0.45, cy + r * 0.55); ctx.quadraticCurveTo(cx + s * r * 0.95, cy + r * 1.0, cx + s * r * 0.72, cy + r * 1.35);
+        ctx.quadraticCurveTo(cx + s * r * 0.55, cy + r * 0.95, cx + s * r * 0.25, cy + r * 0.8); ctx.closePath(); fillStroke();
+      }
+      break;
+    }
+    default: break;
   }
   ctx.restore();
 }
@@ -2198,18 +2780,22 @@ function drawToken(ctx, cx, cy, def, opts = {}) {
   const r = opts.r || 10.5, alpha = opts.alpha == null ? 1 : opts.alpha;
   ctx.save();
   ctx.globalAlpha *= alpha;
-  if (opts.ghost) ctx.setLineDash([2.5, 2]);
   // 落影
   ctx.fillStyle = 'rgba(32,36,42,0.16)';
   ctx.beginPath(); ctx.ellipse(cx, cy + r * 0.95, r * 0.85, r * 0.28, 0, 0, Math.PI * 2); ctx.fill();
+  if (opts.ghost) ctx.setLineDash([2.5, 2]);
+  if (def.frame) drawFrame(ctx, def.frame, cx, cy, r, def);
   shapePath(ctx, def.shape || 'circle', cx, cy, r);
   ctx.fillStyle = def.color || '#5c6570'; ctx.fill();
   ctx.setLineDash(opts.ghost ? [2.5, 2] : []);
   ctx.lineWidth = opts.lineW || 1.7; ctx.strokeStyle = opts.stroke || PAL.ink; ctx.stroke();
   ctx.setLineDash([]);
-  // 高光
+  // 双色几何分区 + 高光（每枚棋子有独立主色/辅色）
   ctx.save(); shapePath(ctx, def.shape || 'circle', cx, cy, r); ctx.clip();
-  ctx.fillStyle = 'rgba(255,255,255,0.14)'; ctx.beginPath(); ctx.ellipse(cx - r * 0.3, cy - r * 0.5, r * 0.9, r * 0.55, -0.5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = def.color2 || 'rgba(255,255,255,0.22)'; ctx.globalAlpha *= 0.5;
+  ctx.beginPath(); ctx.moveTo(cx - r * 1.2, cy + r * 0.15); ctx.lineTo(cx + r * 1.2, cy - r * 0.95); ctx.lineTo(cx + r * 1.2, cy + r * 1.2); ctx.lineTo(cx - r * 1.2, cy + r * 1.2); ctx.closePath(); ctx.fill();
+  ctx.globalAlpha = alpha * 0.16; ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.ellipse(cx - r * 0.3, cy - r * 0.5, r * 0.9, r * 0.55, -0.5, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
   drawGlyph(ctx, def.glyph || 'star', cx, cy, r * 0.52, '#fff', Math.max(1, r * 0.2));
   ctx.restore();
@@ -2260,17 +2846,84 @@ function drawBar(ctx, x, y, w, h, frac, color, back = 'rgba(32,36,42,0.55)') {
   rr(ctx, x, y, w, h, h / 2); ctx.lineWidth = 0.9; ctx.strokeStyle = PAL.ink; ctx.stroke();
 }
 
+// ---------- 棋盘皮肤底纹 / 边框主题（每种棋盘不同的纹理与四角装饰） ----------
+function hexA(hex, a) { const h = hex.replace('#', ''); const n = parseInt(h.length === 3 ? h.split('').map((c) => c + c).join('') : h, 16); return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`; }
+function drawBoardBackdrop(ctx, skin) {
+  const col = skin.frame || PAL.ink; const pat = skin.pattern || 'linen';
+  ctx.save();
+  if (pat === 'linen') {
+    ctx.strokeStyle = hexA(col, 0.055); ctx.lineWidth = 1;
+    for (let x = 12; x < CW; x += 22) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, CH); ctx.stroke(); }
+    for (let y = 10; y < CH; y += 22) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(CW, y); ctx.stroke(); }
+    ctx.fillStyle = hexA(col, 0.06); for (let x = 12; x < CW; x += 22) for (let y = 10; y < CH; y += 22) { ctx.beginPath(); ctx.arc(x, y, 1, 0, Math.PI * 2); ctx.fill(); }
+  } else if (pat === 'diagonal') {
+    ctx.strokeStyle = hexA(col, 0.07); ctx.lineWidth = 1;
+    for (let d = -CH; d < CW; d += 15) { ctx.beginPath(); ctx.moveTo(d, 0); ctx.lineTo(d + CH, CH); ctx.stroke(); }
+    ctx.fillStyle = hexA(col, 0.05); for (let y = 18; y < CH; y += 38) for (let x = 16; x < CW; x += 44) { ctx.beginPath(); ctx.arc(x, y, 2.2, 0, Math.PI * 2); ctx.fill(); }
+  } else if (pat === 'lattice') {
+    ctx.strokeStyle = hexA(col, 0.075); ctx.lineWidth = 1;
+    for (let d = -CH; d < CW + CH; d += 20) {
+      ctx.beginPath(); ctx.moveTo(d, 0); ctx.lineTo(d + CH, CH); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(d, 0); ctx.lineTo(d - CH, CH); ctx.stroke();
+    }
+    ctx.fillStyle = hexA('#f0b322', 0.12); for (let y = 16; y < CH; y += 34) for (let x = 18; x < CW; x += 40) { ctx.beginPath(); ctx.arc(x, y, 1.5, 0, Math.PI * 2); ctx.fill(); }
+  } else if (pat === 'scallop') {
+    ctx.strokeStyle = hexA(col, 0.11); ctx.lineWidth = 1.1;
+    for (let y = 16; y < CH + 18; y += 16) {
+      for (let x = -10 + ((Math.round(y / 16) % 2) ? 14 : 0); x < CW + 20; x += 28) { ctx.beginPath(); ctx.arc(x, y, 14, Math.PI, 0); ctx.stroke(); }
+    }
+  } else if (pat === 'brush') {
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 7; i++) { ctx.strokeStyle = hexA(col, 0.05 + (i % 3) * 0.015); ctx.lineWidth = 8 + (i % 4) * 5; ctx.beginPath(); const y = 20 + i * 38; ctx.moveTo(-10, y + (i % 2) * 14); ctx.bezierCurveTo(CW * 0.3, y - 22, CW * 0.65, y + 26, CW + 10, y - 6); ctx.stroke(); }
+    ctx.fillStyle = hexA('#20242a', 0.09); for (let i = 0; i < 26; i++) { const x = (i * 97 + 31) % CW, y = (i * 53 + 17) % CH; ctx.beginPath(); ctx.arc(x, y, 0.8 + (i % 3) * 0.5, 0, Math.PI * 2); ctx.fill(); }
+  }
+  ctx.restore();
+}
+function drawBoardBorder(ctx, skin) {
+  const col = skin.frame || PAL.ink; const pat = skin.pattern || 'linen';
+  ctx.save();
+  if (pat === 'linen') {
+    ctx.strokeStyle = hexA(col, 0.75); ctx.lineWidth = 2; rr(ctx, 3.5, 3.5, CW - 7, CH - 7, 4); ctx.stroke();
+    ctx.strokeStyle = hexA(col, 0.35); ctx.lineWidth = 1; rr(ctx, 7, 7, CW - 14, CH - 14, 3); ctx.stroke();
+    ctx.fillStyle = col; for (const [x, y] of [[7, 7], [CW - 7, 7], [7, CH - 7], [CW - 7, CH - 7]]) { ctx.beginPath(); ctx.arc(x, y, 2.2, 0, Math.PI * 2); ctx.fill(); }
+  } else if (pat === 'diagonal') {
+    ctx.setLineDash([7, 4]); ctx.strokeStyle = hexA(col, 0.8); ctx.lineWidth = 1.8; rr(ctx, 3.5, 3.5, CW - 7, CH - 7, 10); ctx.stroke(); ctx.setLineDash([]);
+    for (const [x, y] of [[9, 9], [CW - 9, 9], [9, CH - 9], [CW - 9, CH - 9]]) { ctx.beginPath(); ctx.arc(x, y, 3.4, 0, Math.PI * 2); ctx.fillStyle = hexA('#e4e8f0', 1); ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 1.3; ctx.stroke(); }
+  } else if (pat === 'lattice') {
+    ctx.strokeStyle = hexA('#b93222', 0.8); ctx.lineWidth = 2.4; rr(ctx, 4, 4, CW - 8, CH - 8, 3); ctx.stroke();
+    ctx.strokeStyle = hexA('#c78a10', 0.9); ctx.lineWidth = 1.1; rr(ctx, 7.5, 7.5, CW - 15, CH - 15, 2); ctx.stroke();
+    for (const [x, y] of [[8, 8], [CW - 8, 8], [8, CH - 8], [CW - 8, CH - 8]]) { ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI / 4); ctx.fillStyle = '#c78a10'; ctx.fillRect(-3, -3, 6, 6); ctx.strokeStyle = PAL.ink; ctx.lineWidth = 0.8; ctx.strokeRect(-3, -3, 6, 6); ctx.restore(); }
+  } else if (pat === 'scallop') {
+    ctx.strokeStyle = hexA(col, 0.75); ctx.lineWidth = 2; rr(ctx, 3.5, 3.5, CW - 7, CH - 7, 8); ctx.stroke();
+    ctx.strokeStyle = hexA(col, 0.45); ctx.lineWidth = 1; rr(ctx, 7.5, 7.5, CW - 15, CH - 15, 5); ctx.stroke();
+    ctx.strokeStyle = hexA(col, 0.85); ctx.lineWidth = 1.6;
+    for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { const x = sx === 1 ? 7 : CW - 7, y = sy === 1 ? 7 : CH - 7; ctx.beginPath(); ctx.moveTo(x + sx * 12, y); ctx.lineTo(x, y); ctx.lineTo(x, y + sy * 12); ctx.stroke(); }
+  } else if (pat === 'brush') {
+    ctx.strokeStyle = hexA('#20242a', 0.75); ctx.lineWidth = 1.4; rr(ctx, 4.5, 4.5, CW - 9, CH - 9, 5); ctx.stroke();
+    ctx.strokeStyle = hexA(col, 0.95); ctx.lineWidth = 2.6; ctx.lineCap = 'square';
+    for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { const x = sx === 1 ? 5 : CW - 5, y = sy === 1 ? 5 : CH - 5; ctx.beginPath(); ctx.moveTo(x + sx * 18, y); ctx.lineTo(x, y); ctx.lineTo(x, y + sy * 18); ctx.stroke(); }
+    ctx.strokeStyle = hexA(col, 0.8); ctx.lineWidth = 1.2; for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { const x = sx === 1 ? 5 : CW - 5, y = sy === 1 ? 5 : CH - 5; ctx.beginPath(); ctx.moveTo(x + sx * 24, y + sy * 3); ctx.lineTo(x + sx * 3, y + sy * 3); ctx.lineTo(x + sx * 3, y + sy * 24); ctx.stroke(); }
+  }
+  ctx.restore();
+}
+function drawStageBadge(ctx, view) {
+  const st = view.stageType; if (!st || view.phase === 'battle') return;
+  const meta = st === 'pve' ? { label: '野怪回合', col: '#2f9e5b' } : st === 'draft' ? { label: '选秀回合', col: '#f0b322' } : { label: 'PVP 对战', col: '#e2402f' };
+  ctx.save();
+  rr(ctx, 8, 8, 70, 16, 8); ctx.fillStyle = meta.col; ctx.fill(); ctx.lineWidth = 1.3; ctx.strokeStyle = PAL.ink; ctx.stroke();
+  ctx.fillStyle = st === 'draft' ? PAL.ink : '#fff'; ctx.font = `800 8.5px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(meta.label, 43, 16.5);
+  if (view.stageNote) { ctx.font = `700 7.5px ${FONT}`; ctx.fillStyle = PAL.inkSoft; ctx.fillText(view.stageNote, 43, 31); }
+  ctx.restore();
+}
+
 // ---------- 主绘制 ----------
 function drawScene(ctx, view) {
   const skin = BOARDS[view.board] || BOARDS.paper;
   ctx.clearRect(0, 0, CW, CH);
-  // 纸面底
+  // 纸面底 + 皮肤专属底纹
   ctx.fillStyle = skin.bg; ctx.fillRect(0, 0, CW, CH);
-  ctx.save();
-  ctx.strokeStyle = 'rgba(32,36,42,0.05)'; ctx.lineWidth = 1;
-  for (let x = 12; x < CW; x += 22) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, CH); ctx.stroke(); }
-  for (let y = 10; y < CH; y += 22) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(CW, y); ctx.stroke(); }
-  ctx.restore();
+  drawBoardBackdrop(ctx, skin);
 
   // 棋盘格
   for (let gy = 0; gy < 8; gy++) for (let gx = 0; gx < COLS; gx++) {
@@ -2301,6 +2954,8 @@ function drawScene(ctx, view) {
   ctx.fillText('备战席', 44, 247);
   ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(92,101,112,0.85)';
   ctx.fillText(view.hint || '', 542, 247);
+  drawBoardBorder(ctx, skin);
+  drawStageBadge(ctx, view);
 
   if (view.phase === 'battle' && view.battle) drawBattle(ctx, view, skin);
   else drawPrep(ctx, view, skin);
@@ -2503,6 +3158,7 @@ const els = {
   btnAuto: $id('btn-auto'), btnEmote: $id('btn-emote'), btnDetail: $id('btn-detail'), selPanel: $id('sel-panel'),
   oppTag: $id('opp-tag'), oppName: $id('opp-name'), bonds: $id('bonds'), bag: $id('bag'), augs: $id('augs'), augSub: $id('aug-sub'), bagSub: $id('bag-sub'), bondSub: $id('bond-sub'),
   shop: $id('shop'), btnXp: $id('btn-xp'), btnRefresh: $id('btn-refresh'), xpBtnSub: $id('xp-btn-sub'), refreshBtnSub: $id('refresh-btn-sub'), tip: $id('tip'),
+  btnLock: $id('btn-lock'), shopOdds: $id('shop-odds'), goldBreak: $id('gold-break'), oppMeta: $id('opp-meta'), prepTimer: $id('prep-timer'),
   toast: $id('toast'),
 };
 const sheetEls = { title: $id('title-sheet'), guide: $id('guide-sheet'), augment: $id('augment-sheet'), draft: $id('draft-sheet'), round: $id('round-sheet'), result: $id('result-sheet'), codex: $id('codex-sheet'), ach: $id('ach-sheet'), pass: $id('pass-sheet'), settings: $id('settings-sheet'), unit: $id('unit-sheet') };
@@ -2521,8 +3177,10 @@ let guideIdx = 0, guidePendingStart = false;
 let playback = null;
 let banner = null, emoteShow = null;
 let roundReport = null, resultInfo = null, unitDetail = null;
-let speedPref = meta.settings.speed === 2 ? 2 : 1;
+let speedPref = meta.settings.speed === 3 ? 3 : meta.settings.speed === 2 ? 2 : 1;
 let lastTs = 0, toastTimer = null, audioCtx = null, saveConfirm = false;
+let goldDetailOpen = false;
+let prepLeft = 0, prepRoundKey = '';
 
 // ---------- 本地存档 ----------
 function loadMeta() { try { return sanitizeMeta(JSON.parse(localStorage.getItem(SAVE_KEY) || 'null')); } catch { return sanitizeMeta(null); } }
@@ -2600,10 +3258,41 @@ function renderTopbar() {
     const pct = Math.max(0, Math.min(100, Math.round(p.hp / START_HP * 100)));
     const cls = ['p-chip']; if (p.isHuman) cls.push('me'); if (!p.alive) cls.push('dead'); if (opp && opp.id === p.id) cls.push('opp');
     if (p.alive) { if (pct <= 25) cls.push('crit'); else if (pct <= 50) cls.push('low'); }
-    const title = `${p.name}${p.isHuman ? '（你）' : ''} · ${p.alive ? `${p.hp} 血 · ${p.level} 级` : `第 ${p.rank} 名`}${!p.isHuman ? ` · 偏好 ${p.profile.bonds.map((b) => BONDS[b].name).join('/')}` : ''}`;
-    return `<div class="${cls.join(' ')}" data-chip="${p.id}" title="${title}"><span class="p-dot" style="background:${col}"></span><span class="p-bar"><i style="width:${p.alive ? pct : 0}%"></i></span><span class="p-hp">${p.alive ? p.hp : '—'}</span></div>`;
+    const per = p.isHuman ? null : (AI_PERSONAS[p.profile.persona] || AI_PERSONAS.balanced);
+    const stTxt = p.streak >= 1 ? `${p.streak}连胜` : p.streak <= -1 ? `${-p.streak}连败` : '无连胜';
+    const title = `${p.name}${p.isHuman ? '（你）' : ` · ${per.name}（${per.desc}）`} · ${p.alive ? `${p.hp} 血 · ${p.level} 级 · ${stTxt}` : `第 ${p.rank} 名`}${!p.isHuman ? ` · 偏好 ${p.profile.bonds.map((b) => BONDS[b].name).join('/')}` : ''}`;
+    return `<div class="${cls.join(' ')}" data-chip="${p.id}" data-persona="${p.isHuman ? '' : p.profile.persona}" title="${title}"><span class="p-dot" style="background:${col}"></span><span class="p-bar"><i style="width:${p.alive ? pct : 0}%"></i></span><span class="p-hp">${p.alive ? p.hp : '—'}</span></div>`;
   }).join('');
   els.btnSound.textContent = meta.settings.sound ? '♪ 开' : '♪ 关';
+}
+
+function streakText(st) {
+  if (st >= 5) return `${st}连胜+2金`;
+  if (st >= 3) return `${st}连胜+1金`;
+  if (st >= 1) return `${st}连胜`;
+  if (st <= -5) return `${-st}连败+2金`;
+  if (st <= -3) return `${-st}连败+1金`;
+  if (st <= -1) return `${-st}连败`;
+  return '3场+金';
+}
+function renderGoldBreak() {
+  if (!game) { els.goldBreak.hidden = true; return; }
+  const me = game.players[0];
+  els.goldBreak.hidden = !goldDetailOpen;
+  if (!goldDetailOpen) return;
+  const bd = incomeBreakdown(game, me);
+  const extra = [];
+  if (me.augments.includes('goldrain')) extra.push('金币雨 +1');
+  if (me.augments.includes('contract')) extra.push('佣金合同 +2');
+  if (me.tactician === 'astro') extra.push('星象家 +1');
+  els.goldBreak.innerHTML = `
+    <div class="gb-head"><b>下回合经济明细</b><span>合计 +${bd.total} 金</span></div>
+    <div class="gb-row"><span>基础收入</span><em>${MODES[game.mode].name} 每回合</em><b>+${bd.base}</b></div>
+    <div class="gb-row"><span>利息</span><em>${me.gold} 金 · 每 10 金 +1（上限 ${interestCap(game, me)}）</em><b>+${bd.interest}</b></div>
+    <div class="gb-row"><span>连胜 / 连败</span><em>${streakText(me.streak)}</em><b>+${bd.streak}</b></div>
+    <div class="gb-row"><span>上回合胜利</span><em>${me.lastResult === 'W' ? '上一场获胜 +1' : me.lastResult === 'D' ? '上一场平局' : '上一场未获胜'}</em><b>+${bd.win}</b></div>
+    <div class="gb-row"><span>额外加成</span><em>${extra.length ? extra.join(' / ') : '无'}</em><b>+${bd.bonus}</b></div>
+    <div class="gb-foot">合计 +${bd.total} 金 · 连胜/连败 3 场起 +1、5 场 +2；点击金币栏可收起</div>`;
 }
 
 // ---------- 渲染：左栏 ----------
@@ -2623,14 +3312,16 @@ function renderLeft() {
   els.xpSub.textContent = me.level >= MAX_LEVEL ? '满级' : `${me.xp}/${need}`;
   els.popNum.textContent = `${deployedCount(me)}/${levelCap(me, game)}`;
   const st = me.streak;
-  els.streakSub.textContent = st >= 1 ? `${st} 连胜` : st <= -1 ? `${-st} 连败` : '无连胜';
+  els.streakSub.textContent = streakText(st);
   els.streakSub.style.color = st >= 3 ? 'var(--green)' : st <= -3 ? 'var(--red)' : '';
+  els.streakSub.title = '连胜/连败 3 场起每回合额外 +1 金，5 场起 +2 金';
   // 按钮
   const inBattle = !!(playback && !playback.finished);
   els.btnFight.hidden = inBattle; els.battleCtl.hidden = !inBattle;
   if (inBattle) els.btnSpeed.textContent = `${playback.speed}× 速度`;
-  els.btnFight.textContent = game.stageType === 'draft' ? '进入选秀 🎁' : '开战 ▶';
-  els.btnFight.className = 'fight-btn' + (game.stageType === 'draft' ? ' draft' : '');
+  const stageCls = game.stageType === 'draft' ? 'draft' : game.stageType === 'pve' ? 'pve' : 'pvp';
+  els.btnFight.textContent = game.stageType === 'draft' ? '进入选秀 🎁' : game.stageType === 'pve' ? '挑战野怪 ▶' : '开战 ▶';
+  els.btnFight.className = 'fight-btn ' + stageCls;
   els.btnFight.disabled = inBattle || game.phase !== 'prep' || !!game.pendingAugments || game.over || isModalOpen('draft');
   const prep = game.phase === 'prep' && !inBattle && !game.over;
   const rc = refreshCost(me);
@@ -2639,6 +3330,23 @@ function renderLeft() {
   els.btnRefresh.disabled = !prep || me.gold < rc;
   els.refreshBtnSub.textContent = `${rc} 金 · 换 5 张`;
   els.btnAuto.disabled = !prep;
+  // 锁商店
+  if (els.btnLock) {
+    els.btnLock.disabled = !prep;
+    els.btnLock.textContent = game.shopLocked ? '🔒 已锁店' : '🔒 锁定商店';
+    els.btnLock.classList.toggle('on', !!game.shopLocked);
+    els.btnLock.title = game.shopLocked ? '商店已锁定：下回合保留这 5 张牌；点击解锁（手动刷新/升级也会解除）' : '锁定商店：下回合开始时保留这 5 张牌';
+  }
+  // 备战倒计时
+  if (els.prepTimer) {
+    const show = meta.settings.prepTime > 0 && game.phase === 'prep' && game.stageType !== 'draft' && !game.over;
+    els.prepTimer.hidden = !show;
+    els.prepTimer.textContent = show ? `⏱ ${Math.ceil(prepLeft)}s` : '';
+    els.prepTimer.classList.toggle('low', show && prepLeft <= 5);
+  }
+  els.goldSub.textContent = `利息+${interestOf(me.gold, interestCap(game, me))} 共+${bd.total}`;
+  els.goldSub.title = `下回合收入：基础 ${bd.base} + 胜利 ${bd.win} + 连胜/连败 ${bd.streak} + 利息 ${bd.interest} + 加成 ${bd.bonus} = ${bd.total}`;
+  renderGoldBreak();
   renderSel();
 }
 
@@ -2669,6 +3377,7 @@ function renderSel() {
   els.selPanel.innerHTML = `
     <div class="sel-head"><b>${def.name}</b><span class="tag">${'★'.repeat(u.star)}</span><span class="tag">${def.cost} 费</span></div>
     <div class="sel-stats">生命 ${st.maxHp} · 攻击 ${st.atk} · 攻速 ${st.as} · 护甲 ${st.armor}<br>射程 ${st.range} · 法力 ${st.manaMax} · 暴击 ${Math.round(st.crit * 100)}% · 法强 ${Math.round(st.sp * 100)}%</div>
+    <div class="sel-role"><b>定位：${UNIT_ROLES[u.id].role}</b> · ${UNIT_ROLES[u.id].target}</div>
     <div class="sel-skill"><b>${def.skillName}</b>：${def.desc}</div>
     ${u.items.length ? `<div class="sel-items">${u.items.map((it, i) => `<button class="sel-item" data-act="unequip" data-slot="${i}" type="button" title="点击卸下 ${ITEMS[it].name}"><canvas data-glyph="${ITEMS[it].glyph}" data-color="#fff" data-bg="${ITEMS[it].color}" data-size="14"></canvas>${ITEMS[it].name}</button>`).join('')}</div>` : ''}
     <div class="sel-actions"><button data-act="unit-detail" type="button">详情</button><button class="sell" data-act="sell" type="button">出售 +${sellValue(u)} 金</button></div>`;
@@ -2681,6 +3390,25 @@ function renderRight() {
   const me = game.players[0];
   els.oppTag.textContent = game.stageType === 'pve' ? '野怪' : game.stageType === 'draft' ? '选秀' : '下一战';
   els.oppName.textContent = nextOpponentName(game); els.oppName.title = els.oppName.textContent;
+  // 对手/回合信息：PVP 显示 AI 性格标签+血量+连胜；PVE 显示野怪主题；选秀显示选秀主题
+  if (els.oppMeta) {
+    const opp = nextOpponent(game);
+    if (game.stageType === 'pve') {
+      const w = PVE_WAVES[Math.min(PVE_WAVES.length - 1, game.pveK)];
+      els.oppMeta.innerHTML = `<span class="om-theme" style="background:${w.color}">${w.theme}</span><span class="om-desc">${w.desc}</span>`;
+      els.oppMeta.title = `${w.name} · ${w.theme}：${w.desc}`;
+    } else if (game.stageType === 'draft') {
+      const di = Math.max(0, DRAFT_ROUNDS.indexOf(game.round));
+      const th = (game.draft && game.draft.theme) || DRAFT_THEMES[di % DRAFT_THEMES.length];
+      els.oppMeta.innerHTML = `<span class="om-theme" style="background:${th.color}">${th.name}</span><span class="om-desc">${th.desc}</span>`;
+      els.oppMeta.title = `装备选秀 · ${th.name}：${th.desc}`;
+    } else if (opp) {
+      const per = AI_PERSONAS[opp.profile.persona] || AI_PERSONAS.balanced;
+      const stTxt = opp.streak >= 1 ? `${opp.streak}连胜` : opp.streak <= -1 ? `${-opp.streak}连败` : '无连胜';
+      els.oppMeta.innerHTML = `<span class="om-persona" style="background:${per.color}">${per.name}</span><span class="om-hp">${opp.hp} 血</span><span class="om-streak ${opp.streak >= 3 ? 'win' : opp.streak <= -3 ? 'lose' : ''}">${stTxt}</span><span class="om-lv">${opp.level} 级</span>`;
+      els.oppMeta.title = `${per.name}：${per.desc}`;
+    } else els.oppMeta.innerHTML = '';
+  }
   const act = activeBonds(boardUnits(me));
   const amap = {}; for (const a of act) amap[a.id] = a;
   const order = BOND_IDS.slice().sort((a, b) => ((amap[b] || {}).tier || 0) - ((amap[a] || {}).tier || 0) || ((amap[b] || {}).count || 0) - ((amap[a] || {}).count || 0) || BOND_IDS.indexOf(a) - BOND_IDS.indexOf(b));
@@ -2728,17 +3456,24 @@ function renderShop() {
   if (!game) return;
   const me = game.players[0]; const inBattle = !!(playback && !playback.finished) || game.phase === 'battle';
   els.tip.innerHTML = meta.settings.tips || true ? tipText() : '';
+  // 刷新概率（当前等级）与卡池剩余提示
+  if (els.shopOdds) {
+    const odds = shopOdds(me.level);
+    els.shopOdds.innerHTML = `<b>${me.level}级概率</b>` + odds.map((p, i) => p > 0 ? `<i class="o${i + 1}">${i + 1}费${p}%</i>` : '').join('');
+  }
   els.shop.innerHTML = me.shop.map((card, slot) => {
     if (!card) return `<div class="shop-card empty"></div>`;
     const def = UNITS[card.id]; const cost = buyCost(game, me, def);
     const poor = me.gold < cost; const c1 = countCopies(me, card.id, 1), c2 = countCopies(me, card.id, 2);
     const comb = c1 >= 2 || c2 >= 2; const pair = c1 === 1 || c2 === 1;
-    return `<button class="shop-card ${poor ? 'poor' : ''} ${comb ? 'pair' : ''}" data-act="buy" data-slot="${slot}" type="button" title="${def.name}（${def.cost} 费）：${def.desc}">
+    const left = game.pool[card.id] || 0; const role = UNIT_ROLES[card.id];
+    return `<button class="shop-card ${poor ? 'poor' : ''} ${comb ? 'pair' : ''}" data-act="buy" data-slot="${slot}" type="button" title="${def.name}（${def.cost} 费）· ${role.role}：${def.desc}\n卡池剩余 ${left} 张">
       <div class="sc-top"><canvas data-unit="${card.id}" data-size="26"></canvas><span class="sc-name">${def.name}</span></div>
-      <div class="sc-bonds">${def.bonds.map((b) => BONDS[b].name).join(' · ')}</div>
+      <div class="sc-bonds">${def.bonds.map((b) => BONDS[b].name).join(' · ')} · ${role.role}</div>
       <div class="sc-skill">${def.skillName}</div>
       <div class="sc-desc">${def.desc}</div>
       <span class="sc-coin ${cost < def.cost ? 'disc' : ''}">${cost}</span>
+      <span class="sc-pool" title="共享卡池剩余">池${left}</span>
       ${comb ? '<span class="sc-comb">可升星</span>' : pair ? `<span class="sc-pair">${c1 === 1 ? '已有 1/3' : '2星 1/3'}</span>` : ''}
     </button>`;
   }).join('');
@@ -2848,9 +3583,14 @@ function buildPrepView() {
     if (opp) { enemyBoard = opp.board.map((u) => (u ? { id: u.id, star: u.star } : null)); enemyLabel = `对手 ${opp.name}`; }
   }
   const activeDrag = drag && drag.moved ? { id: drag.id, star: drag.star, x: drag.x, y: drag.y } : null;
+  let stageNote = '';
+  if (game.stageType === 'pve') { const w = PVE_WAVES[Math.min(PVE_WAVES.length - 1, game.pveK)]; stageNote = w.theme; }
+  else if (game.stageType === 'draft') { const th = (game.draft && game.draft.theme) || DRAFT_THEMES[Math.max(0, DRAFT_ROUNDS.indexOf(game.round)) % DRAFT_THEMES.length]; stageNote = th.name; }
+  else { const opp2 = nextOpponent(game); if (opp2) stageNote = (AI_PERSONAS[opp2.profile.persona] || AI_PERSONAS.balanced).tag; }
   return {
     phase: 'prep', board: me.board, bench: me.bench, enemyBoard, enemyLabel, allyLabel: `我方阵容 ${deployedCount(me)}/${levelCap(me, game)}`,
     selected: activeDrag ? null : selected, hoverSlot, dropSlot, itemSel: itemSel >= 0, drag: activeDrag, boardId: meta.selected.board,
+    stageType: game.stageType, stageNote,
     hint: itemSel >= 0 ? '点击棋子装备' : '拖动 / 点选换位', showStartHint: game.round === 1 && !me.board.some(Boolean),
   };
 }
@@ -2909,7 +3649,7 @@ function renderTitle() {
   const recHtml = recs.length ? recs.map((r) => `<div class="t-rec-row"><span class="rk ${r.rank === 1 ? 'r1' : ''}">#${r.rank}</span><span class="md">${MODES[r.mode] ? MODES[r.mode].short : r.mode}</span><span>第 ${r.round} 回合</span><span class="meta">+${r.points} 棋魂 · ${r.date.slice(5)}</span></div>`).join('') : `<div class="t-empty">还没有战绩：选好模式点「开始对局」。<br>每局结算获得棋魂积分，解锁通行证奖励。</div>`;
   const canResume = !!restoreRun(savedRunRaw);
   const cfgSel = MODES[titleMode];
-  const aiLabel = titleMode === 'casual' ? '偏弱（新手）' : titleMode === 'blitz' ? '标准 · 快节奏' : '标准（进阶）';
+  const aiLabel = titleMode === 'casual' ? '偏弱 · 不存利息' : titleMode === 'blitz' ? '快节奏 · 约12回合' : titleMode === 'ranked' ? '进阶 · 会存钱/转型' : '进阶 · 变体规则';
   const bestSel = meta.best[titleMode] && meta.best[titleMode].rank ? `第 ${meta.best[titleMode].rank} 名` : '暂无';
   const facts = [
     ['初始金币', `${cfgSel.startGold} 金`], ['每回合收入', `${cfgSel.income} 金`], ['自动经验', `+${cfgSel.xpRound} / 回合`],
@@ -2917,7 +3657,7 @@ function renderTitle() {
   ];
   sheetEls.title.innerHTML = `
     <div class="t-head">
-      <div class="t-logo"><span class="mark"></span><div><h1>小小棋阵</h1><p>8 人自走棋 · 24 棋子 · 8 羁绊 · 12 装备 · 17 符文 · 5 模式</p></div></div>
+      <div class="t-logo"><span class="mark"></span><div><h1>小小棋阵</h1><p>8 人自走棋 · 30 棋子 · 10 羁绊 · 14 装备 · 19 符文 · 7 种 AI 性格</p></div></div>
       <div class="t-prog">
         <div class="t-pts">棋魂 <b>${meta.points}</b></div>
         <div class="t-passbar"><div class="lbl"><span>佣兵通行证 Lv.${lvl}</span><span>${lvl >= PASS_REWARDS.length ? '已满级' : `${meta.points - curBase}/${PASS_STEP}`}</span></div><div class="bar"><i style="width:${passPct}%"></i></div></div>
@@ -2947,7 +3687,7 @@ function renderTitle() {
       <div class="t-col">
         <div class="t-sec"><span>最近 10 局战绩</span><em>${L.games} 局 · 前四 ${L.top4} · 冠军 ${L.wins}</em></div>
         <div class="t-rec">${recHtml}</div>
-        <div class="t-stats-line">图鉴进度 ${usedCount}/24 种棋子已使用 · 棋盘与棋手来自通行证 ${lvl}/24 级<br>最佳名次：${MODE_IDS.filter((m) => meta.best[m]).map((m) => `${MODES[m].short} #${meta.best[m].rank}`).join(' · ') || '暂无'}</div>
+        <div class="t-stats-line">图鉴进度 ${usedCount}/${UNIT_IDS.length} 种棋子已使用 · 棋盘与棋手来自通行证 ${lvl}/${PASS_REWARDS.length} 级<br>最佳名次：${MODE_IDS.filter((m) => meta.best[m]).map((m) => `${MODES[m].short} #${meta.best[m].rank}`).join(' · ') || '暂无'}</div>
         <div class="t-title-actions">
           <button class="btn sm" data-act="codex" type="button">棋子图鉴</button>
           <button class="btn sm" data-act="ach" type="button">成就 ${Object.keys(meta.ach).length}/${ACHIEVEMENTS.length}</button>
@@ -2963,11 +3703,12 @@ function renderTitle() {
 // ---------- 新手引导 ----------
 const GUIDE_STEPS = [
   { title: '目标：活到最后的第 1 名', body: '8 位棋手同场（你 + 7 位 AI）共享同一个棋子卡池，每回合<b>自动战斗</b>：输的一方按对方存活棋子数掉生命，生命归零淘汰。活到最后（或对手全部出局）就是第 1 名；每局按名次与回合数获得<b>棋魂积分</b>。', art: () => `<div class="row">${[0, 1, 2, 3, 4, 5, 6].map((i) => `<div class="mini-tok"><span class="p-chip ${i === 0 ? 'me' : ''}" style="height:20px"><span class="p-dot" style="background:${i === 0 ? '#1f74c8' : '#' + ['e2402f', '1f74c8', 'e2601f', '8657c9', '2f9e5b', 'c78a10', '1b9aaa'][i - 1]}"></span><span class="p-bar" style="width:20px"><i style="width:${100 - i * 11}%"></i></span></span>${i === 0 ? '你' : 'AI'}</div>`).join('')}</div><span class="cap">8 人共享卡池 · 生命归零淘汰</span>` },
-  { title: '买牌与升星（3 合 1）', body: '每回合商店 5 张牌，<b>点击卡牌购买</b>进入备战席（最多 9 格）。<b>3 个同名同星</b>棋子自动合成高一星：1★→2★（属性 ×1.8）→3★（属性 ×3.2），已装备的装备会自动合并。<br>刷新 2 金；买经验 4 金 +4 经验，升级即提升人口上限。', art: () => `<div class="row"><canvas data-unit="shield" data-size="34"></canvas><canvas data-unit="shield" data-size="34"></canvas><canvas data-unit="shield" data-size="34"></canvas><span class="mini-arrow">→</span><div class="mini-tok"><canvas data-unit="shield" data-size="38" data-star="2"></canvas>2★ 盾卫</div><span class="mini-arrow">×3→</span><canvas data-unit="shield" data-size="38" data-star="3"></canvas><span class="cap">同名同星自动合成</span></div>` },
-  { title: '上阵、站位与换位', body: '把备战席棋子<b>拖到棋盘</b>（或点选后点格子）上阵，也可点「一键上阵」；上场数不能超过人口（= 等级）。<b>拖动或点选</b>可随时换位：近战放前排、远程放后排。点棋子可看属性/技能、卸装备、出售（返还金币与装备）。', art: () => `<div class="row"><div class="mini-tok"><div class="mini-slot"><canvas data-unit="knight" data-size="28"></canvas></div>前排·近战</div><div class="mini-tok"><div class="mini-slot"><canvas data-unit="archer" data-size="28"></canvas></div>后排·远程</div><span class="mini-arrow">|</span><div class="mini-tok"><div class="mini-slot solid"><canvas data-unit="wizard" data-size="28"></canvas></div>备战席 → 拖到棋盘</div><span class="cap">6 列 × 8 行（双方各 4 行）</span></div>` },
-  { title: '羁绊与经济', body: '上阵 <b>2 / 4 / 6</b> 个同羁绊的<b>不同</b>棋子激活羁绊：王庭 / 森林 / 荒原 / 幽影（种族）与 战士 / 游侠 / 法师 / 秘术（职业）。每 10 金每回合吃 1 利息（上限 5），连胜或连败 3 场起也有额外金币，胜利额外 +1。', art: () => BOND_IDS.map((b) => `<div class="mini-tok"><canvas data-glyph="${BONDS[b].glyph}" data-color="#fff" data-bg="${BONDS[b].color}" data-size="24"></canvas>${BONDS[b].name}</div>`).join('') },
-  { title: '强化符文与装备', body: '第 2 / 7 / 12 / 17 回合<b>三选一强化符文</b>（经济或战斗加成）；野怪回合与选秀回合拿装备（12 种），点右侧<b>背包里的装备</b>再点棋子即可装备，每个棋子最多 3 件。野怪回合有 3 种以上波次，选秀按血量从低到高依次挑选。', art: () => `<div class="row"><div class="mini-tok"><div class="mini-slot solid" style="width:58px;height:40px;flex-direction:column"><b>金币雨</b><span style="font-size:7.5px;color:var(--ink2)">+12 金</span></div></div><div class="mini-tok"><div class="mini-slot solid" style="width:58px;height:40px;flex-direction:column"><b>战意</b><span style="font-size:7.5px;color:var(--ink2)">全队攻击+12%</span></div></div><div class="mini-tok"><div class="mini-slot solid" style="width:58px;height:40px;flex-direction:column"><b>扩编令</b><span style="font-size:7.5px;color:var(--ink2)">人口 +1</span></div></div><span class="cap">三选一 · 装备可点背包穿戴</span></div>` },
-  { title: '长线目标：棋魂积分不重置', body: '每局结算按名次与回合数获得<b>棋魂积分</b>（休闲/进阶/疾风/每日/每周各有倍率与奖励），累计提升<b>佣兵通行证</b> 24 级，永久解锁 5 位棋手、3 张棋盘、11 个表情与 7 个称号；另有 20 个成就、每日挑战、每周变体与最近 10 局战绩。所有进度只增不减、不会重置。', art: () => `<div class="row"><div class="mini-tok"><span class="mini-coin">魂</span>棋魂积分</div><span class="mini-arrow">→</span><div class="mini-tok"><div class="mini-bar"><i style="width:72%"></i></div>通行证 Lv.18/24</div><span class="mini-arrow">→</span><div class="mini-tok"><canvas data-glyph="crown" data-color="#fff" data-bg="#c78a10" data-size="24"></canvas>新棋手·棋盘·表情·称号</div><span class="cap">不转世 · 不重置</span></div>` },
+  { title: '7 位 AI 对手各有性格', body: '对手不是只会买牌的沙包：<b>稳健运营</b>守利息、<b>赌狗刷新</b>压人口狂刷、<b>连胜强攻</b>提前升人口、<b>连败蓄力</b>吃满利息、<b>后期大核</b>冲高人口、<b>刺客猎杀</b>抢跃后排棋子、<b>全能均衡</b>灵活转型。他们前期先上阵补人数，之后按利息规则存钱，<b>新羁绊明显更强时会卖掉散牌转型</b>，选秀/装备优先给核心。<br>右栏「下一战」面板会显示对手的<b>性格标签、当前血量与连胜/连败</b>。', art: () => `<div class="row wrap">${Object.values(AI_PERSONAS).map((p) => `<span class="mini-tok"><span class="om-persona" style="background:${p.color}">${p.name}</span></span>`).join('')}</div><span class="cap">7 种 AI 性格 · 对手面板可见</span>` },
+  { title: '买牌、合成与锁商店（3 合 1）', body: '每回合商店 5 张牌，<b>点击卡牌购买</b>进入备战席（最多 9 格），卡牌右上显示费用、右下显示共享卡池剩余张数。<b>3 个同名同星</b>棋子自动合成高一星：1★→2★（属性 ×1.8）→3★（属性 ×3.2），装备自动合并并弹出升星横幅。<br>刷新 2 金、买经验 4 金 +4 经验；点「🔒 锁定商店」可把当前 5 张牌保留到下回合（手动刷新或升级会解除）。', art: () => `<div class="row"><canvas data-unit="shield" data-size="32"></canvas><canvas data-unit="shield" data-size="32"></canvas><canvas data-unit="shield" data-size="32"></canvas><span class="mini-arrow">→</span><div class="mini-tok"><canvas data-unit="shield" data-size="38" data-star="2"></canvas>2★ 盾卫</div><span class="mini-arrow">×3→</span><canvas data-unit="shield" data-size="38" data-star="3"></canvas><span class="cap">同名同星自动合成 · 商店可锁定</span></div>` },
+  { title: '上阵、定位与站位', body: '把备战席棋子<b>拖到棋盘</b>或点「一键上阵」：一键上阵会同时考虑<b>战力 + 羁绊档位</b>选出最优阵容并自动摆好前排/刺客/后排。上阵数 ≤ 人口（= 等级）。棋子定位清晰：<b>坦克</b>前排嘲讽吸火、<b>刺客</b>开局跃敌方后排切残血、<b>治疗/辅助</b>保最残友军、<b>法师</b>范围清群、<b>召唤</b>分摊伤害；图鉴与详情页都有定位说明。', art: () => `<div class="row"><div class="mini-tok"><div class="mini-slot"><canvas data-unit="knight" data-size="28"></canvas></div>前排·坦克</div><div class="mini-tok"><div class="mini-slot"><canvas data-unit="assassin" data-size="28"></canvas></div>边路·刺客</div><div class="mini-tok"><div class="mini-slot"><canvas data-unit="wizard" data-size="28"></canvas></div>后排·法师</div><span class="cap">6 列 × 8 行 · 定位决定站位</span></div>` },
+  { title: '羁绊、利息与经济明细', body: '上阵 <b>2 / 4 / 6</b> 个同羁绊的<b>不同</b>棋子激活 10 条羁绊：王庭 / 森林 / 荒原 / 幽影 / 星界（种族）与 战士 / 游侠 / 法师 / 秘术 / 守望（职业）。每 10 金每回合吃 1 利息（上限 5，符文可提高），<b>连胜或连败 3 场起</b>也有额外金币，胜利额外 +1。<br>点击左上角<b>金币栏</b>可展开下回合经济明细：基础 / 利息 / 连胜连败 / 上回合胜利 / 额外加成；右栏会提示刷新概率与连胜进度。', art: () => BOND_IDS.map((b) => `<div class="mini-tok"><canvas data-glyph="${BONDS[b].glyph}" data-color="#fff" data-bg="${BONDS[b].color}" data-size="22"></canvas>${BONDS[b].name}</div>`).join('') },
+  { title: '强化符文、装备与野怪/选秀主题', body: '第 2 / 7 / 12 / 17 回合<b>三选一强化符文</b>（19 种）；野怪回合与选秀回合拿装备（14 种：含星界水晶、荆棘壁垒），点右侧<b>背包里的装备</b>再点棋子即可装备（最多 3 件）。<br>野怪波次有热身试炼 / 月夜兽群 / 遗迹守卫 / 暗影突袭 / 巨龙宝库等主题；选秀按血量从低到高依次挑 1 件，装备池按<b>兵器库 / 法师塔 / 守护殿堂 / 迅捷林</b>主题轮换。', art: () => `<div class="row wrap">${['sword', 'staff', 'mail', 'bow', 'crystal', 'thorn'].map((id) => `<div class="mini-tok"><canvas data-glyph="${ITEMS[id].glyph}" data-color="#fff" data-bg="${ITEMS[id].color}" data-size="26"></canvas>${ITEMS[id].name}</div>`).join('')}<span class="cap">14 件装备各有独立图标</span></div>` },
+  { title: '节奏、战报与长线目标', body: '战斗自动进行，可切 <b>1× / 2× / 3×</b> 或「跳过」；设置里可调<b>备战倒计时</b>（不限 / 30 / 20 / 12 秒，归零自动开战）与默认速度。每场战斗结束后战报右侧显示<b>伤害统计</b>：每个棋子的伤害 / 承伤 / 治疗与羁绊触发次数。<br>疾风快棋约 12–14 回合结束。每局获得<b>棋魂积分</b>（累计不重置），通行证 30 级解锁 7 位棋手、5 张棋盘、12 个表情与 8 个称号；另有 25 个成就、每日/每周变体与未完成对局「继续上局」。', art: () => `<div class="row"><div class="mini-tok"><span class="mini-coin">魂</span>棋魂积分</div><span class="mini-arrow">→</span><div class="mini-tok"><div class="mini-bar"><i style="width:72%"></i></div>通行证 Lv.18/30</div><span class="mini-arrow">→</span><div class="mini-tok"><canvas data-glyph="crown" data-color="#fff" data-bg="#c78a10" data-size="24"></canvas>新棋手·棋盘·表情·称号</div><span class="cap">不转世 · 不重置</span></div>` },
 ];
 function openGuide(andThenStart) { guideIdx = 0; guidePendingStart = !!andThenStart; showModal('guide'); renderGuide(); }
 function renderGuide() {
@@ -2990,13 +3731,15 @@ function startNewGame(mode, opts = {}) {
   titleMode = mode;
   const seed = opts.seed != null ? opts.seed : (fixedSeedParam || Math.floor(Math.random() * 1e9) + 1);
   game = startGame({ seed, mode, tactician: meta.selected.tactician, date: opts.date });
-  screen = 'game'; selected = null; itemSel = -1; drag = null; playback = null; roundReport = null; resultInfo = null; unitDetail = null; hoverSlot = -1; dropSlot = -1;
+  screen = 'game'; selected = null; itemSel = -1; drag = null; playback = null; roundReport = null; resultInfo = null; unitDetail = null; hoverSlot = -1; dropSlot = -1; goldDetailOpen = false;
   hideAllModals();
   showBanner(MODES[mode].name, `第 1 回合 · ${game.stageType === 'pve' ? '野怪 · ' + game.pve.name : ''}`, '#20242a', 1.6);
   afterEnterPrep();
 }
 function afterEnterPrep() {
   hideModal('draft'); hideModal('augment'); hideModal('round');
+  prepLeft = Math.max(0, Number(meta.settings.prepTime) || 0);
+  prepRoundKey = game ? `${game.seed}:${game.round}` : '';
   renderAll();
   if (game.pendingAugments) showAugmentModal();
   else if (game.stageType === 'draft' && game.phase === 'prep' && !game.draft) { /* 等玩家点进入选秀 */ }
@@ -3006,7 +3749,7 @@ function goTitle() {
   if (game && !game.over && game.phase === 'battle' && battleActive()) { toast('战斗中不能返回标题'); return; }
   if (game && !game.over && game.phase === 'prep') saveRun();
   if (game && game.phase === 'roundEnd' && !game.over) { /* 未推进的结算保留在存档里的上一回合备战 */ }
-  game = null; playback = null; screen = 'title'; selected = null; itemSel = -1; drag = null; resultInfo = null; roundReport = null;
+  game = null; playback = null; screen = 'title'; selected = null; itemSel = -1; drag = null; resultInfo = null; roundReport = null; goldDetailOpen = false; prepLeft = 0;
   hideAllModals(); renderTitle(); showModal('title'); renderAll();
 }
 function resumeRun() {
@@ -3036,6 +3779,11 @@ function tryBuy(slot) {
   if (comb) { sfx('combine'); showBanner('合成升星！', `${UNITS[comb.id].name} → ${'★'.repeat(comb.star)}`, '#c78a10', 1.3); toast(`${UNITS[r.id].name} 升到 ${comb.star} 星`, 'good'); }
   else sfx('buy');
   renderAll(); saveRun();
+}
+function cycleSpeed() {
+  if (!playback || playback.finished) return;
+  playback.speed = playback.speed === 1 ? 2 : playback.speed === 2 ? 3 : 1;
+  speedPref = playback.speed; meta.settings.speed = speedPref; saveMeta(); renderLeft(); sfx('click');
 }
 function tryRefresh() {
   if (!game || game.phase !== 'prep' || battleActive()) return;
@@ -3131,23 +3879,53 @@ function pickAugmentAndClose(idx) {
 }
 function showDraftModal(d) {
   const orderHtml = d.orderNames.map((n, i) => i === d.myTurn ? `<b style="color:var(--red)">${n}（你）</b>` : n).join(' → ');
+  const th = d.theme || DRAFT_THEMES[0];
   sheetEls.draft.innerHTML = `
-    <p class="eyebrow">第 ${game.round} 回合 · 装备选秀</p>
+    <p class="eyebrow">第 ${game.round} 回合 · 装备选秀 <span class="om-theme" style="background:${th.color}">${th.name}</span></p>
     <h2>按血量从低到高，依次挑选 1 件装备</h2>
+    <div class="draft-theme-line" style="border-color:${th.color}"><b style="color:${th.color}">本轮主题 · ${th.name}</b>：${th.desc}</div>
     <div class="order-line">选秀顺序：${orderHtml}${d.prePicks.length ? ` · 你之前已被选走：${d.prePicks.map((p) => `${p.name} 拿走 ${ITEMS[p.item].name}`).join('、')}` : ''}</div>
     <div class="draft-cards">${d.items.map((it, i) => { const x = ITEMS[it]; return `<button class="draft-card" data-act="pick-draft" data-idx="${i}" type="button"><canvas data-glyph="${x.glyph}" data-color="#fff" data-bg="${x.color}" data-size="28"></canvas><b>${x.name}</b><span>${x.desc}</span></button>`; }).join('')}</div>
     <p class="fine">你先挑 1 件，剩下依次分给血量更高的棋手；选完本轮结束。</p>`;
   paintCanvases(sheetEls.draft);
   showModal('draft');
 }
+// 伤害统计面板：我方每个棋子的伤害/承伤/治疗 + 羁绊触发次数
+function damagePanelHtml(report) {
+  const b = game && game.battle;
+  if (!b || !b.stats || !b.stats.length || report.stageType === 'draft' || !report.player || report.player.type === 'draft') return '';
+  const hs = b.humanSide || 'a';
+  const rows = b.stats.filter((s) => s.side === hs).sort((x, y) => y.dealt - x.dealt || y.taken - x.taken);
+  if (!rows.length) return '';
+  const maxDealt = Math.max(1, ...rows.map((r) => r.dealt));
+  const totalDealt = rows.reduce((a, r) => a + r.dealt, 0), totalTaken = rows.reduce((a, r) => a + r.taken, 0), totalHealed = rows.reduce((a, r) => a + r.healed, 0);
+  const procs = (b.bondProcs && b.bondProcs[hs]) || {};
+  const procHtml = Object.keys(procs).filter((k) => procs[k] > 0 && BONDS[k]).sort((a, c) => procs[c] - procs[a]).slice(0, 8).map((k) => `<span class="dp-proc" title="${BONDS[k].name} 本场触发 ${procs[k]} 次"><em style="background:${BONDS[k].color}"></em>${BONDS[k].name}<b>${procs[k]}</b></span>`).join('');
+  return `<div class="rr-damage" id="damage-panel" data-testid="damage-panel">
+    <div class="dp-head"><b>伤害统计</b><span>我方 · ${b.duration != null ? b.duration.toFixed(1) + 's' : ''}</span></div>
+    <div class="dp-total"><span>伤害 <b>${totalDealt}</b></span><span>承伤 <b>${totalTaken}</b></span><span>治疗 <b>${totalHealed}</b></span></div>
+    <div class="dp-rows">${rows.map((r) => {
+      const def = UNITS[r.id] || MONSTERS[r.id] || SUMMONS_FALLBACK[r.id] || { name: r.id };
+      return `<div class="dp-row" data-unit="${r.id}"><canvas data-unit="${r.id}" data-size="16"></canvas><span class="dp-name">${def.name}${r.star > 1 ? '★' + r.star : ''}${r.isSummon ? '·召' : ''}</span><span class="dp-bars"><i class="dp-bar-d" style="width:${Math.round(r.dealt / maxDealt * 100)}%"></i></span><span class="dp-num" title="造成伤害">伤${r.dealt}</span><span class="dp-num" title="承受伤害">承${r.taken}</span><span class="dp-num" title="治疗量">疗${r.healed}</span></div>`;
+    }).join('')}</div>
+    <div class="dp-bonds"><div class="dp-sub">羁绊触发次数</div><div class="dp-procs">${procHtml || '<span class="dp-none">本回合未触发羁绊效果</span>'}</div></div>
+  </div>`;
+}
+const SUMMONS_FALLBACK = { vine: { name: '藤蔓' }, skeleton: { name: '骷髅' }, wolfspirit: { name: '狼灵' } };
 function showRoundModal(report) {
   if (!game || !report) return;
   roundReport = report;
   const pl = report.player;
   let head = '';
+  let stageLabel = report.stageType === 'pve' ? '野怪回合' : report.stageType === 'draft' ? '装备选秀' : '对战回合';
+  let stageTheme = '';
+  if (report.stageType === 'pve') { const w = PVE_WAVES[Math.min(PVE_WAVES.length - 1, game.pveK || 0)]; stageTheme = `${w.name} · ${w.theme}`; }
+  if (report.stageType === 'draft') stageTheme = (report.theme && report.theme.name) || '';
+  if (report.stageType === 'pvp' && report.player && report.player.oppName) { const opp = game.players.find((p) => p.name === report.player.oppName); if (opp && opp.profile) stageTheme = (AI_PERSONAS[opp.profile.persona] || AI_PERSONAS.balanced).name; }
   if (report.stageType === 'draft' && pl && pl.type === 'draft') {
     const it = ITEMS[pl.item];
-    head = `<div class="rr-main"><div class="rr-badge draft">选</div><div class="grow"><h3>选秀完成：第 ${pl.pickIndex} 顺位</h3><p>你拿到了 <b>${it.name}</b>（${it.desc}）。</p></div></div>`;
+    const th = report.theme;
+    head = `<div class="rr-main draft"><div class="rr-badge draft">选</div><div class="grow"><h3>选秀完成：第 ${pl.pickIndex} 顺位${th ? ` · ${th.name}` : ''}</h3><p>你拿到了 <b>${it.name}</b>（${it.desc}）。${th ? `本轮主题「${th.name}」：${th.desc}。` : ''}</p></div></div>`;
   } else if (pl) {
     const cls = pl.draw ? 'draw' : pl.win ? 'win' : 'lose';
     const badge = pl.draw ? '平' : pl.win ? '胜' : '负';
@@ -3155,7 +3933,7 @@ function showRoundModal(report) {
     const sub = pl.type === 'pve'
       ? (pl.win ? `野怪掉落 ${report.itemsGained.length} 件装备（已放入背包）` : `野怪回合失利，损失 ${pl.dmgTaken} 点生命`)
       : (pl.draw ? '双方同归于尽，均不扣血' : pl.win ? `对方损失生命，我方存活 ${pl.survivors} 个棋子` : `损失 ${pl.dmgTaken} 点生命（对方存活 ${pl.survivors} 个棋子）`);
-    head = `<div class="rr-main"><div class="rr-badge ${cls}">${badge}</div><div class="grow"><h3>${title}</h3><p>${sub}</p></div></div>`;
+    head = `<div class="rr-main ${cls}"><div class="rr-badge ${cls}">${badge}</div><div class="grow"><h3>${title}</h3><p>${sub}</p></div></div>`;
   }
   const others = report.others && report.others.length ? `<div class="rr-others">${report.others.map((o) => {
     if (o.item) return `<div class="rr-row"><span>${o.aName}</span><span class="w">选走 ${ITEMS[o.item].name}</span></div>`;
@@ -3168,9 +3946,13 @@ function showRoundModal(report) {
   const me = game.players[0];
   const alive = game.players.filter((p) => p.alive).length;
   const nextTxt = game.over ? (me.rank === 1 ? '你是最后的赢家！查看最终结算 →' : '你已被淘汰，查看最终结算 →') : `继续 → 进入第 ${game.round + 1} 回合（存活 ${alive} 人）`;
+  const dmg = damagePanelHtml(report);
   sheetEls.round.innerHTML = `
-    <p class="eyebrow">第 ${report.round} 回合 · ${report.stageType === 'pve' ? '野怪回合' : report.stageType === 'draft' ? '装备选秀' : '对战回合'}</p>
-    ${head}${others}${items}${elim}
+    <div class="rr-eyebrow eyebrow"><span class="rr-stage st-${report.stageType}">${stageLabel}</span><span>第 ${report.round} 回合</span>${stageTheme ? `<span class="rr-theme">${stageTheme}</span>` : ''}</div>
+    <div class="rr-wrap ${dmg ? 'two' : ''}">
+      <div class="rr-left">${head}${others}${items}${elim}</div>
+      ${dmg}
+    </div>
     <div class="sheet-actions"><button class="btn primary" data-act="${game.over ? 'to-result' : 'continue'}" type="button">${nextTxt}</button></div>`;
   paintCanvases(sheetEls.round);
   showModal('round');
@@ -3225,35 +4007,81 @@ function showResultModal() {
 
 // ---------- 图鉴 / 成就 / 通行证 / 设置 / 详情 ----------
 function openCodex(tab) { codexTab = tab || codexTab; hideModal('codex'); showModal('codex'); renderCodex(); }
+// 技能数值文本：按当前属性估算（法术/物理/治疗/护盾/召唤），未计敌方护甲
+function skillValueText(d, st, star) {
+  const sm = [0, 1, 1.8, 3.2][star || 1] || 1;
+  const atk = st ? st.atk : Math.round(d.atk * ATK_SCALE * sm);
+  const sp = st ? st.sp : 1, sd = st ? st.skillDmg : 1, hm = st ? st.healMul : 1;
+  const hp = st ? st.maxHp : Math.round(d.hp * sm);
+  const p = (x) => Math.round(atk * x);
+  const m = (x) => Math.round(atk * x * sp * sd * 0.85);
+  const h = (x) => Math.round(atk * x * sp * hm);
+  const map = {
+    shield: `护盾 ≈ ${Math.round(hp * 0.25)}（25% 最大生命），嘲讽 2 格敌人 2.5 秒`,
+    snipe: `物理伤害 ≈ ${p(2.2)}（220% 攻击，可暴击）`,
+    bolt: `法术伤害 ≈ ${m(2.6)}（260% × 法强 × 技能伤害）`,
+    heal: `治疗量 ≈ ${h(3.2)}（320% 攻击）`,
+    aoe_self: `范围物理 ≈ ${p(1.25)} × 周围敌人（125% 攻击）`,
+    starfeather: `法术伤害 ≈ ${m(2.1)}，治疗 ≈ ${h(1.0)}`,
+    bloodrage: `攻速 ×1.6（半血 ×1.9）持续 4 秒，吸血 +30%`,
+    ambush: `伤害 ≈ ${p(2.6)}（目标半血以下 +25%）`,
+    druid: '', summon: '',
+    rapid: `每箭 ≈ ${p(1.15)} × 3 箭，随后攻速 +25%`,
+    fireball: `主目标 ≈ ${m(2.0)}，溅射 ≈ ${m(1.1)}`,
+    starwall: `护盾 ≈ ${Math.round(hp * 0.20)}（20% 最大生命），嘲讽 1.6 格敌人 1.8 秒`,
+    charge: `冲锋伤害 ≈ ${p(1.9)}，眩晕 1.5 秒，自身护盾 ≈ ${Math.round(hp * 0.18)}`,
+    arrows: `每箭 ≈ ${p(1.5)} × 最多 3 个敌人`,
+    meteor: `范围法术 ≈ ${m(2.5)} × 1.6 格内敌人`,
+    sanctuary: `治疗 ≈ ${h(2.0)} × 2 名友军，护盾 ≈ 14% 最大生命`,
+    spear: `主目标 ≈ ${p(2.2)}，溅射 ≈ ${p(1.1)}`,
+    starfall: `范围法术 ≈ ${m(1.9)}，回复自身 12 法力`,
+    arcane: `范围法术 ≈ ${m(2.1)}，回复自身 20 法力`,
+    roots: `范围物理 ≈ ${p(1.3)}，定身 1.6 秒，自愈 ≈ ${Math.round(hp * 0.15)}`,
+    shadowstep: `伤害 ≈ ${p(2.1)}（半血目标 ≈ ${p(3.15)}）`,
+    quake: `范围法术 ≈ ${m(1.5)}，眩晕 1.3 秒，护盾 ≈ ${Math.round(hp * 0.22)}`,
+    templar: '', starstrike: `冲锋伤害 ≈ ${p(2.0)}，眩晕 1.2 秒，友军护盾 ≈ 15% 最大生命`,
+    flower: `全体治疗 ≈ ${h(1.8)}，全队攻速 +10% 持续 3 秒`,
+    chain: `每跳法术 ≈ ${m(1.7)} × 最多 4 个敌人`,
+    pierce: `主目标 ≈ ${p(2.7)}，溅射法术 ≈ ${m(1.3)}`,
+    pack: `召唤 2 只狼灵（55% 生命 / 70% 攻击），自身攻速 +40%`,
+    starbreath: `范围法术 ≈ ${m(1.7)}，自愈 ≈ ${Math.round(hp * 0.12)}`,
+    starbless: `全体治疗 ≈ ${h(1.4)}，护盾 ≈ 12% 最大生命`,
+  };
+  if (['druid', 'summon', 'necro'].includes(d.skill)) return d.skill === 'necro' ? '召唤 2 个骷髅（50% 生命 / 55% 攻击，最多 3 个）；满员改为法术 ≈ ' + m(1.8) : '召唤 1 个藤蔓（45% 生命 / 60% 攻击，最多 2 个）；满员改为法术 ≈ ' + m(1.8);
+  if (d.skill === 'templar') return '';
+  return map[d.skill] || '';
+}
 function renderCodex() {
-  const tabs = [['units', '棋子 24'], ['bonds', '羁绊 8'], ['items', '装备 12'], ['augments', '符文 17'], ['rules', '规则']];
+  const tabs = [['units', `棋子 ${UNIT_IDS.length}`], ['bonds', `羁绊 ${BOND_IDS.length}`], ['items', `装备 ${ITEM_IDS.length}`], ['augments', `符文 ${AUGMENT_IDS.length}`], ['rules', '规则']];
   let body = '';
   if (codexTab === 'units') {
     const used = meta.life.used || {};
     const cnt = Object.keys(used).filter((id) => UNITS[id]).length;
-    body = `<p class="sub" style="margin-bottom:5px">已使用 ${cnt}/24 种棋子（在棋盘上阵过即点亮）。费用越高基础越强；同名同星 3 合 1 升星。悬停查看，数值为 1 星基础值（攻击已含全局战斗系数）。</p><div class="cx-grid">${UNIT_IDS.slice().sort((a, b) => UNITS[a].cost - UNITS[b].cost).map((id) => {
-      const d = UNITS[id]; const ok = !!used[id];
-      return `<div class="cx-unit ${ok ? '' : 'unused'}"><canvas data-unit="${id}" data-size="34"></canvas><div class="grow"><div class="cu-top"><b>${d.name}</b><span class="cu-cost">${d.cost} 费</span>${ok ? '<span class="cu-used">已使用</span>' : ''}<span class="cu-bonds">${bondNames(id)}</span></div><div class="cu-stat">生命 ${Math.round(d.hp)} · 攻击 ${Math.round(d.atk * ATK_SCALE)} · 攻速 ${d.as} · 护甲 ${d.armor} · 射程 ${d.range} · 法力 ${d.mana}${d.jump ? ' · 开局跃后排' : ''}</div><div class="cu-desc"><b>${d.skillName}</b>：${d.desc}</div></div></div>`;
+    body = `<p class="sub" style="margin-bottom:5px">已使用 ${cnt}/${UNIT_IDS.length} 种棋子（在棋盘上阵过即点亮）。每枚棋子有独立徽记/轮廓/双色配色与定位；费用越高基础越强；同名同星 3 合 1 升星。数值为 1 星基础值（攻击已含全局战斗系数）。</p><div class="cx-grid">${UNIT_IDS.slice().sort((a, b) => UNITS[a].cost - UNITS[b].cost).map((id) => {
+      const d = UNITS[id]; const ok = !!used[id]; const role = UNIT_ROLES[id];
+      return `<div class="cx-unit ${ok ? '' : 'unused'}"><canvas data-unit="${id}" data-size="36"></canvas><div class="grow"><div class="cu-top"><b>${d.name}</b><span class="cu-cost">${d.cost} 费</span><span class="cu-role-tag">${role.role}</span>${ok ? '<span class="cu-used">已使用</span>' : ''}<span class="cu-bonds">${bondNames(id)}</span></div><div class="cu-stat">生命 ${Math.round(d.hp)} · 攻击 ${Math.round(d.atk * ATK_SCALE)} · 攻速 ${d.as} · 护甲 ${d.armor} · 射程 ${d.range} · 法力 ${d.mana}${d.jump ? ' · 开局跃后排' : ''}</div><div class="cu-target">定位：${role.role} — ${role.target}</div><div class="cu-desc"><b>${d.skillName}</b>：${d.desc}</div></div></div>`;
     }).join('')}</div>`;
   } else if (codexTab === 'bonds') {
     body = BOND_IDS.map((b) => { const x = BONDS[b]; const members = UNIT_IDS.filter((id) => UNITS[id].bonds.includes(b)).sort((p, q) => UNITS[p].cost - UNITS[q].cost);
       return `<div class="cx-row"><canvas data-glyph="${x.glyph}" data-color="#fff" data-bg="${x.color}" data-size="30"></canvas><div class="grow"><b class="t" style="color:${x.color}">${x.name}</b> <span class="dim">${x.kind} · 上阵 ${x.tiers.join('/')} 名不同棋子激活（同名只算 1 个）</span><p><b>2</b>：${x.tierDesc[0]}<br><b>4</b>：${x.tierDesc[1]}<br><b>6</b>：${x.tierDesc[2]}</p><p class="dim">成员：${members.map((id) => `${UNITS[id].name}(${UNITS[id].cost})`).join('、')}</p></div></div>`;
     }).join('');
   } else if (codexTab === 'items') {
-    body = `<p class="sub" style="margin-bottom:5px">野怪回合胜利与选秀回合获得装备；点背包里的装备再点棋子穿戴，每个棋子最多 3 件，同名可叠加。出售棋子时装备回到背包。</p><div class="cx-grid">${ITEM_IDS.map((id) => { const x = ITEMS[id]; return `<div class="cx-item"><canvas data-glyph="${x.glyph}" data-color="#fff" data-bg="${x.color}" data-size="28"></canvas><div><b>${x.name}</b><p>${x.desc}</p></div></div>`; }).join('')}</div>`;
+    body = `<p class="sub" style="margin-bottom:5px">野怪回合胜利与选秀回合获得装备（14 件，每件有独立几何图标）；点背包里的装备再点棋子穿戴，每个棋子最多 3 件，同名可叠加。出售棋子时装备回到背包。</p><div class="cx-grid">${ITEM_IDS.map((id) => { const x = ITEMS[id]; return `<div class="cx-item"><canvas data-glyph="${x.glyph}" data-color="#fff" data-bg="${x.color}" data-size="28"></canvas><div><b>${x.name}</b><p>${x.desc}</p></div></div>`; }).join('')}</div>`;
   } else if (codexTab === 'augments') {
-    body = `<p class="sub" style="margin-bottom:5px">第 ${AUG_ROUNDS.join(' / ')} 回合开始时三选一，每个符文一局只能获得一次，效果持续整局。</p><div class="cx-grid">${AUGMENT_IDS.map((id) => { const x = AUGMENTS[id]; return `<div class="cx-item"><canvas data-glyph="star" data-color="#fff" data-bg="${x.color}" data-size="26"></canvas><div><b>${x.name}</b> <span class="cu-cost" style="font-size:8px;background:var(--paper);border:1px solid var(--line2);border-radius:999px;padding:0 4px">${x.tag}</span><p>${x.desc}</p></div></div>`; }).join('')}</div>`;
+    body = `<p class="sub" style="margin-bottom:5px">第 ${AUG_ROUNDS.join(' / ')} 回合开始时三选一，每个符文一局只能获得一次，效果持续整局（19 种符文各有独立图标）。</p><div class="cx-grid">${AUGMENT_IDS.map((id) => { const x = AUGMENTS[id]; return `<div class="cx-item"><canvas data-glyph="${x.glyph}" data-color="#fff" data-bg="${x.color}" data-size="26"></canvas><div><b>${x.name}</b> <span class="cu-cost" style="font-size:8px;background:var(--paper);border:1px solid var(--line2);border-radius:999px;padding:0 4px">${x.tag}</span><p>${x.desc}</p></div></div>`; }).join('')}</div>`;
   } else {
     body = `<ul class="cx-rules">
-      <li><b>8 人共享卡池</b>：你与 7 位 AI 从同一卡池抽牌（1 费 22 张、2 费 18 张、3 费 14 张、4 费 10 张、5 费 6 张），买走与出售都会改变卡池；被淘汰的棋手会把棋子退回卡池。</li>
-      <li><b>回合结构</b>：野怪回合 ${PVE_ROUNDS.slice(0, 5).join('/')}…；选秀回合 ${DRAFT_ROUNDS.slice(0, 5).join('/')}…；其余为玩家对战。第 ${AUG_ROUNDS.join('/')} 回合三选一强化符文。</li>
-      <li><b>经济</b>：每回合基础收入 + 胜利 +1 + 利息（每 10 金 +1，上限 5）+ 连胜/连败（3 场 +1、5 场 +2）+ 符文加成；刷新 2 金，买经验 4 金 +4 经验。</li>
-      <li><b>升星</b>：3 个同名 1★ → 2★（×1.8）；3 个同名 2★ → 3★（×3.2）；合成保留主棋子身上的装备。</li>
-      <li><b>伤害</b>：对战落败扣 3 + 回合成长 + 对方存活棋子数（最多 6）；野怪落败扣 1 + 回合成长 + 存活野怪数；新手训练营伤害 ×0.8 且 AI 更弱。</li>
-      <li><b>战斗</b>：0.1 秒一步自动模拟：寻敌（最近优先）→ 移动 → 普攻（攻速 / 暴击 / 吸血）→ 攒法力放技能（治疗 / 护盾 / 控制 / 召唤 / 范围法术）。12 秒起进入决胜时刻，全体按最大生命持续掉血。</li>
-      <li><b>操作</b>：拖动或点选棋子换位；点「一键上阵」；点背包装备再点棋子；战斗中可切 2× 或跳过。键盘：R 刷新、E 买经验、空格开战、Esc 取消选择。</li>
-      <li><b>长线</b>：棋魂积分累计不重置 → 通行证 24 级解锁棋手 / 棋盘 / 表情 / 称号；20 个成就；每日挑战（日期种子 + 当日变体，首通 +20 棋魂）；每周变体轮换；最近 10 局战绩与各模式最佳名次。</li>
-      <li><b>存档</b>：<code>localStorage</code> 键 <code>auto-chess-save-v1</code>（设置 / 解锁 / 成就 / 战绩）与 <code>auto-chess-run-v1</code>（未完成对局，标题页可继续）。</li>
+      <li><b>8 人共享卡池</b>：你与 7 位 AI 从同一卡池抽牌（1 费 22 张 ×6、2 费 18 张 ×6、3 费 14 张 ×6、4 费 10 张 ×6、5 费 6 张 ×6 = 420 张），买走与出售都会改变卡池；被淘汰的棋手会把棋子退回卡池。</li>
+      <li><b>回合结构</b>：野怪回合 ${PVE_ROUNDS.slice(0, 5).join('/')}…（每波有不同主题与奖励）；选秀回合 ${DRAFT_ROUNDS.slice(0, 5).join('/')}…（兵器库/法师塔/守护殿堂/迅捷林轮换）；其余为玩家对战。第 ${AUG_ROUNDS.join('/')} 回合三选一强化符文。</li>
+      <li><b>经济</b>：每回合基础收入 + 胜利 +1 + 利息（每 10 金 +1，上限 5，复利存折/储备金/财源滚滚可提高）+ 连胜/连败（3 场 +1、5 场 +2）+ 符文/棋手加成；刷新 2 金，买经验 4 金 +4 经验。点击左上角金币栏查看明细。</li>
+      <li><b>商店</b>：按剩余卡池张数加权抽取，卡牌显示费用与卡池余量；「锁定商店」可保留到下回合，手动刷新或升级会解除；卡牌可选概率显示在商店上方。</li>
+      <li><b>升星</b>：3 个同名 1★ → 2★（×1.8）；3 个同名 2★ → 3★（×3.2）；合成保留主棋子身上的装备，优先保留场上位置。</li>
+      <li><b>羁绊</b>：10 条羁绊（王庭/森林/荒原/幽影/星界 + 战士/游侠/法师/秘术/守望），每条 6 名成员，2/4/6 档。</li>
+      <li><b>伤害</b>：对战落败扣 3 + 回合成长 + 对方存活棋子数（最多 6）；野怪落败扣 1 + 回合成长 + 存活野怪数；新手训练营伤害 ×0.8 且 AI 更弱；疾风快棋伤害 ×1.65、约 12 回合。</li>
+      <li><b>战斗</b>：0.1 秒一步自动模拟：寻敌（最近优先）→ 移动 → 普攻（攻速 / 暴击 / 吸血）→ 攒法力放技能（治疗 / 护盾 / 控制 / 召唤 / 范围法术）。12 秒起进入决胜时刻，全体按最大生命持续掉血。战报右侧显示伤害/承伤/治疗统计与羁绊触发次数。</li>
+      <li><b>操作</b>：拖动或点选棋子换位；点「一键上阵」按战力+羁绊自动选最优阵容；点背包装备再点棋子；战斗中可切 1×/2×/3× 或跳过。设置可调备战倒计时（不限/30/20/12 秒）。键盘：R 刷新、E 买经验、空格开战、F 变速、S 跳过、Esc 取消选择。</li>
+      <li><b>长线</b>：棋魂积分累计不重置 → 通行证 30 级解锁 7 棋手 / 5 棋盘 / 12 表情 / 8 称号；25 个成就；每日挑战（日期种子 + 当日变体，首通 +20 棋魂）；每周变体轮换；最近 10 局战绩与各模式最佳名次。</li>
+      <li><b>存档</b>：<code>localStorage</code> 键 <code>auto-chess-save-v1</code>（设置 / 解锁 / 成就 / 战绩）与 <code>auto-chess-run-v1</code>（未完成对局，标题页可继续；兼容 1.1.x 存档）。</li>
     </ul>`;
   }
   sheetEls.codex.innerHTML = `<div class="cx-head"><div><p class="eyebrow" style="margin:0">小小棋阵 · 佣兵团手册</p><h2>图鉴</h2></div><div class="cx-tabs">${tabs.map(([k, l]) => `<button class="cx-tab ${codexTab === k ? 'on' : ''}" data-act="codex-tab" data-tab="${k}" type="button">${l}</button>`).join('')}</div><button class="close-x" data-act="close-overlay" data-modal="codex" type="button" aria-label="关闭">×</button></div><div class="cx-body scroll">${body}</div>`;
@@ -3261,22 +4089,31 @@ function renderCodex() {
 }
 function openAch() {
   const done = ACHIEVEMENTS.filter((a) => meta.ach[a.id]).length;
-  sheetEls.ach.innerHTML = `<div class="cx-head"><div><p class="eyebrow" style="margin:0">累计棋魂 ${meta.points} · 已获得成就积分 ${ACHIEVEMENTS.filter((a) => meta.ach[a.id]).reduce((s, a) => s + a.pts, 0)}</p><h2>成就 ${done}/${ACHIEVEMENTS.length}</h2></div><button class="close-x" data-act="close-overlay" data-modal="ach" type="button" aria-label="关闭">×</button></div><div class="cx-body scroll"><div class="ach-grid">${ACHIEVEMENTS.map((a) => { const ok = !!meta.ach[a.id]; return `<div class="ach-item ${ok ? 'done' : ''}"><span class="medal">${ok ? '✓' : '·'}</span><div class="grow"><b>${a.name}</b><p>${a.desc}</p></div><span class="pts">+${a.pts}</span></div>`; }).join('')}</div><p class="fine">成就达成时自动发放棋魂积分；积分累计不重置，解锁进度只增不减。</p></div>`;
+  sheetEls.ach.innerHTML = `<div class="cx-head"><div><p class="eyebrow" style="margin:0">累计棋魂 ${meta.points} · 已获得成就积分 ${ACHIEVEMENTS.filter((a) => meta.ach[a.id]).reduce((s, a) => s + a.pts, 0)}</p><h2>成就 ${done}/${ACHIEVEMENTS.length}</h2></div><button class="close-x" data-act="close-overlay" data-modal="ach" type="button" aria-label="关闭">×</button></div><div class="cx-body scroll"><div class="ach-grid">${ACHIEVEMENTS.map((a) => { const ok = !!meta.ach[a.id]; return `<div class="ach-item ${ok ? 'done' : ''}"><span class="medal"><canvas data-glyph="${a.glyph}" data-color="#fff" data-bg="${a.color}" data-size="20"></canvas></span><div class="grow"><b>${a.name}</b><p>${a.desc}</p></div><span class="pts">+${a.pts}</span></div>`; }).join('')}</div><p class="fine">成就达成时自动发放棋魂积分（25 个成就各有独立图标）；积分累计不重置，解锁进度只增不减。</p></div>`;
+  paintCanvases(sheetEls.ach);
   hideModal('ach'); showModal('ach');
 }
 function openPass() {
   const un = unlockedFor(meta.points); const lvl = un.level;
-  const nextAt = lvl * PASS_STEP;
-  sheetEls.pass.innerHTML = `<div class="cx-head"><div><p class="eyebrow" style="margin:0">累计棋魂 ${meta.points} · 每 ${PASS_STEP} 棋魂升 1 级 · 不重置</p><h2>佣兵通行证 Lv.${lvl} / ${PASS_REWARDS.length}</h2></div><div class="t-passbar" style="width:170px;margin-left:10px"><div class="lbl"><span>${lvl >= PASS_REWARDS.length ? '已满级' : `Lv.${lvl} → Lv.${lvl + 1}`}</span><span>${lvl >= PASS_REWARDS.length ? '' : `${meta.points - (lvl - 1) * PASS_STEP}/${PASS_STEP}`}</span></div><div class="bar"><i style="width:${lvl >= PASS_REWARDS.length ? 100 : Math.min(100, (meta.points - (lvl - 1) * PASS_STEP) / PASS_STEP * 100)}%"></i></div></div><button class="close-x" data-act="close-overlay" data-modal="pass" type="button" aria-label="关闭">×</button></div><div class="cx-body scroll"><div class="pass-grid">${PASS_REWARDS.map((r) => { const st = r.level <= lvl ? 'done' : r.level === lvl + 1 ? 'cur' : ''; return `<div class="pass-item ${st}"><span class="lv">${r.level}</span><div><b>${rewardLabel(r)}</b><span>${r.level <= lvl ? '已解锁' : `需 ${r.pts} 棋魂`}</span></div></div>`; }).join('')}</div><p class="fine">已解锁棋手 ${un.tacticians.length}/5 · 棋盘 ${un.boards.length}/3 · 表情 ${un.emotes.length}/11 · 称号 ${un.titles.length}/7。棋手与棋盘在标题页切换。</p></div>`;
+  const rewardIcon = (r) => {
+    if (r.kind === 'tactician') return `<canvas data-glyph="star" data-color="#fff" data-bg="${TACTICIANS[r.id].color}" data-size="15"></canvas>`;
+    if (r.kind === 'board') return `<canvas data-glyph="gem" data-color="#fff" data-bg="${BOARDS[r.id].accent}" data-size="15"></canvas>`;
+    if (r.kind === 'emote') return `<span class="pr-emote">${EMOTES[r.id].glyph}</span>`;
+    return `<canvas data-glyph="crown" data-color="#fff" data-bg="#c78a10" data-size="15"></canvas>`;
+  };
+  sheetEls.pass.innerHTML = `<div class="cx-head"><div><p class="eyebrow" style="margin:0">累计棋魂 ${meta.points} · 每 ${PASS_STEP} 棋魂升 1 级 · 不重置</p><h2>佣兵通行证 Lv.${lvl} / ${PASS_REWARDS.length}</h2></div><div class="t-passbar" style="width:170px;margin-left:10px"><div class="lbl"><span>${lvl >= PASS_REWARDS.length ? '已满级' : `Lv.${lvl} → Lv.${lvl + 1}`}</span><span>${lvl >= PASS_REWARDS.length ? '' : `${meta.points - (lvl - 1) * PASS_STEP}/${PASS_STEP}`}</span></div><div class="bar"><i style="width:${lvl >= PASS_REWARDS.length ? 100 : Math.min(100, (meta.points - (lvl - 1) * PASS_STEP) / PASS_STEP * 100)}%"></i></div></div><button class="close-x" data-act="close-overlay" data-modal="pass" type="button" aria-label="关闭">×</button></div><div class="cx-body scroll"><div class="pass-grid">${PASS_REWARDS.map((r) => { const st = r.level <= lvl ? 'done' : r.level === lvl + 1 ? 'cur' : ''; return `<div class="pass-item ${st}"><span class="lv">${r.level}</span>${rewardIcon(r)}<div><b>${rewardLabel(r)}</b><span>${r.level <= lvl ? '已解锁' : `需 ${r.pts} 棋魂`}</span></div></div>`; }).join('')}</div><p class="fine">已解锁棋手 ${un.tacticians.length}/${TACTICIAN_IDS.length} · 棋盘 ${un.boards.length}/${BOARD_IDS.length} · 表情 ${un.emotes.length}/${EMOTE_IDS.length} · 称号 ${un.titles.length}/${Object.keys(TITLES).length}。棋手与棋盘在标题页切换，所有奖励累计棋魂解锁、不重置。</p></div>`;
+  paintCanvases(sheetEls.pass);
   hideModal('pass'); showModal('pass');
 }
 function openSettings() {
   saveConfirm = false;
   const L = meta.life;
+  const pt = Number(meta.settings.prepTime) || 0;
   sheetEls.settings.innerHTML = `
     <p class="eyebrow">设置与数据</p><h2 style="margin-bottom:6px">设置</h2>
     <div class="set-row"><b>音效</b><span class="sub2">WebAudio 合成音效，无外部资源</span><div class="seg"><button class="${meta.settings.sound ? 'on' : ''}" data-act="set-sound" data-v="1" type="button">开</button><button class="${meta.settings.sound ? '' : 'on'}" data-act="set-sound" data-v="0" type="button">关</button></div></div>
-    <div class="set-row"><b>默认战斗速度</b><span class="sub2">对局内还可随时切换 1× / 2× 或跳过</span><div class="seg"><button class="${speedPref === 1 ? 'on' : ''}" data-act="set-speed" data-v="1" type="button">1×</button><button class="${speedPref === 2 ? 'on' : ''}" data-act="set-speed" data-v="2" type="button">2×</button></div></div>
+    <div class="set-row"><b>默认战斗速度</b><span class="sub2">对局内还可随时切换 1× / 2× / 3× 或跳过</span><div class="seg"><button class="${speedPref === 1 ? 'on' : ''}" data-act="set-speed" data-v="1" type="button">1×</button><button class="${speedPref === 2 ? 'on' : ''}" data-act="set-speed" data-v="2" type="button">2×</button><button class="${speedPref === 3 ? 'on' : ''}" data-act="set-speed" data-v="3" type="button">3×</button></div></div>
+    <div class="set-row"><b>备战倒计时</b><span class="sub2">回合等待时长：归零自动开战（选秀/符文弹窗暂停；疾风快棋可配 12 秒）</span><div class="seg">${[[0, '不限'], [30, '30s'], [20, '20s'], [12, '12s']].map(([v, l]) => `<button class="${pt === v ? 'on' : ''}" data-act="set-preptime" data-v="${v}" type="button">${l}</button>`).join('')}</div></div>
     <div class="set-row"><b>新手引导</b><span class="sub2">首次开始对局前自动弹出；可随时重看</span><button class="btn sm" data-act="replay-guide" type="button">重新查看引导</button></div>
     <div class="set-row"><b>本地数据</b><span class="sub2">对局 ${L.games} 局 · 冠军 ${L.wins} 次 · 棋魂 ${meta.points} · 成就 ${Object.keys(meta.ach).length}/${ACHIEVEMENTS.length} · 战绩 ${meta.records.length}/10</span><button class="btn sm" data-act="reset-save" id="btn-reset" type="button">${saveConfirm ? '再点一次确认清空' : '清空存档'}</button></div>
     <p class="fine">存档写在 localStorage：<code>${SAVE_KEY}</code>（设置 / 解锁 / 战绩 / 成就）与 <code>${RUN_KEY}</code>（未完成对局，可中断续玩）。</p>
@@ -3287,13 +4124,19 @@ function openUnitDetail(id, star, items, loc) {
   const d = UNITS[id]; if (!d) return;
   const me = game ? game.players[0] : null;
   const owned1 = me ? countCopies(me, id, 1) : 0, owned2 = me ? countCopies(me, id, 2) : 0;
+  const role = UNIT_ROLES[id];
   unitDetail = { id };
   const st = me && star ? unitStats(game, me, { id, star, items: items || [] }) : null;
+  const skillVal = skillValueText(d, st, star || 1);
+  const bondMembers = d.bonds.map((b) => {
+    const members = UNIT_IDS.filter((x) => UNITS[x].bonds.includes(b)).sort((p, q) => UNITS[p].cost - UNITS[q].cost);
+    return `<div class="ud-bond-row"><b style="color:${BONDS[b].color}">${BONDS[b].name}成员</b> ${members.map((x) => { const own = me && (countCopies(me, x, 1) + countCopies(me, x, 2)) > 0; return `<span class="ub-member ${x === id ? 'self' : ''} ${own ? 'owned' : ''}">${UNITS[x].name}</span>`; }).join('')}</div>`;
+  }).join('');
   sheetEls.unit.innerHTML = `
     <button class="close-x" data-act="close-overlay" data-modal="unit" type="button" aria-label="关闭">×</button>
     <p class="eyebrow">棋子详情</p>
     <div class="unit-detail">
-      <div class="ud-left"><canvas data-unit="${id}" data-size="68" data-star="${star || 1}"></canvas><span class="cu-cost" style="font-size:9px;font-weight:800;padding:1px 7px;border-radius:999px;background:var(--gold);border:1px solid var(--ink)">${d.cost} 费</span><div class="fine">${bondNames(id)}</div></div>
+      <div class="ud-left"><canvas data-unit="${id}" data-size="68" data-star="${star || 1}"></canvas><span class="cu-cost" style="font-size:9px;font-weight:800;padding:1px 7px;border-radius:999px;background:var(--gold);border:1px solid var(--ink)">${d.cost} 费</span><div class="fine">${bondNames(id)}</div><div class="ud-role"><b>定位 · ${role.role}</b><br>${role.target}</div></div>
       <div class="grow">
         <h2 style="margin:0 0 2px">${d.name}${star ? ` <span style="font-size:12px;color:#c78a10">${'★'.repeat(star)}</span>` : ''}</h2>
         <div class="ud-grid">
@@ -3306,6 +4149,8 @@ function openUnitDetail(id, star, items, loc) {
           ${st ? `<div class="ud-stat">法强<b>${Math.round(st.sp * 100)}%</b></div><div class="ud-stat">暴击<b>${Math.round(st.crit * 100)}%</b></div><div class="ud-stat">吸血<b>${Math.round(st.ls * 100)}%</b></div>` : ''}
         </div>
         <p><b>${d.skillName}</b>（${d.jump ? '被动：开局跃至敌方后排；' : ''}法力满后施放，之后清空法力）：${d.desc}</p>
+        ${skillVal ? `<p class="ud-skillval"><b>技能数值估算</b>：${skillVal}</p>` : ''}
+        <div class="ud-bonds"><div class="ud-bond-title">羁绊成员（已拥有高亮）</div>${bondMembers}</div>
         ${items && items.length ? `<p>已装备：${items.map((it) => `${ITEMS[it].name}（${ITEMS[it].desc}）`).join('；')}</p>` : '<p class="dim">尚未装备。点右侧背包里的装备再点这个棋子即可穿戴（最多 3 件）。</p>'}
         ${me ? `<p class="dim">你的编成：1★ × ${owned1} · 2★ × ${owned2} · 3★ × ${me.stats.threeStars ? '已合成过' : '0'}（再集 2 个同名 1★ 即可升 2★）</p>` : ''}
       </div>
@@ -3332,7 +4177,9 @@ function handleAct(act, el) {
     case 'refresh': tryRefresh(); break;
     case 'xp': tryXp(); break;
     case 'fight': sfx('click'); tryFight(); break;
-    case 'speed': if (playback) { playback.speed = playback.speed === 1 ? 2 : 1; speedPref = playback.speed; meta.settings.speed = speedPref; saveMeta(); renderLeft(); sfx('click'); } break;
+    case 'gold-detail': goldDetailOpen = !goldDetailOpen; renderGoldBreak(); sfx('click'); break;
+    case 'lock-shop': { if (!game) break; const r = toggleShopLock(game); if (r.ok) { sfx(r.locked ? 'combine' : 'click'); toast(r.locked ? '已锁定商店：下回合保留这 5 张牌' : '已解锁商店：下回合正常刷新'); renderLeft(); renderShop(); saveRun(); } else toast(r.msg, 'warn'); break; }
+    case 'speed': cycleSpeed(); break;
     case 'skip': if (playback && !playback.finished) { playback.time = (playback.endAt || playback.battle.duration) + 0.02; advancePlayback(0); if (playback && !playback.finished) finishPlayback(); } break;
     case 'auto': tryAuto(); break;
     case 'emote': { const un = unlockedFor(meta.points); const eid = un.emotes.includes(meta.selected.emote) ? meta.selected.emote : un.emotes[0]; if (!eid) { toast('表情需通行证 Lv.1 解锁'); break; } emoteShow = { glyph: EMOTES[eid].glyph, t: 0, life: 1.8 }; sfx('click'); break; }
@@ -3362,7 +4209,8 @@ function handleAct(act, el) {
     case 'temote': { const un = unlockedFor(meta.points); if (un.emotes.includes(ds.id)) { meta.selected.emote = ds.id; saveMeta(); renderTitle(); sfx('click'); } break; }
     case 'start': sfx('click'); if (!meta.guide.seen) openGuide(true); else startNewGame(titleMode); break;
     case 'set-sound': meta.settings.sound = ds.v === '1'; saveMeta(); renderTopbar(); openSettings(); if (meta.settings.sound) sfx('click'); break;
-    case 'set-speed': speedPref = ds.v === '2' ? 2 : 1; meta.settings.speed = speedPref; saveMeta(); openSettings(); break;
+    case 'set-speed': { const v = Number(ds.v); speedPref = v === 3 ? 3 : v === 2 ? 2 : 1; meta.settings.speed = speedPref; saveMeta(); openSettings(); break; }
+    case 'set-preptime': { const v = Number(ds.v); meta.settings.prepTime = [0, 30, 20, 12].includes(v) ? v : 0; prepLeft = meta.settings.prepTime; saveMeta(); openSettings(); renderLeft(); break; }
     case 'replay-guide': meta.guide.seen = false; saveMeta(); hideOverlays(); openGuide(false); break;
     case 'reset-save': if (!saveConfirm) { saveConfirm = true; openSettings(); toast('再点一次「清空存档」确认：将清空设置/解锁/成就/战绩', 'warn'); } else { const sound = meta.settings.sound; meta = sanitizeMeta(null); meta.settings.sound = sound; saveMeta(); clearRun(); saveConfirm = false; openSettings(); renderTitle(); toast('存档已清空（设置已保留）'); } break;
     default: break;
@@ -3475,7 +4323,7 @@ window.addEventListener('keydown', (ev) => {
   if (k === 'r') tryRefresh();
   else if (k === 'e') tryXp();
   else if (k === ' ') { ev.preventDefault(); tryFight(); }
-  else if (k === 'f') { if (playback && !playback.finished) { playback.speed = playback.speed === 1 ? 2 : 1; speedPref = playback.speed; renderLeft(); } }
+  else if (k === 'f') { if (playback && !playback.finished) cycleSpeed(); }
   else if (k === 's') { if (playback && !playback.finished) handleAct('skip', null); }
 });
 
@@ -3483,6 +4331,16 @@ window.addEventListener('keydown', (ev) => {
 function frame(ts) {
   const dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000)); lastTs = ts;
   if (playback && !playback.finished) { advancePlayback(dt); }
+  // 备战倒计时（可调 不限/30/20/12 秒）：归零自动开战；弹窗/选秀时暂停
+  if (screen === 'game' && game && game.phase === 'prep' && meta.settings.prepTime > 0 && prepLeft > 0 && !anyBlocking() && !(playback && !playback.finished) && game.stageType !== 'draft' && !game.over) {
+    prepLeft = Math.max(0, prepLeft - dt);
+    if (prepLeft <= 0 && !game.pendingAugments) { tryFight(); }
+  }
+  if (els.prepTimer && !els.prepTimer.hidden) {
+    const txt = `⏱ ${Math.ceil(prepLeft)}s`;
+    if (els.prepTimer.textContent !== txt) els.prepTimer.textContent = txt;
+    els.prepTimer.classList.toggle('low', prepLeft <= 5);
+  }
   if (banner) { banner.t += dt; if (banner.t >= banner.life) banner = null; }
   if (emoteShow) { emoteShow.t += dt; if (emoteShow.t >= emoteShow.life) emoteShow = null; }
   drawCanvas();
@@ -3505,7 +4363,8 @@ window.__chess = {
   openDraft() { openDraftFlow(); },
   doContinue,
   skipBattle() { if (playback && !playback.finished) handleAct('skip', null); },
-  setSpeed(n) { if (playback) { playback.speed = n === 2 ? 2 : 1; speedPref = playback.speed; renderLeft(); } else { speedPref = n === 2 ? 2 : 1; } return speedPref; },
+  setSpeed(n) { const sp = n === 3 ? 3 : n === 2 ? 2 : 1; if (playback) { playback.speed = sp; speedPref = playback.speed; renderLeft(); } else { speedPref = sp; } return speedPref; },
+  toggleGoldDetail() { goldDetailOpen = !goldDetailOpen; if (game) renderLeft(); return goldDetailOpen; },
   finishBattleFast() { if (playback && !playback.finished) { playback.time = (playback.endAt || playback.battle.duration) + 0.02; advancePlayback(0); if (playback && !playback.finished) finishPlayback(); } },
   closeOverlays() { hideOverlays(); },
   openCodex, openAch, openPass, openSettings,

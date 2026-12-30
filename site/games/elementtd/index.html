@@ -769,6 +769,184 @@ h2 { font-size: 20px; letter-spacing: 0.02em; }
 #app[data-screen="battle"] #hud { gap: 4px; padding: 0 48px 0 8px; }
 #app[data-screen="battle"] .hud-pill { padding: 0 7px; }
 #app[data-screen="battle"] .hud-btn { min-width: 36px; padding: 0 7px; }
+
+/* ---------- 1.1.0：每日纪录 / 新手提示 / 强化增益 / 失败建议 / 专精图鉴 ---------- */
+.daily-row { display: flex; gap: 6px; align-items: stretch; }
+.daily-row .daily-btn { flex: 1; min-width: 0; }
+.daily-row .daily-btn > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.daily-log-btn { flex: none; min-height: 40px; padding: 0 10px; font-size: 11.5px; border-style: dashed; white-space: nowrap; }
+.daily-sheet { max-height: 86%; }
+.daily-card {
+  background: rgba(201, 137, 26, 0.08);
+  border: 1.5px solid rgba(201, 137, 26, 0.4);
+  border-radius: 12px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.daily-week { display: flex; flex-direction: column; gap: 5px; }
+.daily-row-item {
+  display: grid;
+  grid-template-columns: 82px 78px 1fr;
+  gap: 6px;
+  align-items: center;
+  padding: 7px 9px;
+  border-radius: 11px;
+  border: 1.5px solid rgba(32, 36, 42, 0.2);
+  background: var(--paper-2);
+  font-size: 11px;
+  font-weight: 700;
+}
+.daily-row-item.today { border-color: var(--gold); background: rgba(201, 137, 26, 0.1); }
+.dr-date { font-weight: 800; color: var(--ink-2); white-space: nowrap; }
+.dr-mod { color: var(--ink-3); font-size: 10px; }
+.dr-res { display: flex; flex-direction: column; gap: 1px; }
+.dr-win { color: #227544; }
+.dr-lose { color: #b33224; }
+.dr-none { color: var(--ink-3); font-weight: 600; }
+.dr-sub { font-size: 9.5px; color: var(--ink-3); font-weight: 600; }
+
+/* 战斗舞台：新手提示条 + 当前波/首领预告 chip */
+.stage-chips .chip { font-size: 9.5px; padding: 1px 6px; }
+.hint-bar {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 3px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 3px 0 9px;
+  border-radius: 9px;
+  border: 1.3px solid rgba(201, 137, 26, 0.75);
+  background: rgba(251, 249, 243, 0.94);
+  color: var(--ink-2);
+  pointer-events: none;
+}
+#app[data-skin="neon"] .hint-bar { background: rgba(35, 41, 56, 0.94); }
+.hint-bar span { flex: 1; min-width: 0; font-size: 10px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hint-bar button {
+  flex: none;
+  pointer-events: auto;
+  height: 19px;
+  padding: 0 7px;
+  border-radius: 7px;
+  border: 1.2px solid var(--ink);
+  background: var(--paper-2);
+  font-size: 9.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+/* 波次预告：图标 + 一句话意图 chips */
+.wave-head { display: flex; align-items: center; gap: 4px; min-width: 0; height: 20px; }
+.wave-preview {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+  text-overflow: clip;
+  padding-bottom: 1px;
+}
+.wave-preview::-webkit-scrollbar, .up-chips::-webkit-scrollbar { display: none; }
+.pv-pre { font-size: 10px; font-weight: 800; color: var(--ink-2); flex: none; }
+.pv-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  padding: 1px 5px;
+  border-radius: 7px;
+  font-size: 9px;
+  font-weight: 800;
+  background: rgba(32, 36, 42, 0.08);
+  border: 1px solid transparent;
+}
+.pv-chip i { font-style: normal; font-size: 9.5px; }
+.pv-normal { background: rgba(77, 84, 94, 0.14); }
+.pv-fast { background: rgba(232, 164, 23, 0.18); }
+.pv-armor { background: rgba(77, 84, 94, 0.24); }
+.pv-flying { background: rgba(31, 95, 200, 0.14); color: #1a4da3; }
+.pv-tank { background: rgba(134, 87, 201, 0.14); color: #5b379e; }
+.pv-boss { background: rgba(226, 64, 47, 0.16); color: #b33224; border-color: rgba(226, 64, 47, 0.4); }
+.pv-destroyer { background: rgba(217, 58, 43, 0.12); color: #9e2a1f; }
+.pv-thief { background: rgba(201, 137, 26, 0.18); color: #8e5f0e; }
+.pv-support { background: rgba(47, 158, 91, 0.16); color: #227544; }
+.pv-splitter { background: rgba(178, 58, 140, 0.14); color: #8a2a6b; }
+.buff-btn {
+  flex: none;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 7px;
+  border: 1.3px solid var(--ink);
+  background: var(--paper-2);
+  font-size: 9px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.up-chips { overflow-x: auto; overflow-y: hidden; white-space: nowrap; justify-content: flex-start; }
+.up-chips .chip { height: 18px; line-height: 16px; }
+
+/* 强化与增益浮层 */
+.card-buffs { max-width: 356px; }
+.buffs-body { display: flex; flex-direction: column; gap: 8px; }
+.buff-sec h3 { font-size: 13px; margin: 2px 0 4px; }
+.buff-list { display: flex; flex-direction: column; gap: 5px; }
+.buff-item { display: flex; gap: 8px; align-items: flex-start; padding: 6px 7px; border: 1.4px solid rgba(32, 36, 42, 0.22); border-radius: 11px; background: var(--paper-2); }
+.buff-item canvas { width: 34px; height: 34px; flex: none; border-radius: 9px; }
+.buff-item b { font-size: 12px; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.buff-item p { font-size: 10.5px; color: var(--ink-2); font-weight: 700; margin-top: 1px; }
+.buff-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+.buff-chip { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 5px 8px; border-radius: 10px; background: rgba(201, 137, 26, 0.1); border: 1.3px solid rgba(201, 137, 26, 0.35); font-size: 10.5px; font-weight: 700; }
+.buff-chip b { color: #8e5f0e; white-space: nowrap; }
+
+/* 失败结算建议：三块不同色彩/图标的诊断 */
+.res-advice { display: flex; flex-direction: column; gap: 5px; margin: 6px 0 2px; }
+.adv-item { display: flex; gap: 7px; align-items: flex-start; padding: 6px 8px; border-radius: 10px; border-left: 3px solid; font-size: 10.5px; line-height: 1.4; }
+.adv-item b { display: block; font-size: 11px; margin-bottom: 1px; }
+.adv-item p { color: var(--ink-2); font-weight: 700; }
+.adv-ic { width: 18px; height: 18px; border-radius: 6px; flex: none; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; color: #fff; margin-top: 1px; }
+.adv-where { background: rgba(226, 64, 47, 0.08); border-color: #e2402f; }
+.adv-where .adv-ic { background: #e2402f; }
+.adv-focus { background: rgba(232, 164, 23, 0.12); border-color: #d99a17; }
+.adv-focus .adv-ic { background: #d99a17; }
+.adv-next { background: rgba(47, 158, 91, 0.1); border-color: #2f9e5b; }
+.adv-next .adv-ic { background: #2f9e5b; }
+
+/* 图鉴：塔专精/分支形态/反应计数/敌人目标 */
+.cx-branches { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+.cx-branch { display: flex; gap: 6px; align-items: flex-start; padding: 5px 6px; border-radius: 9px; background: rgba(32, 36, 42, 0.045); }
+.cx-branch canvas { width: 34px; height: 34px; flex: none; border-radius: 8px; }
+.cx-branch b { font-size: 11px; display: flex; align-items: center; gap: 4px; }
+.cx-branch p { font-size: 10px; color: var(--ink-2); line-height: 1.35; font-weight: 700; margin-top: 1px; }
+.mastery-box { margin-top: 5px; padding: 5px 7px; border-radius: 9px; background: rgba(201, 137, 26, 0.1); border: 1.2px solid rgba(201, 137, 26, 0.32); }
+.mastery-head { display: flex; justify-content: space-between; gap: 6px; align-items: baseline; font-size: 10px; }
+.mastery-head b { font-size: 11px; color: #8e5f0e; }
+.mastery-head span { font-size: 9px; color: var(--ink-3); font-weight: 700; text-align: right; }
+.mastery-bar { height: 5px; border-radius: 4px; background: rgba(32, 36, 42, 0.12); overflow: hidden; margin: 4px 0 3px; }
+.mastery-bar i { display: block; height: 100%; background: linear-gradient(90deg, #e8a417, #c9891a); border-radius: 4px; }
+.cx-combo { margin-top: 4px; padding: 4px 6px; border-radius: 8px; background: rgba(47, 158, 91, 0.09); border: 1.2px solid rgba(47, 158, 91, 0.28); font-size: 10.5px; font-weight: 700; color: var(--ink-2); }
+.cx-combo b { color: #227544; margin-right: 4px; }
+.rx-card { align-items: center; }
+.enemy-chip { font-weight: 700; }
+.chip.theme-chip { background: transparent; border: 1px solid; }
+.mastery-list { display: flex; flex-direction: column; gap: 5px; margin-top: 4px; }
+.mastery-row { display: grid; grid-template-columns: 68px 1fr; gap: 4px 8px; align-items: center; padding: 5px 8px; border-radius: 10px; border: 1.4px solid rgba(32, 36, 42, 0.2); background: var(--paper-2); font-size: 10px; font-weight: 700; }
+.mastery-row b { font-size: 11px; }
+.mastery-row span { grid-column: 1 / -1; font-size: 9.5px; color: var(--ink-3); }
+.mastery-row .mastery-bar { margin: 0; }
+canvas.ach-badge, canvas.tl-badge { width: 40px; height: 40px; flex: none; border-radius: 11px; display: block; }
+#app[data-skin="neon"] .cx-branch, #app[data-skin="neon"] .buff-item { background: var(--paper-2); }
+#app[data-skin="neon"] .pv-flying { color: #93bbff; }
+#app[data-skin="neon"] .pv-tank { color: #c4a8f0; }
+#app[data-skin="neon"] .pv-boss, #app[data-skin="neon"] .pv-destroyer { color: #ff9a8e; }
 </style>
 </head>
 <body>
@@ -787,14 +965,17 @@ h2 { font-size: 20px; letter-spacing: 0.02em; }
     <div class="home-cta">
       <button id="btn-continue" class="ghost big continue-btn" type="button" hidden>继续上次战斗</button>
       <button id="btn-next" class="primary big" type="button">开始冒险</button>
-      <button id="btn-daily-home" class="ghost daily-btn" type="button"></button>
+      <div class="daily-row">
+        <button id="btn-daily-home" class="ghost daily-btn" type="button"></button>
+        <button id="btn-daily-log" class="ghost daily-log-btn" type="button" aria-label="每日挑战纪录">纪录</button>
+      </div>
     </div>
     <nav class="home-grid" aria-label="主菜单">
       <button class="tile" data-go="levels" type="button"><b>关卡</b><span id="tile-levels">3 章 · 30 关</span></button>
       <button class="tile" data-go="endless" type="button"><b>无尽塔</b><span id="tile-endless">最佳 0 波</span></button>
-      <button class="tile" data-go="research" type="button"><b>研究</b><span id="tile-research">14 项天赋</span></button>
-      <button class="tile" data-go="codex" type="button"><b>图鉴</b><span id="tile-codex">0/34 收录</span></button>
-      <button class="tile" data-go="ach" type="button"><b>成就</b><span id="tile-ach">0/19 达成</span></button>
+      <button class="tile" data-go="research" type="button"><b>研究</b><span id="tile-research">18 项天赋</span></button>
+      <button class="tile" data-go="codex" type="button"><b>图鉴</b><span id="tile-codex">0/23 收录</span></button>
+      <button class="tile" data-go="ach" type="button"><b>成就</b><span id="tile-ach">0/25 达成</span></button>
       <button class="tile" data-go="guide" type="button"><b>玩法指引</b><span>30 秒上手</span></button>
     </nav>
     <p class="fine center">进度自动保存在本机 · 无内购 · 无联网 · 离线可玩</p>
@@ -827,9 +1008,15 @@ h2 { font-size: 20px; letter-spacing: 0.02em; }
       <div class="stage-chips">
         <span id="chip-title" class="chip"></span>
         <span id="chip-twist" class="chip accent" hidden></span>
+        <span id="chip-enemies" class="chip blue"></span>
+        <span id="chip-boss" class="chip accent" hidden></span>
         <span id="chip-od" class="chip gold" hidden>元素涌动</span>
       </div>
       <div id="wave-toast" class="wave-toast" hidden></div>
+      <div id="hint-bar" class="hint-bar" hidden>
+        <span id="hint-text"></span>
+        <button id="hint-cheat" type="button">反应小抄</button>
+      </div>
     </div>
     <footer id="panel">
       <div id="skill-row" class="skill-row"></div>
@@ -847,7 +1034,10 @@ h2 { font-size: 20px; letter-spacing: 0.02em; }
       </div>
       <div id="wave-row" class="wave-row">
         <div class="wave-info">
-          <span id="wave-preview" class="wave-preview"></span>
+          <div class="wave-head">
+            <span id="wave-preview" class="wave-preview"></span>
+            <button id="btn-buffs" class="buff-btn" type="button">强化 0 · 增益</button>
+          </div>
           <div id="up-chips" class="up-chips"></div>
         </div>
         <button id="btn-wave" class="primary wave-btn" type="button">开始第 1 波</button>
@@ -872,6 +1062,7 @@ h2 { font-size: 20px; letter-spacing: 0.02em; }
         <h2 id="res-title">胜利</h2>
         <div id="res-stars" class="res-stars"></div>
         <p id="res-sub" class="sub center"></p>
+        <div id="res-advice" class="res-advice" hidden></div>
         <div id="res-grid" class="res-grid"></div>
         <div id="res-rewards" class="res-rewards"></div>
         <div class="actions">
@@ -891,6 +1082,7 @@ h2 { font-size: 20px; letter-spacing: 0.02em; }
         <div class="actions col">
           <button id="pause-resume" class="primary" type="button">继续战斗</button>
           <button id="pause-cheat" class="ghost" type="button">元素反应小抄</button>
+          <button id="pause-hint" class="ghost" type="button">新手提示与推荐塔位：开</button>
           <button id="pause-restart" class="ghost" type="button">重新开始本局</button>
           <button id="pause-home" class="ghost" type="button">返回主页</button>
         </div>
@@ -905,7 +1097,18 @@ h2 { font-size: 20px; letter-spacing: 0.02em; }
           <button id="cheat-close" class="icon-btn" type="button" aria-label="关闭">×</button>
         </div>
         <div id="cheat-list" class="cheat-list"></div>
-        <p class="fine">火焰塔 / 毒沼塔打不到飞行单位（菱形）· 首领每 4 秒切换火/水/冰/风免疫</p>
+        <p class="fine">火焰塔 / 毒沼塔打不到飞行单位（菱形）· 首领三阶段：护盾期减伤 → 狂暴期加速 → 破防期停转免疫并增伤；破坏者会瘫痪防御塔，支援兵给友军加盾，窃贼漏掉只偷金币不扣命</p>
+      </div>
+    </div>
+
+    <!-- 本局强化与增益 -->
+    <div id="ov-buffs" class="overlay" hidden>
+      <div class="card card-buffs" role="dialog" aria-labelledby="buffs-title">
+        <div class="sheet-head">
+          <div><p class="eyebrow">本局构筑</p><h2 id="buffs-title">已选强化与当前增益</h2></div>
+          <button id="buffs-close" class="icon-btn" type="button" aria-label="关闭">×</button>
+        </div>
+        <div id="buffs-body" class="buffs-body"></div>
       </div>
     </div>
   </section>
@@ -915,7 +1118,7 @@ h2 { font-size: 20px; letter-spacing: 0.02em; }
     <header class="bar">
       <button class="icon-btn back" data-back="home" type="button" aria-label="返回主页">←</button>
       <h2>图鉴</h2>
-      <span class="bar-right" id="codex-count">0/34</span>
+      <span class="bar-right" id="codex-count">0/23 收录</span>
     </header>
     <div id="codex-tabs" class="tabs" role="tablist"></div>
     <div id="codex-list" class="codex-list"></div>
@@ -926,7 +1129,7 @@ h2 { font-size: 20px; letter-spacing: 0.02em; }
     <header class="bar">
       <button class="icon-btn back" data-back="home" type="button" aria-label="返回主页">←</button>
       <h2>成就</h2>
-      <span class="bar-right" id="ach-count">0/19</span>
+      <span class="bar-right" id="ach-count">0/25</span>
     </header>
     <div id="ach-list" class="ach-list"></div>
   </section>
@@ -980,6 +1183,17 @@ h2 { font-size: 20px; letter-spacing: 0.02em; }
     </div>
   </div>
 
+  <!-- ================= 每日挑战纪录 ================= -->
+  <div id="ov-daily" class="overlay" hidden>
+    <div class="sheet daily-sheet" role="dialog" aria-labelledby="daily-log-title">
+      <div class="sheet-head">
+        <div><p class="eyebrow">本地纪录 · 最近 7 天</p><h3 id="daily-log-title">每日挑战纪录</h3></div>
+        <button class="icon-btn" id="daily-close" type="button" aria-label="关闭">×</button>
+      </div>
+      <div id="daily-body" class="sheet-body"></div>
+    </div>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <button id="btn-sound" class="sound-btn" data-sound-toggle type="button" aria-label="静音（音效与音乐开）" title="音效与音乐开/关">🔊</button>
 </main>
@@ -991,8 +1205,8 @@ h2 { font-size: 20px; letter-spacing: 0.02em; }
 // 元素塔防 · 纯规则层（无 DOM、无 Canvas；Node 可直接测试，也可供自动玩家调用）
 // 设计坐标：竖屏 390×844；地图画布 390×486（位于顶部 HUD 下方），9×14 网格，格宽 32。
 // 一切随机都走 g.rng（mulberry32），同种子 + 同操作 → 完全一致的结果。
-// 内容：6 塔 × 3 级 × 2 分支、7 种元素反应、6 敌型、3 张地图、3 章 × 10 关、无尽、每日挑战、
-//       3 个主动技能、12+3 种局内强化、14 个天赋、18 个成就、4 套皮肤、塔/反应/敌人图鉴。
+// 内容：6 塔 × 3 级 × 2 分支、7 种元素反应、10 种目标敌型、3 章主题地图、3 章 × 10 关、无尽、每日 7 修正与纪录、
+//       3 个主动技能、12+3 种局内强化、18 个天赋、25 个成就、4 套皮肤、塔/反应/敌人图鉴、塔专精。
 
 // ---------- 常量 ----------
 const GRID = { cols: 9, rows: 14, cell: 32, offX: 51, offY: 19 };
@@ -1056,13 +1270,13 @@ const ELEMENTS = {
 
 // 七种元素反应（小抄、图鉴与逻辑共用一份说明）
 const REACTIONS = [
-  { id: 'vapor', name: '蒸发', pair: ['火', '水'], el: ['fire', 'water'], desc: '火打潮湿 / 水打灼烧：本次伤害 ×1.4，并清除该状态', tip: '先用水炮铺潮湿，再让火焰塔收尾', color: '#e2601f' },
-  { id: 'melt', name: '融化', pair: ['冰', '火'], el: ['fire', 'ice'], desc: '火打冻结目标：本次伤害 ×1.8，解冻并清除冰减速', tip: '冰晶塔把潮湿目标冻住后，火焰塔打出成吨爆发', color: '#e2402f' },
-  { id: 'freeze', name: '冻结', pair: ['水', '冰'], el: ['ice', 'water'], desc: '冰打潮湿目标：冻结 1.5 秒（完全不能移动）', tip: '水炮打湿一片，冰晶塔接上即可群体冻结', color: '#1f5fc8' },
-  { id: 'spreadburn', name: '扩散', pair: ['火', '风'], el: ['wind', 'fire'], desc: '风打灼烧目标：灼烧扩散到 2.5 格内的敌人', tip: '火焰塔点燃后，风铃塔把火势吹向整片敌群', color: '#2f9e5b' },
-  { id: 'frostburst', name: '霜爆', pair: ['冰', '风'], el: ['wind', 'ice'], desc: '风打冰缓/冻结目标：1.3 格范围 2.2 倍伤害并冻结', tip: '冰晶塔减速后，风铃塔引发范围霜爆', color: '#3aa6dc' },
-  { id: 'spreadwet', name: '潮湿扩散', pair: ['水', '风'], el: ['wind', 'water'], desc: '风打潮湿目标：潮湿扩散到 2 格内的敌人', tip: '风铃塔把潮湿吹开，为冻结与感电铺场', color: '#1f5fc8' },
-  { id: 'conduct', name: '感电', pair: ['雷', '水'], el: ['volt', 'water'], desc: '雷打潮湿目标：本次伤害 ×1.5（潮湿保留）', tip: '水炮铺场后，雷电塔的每次连锁都能感电', color: '#e8a417' },
+  { id: 'vapor', name: '蒸发', pair: ['火', '水'], el: ['fire', 'water'], desc: '火打潮湿 / 水打灼烧：本次伤害 ×1.4，并清除该状态', tip: '先用水炮铺潮湿，再让火焰塔收尾', combo: '水炮塔铺湿 → 火焰塔蒸发（或火→水）', color: '#e2601f' },
+  { id: 'melt', name: '融化', pair: ['冰', '火'], el: ['fire', 'ice'], desc: '火打冻结目标：本次伤害 ×1.8，解冻并清除冰减速', tip: '冰晶塔把潮湿目标冻住后，火焰塔打出成吨爆发', combo: '水炮塔 → 冰晶塔冻结 → 火焰塔融化', color: '#e2402f' },
+  { id: 'freeze', name: '冻结', pair: ['水', '冰'], el: ['ice', 'water'], desc: '冰打潮湿目标：冻结 1.5 秒（完全不能移动）', tip: '水炮打湿一片，冰晶塔接上即可群体冻结', combo: '水炮塔群湿 → 冰晶塔群体定身', color: '#1f5fc8' },
+  { id: 'spreadburn', name: '扩散', pair: ['火', '风'], el: ['wind', 'fire'], desc: '风打灼烧目标：灼烧扩散到 2.5 格内的敌人', tip: '火焰塔点燃后，风铃塔把火势吹向整片敌群', combo: '火焰塔点燃 → 风铃塔吹向整片敌群', color: '#2f9e5b' },
+  { id: 'frostburst', name: '霜爆', pair: ['冰', '风'], el: ['wind', 'ice'], desc: '风打冰缓/冻结目标：1.3 格范围 2.2 倍伤害并冻结', tip: '冰晶塔减速后，风铃塔引发范围霜爆', combo: '冰晶塔减速 → 风铃塔范围霜爆', color: '#3aa6dc' },
+  { id: 'spreadwet', name: '潮湿扩散', pair: ['水', '风'], el: ['wind', 'water'], desc: '风打潮湿目标：潮湿扩散到 2 格内的敌人', tip: '风铃塔把潮湿吹开，为冻结与感电铺场', combo: '水炮塔打湿 → 风铃塔把潮湿吹开', color: '#1f5fc8' },
+  { id: 'conduct', name: '感电', pair: ['雷', '水'], el: ['volt', 'water'], desc: '雷打潮湿目标：本次伤害 ×1.5（潮湿保留）', tip: '水炮铺场后，雷电塔的每次连锁都能感电', combo: '水炮塔铺湿 → 雷电塔连锁感电', color: '#e8a417' },
 ];
 
 // ---------- 塔 ----------
@@ -1078,8 +1292,8 @@ const TOWERS = {
       { dmg: 29, cd: 0.68, range: 3.1 },
     ],
     branches: {
-      blast: { name: '爆燃', tag: '范围', desc: '命中时 0.8 格小爆炸（60% 伤害），灼烧更强' },
-      meteor: { name: '陨石', tag: '爆发', desc: '每第 5 发召唤陨石：1.4 格范围 2.2 倍伤害' },
+      blast: { name: '爆燃', tag: '范围', role: '范围输出', color: '#e2402f', desc: '命中时 0.8 格小爆炸（60% 伤害），灼烧更强' },
+      meteor: { name: '陨石', tag: '爆发', role: '单体爆发', color: '#b8321f', desc: '每第 5 发召唤陨石：1.4 格范围 2.2 倍伤害' },
     },
   },
   aqua: {
@@ -1091,8 +1305,8 @@ const TOWERS = {
       { dmg: 15, cd: 0.86, range: 2.9, aoe: 1.2 },
     ],
     branches: {
-      wave: { name: '巨浪', tag: '范围', desc: '范围 1.7 格、伤害 +15%，并击退 0.25 格' },
-      acid: { name: '酸雨', tag: '持续', desc: '伤害 +15%，命中附毒 5 秒' },
+      wave: { name: '巨浪', tag: '范围', role: '范围控制', color: '#1f5fc8', desc: '范围 1.7 格、伤害 +15%，并击退 0.25 格' },
+      acid: { name: '酸雨', tag: '持续', role: '持续输出', color: '#2f9e7a', desc: '伤害 +15%，命中附毒 5 秒' },
     },
   },
   frost: {
@@ -1104,8 +1318,8 @@ const TOWERS = {
       { dmg: 13, cd: 0.78, range: 2.95 },
     ],
     branches: {
-      icicle: { name: '冰锥', tag: '单体', desc: '单发伤害 ×1.9，减速提升到 40%' },
-      cold: { name: '寒潮', tag: '范围', desc: '每次攻击命中 1.2 格内全部敌人（70% 伤害）' },
+      icicle: { name: '冰锥', tag: '单体', role: '单体控制', color: '#3aa6dc', desc: '单发伤害 ×1.9，减速提升到 40%' },
+      cold: { name: '寒潮', tag: '范围', role: '范围控制', color: '#7c9fe8', desc: '每次攻击命中 1.2 格内全部敌人（70% 伤害）' },
     },
   },
   gale: {
@@ -1117,8 +1331,8 @@ const TOWERS = {
       { dmg: 10, cd: 0.78, range: 3.1, kb: 0.5 },
     ],
     branches: {
-      tornado: { name: '龙卷', tag: '控制', desc: '伤害 ×1.4，击退提升到 0.9 格' },
-      gust: { name: '狂风', tag: '多重', desc: '同时攻击 3 个目标，攻速 +33%' },
+      tornado: { name: '龙卷', tag: '控制', role: '击退控制', color: '#2f9e5b', desc: '伤害 ×1.4，击退提升到 0.9 格' },
+      gust: { name: '狂风', tag: '多重', role: '多重输出', color: '#1f8f6b', desc: '同时攻击 3 个目标，攻速 +33%' },
     },
   },
   volt: {
@@ -1130,8 +1344,8 @@ const TOWERS = {
       { dmg: 21, cd: 0.95, range: 3.2, chain: 3 },
     ],
     branches: {
-      storm: { name: '雷暴', tag: '爆发', desc: '每第 4 发落雷：1.5 格范围 2 倍伤害' },
-      chainp: { name: '链式', tag: '连锁', desc: '连锁目标 +3（共 6），伤害 +15%' },
+      storm: { name: '雷暴', tag: '爆发', role: '范围爆发', color: '#e8a417', desc: '每第 4 发落雷：1.5 格范围 2 倍伤害' },
+      chainp: { name: '链式', tag: '连锁', role: '连锁输出', color: '#d97a12', desc: '连锁目标 +3（共 6），伤害 +15%' },
     },
   },
   venom: {
@@ -1143,8 +1357,8 @@ const TOWERS = {
       { dmg: 10, cd: 0.86, range: 3.1, slow: POISON_SLOW },
     ],
     branches: {
-      contagion: { name: '蔓延', tag: '瘟疫', desc: '中毒敌人死亡时把毒扩散给 1.6 格内敌人' },
-      thorns: { name: '荆棘', tag: '剧毒', desc: '毒伤 ×2，减速提升到 25%' },
+      contagion: { name: '蔓延', tag: '瘟疫', role: '传染持续', color: '#8657c9', desc: '中毒敌人死亡时把毒扩散给 1.6 格内敌人' },
+      thorns: { name: '荆棘', tag: '剧毒', role: '剧毒辅助', color: '#b23a8c', desc: '毒伤 ×2，减速提升到 25%' },
     },
   },
 };
@@ -1154,14 +1368,18 @@ function towerBranchList(type) {
 }
 
 // ---------- 敌人 ----------
-const ENEMY_IDS = ['normal', 'fast', 'armor', 'flying', 'tank', 'boss'];
+const ENEMY_IDS = ['normal', 'fast', 'armor', 'flying', 'tank', 'boss', 'destroyer', 'thief', 'support', 'splitter'];
 const ENEMIES = {
-  normal: { id: 'normal', name: '普通', shape: 'circle', hpMul: 1, speed: 48, armor: 0, gold: 3, air: false, desc: '圆：均衡的基础单位' },
-  fast: { id: 'fast', name: '快速', shape: 'triangle', hpMul: 0.62, speed: 70, armor: 0, gold: 3, air: false, desc: '三角：血薄但跑得飞快' },
-  armor: { id: 'armor', name: '护甲', shape: 'square', hpMul: 1.15, speed: 42, armor: 2, gold: 4, air: false, desc: '方：2 点护甲，每次直接伤害 −4' },
-  flying: { id: 'flying', name: '飞行', shape: 'diamond', hpMul: 0.8, speed: 60, armor: 0, gold: 4, air: true, desc: '菱形：只吃水/冰/风/雷的攻击' },
-  tank: { id: 'tank', name: '肉盾', shape: 'hex', hpMul: 2.8, speed: 34, armor: 1, gold: 6, air: false, desc: '六边：血厚移速慢' },
-  boss: { id: 'boss', name: '首领', shape: 'star', hpMul: 1, speed: 30, armor: 2, gold: 40, air: false, boss: true, desc: '星形：每 4 秒切换元素免疫（火/水/冰/风）' },
+  normal: { id: 'normal', name: '普通', shape: 'circle', hpMul: 1, speed: 48, armor: 0, gold: 3, air: false, icon: '●', role: '直冲核心', intent: '沿道路直冲能量核心，数量多', desc: '圆：均衡的基础单位，直冲核心' },
+  fast: { id: 'fast', name: '快速', shape: 'triangle', hpMul: 0.62, speed: 70, armor: 0, gold: 3, air: false, icon: '▲', role: '间歇冲锋', intent: '周期性加速冲锋，血薄但跑得飞快', desc: '三角：每 3 秒短暂冲锋加速，血薄' },
+  armor: { id: 'armor', name: '护甲', shape: 'square', hpMul: 1.15, speed: 42, armor: 2, gold: 4, air: false, icon: '■', role: '护甲减伤', intent: '高护甲减伤，需要高倍率反应或持续伤害', desc: '方：2 点护甲，每次直接伤害 −4' },
+  flying: { id: 'flying', name: '飞行', shape: 'diamond', hpMul: 0.8, speed: 60, armor: 0, gold: 4, air: true, icon: '◆', role: '空中绕行', intent: '在空中绕行推进，只吃水/冰/风/雷', desc: '菱形：空中绕行，只吃水/冰/风/雷的攻击' },
+  tank: { id: 'tank', name: '肉盾', shape: 'hex', hpMul: 2.8, speed: 34, armor: 1, gold: 6, air: false, icon: '⬢', role: '厚血抗线', intent: '血厚移速慢，替后排挡伤害', desc: '六边：血厚移速慢的抗线单位' },
+  boss: { id: 'boss', name: '首领', shape: 'star', hpMul: 1, speed: 30, armor: 2, gold: 40, air: false, boss: true, icon: '★', role: '三阶段首领', intent: '护盾期→狂暴期→破防期，轮换元素免疫；破防后爆发', desc: '星形：三阶段首领，护盾→狂暴→破防并轮换元素免疫' },
+  destroyer: { id: 'destroyer', name: '破坏者', shape: 'pentagon', hpMul: 0.9, speed: 44, armor: 1, gold: 5, air: false, icon: '⬟', role: '拆塔干扰', intent: '靠近高台会短暂瘫痪防御塔，优先击杀', desc: '五边：靠近高台会干扰/瘫痪防御塔 2 秒' },
+  thief: { id: 'thief', name: '窃贼', shape: 'kite', hpMul: 0.55, speed: 76, armor: 0, gold: 2, air: false, icon: '◈', role: '偷金币', intent: '突破防线会偷走金币并逃跑（不扣生命）', desc: '风筝形：漏掉会偷走金币并逃跑，不扣生命' },
+  support: { id: 'support', name: '支援兵', shape: 'cross', hpMul: 0.9, speed: 38, armor: 0, gold: 5, air: false, icon: '✚', role: '护盾治疗', intent: '每 3 秒为周围友军加盾并回复生命', desc: '十字：为周围友军加盾与回复，优先击杀' },
+  splitter: { id: 'splitter', name: '母体', shape: 'amoeba', hpMul: 1.15, speed: 36, armor: 0, gold: 6, air: false, icon: '◉', role: '死亡分裂', intent: '被击杀时分裂出 2 只幼体继续推进', desc: '双叶：死亡时分裂出 2 只幼体' },
 };
 
 // 关卡后段加压：frac 为波次进度（0→1），lateMul 为终波额外倍率
@@ -1202,45 +1420,59 @@ const WAVES_12 = [
   [
     { type: 'normal', count: 9, gap: 1.0, delay: 0 },
     { type: 'fast', count: 3, gap: 0.7, delay: 5 },
+    { type: 'thief', count: 1, gap: 1.0, delay: 4.5 },
   ],
   [
     { type: 'normal', count: 9, gap: 0.95, delay: 0 },
     { type: 'fast', count: 5, gap: 0.6, delay: 4 },
+    { type: 'destroyer', count: 1, gap: 1, delay: 5 },
   ],
   [
     { type: 'fast', count: 9, gap: 0.7, delay: 0 },
     { type: 'armor', count: 4, gap: 1.3, delay: 3 },
     { type: 'normal', count: 4, gap: 1.0, delay: 5 },
+    { type: 'support', count: 1, gap: 1, delay: 4 },
+    { type: 'thief', count: 1, gap: 1.0, delay: 6 },
   ],
   [
     { type: 'armor', count: 6, gap: 1.2, delay: 0 },
     { type: 'normal', count: 6, gap: 0.9, delay: 2 },
     { type: 'fast', count: 4, gap: 0.6, delay: 6 },
+    { type: 'splitter', count: 1, gap: 1, delay: 4 },
+    { type: 'destroyer', count: 1, gap: 1, delay: 6 },
   ],
   [
     { type: 'boss', count: 1, gap: 1, delay: 3 },
     { type: 'normal', count: 8, gap: 1.0, delay: 1 },
     { type: 'fast', count: 4, gap: 0.6, delay: 6 },
+    { type: 'support', count: 1, gap: 1, delay: 4 },
   ],
   [
     { type: 'flying', count: 10, gap: 0.85, delay: 0 },
     { type: 'normal', count: 6, gap: 1.0, delay: 4 },
+    { type: 'thief', count: 1, gap: 1.0, delay: 5 },
   ],
   [
     { type: 'flying', count: 8, gap: 0.8, delay: 0 },
     { type: 'fast', count: 6, gap: 0.7, delay: 3 },
     { type: 'armor', count: 4, gap: 1.1, delay: 5 },
+    { type: 'destroyer', count: 1, gap: 1, delay: 4 },
+    { type: 'splitter', count: 1, gap: 1, delay: 6 },
   ],
   [
     { type: 'tank', count: 4, gap: 2.2, delay: 0 },
     { type: 'flying', count: 6, gap: 0.8, delay: 2 },
     { type: 'normal', count: 6, gap: 0.8, delay: 4 },
+    { type: 'support', count: 1, gap: 1, delay: 5 },
   ],
   [
     { type: 'fast', count: 10, gap: 0.6, delay: 0 },
     { type: 'armor', count: 6, gap: 1.0, delay: 2 },
     { type: 'tank', count: 2, gap: 2.5, delay: 4 },
     { type: 'flying', count: 6, gap: 0.8, delay: 5 },
+    { type: 'thief', count: 1, gap: 1.0, delay: 2 },
+    { type: 'destroyer', count: 1, gap: 1, delay: 6 },
+    { type: 'splitter', count: 1, gap: 1, delay: 7 },
   ],
   [
     { type: 'normal', count: 8, gap: 0.8, delay: 0 },
@@ -1248,6 +1480,8 @@ const WAVES_12 = [
     { type: 'flying', count: 6, gap: 0.8, delay: 3 },
     { type: 'tank', count: 3, gap: 2.0, delay: 4 },
     { type: 'armor', count: 5, gap: 0.9, delay: 6 },
+    { type: 'support', count: 1, gap: 1, delay: 5 },
+    { type: 'destroyer', count: 1, gap: 1, delay: 6 },
   ],
   [
     { type: 'boss', count: 1, gap: 1, delay: 4 },
@@ -1255,6 +1489,9 @@ const WAVES_12 = [
     { type: 'flying', count: 8, gap: 0.8, delay: 3 },
     { type: 'tank', count: 3, gap: 2.0, delay: 5 },
     { type: 'fast', count: 8, gap: 0.5, delay: 6 },
+    { type: 'splitter', count: 1, gap: 1, delay: 3 },
+    { type: 'support', count: 1, gap: 1, delay: 5 },
+    { type: 'destroyer', count: 1, gap: 1, delay: 6 },
   ],
 ];
 
@@ -1263,34 +1500,42 @@ const WAVES_10 = [
   [
     { type: 'normal', count: 8, gap: 1.0, delay: 0 },
     { type: 'fast', count: 4, gap: 0.65, delay: 4 },
+    { type: 'thief', count: 1, gap: 1.0, delay: 4.5 },
   ],
   [
     { type: 'fast', count: 8, gap: 0.7, delay: 0 },
     { type: 'armor', count: 4, gap: 1.2, delay: 3 },
+    { type: 'destroyer', count: 1, gap: 1, delay: 5 },
   ],
   [
     { type: 'armor', count: 6, gap: 1.15, delay: 0 },
     { type: 'normal', count: 6, gap: 0.9, delay: 2 },
     { type: 'fast', count: 4, gap: 0.6, delay: 6 },
+    { type: 'support', count: 1, gap: 1, delay: 4 },
   ],
   [
     { type: 'boss', count: 1, gap: 1, delay: 3 },
     { type: 'normal', count: 8, gap: 1.0, delay: 1 },
     { type: 'fast', count: 4, gap: 0.6, delay: 6 },
+    { type: 'support', count: 1, gap: 1, delay: 4 },
   ],
   [
     { type: 'flying', count: 10, gap: 0.85, delay: 0 },
     { type: 'normal', count: 5, gap: 1.0, delay: 4 },
+    { type: 'thief', count: 1, gap: 1.0, delay: 5 },
   ],
   [
     { type: 'tank', count: 3, gap: 2.2, delay: 0 },
     { type: 'flying', count: 6, gap: 0.8, delay: 2 },
     { type: 'fast', count: 4, gap: 0.6, delay: 4 },
+    { type: 'destroyer', count: 1, gap: 1, delay: 5 },
   ],
   [
     { type: 'fast', count: 10, gap: 0.6, delay: 0 },
     { type: 'armor', count: 6, gap: 1.0, delay: 2 },
     { type: 'flying', count: 4, gap: 0.8, delay: 5 },
+    { type: 'support', count: 1, gap: 1, delay: 4 },
+    { type: 'splitter', count: 1, gap: 1, delay: 6 },
   ],
   [
     { type: 'normal', count: 8, gap: 0.8, delay: 0 },
@@ -1298,6 +1543,8 @@ const WAVES_10 = [
     { type: 'flying', count: 6, gap: 0.8, delay: 3 },
     { type: 'tank', count: 3, gap: 2.0, delay: 4 },
     { type: 'armor', count: 4, gap: 0.9, delay: 6 },
+    { type: 'thief', count: 1, gap: 1.0, delay: 5 },
+    { type: 'destroyer', count: 1, gap: 1, delay: 6 },
   ],
   [
     { type: 'boss', count: 1, gap: 1, delay: 4 },
@@ -1305,6 +1552,9 @@ const WAVES_10 = [
     { type: 'flying', count: 8, gap: 0.8, delay: 3 },
     { type: 'tank', count: 3, gap: 2.0, delay: 5 },
     { type: 'fast', count: 7, gap: 0.55, delay: 6 },
+    { type: 'splitter', count: 1, gap: 1, delay: 4 },
+    { type: 'support', count: 1, gap: 1, delay: 5 },
+    { type: 'destroyer', count: 1, gap: 1, delay: 6 },
   ],
 ];
 
@@ -1313,30 +1563,38 @@ const WAVES_8 = [
   [
     { type: 'normal', count: 8, gap: 1.0, delay: 0 },
     { type: 'fast', count: 4, gap: 0.7, delay: 4 },
+    { type: 'thief', count: 1, gap: 1.0, delay: 4.5 },
   ],
   [
     { type: 'fast', count: 8, gap: 0.7, delay: 0 },
     { type: 'armor', count: 4, gap: 1.25, delay: 3 },
+    { type: 'destroyer', count: 1, gap: 1, delay: 5 },
   ],
   [
     { type: 'armor', count: 6, gap: 1.2, delay: 0 },
     { type: 'normal', count: 5, gap: 0.95, delay: 2 },
     { type: 'flying', count: 4, gap: 0.85, delay: 5 },
+    { type: 'support', count: 1, gap: 1, delay: 4 },
   ],
   [
     { type: 'flying', count: 9, gap: 0.85, delay: 0 },
     { type: 'fast', count: 4, gap: 0.65, delay: 4 },
+    { type: 'thief', count: 1, gap: 1.0, delay: 4 },
+    { type: 'splitter', count: 1, gap: 1, delay: 5 },
   ],
   [
     { type: 'tank', count: 3, gap: 2.3, delay: 0 },
     { type: 'flying', count: 6, gap: 0.8, delay: 2 },
     { type: 'normal', count: 5, gap: 0.9, delay: 4 },
+    { type: 'destroyer', count: 1, gap: 1, delay: 4 },
   ],
   [
     { type: 'fast', count: 10, gap: 0.6, delay: 0 },
     { type: 'armor', count: 5, gap: 1.05, delay: 2 },
     { type: 'tank', count: 2, gap: 2.5, delay: 4 },
     { type: 'flying', count: 5, gap: 0.8, delay: 5 },
+    { type: 'support', count: 1, gap: 1, delay: 4 },
+    { type: 'splitter', count: 1, gap: 1, delay: 5 },
   ],
   [
     { type: 'boss', count: 1, gap: 1, delay: 4 },
@@ -1344,6 +1602,9 @@ const WAVES_8 = [
     { type: 'flying', count: 7, gap: 0.8, delay: 3 },
     { type: 'tank', count: 2, gap: 2.2, delay: 5 },
     { type: 'fast', count: 7, gap: 0.55, delay: 6 },
+    { type: 'splitter', count: 1, gap: 1, delay: 3 },
+    { type: 'destroyer', count: 1, gap: 1, delay: 5 },
+    { type: 'support', count: 1, gap: 1, delay: 6 },
   ],
 ];
 
@@ -1510,9 +1771,33 @@ function dist2(ax, ay, bx, by) {
 
 // ---------- 章节与关卡 ----------
 const CHAPTERS = [
-  { id: 1, name: '余烬平原', sub: '学会元素反应', tag: '新兵', color: '#2f9e5b' },
-  { id: 2, name: '霜风峡谷', sub: '护甲、飞行与混编', tag: '老练', color: '#1f5fc8' },
-  { id: 3, name: '熔核王座', sub: '双重首领与极限波次', tag: '大师', color: '#e2402f' },
+  {
+    id: 1, name: '余烬平原', sub: '学会元素反应', tag: '新兵', color: '#2f9e5b',
+    theme: {
+      id: 'plains', name: '麦田余烬', bg: '#e9ecd8', grid: 'rgba(54,78,44,0.10)', road: '#cdb98f', roadEdge: '#8f7a4d',
+      accent: '#d98b2b', motif: 'grass', pathStyle: 'cobble', inkOnMap: '#3d4a35',
+      enemies: ['normal', 'fast', 'armor', 'flying'],
+      summary: '普通/快速为主，逐步加入护甲与飞行；单首领压轴，适合练习元素反应',
+    },
+  },
+  {
+    id: 2, name: '霜风峡谷', sub: '护甲、飞行与混编', tag: '老练', color: '#1f5fc8',
+    theme: {
+      id: 'frost', name: '冰蓝霜谷', bg: '#dce9f2', grid: 'rgba(31,95,160,0.11)', road: '#b4cde0', roadEdge: '#6b93b4',
+      accent: '#3aa6dc', motif: 'snow', pathStyle: 'icecrack', inkOnMap: '#274a66',
+      enemies: ['flying', 'tank', 'armor', 'fast'],
+      summary: '飞行与肉盾明显增多，混编护甲怪；12 波关双首领，考验对空与减速',
+    },
+  },
+  {
+    id: 3, name: '熔核王座', sub: '双重首领与极限波次', tag: '大师', color: '#e2402f',
+    theme: {
+      id: 'core', name: '熔岩黑曜', bg: '#332a30', grid: 'rgba(255,196,140,0.10)', road: '#5a332d', roadEdge: '#e2601f',
+      accent: '#ff8a3d', motif: 'ember', pathStyle: 'lava', inkOnMap: '#ffe2c4',
+      enemies: ['boss', 'tank', 'armor', 'horde'],
+      summary: '全 12 波高压：兽潮、双首领与狂暴词条轮番上阵，需要满级分支与技能配合',
+    },
+  },
 ];
 
 const TWISTS = {
@@ -1535,36 +1820,36 @@ const LEVELS = [
   // 第一章 · 余烬平原（简单：高通过率，教元素反应）
   { id: '1-1', chapter: 1, index: 1, name: '初次布防', map: 0, waves: 8, hp: 0.55, late: 1.0, twist: null, tip: '放两座火焰塔就能应付前几波' },
   { id: '1-2', chapter: 1, index: 2, name: '岔路来客', map: 1, waves: 8, hp: 0.6, late: 1.0, twist: null, tip: '水炮 + 冰晶：打湿后冻结，给塔争取输出时间' },
-  { id: '1-3', chapter: 1, index: 3, name: '快风过境', map: 2, waves: 8, hp: 0.65, late: 1.0, twist: 'swift', tip: '快速怪血薄跑得快，风铃塔能击退它们' },
-  { id: '1-4', chapter: 1, index: 4, name: '铁皮前锋', map: 0, waves: 8, hp: 0.7, late: 1.5, twist: 'armored', tip: '护甲方块每次受到的直接伤害 −4，用反应倍率破甲' },
-  { id: '1-5', chapter: 1, index: 5, name: '潮汐回廊', map: 1, waves: 10, hp: 0.75, late: 3.2, twist: null, tip: '潮湿的敌人被雷击会感电，伤害 ×1.5' },
-  { id: '1-6', chapter: 1, index: 6, name: '空袭警报', map: 2, waves: 10, hp: 0.8, late: 3.6, twist: 'sky', tip: '飞行单位只吃水/冰/风/雷，火焰与毒沼打不到' },
-  { id: '1-7', chapter: 1, index: 7, name: '虫潮', map: 0, waves: 10, hp: 0.8, late: 3.0, twist: 'swarm', tip: '数量多时，扩散灼烧与霜爆最有效' },
-  { id: '1-8', chapter: 1, index: 8, name: '巨兽脚步', map: 1, waves: 10, hp: 0.85, late: 3.4, twist: 'giant', tip: '肉盾血厚，毒沼的持续伤害与减速很划算' },
-  { id: '1-9', chapter: 1, index: 9, name: '双重奏', map: 2, waves: 12, hp: 0.85, late: 4.3, twist: null, tip: '首领每 4 秒切换元素免疫，别只造一种塔' },
-  { id: '1-10', chapter: 1, index: 10, name: '平原之主', map: 0, waves: 12, hp: 0.9, late: 3.6, twist: 'elite', tip: '精英首领更硬：提前把主力塔升到 3 级分支' },
+  { id: '1-3', chapter: 1, index: 3, name: '快风过境', map: 2, waves: 8, hp: 0.64, late: 0.9, twist: 'swift', tip: '快速怪血薄跑得快，风铃塔能击退它们' },
+  { id: '1-4', chapter: 1, index: 4, name: '铁皮前锋', map: 0, waves: 8, hp: 0.70, late: 1.4, twist: 'armored', tip: '护甲方块每次受到的直接伤害 −4，用反应倍率破甲' },
+  { id: '1-5', chapter: 1, index: 5, name: '潮汐回廊', map: 1, waves: 10, hp: 0.72, late: 2.7, twist: null, tip: '潮湿的敌人被雷击会感电，伤害 ×1.5' },
+  { id: '1-6', chapter: 1, index: 6, name: '空袭警报', map: 2, waves: 10, hp: 0.78, late: 3.2, twist: 'sky', tip: '飞行单位只吃水/冰/风/雷，火焰与毒沼打不到' },
+  { id: '1-7', chapter: 1, index: 7, name: '虫潮', map: 0, waves: 10, hp: 0.79, late: 2.9, twist: 'swarm', tip: '数量多时，扩散灼烧与霜爆最有效' },
+  { id: '1-8', chapter: 1, index: 8, name: '巨兽脚步', map: 1, waves: 10, hp: 0.81, late: 2.8, twist: 'giant', tip: '肉盾血厚，毒沼的持续伤害与减速很划算' },
+  { id: '1-9', chapter: 1, index: 9, name: '双重奏', map: 2, waves: 12, hp: 0.85, late: 4.1, twist: null, tip: '首领每 4 秒切换元素免疫，别只造一种塔' },
+  { id: '1-10', chapter: 1, index: 10, name: '平原之主', map: 0, waves: 12, hp: 0.84, late: 3.6, twist: 'elite', tip: '精英首领更硬：提前把主力塔升到 3 级分支' },
   // 第二章 · 霜风峡谷（中等）
-  { id: '2-1', chapter: 2, index: 1, name: '峡谷入口', map: 1, waves: 10, hp: 0.85, late: 2.4, twist: 'swift', tip: '善用主动技能：天降火雨清群、冰封时停救场' },
-  { id: '2-2', chapter: 2, index: 2, name: '浮空石林', map: 2, waves: 10, hp: 0.85, late: 5.2, twist: 'sky', tip: '对空塔不够时，提前在拐角布置水炮与雷电' },
-  { id: '2-3', chapter: 2, index: 3, name: '铁壁哨站', map: 0, waves: 10, hp: 0.9, late: 4.3, twist: 'armored', tip: '护甲怪用灼烧、毒与高倍率反应来磨' },
-  { id: '2-4', chapter: 2, index: 4, name: '凛风渡口', map: 1, waves: 10, hp: 0.9, late: 3.0, twist: 'fury', tip: '移速快的敌人更难留人，风铃塔的击退很关键' },
-  { id: '2-5', chapter: 2, index: 5, name: '巨像风暴', map: 2, waves: 10, hp: 0.9, late: 7.8, twist: 'giant', tip: '肉盾与首领血量 +30%，毒沼与融化是答案' },
-  { id: '2-6', chapter: 2, index: 6, name: '古矿深处', map: 0, waves: 10, hp: 0.9, late: 2.3, twist: 'rich', tip: '富矿关开局多 40 金：早升级比铺满 1 级塔更强' },
-  { id: '2-7', chapter: 2, index: 7, name: '兽群走廊', map: 1, waves: 12, hp: 0.95, late: 4.4, twist: 'horde', tip: '范围伤害与元素反应是清群的核心' },
-  { id: '2-8', chapter: 2, index: 8, name: '巨影追踪', map: 2, waves: 12, hp: 0.95, late: 7.7, twist: 'giant', tip: '第十二波的首领很硬，留好冰封时停' },
-  { id: '2-9', chapter: 2, index: 9, name: '双首领试炼', map: 0, waves: 12, hp: 1.0, late: 6.6, twist: 'elite', tip: '保留冰封时停给第二个首领' },
-  { id: '2-10', chapter: 2, index: 10, name: '峡谷守卫', map: 1, waves: 12, hp: 1.0, late: 7.9, twist: 'giant', tip: '终关首领很硬：把主力塔全部升到 3 级' },
+  { id: '2-1', chapter: 2, index: 1, name: '峡谷入口', map: 1, waves: 10, hp: 0.82, late: 1.9, twist: 'swift', tip: '善用主动技能：天降火雨清群、冰封时停救场' },
+  { id: '2-2', chapter: 2, index: 2, name: '浮空石林', map: 2, waves: 10, hp: 0.82, late: 4.4, twist: 'sky', tip: '对空塔不够时，提前在拐角布置水炮与雷电' },
+  { id: '2-3', chapter: 2, index: 3, name: '铁壁哨站', map: 0, waves: 10, hp: 0.85, late: 3.2, twist: 'armored', tip: '护甲怪用灼烧、毒与高倍率反应来磨' },
+  { id: '2-4', chapter: 2, index: 4, name: '凛风渡口', map: 1, waves: 10, hp: 0.84, late: 2.2, twist: 'fury', tip: '移速快的敌人更难留人，风铃塔的击退很关键' },
+  { id: '2-5', chapter: 2, index: 5, name: '巨像风暴', map: 2, waves: 10, hp: 0.82, late: 4.8, twist: 'giant', tip: '肉盾与首领血量 +30%，毒沼与融化是答案' },
+  { id: '2-6', chapter: 2, index: 6, name: '古矿深处', map: 0, waves: 10, hp: 0.92, late: 2.6, twist: 'rich', tip: '富矿关开局多 40 金：早升级比铺满 1 级塔更强' },
+  { id: '2-7', chapter: 2, index: 7, name: '兽群走廊', map: 1, waves: 12, hp: 0.90, late: 3.8, twist: 'horde', tip: '范围伤害与元素反应是清群的核心' },
+  { id: '2-8', chapter: 2, index: 8, name: '巨影追踪', map: 2, waves: 12, hp: 0.89, late: 4.9, twist: 'giant', tip: '第十二波的首领很硬，留好冰封时停' },
+  { id: '2-9', chapter: 2, index: 9, name: '双首领试炼', map: 0, waves: 12, hp: 0.88, late: 4.4, twist: 'elite', tip: '保留冰封时停给第二个首领' },
+  { id: '2-10', chapter: 2, index: 10, name: '峡谷守卫', map: 1, waves: 12, hp: 0.83, late: 4.2, twist: 'giant', tip: '终关首领很硬：把主力塔全部升到 3 级' },
   // 第三章 · 熔核王座（困难）
-  { id: '3-1', chapter: 3, index: 1, name: '熔岩边缘', map: 2, waves: 12, hp: 1.0, late: 8.6, twist: 'swift', tip: '这里没有容错：每一点金币都要花在刀刃上' },
-  { id: '3-2', chapter: 3, index: 2, name: '黑曜回廊', map: 0, waves: 12, hp: 1.0, late: 7.9, twist: 'armored', tip: '护甲 +1 的方阵需要高倍率反应或毒伤' },
-  { id: '3-3', chapter: 3, index: 3, name: '火雨盆地', map: 1, waves: 12, hp: 1.0, late: 6.2, twist: 'fury', tip: '活跃运用三个主动技能，不要留到最后一波' },
-  { id: '3-4', chapter: 3, index: 4, name: '悬空王庭', map: 2, waves: 12, hp: 1.0, late: 15.8, twist: 'sky', tip: '空袭关对空压力极大，水火雷冰风都要有' },
-  { id: '3-5', chapter: 3, index: 5, name: '铁骑冲锋', map: 0, waves: 12, hp: 1.0, late: 8.2, twist: 'horde', tip: '兽潮数量极多：冻结 + 霜爆 + 扩散的连锁清场' },
-  { id: '3-6', chapter: 3, index: 6, name: '黄金矿脉', map: 1, waves: 12, hp: 1.0, late: 13.2, twist: 'econ', tip: '丰饶关金币充足，尽早把核心塔升满' },
-  { id: '3-7', chapter: 3, index: 7, name: '午夜熔炉', map: 2, waves: 12, hp: 1.0, late: 13.9, twist: 'dark', tip: '暗夜首领免疫轮换频繁，多系输出才稳' },
-  { id: '3-8', chapter: 3, index: 8, name: '巨像之影', map: 0, waves: 12, hp: 1.0, late: 10.8, twist: 'giant', tip: '肉盾与首领血量 +30%，毒沼与融化是答案' },
-  { id: '3-9', chapter: 3, index: 9, name: '王座前厅', map: 1, waves: 12, hp: 1.0, late: 9.6, twist: null, tip: '最终试炼前的检验：把技能留给首领波' },
-  { id: '3-10', chapter: 3, index: 10, name: '熔核之王', map: 2, waves: 12, hp: 1.0, late: 15.2, twist: 'elite', tip: '最终试炼：研究天赋能让这里变得可以征服' },
+  { id: '3-1', chapter: 3, index: 1, name: '熔岩边缘', map: 2, waves: 12, hp: 0.89, late: 5.8, twist: 'swift', tip: '这里没有容错：每一点金币都要花在刀刃上' },
+  { id: '3-2', chapter: 3, index: 2, name: '黑曜回廊', map: 0, waves: 12, hp: 0.92, late: 6.0, twist: 'armored', tip: '护甲 +1 的方阵需要高倍率反应或毒伤' },
+  { id: '3-3', chapter: 3, index: 3, name: '火雨盆地', map: 1, waves: 12, hp: 0.88, late: 4.2, twist: 'fury', tip: '活跃运用三个主动技能，不要留到最后一波' },
+  { id: '3-4', chapter: 3, index: 4, name: '悬空王庭', map: 2, waves: 12, hp: 0.92, late: 9.8, twist: 'sky', tip: '空袭关对空压力极大，水火雷冰风都要有' },
+  { id: '3-5', chapter: 3, index: 5, name: '铁骑冲锋', map: 0, waves: 12, hp: 0.91, late: 6.2, twist: 'horde', tip: '兽潮数量极多：冻结 + 霜爆 + 扩散的连锁清场' },
+  { id: '3-6', chapter: 3, index: 6, name: '黄金矿脉', map: 1, waves: 12, hp: 0.88, late: 7.2, twist: 'econ', tip: '丰饶关金币充足，尽早把核心塔升满' },
+  { id: '3-7', chapter: 3, index: 7, name: '午夜熔炉', map: 2, waves: 12, hp: 0.88, late: 10.2, twist: 'dark', tip: '暗夜首领免疫轮换频繁，多系输出才稳' },
+  { id: '3-8', chapter: 3, index: 8, name: '巨像之影', map: 0, waves: 12, hp: 0.85, late: 6.2, twist: 'giant', tip: '肉盾与首领血量 +30%，毒沼与融化是答案' },
+  { id: '3-9', chapter: 3, index: 9, name: '王座前厅', map: 1, waves: 12, hp: 0.90, late: 6.6, twist: null, tip: '最终试炼前的检验：把技能留给首领波' },
+  { id: '3-10', chapter: 3, index: 10, name: '熔核之王', map: 2, waves: 12, hp: 0.87, late: 8.4, twist: 'elite', tip: '最终试炼：研究天赋能让这里变得可以征服' },
 ];
 
 const LEVEL_MAP = {};
@@ -1606,7 +1891,7 @@ function skillDamage(w, mods) {
   return { hit: Math.round(hit), burn: Math.round(burn) };
 }
 
-// ---------- 天赋 / 研究（14 个，4 阶，金币解锁，永久生效，不重置） ----------
+// ---------- 天赋 / 研究（18 个，4 阶，金币解锁，永久生效，不重置） ----------
 const TALENT_TIERS = [
   { tier: 1, name: '新兵研究', req: 0, desc: '开局即可研究' },
   { tier: 2, name: '元素研究', req: 1, desc: '通关第一章后解锁' },
@@ -1615,20 +1900,24 @@ const TALENT_TIERS = [
 ];
 
 const TALENTS = [
-  { id: 't_start', tier: 1, cost: 40, name: '启程补给', desc: '开局金币 +25', gold: 25 },
-  { id: 't_fury', tier: 1, cost: 45, name: '淬火锋芒', desc: '所有塔伤害 +6%', mods: { allDmg: 0.06 } },
-  { id: 't_prep', tier: 1, cost: 45, name: '快速整备', desc: '主动技能冷却 −15%', mods: { skillCd: 0.15 } },
-  { id: 't_react', tier: 2, cost: 80, name: '元素亲和', desc: '元素反应伤害 +15%', mods: { reactionDmg: 0.15 } },
-  { id: 't_frost', tier: 2, cost: 80, name: '永冻', desc: '冻结时间 +0.4 秒', mods: { freezeLong: 0.4 } },
+  { id: 't_start', tier: 1, cost: 40, name: '启程补给', desc: '开局金币 +15', gold: 15 },
+  { id: 't_fury', tier: 1, cost: 45, name: '淬火锋芒', desc: '所有塔伤害 +2%', mods: { allDmg: 0.02 } },
+  { id: 't_prep', tier: 1, cost: 45, name: '快速整备', desc: '主动技能冷却 −8%', mods: { skillCd: 0.08 } },
+  { id: 't_scout', tier: 1, cost: 45, name: '先遣视野', desc: '敌人入场后 1.5 秒内移速 −25%', mods: { scout: true } },
+  { id: 't_ward', tier: 2, cost: 90, name: '守护结界', desc: '每局第一次漏怪不扣生命（终波首领突破除外）', mods: { ward: true } },
+  { id: 't_react', tier: 2, cost: 80, name: '元素亲和', desc: '元素反应伤害 +10%', mods: { reactionDmg: 0.1 } },
+  { id: 't_frost', tier: 2, cost: 80, name: '永冻', desc: '冻结时间 +0.15 秒', mods: { freezeLong: 0.15 } },
   { id: 't_chain', tier: 2, cost: 75, name: '导电网络', desc: '雷电塔连锁目标 +1', mods: { chainPlus: 1 } },
-  { id: 't_bounty', tier: 2, cost: 85, name: '悬赏令', desc: '每波结算金币 +20%', waveRewardMul: 1.2 },
-  { id: 't_meteor', tier: 3, cost: 130, name: '陨石精通', desc: '天降火雨伤害 +35%，冷却 −4 秒', mods: { meteorMul: 0.35 }, skillCdFlat: { meteor: 4 } },
-  { id: 't_over', tier: 3, cost: 125, name: '过载核心', desc: '元素涌动持续 +3 秒、加速 +15%', mods: { overdrivePlus: 3, overdriveSpd: 0.15 } },
-  { id: 't_life', tier: 3, cost: 120, name: '守护符文', desc: '生命上限 +2', lives: 2 },
-  { id: 't_vault', tier: 3, cost: 130, name: '精打细算', desc: '建塔与升级费用 −8%', costMul: 0.92 },
-  { id: 't_master', tier: 4, cost: 190, name: '元素大师', desc: '所有塔伤害 +10%、反应伤害 +10%', mods: { allDmg: 0.1, reactionDmg: 0.1 } },
-  { id: 't_endless', tier: 4, cost: 150, name: '无尽适应', desc: '无尽模式每波额外 +8 金，技能冷却 −10%', mods: { endlessGold: 8, skillCd: 0.1 } },
-  { id: 't_rich', tier: 4, cost: 160, name: '黄金时代', desc: '击杀金币 +15%，开局金币 +30', gold: 30, goldMul: 1.15 },
+  { id: 't_bounty', tier: 2, cost: 85, name: '悬赏令', desc: '每波结算金币 +12%', waveRewardMul: 1.12 },
+  { id: 't_meteor', tier: 3, cost: 130, name: '陨石精通', desc: '天降火雨伤害 +8%，冷却 −1 秒', mods: { meteorMul: 0.08 }, skillCdFlat: { meteor: 1 } },
+  { id: 't_over', tier: 3, cost: 125, name: '过载核心', desc: '元素涌动持续 +3 秒、加速 +11%', mods: { overdrivePlus: 3, overdriveSpd: 0.11 } },
+  { id: 't_life', tier: 3, cost: 120, name: '守护符文', desc: '生命上限 +1', lives: 1 },
+  { id: 't_vault', tier: 3, cost: 130, name: '精打细算', desc: '建塔与升级费用 −5%', costMul: 0.95 },
+  { id: 't_waveheal', tier: 3, cost: 130, name: '战地修复', desc: '每波清场回复 1 生命（不超过上限）', mods: { waveHeal: 1 } },
+  { id: 't_master', tier: 4, cost: 190, name: '元素大师', desc: '所有塔伤害 +2%、反应伤害 +2%', mods: { allDmg: 0.02, reactionDmg: 0.02 } },
+  { id: 't_endless', tier: 4, cost: 150, name: '无尽适应', desc: '无尽模式每波额外 +1 金，技能冷却 −1%', mods: { endlessGold: 1, skillCd: 0.01 } },
+  { id: 't_echo', tier: 4, cost: 150, name: '技能回响', desc: '主动技能施放后，另外两个技能冷却 −4 秒', mods: { skillEcho: 4 } },
+  { id: 't_rich', tier: 4, cost: 160, name: '黄金时代', desc: '击杀金币 +3%，开局金币 +5', gold: 5, goldMul: 1.03 },
 ];
 
 // ---------- 皮肤（纯外观；3 套可解锁） ----------
@@ -1639,7 +1928,7 @@ const SKINS = [
   { id: 'neon', name: '夜光', desc: '累计 75 颗星解锁', paper: '#1b1f2a', ink: '#eef1f6', cell: '#262c3a', road: '#343c4e', swatch: ['#1b1f2a', '#4fd1c5'] },
 ];
 
-// ---------- 成就（18 个） ----------
+// ---------- 成就（25 个） ----------
 const ACHIEVEMENTS = [
   { id: 'first_clear', name: '初次上阵', desc: '通关任意关卡', coins: 15, icon: '★', check: (p) => p.stats.clears >= 1 },
   { id: 'clear_ch1', name: '平原守护者', desc: '通关第一章全部 10 关', coins: 50, icon: '♜', check: (p) => chapterCleared(p, 1) },
@@ -1652,7 +1941,7 @@ const ACHIEVEMENTS = [
   { id: 'react_100', name: '反应工坊', desc: '累计触发 100 次元素反应', coins: 25, icon: '⚗', check: (p) => p.stats.reactions >= 100 },
   { id: 'react_1000', name: '元素风暴', desc: '累计触发 1000 次元素反应', coins: 60, icon: '⚡', check: (p) => p.stats.reactions >= 1000 },
   { id: 'kill_1000', name: '千军斩', desc: '累计击杀 1000 个敌人', coins: 30, icon: '⚔', check: (p) => p.stats.kills >= 1000 },
-  { id: 'kill_5000', name: '万夫莫敌', desc: '累计击杀 5000 个敌人', coins: 60, icon: '⚔', check: (p) => p.stats.kills >= 5000 },
+  { id: 'kill_5000', name: '万夫莫敌', desc: '累计击杀 5000 个敌人', coins: 60, icon: '☠', check: (p) => p.stats.kills >= 5000 },
   { id: 'endless_10', name: '无尽探索者', desc: '无尽模式到达第 10 波', coins: 35, icon: '∞', check: (p) => p.stats.endlessBest >= 10 },
   { id: 'endless_15', name: '无尽大师', desc: '无尽模式到达第 15 波', coins: 70, icon: '♾', check: (p) => p.stats.endlessBest >= 15 },
   { id: 'daily_3', name: '日常习惯', desc: '完成 3 次每日挑战', coins: 30, icon: '☀', check: (p) => p.stats.dailyClears >= 3 },
@@ -1660,6 +1949,12 @@ const ACHIEVEMENTS = [
   { id: 'talent_5', name: '构筑师', desc: '研究 5 个天赋', coins: 35, icon: '⚙', check: (p) => p.talents.length >= 5 },
   { id: 'all_towers', name: '全塔精通', desc: '六种塔都至少击杀 10 个敌人', coins: 40, icon: '⛨', check: (p) => TOWER_IDS.every((t) => (p.stats.towerKills[t] || 0) >= 10) },
   { id: 'no_leak_ch2', name: '滴水不漏', desc: '第二章任意关卡拿到三星', coins: 40, icon: '◈', check: (p) => { for (let i = 1; i <= 10; i++) if (p.stars[`2-${i}`] === 3) return true; return false; } },
+  { id: 'no_talent_3', name: '赤手空拳', desc: '不使用研究天赋通关 1-10、2-10、3-10', coins: 120, icon: '⚑', check: (p) => ['1-10', '2-10', '3-10'].every((id) => (p.noTalent[id] || 0) >= 1) },
+  { id: 'mastery_3', name: '专精大师', desc: '任意一座塔的专精达到 Lv.3', coins: 35, icon: '✹', check: (p) => TOWER_IDS.some((t) => towerMasteryLevel(p, t) >= 3) },
+  { id: 'mastery_all_2', name: '六塔专精', desc: '六种塔的专精都达到 Lv.2', coins: 70, icon: '✷', check: (p) => TOWER_IDS.every((t) => towerMasteryLevel(p, t) >= 2) },
+  { id: 'daily_streak_7', name: '七日不辍', desc: '每日挑战连续参与 7 天', coins: 70, icon: '☄', check: (p) => (p.stats.dailyPlayStreak || 0) >= 7 },
+  { id: 'react_3000', name: '反应宗师', desc: '累计触发 3000 次元素反应', coins: 80, icon: '✺', check: (p) => p.stats.reactions >= 3000 },
+  { id: 'codex_all', name: '图鉴学者', desc: '收录元素塔、反应与敌人全部 23 项', coins: 60, icon: '❏', check: (p) => TOWER_IDS.every((t) => p.discovered.towers[t]) && REACTIONS.every((r) => p.discovered.reactions[r.id]) && ENEMY_IDS.every((e) => p.discovered.enemies[e]) },
 ];
 
 // ---------- 每日挑战 ----------
@@ -1670,6 +1965,7 @@ const DAILY_MODS = [
   { id: 'gold', name: '淘金之日', desc: '击杀金币 +35%，敌人血量 +20%', hpMul: 1.2, goldMul: 1.35, mods: {} },
   { id: 'wind', name: '疾风之日', desc: '敌人移速 +12%，击杀金币 +15%', hpMul: 1.0, speedMul: 1.12, goldMul: 1.15, mods: {} },
   { id: 'boss', name: '首领之日', desc: '首领血量 +20%，每波结算金币 +25%', hpMul: 1.05, bossMul: 1.2, waveRewardMul: 1.25, mods: {} },
+  { id: 'recycle', name: '回收之日', desc: '卖塔全额返还，击杀金币 +10%，敌人血量 +10%', hpMul: 1.1, goldMul: 1.1, mods: { sellFull: true } },
 ];
 
 function pad2(n) { return n < 10 ? '0' + n : '' + n; }
@@ -1697,6 +1993,241 @@ function dailyInfo(key) {
 }
 
 const DAILY_REWARD = 25;
+const DAILY_STREAK_BONUS = { 3: 10, 7: 20 };
+
+// ---------- 塔专精（长期累积，不重置） ----------
+// 点数 = 使用场次 × 8 + 累计击杀；等级 0..3，对对应塔提供 +0% / +2% / +3.5% / +5% 伤害小加成
+const MASTERY_SCORE_PER_USE = 8;
+const MASTERY_THRESHOLDS = [0, 50, 150, 350];
+const MASTERY_BONUS = [0, 0.02, 0.035, 0.05];
+const MASTERY_NAMES = ['初见', '熟练', '专精', '大师'];
+
+function towerMasteryScore(profile, type) {
+  const st = (profile && profile.stats) || {};
+  const uses = (st.towerUses && st.towerUses[type]) || 0;
+  const kills = (st.towerKills && st.towerKills[type]) || 0;
+  return uses * MASTERY_SCORE_PER_USE + kills;
+}
+
+function towerMasteryLevel(profile, type) {
+  const score = towerMasteryScore(profile, type);
+  let lv = 0;
+  for (let i = 1; i < MASTERY_THRESHOLDS.length; i++) if (score >= MASTERY_THRESHOLDS[i]) lv = i;
+  return lv;
+}
+
+function towerMasteryBonus(profile, type) {
+  return MASTERY_BONUS[towerMasteryLevel(profile, type)];
+}
+
+function towerMasteryInfo(profile, type) {
+  const score = towerMasteryScore(profile, type);
+  const level = towerMasteryLevel(profile, type);
+  const next = level + 1 < MASTERY_THRESHOLDS.length ? MASTERY_THRESHOLDS[level + 1] : null;
+  return {
+    type, score, level, name: MASTERY_NAMES[level], bonus: MASTERY_BONUS[level],
+    next, progress: next ? Math.min(1, (score - MASTERY_THRESHOLDS[level]) / (next - MASTERY_THRESHOLDS[level])) : 1,
+    uses: (profile.stats.towerUses && profile.stats.towerUses[type]) || 0,
+    kills: (profile.stats.towerKills && profile.stats.towerKills[type]) || 0,
+  };
+}
+
+function masteryForProfile(profile) {
+  const bonus = {};
+  const levels = {};
+  for (const type of TOWER_IDS) {
+    const lv = towerMasteryLevel(profile, type);
+    levels[type] = lv;
+    bonus[type] = MASTERY_BONUS[lv];
+  }
+  return { bonus, levels };
+}
+
+// 最近 n 天每日挑战纪录（index 0 = 当天，缺失日期为 null）
+function recentDailyRecords(profile, key = dailyKey(), n = 7) {
+  const hist = (profile && profile.daily && profile.daily.history) || {};
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const k = i === 0 ? key : prevDailyKey(key, i);
+    out.push({ key: k, rec: hist[k] ? { ...hist[k] } : null });
+  }
+  return out;
+}
+
+// 连续参与天数：从 key 当天开始，未参与则从昨天开始向前数
+function dailyPlayStreak(profile, key = dailyKey()) {
+  const hist = (profile && profile.daily && profile.daily.history) || {};
+  let k = key;
+  if (!hist[k]) k = prevDailyKey(key, 1);
+  let n = 0;
+  while (hist[k] && n < 3660) {
+    n += 1;
+    k = prevDailyKey(k, 1);
+  }
+  return n;
+}
+
+function dailyBestOf(profile, key = dailyKey()) {
+  const hist = (profile && profile.daily && profile.daily.history) || {};
+  return hist[key] ? { ...hist[key] } : null;
+}
+
+function betterDailyRecord(a, b) {
+  if (!a) return b;
+  if (!b) return a;
+  const score = (r) => (r.won ? 1000 : 0) + (r.stars || 0) * 100 + (r.lives || 0) * 10 + Math.min(9, r.waveCleared || 0);
+  return score(b) > score(a) ? b : a;
+}
+
+// ---------- 新手提示 / 失败建议 / 波次预告 / 增益汇总 ----------
+const HINT_MAX_INDEX = 6;
+function isHintLevel(levelId) {
+  const lv = LEVEL_MAP[levelId];
+  return !!lv && lv.chapter === 1 && lv.index <= HINT_MAX_INDEX;
+}
+
+function levelHintPads(levelId, count = 3) {
+  const lv = LEVEL_MAP[levelId];
+  if (!lv || !isHintLevel(levelId)) return [];
+  return MAPS[lv.map].pads.slice().sort((a, b) => b.cover - a.cover || a.i - b.i).slice(0, count).map((p) => p.i);
+}
+
+// 底部/舞台 HUD 波次预告：当前进行中显示本波，整备时显示下一波
+function wavePreviewInfo(g) {
+  if (!g) return null;
+  if (g.screen === 'won' || g.screen === 'lost') return { label: '战斗结束', parts: [], counts: {}, hasBoss: false, wave: g.wave, current: false };
+  const maxW = g.cfg.maxWaves;
+  const inWave = g.spawning || g.wave !== g.waveCleared;
+  const active = inWave ? g.wave : g.wave + 1;
+  if (!inWave && g.wave >= maxW) return { label: '已是最后一波', parts: [], counts: {}, hasBoss: false, wave: g.wave, current: false };
+  const groups = waveGroups(g, active);
+  const counts = {};
+  for (const grp of groups) {
+    let c = grp.count;
+    if (g.cfg.countMul && g.cfg.countMul !== 1 && grp.type !== 'boss') c = Math.max(1, Math.round(c * g.cfg.countMul));
+    if (grp.type === 'flying' && g.cfg.airMul && g.cfg.airMul !== 1) c = Math.max(1, Math.round(c * g.cfg.airMul));
+    counts[grp.type] = (counts[grp.type] || 0) + c;
+  }
+  const parts = ENEMY_IDS.filter((k) => counts[k]).map((k) => `${ENEMIES[k].name}×${counts[k]}`);
+  const entries = ENEMY_IDS.filter((k) => counts[k]).map((k) => ({
+    type: k, name: ENEMIES[k].name, count: counts[k], icon: ENEMIES[k].icon, role: ENEMIES[k].role,
+    short: ENEMIES[k].role, intent: ENEMIES[k].intent, boss: k === 'boss', air: !!ENEMIES[k].air,
+  }));
+  const hasBoss = (counts.boss || 0) > 0;
+  const prefix = inWave ? `本波 ${active}` : `下波 ${active}`;
+  return {
+    wave: active, current: inWave, hasBoss, counts, entries,
+    label: `${prefix}：${entries.map((e) => `${e.icon}${e.name}·${e.short}×${e.count}`).join(' ')}${hasBoss ? ' · ⚠ 首领' : ''}`,
+    parts,
+    bossHint: hasBoss ? '首领三阶段：护盾期→狂暴期→破防期，破防后免疫停转、可爆发' : '',
+  };
+}
+
+// 失败结算诊断：差在哪里 / 推荐升级 / 下一关尝试建议（基于失败局数据，不写死套路）
+function analyzeDefeat(res) {
+  if (!res || res.won) return null;
+  const lv = res.kind === 'level' && res.levelId ? getLevel(res.levelId) : null;
+  const tw = lv && lv.twist ? TWISTS[lv.twist] : null;
+  const towers = res.towers || [];
+  const maxed = towers.filter((t) => t.level >= 3).length;
+  const reactionTotal = res.reactionTotal || 0;
+  const kills = res.kills || 0;
+  const leaks = res.leaks || 0;
+  const waveCleared = res.waveCleared || 0;
+  const maxWaves = res.maxWaves || (res.kind === 'level' && lv ? lv.waves : 12);
+  const reason = res.reason || '生命耗尽';
+  const bossLost = /首领/.test(reason);
+
+  let where;
+  if (bossLost) {
+    where = `首领突破防线（第 ${waveCleared || maxWaves} 波）。首领每 4 秒切换火/水/冰/风免疫，单系塔在免疫期会断档`;
+    if (!maxed) where += '；主力塔还没进化到 3 级分支，后半段输出不够';
+  } else if (res.kind === 'endless') {
+    where = `无尽止步第 ${waveCleared} 波，共漏 ${leaks} 只怪；越往后敌人血量涨得越快`;
+  } else {
+    where = `止步第 ${waveCleared}/${maxWaves} 波，漏掉 ${leaks} 只怪、剩余生命 ${res.lives || 0}`;
+  }
+  const extra = [];
+  if (kills >= 10 && reactionTotal < Math.max(4, kills * 0.12)) extra.push(`元素反应只触发了 ${reactionTotal} 次，伤害没吃到倍率`);
+  if ((res.skillsCast || 0) === 0) extra.push('本局没有释放主动技能');
+  if (towers.length > 0 && towers.length <= 1) extra.push('场上塔数偏少');
+  if (!maxed && towers.length > 0 && !bossLost) extra.push('还没有 3 级分支塔');
+  if ((res.goldStolen || 0) > 0) extra.push(`被窃贼偷走 ${res.goldStolen} 金（漏掉窃贼只偷金币、不扣生命）`);
+  if (extra.length) where += '。另外：' + extra.slice(0, 2).join('；');
+
+  let focus;
+  if (tw) {
+    const map = {
+      sky: '对空塔优先：水炮/冰晶/风铃/雷电升到 2 级以上，别只靠火焰与毒沼',
+      armored: '护甲每次直接伤害 −2：用毒沼/灼烧持续伤害，或靠蒸发/融化/感电的倍率破甲',
+      giant: '肉盾与首领血厚：把主力输出塔升到 3 级分支，并留好冰封时停与天降火雨',
+      swift: '敌人跑得快：补风铃塔击退或冰晶塔减速，把反应区设在拐角',
+      fury: '敌人跑得快：补风铃塔击退或冰晶塔减速，把反应区设在拐角',
+      swarm: '数量多：优先范围与群体反应（水+冰冻结、火+风扩散）',
+      horde: '数量多：优先范围与群体反应（水+冰冻结、火+风扩散）',
+      elite: '首领更硬：终波前把 1–2 座主力输出升到 3 级，并把技能留给首领',
+      dark: '夜间关卡血厚：多系塔混编，避免整队被同一元素免疫',
+      econ: '金币充足：尽早把核心塔升到 3 级分支，别铺太多 1 级塔',
+      rich: '开局多 40 金：优先升级已有塔，比铺满 1 级塔更划算',
+      fragile: '敌人偏脆但更快：补减速与击退，别让残血怪冲到核心',
+    };
+    focus = map[lv.twist] || '金币优先把 1–2 座主力塔升到 3 级分支，再考虑铺新塔';
+  } else {
+    focus = '金币优先把 1–2 座主力塔升到 3 级分支，再考虑铺新塔；至少保留两种元素凑反应';
+  }
+  if ((res.skillsCast || 0) === 0) focus += '；主动技能冷却好了就用，别留到终波';
+
+  let next;
+  if (lv) {
+    const nextWave = Math.min(maxWaves, waveCleared + 1);
+    const isFirst = !res.lives && waveCleared < 3;
+    next = isFirst
+      ? `下次先在前 2 个拐角放 2 座塔再开波，点右上角「?」可随时看反应小抄${tw ? `；本关词条「${tw.name}」：${tw.desc}` : ''}`
+      : `先稳到第 ${nextWave} 波：整备时提前开波可多拿金币，终波前留好冰封时停；也可去研究页用星币补 1 个永久天赋`;
+  } else if (res.kind === 'daily') {
+    next = '每日挑战可无限重试：同一天题目固定，换一种开局塔序或补一个研究天赋再来';
+  } else {
+    next = '无尽模式量力而行：把金币集中在 3–4 座满级塔上，每 5 波首领前留好技能';
+  }
+  return { where, focus, next };
+}
+
+// 本局当前增益汇总（给强化/增益面板与底部条）
+function summarizeBuffs(g) {
+  const out = [];
+  const m = g.mods || {};
+  const pct = (v) => `${v > 0 ? '+' : ''}${Math.round(v * 100)}%`;
+  if (m.allDmg) out.push({ key: 'allDmg', label: '全塔伤害', value: pct(m.allDmg) });
+  if (m.fireDmg) out.push({ key: 'fireDmg', label: '火焰塔伤害', value: pct(m.fireDmg) });
+  if (m.reactionDmg) out.push({ key: 'reactionDmg', label: '元素反应伤害', value: pct(m.reactionDmg) });
+  if (m.speed) out.push({ key: 'speed', label: '全塔攻速', value: pct(m.speed) });
+  if (m.range) out.push({ key: 'range', label: '全塔射程', value: `+${Number(m.range.toFixed(2))} 格` });
+  if (m.chainPlus) out.push({ key: 'chainPlus', label: '雷电连锁', value: `+${m.chainPlus}` });
+  if (m.freezeLong) out.push({ key: 'freezeLong', label: '冻结时间', value: `+${Number(m.freezeLong.toFixed(2))} 秒` });
+  if (m.sellFull) out.push({ key: 'sellFull', label: '出售返还', value: '100%' });
+  if (m.firstBlood) out.push({ key: 'firstBlood', label: '每波首杀', value: '+10 金' });
+  if (m.wetSpread) out.push({ key: 'wetSpread', label: '潮湿蔓延', value: '1.5 格' });
+  if (m.leech) out.push({ key: 'leech', label: '生命虹吸', value: '每波 +2 生命' });
+  if (m.skillCd) out.push({ key: 'skillCd', label: '技能冷却', value: `-${Math.round(m.skillCd * 100)}%` });
+  if (m.meteorMul) out.push({ key: 'meteorMul', label: '天降火雨伤害', value: pct(m.meteorMul) });
+  if (m.overdrivePlus) out.push({ key: 'overdrivePlus', label: '元素涌动持续', value: `+${m.overdrivePlus} 秒` });
+  if (m.endlessGold) out.push({ key: 'endlessGold', label: '无尽每波额外金币', value: `+${m.endlessGold}` });
+  if (m.scout) out.push({ key: 'scout', label: '先遣视野', value: '入场减速 25%' });
+  if (m.ward) out.push({ key: 'ward', label: '守护结界', value: g.stats && g.stats.wardUsed ? '已触发' : '1 次免漏' });
+  if (m.waveHeal) out.push({ key: 'waveHeal', label: '战地修复', value: `每波 +${m.waveHeal} 生命` });
+  if (m.skillEcho) out.push({ key: 'skillEcho', label: '技能回响', value: `冷却 −${m.skillEcho} 秒` });
+  const mb = (g.cfg && g.cfg.masteryBonus) || {};
+  const mlv = (g.cfg && g.cfg.masteryLevels) || {};
+  for (const type of TOWER_IDS) {
+    if (mb[type] > 0) out.push({ key: 'mastery_' + type, label: `${TOWERS[type].name}专精`, value: `${pct(mb[type])} · Lv.${mlv[type] || 1}` });
+  }
+  const wm = g.cfg && g.cfg.waveRewardMul;
+  if (wm && wm !== 1) out.push({ key: 'waveRewardMul', label: '每波结算金币', value: pct(wm - 1) });
+  const gm = g.cfg && g.cfg.goldMul;
+  if (gm && gm !== 1) out.push({ key: 'goldMul', label: '击杀金币', value: pct(gm - 1) });
+  if (g.overdrive > 0) out.push({ key: 'overdrive', label: '元素涌动剩余', value: `${g.overdrive.toFixed(1)} 秒` });
+  return out;
+}
 
 // ---------- 战斗配置 ----------
 function defaultMods() {
@@ -1704,6 +2235,7 @@ function defaultMods() {
     fireDmg: 0, reactionDmg: 0, speed: 0, range: 0, sellFull: false, firstBlood: false, freezeLong: 0,
     wetSpread: false, chainPlus: 0, leech: false, allDmg: 0, skillCd: 0, meteorMul: 0,
     overdrivePlus: 0, overdriveSpd: 0.6, endlessGold: 0,
+    scout: false, ward: false, waveHeal: 0, skillEcho: 0,
   };
 }
 
@@ -1741,10 +2273,17 @@ function buildConfig(spec, opts = {}) {
     startMods: {},
     skillCdFlat: {},
     talents,
+    masteryBonus: {},
+    masteryLevels: {},
+    chapter: 1,
     twist: null,
     daily: null,
     title: '',
   };
+  if (opts.mastery && typeof opts.mastery === 'object') {
+    if (opts.mastery.bonus && typeof opts.mastery.bonus === 'object') cfg.masteryBonus = { ...opts.mastery.bonus };
+    if (opts.mastery.levels && typeof opts.mastery.levels === 'object') cfg.masteryLevels = { ...opts.mastery.levels };
+  }
   if (spec.kind === 'level') {
     const lv = getLevel(spec.levelId) || LEVELS[0];
     const tw = lv.twist ? TWISTS[lv.twist] : null;
@@ -1764,6 +2303,7 @@ function buildConfig(spec, opts = {}) {
     cfg.bossMul = (tw && tw.bossMul) || 1;
     cfg.bigHpMul = (tw && tw.bigHpMul) || 1;
     if (tw && tw.goldBonus) cfg.startGold += tw.goldBonus;
+    cfg.chapter = lv.chapter;
     cfg.twist = tw ? { id: lv.twist, name: tw.name, desc: tw.desc } : null;
     cfg.title = levelTitle(lv);
   } else if (spec.kind === 'daily') {
@@ -1773,14 +2313,15 @@ function buildConfig(spec, opts = {}) {
     cfg.map = info.map;
     cfg.waves = WAVES_12;
     cfg.maxWaves = WAVES_12.length;
-    cfg.hpMul = 0.9 * (mod.hpMul || 1);
-    cfg.lateMul = 4.6;
+    cfg.hpMul = 0.82 * (mod.hpMul || 1);
+    cfg.lateMul = 3.6;
     cfg.speedMul = mod.speedMul || 1;
     cfg.goldMul = mod.goldMul || 1;
     cfg.waveRewardMul = mod.waveRewardMul || 1;
     cfg.bossMul = mod.bossMul || 1;
     for (const k of Object.keys(mod.mods || {})) cfg.startMods[k] = (cfg.startMods[k] || 0) + mod.mods[k];
     cfg.daily = { key: info.key, seed: info.seed, modId: mod.id, name: mod.name, desc: mod.desc };
+    cfg.chapter = cfg.map + 1;
     cfg.twist = { id: mod.id, name: mod.name, desc: mod.desc };
     cfg.title = `每日挑战 · ${info.key}`;
   } else if (spec.kind === 'endless') {
@@ -1792,10 +2333,12 @@ function buildConfig(spec, opts = {}) {
     cfg.hpGrow = BALANCE.endlessGrow;
     cfg.bossGrow = BALANCE.endlessBossGrow;
     cfg.finalBossMul = 1;
+    cfg.chapter = cfg.map + 1;
     cfg.title = '无尽塔 · ' + MAPS[cfg.map].name;
   } else {
     cfg.kind = 'free';
     cfg.map = Math.max(0, Math.min(MAPS.length - 1, spec.map | 0));
+    cfg.chapter = cfg.map + 1;
     cfg.title = '自由演练 · ' + MAPS[cfg.map].name;
   }
   // 天赋（永久研究）
@@ -1822,7 +2365,7 @@ function createGame(seed = 1, opts = {}) {
   else if (opts.kind === 'endless') spec = { kind: 'endless', map: Math.max(0, Math.min(MAPS.length - 1, opts.map | 0)) };
   else if (opts.kind === 'daily') spec = { kind: 'daily', key: opts.key || dailyKey() };
   else spec = { kind: 'free', map: Math.max(0, Math.min(MAPS.length - 1, opts.map | 0)) };
-  const cfg = buildConfig(spec, { talents: opts.talents || [] });
+  const cfg = buildConfig(spec, { talents: opts.talents || [], mastery: opts.mastery || null });
   const mapDef = MAPS[cfg.map];
   const mods = defaultMods();
   for (const k of Object.keys(cfg.startMods)) {
@@ -1849,6 +2392,7 @@ function createGame(seed = 1, opts = {}) {
     prepTimer: 0,
     waveTime: 0,
     waveTotal: 0,
+    bossWarned: [],
     spawnPlan: [],
     spawnIdx: 0,
     towers: [],
@@ -1862,7 +2406,8 @@ function createGame(seed = 1, opts = {}) {
     offerWave: 0,
     events: [],
     discovered: { towers: {}, reactions: {}, enemies: {} },
-    stats: { kills: 0, leaks: 0, goldEarned: 0, dmg: 0, reactions: {}, reactionTotal: 0, fbWave: -1, leechWave: -1, leechCount: 0, bossKills: 0, shots: 0, skillsCast: 0 },
+    stats: { kills: 0, leaks: 0, goldEarned: 0, goldStolen: 0, dmg: 0, reactions: {}, reactionTotal: 0, fbWave: -1, leechWave: -1, leechCount: 0, bossKills: 0, shots: 0, skillsCast: 0, wardUsed: false },
+    spawnQueue: [],
     time: 0,
     earlyTotal: 0,
     bossEscaped: false,
@@ -1911,8 +2456,13 @@ function towerById(g, id) {
   return g.towers.find((t) => t.id === id) || null;
 }
 
+function costMulFor(g, type) {
+  const mlv = (g.cfg.masteryLevels && g.cfg.masteryLevels[type]) || 0;
+  return (g.cfg.costMul || 1) * (mlv >= 3 ? 0.92 : 1);
+}
+
 function towerCost(g, type) {
-  return Math.round(TOWERS[type].cost * (g.cfg.costMul || 1));
+  return Math.round(TOWERS[type].cost * costMulFor(g, type));
 }
 
 // ---------- 塔属性 ----------
@@ -1958,6 +2508,17 @@ function towerStats(g, t) {
   else if (br === 'thorns') { s.poisonMul = 2.0; s.slow = 0.25; }
 
   s.dmg *= 1 + (g.mods.allDmg || 0);
+  if (g.cfg && g.cfg.masteryBonus && g.cfg.masteryBonus[t.type]) s.dmg *= 1 + g.cfg.masteryBonus[t.type];
+  const mlv = (g.cfg && g.cfg.masteryLevels && g.cfg.masteryLevels[t.type]) || 0;
+  if (mlv >= 2) {
+    // 专精 Lv.2：每座塔获得一条专属机制强化（不是单纯加伤害百分比）
+    if (t.type === 'flame') s.burnMul *= 1.2;
+    else if (t.type === 'aqua') s.aoe += 0.15;
+    else if (t.type === 'frost') s.slow = (s.slow || 0) + 0.06;
+    else if (t.type === 'gale') s.kb += 0.15;
+    else if (t.type === 'volt') s.chain += 1;
+    else if (t.type === 'venom') s.poisonMul *= 1.15;
+  }
   if (t.type === 'flame') s.dmg *= 1 + g.mods.fireDmg;
   const haste = g.mods.speed + (g.overdrive > 0 ? g.mods.overdriveSpd : 0);
   s.cd /= 1 + haste;
@@ -1971,7 +2532,7 @@ function towerStats(g, t) {
 // 升级/分支价格
 function upgradeInfo(g, t) {
   const def = TOWERS[t.type];
-  const cm = g.cfg.costMul || 1;
+  const cm = costMulFor(g, t.type);
   if (t.level === 1) {
     const cost = Math.round(def.upCost * cm);
     return { action: 'level', cost, affordable: g.gold >= cost };
@@ -2025,7 +2586,7 @@ function upgradeTower(g, id, branch) {
   const t = towerById(g, id);
   if (!t) return null;
   if (t.level === 1) {
-    const cost = Math.round(TOWERS[t.type].upCost * (g.cfg.costMul || 1));
+    const cost = Math.round(TOWERS[t.type].upCost * costMulFor(g, t.type));
     if (g.gold < cost) return null;
     g.gold -= cost;
     t.invested += cost;
@@ -2044,7 +2605,7 @@ function chooseBranch(g, id, branch) {
   const def = TOWERS[t.type];
   if (!def.branches[branch]) return null;
   if (t.level === 2) {
-    const cost = Math.round(def.brCost * (g.cfg.costMul || 1));
+    const cost = Math.round(def.brCost * costMulFor(g, t.type));
     if (g.gold < cost) return null;
     g.gold -= cost;
     t.invested += cost;
@@ -2121,6 +2682,7 @@ function startWave(g, auto = false) {
   g.spawning = true;
   g.autoPrep = false;
   g.prepTimer = 0;
+  g.bossWarned = [];
   const hasBoss = plan.some((p) => p.type === 'boss');
   emit(g, { type: 'waveStart', wave: g.wave, total: plan.length, boss: hasBoss, early: bonus });
   return true;
@@ -2149,6 +2711,13 @@ function castSkill(g, id) {
   if (st.cd > 0) return false;
   if (g.wave < 1 || (!g.spawning && g.enemies.length === 0)) return false;
   st.cd = st.cdMax;
+  if (g.mods.skillEcho > 0) {
+    for (const oid of SKILL_IDS) {
+      if (oid === id) continue;
+      const ost = g.skills[oid];
+      if (ost && ost.cd > 0) ost.cd = Math.max(0, ost.cd - g.mods.skillEcho);
+    }
+  }
   g.stats.skillsCast += 1;
   if (id === 'meteor') {
     const d = skillDamage(g.wave, g.mods);
@@ -2192,8 +2761,19 @@ function setEnemyPos(g, e) {
   const f = d - i;
   const x0 = m.px[i];
   const y0 = m.py[i];
-  e.x = x0 + (m.px[i + 1] - x0) * f;
-  e.y = y0 + (m.py[i + 1] - y0) * f;
+  let x = x0 + (m.px[i + 1] - x0) * f;
+  let y = y0 + (m.py[i + 1] - y0) * f;
+  if (e.air) {
+    // 空袭者：沿空中航线左右绕行（不占道路格）
+    const dx = m.px[i + 1] - x0;
+    const dy = m.py[i + 1] - y0;
+    const len = Math.hypot(dx, dy) || 1;
+    const off = Math.sin(d * 0.028 + e.id * 1.7) * 7.5 + 5;
+    x += (-dy / len) * off;
+    y += (dx / len) * off;
+  }
+  e.x = Math.max(10, Math.min(VIEW.w - 10, x));
+  e.y = Math.max(10, Math.min(VIEW.h - 10, y));
 }
 
 function spawnEnemy(g, type) {
@@ -2232,7 +2812,16 @@ function spawnEnemy(g, type) {
     dotBurnAcc: 0,
     dotPoisonAcc: 0,
     hitT: 0,
+    spawnGrace: 1.5,
+    charging: 0,
+    chargeT: 2.2,
+    sabotageCd: 1.6,
+    supportT: 2.6,
+    shield: 0,
+    bossPhase: 1,
+    noSplit: false,
   };
+  e.chargeT = 2.2 + ((e.id * 7) % 10) / 10;
   if (def.boss) {
     e.immuneIdx = Math.floor(g.rng() * 4) % 4;
     e.immune = BOSS_IMMUNE[e.immuneIdx];
@@ -2248,6 +2837,18 @@ function spawnEnemy(g, type) {
 // ---------- 伤害 / 击杀 ----------
 function damage(g, e, amount, tower) {
   if (e.dead || !(amount > 0)) return 0;
+  if (e.shield > 0) {
+    const ab = Math.min(e.shield, amount);
+    e.shield -= ab;
+    amount -= ab;
+    if (amount <= 0) return 0;
+  }
+  if (e.boss) {
+    // 首领三阶段：护盾期减伤 → 狂暴期正常 → 破防期增伤（破防后免疫停转）
+    const ratio = e.hp / e.maxHp;
+    const pm = ratio > 0.65 ? 0.85 : ratio > 0.35 ? 1 : 1.25;
+    amount = Math.round(amount * pm * 10) / 10;
+  }
   e.hp -= amount;
   g.stats.dmg += amount;
   if (tower) tower.dmgDealt += amount;
@@ -2285,6 +2886,11 @@ function killEnemy(g, e, tower) {
     }
   }
   if (e.poison > 0 && e.poisonSpreadR > 0) spreadPoisonOnDeath(g, e);
+  if (e.type === 'splitter' && !e.noSplit && g.spawnQueue.length < 6) {
+    g.spawnQueue.push({ type: 'normal', dist: e.dist + 4, hpRatio: 0.18 });
+    g.spawnQueue.push({ type: 'normal', dist: Math.max(0, e.dist - 4), hpRatio: 0.18 });
+    emit(g, { type: 'split', x: e.x, y: e.y, id: e.id });
+  }
 }
 
 function countReaction(g, kind) {
@@ -2514,7 +3120,7 @@ function fire(g, t, s, target) {
     }
   } else if (t.type === 'aqua') {
     const R = s.aoe * CELL;
-    emit(g, { type: 'aoe', kind: 'aqua', x: tx, y: ty, r: R, el });
+    emit(g, { type: 'aoe', kind: 'aqua', x: tx, y: ty, r: R, el, branch: t.branch });
     for (const e of g.enemies) {
       if (!e.dead && dist2(e.x, e.y, tx, ty) <= R * R) {
         hitOne(g, t, s, e, s.dmg);
@@ -2524,7 +3130,7 @@ function fire(g, t, s, target) {
   } else if (t.type === 'frost') {
     if (s.aoe > 0) {
       const R = s.aoe * CELL;
-      emit(g, { type: 'aoe', kind: 'cold', x: tx, y: ty, r: R, el });
+      emit(g, { type: 'aoe', kind: 'cold', x: tx, y: ty, r: R, el, branch: t.branch });
       for (const e of g.enemies) {
         if (!e.dead && dist2(e.x, e.y, tx, ty) <= R * R) hitOne(g, t, s, e, s.dmg);
       }
@@ -2547,7 +3153,7 @@ function fire(g, t, s, target) {
       hitOne(g, t, s, e, s.dmg);
       if (!e.dead) knockback(g, e, s.kb);
     }
-    emit(g, { type: 'wind', x: tx, y: ty, el: 'wind', n: list.length, kb: s.kb });
+    emit(g, { type: 'wind', x: tx, y: ty, el: 'wind', n: list.length, kb: s.kb, branch: t.branch });
   } else if (t.type === 'volt') {
     if (s.stormEvery && t.shots % s.stormEvery === 0) {
       const R = s.stormR * CELL;
@@ -2582,7 +3188,7 @@ function fire(g, t, s, target) {
     }
   } else if (t.type === 'venom') {
     hitOne(g, t, s, target, s.dmg);
-    emit(g, { type: 'spit', x: tx, y: ty, el: 'poison' });
+    emit(g, { type: 'spit', x: tx, y: ty, el: 'poison', branch: t.branch });
   }
   t.cd = s.cd;
 }
@@ -2663,6 +3269,10 @@ function checkWaveClear(g) {
       reward += g.mods.endlessGold;
     }
     emit(g, { type: 'waveClear', wave: k, reward, gold: g.gold });
+    if (g.mods.waveHeal && g.lives < g.maxLives) {
+      g.lives = Math.min(g.maxLives, g.lives + g.mods.waveHeal);
+      emit(g, { type: 'heal', x: g.mapDef.end.x, y: g.mapDef.end.y - 16, amount: g.mods.waveHeal, waveHeal: true, wave: k });
+    }
     if (k === g.cfg.maxWaves) {
       if (g.bossEscaped) endGame(g, 'lost', '首领突破了防线');
       else endGame(g, 'won');
@@ -2694,8 +3304,23 @@ function slowFactor(e) {
 
 function leak(g, e) {
   e.dead = true;
+  if (e.type === 'thief') {
+    // 窃贼突破：偷走金币并逃跑，不扣生命
+    const stolen = Math.min(g.gold, 8 + g.wave * 2);
+    g.gold -= stolen;
+    g.stats.goldStolen = (g.stats.goldStolen || 0) + stolen;
+    emit(g, { type: 'steal', x: e.x, y: e.y, amount: stolen });
+    return;
+  }
+  const finalBossEscape = e.boss && !g.cfg.endless && e.w === g.cfg.maxWaves;
+  if (g.mods.ward && !g.stats.wardUsed && !finalBossEscape) {
+    // 守护结界：每局第一次漏怪不扣生命
+    g.stats.wardUsed = true;
+    emit(g, { type: 'ward', x: e.x, y: e.y, etype: e.type });
+    return;
+  }
   g.stats.leaks += 1;
-  if (e.boss && !g.cfg.endless && e.w === g.cfg.maxWaves) g.bossEscaped = true;
+  if (finalBossEscape) g.bossEscaped = true;
   g.lives -= 1;
   emit(g, { type: 'leak', x: e.x, y: e.y, etype: e.type, boss: !!e.boss, lives: g.lives });
   if (g.lives <= 0) {
@@ -2727,6 +3352,15 @@ function step(g, dt) {
   if (g.spawning) {
     g.waveTime += dt;
     const plan = g.spawnPlan;
+    if (!g.bossWarned) g.bossWarned = [];
+    for (let i = g.spawnIdx; i < plan.length; i++) {
+      if (plan[i].type !== 'boss') continue;
+      const eta = plan[i].t - g.waveTime;
+      if (eta <= 2.5 && g.bossWarned.indexOf(i) < 0) {
+        g.bossWarned.push(i);
+        emit(g, { type: 'bossWarn', wave: g.wave, eta: Math.max(0, Math.round(eta * 10) / 10) });
+      }
+    }
     while (g.spawnIdx < plan.length && plan[g.spawnIdx].t <= g.waveTime) {
       spawnEnemy(g, plan[g.spawnIdx].type);
       g.spawnIdx += 1;
@@ -2744,17 +3378,69 @@ function step(g, dt) {
     }
   }
 
-  // 2) 敌人：Boss 免疫切换 → 持续伤害 → 状态 → 移动
+  // 2) 敌人：阶段/行为 → Boss 免疫切换 → 持续伤害 → 状态 → 移动
   const pathLen = g.mapDef.totalLen;
   for (const e of g.enemies) {
     if (e.dead) continue;
-    if (e.boss) {
-      e.immuneT -= dt;
-      if (e.immuneT <= 0) {
-        e.immuneIdx = (e.immuneIdx + 1) % BOSS_IMMUNE.length;
-        e.immune = BOSS_IMMUNE[e.immuneIdx];
-        e.immuneT = BOSS_IMMUNE_TIME;
-        emit(g, { type: 'immuneSwitch', x: e.x, y: e.y, el: e.immune, id: e.id });
+    if (e.spawnGrace > 0) e.spawnGrace = Math.max(0, e.spawnGrace - dt);
+    if (e.charging > 0) e.charging = Math.max(0, e.charging - dt);
+    if (e.type === 'boss') {
+      const ratio = e.hp / e.maxHp;
+      const ph = ratio > 0.65 ? 1 : ratio > 0.35 ? 2 : 3;
+      if (ph !== e.bossPhase) {
+        e.bossPhase = ph;
+        emit(g, { type: 'bossPhase', phase: ph, x: e.x, y: e.y, id: e.id });
+      }
+      if (ph === 3) e.immune = null;
+      if (e.bossPhase < 3) {
+        e.immuneT -= dt;
+        if (e.immuneT <= 0) {
+          e.immuneIdx = (e.immuneIdx + 1) % BOSS_IMMUNE.length;
+          e.immune = BOSS_IMMUNE[e.immuneIdx];
+          e.immuneT = BOSS_IMMUNE_TIME * (e.bossPhase === 2 ? 0.75 : 1);
+          emit(g, { type: 'immuneSwitch', x: e.x, y: e.y, el: e.immune, id: e.id });
+        }
+      }
+    } else if (e.type === 'fast') {
+      e.chargeT -= dt;
+      if (e.chargeT <= 0) {
+        e.chargeT = 3.2;
+        e.charging = 0.8;
+        emit(g, { type: 'charge', x: e.x, y: e.y, id: e.id });
+      }
+    } else if (e.type === 'destroyer') {
+      e.sabotageCd -= dt;
+      if (e.sabotageCd <= 0) {
+        let hit = null;
+        let bd = (1.75 * CELL) * (1.75 * CELL);
+        for (const t of g.towers) {
+          const d = dist2(t.x, t.y, e.x, e.y);
+          if (d <= bd && !(t.silent > 0.3)) { bd = d; hit = t; }
+        }
+        if (hit) {
+          hit.silent = 1.4;
+          e.sabotageCd = 5.5;
+          emit(g, { type: 'sabotage', tower: hit.id, x: hit.x, y: hit.y });
+        } else {
+          e.sabotageCd = 0.4;
+        }
+      }
+    } else if (e.type === 'support') {
+      e.supportT -= dt;
+      if (e.supportT <= 0) {
+        const R = (2.2 * CELL) * (2.2 * CELL);
+        let n = 0;
+        for (const a of g.enemies) {
+          if (a === e || a.dead) continue;
+          if (dist2(a.x, a.y, e.x, e.y) > R) continue;
+          if (a.shield < a.maxHp * 0.2) a.shield = Math.min(a.maxHp * 0.2, (a.shield || 0) + a.maxHp * 0.04);
+          if (a.hp < a.maxHp) a.hp = Math.min(a.maxHp, a.hp + a.maxHp * 0.015);
+          n += 1;
+        }
+        if (n > 0) {
+          e.supportT = 3.2;
+          emit(g, { type: 'supportPulse', x: e.x, y: e.y, r: 2.2 * CELL, n });
+        } else e.supportT = 0.5;
       }
     }
     if (e.burn > 0) {
@@ -2803,8 +3489,11 @@ function step(g, dt) {
       e.freeze -= dt;
       if (e.freeze < 0) e.freeze = 0;
     }
-    const f = slowFactor(e);
+    let f = slowFactor(e);
     if (f > 0) {
+      if (g.mods.scout && e.spawnGrace > 0) f *= 0.75;
+      if (e.charging > 0) f *= 1.65;
+      if (e.boss && e.bossPhase === 2) f *= 1.1;
       e.dist += e.speed * f * dt;
       if (e.dist >= pathLen) {
         leak(g, e);
@@ -2819,8 +3508,13 @@ function step(g, dt) {
     return;
   }
 
-  // 3) 塔开火
+  // 3) 塔开火（被破坏者干扰的塔暂停工作）
   for (const t of g.towers) {
+    if (t.silent > 0) {
+      t.silent -= dt;
+      if (t.silent < 0) t.silent = 0;
+      continue;
+    }
     if (t.cd > 0) {
       t.cd -= dt;
       if (t.cd > 0) continue;
@@ -2832,6 +3526,21 @@ function step(g, dt) {
       continue;
     }
     fire(g, t, s, target);
+  }
+
+  // 3.5) 母体分裂产生的幼体
+  if (g.spawnQueue && g.spawnQueue.length) {
+    const q = g.spawnQueue.splice(0, g.spawnQueue.length);
+    for (const item of q) {
+      const child = spawnEnemy(g, item.type);
+      child.dist = item.dist || 0;
+      child.maxHp = Math.max(1, Math.round(child.maxHp * (item.hpRatio || 0.3)));
+      child.hp = child.maxHp;
+      child.noSplit = true;
+      child.gold = 1;
+      child.spawnGrace = 0.4;
+      setEnemyPos(g, child);
+    }
   }
 
   // 4) 清理死亡
@@ -2861,9 +3570,11 @@ function runResult(g) {
     reason: g.reason,
     wave: g.wave,
     waveCleared: g.waveCleared,
+    maxWaves: g.cfg.maxWaves,
     lives: g.lives,
     maxLives: g.maxLives,
     stars: g.finalStars || starsFor(g),
+    goldStolen: g.stats.goldStolen || 0,
     kills: g.stats.kills,
     leaks: g.stats.leaks,
     goldEarned: g.stats.goldEarned,
@@ -2871,6 +3582,7 @@ function runResult(g) {
     reactions: { ...g.stats.reactions },
     reactionTotal: g.stats.reactionTotal,
     skillsCast: g.stats.skillsCast,
+    talents: (g.cfg.talents || []).slice(),
     upgrades: g.upgrades.slice(),
     towers: g.towers.map((t) => ({ type: t.type, level: t.level, branch: t.branch, kills: t.kills, dmg: Math.round(t.dmgDealt) })),
     discovered: { towers: { ...g.discovered.towers }, reactions: { ...g.discovered.reactions }, enemies: { ...g.discovered.enemies } },
@@ -2885,6 +3597,7 @@ function exportRun(g) {
     seed: g.seed,
     spec: { ...g.spec },
     talents: g.cfg.talents.slice(),
+    mastery: { bonus: { ...(g.cfg.masteryBonus || {}) }, levels: { ...(g.cfg.masteryLevels || {}) } },
     state: {
       gold: g.gold,
       lives: g.lives,
@@ -2909,6 +3622,7 @@ function exportRun(g) {
       spawnPlan: g.spawnPlan.map((p) => ({ ...p })),
       spawnIdx: g.spawnIdx,
       spawning: g.spawning,
+      bossWarned: (g.bossWarned || []).slice(),
       towers: g.towers.map((t) => ({ ...t })),
       discovered: { towers: { ...g.discovered.towers }, reactions: { ...g.discovered.reactions }, enemies: { ...g.discovered.enemies } },
       bossEscaped: g.bossEscaped,
@@ -2919,7 +3633,7 @@ function exportRun(g) {
 function importRun(data) {
   if (!data || data.v !== 1 || !data.spec) return null;
   const sp = data.spec || {};
-  const g = createGame(data.seed, { kind: sp.kind, level: sp.levelId, map: sp.map, key: sp.key, talents: data.talents || [] });
+  const g = createGame(data.seed, { kind: sp.kind, level: sp.levelId, map: sp.map, key: sp.key, talents: data.talents || [], mastery: data.mastery || null });
   const st = data.state;
   if (!st) return null;
   g.gold = st.gold;
@@ -2943,6 +3657,7 @@ function importRun(data) {
   g.spawnPlan = (st.spawnPlan || []).map((p) => ({ ...p }));
   g.spawnIdx = st.spawnIdx || 0;
   g.spawning = !!st.spawning;
+  g.bossWarned = Array.isArray(st.bossWarned) ? st.bossWarned.slice() : [];
   g.bossEscaped = !!st.bossEscaped;
   g.towers = (st.towers || []).map((t) => ({ ...t }));
   g.discovered = {
@@ -2970,11 +3685,13 @@ function newProfile() {
     skin: 'paper',
     discovered: { towers: {}, reactions: {}, enemies: {} },
     stats: {
-      clears: 0, plays: 0, kills: 0, leaks: 0, reactions: 0, reactionKinds: {}, towerKills: {},
-      dailyClears: 0, dailyStreak: 0, dailyBest: 0, endlessBest: 0, endlessBestMap: 0,
+      clears: 0, plays: 0, kills: 0, leaks: 0, reactions: 0, reactionKinds: {}, towerKills: {}, towerUses: {},
+      dailyClears: 0, dailyStreak: 0, dailyBest: 0, dailyPlayStreak: 0, endlessBest: 0, endlessBestMap: 0,
       skillsCast: 0, timePlayed: 0, bossKills: 0, goldEarned: 0,
     },
-    daily: { lastRewardKey: '', lastClearKey: '', streak: 0, count: 0 },
+    daily: { lastRewardKey: '', lastClearKey: '', streak: 0, count: 0, history: {} },
+    noTalent: {},
+    settings: { hintPads: true },
     seenIntro: false,
   };
 }
@@ -3008,7 +3725,7 @@ function normalizeProfile(raw) {
   if (raw.stats && typeof raw.stats === 'object') {
     for (const k of Object.keys(p.stats)) {
       const v = raw.stats[k];
-      if (k === 'reactionKinds' || k === 'towerKills') {
+      if (k === 'reactionKinds' || k === 'towerKills' || k === 'towerUses') {
         if (v && typeof v === 'object') p.stats[k] = { ...v };
       } else if (typeof v === 'number' && Number.isFinite(v)) p.stats[k] = v;
     }
@@ -3018,6 +3735,27 @@ function normalizeProfile(raw) {
     p.daily.lastClearKey = String(raw.daily.lastClearKey || '');
     p.daily.streak = Number(raw.daily.streak) || 0;
     p.daily.count = Number(raw.daily.count) || 0;
+    if (raw.daily.history && typeof raw.daily.history === 'object') {
+      for (const k of Object.keys(raw.daily.history)) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) continue;
+        const r = raw.daily.history[k];
+        if (!r || typeof r !== 'object') continue;
+        p.daily.history[k] = {
+          key: k,
+          won: !!r.won,
+          stars: Math.max(0, Math.min(3, Number(r.stars) || 0)),
+          lives: Math.max(0, Number(r.lives) || 0),
+          waveCleared: Math.max(0, Number(r.waveCleared) || 0),
+          maxWaves: Math.max(1, Number(r.maxWaves) || 12),
+        };
+      }
+    }
+  }
+  if (raw.noTalent && typeof raw.noTalent === 'object') {
+    for (const id of Object.keys(raw.noTalent)) if (LEVEL_MAP[id]) p.noTalent[id] = Math.max(0, Math.min(3, Number(raw.noTalent[id]) || 0));
+  }
+  if (raw.settings && typeof raw.settings === 'object') {
+    if (typeof raw.settings.hintPads === 'boolean') p.settings.hintPads = raw.settings.hintPads;
   }
   p.seenIntro = !!raw.seenIntro;
   return p;
@@ -3104,10 +3842,18 @@ function starCoin(lv) {
 function grantProgress(profile, res) {
   const out = {
     coins: 0, firstClear: false, newStars: 0, prevBestStars: 0, newAchievements: [], newSkins: [],
-    endlessBest: false, daily: null, levelCoins: 0, starCoins: 0, achievementCoins: 0,
+    endlessBest: false, daily: null, levelCoins: 0, starCoins: 0, achievementCoins: 0, masteryUps: [],
   };
   if (!res) return out;
   const s = profile.stats;
+  if (!s.towerUses) s.towerUses = {};
+  if (!s.towerKills) s.towerKills = {};
+  if (!profile.noTalent) profile.noTalent = {};
+  if (!profile.daily) profile.daily = { lastRewardKey: '', lastClearKey: '', streak: 0, count: 0, history: {} };
+  if (!profile.daily.history) profile.daily.history = {};
+  const usedTypes = [...new Set((res.towers || []).map((t) => t.type).filter((t) => TOWER_IDS.includes(t)))];
+  const prevMastery = {};
+  for (const type of usedTypes) prevMastery[type] = towerMasteryLevel(profile, type);
   s.plays += 1;
   s.kills += res.kills || 0;
   s.leaks += res.leaks || 0;
@@ -3115,8 +3861,14 @@ function grantProgress(profile, res) {
   s.skillsCast += res.skillsCast || 0;
   s.timePlayed += res.time || 0;
   s.goldEarned += res.goldEarned || 0;
+  s.bossKills += res.bossKills || 0;
   for (const k of Object.keys(res.reactions || {})) s.reactionKinds[k] = (s.reactionKinds[k] || 0) + res.reactions[k];
   for (const t of res.towers || []) s.towerKills[t.type] = (s.towerKills[t.type] || 0) + (t.kills || 0);
+  for (const type of usedTypes) s.towerUses[type] = (s.towerUses[type] || 0) + 1;
+  for (const type of usedTypes) {
+    const now = towerMasteryLevel(profile, type);
+    if (now > prevMastery[type]) out.masteryUps.push({ type, from: prevMastery[type], to: now });
+  }
   sector: {
     if (!res.discovered) break sector;
     for (const kind of ['towers', 'reactions', 'enemies']) {
@@ -3132,6 +3884,8 @@ function grantProgress(profile, res) {
     if (res.won) {
       s.clears += 1;
       const stars = Math.max(1, Math.min(3, res.stars || 1));
+      const runTalents = Array.isArray(res.talents) ? res.talents : [];
+      if (!runTalents.length) profile.noTalent[lv.id] = Math.max(profile.noTalent[lv.id] || 0, stars);
       if (stars > prev) {
         if (prev === 0) {
           out.firstClear = true;
@@ -3156,12 +3910,26 @@ function grantProgress(profile, res) {
     }
   } else if (res.kind === 'daily' && res.dailyKey) {
     const key = res.dailyKey;
+    const prevRec = profile.daily.history[key] || null;
+    const entry = {
+      key, won: !!res.won, stars: res.won ? Math.max(0, Math.min(3, res.stars || 0)) : 0,
+      lives: Math.max(0, res.lives || 0), waveCleared: Math.max(0, res.waveCleared || 0),
+      maxWaves: Math.max(1, res.maxWaves || res.wave || 12),
+    };
+    profile.daily.history[key] = betterDailyRecord(prevRec ? { ...prevRec } : null, entry);
+    profile.daily.history[key].key = key;
+    const keys = Object.keys(profile.daily.history).sort().reverse();
+    for (const k of keys.slice(30)) delete profile.daily.history[k];
+    const playStreak = dailyPlayStreak(profile, key);
+    s.dailyPlayStreak = Math.max(s.dailyPlayStreak || 0, playStreak);
     if (res.won) {
-      out.daily = { key, rewarded: false, streak: profile.daily.streak };
+      out.daily = { key, rewarded: false, streak: profile.daily.streak, playStreak, streakBonus: 0 };
       if (profile.daily.lastRewardKey !== key) {
         out.daily.rewarded = true;
-        out.coins += DAILY_REWARD;
         out.daily.streak = profile.daily.lastClearKey === prevDailyKey(key, 1) ? profile.daily.streak + 1 : 1;
+        const streakBonus = DAILY_STREAK_BONUS[out.daily.streak] || 0;
+        out.daily.streakBonus = streakBonus;
+        out.coins += DAILY_REWARD + streakBonus;
         profile.daily.lastRewardKey = key;
         profile.daily.lastClearKey = key;
         profile.daily.streak = out.daily.streak;
@@ -4012,9 +4780,232 @@ function artEnemyPath(ctx, type, x, y, r, rot = 0) {
     artRegPoly(ctx, x, y, r * 1.2, 4, rot);
   } else if (type === 'tank') {
     artRegPoly(ctx, x, y, r * 1.12, 6, rot);
+  } else if (type === 'destroyer') {
+    artRegPoly(ctx, x, y, r * 1.08, 5, rot);
+  } else if (type === 'thief') {
+    artPoly(ctx, [
+      [x, y - r * 1.25], [x + r * 0.8, y - r * 0.05], [x + r * 0.32, y + r * 0.85],
+      [x, y + r * 1.12], [x - r * 0.32, y + r * 0.85], [x - r * 0.8, y - r * 0.05],
+    ]);
+  } else if (type === 'support') {
+    const a = r * 0.42;
+    const b = r * 1.02;
+    artPoly(ctx, [
+      [x - a, y - b], [x + a, y - b], [x + a, y - a], [x + b, y - a], [x + b, y + a], [x + a, y + a],
+      [x + a, y + b], [x - a, y + b], [x - a, y + a], [x - b, y + a], [x - b, y - a], [x - a, y - a],
+    ]);
+  } else if (type === 'splitter') {
+    ctx.beginPath();
+    ctx.arc(x - r * 0.32, y, r * 0.76, 0, ART_TAU);
+    ctx.arc(x + r * 0.32, y, r * 0.76, 0, ART_TAU);
   } else {
     artRegPoly(ctx, x, y, r * 1.18, 8, rot, 0.58);
   }
+}
+
+// 12 种分支形态的塔顶专属轮廓（不是简单换色：每种有不同的几何顶饰）
+function drawBranchCrest(ctx, type, branch, x, y, r, col, ink) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.strokeStyle = col;
+  ctx.fillStyle = col;
+  ctx.lineWidth = Math.max(1.3, r * 0.2);
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  const key = type + ':' + branch;
+  if (key === 'flame:blast') {
+    // 爆燃：八角炸裂星芒 + 焰心
+    ctx.beginPath();
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * ART_TAU - Math.PI / 2;
+      const rr = i % 2 === 0 ? r * 1.18 : r * 0.5;
+      const px = Math.cos(a) * rr;
+      const py = Math.sin(a) * rr;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    drawGlyph(ctx, 'flame', 0, r * 0.05, r * 0.46, ink, ink);
+  } else if (key === 'flame:meteor') {
+    // 陨石：斜向拖尾火球
+    for (const off of [-0.42, 0, 0.42]) {
+      ctx.beginPath();
+      ctx.moveTo(r * 0.25 + off * r * 0.55, -r * 1.1);
+      ctx.lineTo(-r * 0.28 + off * r * 0.55, -r * 0.05);
+      ctx.stroke();
+    }
+    artCircle(ctx, -r * 0.12, r * 0.36, r * 0.56);
+    ctx.fill();
+    artCircle(ctx, r * 0.12, r * 0.22, r * 0.18);
+    ctx.fillStyle = ink;
+    ctx.globalAlpha = 0.4;
+    ctx.fill();
+  } else if (key === 'aqua:wave') {
+    // 巨浪：卷浪月牙 + 浪尖
+    ctx.beginPath();
+    ctx.arc(0, r * 0.4, r * 0.95, Math.PI * 1.05, Math.PI * 1.95);
+    ctx.quadraticCurveTo(r * 0.2, r * 0.1, -r * 0.25, r * 0.45);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(0, r * 0.2, r * 0.68, Math.PI * 1.12, Math.PI * 1.75);
+    ctx.stroke();
+  } else if (key === 'aqua:acid') {
+    // 酸雨：酸滴 + 气泡
+    drawGlyph(ctx, 'drop', -r * 0.15, r * 0.08, r * 0.86, col, ink);
+    for (const [dx, dy, rr] of [[r * 0.62, -r * 0.55, r * 0.2], [r * 0.78, r * 0.05, r * 0.14], [r * 0.45, -r * 0.88, r * 0.12]]) {
+      artCircle(ctx, dx, dy, rr);
+      ctx.fill();
+    }
+  } else if (key === 'frost:icicle') {
+    // 冰锥：竖立尖锥 + 侧棱
+    artPoly(ctx, [[0, -r * 1.22], [r * 0.5, r * 0.45], [0, r * 0.92], [-r * 0.5, r * 0.45]]);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(0, -r * 0.75);
+    ctx.lineTo(0, r * 0.55);
+    ctx.strokeStyle = ink;
+    ctx.globalAlpha = 0.35;
+    ctx.stroke();
+    artPoly(ctx, [[-r * 0.9, r * 0.1], [-r * 0.68, r * 0.86], [-r * 0.5, r * 0.35]]);
+    ctx.fillStyle = col;
+    ctx.fill();
+  } else if (key === 'frost:cold') {
+    // 寒潮：六角雪花
+    drawGlyph(ctx, 'ice', 0, 0, r * 1.02, col, ink);
+    artCircle(ctx, 0, 0, r * 0.26);
+    ctx.fill();
+  } else if (key === 'gale:tornado') {
+    // 龙卷：旋转漏斗
+    for (let i = 0; i < 4; i++) {
+      const yy = -r * 0.75 + i * r * 0.5;
+      const ww = r * (1.05 - i * 0.2);
+      ctx.beginPath();
+      ctx.moveTo(-ww, yy);
+      ctx.quadraticCurveTo(0, yy - r * 0.22, ww, yy);
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.moveTo(r * 0.1, -r * 1.05);
+    ctx.lineTo(r * 0.5, -r * 0.75);
+    ctx.lineTo(-r * 0.05, -r * 0.55);
+    ctx.stroke();
+  } else if (key === 'gale:gust') {
+    // 狂风：三道风刃箭头
+    for (const off of [-0.58, 0, 0.58]) {
+      const yy = off * r;
+      ctx.beginPath();
+      ctx.moveTo(-r * 1.0, yy);
+      ctx.lineTo(r * 0.55, yy);
+      ctx.stroke();
+      artPoly(ctx, [[r * 0.42, yy - r * 0.3], [r * 1.0, yy], [r * 0.42, yy + r * 0.3]]);
+      ctx.fill();
+    }
+  } else if (key === 'volt:storm') {
+    // 雷暴：雷云 + 闪电
+    for (const [dx, dy, rr] of [[-r * 0.45, -r * 0.38, r * 0.42], [0, -r * 0.55, r * 0.5], [r * 0.48, -r * 0.32, r * 0.4]]) {
+      artCircle(ctx, dx, dy, rr);
+      ctx.fill();
+    }
+    drawGlyph(ctx, 'volt', 0, r * 0.42, r * 0.62, col, ink);
+  } else if (key === 'volt:chainp') {
+    // 链式：三节点折线链
+    const pts = [[-r * 0.75, r * 0.5], [0, -r * 0.55], [r * 0.78, r * 0.42], [-r * 0.1, r * 0.12]];
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    ctx.lineTo(pts[1][0], pts[1][1]);
+    ctx.lineTo(pts[2][0], pts[2][1]);
+    ctx.stroke();
+    for (const [dx, dy] of [pts[0], pts[1], pts[2]]) {
+      artCircle(ctx, dx, dy, r * 0.27);
+      ctx.fill();
+    }
+  } else if (key === 'venom:contagion') {
+    // 蔓延：孢泡群 + 传染连线
+    const pts = [[-r * 0.55, -r * 0.2], [r * 0.1, -r * 0.65], [r * 0.62, r * 0.18], [0, r * 0.55], [-r * 0.42, r * 0.55]];
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.closePath();
+    ctx.globalAlpha = 0.5;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    for (let i = 0; i < pts.length; i++) {
+      const rr = i === 1 ? r * 0.34 : r * 0.26;
+      artCircle(ctx, pts[i][0], pts[i][1], rr);
+      ctx.fill();
+    }
+  } else {
+    // 荆棘：带刺藤环
+    ctx.beginPath();
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * ART_TAU;
+      const rr = i % 2 === 0 ? r * 1.15 : r * 0.52;
+      const px = Math.cos(a) * rr;
+      const py = Math.sin(a) * rr;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    artCircle(ctx, 0, 0, r * 0.32);
+    ctx.fillStyle = ink;
+    ctx.globalAlpha = 0.45;
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+// 独立图标规格表（强化 15 / 天赋 18 / 成就 25 全覆盖，每项符号+配色+外框形状各不相同）
+const ICON_COLORS = ['#e2402f', '#1f5fc8', '#2f9e5b', '#e8a417', '#8657c9', '#d97a12', '#c9891a', '#2f9e7a', '#b23a8c', '#3aa6dc'];
+const ICON_SHAPES = [3, 4, 5, 6, 8];
+const ART_ICONS = {
+  upgrade: {
+    firebrand: { sym: '♨', color: '#e2402f', shape: 5 }, resonance: { sym: '◎', color: '#c9891a', shape: 8 },
+    gears: { sym: '⚙', color: '#2f9e5b', shape: 6 }, keeneye: { sym: '◉', color: '#1f5fc8', shape: 4 },
+    warchest: { sym: '▣', color: '#c9891a', shape: 4 }, recycle: { sym: '♻', color: '#2f9e5b', shape: 6 },
+    bounty: { sym: '✦', color: '#e8a417', shape: 5 }, zero: { sym: '❄', color: '#3aa6dc', shape: 8 },
+    wetslide: { sym: '≈', color: '#1f5fc8', shape: 3 }, conductor: { sym: '⌁', color: '#e8a417', shape: 5 },
+    siphon: { sym: '♥', color: '#d93a2b', shape: 6 }, amplify: { sym: '▲', color: '#8657c9', shape: 4 },
+    overclock: { sym: '≫', color: '#d97a12', shape: 3 }, warbond: { sym: '⛨', color: '#8657c9', shape: 6 },
+    coffer: { sym: '◆', color: '#2f9e7a', shape: 8 },
+  },
+  talent: {
+    t_start: { sym: '◎', color: '#c9891a', shape: 4 }, t_fury: { sym: '♨', color: '#e2402f', shape: 5 },
+    t_prep: { sym: '⏱', color: '#2f9e5b', shape: 6 }, t_scout: { sym: '◈', color: '#1f5fc8', shape: 3 },
+    t_react: { sym: '⚗', color: '#8657c9', shape: 8 }, t_frost: { sym: '❄', color: '#3aa6dc', shape: 6 },
+    t_chain: { sym: '⌁', color: '#e8a417', shape: 5 }, t_bounty: { sym: '✦', color: '#c9891a', shape: 4 },
+    t_ward: { sym: '⛨', color: '#2f9e5b', shape: 8 }, t_meteor: { sym: '☄', color: '#e2402f', shape: 3 },
+    t_over: { sym: '⚡', color: '#d97a12', shape: 5 }, t_life: { sym: '♥', color: '#d93a2b', shape: 4 },
+    t_vault: { sym: '◇', color: '#2f9e7a', shape: 6 }, t_waveheal: { sym: '✚', color: '#2f9e5b', shape: 3 },
+    t_master: { sym: '❖', color: '#8657c9', shape: 8 }, t_endless: { sym: '∞', color: '#1f5fc8', shape: 6 },
+    t_echo: { sym: '⟲', color: '#c9891a', shape: 5 }, t_rich: { sym: '❂', color: '#e8a417', shape: 4 },
+  },
+  achievement: {},
+};
+for (let i = 0; i < ACHIEVEMENTS.length; i++) {
+  const a = ACHIEVEMENTS[i];
+  ART_ICONS.achievement[a.id] = { sym: a.icon, color: ICON_COLORS[i % ICON_COLORS.length], shape: ICON_SHAPES[i % ICON_SHAPES.length] };
+}
+
+function artDrawIconCard(ctx, S, spec, P) {
+  const cx = S / 2;
+  const cy = S / 2;
+  ctx.fillStyle = P.card;
+  artRoundRect(ctx, 0.5, 0.5, S - 1, S - 1, S * 0.24);
+  ctx.fill();
+  ctx.strokeStyle = spec.color;
+  ctx.lineWidth = 2.2;
+  artRegPoly(ctx, cx, cy + 0.5, S * 0.36, spec.shape, Math.PI / spec.shape);
+  ctx.fillStyle = spec.color;
+  ctx.globalAlpha = 0.14;
+  ctx.fill();
+  ctx.globalAlpha = 1;
+  ctx.stroke();
+  ctx.fillStyle = spec.color;
+  ctx.font = `700 ${Math.round(S * 0.5)}px "Arial Rounded MT Bold", "PingFang SC", "Hiragino Sans GB", sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(spec.sym, cx, cy + 1);
 }
 
 // 战斗地图
@@ -4022,16 +5013,86 @@ function drawBattle(ctx, g, view) {
   const P = view.palette;
   const W = VIEW.w;
   const H = VIEW.h;
+  const chapter = Math.min(3, Math.max(1, view.chapter || (g.cfg && g.cfg.chapter) || 1));
+  const theme = CHAPTERS[chapter - 1].theme;
+  const mapInk = theme.inkOnMap;
   ctx.clearRect(0, 0, W, H);
-  ctx.fillStyle = P.paper;
+  ctx.fillStyle = theme.bg;
   ctx.fillRect(0, 0, W, H);
 
-  // 网格底线（蓝图感）
+  // 章节主题背景纹样（三章地图各自不同：草叶余烬 / 霜雪冰晶 / 熔岩黑曜）
   const gx = GRID.offX;
   const gy = GRID.offY;
   const gw = GRID.cols * GRID.cell;
   const gh = GRID.rows * GRID.cell;
-  ctx.strokeStyle = P.faint;
+  ctx.save();
+  if (theme.motif === 'grass') {
+    ctx.strokeStyle = 'rgba(70,112,58,0.30)';
+    ctx.lineWidth = 1.4;
+    for (let i = 0; i < 34; i++) {
+      const x = (i * 71 + 23) % (W - 16) + 8;
+      const y = (i * 43 + 17) % (H - 18) + 9;
+      ctx.beginPath();
+      ctx.moveTo(x, y + 4);
+      ctx.lineTo(x - 3, y - 2);
+      ctx.moveTo(x, y + 4);
+      ctx.lineTo(x + 1, y - 4);
+      ctx.moveTo(x, y + 4);
+      ctx.lineTo(x + 4, y - 1);
+      ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(226,138,43,0.35)';
+    for (let i = 0; i < 14; i++) {
+      const x = (i * 131 + 41) % (W - 20) + 10;
+      const y = (i * 67 + 29) % (H - 20) + 10;
+      artCircle(ctx, x, y, 1.6);
+      ctx.fill();
+    }
+  } else if (theme.motif === 'snow') {
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    for (let i = 0; i < 40; i++) {
+      const x = (i * 61 + 13) % (W - 12) + 6;
+      const y = (i * 89 + 7) % (H - 12) + 6;
+      const r = 1 + (i % 3) * 0.5;
+      artCircle(ctx, x, y, r);
+      ctx.fill();
+    }
+    ctx.strokeStyle = 'rgba(58,166,220,0.35)';
+    ctx.lineWidth = 1.3;
+    for (let i = 0; i < 12; i++) {
+      const x = (i * 109 + 37) % (W - 20) + 10;
+      const y = (i * 73 + 41) % (H - 20) + 10;
+      ctx.beginPath();
+      ctx.moveTo(x - 4, y); ctx.lineTo(x + 4, y);
+      ctx.moveTo(x, y - 4); ctx.lineTo(x, y + 4);
+      ctx.stroke();
+    }
+  } else {
+    // 熔岩黑曜：暗色底 + 斜向裂纹 + 流动火星
+    ctx.strokeStyle = 'rgba(226,96,31,0.22)';
+    ctx.lineWidth = 1.4;
+    for (let i = 0; i < 9; i++) {
+      const x = (i * 83 + 19) % W;
+      const y = (i * 59 + 21) % H;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + 14, y + 7);
+      ctx.lineTo(x + 22, y + 2);
+      ctx.lineTo(x + 38, y + 11);
+      ctx.stroke();
+    }
+    for (let i = 0; i < 18; i++) {
+      const x = (i * 101 + 17) % (W - 16) + 8;
+      const y = (i * 47 + 31) % (H - 16) + 8 + Math.sin(view.now * 1.5 + i) * 4;
+      ctx.fillStyle = i % 2 ? 'rgba(255,138,61,0.55)' : 'rgba(255,196,120,0.36)';
+      artCircle(ctx, x, y, 1.4 + (i % 3) * 0.5);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+
+  // 网格底线（按章节主题配色）
+  ctx.strokeStyle = theme.grid;
   ctx.lineWidth = 1;
   for (let c = 0; c <= GRID.cols; c++) {
     ctx.beginPath();
@@ -4045,9 +5106,10 @@ function drawBattle(ctx, g, view) {
     ctx.lineTo(gx + gw + 4, gy + r * GRID.cell + 0.5);
     ctx.stroke();
   }
-  // 四角标记
-  ctx.strokeStyle = P.soft;
-  ctx.lineWidth = 1.6;
+  // 四角标记（主题强调色）
+  ctx.strokeStyle = theme.accent;
+  ctx.globalAlpha = 0.6;
+  ctx.lineWidth = 1.8;
   for (const [cx, cy, sx, sy] of [[14, 12, 1, 1], [W - 14, 12, -1, 1], [14, H - 12, 1, -1], [W - 14, H - 12, -1, -1]]) {
     ctx.beginPath();
     ctx.moveTo(cx, cy + sy * 10);
@@ -4055,28 +5117,67 @@ function drawBattle(ctx, g, view) {
     ctx.lineTo(cx + sx * 10, cy);
     ctx.stroke();
   }
+  ctx.globalAlpha = 1;
 
-  // 路径折线
+  // 路径折线（三种风格：鹅卵石 / 冰裂纹 / 熔岩裂谷）
   const m = g.mapDef;
   const pts = m.cells.map((c) => ({ x: gx + c.c * GRID.cell + GRID.cell / 2, y: gy + c.r * GRID.cell + GRID.cell / 2 }));
+  const poly = pts.map((p) => [p.x, p.y]);
   ctx.save();
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
-  ctx.strokeStyle = P.road;
-  ctx.lineWidth = 27;
-  artPoly(ctx, pts.map((p) => [p.x, p.y]), false);
+  ctx.strokeStyle = theme.roadEdge;
+  ctx.globalAlpha = theme.pathStyle === 'lava' ? 0.85 : 0.55;
+  ctx.lineWidth = 30;
+  artPoly(ctx, poly, false);
   ctx.stroke();
-  ctx.strokeStyle = P.paper;
-  ctx.globalAlpha = 0.55;
-  ctx.lineWidth = 2;
-  ctx.setLineDash([3, 9]);
-  artPoly(ctx, pts.map((p) => [p.x, p.y]), false);
-  ctx.stroke();
-  ctx.setLineDash([]);
   ctx.globalAlpha = 1;
+  ctx.strokeStyle = theme.road;
+  ctx.lineWidth = 25;
+  artPoly(ctx, poly, false);
+  ctx.stroke();
+  if (theme.pathStyle === 'cobble') {
+    ctx.strokeStyle = 'rgba(90,70,40,0.34)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([4, 7]);
+    artPoly(ctx, poly, false);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,250,235,0.35)';
+    ctx.lineWidth = 12;
+    ctx.setLineDash([9, 8]);
+    artPoly(ctx, poly, false);
+    ctx.stroke();
+  } else if (theme.pathStyle === 'icecrack') {
+    ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 9]);
+    artPoly(ctx, poly, false);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(31,95,160,0.42)';
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([2, 8]);
+    ctx.lineDashOffset = 4;
+    artPoly(ctx, poly, false);
+    ctx.stroke();
+  } else {
+    ctx.strokeStyle = 'rgba(255,138,61,0.85)';
+    ctx.lineWidth = 6;
+    ctx.setLineDash([12, 9]);
+    ctx.lineDashOffset = -view.now * 18;
+    artPoly(ctx, poly, false);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,214,150,0.55)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([]);
+    artPoly(ctx, poly, false);
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  ctx.lineDashOffset = 0;
   // 行进方向小箭头
-  ctx.fillStyle = P.ink;
-  ctx.globalAlpha = 0.22;
+  ctx.fillStyle = mapInk;
+  ctx.strokeStyle = mapInk;
+  ctx.globalAlpha = 0.3;
   for (let d = 56; d < m.totalLen - 30; d += 84) {
     const i = Math.floor(d);
     const x = m.px[i];
@@ -4087,7 +5188,6 @@ function drawBattle(ctx, g, view) {
     ctx.rotate(ang);
     artPoly(ctx, [[-4, -5], [4, 0], [-4, 5]], false);
     ctx.lineWidth = 2;
-    ctx.strokeStyle = P.ink;
     ctx.stroke();
     ctx.restore();
   }
@@ -4096,10 +5196,10 @@ function drawBattle(ctx, g, view) {
   // 起点 / 终点
   const st = m.start;
   const en = m.end;
-  ctx.fillStyle = P.ink;
+  ctx.fillStyle = mapInk;
   artCircle(ctx, st.x, st.y, 10);
   ctx.fill();
-  ctx.fillStyle = P.paper;
+  ctx.fillStyle = theme.bg;
   artPoly(ctx, [[st.x - 3, st.y - 5], [st.x + 5, st.y], [st.x - 3, st.y + 5]]);
   ctx.fill();
   // 防守核心
@@ -4107,8 +5207,8 @@ function drawBattle(ctx, g, view) {
   ctx.save();
   ctx.translate(en.x, en.y);
   ctx.fillStyle = P.card;
-  ctx.strokeStyle = P.ink;
-  ctx.lineWidth = 2.2;
+  ctx.strokeStyle = mapInk;
+  ctx.lineWidth = 2.4;
   artRegPoly(ctx, 0, 0, 13 * pulse, 6, 0);
   ctx.fill();
   ctx.stroke();
@@ -4121,29 +5221,37 @@ function drawBattle(ctx, g, view) {
   ctx.fill();
   ctx.restore();
 
-  // 高台
+  // 高台（含新手推荐塔位高亮）
   const towerByPad = new Map();
   for (const t of g.towers) towerByPad.set(t.pad, t);
   const placeColor = view.placeType ? ELEMENTS[TOWERS[view.placeType].element].color : P.ink;
+  const hintSet = new Set(Array.isArray(view.hintPads) ? view.hintPads : []);
   for (const pad of m.pads) {
     const t = towerByPad.get(pad.i);
     if (t) continue;
     const isHover = view.hoverPad === pad.i;
     const canPlace = !!view.placeType && view.affordable !== false;
+    const isHint = hintSet.has(pad.i) && !view.selectedId;
     const s = 23;
     ctx.save();
     ctx.translate(pad.x, pad.y);
-    if (canPlace) {
+    if (isHint) {
+      ctx.fillStyle = '#c9891a';
+      ctx.globalAlpha = 0.16 + 0.08 * Math.sin(view.now * 4 + pad.i);
+      artRoundRect(ctx, -s / 2 - 1, -s / 2 - 1, s + 2, s + 2, 8);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    } else if (canPlace) {
       ctx.fillStyle = placeColor;
       ctx.globalAlpha = 0.08 + (isHover ? 0.14 : 0.04 + 0.04 * Math.sin(view.now * 4 + pad.i));
       artRoundRect(ctx, -s / 2, -s / 2, s, s, 7);
       ctx.fill();
       ctx.globalAlpha = 1;
     }
-    ctx.strokeStyle = isHover && canPlace ? placeColor : P.ink;
-    ctx.globalAlpha = isHover ? 0.9 : canPlace ? 0.55 : 0.34;
-    ctx.lineWidth = isHover ? 2.2 : 1.6;
-    ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = isHint ? '#c9891a' : isHover && canPlace ? placeColor : mapInk;
+    ctx.globalAlpha = isHint ? 0.95 : isHover ? 0.9 : canPlace ? 0.62 : 0.42;
+    ctx.lineWidth = isHint ? 2.2 : isHover ? 2.2 : 1.6;
+    ctx.setLineDash(isHint ? [2, 3] : [4, 3]);
     artRoundRect(ctx, -s / 2, -s / 2, s, s, 7);
     ctx.stroke();
     ctx.setLineDash([]);
@@ -4154,6 +5262,15 @@ function drawBattle(ctx, g, view) {
     ctx.moveTo(0, -4.5);
     ctx.lineTo(0, 4.5);
     ctx.stroke();
+    if (isHint) {
+      // 推荐塔位角标：金色小星
+      artRegPoly(ctx, s / 2 - 2, -s / 2 + 2, 5.2, 5, 0, 0.45);
+      ctx.fillStyle = '#c9891a';
+      ctx.fill();
+      ctx.strokeStyle = '#fff7e0';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
     ctx.restore();
   }
 
@@ -4193,10 +5310,11 @@ function drawBattle(ctx, g, view) {
     ctx.restore();
   }
 
-  // 塔
+  // 塔（12 种分支形态有专属塔顶徽记/轮廓/配色 + 专精星标 + 被干扰状态）
   for (const t of g.towers) {
-    const el = TOWERS[t.type].element;
-    const col = ELEMENTS[el].color;
+    const def = TOWERS[t.type];
+    const br = t.branch ? def.branches[t.branch] : null;
+    const col = br ? br.color : ELEMENTS[def.element].color;
     const age = g.time - t.bornT;
     if (age >= 0 && age < 0.45) {
       ctx.save();
@@ -4207,42 +5325,75 @@ function drawBattle(ctx, g, view) {
       ctx.stroke();
       ctx.restore();
     }
-    // 底座阴影
     ctx.fillStyle = P.ink;
     ctx.globalAlpha = 0.1;
     artCircle(ctx, t.x + 1.5, t.y + 2.5, 15);
     ctx.fill();
     ctx.globalAlpha = 1;
-    // 底座
-    ctx.fillStyle = P.card;
+    ctx.fillStyle = t.silent > 0 ? P.card2 : P.card;
     ctx.strokeStyle = P.ink;
     ctx.lineWidth = 2.3;
     artCircle(ctx, t.x, t.y, 14.5);
     ctx.fill();
     ctx.stroke();
-    // 元素色环
-    ctx.strokeStyle = col;
+    // 元素色环 + 分支强调色环
+    ctx.strokeStyle = ELEMENTS[def.element].color;
     ctx.lineWidth = 2.4;
     ctx.beginPath();
     ctx.arc(t.x, t.y, 11.2, -Math.PI * 0.15, Math.PI * 1.15);
     ctx.stroke();
-    // 图标
-    drawGlyph(ctx, TOWERS[t.type].glyph, t.x, t.y, 7.6, col, P.ink);
+    if (br) {
+      ctx.strokeStyle = br.color;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(t.x, t.y, 11.2, Math.PI * 1.15, Math.PI * 1.85);
+      ctx.stroke();
+      drawBranchCrest(ctx, t.type, t.branch, t.x, t.y, 7.8, br.color, P.ink);
+    } else {
+      drawGlyph(ctx, def.glyph, t.x, t.y, 7.6, col, P.ink);
+    }
     // 等级点
     for (let i = 0; i < t.level; i++) {
-      ctx.fillStyle = i < t.level ? P.ink : 'transparent';
+      ctx.fillStyle = P.ink;
       artCircle(ctx, t.x + (i - (t.level - 1) / 2) * 6, t.y + 19, 2.1);
       ctx.fill();
     }
-    // 分支标记
-    if (t.branch) {
+    // 分支标记（四级/五级多边形，颜色取分支色）
+    if (br) {
       ctx.save();
       ctx.translate(t.x + 11.5, t.y - 11.5);
-      ctx.fillStyle = col;
+      ctx.fillStyle = br.color;
       ctx.strokeStyle = P.ink;
       ctx.lineWidth = 1.3;
-      artRegPoly(ctx, 0, 0, 4.6, 4, Math.PI / 4);
+      artRegPoly(ctx, 0, 0, 4.8, t.type === 'volt' || t.type === 'venom' ? 5 : 4, Math.PI / 4);
       ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+    // 专精装饰星标（Lv.1~3 颗金色小星）
+    const mlv = (g.cfg && g.cfg.masteryLevels && g.cfg.masteryLevels[t.type]) || 0;
+    for (let i = 0; i < mlv; i++) {
+      artRegPoly(ctx, t.x - 11 + i * 5.2, t.y - 15.5, 2.6, 5, 0, 0.45);
+      ctx.fillStyle = '#f0b429';
+      ctx.fill();
+      ctx.strokeStyle = P.ink;
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+    }
+    // 被破坏者干扰：灰色斜十字 + 剩余时间弧
+    if (t.silent > 0) {
+      ctx.save();
+      ctx.strokeStyle = '#d93a2b';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(t.x - 7, t.y - 7); ctx.lineTo(t.x + 7, t.y + 7);
+      ctx.moveTo(t.x + 7, t.y - 7); ctx.lineTo(t.x - 7, t.y + 7);
+      ctx.stroke();
+      ctx.strokeStyle = '#d93a2b';
+      ctx.globalAlpha = 0.6;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(t.x, t.y, 17, -Math.PI / 2, -Math.PI / 2 + ART_TAU * Math.min(1, t.silent / 1.4));
       ctx.stroke();
       ctx.restore();
     }
@@ -4260,7 +5411,7 @@ function drawBattle(ctx, g, view) {
   // 敌人
   for (const e of g.enemies) {
     if (e.dead) continue;
-    const r = e.boss ? 16 : e.type === 'tank' ? 12 : 10;
+    const r = e.boss ? 16 : e.type === 'tank' || e.type === 'splitter' ? 12 : e.type === 'thief' ? 8.5 : 10;
     // 影子
     ctx.fillStyle = P.ink;
     ctx.globalAlpha = 0.12;
@@ -4306,22 +5457,112 @@ function drawBattle(ctx, g, view) {
       ctx.stroke();
       ctx.restore();
     } else if (e.type === 'boss') {
-      const col = e.immune ? ELEMENTS[e.immune].color : P.ink;
+      const phase = e.bossPhase || 1;
+      const col = e.immune ? ELEMENTS[e.immune].color : (phase === 3 ? '#ff8a3d' : P.ink);
       ctx.save();
       ctx.fillStyle = col;
-      ctx.globalAlpha = 0.22;
-      artCircle(ctx, e.x, e.y, r * 0.9);
+      ctx.globalAlpha = (phase === 1 ? 0.24 : phase === 2 ? 0.18 : 0.28) + 0.06 * Math.sin(view.now * 6);
+      artCircle(ctx, e.x, e.y, r * (phase === 3 ? 1.05 : 0.9));
       ctx.fill();
       ctx.globalAlpha = 1;
       ctx.strokeStyle = col;
-      ctx.lineWidth = 3;
+      ctx.lineWidth = phase === 3 ? 3.6 : 3;
+      ctx.setLineDash(phase === 3 ? [4, 3] : []);
       ctx.beginPath();
-      ctx.arc(e.x, e.y, r + 5.5, view.now * 1.4, view.now * 1.4 + Math.PI * 1.35);
+      ctx.arc(e.x, e.y, r + 6, view.now * (phase === 2 ? 2.2 : 1.4), view.now * (phase === 2 ? 2.2 : 1.4) + Math.PI * 1.35);
       ctx.stroke();
+      ctx.setLineDash([]);
       ctx.restore();
       if (e.immune) {
-        drawGlyph(ctx, e.immune === 'fire' ? 'flame' : e.immune === 'water' ? 'drop' : e.immune === 'ice' ? 'ice' : 'wind', e.x, e.y, 5.6, col, P.ink);
+        ctx.save();
+        ctx.fillStyle = P.card;
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1.8;
+        artCircle(ctx, e.x, e.y, 9.5);
+        ctx.fill();
+        ctx.stroke();
+        drawGlyph(ctx, e.immune === 'fire' ? 'flame' : e.immune === 'water' ? 'drop' : e.immune === 'ice' ? 'ice' : 'wind', e.x, e.y, 6.4, col, P.ink);
+        ctx.restore();
       }
+      // 阶段目标标牌：护盾 / 狂暴 / 破防
+      const plabel = phase === 1 ? '护盾' : phase === 2 ? '狂暴' : '破防';
+      const pcol = phase === 1 ? '#3aa6dc' : phase === 2 ? '#e2402f' : '#ff8a3d';
+      ctx.save();
+      ctx.font = '700 8px "Arial Rounded MT Bold", "PingFang SC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      artRoundRect(ctx, e.x - 15, e.y - r - 27, 30, 11, 5);
+      ctx.fillStyle = pcol;
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.fillText(plabel, e.x, e.y - r - 21.5);
+      ctx.restore();
+    } else if (e.type === 'destroyer') {
+      ctx.save();
+      ctx.strokeStyle = P.ink;
+      ctx.globalAlpha = 0.55;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(e.x - 4, e.y - 4); ctx.lineTo(e.x + 4, e.y + 4);
+      ctx.moveTo(e.x + 4, e.y - 4); ctx.lineTo(e.x - 4, e.y + 4);
+      ctx.stroke();
+      ctx.restore();
+    } else if (e.type === 'thief') {
+      ctx.save();
+      ctx.strokeStyle = P.ink;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(e.x - 4, e.y - 1); ctx.lineTo(e.x + 4, e.y - 1);
+      ctx.stroke();
+      ctx.fillStyle = P.gold;
+      artCircle(ctx, e.x, e.y + 3.5, 2.6);
+      ctx.fill();
+      ctx.restore();
+    } else if (e.type === 'support') {
+      ctx.save();
+      ctx.strokeStyle = P.good;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(e.x - 4, e.y); ctx.lineTo(e.x + 4, e.y);
+      ctx.moveTo(e.x, e.y - 4); ctx.lineTo(e.x, e.y + 4);
+      ctx.stroke();
+      ctx.restore();
+    } else if (e.type === 'splitter') {
+      ctx.save();
+      ctx.strokeStyle = P.ink;
+      ctx.globalAlpha = 0.5;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(e.x, e.y - 7);
+      ctx.lineTo(e.x - 2, e.y - 1);
+      ctx.lineTo(e.x + 2, e.y + 2);
+      ctx.lineTo(e.x, e.y + 7);
+      ctx.stroke();
+      ctx.restore();
+    }
+    // 冲锋加速线
+    if (e.charging > 0) {
+      ctx.save();
+      ctx.strokeStyle = P.ink;
+      ctx.globalAlpha = 0.35;
+      ctx.lineWidth = 1.3;
+      for (const dy of [-4, 0, 4]) {
+        ctx.beginPath();
+        ctx.moveTo(e.x - r - 5, e.y + dy);
+        ctx.lineTo(e.x - r - 14, e.y + dy);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    // 支援兵护盾条 / 护盾环
+    if (e.shield > 0) {
+      ctx.save();
+      ctx.strokeStyle = '#3aa6dc';
+      ctx.globalAlpha = 0.55 + 0.3 * (e.shield / Math.max(1, e.maxHp * 0.2));
+      ctx.lineWidth = 2.2;
+      artCircle(ctx, e.x, e.y, r + 5);
+      ctx.stroke();
+      ctx.restore();
     }
     // 冻结覆盖
     if (e.freeze > 0) {
@@ -4480,6 +5721,90 @@ function artDrawFx(ctx, fx, P) {
       ctx.arc(fx.x, fx.y, 9 + i * 7 + k * 10, -0.9 + i * 0.5, 0.9 + i * 0.5);
       ctx.stroke();
     }
+  } else if (fx.kind === 'rx') {
+    // 7 种元素反应各有不同的触发特效几何形状
+    const r = fx.r || 22;
+    ctx.globalAlpha = a;
+    ctx.strokeStyle = fx.color;
+    ctx.fillStyle = fx.color;
+    ctx.lineWidth = 2.6;
+    if (fx.rx === 'vapor') {
+      for (let i = -1; i <= 1; i++) {
+        ctx.beginPath();
+        ctx.moveTo(fx.x + i * 7, fx.y + 12 - k * 20);
+        ctx.quadraticCurveTo(fx.x + i * 7 - 6, fx.y - 2 - k * 18, fx.x + i * 7 + 2, fx.y - 14 - k * 20);
+        ctx.stroke();
+      }
+    } else if (fx.rx === 'melt') {
+      const rr = r * (0.4 + 0.7 * k);
+      artRegPoly(ctx, fx.x, fx.y, rr, 8, k * 2, 0.48);
+      ctx.globalAlpha = a * 0.5;
+      ctx.fill();
+      ctx.globalAlpha = a;
+      ctx.stroke();
+      artCircle(ctx, fx.x, fx.y, rr * 0.35);
+      ctx.fill();
+    } else if (fx.rx === 'freeze') {
+      for (let i = 0; i < 3; i++) {
+        const ang = (i / 3) * Math.PI + k * 0.6;
+        const dx = Math.cos(ang) * r * (0.5 + 0.5 * k);
+        const dy = Math.sin(ang) * r * (0.5 + 0.5 * k);
+        ctx.beginPath();
+        ctx.moveTo(fx.x - dx, fx.y - dy);
+        ctx.lineTo(fx.x + dx, fx.y + dy);
+        ctx.stroke();
+      }
+    } else if (fx.rx === 'spreadburn') {
+      for (let i = -1; i <= 1; i++) {
+        const px = fx.x + i * r * 0.65;
+        const py = fx.y - k * 10 + Math.abs(i) * 4;
+        ctx.beginPath();
+        ctx.moveTo(px, py + 9);
+        ctx.quadraticCurveTo(px + 8, py - 4, px, py - 12 * a - 3);
+        ctx.quadraticCurveTo(px - 8, py - 4, px, py + 9);
+        ctx.fill();
+      }
+    } else if (fx.rx === 'frostburst') {
+      for (let i = 0; i < 6; i++) {
+        const ang = (i / 6) * ART_TAU + 0.3;
+        const rr = r * (0.5 + 0.7 * k);
+        artPoly(ctx, [
+          [fx.x + Math.cos(ang) * rr, fx.y + Math.sin(ang) * rr],
+          [fx.x + Math.cos(ang + 0.4) * rr * 0.45, fx.y + Math.sin(ang + 0.4) * rr * 0.45],
+          [fx.x + Math.cos(ang - 0.4) * rr * 0.45, fx.y + Math.sin(ang - 0.4) * rr * 0.45],
+        ]);
+        ctx.fill();
+      }
+    } else if (fx.rx === 'spreadwet') {
+      for (let i = 0; i < 2; i++) {
+        ctx.globalAlpha = a * (0.9 - i * 0.35);
+        artCircle(ctx, fx.x, fx.y, r * (0.4 + 0.6 * k + i * 0.3));
+        ctx.stroke();
+      }
+    } else {
+      // conduct 感电：折线电弧
+      for (let i = 0; i < 3; i++) {
+        const ang = -0.6 + i * 0.6;
+        ctx.beginPath();
+        ctx.moveTo(fx.x, fx.y);
+        ctx.lineTo(fx.x + Math.cos(ang) * r * 0.5 + (i - 1) * 4, fx.y + Math.sin(ang) * r * 0.5);
+        ctx.lineTo(fx.x + Math.cos(ang) * r * (0.75 + k * 0.3), fx.y + Math.sin(ang) * r * (0.75 + k * 0.3));
+        ctx.stroke();
+      }
+    }
+  } else if (fx.kind === 'pulse') {
+    ctx.globalAlpha = a * 0.8;
+    ctx.strokeStyle = fx.color;
+    ctx.lineWidth = 2.4;
+    ctx.setLineDash(fx.dash || []);
+    artCircle(ctx, fx.x, fx.y, (fx.r || 26) * (0.4 + 0.6 * k));
+    ctx.stroke();
+    if (fx.kind2 === 'cross') {
+      ctx.beginPath();
+      ctx.moveTo(fx.x - 5, fx.y); ctx.lineTo(fx.x + 5, fx.y);
+      ctx.moveTo(fx.x, fx.y - 5); ctx.lineTo(fx.x, fx.y + 5);
+      ctx.stroke();
+    }
   } else if (fx.kind === 'text') {
     const yy = fx.y - 14 - k * 20;
     ctx.globalAlpha = Math.min(1, a * 2.2);
@@ -4520,7 +5845,7 @@ function artDrawFx(ctx, fx, P) {
 }
 
 // ---------- 图鉴 / 面板用徽章 ----------
-function drawTowerBadge(canvas, type, skinId) {
+function drawTowerBadge(canvas, type, skinId, masteryLevel = 0, branch = null) {
   const P = paletteFor(skinId);
   const S = 44;
   const ctx = setupCanvas(canvas, S, S);
@@ -4541,20 +5866,39 @@ function drawTowerBadge(canvas, type, skinId) {
     ctx.fillText('?', cx, cy + 1);
     return;
   }
-  const el = TOWERS[type].element;
-  const col = ELEMENTS[el].color;
+  const def = TOWERS[type];
+  const el = def.element;
+  const br = branch ? def.branches[branch] : null;
+  const col = br ? br.color : ELEMENTS[el].color;
   ctx.fillStyle = P.card;
   ctx.strokeStyle = P.ink;
   ctx.lineWidth = 2.4;
   artCircle(ctx, cx, cy, 16);
   ctx.fill();
   ctx.stroke();
-  ctx.strokeStyle = col;
+  ctx.strokeStyle = ELEMENTS[el].color;
   ctx.lineWidth = 2.6;
   ctx.beginPath();
   ctx.arc(cx, cy, 12.4, -Math.PI * 0.15, Math.PI * 1.15);
   ctx.stroke();
-  drawGlyph(ctx, TOWERS[type].glyph, cx, cy, 8.6, col, P.ink);
+  if (br) {
+    ctx.strokeStyle = br.color;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 12.4, Math.PI * 1.15, Math.PI * 1.85);
+    ctx.stroke();
+    drawBranchCrest(ctx, type, branch, cx, cy, 8.6, br.color, P.ink);
+  } else {
+    drawGlyph(ctx, def.glyph, cx, cy, 8.6, col, P.ink);
+  }
+  for (let i = 0; i < masteryLevel; i++) {
+    artRegPoly(ctx, 9 + i * 7, 8, 3.1, 5, 0, 0.45);
+    ctx.fillStyle = '#f0b429';
+    ctx.fill();
+    ctx.strokeStyle = P.ink;
+    ctx.lineWidth = 0.9;
+    ctx.stroke();
+  }
 }
 
 function drawEnemyBadge(canvas, type, skinId) {
@@ -4578,8 +5922,8 @@ function drawEnemyBadge(canvas, type, skinId) {
     return;
   }
   const e = ENEMIES[type];
-  const r = e.boss ? 13 : 10;
-  ctx.fillStyle = e.boss ? P.card : P.card;
+  const r = e.boss ? 13 : type === 'tank' || type === 'splitter' ? 10.5 : type === 'thief' ? 8 : 9.5;
+  ctx.fillStyle = P.card;
   ctx.strokeStyle = e.boss ? P.bad : P.ink;
   ctx.lineWidth = 2.2;
   artEnemyPath(ctx, type, cx, cy, r, type === 'boss' ? 0.4 : type === 'fast' ? Math.PI / 2 : 0);
@@ -4595,6 +5939,30 @@ function drawEnemyBadge(canvas, type, skinId) {
     ctx.fillStyle = P.bad;
     artCircle(ctx, cx, cy, 3);
     ctx.fill();
+  } else if (type === 'destroyer') {
+    ctx.strokeStyle = P.ink;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(cx - 3.5, cy - 3.5); ctx.lineTo(cx + 3.5, cy + 3.5);
+    ctx.moveTo(cx + 3.5, cy - 3.5); ctx.lineTo(cx - 3.5, cy + 3.5);
+    ctx.stroke();
+  } else if (type === 'support') {
+    ctx.strokeStyle = P.good;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(cx - 3.5, cy); ctx.lineTo(cx + 3.5, cy);
+    ctx.moveTo(cx, cy - 3.5); ctx.lineTo(cx, cy + 3.5);
+    ctx.stroke();
+  } else if (type === 'thief') {
+    ctx.fillStyle = P.gold;
+    artCircle(ctx, cx, cy + 3, 2.2);
+    ctx.fill();
+  } else if (type === 'splitter') {
+    ctx.strokeStyle = P.ink;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - 5); ctx.lineTo(cx, cy + 5);
+    ctx.stroke();
   }
 }
 
@@ -4608,27 +5976,111 @@ function drawReactionBadge(canvas, reactionId, skinId) {
   if (!info) return;
   const c1 = ELEMENTS[info.el[0]].color;
   const c2 = ELEMENTS[info.el[1]].color;
-  ctx.globalAlpha = 0.85;
-  ctx.fillStyle = c1;
-  artCircle(ctx, S / 2 - 6, S / 2, 10);
-  ctx.fill();
-  ctx.globalAlpha = 0.62;
-  ctx.fillStyle = c2;
-  artCircle(ctx, S / 2 + 6, S / 2, 10);
-  ctx.fill();
-  ctx.globalAlpha = 1;
-  ctx.strokeStyle = P.ink;
-  ctx.lineWidth = 2;
-  artCircle(ctx, S / 2 - 6, S / 2, 10);
-  ctx.stroke();
-  artCircle(ctx, S / 2 + 6, S / 2, 10);
-  ctx.stroke();
-  ctx.fillStyle = P.card;
-  artCircle(ctx, S / 2, S / 2, 4.2);
-  ctx.fill();
-  ctx.strokeStyle = P.ink;
-  ctx.lineWidth = 1.4;
-  ctx.stroke();
+  const cx = S / 2;
+  const cy = S / 2;
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  // 七种反应各自的可辨识构图，而非统一双圆换色
+  if (reactionId === 'vapor') {
+    ctx.strokeStyle = c1; ctx.lineWidth = 2.6;
+    for (let i = -1; i <= 1; i++) {
+      ctx.beginPath();
+      ctx.moveTo(cx + i * 8, cy + 13);
+      ctx.bezierCurveTo(cx + i * 8 - 7, cy + 3, cx + i * 8 + 7, cy - 4, cx + i * 8, cy - 13);
+      ctx.stroke();
+    }
+    ctx.fillStyle = c2; artCircle(ctx, cx, cy + 12, 6.5); ctx.fill();
+  } else if (reactionId === 'melt') {
+    ctx.fillStyle = c1; artRegPoly(ctx, cx, cy, 15, 8, 0, 0.5); ctx.fill();
+    ctx.fillStyle = P.card; artCircle(ctx, cx, cy, 6.5); ctx.fill();
+    ctx.fillStyle = c2; artRegPoly(ctx, cx, cy, 4, 4, 0, 1); ctx.fill();
+  } else if (reactionId === 'freeze') {
+    ctx.strokeStyle = c2; ctx.lineWidth = 2.6;
+    for (let i = 0; i < 3; i++) {
+      const ang = (i / 3) * Math.PI;
+      const dx = Math.cos(ang) * 14;
+      const dy = Math.sin(ang) * 14;
+      ctx.beginPath(); ctx.moveTo(cx - dx, cy - dy); ctx.lineTo(cx + dx, cy + dy); ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx, cy, 15, -Math.PI * 0.5 + ang, -Math.PI * 0.2 + ang);
+      ctx.stroke();
+    }
+    ctx.fillStyle = c1; artCircle(ctx, cx, cy, 5); ctx.fill();
+  } else if (reactionId === 'spreadburn') {
+    ctx.fillStyle = c1;
+    for (let i = -1; i <= 1; i++) {
+      const x = cx + i * 9;
+      ctx.beginPath();
+      ctx.moveTo(x, cy + 13);
+      ctx.quadraticCurveTo(x + 9, cy - 1, x, cy - 14);
+      ctx.quadraticCurveTo(x - 9, cy - 1, x, cy + 13);
+      ctx.fill();
+    }
+    ctx.strokeStyle = c2; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx, cy, 17, -0.4, 0.4); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, 17, Math.PI - 0.4, Math.PI + 0.4); ctx.stroke();
+  } else if (reactionId === 'frostburst') {
+    ctx.fillStyle = c2;
+    for (let i = 0; i < 6; i++) {
+      const ang = (i / 6) * ART_TAU;
+      const rr = 16;
+      artPoly(ctx, [
+        [cx + Math.cos(ang) * rr, cy + Math.sin(ang) * rr],
+        [cx + Math.cos(ang + 0.45) * 6, cy + Math.sin(ang + 0.45) * 6],
+        [cx + Math.cos(ang - 0.45) * 6, cy + Math.sin(ang - 0.45) * 6],
+      ]);
+      ctx.fill();
+    }
+    ctx.fillStyle = c1; artCircle(ctx, cx, cy, 5); ctx.fill();
+  } else if (reactionId === 'spreadwet') {
+    ctx.strokeStyle = c2; ctx.lineWidth = 2.4;
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath();
+      ctx.arc(cx, cy + 4, 5 + i * 6, Math.PI * 1.08, Math.PI * 1.92);
+      ctx.stroke();
+    }
+    ctx.fillStyle = c1; artCircle(ctx, cx, cy - 4, 6.5); ctx.fill();
+    ctx.strokeStyle = P.ink; ctx.lineWidth = 1.6; ctx.stroke();
+  } else {
+    // conduct 感电：水波上的闪电
+    ctx.strokeStyle = c2; ctx.lineWidth = 2.2;
+    for (let i = 0; i < 2; i++) {
+      ctx.beginPath(); ctx.arc(cx, cy + 10, 8 + i * 5, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+    }
+    ctx.fillStyle = c1;
+    artPoly(ctx, [[cx + 3, cy - 15], [cx - 8, cy + 1], [cx - 1, cy + 1], [cx - 3, cy + 12], [cx + 8, cy - 3], [cx + 1, cy - 3]]);
+    ctx.fill();
+  }
+}
+
+function drawUpgradeBadge(canvas, id, skinId) {
+  const P = paletteFor(skinId);
+  const S = 40;
+  const ctx = setupCanvas(canvas, S, S);
+  ctx.fillStyle = P.paper;
+  ctx.fillRect(0, 0, S, S);
+  const spec = ART_ICONS.upgrade[id] || { sym: '?', color: '#8657c9', shape: 4 };
+  artDrawIconCard(ctx, S, spec, P);
+}
+
+function drawTalentBadge(canvas, id, skinId) {
+  const P = paletteFor(skinId);
+  const S = 40;
+  const ctx = setupCanvas(canvas, S, S);
+  ctx.fillStyle = P.paper;
+  ctx.fillRect(0, 0, S, S);
+  const spec = ART_ICONS.talent[id] || { sym: '?', color: '#8657c9', shape: 4 };
+  artDrawIconCard(ctx, S, spec, P);
+}
+
+function drawAchBadge(canvas, id, skinId) {
+  const P = paletteFor(skinId);
+  const S = 40;
+  const ctx = setupCanvas(canvas, S, S);
+  ctx.fillStyle = P.paper;
+  ctx.fillRect(0, 0, S, S);
+  const spec = ART_ICONS.achievement[id] || { sym: '?', color: '#c9891a', shape: 5 };
+  artDrawIconCard(ctx, S, spec, P);
 }
 
 function drawSkillBadge(canvas, id, skinId) {
@@ -4648,32 +6100,6 @@ function drawSkillBadge(canvas, id, skinId) {
   artCircle(ctx, S / 2, S / 2, 17);
   ctx.stroke();
   drawGlyph(ctx, sk.glyph, S / 2, S / 2, 9, sk.color, P.ink);
-}
-
-function drawUpgradeBadge(canvas, id, skinId) {
-  const P = paletteFor(skinId);
-  const S = 40;
-  const ctx = setupCanvas(canvas, S, S);
-  ctx.fillStyle = P.paper;
-  ctx.fillRect(0, 0, S, S);
-  const up = UPGRADES[id];
-  const col = up && up.rare ? '#c9891a' : up && up.kind === '塔类' ? '#e2402f' : up && up.kind === '无尽' ? '#8657c9' : '#1f5fc8';
-  ctx.strokeStyle = col;
-  ctx.lineWidth = 2.2;
-  artRegPoly(ctx, S / 2, S / 2, 14, 4, Math.PI / 4);
-  ctx.stroke();
-  ctx.fillStyle = col;
-  if (up && up.kind === '塔类') {
-    artRegPoly(ctx, S / 2, S / 2, 6.5, 4, 0);
-    ctx.fill();
-  } else if (up && up.kind === '无尽') {
-    for (const dx of [-5, 0, 5]) {
-      ctx.fillRect(S / 2 + dx - 1.6, S / 2 - 6, 3.2, 12);
-    }
-  } else {
-    artRegPoly(ctx, S / 2, S / 2 + 1, 6.5, 3, 0);
-    ctx.fill();
-  }
 }
 
 // 首页装饰画（366×118）
@@ -4956,6 +6382,8 @@ function drawGuideArt(canvas, step, skinId) {
 
 const STEP_DT = 1 / 60;
 const RUN_KEY = SAVE_KEY + ':run';
+const SPEEDS = [1, 2, 3];
+const CODEX_TOTAL = TOWER_IDS.length + REACTIONS.length + ENEMY_IDS.length;
 const SHOP_META = {
   flame: { tag: '仅地面' }, aqua: { tag: '可对空' }, frost: { tag: '可对空' }, gale: { tag: '可对空' }, volt: { tag: '可对空' }, venom: { tag: '仅地面' },
 };
@@ -4977,7 +6405,8 @@ const GUIDE_PAGES = [
     html: `<p>敌人会沿着地图上的折线道路一路冲向底部的<strong>能量核心</strong>。在道路两侧的高台上布防，把它们全部拦下来。</p>
       <ul><li><b>目标：</b>守住本关全部波次（8–12 波）；终波首领突破或生命归零即失败。</li>
       <li><b>元素反应：</b>六种元素塔互相配合，伤害能翻倍甚至清屏——这是通关的关键。</li>
-      <li><b>长线内容：</b>3 章 30 关、无尽塔、每日挑战、图鉴、成就、14 项永久研究，全部用星币解锁，<b>不重置进度</b>。</li></ul>`,
+      <li><b>敌人意图：</b>破坏者拆塔、窃贼偷金币、支援兵加盾、母体分裂、首领三阶段（护盾→狂暴→破防），波次预告里都有图标提示。</li>
+      <li><b>长线内容：</b>3 章 30 关（三套章节主题地图）、无尽塔、每日挑战（7 种当日修正）、图鉴、25 项成就、18 项永久研究、六塔专精，全部累积<b>不重置</b>。</li></ul>`,
   },
   {
     title: '第一步：选塔 · 放塔 · 升级',
@@ -4992,21 +6421,21 @@ const GUIDE_PAGES = [
       <li><b>水 + 冰 = 冻结</b>：冻结 1.5 秒不能移动 · <b>雷 + 水 = 感电</b>：本次伤害 ×1.5。</li>
       <li><b>火 + 风 = 扩散</b>：灼烧扩散 2.5 格 · <b>冰 + 风 = 霜爆</b>：范围伤害并冻结。</li>
       <li><b>水 + 风 = 潮湿扩散</b>：把潮湿吹给周围敌人。</li>
-      <li>战斗中点右上角「?」随时查看小抄；首领每 4 秒切换火/水/冰/风免疫。</li></ul>`,
+      <li>战斗中点右上角「?」随时查看小抄；首领三阶段：护盾期减伤、狂暴期加速、破防期停止轮换免疫并受到额外伤害。</li></ul>`,
   },
   {
     title: '第三步：技能 · 强化 · 成长',
     html: `<ul><li>底部三个<b>主动技能</b>带冷却：天降火雨（清群）、冰封时停（救场）、元素涌动（全塔加速）。</li>
       <li>每清完 <b>2 波</b>获得一次三选一强化（塔类 / 符文），只在当局生效；无尽后期还会出现可叠加强化。</li>
-      <li>通关拿<b>星币</b>与<b>星星</b>（不漏怪 = 三星）：星币用于「研究」里的 14 项永久天赋，阶段随章节推进解锁。</li>
-      <li>成就还会解锁 3 套新皮肤；每日挑战每天一个日期种子，无尽塔比拼波数；进度自动保存在本机，整备阶段离开也能续关。</li></ul>`,
+      <li>通关拿<b>星币</b>与<b>星星</b>（不漏怪 = 三星）：星币用于「研究」里的 18 项永久天赋（4 阶），以及六塔专精的长期累积加成。</li>
+      <li>成就还会解锁 3 套新皮肤；每日挑战 7 种当日修正并记录最近 7 天与连续参与天数；无尽塔比拼波数；进度自动保存在本机，整备阶段离开也能续关。</li></ul>`,
   },
 ];
 
 const APP = {
   screen: 'home', chapter: 1, codexTab: 'towers', guidePage: 0,
   g: null, speed: 1, paused: false, placeType: 'flame', lastType: 'flame', selectedId: null, hoverPad: null,
-  fx: [], rewardShown: false, resultShown: false, lastResult: null, cheatOpen: false,
+  fx: [], rewardShown: false, resultShown: false, lastResult: null, cheatOpen: false, buffOpen: false,
   savedRun: null, pendingLevelId: null, endlessMap: 0, acc: 0, lastT: 0, now: 0, homeArtT: 0, saveT: 0,
   cache: {}, profile: null, palette: null, stageCtx: null, toastTimer: 0, waveToastUntil: 0, lastEndlessMap: 0,
 };
@@ -5078,12 +6507,13 @@ function appApplySkin() {
 
 // ---------- 屏幕切换 ----------
 function appCloseOverlays() {
-  for (const id of ['ov-level', 'ov-endless', 'ov-reward', 'ov-result', 'ov-pause', 'ov-cheat']) {
+  for (const id of ['ov-level', 'ov-endless', 'ov-reward', 'ov-result', 'ov-pause', 'ov-cheat', 'ov-buffs', 'ov-daily']) {
     const el = $id(id);
     if (el) el.hidden = true;
   }
   APP.paused = false;
   APP.cheatOpen = false;
+  APP.buffOpen = false;
 }
 
 function appShowScreen(name) {
@@ -5120,7 +6550,7 @@ function appRefreshHome() {
     `<div class="hstat gold"><b>◆ ${p.coins}</b><span>星币</span></div>` +
     `<div class="hstat"><b>★ ${tl}/90</b><span>星星</span></div>` +
     `<div class="hstat"><b>${cc}/30</b><span>通关</span></div>` +
-    `<div class="hstat"><b>${p.talents.length}/14</b><span>研究</span></div>`;
+    `<div class="hstat"><b>${p.talents.length}/${TALENTS.length}</b><span>研究</span></div>`;
   const nl = nextLevelId(p);
   const nextBtn = $id('btn-next');
   if (nl) {
@@ -5138,14 +6568,18 @@ function appRefreshHome() {
   } else {
     cont.hidden = true;
   }
-  const today = dailyInfo(dailyKey());
-  const dailyDone = p.daily.lastRewardKey === today.key;
+  const todayKey = dailyKey();
+  const today = dailyInfo(todayKey);
+  const dailyDone = p.daily.lastRewardKey === todayKey;
+  const playStreak = dailyPlayStreak(p, todayKey);
   const db = $id('btn-daily-home');
-  db.innerHTML = `<span>每日挑战 · ${today.mod.name}</span><span class="daily-tag">${dailyDone ? '今日已通关 ✓' : `首胜 +${DAILY_REWARD} 星币`}</span>`;
+  db.innerHTML = `<span>每日挑战 · ${today.mod.name}</span><span class="daily-tag">${dailyDone ? `今日已通关 ✓${playStreak > 1 ? ` · 连 ${playStreak} 天` : ''}` : `首胜 +${DAILY_REWARD} 星币`}</span>`;
+  const dl = $id('btn-daily-log');
+  dl.textContent = playStreak ? `纪录 ${playStreak}天` : '纪录';
   $id('tile-levels').textContent = `${cc}/30 关 · ★${tl}`;
   $id('tile-endless').textContent = `最佳 ${p.stats.endlessBest} 波`;
-  $id('tile-research').textContent = `${p.talents.length}/14 已研究 · ◆${p.coins}`;
-  $id('tile-codex').textContent = `${codexDone}/19 收录`;
+  $id('tile-research').textContent = `${p.talents.length}/${TALENTS.length} 已研究 · ◆${p.coins}`;
+  $id('tile-codex').textContent = `${codexDone}/${CODEX_TOTAL} 收录`;
   $id('tile-ach').textContent = `${achDone}/${ACHIEVEMENTS.length} 达成`;
   appApplySkin();
   drawHomeArt($id('home-art'), p.skin, APP.now);
@@ -5168,7 +6602,8 @@ function appRefreshLevels() {
   }).join('');
   const ch = CHAPTERS[APP.chapter - 1];
   const chOpen = ch.id === 1 || chapterCleared(p, ch.id - 1);
-  $id('chapter-head').innerHTML = `<div><div class="ch-name">${ch.id}章 · ${ch.name} <span class="chip accent">${ch.tag}</span></div><div class="ch-sub">${ch.sub}${chOpen ? '' : ` · 通关第${ch.id - 1}章后解锁`}</div></div><span class="chip gold">★ ${chapterStars(p, ch.id)}/30</span>`;
+  $id('app').dataset.chapter = String(ch.id);
+  $id('chapter-head').innerHTML = `<div><div class="ch-name">${ch.id}章 · ${ch.name} <span class="chip accent">${ch.tag}</span><span class="chip theme-chip" style="border-color:${ch.theme.accent};color:${ch.theme.accent}">${ch.theme.name}</span></div><div class="ch-sub">${ch.sub} · ${ch.theme.summary}${chOpen ? '' : ` · 通关第${ch.id - 1}章后解锁`}</div></div><span class="chip gold">★ ${chapterStars(p, ch.id)}/30</span>`;
   const list = $id('level-list');
   list.innerHTML = '';
   for (const lv of LEVELS) {
@@ -5210,13 +6645,15 @@ function appOpenLevelSheet(id) {
   for (const w of waves) for (const grp of w) counts[grp.type] = (counts[grp.type] || 0) + grp.count;
   if (tw && tw.countMul) for (const k of Object.keys(counts)) if (k !== 'boss') counts[k] = Math.round(counts[k] * tw.countMul);
   if (tw && tw.airMul) counts.flying = Math.round((counts.flying || 0) * tw.airMul);
-  const chips = ENEMY_IDS.filter((k) => counts[k]).map((k) => `<span class="chip ${k === 'boss' ? 'accent' : k === 'flying' ? 'blue' : ''}">${ENEMIES[k].name}×${counts[k]}</span>`).join('');
+  const chips = ENEMY_IDS.filter((k) => counts[k]).map((k) => `<span class="chip enemy-chip ${k === 'boss' ? 'accent' : k === 'flying' ? 'blue' : ''}" title="${ENEMIES[k].intent}">${ENEMIES[k].icon} ${ENEMIES[k].name}·${ENEMIES[k].role}×${counts[k]}</span>`).join('');
   const stars = p.stars[id] || 0;
   const best = p.best[id];
   const hasMidBoss = lv.waves === 12;
   const body = $id('lv-body');
+  const theme = CHAPTERS[lv.chapter - 1].theme;
   body.innerHTML = `
     <div class="info-row"><b>地图</b><span>${MAPS[lv.map].name} · ${MAPS[lv.map].hint}</span></div>
+    <div class="info-row"><b>主题</b><span><span class="chip" style="border:1px solid ${theme.accent};color:${theme.accent}">${theme.name}</span> ${theme.summary}</span></div>
     <div class="info-row"><b>波次</b><span>${lv.waves} 波${hasMidBoss ? '（第 6 波首领 + 终波首领）' : '（终波首领）'} · 初始生命 10</span></div>
     <div class="info-row"><b>词条</b><span>${tw ? `<span class="chip accent">${tw.name}</span> ${tw.desc}` : '无额外词条'}</span></div>
     <div class="tip-box">建议：${lv.tip}</div>
@@ -5243,7 +6680,7 @@ function appSetupBattleUI() {
     b.className = 'shop-card';
     b.dataset.tower = type;
     const cv = document.createElement('canvas');
-    drawTowerBadge(cv, type, skin);
+    drawTowerBadge(cv, type, skin, towerMasteryLevel(APP.profile, type));
     const nm = document.createElement('span');
     nm.className = 'sc-name';
     nm.textContent = def.name;
@@ -5290,6 +6727,28 @@ function appSetupBattleUI() {
   $id('cheat-list').innerHTML = REACTIONS.map((r) =>
     `<div class="cheat-row"><canvas data-rx="${r.id}" width="34" height="34"></canvas><div><b>${r.pair[0]} + ${r.pair[1]} = ${r.name}</b><p>${r.desc}</p></div></div>`).join('');
   for (const cv of document.querySelectorAll('#cheat-list canvas')) drawReactionBadge(cv, cv.dataset.rx, skin);
+  // 新手提示条（前 6 关可读提示 + 元素反应小抄入口）
+  appRefreshHintBar();
+}
+
+function appHintsOn() {
+  const g = APP.g;
+  return !!(g && APP.profile.settings.hintPads && g.kind === 'level' && isHintLevel(g.cfg.levelId));
+}
+
+function appRefreshHintBar() {
+  const g = APP.g;
+  const on = appHintsOn();
+  const bar = $id('hint-bar');
+  if (bar) {
+    bar.hidden = !on;
+    if (on && g) {
+      const lv = getLevel(g.cfg.levelId);
+      $id('hint-text').textContent = `提示：${lv ? lv.tip : ''}`;
+    }
+  }
+  const ph = $id('pause-hint');
+  if (ph) ph.textContent = `新手提示与推荐塔位：${APP.profile.settings.hintPads ? '开' : '关'}`;
 }
 
 function appStartBattle(spec, fromSave) {
@@ -5299,7 +6758,7 @@ function appStartBattle(spec, fromSave) {
     g = fromSave;
   } else {
     const seed = spec.kind === 'daily' ? dailyInfo(spec.key).seed : (Math.floor(Math.random() * 0x7ffffffe) + 1);
-    g = createGame(seed, { kind: spec.kind, level: spec.levelId, map: spec.map, key: spec.key, talents: p.talents });
+    g = createGame(seed, { kind: spec.kind, level: spec.levelId, map: spec.map, key: spec.key, talents: p.talents, mastery: masteryForProfile(p) });
   }
   APP.g = g;
   APP.speed = 1;
@@ -5324,7 +6783,78 @@ function appStartBattle(spec, fromSave) {
     appShowReward();
   }
   APP.cache = {};
+  appRefreshHintBar();
   appSyncBattleDom(true);
+}
+
+// ---------- 本局强化与增益 / 每日纪录 ----------
+function appOpenBuffs() {
+  const g = APP.g;
+  if (!g) return;
+  APP.buffOpen = true;
+  APP.paused = false;
+  APP.cheatOpen = false;
+  $id('ov-pause').hidden = true;
+  $id('ov-cheat').hidden = true;
+  const counts = {};
+  for (const id of g.upgrades) counts[id] = (counts[id] || 0) + 1;
+  const upIds = Object.keys(counts);
+  const buffs = summarizeBuffs(g);
+  const skin = APP.profile.skin;
+  let html = `<div class="buff-sec"><h3>已选强化 · ${g.upgrades.length} 张</h3>`;
+  if (!upIds.length) html += `<p class="fine">尚未选择强化：每清完 2 波会弹出三选一（只在本次战斗生效）。</p>`;
+  else {
+    html += '<div class="buff-list">' + upIds.map((id) => {
+      const up = UPGRADES[id];
+      return `<div class="buff-item"><canvas data-buff-up="${id}" width="40" height="40"></canvas><div><b>${up.name}${counts[id] > 1 ? ` ×${counts[id]}` : ''}<span class="chip ${up.rare ? 'gold' : up.kind === '塔类' ? 'accent' : 'blue'}">${up.kind}</span></b><p>${up.desc}</p></div></div>`;
+    }).join('') + '</div>';
+  }
+  html += `</div><div class="buff-sec"><h3>当前增益</h3>`;
+  if (!buffs.length) html += '<p class="fine">当前没有额外增益。</p>';
+  else html += '<div class="buff-grid">' + buffs.map((b) => `<div class="buff-chip"><span>${b.label}</span><b>${b.value}</b></div>`).join('') + '</div>';
+  const skillTxt = SKILL_IDS.map((id) => `${SKILLS[id].name} ${g.skills[id].cd > 0 ? Math.ceil(g.skills[id].cd) + 's' : '就绪'}`).join(' · ');
+  html += `<p class="fine" style="margin-top:8px">主动技能：${skillTxt}</p></div>`;
+  $id('buffs-body').innerHTML = html;
+  for (const cv of $id('buffs-body').querySelectorAll('canvas[data-buff-up]')) drawUpgradeBadge(cv, cv.dataset.buffUp, skin);
+  $id('ov-buffs').hidden = false;
+  etdAudioPlay('ui');
+}
+
+function appCloseBuffs() {
+  APP.buffOpen = false;
+  $id('ov-buffs').hidden = true;
+  appSyncBattleDom(true);
+}
+
+function appOpenDailyLog() {
+  const p = APP.profile;
+  const key = dailyKey();
+  const today = dailyInfo(key);
+  const best = dailyBestOf(p, key);
+  const streak = dailyPlayStreak(p, key);
+  const recs = recentDailyRecords(p, key, 7);
+  const bestTxt = best
+    ? (best.won ? `${'★'.repeat(best.stars || 0)}${'☆'.repeat(3 - (best.stars || 0))} · 剩余 ${best.lives} 命 · 第 ${best.waveCleared}/${best.maxWaves} 波` : `止步第 ${best.waveCleared}/${best.maxWaves} 波（未通关）`)
+    : '今日尚未挑战';
+  const rows = recs.map(({ key: k, rec }) => {
+    const info = dailyInfo(k);
+    const isToday = k === key;
+    let status;
+    if (!rec) status = '<span class="dr-none">未参与</span>';
+    else if (rec.won) status = `<span class="dr-win">通关 ✓ ${'★'.repeat(rec.stars || 0)}</span><span class="dr-sub">剩余 ${rec.lives} 命 · ${rec.waveCleared}/${rec.maxWaves} 波</span>`;
+    else status = `<span class="dr-lose">未通关 · 止步 ${rec.waveCleared}/${rec.maxWaves} 波</span>`;
+    return `<div class="daily-row-item${isToday ? ' today' : ''}"><span class="dr-date">${k.slice(5)}${isToday ? ' 今天' : ''}</span><span class="dr-mod">${info.mod.name}</span><span class="dr-res">${status}</span></div>`;
+  }).join('');
+  $id('daily-body').innerHTML = `
+    <div class="daily-card">
+      <div class="info-row"><b>今日修正</b><span><span class="chip accent">${today.mod.name}</span> ${today.mod.desc}</span></div>
+      <div class="info-row"><b>当日最佳</b><span>${bestTxt}</span></div>
+      <div class="info-row"><b>连续参与</b><span><b>${streak}</b> 天（最近 7 天记录见下）</span></div>
+      <div class="info-row"><b>奖励</b><span>每日首胜 +${DAILY_REWARD} 星币；连续 3 / 7 天首胜额外 +10 / +20</span></div>
+    </div>
+    <div class="daily-week">${rows}</div>
+    <p class="fine">每日挑战按本地日期生成固定种子、地图与 7 种当日修正之一；失败也会记入参与纪录，断签会重置连续参与天数。</p>`;
+  $id('ov-daily').hidden = false;
 }
 
 function appRetrySpec() {
@@ -5395,6 +6925,10 @@ function appFinishRun() {
   }
 }
 
+function MASTERY_BONUS_NUM(lv) {
+  return lv >= 3 ? 0.05 : lv === 2 ? 0.035 : lv === 1 ? 0.02 : 0;
+}
+
 function appFmtTime(sec) {
   const s = Math.max(0, Math.round(sec));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -5445,6 +6979,18 @@ function appRenderResult(res, grant) {
   $id('res-stars').innerHTML = showStars ? [0, 1, 2].map((i) => `<span class="st ${i < stars ? 'on' : ''}">★</span>`).join('') : '';
   $id('res-stars').hidden = !showStars;
   $id('res-sub').textContent = sub;
+  const adv = !won ? analyzeDefeat(res) : null;
+  const advEl = $id('res-advice');
+  if (adv) {
+    advEl.hidden = false;
+    advEl.innerHTML =
+      `<div class="adv-item adv-where"><span class="adv-ic">!</span><div><b>差在哪里</b><p>${adv.where}</p></div></div>` +
+      `<div class="adv-item adv-focus"><span class="adv-ic">↑</span><div><b>推荐升级</b><p>${adv.focus}</p></div></div>` +
+      `<div class="adv-item adv-next"><span class="adv-ic">→</span><div><b>再试建议</b><p>${adv.next}</p></div></div>`;
+  } else {
+    advEl.hidden = true;
+    advEl.innerHTML = '';
+  }
   $id('res-grid').innerHTML = [
     [res.kills, '击杀'],
     [res.reactionTotal, '元素反应'],
@@ -5458,6 +7004,7 @@ function appRenderResult(res, grant) {
   if (grant.newStars > 0) lines.push([`新获得 ${grant.newStars} 颗星`, `+${grant.starCoins} ◆`]);
   if (grant.endlessBest) lines.push(['无尽新纪录', `+${Math.min(80, grant.coins - grant.achievementCoins)} ◆`]);
   if (grant.daily && grant.daily.rewarded) lines.push(['每日首胜', `+${DAILY_REWARD} ◆`]);
+  if (grant.daily && grant.daily.streakBonus > 0) lines.push([`连续 ${grant.daily.streak} 天奖励`, `+${grant.daily.streakBonus} ◆`]);
   if (grant.achievementCoins > 0) lines.push([`成就奖励 ×${grant.newAchievements.length}`, `+${grant.achievementCoins} ◆`]);
   let rwHtml = lines.map(([a, b]) => `<div class="rw-line"><span>${a}</span><b>${b}</b></div>`).join('');
   const newChips = [];
@@ -5468,6 +7015,9 @@ function appRenderResult(res, grant) {
   for (const sk of grant.newSkins) {
     const s = SKINS.find((x) => x.id === sk);
     if (s) newChips.push(`<span class="chip gold">解锁皮肤 · ${s.name}</span>`);
+  }
+  for (const mu of grant.masteryUps || []) {
+    newChips.push(`<span class="chip gold">专精提升 · ${TOWERS[mu.type].name} Lv.${mu.to}（该塔伤害 +${Math.round(MASTERY_BONUS_NUM(mu.to) * 100)}%）</span>`);
   }
   if (newChips.length) rwHtml += `<div class="rw-new">${newChips.join('')}</div>`;
   if (!lines.length && !newChips.length) rwHtml = `<div class="rw-line"><span>本局没有新的星币奖励</span><b></b></div>`;
@@ -5521,15 +7071,20 @@ function appConsumeEvents() {
     switch (ev.type) {
       case 'shot': {
         if (APP.fx.length > 110) break;
-        const col = ELEMENTS[ev.el] ? ELEMENTS[ev.el].color : P.ink;
-        appFxPush({ kind: 'shot', x: ev.x, y: ev.y, x2: ev.tx, y2: ev.ty, color: col, width: ev.el === 'flame' ? 2.6 : 2, dur: 0.13, t: 0 });
+        const br = ev.branch && TOWERS[ev.ttype] && TOWERS[ev.ttype].branches[ev.branch];
+        const col = br ? br.color : (ELEMENTS[ev.el] ? ELEMENTS[ev.el].color : P.ink);
+        appFxPush({ kind: 'shot', x: ev.x, y: ev.y, x2: ev.tx, y2: ev.ty, color: col, branch: ev.branch, width: ev.el === 'flame' ? 2.6 : 2, dur: 0.13, t: 0 });
         break;
       }
-      case 'aoe':
-        appFxPush({ kind: 'aoe', x: ev.x, y: ev.y, r: ev.r, color: ELEMENTS[ev.el] ? ELEMENTS[ev.el].color : P.ink, dur: 0.32, t: 0 });
+      case 'aoe': {
+        const br = ev.branch && TOWERS.aqua && TOWERS.aqua.branches[ev.branch];
+        const br2 = ev.branch && TOWERS.frost && TOWERS.frost.branches[ev.branch];
+        const col = (br && br.color) || (br2 && br2.color) || (ELEMENTS[ev.el] ? ELEMENTS[ev.el].color : P.ink);
+        appFxPush({ kind: 'aoe', x: ev.x, y: ev.y, r: ev.r, color: col, branch: ev.branch, dur: 0.32, t: 0 });
         break;
+      }
       case 'boom': {
-        const col = ev.kind === 'meteor' ? ELEMENTS.fire.color : ELEMENTS.volt.color;
+        const col = ev.kind === 'meteor' ? '#b8321f' : '#e8a417';
         appFxPush({ kind: 'boom', x: ev.x, y: ev.y, r: ev.r, color: col, dur: 0.42, t: 0 });
         appFxPush({ kind: 'flash', color: col, dur: 0.18, t: 0 });
         break;
@@ -5537,20 +7092,24 @@ function appConsumeEvents() {
       case 'chain':
         appFxPush({ kind: 'chain', from: ev.from, pts: ev.pts.map((p) => ({ x: p.x, y: p.y })), color: ELEMENTS.volt.color, dur: 0.2, t: 0, seed: (ev.from.x + ev.pts.length) % 7 });
         break;
-      case 'wind':
-        appFxPush({ kind: 'wind', x: ev.x, y: ev.y, color: ELEMENTS.wind.color, dur: 0.28, t: 0 });
+      case 'wind': {
+        const gb = ev.branch && TOWERS.gale.branches[ev.branch];
+        appFxPush({ kind: 'wind', x: ev.x, y: ev.y, color: gb ? gb.color : ELEMENTS.wind.color, branch: ev.branch, dur: 0.28, t: 0 });
         break;
-      case 'spit':
-        appFxPush({ kind: 'ring', x: ev.x, y: ev.y, r: 11, color: ELEMENTS.poison.color, dur: 0.22, t: 0 });
+      }
+      case 'spit': {
+        const vb = ev.branch && TOWERS.venom.branches[ev.branch];
+        appFxPush({ kind: 'ring', x: ev.x, y: ev.y, r: 11, color: vb ? vb.color : ELEMENTS.poison.color, dur: 0.22, t: 0 });
         break;
+      }
       case 'spread':
         appFxPush({ kind: 'ring', x: ev.x, y: ev.y, r: ev.r || 24, color: ELEMENTS.poison.color, dur: 0.3, t: 0 });
         break;
       case 'reaction': {
         const info = REACTION_TEXT[ev.kind];
         if (!info) break;
-        appFxPush({ kind: 'ring', x: ev.x, y: ev.y, r: ev.r || (ev.kind === 'vapor' || ev.kind === 'melt' ? 22 : 26), color: info[1], dur: 0.34, t: 0 });
-        appFxText(ev.x, ev.y - 8, info[0], info[1], ev.kind === 'freeze' ? 10.5 : 12.5, 0.7);
+        appFxPush({ kind: 'rx', rx: ev.kind, x: ev.x, y: ev.y, r: ev.r || (ev.kind === 'vapor' || ev.kind === 'melt' ? 22 : 26), color: info[1], dur: 0.42, t: 0 });
+        appFxText(ev.x, ev.y - 10, info[0], info[1], ev.kind === 'freeze' ? 10.5 : 12.5, 0.75);
         etdAudioPlay('rx_' + ev.kind);
         break;
       }
@@ -5566,6 +7125,43 @@ function appConsumeEvents() {
       }
       case 'spawn':
         if (ev.boss) etdAudioPlay('boss');
+        break;
+      case 'bossWarn': {
+        const wt = $id('wave-toast');
+        wt.textContent = `⚠ 首领即将出场！先破盾，破防后爆发`;
+        wt.hidden = false;
+        APP.waveToastUntil = APP.now + 2300;
+        etdAudioPlay('ui');
+        break;
+      }
+      case 'bossPhase': {
+        const txt = ev.phase === 2 ? '首领狂暴！' : ev.phase === 3 ? '首领破防！爆发窗口' : '首领护盾';
+        const col = ev.phase === 2 ? '#e2402f' : ev.phase === 3 ? '#ff8a3d' : '#3aa6dc';
+        appFxPush({ kind: 'flash', color: col, dur: 0.35, t: 0 });
+        appFxText(195, 72, txt, col, 15, 1.1);
+        etdAudioPlay('ui');
+        break;
+      }
+      case 'sabotage':
+        appFxPush({ kind: 'ring', x: ev.x, y: ev.y, r: 26, color: '#d93a2b', dash: [4, 3], dur: 0.4, t: 0 });
+        appFxText(ev.x, ev.y - 18, '塔被干扰！', '#d93a2b', 11, 0.85);
+        etdAudioPlay('ui');
+        break;
+      case 'supportPulse':
+        appFxPush({ kind: 'pulse', x: ev.x, y: ev.y, r: ev.r || 50, color: '#2f9e5b', dash: [3, 4], dur: 0.4, t: 0 });
+        appFxText(ev.x, ev.y - 14, '护盾+治疗', '#2f9e5b', 10, 0.7);
+        break;
+      case 'split':
+        appFxText(ev.x, ev.y - 12, '分裂！', P.ink, 11, 0.75);
+        break;
+      case 'steal':
+        appFxPush({ kind: 'flash', color: P.gold, dur: 0.25, t: 0 });
+        appFxText(ev.x, ev.y - 14, `窃贼偷走 ${ev.amount} 金`, '#c9891a', 12, 1.0);
+        break;
+      case 'ward':
+        appFxPush({ kind: 'pulse', x: ev.x, y: ev.y, r: 30, color: '#c9891a', dur: 0.45, t: 0 });
+        appFxText(ev.x, ev.y - 16, '守护结界抵挡！', '#c9891a', 12, 1.0);
+        etdAudioPlay('heal');
         break;
       case 'leak':
         appFxPush({ kind: 'flash', color: P.bad, dur: 0.3, t: 0 });
@@ -5664,25 +7260,13 @@ function appAliveCount(g) {
 }
 
 function appWavePreview(g) {
-  if (g.screen === 'won' || g.screen === 'lost') return '战斗结束';
-  const maxW = g.cfg.maxWaves;
-  if (g.wave >= maxW) return '已是最后一波';
-  const next = g.wave + 1;
-  if (g.spawning && g.wave === next) {
-    // 当前波进行中：显示当前波构成
-  }
-  const w = g.spawning || g.wave !== g.waveCleared ? g.wave : next;
-  const groups = waveGroups(g, w);
-  const counts = {};
-  for (const grp of groups) {
-    let c = grp.count;
-    if (g.cfg.countMul && g.cfg.countMul !== 1 && grp.type !== 'boss') c = Math.max(1, Math.round(c * g.cfg.countMul));
-    if (grp.type === 'flying' && g.cfg.airMul && g.cfg.airMul !== 1) c = Math.max(1, Math.round(c * g.cfg.airMul));
-    counts[grp.type] = (counts[grp.type] || 0) + c;
-  }
-  const parts = ENEMY_IDS.filter((k) => counts[k]).map((k) => `${ENEMIES[k].name}×${counts[k]}`);
-  const prefix = w === g.wave && (g.spawning || g.wave !== g.waveCleared) ? `本波 ${w}：` : `下波 ${w}：`;
-  return prefix + parts.join(' ');
+  const info = wavePreviewInfo(g);
+  if (!info) return { key: '', html: '' };
+  if (!info.entries || !info.entries.length) return { key: info.label, html: `<span class="pv-pre">${info.label}</span>` };
+  const pre = info.current ? `本波 ${info.wave}：` : `下波 ${info.wave}：`;
+  const chips = info.entries.map((e) => `<span class="pv-chip pv-${e.type}" title="${e.intent}"><i>${e.icon}</i>${e.name}·${e.short}×${e.count}</span>`).join('');
+  const boss = info.hasBoss ? `<span class="pv-boss" title="${info.bossHint}">⚠ 首领：先破盾，破防后爆发</span>` : '';
+  return { key: info.label + '|' + (info.bossHint || ''), html: `<span class="pv-pre">${pre}</span>${chips}${boss}` };
 }
 
 function appSyncBattleDom(force) {
@@ -5710,6 +7294,28 @@ function appSyncBattleDom(force) {
     const el = $id('chip-od');
     el.hidden = !odTxt;
     el.textContent = odTxt;
+  }
+  // 当前/下一波敌人类型预告 + 首领阶段/免疫
+  const pv = appWavePreview(g);
+  const stageEnemyTxt = (() => {
+    const info = wavePreviewInfo(g);
+    if (!info || !info.entries || !info.entries.length) return '';
+    return (info.current ? '本波 ' : '下波 ') + info.entries.map((e) => `${e.icon}${e.name}×${e.count}`).join(' ');
+  })();
+  if (force || C.stageEn !== stageEnemyTxt) {
+    C.stageEn = stageEnemyTxt;
+    const el = $id('chip-enemies');
+    el.hidden = !stageEnemyTxt;
+    el.textContent = stageEnemyTxt;
+    el.title = infoIntentTitle(g);
+  }
+  const boss = g.enemies.find((e) => e.boss && !e.dead);
+  const bossTxt = boss ? `首领${boss.bossPhase === 3 ? '破防' : boss.bossPhase === 2 ? '狂暴' : '护盾'} · 免疫 ${boss.immune && ELEMENTS[boss.immune] ? ELEMENTS[boss.immune].name : '无'}` : '';
+  if (force || C.bossTxt !== bossTxt) {
+    C.bossTxt = bossTxt;
+    const el = $id('chip-boss');
+    el.hidden = !bossTxt;
+    el.textContent = bossTxt;
   }
   // 选中的塔
   let selTower = APP.selectedId ? towerById(g, APP.selectedId) : null;
@@ -5753,16 +7359,18 @@ function appSyncBattleDom(force) {
       const br = t.branch ? def.branches[t.branch] : null;
       const brEl = $id('tp-branch');
       brEl.hidden = !br;
-      if (br) brEl.textContent = `${br.name} · ${br.tag}`;
-      if (t.level === 2) $id('tp-desc').textContent = Object.keys(def.branches).map((k) => `${def.branches[k].name}（${def.branches[k].tag}）：${def.branches[k].desc}`).join(' ／ ');
+      if (br) brEl.textContent = `${br.name} · ${br.role}`;
+      if (t.level === 2) $id('tp-desc').textContent = Object.keys(def.branches).map((k) => `${def.branches[k].name}（${def.branches[k].role}）：${def.branches[k].desc}`).join(' ／ ');
       else $id('tp-desc').textContent = br ? br.desc : def.desc;
-      $id('tp-stats').textContent = `伤害 ${s.dmg.toFixed(1)} · 攻速 ${(1 / s.cd).toFixed(2)}/秒 · 射程 ${s.range.toFixed(1)} 格 · DPS ${(s.dmg / s.cd).toFixed(1)}`;
+      const mlvT = (g.cfg.masteryLevels && g.cfg.masteryLevels[t.type]) || 0;
+      const mbT = (g.cfg.masteryBonus && g.cfg.masteryBonus[t.type]) || 0;
+      $id('tp-stats').textContent = `伤害 ${s.dmg.toFixed(1)} · 攻速 ${(1 / s.cd).toFixed(2)}/秒 · 射程 ${s.range.toFixed(1)} 格 · DPS ${(s.dmg / s.cd).toFixed(1)}${mlvT ? ` · 专精Lv.${mlvT}(+${Math.round(mbT * 100)}%)` : ''}`;
       let html = '';
       if (t.level === 1) {
         html += `<button class="ghost branch-btn" data-act="upgrade" type="button" ${g.gold >= info.cost ? '' : 'disabled'}><span>升级 Lv.2</span><small>◆ ${info.cost} · 基础属性提升</small></button>`;
       } else if (t.level === 2) {
         const keys = Object.keys(def.branches);
-        html += keys.map((k) => `<button class="ghost branch-btn" data-act="branch:${k}" type="button" ${g.gold >= info.cost ? '' : 'disabled'}><span>进化 · ${def.branches[k].name}</span><small>◆ ${info.cost} · ${def.branches[k].tag}</small></button>`).join('');
+        html += keys.map((k) => `<button class="ghost branch-btn" data-act="branch:${k}" type="button" ${g.gold >= info.cost ? '' : 'disabled'}><span>进化 · ${def.branches[k].name}</span><small>◆ ${info.cost} · ${def.branches[k].role}</small></button>`).join('');
       } else {
         const other = Object.keys(def.branches).find((k) => k !== t.branch);
         html += `<button class="ghost branch-btn" data-act="branch:${other}" type="button" ${g.gold >= BRANCH_SWITCH_COST ? '' : 'disabled'}><span>切换为 ${def.branches[other].name}</span><small>◆ ${BRANCH_SWITCH_COST} · 换分支</small></button>`;
@@ -5820,24 +7428,36 @@ function appSyncBattleDom(force) {
     btn.classList.toggle('wave-running', running);
     btn.classList.toggle('ready-pulse', !disabled && bonus >= 8);
   }
-  const prevTxt = appWavePreview(g);
-  if (force || C.prevTxt !== prevTxt) { C.prevTxt = prevTxt; $id('wave-preview').textContent = prevTxt; }
-  // 已有强化 chips
+  if (force || C.prevKey !== pv.key) { C.prevKey = pv.key; $id('wave-preview').innerHTML = pv.html; }
+  // 已有强化 + 当前增益 chips（全部展示，可横向滑动；点「强化 · 增益」看完整面板）
   const counts = {};
   for (const id of g.upgrades) counts[id] = (counts[id] || 0) + 1;
   const upIds = Object.keys(counts);
   const upKey = upIds.map((id) => `${id}${counts[id]}`).join(',');
-  if (force || C.upKey !== upKey) {
-    C.upKey = upKey;
+  const buffs = summarizeBuffs(g);
+  const buffKey = upKey + '|' + buffs.map((b) => `${b.key}${b.value}`).join(',');
+  if (force || C.upKey !== buffKey) {
+    C.upKey = buffKey;
     const el = $id('up-chips');
-    if (!upIds.length) el.innerHTML = '<span class="chip">暂无强化 · 每 2 波三选一</span>';
-    else el.innerHTML = upIds.slice(-5).map((id) => `<span class="chip ${UPGRADES[id].rare ? 'gold' : ''}">${UPGRADES[id].name}${counts[id] > 1 ? '×' + counts[id] : ''}</span>`).join('') + (upIds.length > 5 ? `<span class="chip">+${upIds.length - 5}</span>` : '');
+    const upHtml = upIds.length
+      ? upIds.map((id) => `<span class="chip ${UPGRADES[id].rare ? 'gold' : ''}">${UPGRADES[id].name}${counts[id] > 1 ? '×' + counts[id] : ''}</span>`).join('')
+      : '<span class="chip">暂无强化 · 每 2 波三选一</span>';
+    const buffHtml = buffs.length ? `<span class="chip gold">增益：${buffs.slice(0, 3).map((b) => `${b.label}${b.value}`).join(' ')}</span>` : '';
+    el.innerHTML = upHtml + buffHtml;
+    $id('btn-buffs').textContent = `强化 ${g.upgrades.length} · 增益`;
   }
+}
+
+function infoIntentTitle(g) {
+  const info = wavePreviewInfo(g);
+  if (!info || !info.entries) return '';
+  return info.entries.map((e) => `${e.name}：${e.intent}`).join('；');
 }
 
 function appDrawScene() {
   const g = APP.g;
   if (!g || !APP.stageCtx) return;
+  const hintOn = appHintsOn();
   drawBattle(APP.stageCtx, g, {
     palette: APP.palette,
     now: APP.now,
@@ -5846,7 +7466,9 @@ function appDrawScene() {
     placeType: APP.selectedId ? null : APP.placeType,
     hoverPad: APP.hoverPad,
     affordable: APP.placeType ? g.gold >= towerCost(g, APP.placeType) : false,
-    paused: APP.paused || APP.cheatOpen,
+    paused: APP.paused || APP.cheatOpen || APP.buffOpen,
+    chapter: g.cfg.chapter || 1,
+    hintPads: hintOn ? levelHintPads(g.cfg.levelId, 3) : [],
   });
 }
 
@@ -5955,11 +7577,31 @@ function appCloseCheat() {
   appSyncBattleDom(true);
 }
 
-// 自动玩家辅助（只给快进与自动演示用；与 tools/bot.mjs 策略一致）
+// 自动玩家辅助（只给快进与自动演示用；与 tools/bot.mjs 的 zone + tall 策略一致）
+function appPadOrder(g) {
+  const pads = g.mapDef.pads;
+  if (!g._assistOrder) {
+    let anchor = 0;
+    let bestZone = -1;
+    for (const p of pads) {
+      let sum = 0;
+      for (const q of pads) if (Math.abs(q.c - p.c) + Math.abs(q.r - p.r) <= 3) sum += q.cover;
+      if (sum > bestZone) { bestZone = sum; anchor = p.i; }
+    }
+    const A = pads[anchor];
+    const near = pads.filter((q) => Math.abs(q.c - A.c) + Math.abs(q.r - A.r) <= 3).map((q) => q.i);
+    near.sort((a, b) => pads[b].cover - pads[a].cover || a - b);
+    const nearSet = new Set(near);
+    const rest = pads.map((p) => p.i).filter((i) => !nearSet.has(i));
+    rest.sort((a, b) => pads[b].cover - pads[a].cover || a - b);
+    g._assistOrder = near.concat(rest);
+  }
+  return g._assistOrder;
+}
 function appAssistSpend(g) {
-  const order = g.mapDef.pads.slice().sort((a, b) => b.cover - a.cover).map((x) => x.i);
+  const order = appPadOrder(g);
   let guard = 0;
-  while (guard++ < 40) {
+  while (guard++ < 60) {
     const free = order.filter((i) => !towerAtPad(g, i));
     if (g.towers.length < 3) {
       const type = OPENING[g.towers.length];
@@ -6046,7 +7688,7 @@ function appFrame(ts) {
   }
   if (APP.screen === 'battle' && APP.g) {
     const g = APP.g;
-    const running = !APP.paused && !APP.cheatOpen && !document.hidden;
+    const running = !APP.paused && !APP.cheatOpen && !APP.buffOpen && !document.hidden;
     if (running) {
       if (g.screen === 'playing') {
         APP.acc += dt * APP.speed;
@@ -6099,7 +7741,7 @@ function appDiscoveredCount(p) {
 function appRefreshCodex() {
   const p = APP.profile;
   const skin = p.skin;
-  $id('codex-count').textContent = `${appDiscoveredCount(p)}/19 收录`;
+  $id('codex-count').textContent = `${appDiscoveredCount(p)}/${CODEX_TOTAL} 收录`;
   const tabs = [
     ['towers', '元素塔'], ['reactions', '元素反应'], ['enemies', '敌人'], ['upgrades', '强化'],
   ];
@@ -6117,9 +7759,30 @@ function appRefreshCodex() {
       const main = document.createElement('div');
       main.className = 'cx-main';
       if (un) {
+        const mi = towerMasteryInfo(p, id);
+        const nextTxt = mi.next ? `下一级还需 ${Math.max(0, mi.next - mi.score)} 点` : '已满级';
+        const sx = Math.round((0.02 + mi.level * 0.01) * 100);
         main.innerHTML = `<div class="cx-name">${def.name}<span class="chip">${ELEMENTS[def.element].name}系</span><span class="chip ${def.air ? 'blue' : 'accent'}">${def.air ? '可对空' : '仅地面'}</span></div>
           <div class="cx-desc">${def.desc}。建造 <b>${def.cost}</b> 金；升级 <b>${def.upCost}</b>；进化 <b>${def.brCost}</b>。</div>
-          <div class="cx-sub">Lv.1：伤害 ${def.levels[0].dmg} · 攻速 ${(1 / def.levels[0].cd).toFixed(2)}/秒 · 射程 ${def.levels[0].range} 格<br>分支：${Object.values(def.branches).map((b) => `<b>${b.name}</b>（${b.tag}）${b.desc}`).join('；')}</div>`;
+          <div class="cx-sub">Lv.1：伤害 ${def.levels[0].dmg} · 攻速 ${(1 / def.levels[0].cd).toFixed(2)}/秒 · 射程 ${def.levels[0].range} 格</div>
+          <div class="mastery-box"><div class="mastery-head"><b>专精 Lv.${mi.level} · ${mi.name}</b><span>该塔伤害 +${Math.round(mi.bonus * 100)}%（Lv.2 解锁专属机制，Lv.3 造价 −8%）</span></div>
+            <div class="mastery-bar"><i style="width:${Math.round(mi.progress * 100)}%"></i></div>
+            <div class="cx-sub">使用 ${mi.uses} 场 · 累计击杀 ${mi.kills} · 进度 ${mi.score}（${nextTxt}）</div></div>`;
+        const brWrap = document.createElement('div');
+        brWrap.className = 'cx-branches';
+        for (const bk of Object.keys(def.branches)) {
+          const b = def.branches[bk];
+          const item = document.createElement('div');
+          item.className = 'cx-branch';
+          const bcv = document.createElement('canvas');
+          bcv.width = 34; bcv.height = 34; bcv.style.width = '34px'; bcv.style.height = '34px';
+          drawTowerBadge(bcv, id, skin, 0, bk);
+          const binfo = document.createElement('div');
+          binfo.innerHTML = `<b>${b.name}<span class="chip" style="color:${b.color}">${b.role}</span></b><p>${b.desc}</p>`;
+          item.append(bcv, binfo);
+          brWrap.appendChild(item);
+        }
+        main.appendChild(brWrap);
       } else {
         main.innerHTML = `<div class="cx-name">？？？</div><div class="cx-desc">尚未解锁</div><div class="cx-sub">在任意战斗中建造一次这座塔即可收录。</div>`;
       }
@@ -6130,16 +7793,16 @@ function appRefreshCodex() {
     for (const r of REACTIONS) {
       const un = !!p.discovered.reactions[r.id];
       const card = document.createElement('div');
-      card.className = 'codex-card' + (un ? '' : ' locked');
+      card.className = 'codex-card rx-card' + (un ? '' : ' locked');
       const cv = document.createElement('canvas');
       drawReactionBadge(cv, r.id, skin);
       if (!un) { const c2 = document.createElement('canvas'); drawEnemyBadge(c2, null, skin); card.appendChild(c2); } else card.appendChild(cv);
       const main = document.createElement('div');
       main.className = 'cx-main';
-      if (un) main.innerHTML = `<div class="cx-name">${r.name}<span class="chip accent">${r.pair[0]} + ${r.pair[1]}</span></div><div class="cx-desc">${r.desc}</div><div class="cx-sub">技巧：${r.tip}</div>`;
-      else main.innerHTML = `<div class="cx-name">？？？</div><div class="cx-desc">尚未解锁</div><div class="cx-sub">在战斗中触发一次「${r.pair[0]} + ${r.pair[1]}」反应即可收录。</div>`;
+      const cnt = (p.stats.reactionKinds && p.stats.reactionKinds[r.id]) || 0;
+      if (un) main.innerHTML = `<div class="cx-name">${r.name}<span class="chip accent">${r.pair[0]} + ${r.pair[1]}</span><span class="chip gold">已触发 ${cnt} 次</span></div><div class="cx-desc">${r.desc}</div><div class="cx-combo"><b>最佳连携</b> ${r.combo}</div><div class="cx-sub">技巧：${r.tip}</div>`;
+      else main.innerHTML = `<div class="cx-name">？？？</div><div class="cx-desc">尚未解锁</div><div class="cx-sub">在战斗中触发一次「${r.pair[0]} + ${r.pair[1]}」反应即可收录；触发次数与最佳连携会记录在档案中。</div>`;
       card.append(main);
-      // 把画布放到最前
       const cvEl = card.querySelector('canvas');
       if (cvEl) card.insertBefore(cvEl, main);
       list.appendChild(card);
@@ -6154,7 +7817,7 @@ function appRefreshCodex() {
       drawEnemyBadge(cv, un ? id : null, skin);
       const main = document.createElement('div');
       main.className = 'cx-main';
-      if (un) main.innerHTML = `<div class="cx-name">${def.name}<span class="chip ${def.air ? 'blue' : ''}">${def.air ? '飞行' : def.boss ? '首领' : '地面'}</span></div><div class="cx-desc">${def.desc}</div><div class="cx-sub">基础移速 ${def.speed} · 护甲 ${def.armor} · 击杀金币 ${def.gold}${def.boss ? ' · 每 4 秒轮换火/水/冰/风免疫' : ''}</div>`;
+      if (un) main.innerHTML = `<div class="cx-name">${def.name}<span class="chip ${def.air ? 'blue' : ''}">${def.air ? '飞行' : def.boss ? '首领' : '地面'}</span><span class="chip accent">${def.icon} ${def.role}</span></div><div class="cx-desc">${def.desc}</div><div class="cx-combo"><b>目标</b> ${def.intent}</div><div class="cx-sub">基础移速 ${def.speed} · 护甲 ${def.armor} · 击杀金币 ${def.gold}${def.boss ? ' · 每 4 秒轮换火/水/冰/风免疫' : ''}</div>`;
       else main.innerHTML = `<div class="cx-name">？？？</div><div class="cx-desc">尚未解锁</div><div class="cx-sub">在战斗中遇到并击败一次即可收录。</div>`;
       card.append(cv, main);
       list.appendChild(card);
@@ -6190,11 +7853,12 @@ function appRefreshAch() {
     const rew = [];
     if (a.coins) rew.push(`◆ ${a.coins}`);
     if (skin) rew.push(`皮肤「${skin.name}」`);
-    card.innerHTML = `<div class="ach-icon">${a.icon}</div>
+    card.innerHTML = `<canvas class="ach-badge" data-ach-ic="${a.id}" width="40" height="40"></canvas>
       <div class="ach-main"><div class="ach-name">${a.name}${has ? '<span class="chip green">已达成</span>' : ''}</div><div class="ach-desc">${a.desc}</div></div>
       <div class="ach-rew">${rew.join('<br>')}</div>`;
     list.appendChild(card);
   }
+  for (const cv of list.querySelectorAll('canvas[data-ach-ic]')) drawAchBadge(cv, cv.dataset.achIc, p.skin);
 }
 
 function appRefreshResearch() {
@@ -6212,10 +7876,15 @@ function appRefreshResearch() {
       if (owned) action = `<span class="tl-buy owned-tag">已研究 ✓</span>`;
       else if (!open) action = `<span class="tl-buy owned-tag" style="color:var(--ink-3)">未解锁</span>`;
       else action = `<button class="ghost tl-buy" data-talent="${t.id}" type="button" ${p.coins >= t.cost ? '' : 'disabled'}>研究 ◆${t.cost}</button>`;
-      html += `<div class="talent-card${cls}"><span class="ach-icon">${['Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ'][t.tier - 1]}</span><div class="tl-main"><div class="tl-name">${t.name}${owned ? '' : `<span class="chip ${open ? 'gold' : ''}">研究 ${t.tier} 阶</span>`}</div><div class="tl-desc">${t.desc}</div></div>${action}</div>`;
+      html += `<div class="talent-card${cls}"><canvas class="tl-badge" data-talent-ic="${t.id}" width="40" height="40"></canvas><div class="tl-main"><div class="tl-name">${t.name}${owned ? '' : `<span class="chip ${open ? 'gold' : ''}">研究 ${t.tier} 阶</span>`}</div><div class="tl-desc">${t.desc}</div></div>${action}</div>`;
     }
   }
-  html += `<div class="tier-head"><b>外观皮肤</b><span>成就解锁 · 纯外观，全局生效</span></div><div class="skin-row">`;
+  html += `<div class="tier-head"><b>塔专精（长期累积）</b><span>使用场次 ×8 + 累计击杀；加成永久、不重置</span></div><div class="mastery-list">`;
+  for (const id of TOWER_IDS) {
+    const mi = towerMasteryInfo(p, id);
+    html += `<div class="mastery-row"><b>${TOWERS[id].name}</b><div class="mastery-bar"><i style="width:${Math.round(mi.progress * 100)}%"></i></div><span>Lv.${mi.level} ${mi.name} · +${Math.round(mi.bonus * 100)}% · ${mi.score}${mi.next ? '/' + mi.next : ''}</span></div>`;
+  }
+  html += `</div><div class="tier-head"><b>外观皮肤</b><span>成就解锁 · 纯外观，全局生效</span></div><div class="skin-row">`;
   const unlocked = unlockedSkins(p);
   for (const s of SKINS) {
     const has = !!unlocked[s.id];
@@ -6224,8 +7893,9 @@ function appRefreshResearch() {
       <span class="skin-sw"><i style="background:${s.swatch[0]}"></i><i style="background:${s.swatch[1]}"></i></span>
       <span><b>${s.name}${eq ? ' · 使用中' : ''}</b><span>${has ? (eq ? '当前皮肤' : '点击装备') : s.desc}</span></span></button>`;
   }
-  html += '</div><p class="fine">星币来自：首次通关、升星、每日首胜、无尽新纪录与成就奖励。研究永久生效，不会重置。</p>';
+  html += '</div><p class="fine">星币来自：首次通关、升星、每日首胜（连续 3/7 天额外奖励）、无尽新纪录与成就奖励。研究永久生效，不会重置。</p>';
   list.innerHTML = html;
+  for (const cv of list.querySelectorAll('canvas[data-talent-ic]')) drawTalentBadge(cv, cv.dataset.talentIc, p.skin);
 }
 
 function appRenderGuide() {
@@ -6296,6 +7966,9 @@ function appBindEvents() {
     appStartBattle({ kind: 'daily', key });
     appToast(`每日挑战 · ${info.mod.name}：${info.mod.desc}`);
   });
+  $id('btn-daily-log').addEventListener('click', () => { etdAudioPlay('ui'); appOpenDailyLog(); });
+  $id('daily-close').addEventListener('click', () => { $id('ov-daily').hidden = true; });
+  $id('ov-daily').addEventListener('click', (ev) => { if (ev.target === $id('ov-daily')) $id('ov-daily').hidden = true; });
   for (const tile of document.querySelectorAll('.tile')) {
     tile.addEventListener('click', () => {
       const go = tile.dataset.go;
@@ -6338,8 +8011,20 @@ function appBindEvents() {
   // 战斗 HUD
   $id('btn-pause').addEventListener('click', () => appTogglePause());
   $id('btn-speed').addEventListener('click', () => {
-    APP.speed = APP.speed === 1 ? 2 : 1;
+    APP.speed = SPEEDS[(SPEEDS.indexOf(APP.speed) + 1) % SPEEDS.length];
     appSyncBattleDom(true);
+  });
+  $id('hint-cheat').addEventListener('click', () => appOpenCheat(true));
+  $id('btn-buffs').addEventListener('click', () => appOpenBuffs());
+  $id('buffs-close').addEventListener('click', () => appCloseBuffs());
+  $id('ov-buffs').addEventListener('click', (ev) => { if (ev.target === $id('ov-buffs')) appCloseBuffs(); });
+  $id('pause-hint').addEventListener('click', () => {
+    APP.profile.settings.hintPads = !APP.profile.settings.hintPads;
+    appPersist();
+    appRefreshHintBar();
+    etdAudioPlay('toggle');
+    appSyncBattleDom(true);
+    appToast(APP.profile.settings.hintPads ? '已开启新手提示与推荐塔位高亮' : '已关闭新手提示与推荐塔位高亮');
   });
   $id('btn-cheat').addEventListener('click', () => {
     const g = APP.g;
@@ -6476,7 +8161,8 @@ function appBindEvents() {
         return;
       }
       if (ev.key === 'Escape') {
-        if (APP.cheatOpen) appCloseCheat();
+        if (APP.buffOpen) appCloseBuffs();
+        else if (APP.cheatOpen) appCloseCheat();
         else if (g.screen === 'playing') appTogglePause();
         return;
       }
@@ -6485,7 +8171,7 @@ function appBindEvents() {
         appTogglePause();
         return;
       }
-      if (ev.key === 's' || ev.key === 'S') { APP.speed = APP.speed === 1 ? 2 : 1; appSyncBattleDom(true); }
+      if (ev.key === 's' || ev.key === 'S') { APP.speed = SPEEDS[(SPEEDS.indexOf(APP.speed) + 1) % SPEEDS.length]; appSyncBattleDom(true); }
     }
   });
   window.addEventListener('resize', appFit);
@@ -6507,26 +8193,66 @@ function appInstallDebugApi() {
     get screen() { return APP.screen; },
     startLevel(id, seed) {
       APP.speed = 1;
-      const g = createGame(seed || 12345, { level: id, talents: APP.profile.talents });
+      const g = createGame(seed || 12345, { level: id, talents: APP.profile.talents, mastery: masteryForProfile(APP.profile) });
       APP.g = g; APP.speed = 1; APP.paused = false; APP.placeType = 'flame'; APP.lastType = 'flame'; APP.selectedId = null; APP.hoverPad = null;
       APP.fx = []; APP.rewardShown = false; APP.resultShown = false; APP.lastResult = null; APP.acc = 0; APP.saveT = 0; APP.cache = {};
       appShowScreen('battle');
       appSetupBattleUI();
       APP.cache = {};
+      appRefreshHintBar();
       appSyncBattleDom(true);
       appDrawScene();
       return g.cfg.title;
     },
     startMode(spec, seed) {
-      const g = createGame(seed || 12345, { ...spec, talents: APP.profile.talents });
+      const g = createGame(seed || 12345, { ...spec, talents: APP.profile.talents, mastery: masteryForProfile(APP.profile) });
       APP.g = g; APP.speed = 1; APP.paused = false; APP.placeType = 'flame'; APP.lastType = 'flame'; APP.selectedId = null; APP.hoverPad = null;
       APP.fx = []; APP.rewardShown = false; APP.resultShown = false; APP.lastResult = null; APP.acc = 0; APP.saveT = 0; APP.cache = {};
       appShowScreen('battle');
       appSetupBattleUI();
       APP.cache = {};
+      appRefreshHintBar();
       appSyncBattleDom(true);
       appDrawScene();
       return g.cfg.title;
+    },
+    setGold(n) { if (APP.g) { APP.g.gold = n; appSyncBattleDom(true); } return APP.g ? APP.g.gold : 0; },
+    place(type, padIndex) {
+      const g = APP.g;
+      if (!g || g.screen !== 'playing') return null;
+      const pads = g.mapDef.pads.slice().sort((a, b) => b.cover - a.cover || a.i - b.i).map((p) => p.i);
+      const free = pads.filter((i) => !towerAtPad(g, i));
+      const pi = padIndex != null && padIndex >= 0 ? padIndex : free[0];
+      const t = placeTower(g, pi, type);
+      if (t) { appConsumeEvents(); appSaveRun(); appSyncBattleDom(true); }
+      return t ? t.id : null;
+    },
+    upgradeBranch(towerIndex, branch) {
+      const g = APP.g;
+      if (!g) return null;
+      const t = g.towers[towerIndex];
+      if (!t) return null;
+      if (t.level === 1) upgradeTower(g, t.id);
+      const res = chooseBranch(g, t.id, branch);
+      appConsumeEvents();
+      appSaveRun();
+      appSyncBattleDom(true);
+      return res ? { level: res.level, branch: res.branch } : null;
+    },
+    spawn(type, dist) {
+      const g = APP.g;
+      if (!g) return null;
+      const e = spawnEnemy(g, type);
+      if (dist != null) e.dist = dist;
+      return e.id;
+    },
+    stepFrames(n = 1, dt = 1 / 60) {
+      const g = APP.g;
+      if (!g) return null;
+      for (let i = 0; i < n; i++) { step(g, dt); appConsumeEvents(); }
+      appSyncBattleDom(true);
+      appDrawScene();
+      return { screen: g.screen, wave: g.wave, waveCleared: g.waveCleared, lives: g.lives, enemies: g.enemies.length };
     },
     autoWave(n = 1) { return appAutoWave(n); },
     grantCoins(n) { APP.profile.coins += n; appPersist(); },
