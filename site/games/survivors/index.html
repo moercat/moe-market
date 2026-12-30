@@ -7,2416 +7,7 @@
   <title>几何幸存者 · 横屏幸存者类</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f2efe6'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%231f74c8' stroke='%2320242a' stroke-width='4'/%3E%3Cpath d='M32 8 44 28H20Z' fill='none' stroke='%23e2402f' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M14 50 22 36l8 14Z' fill='%23f0b322' stroke='%2320242a' stroke-width='3' stroke-linejoin='round'/%3E%3Ccircle cx='47' cy='48' r='6' fill='%238657c9' stroke='%2320242a' stroke-width='3'/%3E%3C/svg%3E">
   <style>
-:root {
-  --paper: #f2efe6;
-  --paper-card: #fbfaf5;
-  --paper-dim: #efece2;
-  --ink: #20242a;
-  --ink-soft: #5c6570;
-  --line: rgba(32, 36, 42, 0.16);
-  --red: #e2402f;
-  --blue: #1f74c8;
-  --gold: #f0b322;
-  --gold-dark: #c78a10;
-  --green: #2f9e5b;
-  --purple: #8657c9;
-  --orange: #ee7d1f;
-  --teal: #1b9aaa;
-  --pink: #d6336c;
-  --safe-top: env(safe-area-inset-top, 0px);
-  --font: "Avenir Next", "Helvetica Neue", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-[hidden] {
-  display: none !important;
-}
-
-html,
-body {
-  margin: 0;
-  height: 100%;
-  overflow: hidden;
-  background: #e4e0d4;
-  color: var(--ink);
-  font-family: var(--font);
-  -webkit-font-smoothing: antialiased;
-  -webkit-tap-highlight-color: transparent;
-}
-
-button {
-  font-family: inherit;
-  color: inherit;
-  cursor: pointer;
-}
-
-h1,
-h2,
-h3,
-p {
-  margin: 0;
-}
-
-#app {
-  position: fixed;
-  inset: 0;
-  overflow: hidden;
-  user-select: none;
-  -webkit-user-select: none;
-  touch-action: none;
-}
-
-#stage {
-  position: absolute;
-  inset: 0;
-  display: block;
-  touch-action: none;
-}
-
-.ico {
-  display: block;
-  flex: none;
-}
-
-/* ============ 通用按钮 / 徽标 ============ */
-.primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  background: var(--ink);
-  color: var(--paper-card);
-  border: 2px solid var(--ink);
-  border-radius: 11px;
-  font-weight: 800;
-  font-size: 12.5px;
-  padding: 6px 14px;
-  line-height: 1.2;
-  box-shadow: 0 2px 0 rgba(32, 36, 42, 0.28);
-  transition: transform 0.08s ease, box-shadow 0.08s ease;
-  white-space: nowrap;
-}
-
-.primary:hover {
-  transform: translateY(-1px);
-}
-
-.primary:active {
-  transform: translateY(2px);
-  box-shadow: none;
-}
-
-.primary.big {
-  font-size: 15px;
-  padding: 11px 18px;
-  width: 100%;
-  border-radius: 13px;
-  letter-spacing: 0.06em;
-  background: linear-gradient(180deg, #2b3038, #20242a);
-}
-
-.ghost {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  background: #fffdf7;
-  color: var(--ink);
-  border: 2px solid var(--ink);
-  border-radius: 10px;
-  font-weight: 700;
-  font-size: 12px;
-  padding: 6px 12px;
-  line-height: 1.2;
-  white-space: nowrap;
-}
-
-.ghost:hover {
-  background: var(--paper-dim);
-}
-
-.ghost:active {
-  transform: translateY(1px);
-}
-
-.small-btn {
-  font-size: 11px;
-  padding: 4px 10px;
-  border-radius: 8px;
-}
-
-kbd {
-  font-family: var(--font);
-  font-size: 9px;
-  font-weight: 700;
-  padding: 1px 4px;
-  border-radius: 4px;
-  background: rgba(251, 250, 245, 0.2);
-  border: 1px solid rgba(251, 250, 245, 0.35);
-}
-
-.ghost kbd {
-  background: rgba(32, 36, 42, 0.08);
-  border-color: rgba(32, 36, 42, 0.2);
-}
-
-.eyebrow {
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: var(--ink-soft);
-  text-transform: uppercase;
-  line-height: 1.3;
-}
-
-.sub {
-  font-size: 11.5px;
-  line-height: 1.4;
-  color: var(--ink-soft);
-}
-
-.fine {
-  font-size: 10.5px;
-  line-height: 1.35;
-  color: var(--ink-soft);
-}
-
-.gold-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  font-weight: 800;
-  font-size: 12px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: #fdf3d4;
-  border: 1.5px solid var(--ink);
-  color: var(--ink);
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-.chip-btn {
-  background: #fffdf7;
-  border: 1.5px solid var(--ink);
-  border-radius: 999px;
-  font-weight: 700;
-  font-size: 11px;
-  padding: 4px 10px;
-  white-space: nowrap;
-}
-
-.chip-btn:hover {
-  background: var(--paper-dim);
-}
-
-/* ============ 大厅 ============ */
-.hub {
-  position: absolute;
-  inset: 0;
-  z-index: 10;
-  display: flex;
-  flex-direction: column;
-  padding: calc(8px + var(--safe-top)) 12px 10px;
-  gap: 7px;
-}
-
-.hub-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 36px;
-  flex: none;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.brand-logo {
-  width: 30px;
-  height: 30px;
-  flex: none;
-  border-radius: 9px;
-  background: var(--paper-card);
-  border: 2px solid var(--ink);
-  position: relative;
-  box-shadow: 0 2px 0 rgba(32, 36, 42, 0.2);
-}
-
-.brand-logo::before {
-  content: "";
-  position: absolute;
-  left: 8px;
-  top: 9px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--blue);
-  border: 2px solid var(--ink);
-}
-
-.brand-logo::after {
-  content: "";
-  position: absolute;
-  left: 17px;
-  top: 4px;
-  width: 0;
-  height: 0;
-  border-left: 5px solid transparent;
-  border-right: 5px solid transparent;
-  border-bottom: 9px solid var(--red);
-}
-
-.brand-text h1 {
-  font-size: 18px;
-  font-weight: 900;
-  letter-spacing: 0.04em;
-  line-height: 1.1;
-  white-space: nowrap;
-}
-
-.brand-text p {
-  font-size: 9.5px;
-  color: var(--ink-soft);
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-  margin-top: 1px;
-}
-
-.tabs {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-left: auto;
-  background: rgba(251, 250, 245, 0.78);
-  border: 1.5px solid rgba(32, 36, 42, 0.35);
-  border-radius: 999px;
-  padding: 3px;
-}
-
-.tab {
-  border: none;
-  background: transparent;
-  border-radius: 999px;
-  font-weight: 800;
-  font-size: 12px;
-  padding: 5px 11px;
-  line-height: 1;
-  color: var(--ink-soft);
-  white-space: nowrap;
-}
-
-.tab:hover {
-  color: var(--ink);
-}
-
-.tab.on {
-  background: var(--ink);
-  color: var(--paper-card);
-}
-
-.hub-right {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex: none;
-}
-
-.hub-body {
-  flex: 1;
-  min-height: 0;
-  background: rgba(251, 250, 245, 0.94);
-  border: 2px solid var(--ink);
-  border-radius: 14px;
-  box-shadow: 0 3px 0 rgba(32, 36, 42, 0.2);
-  padding: 8px 10px;
-  overflow: hidden;
-  position: relative;
-}
-
-.hub-body.scroll {
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-.hub-body.scroll::-webkit-scrollbar {
-  width: 7px;
-}
-
-.hub-body.scroll::-webkit-scrollbar-thumb {
-  background: rgba(32, 36, 42, 0.25);
-  border-radius: 99px;
-}
-
-/* ---- 作战页 ---- */
-.play-wrap {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.sec-label {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  font-size: 11.5px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  line-height: 1.2;
-}
-
-.sec-label .sec-hint {
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--ink-soft);
-  letter-spacing: 0;
-}
-
-.char-row {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 6px;
-}
-
-.char-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1px;
-  height: 98px;
-  padding: 5px 4px 4px;
-  border-radius: 11px;
-  border: 2px solid rgba(32, 36, 42, 0.22);
-  background: #fffdf8;
-  cursor: pointer;
-  transition: transform 0.08s ease, box-shadow 0.08s ease, border-color 0.08s ease;
-  overflow: hidden;
-  text-align: center;
-}
-
-.char-card:hover {
-  border-color: var(--ink);
-  transform: translateY(-1px);
-}
-
-.char-card.selected {
-  border-color: var(--ink);
-  box-shadow: 0 0 0 2px var(--c) inset, 0 2px 0 rgba(32, 36, 42, 0.25);
-  background: #fffefb;
-}
-
-.char-card.locked {
-  background: #f1eee5;
-  border-style: dashed;
-}
-
-.char-card.locked .ico {
-  opacity: 0.55;
-}
-
-.char-card .ico {
-  width: 32px;
-  height: 32px;
-}
-
-.char-name {
-  font-size: 13px;
-  font-weight: 900;
-  line-height: 1.15;
-}
-
-.char-sub {
-  font-size: 9.5px;
-  line-height: 1.25;
-  color: var(--ink-soft);
-  font-weight: 600;
-  white-space: nowrap;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.char-sub.innate {
-  color: var(--c);
-  font-weight: 800;
-}
-
-.mini-unlock {
-  margin-top: 2px;
-  border: 1.5px solid var(--ink);
-  background: #fdf3d4;
-  border-radius: 999px;
-  font-size: 9.5px;
-  font-weight: 800;
-  padding: 2px 7px;
-  line-height: 1.25;
-  white-space: nowrap;
-}
-
-.mini-unlock:hover {
-  background: var(--gold);
-}
-
-.play-foot {
-  display: flex;
-  align-items: stretch;
-  gap: 10px;
-  flex: 1;
-  min-height: 0;
-}
-
-.pick-list {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 4px;
-  min-width: 0;
-}
-
-.pick-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 24px;
-}
-
-.pick-label {
-  flex: none;
-  width: 30px;
-  font-size: 10px;
-  font-weight: 800;
-  color: var(--ink-soft);
-  text-align: right;
-}
-
-.chip-row {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex-wrap: wrap;
-  min-width: 0;
-}
-
-.pick-chip {
-  border: 1.5px solid rgba(32, 36, 42, 0.3);
-  background: #fffdf8;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 700;
-  padding: 3px 9px;
-  line-height: 1.25;
-  white-space: nowrap;
-  color: var(--ink);
-  transition: background 0.08s ease;
-}
-
-.pick-chip:hover {
-  border-color: var(--ink);
-}
-
-.pick-chip.on {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--paper-card);
-}
-
-.pick-chip.locked {
-  background: #f1eee5;
-  border-style: dashed;
-  color: var(--ink-soft);
-}
-
-.pick-chip.dim {
-  opacity: 0.5;
-}
-
-.pick-chip .lk {
-  font-size: 9px;
-  font-weight: 800;
-  color: var(--gold-dark);
-  margin-left: 3px;
-}
-
-.pick-chip.on .lk {
-  color: var(--gold);
-}
-
-.start-box {
-  flex: none;
-  width: 186px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 4px;
-  border-left: 1.5px dashed rgba(32, 36, 42, 0.22);
-  padding-left: 10px;
-}
-
-.sel-summary {
-  font-size: 10px;
-  line-height: 1.35;
-  color: var(--ink-soft);
-  font-weight: 600;
-  min-height: 26px;
-}
-
-.sel-summary b {
-  color: var(--ink);
-}
-
-.best-line {
-  flex: none;
-  font-size: 10.5px;
-  line-height: 1.35;
-  color: var(--ink-soft);
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  padding-top: 2px;
-  border-top: 1px dashed rgba(32, 36, 42, 0.16);
-}
-
-.best-line b {
-  color: var(--ink);
-}
-
-/* ---- 面板通用头部 ---- */
-.panel-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 6px;
-  flex: none;
-}
-
-.panel-head .ph-left {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  min-width: 0;
-}
-
-.panel-head b.ph-title {
-  font-size: 13px;
-  font-weight: 900;
-  white-space: nowrap;
-}
-
-.panel-head .sub {
-  font-size: 10.5px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* ---- 商店 ---- */
-.shop-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(188px, 1fr));
-  gap: 6px;
-}
-
-.shop-card {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  background: #fffdf8;
-  border: 1.5px solid rgba(32, 36, 42, 0.22);
-  border-left: 4px solid var(--c);
-  border-radius: 10px;
-  padding: 5px 7px;
-  min-height: 66px;
-}
-
-.shop-card.maxed {
-  background: #f5f2e8;
-  border-color: rgba(32, 36, 42, 0.14);
-}
-
-.shop-card .ico {
-  width: 32px;
-  height: 32px;
-}
-
-.shop-info {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-
-.shop-top {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.shop-top b {
-  font-size: 12px;
-  font-weight: 900;
-  white-space: nowrap;
-}
-
-.pips {
-  font-size: 9px;
-  letter-spacing: 1px;
-  color: var(--c);
-  white-space: nowrap;
-  margin-left: auto;
-  line-height: 1;
-}
-
-.shop-info p {
-  font-size: 10px;
-  line-height: 1.3;
-  color: var(--ink-soft);
-  font-weight: 600;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.buy-btn {
-  flex: none;
-  border: 1.5px solid var(--ink);
-  background: var(--ink);
-  color: var(--paper-card);
-  border-radius: 8px;
-  font-size: 11px;
-  font-weight: 800;
-  padding: 4px 8px;
-  line-height: 1.2;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-  min-width: 52px;
-  text-align: center;
-}
-
-.buy-btn:hover {
-  transform: translateY(-1px);
-}
-
-.buy-btn:active {
-  transform: translateY(1px);
-}
-
-.buy-btn.poor {
-  background: #fffdf8;
-  color: var(--ink-soft);
-  border-color: rgba(32, 36, 42, 0.3);
-}
-
-.buy-btn.maxed {
-  background: #f5f2e8;
-  color: var(--gold-dark);
-  border-color: rgba(199, 138, 16, 0.5);
-  cursor: default;
-}
-
-/* ---- 图鉴 ---- */
-.codex-tabs {
-  display: flex;
-  gap: 4px;
-  flex-wrap: wrap;
-  margin-bottom: 6px;
-  flex: none;
-}
-
-.codex-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
-  gap: 6px;
-}
-
-.codex-card {
-  display: flex;
-  align-items: flex-start;
-  gap: 7px;
-  background: #fffdf8;
-  border: 1.5px solid rgba(32, 36, 42, 0.2);
-  border-radius: 10px;
-  padding: 6px 8px;
-}
-
-.codex-card.unseen {
-  background: #f1eee5;
-  border-style: dashed;
-}
-
-.codex-card.unseen .ico {
-  opacity: 0.45;
-  filter: grayscale(0.5);
-}
-
-.codex-card .ico {
-  width: 34px;
-  height: 34px;
-  margin-top: 1px;
-}
-
-.codex-info {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-
-.codex-name {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 12px;
-  font-weight: 900;
-  line-height: 1.25;
-}
-
-.codex-name .tag-badge {
-  margin-left: auto;
-}
-
-.tag-badge {
-  flex: none;
-  font-size: 9px;
-  font-weight: 800;
-  padding: 1px 6px;
-  border-radius: 999px;
-  border: 1px solid rgba(32, 36, 42, 0.25);
-  background: #fffdf8;
-  color: var(--ink-soft);
-  line-height: 1.4;
-  white-space: nowrap;
-}
-
-.tag-badge.seen {
-  background: #e6f4ec;
-  border-color: rgba(47, 158, 91, 0.5);
-  color: #1f6e40;
-}
-
-.tag-badge.owned {
-  background: #fdf3d4;
-  border-color: rgba(199, 138, 16, 0.55);
-  color: #8a5c05;
-}
-
-.codex-desc {
-  font-size: 10px;
-  line-height: 1.35;
-  color: var(--ink-soft);
-  font-weight: 600;
-}
-
-.codex-meta {
-  font-size: 9.5px;
-  line-height: 1.3;
-  color: var(--ink-soft);
-  font-weight: 700;
-}
-
-/* ---- 成就 ---- */
-.ach-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(224px, 1fr));
-  gap: 6px;
-}
-
-.ach-card {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  background: #fffdf8;
-  border: 1.5px solid rgba(32, 36, 42, 0.2);
-  border-radius: 10px;
-  padding: 6px 8px;
-  min-height: 62px;
-}
-
-.ach-card.done {
-  background: #fdf8e8;
-  border-color: rgba(199, 138, 16, 0.65);
-}
-
-.ach-card .ico {
-  width: 32px;
-  height: 32px;
-}
-
-.ach-card:not(.done) .ico {
-  filter: grayscale(1);
-  opacity: 0.4;
-}
-
-.ach-info {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-
-.ach-name {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 12px;
-  font-weight: 900;
-}
-
-.ach-reward {
-  margin-left: auto;
-  font-size: 9.5px;
-  font-weight: 800;
-  color: var(--gold-dark);
-  white-space: nowrap;
-}
-
-.ach-desc {
-  font-size: 10px;
-  color: var(--ink-soft);
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-.ach-prog {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 9.5px;
-  font-weight: 700;
-  color: var(--ink-soft);
-  font-variant-numeric: tabular-nums;
-}
-
-.ach-prog .bar {
-  flex: 1;
-  height: 4px;
-  border-radius: 99px;
-  background: rgba(32, 36, 42, 0.12);
-  overflow: hidden;
-}
-
-.ach-prog .bar i {
-  display: block;
-  height: 100%;
-  background: var(--gold-dark);
-  border-radius: 99px;
-}
-
-.ach-card.done .ach-prog {
-  color: var(--gold-dark);
-}
-
-/* ---- 指引页 ---- */
-.guide-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.guide-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 6px;
-}
-
-.guide-sec {
-  background: #fffdf8;
-  border: 1.5px solid rgba(32, 36, 42, 0.2);
-  border-radius: 10px;
-  padding: 6px 8px;
-}
-
-.guide-sec h3 {
-  font-size: 11.5px;
-  font-weight: 900;
-  margin-bottom: 2px;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.guide-sec h3 i {
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-  background: var(--gc, var(--ink));
-  display: inline-block;
-  transform: rotate(45deg);
-}
-
-.guide-sec p {
-  font-size: 10.5px;
-  line-height: 1.45;
-  color: var(--ink-soft);
-  font-weight: 600;
-}
-
-.guide-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-/* ============ 局内 HUD ============ */
-.hud {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: calc(30px + var(--safe-top));
-  z-index: 20;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  padding: var(--safe-top) 8px 0;
-  background: rgba(251, 250, 245, 0.93);
-  border-bottom: 1.5px solid var(--ink);
-  font-size: 11px;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.hud-left,
-.hud-mid,
-.hud-right {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-}
-
-.hud-char {
-  font-weight: 900;
-  font-size: 12px;
-  letter-spacing: 0.02em;
-  padding: 3px 7px;
-  border-radius: 999px;
-  color: var(--paper-card);
-  background: var(--ink);
-}
-
-.hud-lv {
-  font-weight: 900;
-  font-size: 11.5px;
-  font-variant-numeric: tabular-nums;
-}
-
-.xpbar {
-  width: 96px;
-  height: 8px;
-  border-radius: 99px;
-  background: rgba(32, 36, 42, 0.12);
-  border: 1px solid rgba(32, 36, 42, 0.3);
-  overflow: hidden;
-}
-
-.xpbar i {
-  display: block;
-  height: 100%;
-  width: 0%;
-  background: linear-gradient(90deg, var(--blue), var(--teal));
-  border-radius: 99px;
-  transition: width 0.12s linear;
-}
-
-.hud-mid {
-  gap: 10px;
-}
-
-.hud-time {
-  font-weight: 900;
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.02em;
-}
-
-.hud-stat {
-  font-weight: 700;
-  color: var(--ink-soft);
-  font-variant-numeric: tabular-nums;
-}
-
-.hud-gold {
-  color: var(--gold-dark);
-  font-weight: 900;
-}
-
-.hud-next {
-  font-size: 10.5px;
-  font-weight: 700;
-  color: var(--ink-soft);
-  font-variant-numeric: tabular-nums;
-}
-
-.hud-btn {
-  border: 1.5px solid var(--ink);
-  background: #fffdf7;
-  border-radius: 999px;
-  font-weight: 800;
-  font-size: 10.5px;
-  padding: 3px 9px;
-  line-height: 1.25;
-}
-
-.hud-btn:hover {
-  background: var(--paper-dim);
-}
-
-.boss-bar {
-  position: absolute;
-  top: calc(33px + var(--safe-top));
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 21;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  width: min(440px, 62vw);
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: rgba(251, 250, 245, 0.95);
-  border: 2px solid var(--ink);
-  box-shadow: 0 2px 0 rgba(32, 36, 42, 0.2);
-  font-size: 10.5px;
-  font-weight: 800;
-  white-space: nowrap;
-}
-
-.boss-bar #boss-name {
-  color: var(--red);
-}
-
-.boss-track {
-  flex: 1;
-  height: 7px;
-  border-radius: 99px;
-  background: rgba(32, 36, 42, 0.14);
-  overflow: hidden;
-}
-
-.boss-track i {
-  display: block;
-  height: 100%;
-  width: 100%;
-  background: linear-gradient(90deg, var(--red), var(--orange));
-  border-radius: 99px;
-  transition: width 0.1s linear;
-}
-
-.boss-bar #boss-hp-text {
-  font-variant-numeric: tabular-nums;
-  color: var(--ink-soft);
-}
-
-/* ============ 弹窗 ============ */
-.modal {
-  position: absolute;
-  inset: 0;
-  z-index: 40;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 8px;
-  background: rgba(32, 36, 42, 0.44);
-}
-
-.sheet {
-  background: var(--paper-card);
-  border: 2px solid var(--ink);
-  border-radius: 16px;
-  box-shadow: 0 5px 0 rgba(32, 36, 42, 0.3);
-  padding: 9px 12px;
-  width: min(760px, 100%);
-  max-height: calc(100vh - 14px);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  animation: sheet-in 0.14s ease-out;
-}
-
-@keyframes sheet-in {
-  from {
-    transform: translateY(8px) scale(0.985);
-    opacity: 0.4;
-  }
-  to {
-    transform: none;
-    opacity: 1;
-  }
-}
-
-.sheet h2 {
-  font-size: 18px;
-  font-weight: 900;
-  letter-spacing: 0.02em;
-  line-height: 1.2;
-}
-
-.sheet-opt {
-  width: min(760px, 100%);
-}
-
-.choice-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 10px;
-  flex: none;
-}
-
-.choice-head .sub {
-  text-align: right;
-  font-size: 11px;
-  max-width: 55%;
-  font-weight: 600;
-}
-
-.opt-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  min-height: 0;
-}
-
-.opt-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  text-align: left;
-  border: 2px solid rgba(32, 36, 42, 0.26);
-  border-top: 5px solid var(--c, var(--ink));
-  background: #fffdf8;
-  border-radius: 12px;
-  padding: 7px 9px 7px;
-  min-height: 118px;
-  overflow: hidden;
-  transition: transform 0.08s ease, border-color 0.08s ease, box-shadow 0.08s ease;
-}
-
-.opt-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--ink);
-  border-top-color: var(--c, var(--ink));
-  box-shadow: 0 3px 0 rgba(32, 36, 42, 0.2);
-}
-
-.opt-card:active {
-  transform: translateY(0);
-}
-
-.opt-card.evo {
-  background: linear-gradient(180deg, #fff8e2, #fffdf8);
-  border-color: var(--gold-dark);
-  border-top-color: var(--gold);
-  box-shadow: 0 0 0 1px rgba(240, 179, 34, 0.35) inset;
-}
-
-.opt-card.filler {
-  border-top-color: var(--c, var(--ink-soft));
-  min-height: 100px;
-}
-
-.opt-top {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding-right: 12px;
-}
-
-.opt-top .ico {
-  width: 32px;
-  height: 32px;
-}
-
-.opt-title-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 0;
-}
-
-.opt-tag {
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  color: var(--ink-soft);
-  line-height: 1.2;
-  white-space: nowrap;
-}
-
-.opt-tag.evo {
-  color: var(--gold-dark);
-}
-
-.opt-name {
-  font-size: 14px;
-  font-weight: 900;
-  line-height: 1.15;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.opt-pips {
-  flex: none;
-  margin-left: auto;
-  font-size: 9px;
-  letter-spacing: 0.5px;
-  color: var(--c, var(--ink-soft));
-  font-weight: 800;
-  white-space: nowrap;
-}
-
-.opt-desc {
-  font-size: 11px;
-  line-height: 1.4;
-  color: var(--ink);
-  font-weight: 600;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.opt-hint {
-  margin-top: auto;
-  font-size: 9.5px;
-  line-height: 1.3;
-  color: var(--ink-soft);
-  font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.opt-key {
-  position: absolute;
-  top: 5px;
-  right: 7px;
-  font-size: 8.5px;
-  font-weight: 800;
-  color: var(--ink-soft);
-  border: 1px solid rgba(32, 36, 42, 0.22);
-  border-radius: 4px;
-  padding: 0 4px;
-  line-height: 1.5;
-  background: rgba(251, 250, 245, 0.8);
-}
-
-.choice-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex: none;
-  min-height: 22px;
-}
-
-.actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  flex: none;
-}
-
-/* ---- 暂停 ---- */
-.sheet-pause {
-  width: min(640px, 100%);
-  max-height: calc(100vh - 14px);
-}
-
-.pause-body {
-  overflow-y: auto;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  padding-right: 2px;
-}
-
-.build-row {
-  display: flex;
-  gap: 8px;
-  min-height: 0;
-}
-
-.build-col {
-  flex: 1;
-  min-width: 0;
-  background: #fffdf8;
-  border: 1.5px solid rgba(32, 36, 42, 0.18);
-  border-radius: 10px;
-  padding: 5px 7px;
-}
-
-.build-title {
-  font-size: 10px;
-  font-weight: 900;
-  color: var(--ink-soft);
-  letter-spacing: 0.05em;
-  margin-bottom: 3px;
-}
-
-.build-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-
-.build-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 6px 2px 3px;
-  border-radius: 999px;
-  border: 1.2px solid rgba(32, 36, 42, 0.22);
-  background: var(--paper-card);
-  font-size: 10px;
-  font-weight: 800;
-  white-space: nowrap;
-}
-
-.build-item .ico {
-  width: 18px;
-  height: 18px;
-}
-
-.build-item em {
-  font-style: normal;
-  font-weight: 700;
-  color: var(--ink-soft);
-  font-size: 9px;
-}
-
-.build-item.evolved {
-  background: #fdf3d4;
-  border-color: var(--gold-dark);
-}
-
-.build-item.rune {
-  background: #eef5fb;
-  border-color: rgba(31, 116, 200, 0.45);
-}
-
-.stat-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-
-.stat-chip {
-  font-size: 10px;
-  font-weight: 700;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: #f1eee5;
-  color: var(--ink);
-  white-space: nowrap;
-}
-
-.stat-chip b {
-  font-weight: 900;
-  color: var(--ink-soft);
-  margin-right: 3px;
-}
-
-/* ---- 结算 ---- */
-.sheet-result {
-  width: min(640px, 100%);
-}
-
-.result-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.result-gold {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 1px;
-  background: #fdf3d4;
-  border: 2px solid var(--ink);
-  border-radius: 12px;
-  padding: 4px 11px;
-}
-
-.result-gold span {
-  font-size: 9px;
-  font-weight: 800;
-  color: var(--ink-soft);
-  letter-spacing: 0.05em;
-}
-
-.result-gold strong {
-  font-size: 17px;
-  font-weight: 900;
-  color: var(--gold-dark);
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-}
-
-.result-gold em {
-  font-style: normal;
-  font-size: 9.5px;
-  font-weight: 700;
-  color: var(--ink-soft);
-}
-
-.result-stats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 5px;
-}
-
-.rs {
-  background: #fffdf8;
-  border: 1.5px solid rgba(32, 36, 42, 0.2);
-  border-radius: 10px;
-  padding: 4px 7px;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 0;
-}
-
-.rs span {
-  font-size: 9px;
-  font-weight: 800;
-  color: var(--ink-soft);
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-}
-
-.rs b {
-  font-size: 14px;
-  font-weight: 900;
-  line-height: 1.15;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-variant-numeric: tabular-nums;
-}
-
-.rs i {
-  font-style: normal;
-  font-size: 9px;
-  font-weight: 700;
-  color: var(--gold-dark);
-  white-space: nowrap;
-}
-
-.badge-new {
-  display: inline-block;
-  font-style: normal;
-  font-size: 8.5px;
-  font-weight: 900;
-  color: var(--paper-card);
-  background: var(--red);
-  border-radius: 999px;
-  padding: 0 5px;
-  margin-left: 4px;
-  vertical-align: 1px;
-  line-height: 1.6;
-}
-
-#result-detail {
-  font-size: 10.5px;
-  line-height: 1.4;
-  color: var(--ink-soft);
-  font-weight: 600;
-}
-
-.result-unlocks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  min-height: 0;
-  max-height: 44px;
-  overflow: hidden;
-}
-
-.unlock-line {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 10px;
-  font-weight: 800;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: #e6f4ec;
-  border: 1px solid rgba(47, 158, 91, 0.5);
-  color: #1f6e40;
-  white-space: nowrap;
-}
-
-.unlock-line.ach {
-  background: #fdf3d4;
-  border-color: rgba(199, 138, 16, 0.55);
-  color: #8a5c05;
-}
-
-.unlock-line.unlock {
-  background: #eef5fb;
-  border-color: rgba(31, 116, 200, 0.45);
-  color: #174f8c;
-}
-
-/* ---- 引导 ---- */
-.sheet-guide {
-  width: min(470px, 100%);
-}
-
-.guide-top {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.guide-top canvas {
-  width: 56px;
-  height: 56px;
-  flex: none;
-  background: #fffdf8;
-  border: 2px solid var(--ink);
-  border-radius: 12px;
-}
-
-.guide-text {
-  font-size: 12.5px;
-  line-height: 1.55;
-  color: var(--ink);
-  font-weight: 600;
-  min-height: 58px;
-}
-
-.guide-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.guide-dots {
-  display: flex;
-  gap: 5px;
-}
-
-.guide-dots .dot {
-  width: 18px;
-  height: 5px;
-  border-radius: 99px;
-  background: rgba(32, 36, 42, 0.16);
-}
-
-.guide-dots .dot.on {
-  background: var(--ink);
-}
-
-.guide-btns {
-  display: flex;
-  gap: 6px;
-}
-
-/* ============ toast / 横屏提示 ============ */
-.toast {
-  position: absolute;
-  left: 50%;
-  bottom: 16px;
-  transform: translate(-50%, 12px);
-  z-index: 80;
-  background: var(--ink);
-  color: var(--paper-card);
-  font-size: 12px;
-  font-weight: 700;
-  padding: 6px 14px;
-  border-radius: 999px;
-  box-shadow: 0 3px 0 rgba(32, 36, 42, 0.25);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.16s ease, transform 0.16s ease;
-  max-width: calc(100vw - 24px);
-  text-align: center;
-  line-height: 1.35;
-}
-
-.toast.show {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
-
-.rotate-hint {
-  display: none;
-  position: absolute;
-  inset: 0;
-  z-index: 100;
-  background: var(--bg, #f2efe6);
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  text-align: center;
-}
-
-.rotate-box {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  background: var(--paper-card);
-  border: 2px solid var(--ink);
-  border-radius: 16px;
-  padding: 20px 18px;
-  max-width: 300px;
-  box-shadow: 0 4px 0 rgba(32, 36, 42, 0.22);
-}
-
-.rotate-box b {
-  font-size: 17px;
-  font-weight: 900;
-}
-
-.rotate-box p {
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--ink-soft);
-  font-weight: 600;
-}
-
-.rotate-ico {
-  width: 42px;
-  height: 42px;
-  border: 3px solid var(--ink);
-  border-radius: 9px;
-  position: relative;
-  transform: rotate(-90deg);
-}
-
-.rotate-ico::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--red);
-  transform: translate(-50%, -50%);
-}
-
-/* ============ 响应式（667×360 小横屏兜底） ============ */
-@media (max-width: 760px) {
-  .brand-text p {
-    display: none;
-  }
-
-  .tab {
-    padding: 5px 9px;
-    font-size: 11.5px;
-  }
-
-  .start-box {
-    width: 158px;
-    padding-left: 8px;
-  }
-
-  .char-card {
-    height: 92px;
-  }
-
-  .hud-next {
-    display: none;
-  }
-
-  .xpbar {
-    width: 70px;
-  }
-
-  .hud-mid {
-    gap: 7px;
-  }
-
-  .shop-grid {
-    grid-template-columns: repeat(auto-fill, minmax(172px, 1fr));
-  }
-
-  .codex-grid,
-  .ach-grid {
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  }
-}
-
-@media (max-width: 600px) {
-  .brand-text h1 {
-    font-size: 15px;
-  }
-
-  .brand-logo {
-    width: 26px;
-    height: 26px;
-  }
-
-  .tab {
-    padding: 4px 7px;
-    font-size: 11px;
-  }
-
-  .char-row {
-    gap: 4px;
-  }
-
-  .opt-grid {
-    gap: 5px;
-  }
-
-  .sheet {
-    padding: 7px 9px;
-  }
-}
-
-@media (max-height: 370px) {
-  .hub {
-    padding: calc(5px + var(--safe-top)) 10px 7px;
-    gap: 5px;
-  }
-
-  .hub-head {
-    height: 32px;
-  }
-
-  .hub-body {
-    padding: 6px 8px;
-  }
-
-  .char-card {
-    height: 88px;
-    padding: 4px 4px 3px;
-  }
-
-  .char-card .ico {
-    width: 27px;
-    height: 27px;
-  }
-
-  .char-name {
-    font-size: 12px;
-  }
-
-  .primary.big {
-    padding: 9px 14px;
-    font-size: 14px;
-  }
-
-  .play-wrap {
-    gap: 3px;
-  }
-
-  .pick-list {
-    gap: 2px;
-  }
-
-  .pick-chip {
-    padding: 2px 8px;
-    font-size: 10.5px;
-  }
-
-  .sheet {
-    padding: 7px 10px;
-    gap: 5px;
-  }
-
-  .sheet h2 {
-    font-size: 16px;
-  }
-
-  .opt-card {
-    min-height: 104px;
-    padding: 5px 8px 6px;
-  }
-
-  .opt-desc {
-    font-size: 10.5px;
-    -webkit-line-clamp: 3;
-  }
-
-  .opt-top .ico {
-    width: 28px;
-    height: 28px;
-  }
-
-  .hud {
-    height: calc(28px + var(--safe-top));
-  }
-
-  .boss-bar {
-    top: calc(31px + var(--safe-top));
-  }
-}
-
-@media (orientation: portrait) and (max-width: 640px) {
-  #rotate {
-    display: flex;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sheet {
-    animation: none;
-  }
-
-  .primary,
-  .opt-card,
-  .char-card {
-    transition: none;
-  }
-}
-
-/* ============ 1.1.0 新增：续玩 / 专精 / 每日纪录 / 暂停图鉴 / 结算构筑 ============ */
-.char-card {
-  position: relative;
-}
-
-.mastery-badge {
-  position: absolute;
-  left: 3px;
-  top: 3px;
-  display: inline-flex;
-  align-items: center;
-  gap: 1px;
-  padding: 0 3px 0 1px;
-  border-radius: 999px;
-  background: #fffdf7;
-  border: 1px solid var(--c);
-  line-height: 1;
-  z-index: 2;
-}
-
-.mastery-badge canvas {
-  width: 14px;
-  height: 14px;
-  display: block;
-}
-
-.mastery-badge em {
-  font-style: normal;
-  font-size: 8.5px;
-  font-weight: 900;
-  color: var(--c);
-}
-
-.char-mastery {
-  font-size: 9px;
-  line-height: 1.2;
-  font-weight: 800;
-  color: var(--c);
-  white-space: nowrap;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.continue-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1px;
-  width: 100%;
-  background: #fdf3d4;
-  border: 2px solid var(--gold-dark);
-  color: var(--ink);
-  border-radius: 11px;
-  padding: 5px 8px;
-  line-height: 1.15;
-  box-shadow: 0 2px 0 rgba(199, 138, 16, 0.3);
-  transition: transform 0.08s ease;
-}
-
-.continue-btn:hover {
-  transform: translateY(-1px);
-}
-
-.continue-btn:active {
-  transform: translateY(1px);
-  box-shadow: none;
-}
-
-.continue-btn b {
-  font-size: 12.5px;
-  font-weight: 900;
-  letter-spacing: 0.03em;
-  color: #7a5208;
-}
-
-.continue-btn span {
-  font-size: 9px;
-  font-weight: 700;
-  color: var(--ink-soft);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100%;
-}
-
-/* ---- 暂停：标签 + 进化条件 + 图鉴/成就 ---- */
-.pause-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  flex: none;
-}
-
-.pause-tabs .pick-chip {
-  padding: 2px 8px;
-  font-size: 10px;
-}
-
-.evo-list {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.evo-line {
-  font-size: 9.5px;
-  line-height: 1.3;
-  font-weight: 700;
-  color: var(--ink-soft);
-  padding: 1px 5px;
-  border-radius: 5px;
-  background: #f5f2e8;
-  border-left: 3px solid var(--c, var(--ink));
-}
-
-.evo-line em {
-  font-style: normal;
-  font-weight: 900;
-  color: var(--ink);
-}
-
-.evo-line b {
-  color: var(--ink);
-}
-
-.evo-line.ready {
-  background: #fdf3d4;
-  color: #7a5208;
-}
-
-.evo-line.done {
-  background: #fdf3d4;
-  border-color: var(--gold-dark);
-  color: #7a5208;
-  font-weight: 800;
-}
-
-.p-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 4px;
-}
-
-.p-card {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  padding: 4px 6px;
-  background: #fffdf8;
-  border: 1.3px solid rgba(32, 36, 42, 0.18);
-  border-radius: 8px;
-  font-size: 10px;
-  line-height: 1.3;
-}
-
-.p-card.dim {
-  background: #f1eee5;
-  border-style: dashed;
-}
-
-.p-card.dim .ico {
-  opacity: 0.45;
-}
-
-.p-card .ico {
-  width: 26px;
-  height: 26px;
-}
-
-.p-card b {
-  font-size: 11px;
-  font-weight: 900;
-}
-
-.p-card p {
-  font-size: 9.5px;
-  color: var(--ink-soft);
-  font-weight: 600;
-}
-
-.p-card em {
-  display: block;
-  font-style: normal;
-  font-size: 9px;
-  font-weight: 700;
-  color: var(--gold-dark);
-}
-
-.p-badge {
-  font-size: 8.5px;
-  font-weight: 800;
-  color: var(--ink-soft);
-  background: #f1eee5;
-  border-radius: 999px;
-  padding: 0 5px;
-  margin-left: 3px;
-  white-space: nowrap;
-}
-
-.p-card.done .p-badge {
-  background: #fdf3d4;
-  color: #7a5208;
-}
-
-.p-card .bar {
-  height: 4px;
-  border-radius: 99px;
-  background: rgba(32, 36, 42, 0.12);
-  overflow: hidden;
-  margin-top: 2px;
-}
-
-.p-card .bar i {
-  display: block;
-  height: 100%;
-  background: var(--gold-dark);
-  border-radius: 99px;
-}
-
-/* ---- 结算：本局构筑块 ---- */
-.result-build {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  max-height: 52px;
-  overflow-y: auto;
-  background: #fffdf8;
-  border: 1.5px solid rgba(32, 36, 42, 0.18);
-  border-radius: 9px;
-  padding: 3px 7px;
-}
-
-.rb-label {
-  font-size: 9px;
-  font-weight: 900;
-  letter-spacing: 0.05em;
-  color: var(--ink-soft);
-}
-
-.rb-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 3px;
-  font-size: 9.5px;
-  line-height: 1.3;
-}
-
-.rb-row b {
-  font-size: 9px;
-  font-weight: 900;
-  color: var(--ink-soft);
-  margin-right: 1px;
-}
-
-.rb-row i {
-  font-style: normal;
-  font-size: 9px;
-  font-weight: 800;
-  color: var(--gold-dark);
-  margin-left: 2px;
-}
-
-.rb-chip {
-  display: inline-flex;
-  align-items: center;
-  padding: 0 5px;
-  border-radius: 999px;
-  border: 1px solid rgba(32, 36, 42, 0.22);
-  background: #f6f2e8;
-  font-size: 9px;
-  font-weight: 800;
-  white-space: nowrap;
-  border-left: 3px solid var(--c, var(--gold-dark));
-}
-
-.rb-chip.evo {
-  background: #fdf3d4;
-  border-color: var(--gold-dark);
-}
-
-.rb-chip.passive {
-  border-left-color: var(--purple);
-}
-
-.rb-chip.rune {
-  border-left-color: var(--blue);
-  background: #eef5fb;
-}
-
-.unlock-line.title {
-  background: #f3e8fb;
-  border-color: rgba(134, 87, 201, 0.5);
-  color: #5b3594;
-}
-
-/* ---- 专精与每日纪录页 ---- */
-.growth-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  min-height: 0;
-}
-
-.mastery-grid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 5px;
-}
-
-.mastery-card {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  background: #fffdf8;
-  border: 1.5px solid rgba(32, 36, 42, 0.2);
-  border-top: 4px solid var(--c);
-  border-radius: 10px;
-  padding: 5px 6px;
-  min-width: 0;
-}
-
-.mastery-card.locked {
-  opacity: 0.7;
-  border-style: dashed;
-}
-
-.mastery-ico {
-  display: flex;
-  justify-content: center;
-}
-
-.mastery-ico canvas {
-  width: 30px;
-  height: 30px;
-}
-
-.mastery-info {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.mastery-top {
-  display: flex;
-  align-items: baseline;
-  gap: 3px;
-  flex-wrap: wrap;
-}
-
-.mastery-top b {
-  font-size: 11.5px;
-  font-weight: 900;
-}
-
-.mastery-title {
-  font-size: 9px;
-  font-weight: 800;
-  color: var(--c);
-}
-
-.mastery-lv {
-  margin-left: auto;
-  font-size: 9px;
-  font-weight: 900;
-  color: var(--ink-soft);
-}
-
-.mastery-bar {
-  height: 5px;
-  border-radius: 99px;
-  background: rgba(32, 36, 42, 0.12);
-  overflow: hidden;
-}
-
-.mastery-bar i {
-  display: block;
-  height: 100%;
-  background: var(--c);
-  border-radius: 99px;
-}
-
-.mastery-desc {
-  font-size: 9px;
-  line-height: 1.3;
-  font-weight: 600;
-  color: var(--ink-soft);
-}
-
-.daily-record {
-  background: #fffdf8;
-  border: 1.5px solid rgba(32, 36, 42, 0.2);
-  border-radius: 10px;
-  padding: 5px 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.daily-head {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  flex-wrap: wrap;
-  font-size: 10.5px;
-}
-
-.daily-head b {
-  font-weight: 900;
-}
-
-.daily-streak b {
-  color: var(--gold-dark);
-}
-
-.daily-title {
-  margin-left: auto;
-  font-weight: 800;
-  color: #5b3594;
-  font-size: 10px;
-}
-
-.daily-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 3px;
-}
-
-.daily-row {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 9.5px;
-  font-weight: 700;
-  padding: 2px 6px;
-  background: #f5f2e8;
-  border-radius: 6px;
-  border-left: 3px solid rgba(32, 36, 42, 0.25);
-}
-
-.daily-row.won {
-  background: #fdf3d4;
-  border-left-color: var(--gold-dark);
-}
-
-.daily-row b {
-  font-weight: 900;
-  width: 34px;
-}
-
-.daily-row em {
-  margin-left: auto;
-  font-style: normal;
-  font-size: 8.5px;
-  font-weight: 800;
-  color: var(--ink-soft);
-}
-
-.daily-row.won em {
-  color: #7a5208;
-}
-
-.title-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px;
-  font-size: 9.5px;
-  font-weight: 700;
-  color: var(--ink-soft);
-}
-
-.title-chip {
-  display: inline-flex;
-  align-items: center;
-  font-size: 9.5px;
-  font-weight: 800;
-  padding: 1px 7px;
-  border-radius: 999px;
-  background: #f3e8fb;
-  border: 1px solid rgba(134, 87, 201, 0.45);
-  color: #5b3594;
-  white-space: nowrap;
-}
-
-@media (max-width: 760px) {
-  .tab {
-    padding: 4px 7px;
-    font-size: 10.5px;
-  }
-
-  .mastery-grid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 4px;
-  }
-
-  .mastery-desc {
-    font-size: 8.5px;
-  }
-}
-
-@media (max-height: 370px) {
-  .char-mastery {
-    font-size: 8.5px;
-  }
-
-  .continue-btn {
-    padding: 3px 6px;
-  }
-
-  .continue-btn b {
-    font-size: 11.5px;
-  }
-
-  .result-build {
-    max-height: 44px;
-  }
-
-  .mastery-ico canvas {
-    width: 24px;
-    height: 24px;
-  }
-}
+:root{--paper:#f2efe6;--paper-card:#fbfaf5;--paper-dim:#efece2;--ink:#20242a;--ink-soft:#5c6570;--line:rgba(32,36,42,0.16);--red:#e2402f;--blue:#1f74c8;--gold:#f0b322;--gold-dark:#c78a10;--green:#2f9e5b;--purple:#8657c9;--orange:#ee7d1f;--teal:#1b9aaa;--pink:#d6336c;--safe-top:env(safe-area-inset-top,0px);--font:"Avenir Next","Helvetica Neue","PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;}*{box-sizing:border-box;}[hidden]{display:none !important;}html,body{margin:0;height:100%;overflow:hidden;background:#e4e0d4;color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;}button{font-family:inherit;color:inherit;cursor:pointer;}h1,h2,h3,p{margin:0;}#app{position:fixed;inset:0;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none;}#stage{position:absolute;inset:0;display:block;touch-action:none;}.ico{display:block;flex:none;}.primary{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--ink);color:var(--paper-card);border:2px solid var(--ink);border-radius:11px;font-weight:800;font-size:12.5px;padding:6px 14px;line-height:1.2;box-shadow:0 2px 0 rgba(32,36,42,0.28);transition:transform 0.08s ease,box-shadow 0.08s ease;white-space:nowrap;}.primary:hover{transform:translateY(-1px);}.primary:active{transform:translateY(2px);box-shadow:none;}.primary.big{font-size:15px;padding:11px 18px;width:100%;border-radius:13px;letter-spacing:0.06em;background:linear-gradient(180deg,#2b3038,#20242a);}.ghost{display:inline-flex;align-items:center;justify-content:center;gap:5px;background:#fffdf7;color:var(--ink);border:2px solid var(--ink);border-radius:10px;font-weight:700;font-size:12px;padding:6px 12px;line-height:1.2;white-space:nowrap;}.ghost:hover{background:var(--paper-dim);}.ghost:active{transform:translateY(1px);}.small-btn{font-size:11px;padding:4px 10px;border-radius:8px;}kbd{font-family:var(--font);font-size:9px;font-weight:700;padding:1px 4px;border-radius:4px;background:rgba(251,250,245,0.2);border:1px solid rgba(251,250,245,0.35);}.ghost kbd{background:rgba(32,36,42,0.08);border-color:rgba(32,36,42,0.2);}.eyebrow{font-size:10px;font-weight:800;letter-spacing:0.08em;color:var(--ink-soft);text-transform:uppercase;line-height:1.3;}.sub{font-size:11.5px;line-height:1.4;color:var(--ink-soft);}.fine{font-size:10.5px;line-height:1.35;color:var(--ink-soft);}.gold-pill{display:inline-flex;align-items:center;gap:3px;font-weight:800;font-size:12px;padding:4px 10px;border-radius:999px;background:#fdf3d4;border:1.5px solid var(--ink);color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums;}.chip-btn{background:#fffdf7;border:1.5px solid var(--ink);border-radius:999px;font-weight:700;font-size:11px;padding:4px 10px;white-space:nowrap;}.chip-btn:hover{background:var(--paper-dim);}.hub{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;padding:calc(8px + var(--safe-top)) 12px 10px;gap:7px;}.hub-head{display:flex;align-items:center;gap:10px;height:36px;flex:none;}.brand{display:flex;align-items:center;gap:8px;min-width:0;}.brand-logo{width:30px;height:30px;flex:none;border-radius:9px;background:var(--paper-card);border:2px solid var(--ink);position:relative;box-shadow:0 2px 0 rgba(32,36,42,0.2);}.brand-logo::before{content:"";position:absolute;left:8px;top:9px;width:10px;height:10px;border-radius:50%;background:var(--blue);border:2px solid var(--ink);}.brand-logo::after{content:"";position:absolute;left:17px;top:4px;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:9px solid var(--red);}.brand-text h1{font-size:18px;font-weight:900;letter-spacing:0.04em;line-height:1.1;white-space:nowrap;}.brand-text p{font-size:9.5px;color:var(--ink-soft);font-weight:600;letter-spacing:0.04em;white-space:nowrap;margin-top:1px;}.tabs{display:flex;align-items:center;gap:4px;margin-left:auto;background:rgba(251,250,245,0.78);border:1.5px solid rgba(32,36,42,0.35);border-radius:999px;padding:3px;}.tab{border:none;background:transparent;border-radius:999px;font-weight:800;font-size:12px;padding:5px 11px;line-height:1;color:var(--ink-soft);white-space:nowrap;}.tab:hover{color:var(--ink);}.tab.on{background:var(--ink);color:var(--paper-card);}.hub-right{display:flex;align-items:center;gap:6px;flex:none;}.hub-body{flex:1;min-height:0;background:rgba(251,250,245,0.94);border:2px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 rgba(32,36,42,0.2);padding:8px 10px;overflow:hidden;position:relative;}.hub-body.scroll{overflow-y:auto;overscroll-behavior:contain;}.hub-body.scroll::-webkit-scrollbar{width:7px;}.hub-body.scroll::-webkit-scrollbar-thumb{background:rgba(32,36,42,0.25);border-radius:99px;}.play-wrap{height:100%;display:flex;flex-direction:column;gap:5px;}.sec-label{display:flex;align-items:baseline;gap:6px;font-size:11.5px;font-weight:800;letter-spacing:0.04em;line-height:1.2;}.sec-label .sec-hint{font-size:10px;font-weight:600;color:var(--ink-soft);letter-spacing:0;}.char-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;}.char-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;height:98px;padding:5px 4px 4px;border-radius:11px;border:2px solid rgba(32,36,42,0.22);background:#fffdf8;cursor:pointer;transition:transform 0.08s ease,box-shadow 0.08s ease,border-color 0.08s ease;overflow:hidden;text-align:center;}.char-card:hover{border-color:var(--ink);transform:translateY(-1px);}.char-card.selected{border-color:var(--ink);box-shadow:0 0 0 2px var(--c) inset,0 2px 0 rgba(32,36,42,0.25);background:#fffefb;}.char-card.locked{background:#f1eee5;border-style:dashed;}.char-card.locked .ico{opacity:0.55;}.char-card .ico{width:32px;height:32px;}.char-name{font-size:13px;font-weight:900;line-height:1.15;}.char-sub{font-size:9.5px;line-height:1.25;color:var(--ink-soft);font-weight:600;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;}.char-sub.innate{color:var(--c);font-weight:800;}.mini-unlock{margin-top:2px;border:1.5px solid var(--ink);background:#fdf3d4;border-radius:999px;font-size:9.5px;font-weight:800;padding:2px 7px;line-height:1.25;white-space:nowrap;}.mini-unlock:hover{background:var(--gold);}.play-foot{display:flex;align-items:stretch;gap:10px;flex:1;min-height:0;}.pick-list{flex:1;display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0;}.pick-row{display:flex;align-items:center;gap:6px;min-height:24px;}.pick-label{flex:none;width:30px;font-size:10px;font-weight:800;color:var(--ink-soft);text-align:right;}.chip-row{display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-width:0;}.pick-chip{border:1.5px solid rgba(32,36,42,0.3);background:#fffdf8;border-radius:999px;font-size:11px;font-weight:700;padding:3px 9px;line-height:1.25;white-space:nowrap;color:var(--ink);transition:background 0.08s ease;}.pick-chip:hover{border-color:var(--ink);}.pick-chip.on{background:var(--ink);border-color:var(--ink);color:var(--paper-card);}.pick-chip.locked{background:#f1eee5;border-style:dashed;color:var(--ink-soft);}.pick-chip.dim{opacity:0.5;}.pick-chip .lk{font-size:9px;font-weight:800;color:var(--gold-dark);margin-left:3px;}.pick-chip.on .lk{color:var(--gold);}.start-box{flex:none;width:186px;display:flex;flex-direction:column;justify-content:center;gap:4px;border-left:1.5px dashed rgba(32,36,42,0.22);padding-left:10px;}.sel-summary{font-size:10px;line-height:1.35;color:var(--ink-soft);font-weight:600;min-height:26px;}.sel-summary b{color:var(--ink);}.best-line{flex:none;font-size:10.5px;line-height:1.35;color:var(--ink-soft);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-top:2px;border-top:1px dashed rgba(32,36,42,0.16);}.best-line b{color:var(--ink);}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex:none;}.panel-head .ph-left{display:flex;align-items:baseline;gap:8px;min-width:0;}.panel-head b.ph-title{font-size:13px;font-weight:900;white-space:nowrap;}.panel-head .sub{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}.shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(188px,1fr));gap:6px;}.shop-card{display:flex;align-items:center;gap:7px;background:#fffdf8;border:1.5px solid rgba(32,36,42,0.22);border-left:4px solid var(--c);border-radius:10px;padding:5px 7px;min-height:66px;}.shop-card.maxed{background:#f5f2e8;border-color:rgba(32,36,42,0.14);}.shop-card .ico{width:32px;height:32px;}.shop-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}.shop-top{display:flex;align-items:center;gap:5px;}.shop-top b{font-size:12px;font-weight:900;white-space:nowrap;}.pips{font-size:9px;letter-spacing:1px;color:var(--c);white-space:nowrap;margin-left:auto;line-height:1;}.shop-info p{font-size:10px;line-height:1.3;color:var(--ink-soft);font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}.buy-btn{flex:none;border:1.5px solid var(--ink);background:var(--ink);color:var(--paper-card);border-radius:8px;font-size:11px;font-weight:800;padding:4px 8px;line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums;min-width:52px;text-align:center;}.buy-btn:hover{transform:translateY(-1px);}.buy-btn:active{transform:translateY(1px);}.buy-btn.poor{background:#fffdf8;color:var(--ink-soft);border-color:rgba(32,36,42,0.3);}.buy-btn.maxed{background:#f5f2e8;color:var(--gold-dark);border-color:rgba(199,138,16,0.5);cursor:default;}.codex-tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px;flex:none;}.codex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:6px;}.codex-card{display:flex;align-items:flex-start;gap:7px;background:#fffdf8;border:1.5px solid rgba(32,36,42,0.2);border-radius:10px;padding:6px 8px;}.codex-card.unseen{background:#f1eee5;border-style:dashed;}.codex-card.unseen .ico{opacity:0.45;filter:grayscale(0.5);}.codex-card .ico{width:34px;height:34px;margin-top:1px;}.codex-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}.codex-name{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:900;line-height:1.25;}.codex-name .tag-badge{margin-left:auto;}.tag-badge{flex:none;font-size:9px;font-weight:800;padding:1px 6px;border-radius:999px;border:1px solid rgba(32,36,42,0.25);background:#fffdf8;color:var(--ink-soft);line-height:1.4;white-space:nowrap;}.tag-badge.seen{background:#e6f4ec;border-color:rgba(47,158,91,0.5);color:#1f6e40;}.tag-badge.owned{background:#fdf3d4;border-color:rgba(199,138,16,0.55);color:#8a5c05;}.codex-desc{font-size:10px;line-height:1.35;color:var(--ink-soft);font-weight:600;}.codex-meta{font-size:9.5px;line-height:1.3;color:var(--ink-soft);font-weight:700;}.ach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(224px,1fr));gap:6px;}.ach-card{display:flex;align-items:center;gap:7px;background:#fffdf8;border:1.5px solid rgba(32,36,42,0.2);border-radius:10px;padding:6px 8px;min-height:62px;}.ach-card.done{background:#fdf8e8;border-color:rgba(199,138,16,0.65);}.ach-card .ico{width:32px;height:32px;}.ach-card:not(.done) .ico{filter:grayscale(1);opacity:0.4;}.ach-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}.ach-name{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:900;}.ach-reward{margin-left:auto;font-size:9.5px;font-weight:800;color:var(--gold-dark);white-space:nowrap;}.ach-desc{font-size:10px;color:var(--ink-soft);font-weight:600;line-height:1.3;}.ach-prog{display:flex;align-items:center;gap:6px;font-size:9.5px;font-weight:700;color:var(--ink-soft);font-variant-numeric:tabular-nums;}.ach-prog .bar{flex:1;height:4px;border-radius:99px;background:rgba(32,36,42,0.12);overflow:hidden;}.ach-prog .bar i{display:block;height:100%;background:var(--gold-dark);border-radius:99px;}.ach-card.done .ach-prog{color:var(--gold-dark);}.guide-panel{display:flex;flex-direction:column;gap:6px;}.guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px;}.guide-sec{background:#fffdf8;border:1.5px solid rgba(32,36,42,0.2);border-radius:10px;padding:6px 8px;}.guide-sec h3{font-size:11.5px;font-weight:900;margin-bottom:2px;display:flex;align-items:center;gap:5px;}.guide-sec h3 i{width:8px;height:8px;border-radius:2px;background:var(--gc,var(--ink));display:inline-block;transform:rotate(45deg);}.guide-sec p{font-size:10.5px;line-height:1.45;color:var(--ink-soft);font-weight:600;}.guide-actions{display:flex;align-items:center;gap:8px;}.hud{position:absolute;left:0;right:0;top:0;height:calc(30px + var(--safe-top));z-index:20;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:var(--safe-top) 8px 0;background:rgba(251,250,245,0.93);border-bottom:1.5px solid var(--ink);font-size:11px;line-height:1;white-space:nowrap;}.hud-left,.hud-mid,.hud-right{display:flex;align-items:center;gap:6px;min-width:0;}.hud-char{font-weight:900;font-size:12px;letter-spacing:0.02em;padding:3px 7px;border-radius:999px;color:var(--paper-card);background:var(--ink);}.hud-lv{font-weight:900;font-size:11.5px;font-variant-numeric:tabular-nums;}.xpbar{width:96px;height:8px;border-radius:99px;background:rgba(32,36,42,0.12);border:1px solid rgba(32,36,42,0.3);overflow:hidden;}.xpbar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--blue),var(--teal));border-radius:99px;transition:width 0.12s linear;}.hud-mid{gap:10px;}.hud-time{font-weight:900;font-size:13px;font-variant-numeric:tabular-nums;letter-spacing:0.02em;}.hud-stat{font-weight:700;color:var(--ink-soft);font-variant-numeric:tabular-nums;}.hud-gold{color:var(--gold-dark);font-weight:900;}.hud-next{font-size:10.5px;font-weight:700;color:var(--ink-soft);font-variant-numeric:tabular-nums;}.hud-btn{border:1.5px solid var(--ink);background:#fffdf7;border-radius:999px;font-weight:800;font-size:10.5px;padding:3px 9px;line-height:1.25;}.hud-btn:hover{background:var(--paper-dim);}.boss-bar{position:absolute;top:calc(33px + var(--safe-top));left:50%;transform:translateX(-50%);z-index:21;display:flex;align-items:center;gap:7px;width:min(440px,62vw);padding:3px 10px;border-radius:999px;background:rgba(251,250,245,0.95);border:2px solid var(--ink);box-shadow:0 2px 0 rgba(32,36,42,0.2);font-size:10.5px;font-weight:800;white-space:nowrap;}.boss-bar #boss-name{color:var(--red);}.boss-track{flex:1;height:7px;border-radius:99px;background:rgba(32,36,42,0.14);overflow:hidden;}.boss-track i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--red),var(--orange));border-radius:99px;transition:width 0.1s linear;}.boss-bar #boss-hp-text{font-variant-numeric:tabular-nums;color:var(--ink-soft);}.modal{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:8px;background:rgba(32,36,42,0.44);}.sheet{background:var(--paper-card);border:2px solid var(--ink);border-radius:16px;box-shadow:0 5px 0 rgba(32,36,42,0.3);padding:9px 12px;width:min(760px,100%);max-height:calc(100vh - 14px);display:flex;flex-direction:column;gap:6px;animation:sheet-in 0.14s ease-out;}@keyframes sheet-in{from{transform:translateY(8px) scale(0.985);opacity:0.4;}to{transform:none;opacity:1;}}.sheet h2{font-size:18px;font-weight:900;letter-spacing:0.02em;line-height:1.2;}.sheet-opt{width:min(760px,100%);}.choice-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex:none;}.choice-head .sub{text-align:right;font-size:11px;max-width:55%;font-weight:600;}.opt-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-height:0;}.opt-card{position:relative;display:flex;flex-direction:column;gap:3px;text-align:left;border:2px solid rgba(32,36,42,0.26);border-top:5px solid var(--c,var(--ink));background:#fffdf8;border-radius:12px;padding:7px 9px 7px;min-height:118px;overflow:hidden;transition:transform 0.08s ease,border-color 0.08s ease,box-shadow 0.08s ease;}.opt-card:hover{transform:translateY(-2px);border-color:var(--ink);border-top-color:var(--c,var(--ink));box-shadow:0 3px 0 rgba(32,36,42,0.2);}.opt-card:active{transform:translateY(0);}.opt-card.evo{background:linear-gradient(180deg,#fff8e2,#fffdf8);border-color:var(--gold-dark);border-top-color:var(--gold);box-shadow:0 0 0 1px rgba(240,179,34,0.35) inset;}.opt-card.filler{border-top-color:var(--c,var(--ink-soft));min-height:100px;}.opt-top{display:flex;align-items:center;gap:6px;padding-right:12px;}.opt-top .ico{width:32px;height:32px;}.opt-title-wrap{display:flex;flex-direction:column;gap:1px;min-width:0;}.opt-tag{font-size:9px;font-weight:800;letter-spacing:0.04em;color:var(--ink-soft);line-height:1.2;white-space:nowrap;}.opt-tag.evo{color:var(--gold-dark);}.opt-name{font-size:14px;font-weight:900;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}.opt-pips{flex:none;margin-left:auto;font-size:9px;letter-spacing:0.5px;color:var(--c,var(--ink-soft));font-weight:800;white-space:nowrap;}.opt-desc{font-size:11px;line-height:1.4;color:var(--ink);font-weight:600;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}.opt-hint{margin-top:auto;font-size:9.5px;line-height:1.3;color:var(--ink-soft);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}.opt-key{position:absolute;top:5px;right:7px;font-size:8.5px;font-weight:800;color:var(--ink-soft);border:1px solid rgba(32,36,42,0.22);border-radius:4px;padding:0 4px;line-height:1.5;background:rgba(251,250,245,0.8);}.choice-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;min-height:22px;}.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:none;}.sheet-pause{width:min(640px,100%);max-height:calc(100vh - 14px);}.pause-body{overflow-y:auto;min-height:0;display:flex;flex-direction:column;gap:5px;padding-right:2px;}.build-row{display:flex;gap:8px;min-height:0;}.build-col{flex:1;min-width:0;background:#fffdf8;border:1.5px solid rgba(32,36,42,0.18);border-radius:10px;padding:5px 7px;}.build-title{font-size:10px;font-weight:900;color:var(--ink-soft);letter-spacing:0.05em;margin-bottom:3px;}.build-list{display:flex;flex-wrap:wrap;gap:4px;}.build-item{display:inline-flex;align-items:center;gap:4px;padding:2px 6px 2px 3px;border-radius:999px;border:1.2px solid rgba(32,36,42,0.22);background:var(--paper-card);font-size:10px;font-weight:800;white-space:nowrap;}.build-item .ico{width:18px;height:18px;}.build-item em{font-style:normal;font-weight:700;color:var(--ink-soft);font-size:9px;}.build-item.evolved{background:#fdf3d4;border-color:var(--gold-dark);}.build-item.rune{background:#eef5fb;border-color:rgba(31,116,200,0.45);}.stat-chips{display:flex;flex-wrap:wrap;gap:4px;}.stat-chip{font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:#f1eee5;color:var(--ink);white-space:nowrap;}.stat-chip b{font-weight:900;color:var(--ink-soft);margin-right:3px;}.sheet-result{width:min(640px,100%);}.result-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;}.result-gold{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:1px;background:#fdf3d4;border:2px solid var(--ink);border-radius:12px;padding:4px 11px;}.result-gold span{font-size:9px;font-weight:800;color:var(--ink-soft);letter-spacing:0.05em;}.result-gold strong{font-size:17px;font-weight:900;color:var(--gold-dark);line-height:1.1;font-variant-numeric:tabular-nums;}.result-gold em{font-style:normal;font-size:9.5px;font-weight:700;color:var(--ink-soft);}.result-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;}.rs{background:#fffdf8;border:1.5px solid rgba(32,36,42,0.2);border-radius:10px;padding:4px 7px;display:flex;flex-direction:column;gap:1px;min-width:0;}.rs span{font-size:9px;font-weight:800;color:var(--ink-soft);letter-spacing:0.04em;white-space:nowrap;}.rs b{font-size:14px;font-weight:900;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;}.rs i{font-style:normal;font-size:9px;font-weight:700;color:var(--gold-dark);white-space:nowrap;}.badge-new{display:inline-block;font-style:normal;font-size:8.5px;font-weight:900;color:var(--paper-card);background:var(--red);border-radius:999px;padding:0 5px;margin-left:4px;vertical-align:1px;line-height:1.6;}#result-detail{font-size:10.5px;line-height:1.4;color:var(--ink-soft);font-weight:600;}.result-unlocks{display:flex;flex-wrap:wrap;gap:4px;min-height:0;max-height:44px;overflow:hidden;}.unlock-line{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;background:#e6f4ec;border:1px solid rgba(47,158,91,0.5);color:#1f6e40;white-space:nowrap;}.unlock-line.ach{background:#fdf3d4;border-color:rgba(199,138,16,0.55);color:#8a5c05;}.unlock-line.unlock{background:#eef5fb;border-color:rgba(31,116,200,0.45);color:#174f8c;}.sheet-guide{width:min(470px,100%);}.guide-top{display:flex;align-items:center;gap:10px;}.guide-top canvas{width:56px;height:56px;flex:none;background:#fffdf8;border:2px solid var(--ink);border-radius:12px;}.guide-text{font-size:12.5px;line-height:1.55;color:var(--ink);font-weight:600;min-height:58px;}.guide-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;}.guide-dots{display:flex;gap:5px;}.guide-dots .dot{width:18px;height:5px;border-radius:99px;background:rgba(32,36,42,0.16);}.guide-dots .dot.on{background:var(--ink);}.guide-btns{display:flex;gap:6px;}.toast{position:absolute;left:50%;bottom:16px;transform:translate(-50%,12px);z-index:80;background:var(--ink);color:var(--paper-card);font-size:12px;font-weight:700;padding:6px 14px;border-radius:999px;box-shadow:0 3px 0 rgba(32,36,42,0.25);opacity:0;pointer-events:none;transition:opacity 0.16s ease,transform 0.16s ease;max-width:calc(100vw - 24px);text-align:center;line-height:1.35;}.toast.show{opacity:1;transform:translate(-50%,0);}.rotate-hint{display:none;position:absolute;inset:0;z-index:100;background:var(--bg,#f2efe6);align-items:center;justify-content:center;padding:20px;text-align:center;}.rotate-box{display:flex;flex-direction:column;align-items:center;gap:8px;background:var(--paper-card);border:2px solid var(--ink);border-radius:16px;padding:20px 18px;max-width:300px;box-shadow:0 4px 0 rgba(32,36,42,0.22);}.rotate-box b{font-size:17px;font-weight:900;}.rotate-box p{font-size:12px;line-height:1.5;color:var(--ink-soft);font-weight:600;}.rotate-ico{width:42px;height:42px;border:3px solid var(--ink);border-radius:9px;position:relative;transform:rotate(-90deg);}.rotate-ico::after{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;border-radius:50%;background:var(--red);transform:translate(-50%,-50%);}@media (max-width:760px){.brand-text p{display:none;}.tab{padding:5px 9px;font-size:11.5px;}.start-box{width:158px;padding-left:8px;}.char-card{height:92px;}.hud-next{display:none;}.xpbar{width:70px;}.hud-mid{gap:7px;}.shop-grid{grid-template-columns:repeat(auto-fill,minmax(172px,1fr));}.codex-grid,.ach-grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));}}@media (max-width:600px){.brand-text h1{font-size:15px;}.brand-logo{width:26px;height:26px;}.tab{padding:4px 7px;font-size:11px;}.char-row{gap:4px;}.opt-grid{gap:5px;}.sheet{padding:7px 9px;}}@media (max-height:370px){.hub{padding:calc(5px + var(--safe-top)) 10px 7px;gap:5px;}.hub-head{height:32px;}.hub-body{padding:6px 8px;}.char-card{height:88px;padding:4px 4px 3px;}.char-card .ico{width:27px;height:27px;}.char-name{font-size:12px;}.primary.big{padding:9px 14px;font-size:14px;}.play-wrap{gap:3px;}.pick-list{gap:2px;}.pick-chip{padding:2px 8px;font-size:10.5px;}.sheet{padding:7px 10px;gap:5px;}.sheet h2{font-size:16px;}.opt-card{min-height:104px;padding:5px 8px 6px;}.opt-desc{font-size:10.5px;-webkit-line-clamp:3;}.opt-top .ico{width:28px;height:28px;}.hud{height:calc(28px + var(--safe-top));}.boss-bar{top:calc(31px + var(--safe-top));}}@media (orientation:portrait) and (max-width:640px){#rotate{display:flex;}}@media (prefers-reduced-motion:reduce){.sheet{animation:none;}.primary,.opt-card,.char-card{transition:none;}}.char-card{position:relative;}.mastery-badge{position:absolute;left:3px;top:3px;display:inline-flex;align-items:center;gap:1px;padding:0 3px 0 1px;border-radius:999px;background:#fffdf7;border:1px solid var(--c);line-height:1;z-index:2;}.mastery-badge canvas{width:14px;height:14px;display:block;}.mastery-badge em{font-style:normal;font-size:8.5px;font-weight:900;color:var(--c);}.char-mastery{font-size:9px;line-height:1.2;font-weight:800;color:var(--c);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;}.continue-btn{display:flex;flex-direction:column;align-items:center;gap:1px;width:100%;background:#fdf3d4;border:2px solid var(--gold-dark);color:var(--ink);border-radius:11px;padding:5px 8px;line-height:1.15;box-shadow:0 2px 0 rgba(199,138,16,0.3);transition:transform 0.08s ease;}.continue-btn:hover{transform:translateY(-1px);}.continue-btn:active{transform:translateY(1px);box-shadow:none;}.continue-btn b{font-size:12.5px;font-weight:900;letter-spacing:0.03em;color:#7a5208;}.continue-btn span{font-size:9px;font-weight:700;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}.pause-tabs{display:flex;flex-wrap:wrap;gap:4px;flex:none;}.pause-tabs .pick-chip{padding:2px 8px;font-size:10px;}.evo-list{display:flex;flex-direction:column;gap:2px;}.evo-line{font-size:9.5px;line-height:1.3;font-weight:700;color:var(--ink-soft);padding:1px 5px;border-radius:5px;background:#f5f2e8;border-left:3px solid var(--c,var(--ink));}.evo-line em{font-style:normal;font-weight:900;color:var(--ink);}.evo-line b{color:var(--ink);}.evo-line.ready{background:#fdf3d4;color:#7a5208;}.evo-line.done{background:#fdf3d4;border-color:var(--gold-dark);color:#7a5208;font-weight:800;}.p-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:4px;}.p-card{display:flex;align-items:flex-start;gap:6px;padding:4px 6px;background:#fffdf8;border:1.3px solid rgba(32,36,42,0.18);border-radius:8px;font-size:10px;line-height:1.3;}.p-card.dim{background:#f1eee5;border-style:dashed;}.p-card.dim .ico{opacity:0.45;}.p-card .ico{width:26px;height:26px;}.p-card b{font-size:11px;font-weight:900;}.p-card p{font-size:9.5px;color:var(--ink-soft);font-weight:600;}.p-card em{display:block;font-style:normal;font-size:9px;font-weight:700;color:var(--gold-dark);}.p-badge{font-size:8.5px;font-weight:800;color:var(--ink-soft);background:#f1eee5;border-radius:999px;padding:0 5px;margin-left:3px;white-space:nowrap;}.p-card.done .p-badge{background:#fdf3d4;color:#7a5208;}.p-card .bar{height:4px;border-radius:99px;background:rgba(32,36,42,0.12);overflow:hidden;margin-top:2px;}.p-card .bar i{display:block;height:100%;background:var(--gold-dark);border-radius:99px;}.result-build{display:flex;flex-direction:column;gap:2px;max-height:52px;overflow-y:auto;background:#fffdf8;border:1.5px solid rgba(32,36,42,0.18);border-radius:9px;padding:3px 7px;}.rb-label{font-size:9px;font-weight:900;letter-spacing:0.05em;color:var(--ink-soft);}.rb-row{display:flex;align-items:center;flex-wrap:wrap;gap:3px;font-size:9.5px;line-height:1.3;}.rb-row b{font-size:9px;font-weight:900;color:var(--ink-soft);margin-right:1px;}.rb-row i{font-style:normal;font-size:9px;font-weight:800;color:var(--gold-dark);margin-left:2px;}.rb-chip{display:inline-flex;align-items:center;padding:0 5px;border-radius:999px;border:1px solid rgba(32,36,42,0.22);background:#f6f2e8;font-size:9px;font-weight:800;white-space:nowrap;border-left:3px solid var(--c,var(--gold-dark));}.rb-chip.evo{background:#fdf3d4;border-color:var(--gold-dark);}.rb-chip.passive{border-left-color:var(--purple);}.rb-chip.rune{border-left-color:var(--blue);background:#eef5fb;}.unlock-line.title{background:#f3e8fb;border-color:rgba(134,87,201,0.5);color:#5b3594;}.growth-wrap{display:flex;flex-direction:column;gap:5px;min-height:0;}.mastery-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;}.mastery-card{display:flex;flex-direction:column;gap:3px;background:#fffdf8;border:1.5px solid rgba(32,36,42,0.2);border-top:4px solid var(--c);border-radius:10px;padding:5px 6px;min-width:0;}.mastery-card.locked{opacity:0.7;border-style:dashed;}.mastery-ico{display:flex;justify-content:center;}.mastery-ico canvas{width:30px;height:30px;}.mastery-info{display:flex;flex-direction:column;gap:2px;min-width:0;}.mastery-top{display:flex;align-items:baseline;gap:3px;flex-wrap:wrap;}.mastery-top b{font-size:11.5px;font-weight:900;}.mastery-title{font-size:9px;font-weight:800;color:var(--c);}.mastery-lv{margin-left:auto;font-size:9px;font-weight:900;color:var(--ink-soft);}.mastery-bar{height:5px;border-radius:99px;background:rgba(32,36,42,0.12);overflow:hidden;}.mastery-bar i{display:block;height:100%;background:var(--c);border-radius:99px;}.mastery-desc{font-size:9px;line-height:1.3;font-weight:600;color:var(--ink-soft);}.daily-record{background:#fffdf8;border:1.5px solid rgba(32,36,42,0.2);border-radius:10px;padding:5px 8px;display:flex;flex-direction:column;gap:4px;}.daily-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:10.5px;}.daily-head b{font-weight:900;}.daily-streak b{color:var(--gold-dark);}.daily-title{margin-left:auto;font-weight:800;color:#5b3594;font-size:10px;}.daily-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:3px;}.daily-row{display:flex;align-items:center;gap:5px;font-size:9.5px;font-weight:700;padding:2px 6px;background:#f5f2e8;border-radius:6px;border-left:3px solid rgba(32,36,42,0.25);}.daily-row.won{background:#fdf3d4;border-left-color:var(--gold-dark);}.daily-row b{font-weight:900;width:34px;}.daily-row em{margin-left:auto;font-style:normal;font-size:8.5px;font-weight:800;color:var(--ink-soft);}.daily-row.won em{color:#7a5208;}.title-row{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:9.5px;font-weight:700;color:var(--ink-soft);}.title-chip{display:inline-flex;align-items:center;font-size:9.5px;font-weight:800;padding:1px 7px;border-radius:999px;background:#f3e8fb;border:1px solid rgba(134,87,201,0.45);color:#5b3594;white-space:nowrap;}@media (max-width:760px){.tab{padding:4px 7px;font-size:10.5px;}.mastery-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;}.mastery-desc{font-size:8.5px;}}@media (max-height:370px){.char-mastery{font-size:8.5px;}.continue-btn{padding:3px 6px;}.continue-btn b{font-size:11.5px;}.result-build{max-height:44px;}.mastery-ico canvas{width:24px;height:24px;}}[data-detail]{cursor:pointer;}.info-dot{position:absolute;right:2px;top:2px;width:13px;height:13px;border-radius:999px;background:#fffdf8;border:1px solid rgba(32,36,42,0.35);display:inline-flex;align-items:center;justify-content:center;font-style:normal;z-index:3;pointer-events:auto;}.info-dot::before{content:"i";font-family:Georgia,"Times New Roman",serif;font-size:8.5px;font-weight:900;line-height:1;color:var(--ink-soft);}.info-dot.chip-dot{right:-4px;top:-6px;width:13px;height:13px;box-shadow:0 0 0 1px rgba(251,250,245,0.9);}.pick-chip{position:relative;overflow:visible;}.char-card .info-dot{right:2px;top:2px;}.opt-info{position:absolute;right:6px;bottom:5px;z-index:2;font-size:9px;font-weight:900;line-height:1.3;color:var(--ink-soft);background:#fffdf8;border:1.2px solid rgba(32,36,42,0.3);border-radius:999px;padding:0 6px;white-space:nowrap;}.opt-card .opt-hint{padding-right:34px;}.opt-info:hover{border-color:var(--ink);color:var(--ink);}.hud{gap:5px;}.hud-left,.hud-mid,.hud-right{flex:none;}.hud-build{display:flex;align-items:center;justify-content:center;gap:2px;flex:0 1 auto;min-width:0;max-width:240px;overflow:hidden;height:100%;}.hud-ico{flex:none;width:20px;height:20px;padding:1px;border-radius:5px;border:1.2px solid rgba(32,36,42,0.25);background:#fffdf8;display:inline-flex;align-items:center;justify-content:center;line-height:1;}.hud-ico .ico{width:16px;height:16px;display:block;}.hud-ico.evo{background:#fdf3d4;border-color:var(--gold-dark);}.hud-ico.pas{border-color:rgba(134,87,201,0.55);}.hud-ico.rne{border-color:rgba(31,116,200,0.55);}.hud-ico.buff{border-color:var(--ink);background:#fdf8e8;}.hud-ico.more{font-size:8px;font-weight:900;color:var(--ink-soft);width:auto;padding:0 4px;}.boss-ico{width:18px;height:18px;flex:none;}.boss-bar{cursor:pointer;}.detail-layer{position:absolute;inset:0;z-index:78;display:flex;align-items:center;justify-content:center;padding:8px;}.detail-backdrop{position:absolute;inset:0;background:rgba(32,36,42,0.48);}.detail-card{position:relative;z-index:1;width:min(560px,100%);max-height:calc(100vh - 16px);display:flex;flex-direction:column;gap:6px;padding:9px 12px;background:var(--paper-card);border:2px solid var(--ink);border-radius:16px;box-shadow:0 5px 0 rgba(32,36,42,0.3);animation:sheet-in 0.14s ease-out;--dc:var(--blue);}.detail-head{flex:none;display:flex;align-items:center;gap:8px;padding-bottom:5px;border-bottom:1.5px solid var(--line);}.detail-icon{width:38px;height:38px;flex:none;}.detail-title-wrap{flex:1;min-width:0;}.detail-sub{font-size:9.5px;font-weight:800;line-height:1.25;color:var(--dc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}#detail-title{margin:0;font-size:16px;font-weight:900;line-height:1.2;letter-spacing:0.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}.detail-badge{flex:none;font-size:9.5px;font-weight:900;line-height:1.3;padding:2px 7px;border-radius:999px;color:var(--dc);background:#f5f2e8;border:1px solid rgba(32,36,42,0.22);white-space:nowrap;}.detail-close{flex:none;width:26px;height:26px;padding:0;border-radius:999px;border:1.5px solid var(--ink);background:#fffdf8;font-size:18px;font-weight:900;line-height:1;display:inline-flex;align-items:center;justify-content:center;}.detail-close:hover{background:var(--paper-dim);}.detail-body{min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;display:flex;flex-direction:column;gap:5px;padding-right:2px;font-size:10.5px;line-height:1.35;}.detail-body::-webkit-scrollbar{width:5px;}.detail-body::-webkit-scrollbar-thumb{background:rgba(32,36,42,0.25);border-radius:99px;}.dt-desc{font-size:10.5px;font-weight:700;color:var(--ink);}.dt-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 5px;}.dt-stat{min-width:0;display:flex;flex-direction:column;gap:1px;background:#f5f2e8;border-radius:6px;padding:3px 6px;}.dt-stat span{font-size:8.5px;font-weight:800;color:var(--ink-soft);}.dt-stat b{font-size:10px;font-weight:900;line-height:1.25;color:var(--ink);word-break:break-word;}.dt-sec{border-top:1px dashed rgba(32,36,42,0.16);padding-top:4px;}.dt-sec:first-of-type{border-top:none;}.dt-sec h3{margin:0 0 2px;font-size:10.5px;font-weight:900;color:var(--dc);}.dt-kv{display:flex;gap:6px;padding:1px 0;font-size:10px;line-height:1.35;}.dt-kv span{flex:none;width:30%;max-width:96px;color:var(--ink-soft);font-weight:700;}.dt-kv b{flex:1;min-width:0;font-weight:700;color:var(--ink);word-break:break-word;}.dt-line{margin:0;padding:1px 0;font-size:10px;line-height:1.4;font-weight:600;color:var(--ink);word-break:break-word;}.dt-note{flex:none;font-size:9.5px;font-weight:700;line-height:1.35;color:var(--ink-soft);background:#f5f2e8;border-radius:6px;padding:3px 6px;}@media (max-width:760px){.hud-build{max-width:240px;}.hud-ico{width:18px;height:18px;}.hud-ico .ico{width:14px;height:14px;}}@media (max-height:370px){.detail-layer{padding:6px;}.detail-card{max-height:calc(100vh - 12px);padding:7px 9px;gap:4px;border-radius:13px;}.detail-icon{width:30px;height:30px;}#detail-title{font-size:14px;}.detail-head{padding-bottom:4px;gap:6px;}.detail-close{width:23px;height:23px;font-size:16px;}.detail-body{font-size:9.5px;gap:4px;}.dt-desc{font-size:9.5px;}.dt-stats{gap:2px 4px;}.dt-stat{padding:2px 5px;}.dt-stat b{font-size:9px;}.dt-sec h3{font-size:9.5px;}.dt-kv,.dt-line{font-size:9px;}.dt-kv span{width:28%;}.hud-build{max-width:220px;}}
 </style>
 </head>
 <body>
@@ -2452,21 +43,23 @@ kbd {
   <!-- ============ 局内 HUD ============ -->
   <header id="hud" class="hud" hidden>
     <div class="hud-left">
-      <span id="hud-char" class="hud-char">剑士</span>
-      <span id="hud-lv" class="hud-lv">Lv 1</span>
+      <span id="hud-char" class="hud-char" data-detail="hud:char" data-tap-detail="1" title="查看角色属性">剑士</span>
+      <span id="hud-lv" class="hud-lv" data-detail="hud:lv" data-tap-detail="1" title="查看等级与属性">Lv 1</span>
       <div class="xpbar" aria-label="经验条"><i id="hud-xp"></i></div>
     </div>
+    <div id="hud-build" class="hud-build" aria-label="本局构筑与增益"></div>
     <div class="hud-mid">
-      <span id="hud-time" class="hud-time">00:00</span>
-      <span id="hud-kills" class="hud-stat">击杀 0</span>
-      <span id="hud-gold" class="hud-stat hud-gold">◎ 0</span>
+      <span id="hud-time" class="hud-time" data-detail="hud:time" data-tap-detail="1" title="查看时间与事件轴">00:00</span>
+      <span id="hud-kills" class="hud-stat" data-detail="hud:kills" data-tap-detail="1" title="查看击杀与掉落">击杀 0</span>
+      <span id="hud-gold" class="hud-stat hud-gold" data-detail="hud:gold" data-tap-detail="1" title="查看金币倍率">◎ 0</span>
     </div>
     <div class="hud-right">
-      <span id="hud-next" class="hud-next"></span>
+      <span id="hud-next" class="hud-next" data-detail="hud:time" data-tap-detail="1"></span>
       <button id="btn-pause" class="hud-btn" type="button">暂停</button>
     </div>
   </header>
-  <div id="boss-bar" class="boss-bar" hidden>
+  <div id="boss-bar" class="boss-bar" hidden data-detail="hud:boss" data-tap-detail="1" title="查看 Boss 机制与阶段">
+    <canvas id="boss-ico" class="boss-ico" width="18" height="18" aria-hidden="true"></canvas>
     <span id="boss-name">巨像</span>
     <div class="boss-track"><i id="boss-fill"></i></div>
     <span id="boss-hp-text"></span>
@@ -2573,6 +166,23 @@ kbd {
     </div>
   </section>
 
+  <!-- ============ 统一详情卡（长按 450ms / 点击 / 右键 / 悬停） ============ -->
+  <div id="detail" class="detail-layer" hidden role="dialog" aria-modal="true" aria-labelledby="detail-title">
+    <div id="detail-backdrop" class="detail-backdrop"></div>
+    <section class="detail-card" id="detail-card">
+      <header class="detail-head">
+        <canvas id="detail-icon" class="detail-icon" width="40" height="40" aria-hidden="true"></canvas>
+        <div class="detail-title-wrap">
+          <p id="detail-sub" class="detail-sub"></p>
+          <h2 id="detail-title"></h2>
+        </div>
+        <span id="detail-badge" class="detail-badge"></span>
+        <button id="detail-close" class="detail-close" type="button" aria-label="关闭详情">×</button>
+      </header>
+      <div id="detail-body" class="detail-body"></div>
+    </section>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <div id="rotate" class="rotate-hint" role="alert">
@@ -2621,7 +231,7 @@ const SAVE_KEY = 'survivors-save-v1';
 const RUN_KEY = 'survivors-run-v1';
 const RUN_SNAPSHOT_VERSION = 1;
 const MASTERY_MAX = 10;
-const VERSION = '1.1.0';
+const VERSION = '1.1.1';
 
 // ---------- 模式 / 难度 / 地图 ----------
 const MODES = {
@@ -5903,6 +3513,603 @@ function restoreRun(snap) {
   }
 }
 
+// ---------- src/details.js ----------
+// 几何幸存者 · 统一详情数据与长按状态机（纯逻辑，无 DOM，可 Node 测试）
+
+
+// 几何幸存者 · 统一详情数据与长按状态机（纯逻辑，无 DOM，可 Node 测试）
+
+
+const LONG_PRESS_MS = 450;
+const LONG_PRESS_MOVE = 8;
+
+// 长按状态机：450ms 触发；移动 >8px 取消；长按后释放不再触发普通点击
+function createLongPress(opts = {}) {
+  const delay = opts.ms !== undefined ? opts.ms : LONG_PRESS_MS;
+  const limit = opts.moveLimit !== undefined ? opts.moveLimit : LONG_PRESS_MOVE;
+  let phase = 'idle', pid = null, sx = 0, sy = 0, t0 = 0, fired = false, lastDist = 0;
+  return {
+    get phase() { return phase; },
+    get fired() { return fired; },
+    get pointerId() { return pid; },
+    get lastDist() { return lastDist; },
+    start(id, x, y, t) {
+      if (phase === 'pending' || phase === 'active') return false;
+      pid = id; sx = x; sy = y; t0 = t; fired = false; lastDist = 0; phase = 'pending';
+      return true;
+    },
+    move(id, x, y) {
+      if (pid === null || id !== pid) return phase;
+      if (phase !== 'pending' && phase !== 'active') return phase;
+      lastDist = Math.hypot(x - sx, y - sy);
+      if (lastDist > limit) { phase = 'cancelled'; fired = false; }
+      return phase;
+    },
+    tick(now) {
+      if (phase === 'pending' && now - t0 >= delay) { phase = 'active'; fired = true; return true; }
+      return false;
+    },
+    end(id) {
+      if (pid !== null && id !== undefined && id !== pid) return { fired: false, click: false, cancelled: false };
+      const out = { fired, click: !fired && phase !== 'cancelled', cancelled: phase === 'cancelled' };
+      this.reset();
+      return out;
+    },
+    cancel() {
+      const had = phase === 'pending' || phase === 'active';
+      pid = null; fired = false; phase = 'idle';
+      return had;
+    },
+    reset() { phase = 'idle'; pid = null; fired = false; lastDist = 0; sx = 0; sy = 0; t0 = 0; },
+  };
+}
+
+const row = (k, v) => [k, v];
+const sgn = (v) => `${v >= 0 ? '+' : ''}${Math.round(v * 100)}%`;
+const n2 = (v) => String(+(+v).toFixed(2));
+const sec = (title, rows) => ({ title, rows });
+
+// ---------- 武器数值格式化 ----------
+const WCNT = { sword: '飞剑', missile: '飞弹', arrow: '箭矢', boom: '回旋镖', thunder: '落雷', sentry: '浮游炮' };
+function formatWeaponStats(c, id = '') {
+  if (!c) return '—';
+  const a = [];
+  if (c.dmg !== undefined) a.push(`伤害 ${n2(c.dmg)}`);
+  if (c.count !== undefined) a.push(`${WCNT[id] || '数量'} ${c.count}`);
+  if (c.cd !== undefined) a.push(`冷却 ${(+c.cd).toFixed(2)}s`);
+  if (c.radius !== undefined) a.push(`半径 ${c.radius}`);
+  if (c.hitR !== undefined) a.push(`切击半径 ${c.hitR}`);
+  if (c.spin !== undefined) a.push(`转速 ${c.spin}`);
+  if (c.hits !== undefined) a.push(`穿透 ${c.hits >= 99 ? '无限' : c.hits + ' 个'}`);
+  if (c.targets !== undefined) a.push(`弹跳 ${c.targets} 目标`);
+  if (c.slow !== undefined) a.push(`减速 ${Math.round(c.slow * 100)}%`);
+  if (c.freeze !== undefined) a.push(`冰冻 ${c.freeze}s`);
+  if (c.burn) a.push(`灼烧 ${c.burn}/跳${c.burnT ? `（${c.burnT}s）` : ''}`);
+  if (c.dist !== undefined) a.push(`距离 ${c.dist}`);
+  if (c.length !== undefined) a.push(`长度 ${c.length}`);
+  if (c.width !== undefined) a.push(`宽度 ${c.width}`);
+  if (c.pierce !== undefined) a.push(`穿透 ${c.pierce}`);
+  if (c.decay !== undefined) a.push(`衰减 ×${c.decay}`);
+  if (c.splash !== undefined) a.push(`爆炸 ${c.splash}${c.splashMul ? `（${Math.round(c.splashMul * 100)}%）` : ''}`);
+  if (c.double) a.push('双向折射');
+  if (c.pull) a.push('牵引掉落');
+  return a.join(' · ');
+}
+const wLine = (def, i) => `Lv${i + 1}：${formatWeaponStats(def.levels[i], def.id)}`;
+
+// ---------- 被动：每级 / 满级 / 当前效果 ----------
+const PD = {
+  atk: ['全部伤害 +12%', (l) => `全部伤害 +${12 * l}%`, '全部伤害 +60%'],
+  cd: ['武器攻速 +10%（冷却约 -9%）', (l) => `攻速 +${10 * l}%（冷却 ×${(1 / (1 + 0.1 * l)).toFixed(2)}）`, '攻速 +50%（冷却 ×0.67）'],
+  area: ['武器范围 +10%', (l) => `武器范围 +${10 * l}%`, '武器范围 +50%'],
+  maxHp: ['最大生命 +12%', (l) => `最大生命 +${12 * l}%`, '最大生命 +60%'],
+  move: ['移速 +8%', (l) => `移速 +${8 * l}%`, '移速 +40%'],
+  pickup: ['拾取范围 +25%', (l) => `拾取范围 +${25 * l}%`, '拾取范围 +125%'],
+  armor: ['受伤 -4%（叠入护甲，上限 50%）', (l) => `受到伤害 -${4 * l}%`, '受到伤害 -20%'],
+  regen: ['每秒回复 +0.35 生命', (l) => `每秒回复 +${(0.35 * l).toFixed(2)} 生命`, '每秒回复 +1.75 生命'],
+  crit: ['暴击率 +6%（暴击 ×1.6）', (l) => `暴击率 +${6 * l}%（暴击 ×${CRIT_MUL.toFixed(1)}）`, '暴击率 +30%'],
+  dodge: ['闪避率 +3%（上限 15%），闪避后无敌 0.4s', (l) => `闪避率 +${Math.min(15, 3 * l)}%，闪避成功无敌 0.4s`, '闪避率 15%（上限）'],
+  fortune: ['金币 +12% / 宝箱掉率 +2% / 宝箱金币 +8%', (l) => `金币 +${12 * l}% · 宝箱掉率 +${2 * l}% · 宝箱金币 +${8 * l}%`, '金币 +60% · 箱率 +10% · 箱金 +40%'],
+};
+function passiveEffectText(id, lv) {
+  const d = PD[id];
+  return d ? (lv > 0 ? d[1](lv) : '未持有（Lv0）') : '';
+}
+
+// ---------- 符文 / 地图 / 角色 / 敌人 行为 ----------
+const RUNE_EFF = {
+  leech: ['击杀回复 1 点生命', '对分裂小怪同样生效，与其他回血叠加'],
+  xp: ['经验获取 ×1.25', '与角色、战斗学识、地图经验修正相乘'],
+  elite: ['精英 / Boss 宝石 +50% 且多掉 2 颗；宝箱掉率 +15%', '与幸运四叶、点金叠加'],
+  insight: ['立刻获得 1 次升级三选一', '可连锁触发后续升级，不占额外槽位'],
+  guard: ['受击无敌 +1 秒（0.4s → 1.4s）', '与剑士额外 +0.12s 可叠加'],
+  giant: ['最大生命 +20%，并回复等量生命', '与生命被动、体魄锻炼、专精相乘'],
+  magnet: ['拾取范围 +60%，吸附速度 +50%', '与磁力核心、引力强化、拾取被动相乘'],
+  frenzy: ['全部武器冷却 -12%', '与攻速被动、疾速装填、连携相乘'],
+};
+const MAP_INFO = {
+  paper: ['墨线方格纸 / 装订孔 / 红色页边线 / 纸胶带 / 草稿涂鸦（方格、排线、圆环、三角、曲线、回形针）', '均衡：圆、三角为主，2 分钟后逐步混入全部 13 种敌人', '无额外危险'],
+  frost: ['冷蓝纸面 / 冰晶簇 / 大雪花 / 雪松剪影 / 积雪风纹 / 冰裂纹 / 冷雾与飘雪', '偏远程控制：更多菱形、月牙、十字、六边，后期加入回旋刃；早期温和', '敌人移速 -12%、生命 +15%；灼烧 / 减速 / 冰冻效果 +25%'],
+  rift: ['暖橙纸面 / 熔岩池 / 熔岩裂缝 / 黑曜石尖刺 / 火山口 / 余烬 / 两条熔岩河与火星', '偏激进近战：更多三角、方阵、星形、贪财怪、回旋刃，较少远程', '敌人伤害 +15%、移速 +8%、刷新 +8%'],
+};
+const CHAR_SPEC = {
+  knight: '高移速 + 长无敌 + 高增伤，适合贴身高风险走位',
+  mage: '范围与飞弹增伤，追踪输出稳定，安全距离清怪',
+  ranger: '攻速与暴击，直线穿透清线，适合远距离风筝',
+  warden: '火焰新星每次脉冲焚毁范围内 1 颗敌方弹幕（进化后 2 颗）；血厚、护甲、回血',
+  oracle: '连锁闪电额外弹跳 1 次；经验 +15%，升级更快',
+};
+const EGOAL = {
+  circle: '直冲玩家', triangle: '蓄力冲刺（0.42s 预警后 5.2 倍速）', diamond: '远程风筝（150–215px 单发高速弹）',
+  hex: '直冲肉盾', star: '分裂（死亡分裂 2 只星屑）', shard: '直冲高速小怪', square: '重甲直冲（受伤 -30%）',
+  cross: '支援（治疗 5% + 护盾 3%，上限 12%）', moon: '远程风筝（200–270px 三向扇形弹）',
+  spiral: '绕圈包抄（约 170px 环绕切向游走）', flee: '逃跑保命（300px 内加速逃离，贴边绕开）',
+  greed: '偷资源（宝箱 > 金币 > 宝石；击杀可夺回，逃远永久带走）', scavenger: '只追宝石（吞食后变强，击杀吐出更多）',
+  elite: '通用精英（1.5 倍体型 / 生命 ×6.5 / 伤害 ×1.4 / 经验 ×6，金色光环与六向弹幕）',
+};
+
+// ---------- 工坊 22 项：每级 / 指定等级 / 满级 ----------
+const SD = {
+  power: ['全部伤害 +5%', (l) => `全部伤害 +${5 * l}%`, '全部伤害 +25%'],
+  haste: ['武器攻速 +3%（冷却约 -3%）', (l) => `攻速 +${3 * l}%（冷却 ×${(1 / (1 + 0.03 * l)).toFixed(2)}）`, '攻速 +15%（冷却 ×0.87）'],
+  vitality: ['最大生命 +8%', (l) => `最大生命 +${8 * l}%`, '最大生命 +40%'],
+  agility: ['移速 +4%', (l) => `移速 +${4 * l}%`, '移速 +20%'],
+  magnet: ['拾取范围 +10%', (l) => `拾取范围 +${10 * l}%`, '拾取范围 +50%'],
+  greed: ['局内金币 +10%', (l) => `局内金币 +${10 * l}%`, '局内金币 +50%'],
+  scholar: ['经验 +8%', (l) => `经验 +${8 * l}%`, '经验 +40%'],
+  armor: ['受伤 -3%', (l) => `受到伤害 -${3 * l}%`, '受到伤害 -15%'],
+  regen: ['每秒回复 +0.28 生命', (l) => `每秒回复 +${(0.28 * l).toFixed(2)} 生命`, '每秒回复 +1.40 生命'],
+  crit: ['暴击率 +3%', (l) => `暴击率 +${3 * l}%`, '暴击率 +15%'],
+  expanse: ['武器范围 +4%', (l) => `武器范围 +${4 * l}%`, '武器范围 +20%'],
+  revive: ['复活回复 25%→40%→55% 生命', (l) => (l > 0 ? `复活回复 ${[0, 25, 40, 55][l]}% 生命` : '未解锁复活'), '复活回复 55% 生命（每局 1 次）'],
+  luck: ['精英宝箱率 +8% / 宝箱金币 +10%', (l) => `精英宝箱率 +${8 * l}% · 宝箱金币 +${10 * l}%`, '精英宝箱率 +32% · 宝箱金币 +40%'],
+  leech: ['击杀回复 +0.3 生命', (l) => `每次击杀回复 ${(0.3 * l).toFixed(1)} 生命`, '每次击杀回复 1.2 生命'],
+  eliteHunter: ['对精英与 Boss 伤害 +8%', (l) => `对精英与 Boss 伤害 +${8 * l}%`, '对精英与 Boss 伤害 +32%'],
+  status: ['元素效果 +10%', (l) => `灼烧 / 减速 / 冰冻效果 +${10 * l}%`, '元素效果 +40%'],
+  barrier: ['开局护盾 9 点', (l) => `开局护盾 ${9 * l} 点`, '开局护盾 36 点'],
+  combo: ['每把武器全伤 +2%', (l) => `每把武器全伤 +${2 * l}%（6 把 +${12 * l}%）`, '每把武器 +8%（6 把 +48%）'],
+  revivePlus: ['复活额外回复 +10% 生命，无敌 +0.5s', (l) => `复活回复 +${10 * l}% 生命 · 无敌 +${(0.5 * l).toFixed(1)}s`, '复活回复 +30% 生命 · 无敌 +1.5s'],
+  pull: ['吸附速度 +15%，拾取范围 +4%', (l) => `吸附速度 +${15 * l}% · 拾取范围 +${4 * l}%`, '吸附速度 +60% · 拾取范围 +16%'],
+  goldDrop: ['金币 +6%，掉金币概率 +0.8%', (l) => `金币 +${6 * l}% · 掉落金币概率 +${(0.8 * l).toFixed(1)}%`, '金币 +24% · 掉落概率 +3.2%'],
+  critDmg: ['暴击伤害 +6%（基础 ×1.6）', (l) => `暴击伤害 +${6 * l}%（×${(CRIT_MUL + 0.06 * l).toFixed(2)}）`, '暴击伤害 +24%（×1.84）'],
+};
+function shopEffectText(id, lv) {
+  const d = SD[id];
+  if (!d) return '';
+  const n = Math.max(0, Math.min(SHOP[id].maxLevel, Math.floor(Number(lv) || 0)));
+  return n === 0 ? '尚未购买（Lv0）' : d[1](n);
+}
+
+// ---------- 各实体详情 ----------
+function buildWeaponDetail(id, ctx = {}) {
+  const def = WEAPONS[id];
+  if (!def) return null;
+  const p = PASSIVES[def.evoPassive];
+  const seen = !ctx.save || !!(ctx.save.seen && ctx.save.seen.weapons.includes(id));
+  return {
+    key: `weapon:${id}`, icon: { kind: 'weapon', id }, color: def.color, title: def.name, sub: `武器 · 最高 Lv${MAX_WEAPON_LEVEL} · 可进化`,
+    badge: seen ? '已收录' : '未获得', desc: def.desc,
+    stats: [row('Lv1 伤害', def.levels[0].dmg), row(`Lv${MAX_WEAPON_LEVEL} 伤害`, def.levels[5].dmg), row('进化', def.evoName), row('绑定被动', `${p.name} Lv${MAX_PASSIVE_LEVEL}`)],
+    sections: [
+      sec(`等级成长（Lv1 → Lv${MAX_WEAPON_LEVEL}）`, def.levels.map((_, i) => wLine(def, i))),
+      sec(`进化：${def.evoName}`, [row('条件', `${def.name} Lv${MAX_WEAPON_LEVEL} + 被动「${p.name}」Lv${MAX_PASSIVE_LEVEL}`), row('效果', def.evoDesc), row('进化数值', formatWeaponStats(def.evo, id))]),
+    ],
+    note: `最多携带 ${MAX_WEAPONS} 把武器 · 进化后不再进入升级池`,
+  };
+}
+
+function buildPassiveDetail(id, ctx = {}) {
+  const def = PASSIVES[id], meta = PD[id];
+  if (!def || !meta) return null;
+  const seen = !ctx.save || !!(ctx.save.seen && ctx.save.seen.passives.includes(id));
+  const users = WEAPON_IDS.filter((wid) => WEAPONS[wid].evoPassive === id);
+  return {
+    key: `passive:${id}`, icon: { kind: 'passive', id }, color: def.color, title: def.name, sub: `被动 · 最高 Lv${MAX_PASSIVE_LEVEL} · 槽位 ${MAX_PASSIVES}`,
+    badge: seen ? '已收录' : '未获得', desc: def.desc,
+    stats: [row('每级', meta[0]), row('满级', meta[2]), row('进化武器', users.length ? `${users.length} 把` : '无')],
+    sections: [
+      sec(`每级效果（Lv1 → Lv${MAX_PASSIVE_LEVEL}）`, [1, 2, 3, 4, 5].map((lv) => `Lv${lv}：${meta[1](lv)}`)),
+      sec('可触发的进化', users.length ? users.map((wid) => `${WEAPONS[wid].name} Lv6 + ${def.name} Lv5 → ${WEAPONS[wid].evoName}`) : ['通用生存被动（不绑定进化）']),
+    ],
+    note: users.length ? '对应武器 Lv6 + 本被动 Lv5 会立刻进化' : '',
+  };
+}
+
+function buildRuneDetail(id, ctx = {}) {
+  const def = RUNES[id], info = RUNE_EFF[id];
+  if (!def || !info) return null;
+  const seen = !ctx.save || !!(ctx.save.seen && ctx.save.seen.runes.includes(id));
+  const g = ctx.game;
+  const owned = g ? g.runes.includes(id) : false;
+  return {
+    key: `rune:${id}`, icon: { kind: 'rune', id }, color: def.color, title: def.name, sub: '符文 · 每 2 分钟 Boss 战后三选一',
+    badge: owned ? '本局已持有' : seen ? '已收录' : '未获得', desc: def.desc,
+    stats: [row('效果', info[0]), row('时机', `每 ${RUNE_TIME}s 与 Boss 同刻`), row('限制', '每局每种限一次')],
+    sections: [sec('完整效果', [def.desc, info[0]]), sec('叠加与注意', [info[1]])],
+    note: g ? `本局符文：${g.runes.length ? g.runes.map((r) => RUNES[r].name).join('、') : '无'}` : 'Boss 降临同时开启符文三选一，不可跳过',
+  };
+}
+
+function buildEnemyDetail(id, ctx = {}) {
+  if (String(id).startsWith('boss_')) return buildBossDetail(id, ctx);
+  if (id === 'elite') {
+    return {
+      key: 'enemy:elite', icon: { kind: 'enemy', id: 'elite' }, color: '#9a7b1a', title: '精英怪', sub: '精英 · 每 30 秒增援波', badge: '特殊敌人',
+      desc: '1.5 倍体型 + 金色光环，六向弹幕，高概率掉落宝箱。',
+      stats: [row('生命', `×${ELITE_HP_MUL}`), row('伤害', '×1.4'), row('移速', '×0.9'), row('经验', '×6'), row('宝箱', '35% + 加成')],
+      sections: [sec('行为目标', [EGOAL.elite, '掉落 6 颗宝石 + 4 枚金币 + 35% 基础宝箱（受幸运 / 点金 / 寻宝加成）'])],
+      note: '每 30 秒随增援波出现，优先击杀',
+    };
+  }
+  const def = ENEMIES[id];
+  if (!def) return null;
+  const stats = [row('生命', def.hp), row('速度', def.spd), row('伤害', def.dmg), row('经验', def.xp), row('半径', def.r)];
+  if (def.shotDmg) stats.push(row('弹幕', `伤害 ${def.shotDmg} · 间隔 ${def.shotCd}s · 速度 ${def.shotSpd}`));
+  if (def.reduce !== undefined) stats.push(row('减伤', `${Math.round(def.reduce * 100)}%`));
+  return {
+    key: `enemy:${id}`, icon: { kind: 'enemy', id }, color: def.color, title: def.name, sub: '敌人 · 13 种基础怪', badge: '行为图鉴',
+    desc: def.desc, stats,
+    sections: [sec('行为目标', [EGOAL[id] || def.desc]), sec('成长规则', ['每分钟：生命 ×(1+0.35m)(1+0.12m) · 伤害 ×(1+0.09m) · 移速 ×(1+0.03×min(10,m))'])],
+    note: '每 2 分钟 7 位巨像 Boss 降临；击杀掉落经验宝石与少量金币',
+  };
+}
+
+function buildBossDetail(id, ctx = {}) {
+  const raw = Number(String(id).replace('boss_', ''));
+  const idx = ((Number.isFinite(raw) ? raw : 0) % 7 + 7) % 7;
+  const b = BOSSES[idx], base = ENEMIES.boss;
+  if (!b) return null;
+  const g = ctx.game;
+  const live = g && g.boss && !g.boss.dead && ((g.boss.bossIdx % 7) + 7) % 7 === idx ? g.boss : null;
+  const half = b.pattern.includes('半血') ? b.pattern.slice(b.pattern.indexOf('半血')) : '弹幕密度与节奏提升';
+  return {
+    key: `boss:${b.id}`, icon: { kind: 'enemy', id: b.id }, color: b.color, title: b.name, sub: `Boss · 第 ${idx + 1}/7 位巨像`, badge: `${idx + 1}/7`, desc: b.desc,
+    stats: [row('基础生命', `${base.hp}（每只 +34% 随序号成长）`), row('接触伤害', base.dmg), row('速度', base.spd), row('经验', base.xp), row('掉落', '宝箱 + 6 金币 + 12 宝石')],
+    sections: [
+      sec('弹幕主题', [b.pattern]),
+      sec('半血阶段（HP ≤ 50%）', [half]),
+      sec('说明', [b.desc]),
+      ...(live ? [sec('当前战斗', [row('当前生命', `${Math.ceil(live.hp)} / ${Math.ceil(live.maxHp)}`), row('当前阶段', live.hp / live.maxHp <= 0.5 ? '半血强化已触发' : '常规阶段（HP > 50%）')])] : []),
+    ],
+    note: '每 2 分钟按序降临，同时开启符文三选一；击破必掉宝箱',
+  };
+}
+
+function buildCharDetail(id, ctx = {}) {
+  const c = CHARS[id];
+  if (!c) return null;
+  const save = ctx.save || defaultSave();
+  const md = masteryInfo(save, id);
+  const un = canUse(save, 'char', id);
+  const lock = c.lock ? UNLOCKS[c.lock] : null;
+  const w = WEAPONS[c.weapon], wd = PASSIVES[w.evoPassive];
+  const Labs = { move: '移速', dmg: '伤害', area: '范围', cd: '冷却', maxHp: '生命', armor: '护甲', crit: '暴击', xp: '经验', invuln: '受击无敌', regen: '回血' };
+  const mods = Object.entries(c.mod).map(([k, v]) => k === 'cd' ? `冷却 -${Math.round(v * 100)}%` : k === 'invuln' ? `无敌 +${v.toFixed(2)}s` : k === 'regen' ? `回血 +${v.toFixed(2)}/s` : `${Labs[k] || k} +${sgn(v)}`);
+  return {
+    key: `char:${id}`, icon: { kind: 'char', id }, color: c.color, title: `${c.name} · ${c.title}`, sub: '角色 · 属性 / 初始武器 / 专精', badge: un ? '已解锁' : '未解锁', desc: c.blurb,
+    stats: [row('初始武器', w.name), row('天赋', c.innateLabel), row('专精', `Lv${md.level}/${MASTERY_MAX} · ${md.title}`), row('解锁', un ? '已解锁' : `${lock.price}◎ / ${lock.milestone}`)],
+    sections: [
+      sec('属性与特色', [c.innateLabel, mods.join(' · '), CHAR_SPEC[id] || c.blurb]),
+      sec('初始武器与进化被动', [row('初始武器', `${w.name}：${w.desc}`), row('进化被动', `${wd.name} Lv5 + ${w.name} Lv6 → ${w.evoName}`)]),
+      sec(`专精 Lv${md.level}/${MASTERY_MAX} · ${md.title}`, [
+        `加成：伤害 +${(md.level * 1.2).toFixed(1)}% · 生命 +${(md.level * 1.2).toFixed(1)}% · 移速 +${(md.level * 0.5).toFixed(1)}%；每级 +1.2% / +1.2% / +0.5%`,
+        md.level < MASTERY_MAX ? `下一级 Lv${md.level + 1}（${masteryTitle(md.level + 1)}）：还需 ${Math.max(0, md.need - md.xp)} 经验` : '已满级：专精大师',
+        '经验：floor(存活秒/4 + 击杀/15 + Boss×12 + 通关60)',
+      ]),
+      sec('解锁条件', un ? ['已解锁'] : [`${lock.price}◎ 或${lock.milestone}解锁`]),
+    ],
+    note: `武器槽 ${MAX_WEAPONS} · 被动槽 ${MAX_PASSIVES}`,
+  };
+}
+
+function buildMapDetail(id, ctx = {}) {
+  const m = MAPS[id], info = MAP_INFO[id];
+  if (!m || !info) return null;
+  const save = ctx.save || defaultSave();
+  const un = canUse(save, 'map', id);
+  const lock = m.lock ? UNLOCKS[m.lock] : null;
+  const mods = [];
+  if (m.mod.goldMul) mods.push(`金币 ${sgn(m.mod.goldMul - 1)}`);
+  if (m.mod.enemySpd) mods.push(`敌移速 ${sgn(m.mod.enemySpd - 1)}`);
+  if (m.mod.enemyHp) mods.push(`敌生命 ${sgn(m.mod.enemyHp - 1)}`);
+  if (m.mod.enemyDmg) mods.push(`敌伤害 ${sgn(m.mod.enemyDmg - 1)}`);
+  if (m.mod.spawnMul) mods.push(`刷新 ${sgn(m.mod.spawnMul - 1)}`);
+  if (m.mod.fireMul) mods.push(`元素 ${sgn(m.mod.fireMul - 1)}`);
+  if (m.mod.xpMul) mods.push(`经验 ${sgn(m.mod.xpMul - 1)}`);
+  return {
+    key: `map:${id}`, icon: { kind: 'map', id }, color: m.color, title: m.name, sub: '地图 · 主题 / 修正 / 怪物构成', badge: un ? '已解锁' : '未解锁', desc: m.desc,
+    stats: [row('主题', id === 'paper' ? '墨线方格纸' : id === 'frost' ? '冷蓝霜雪' : '暖橙熔岩'), row('修正', mods.join(' · ')), row('时长', '标准 15:00 / 速战 3:00 / 无尽 ∞'), row('解锁', un ? '已解锁' : `${lock.price}◎ / ${lock.milestone}`)],
+    sections: [sec('视觉主题', [info[0]]), sec('怪物构成', [info[1]]), sec('修正与时长', [m.desc, ...mods, '标准 15:00 · 速战 3:00 · 无尽 ∞ · 每日固定 15:00 并轮换地图']), sec('特色与风险', [info[2]]), sec('解锁', un ? ['已解锁'] : [`${lock.price}◎ 或${lock.milestone}`])],
+    note: '地形、背景、怪物构成与修正一一对应',
+  };
+}
+
+function buildModeDetail(id, ctx = {}) {
+  const m = MODES[id];
+  if (!m) return null;
+  const save = ctx.save || defaultSave();
+  const un = canUse(save, 'mode', id);
+  const lock = m.lock ? UNLOCKS[m.lock] : null;
+  const dur = m.duration === Infinity ? '∞（无尽）' : fmtTime(m.duration);
+  const notes = {
+    standard: ['15:00 通关；Boss 2/4/6/8/10/12/14 分钟共 7 只', '每 30 秒增援 + 精英；符文与 Boss 同刻三选一'],
+    short: ['3:00 通关；1 次 Boss（2:00）+ 1 次符文', '金币结算 ×0.55'],
+    endless: ['时间到后继续，Boss 无限变强', '记录最长存活与击杀，倒下才结算'],
+    daily: ['种子 YYYYMMDD，地图按日期和轮换', '固定标准难度；金币 ×1.2；本地近 7 天纪录'],
+  }[id] || [];
+  return {
+    key: `mode:${id}`, icon: { kind: 'map', id: 'paper' }, color: '#1f74c8', title: `${m.name} ${m.label}`, sub: '模式', badge: un ? '已解锁' : '未解锁', desc: m.desc,
+    stats: [row('时长', dur), row('金币倍率', `×${m.goldMul}`), row('难度', id === 'daily' ? '固定标准' : '可选'), row('解锁', un ? '已解锁' : lock.milestone)],
+    sections: [sec('规则', [m.desc, ...notes, id === 'daily' && ctx.date ? `今日 ${ctx.date} · 种子 ${dailySeed(ctx.date)} · ${MAPS[mapForDate(ctx.date)].name}` : '结算金币另含通关 / 存活 / 击杀 / 等级 / Boss / 进化加成']), sec('解锁', un ? ['已解锁'] : [`${lock.milestone}（不可购买）`])],
+    note: `每 ${WAVE_TIME}s 精英波 · 每 ${BOSS_TIME}s Boss 与符文`,
+  };
+}
+
+function buildDifficultyDetail(id, ctx = {}) {
+  const d = DIFFICULTIES[id];
+  if (!d) return null;
+  const save = ctx.save || defaultSave();
+  const un = canUse(save, 'diff', id);
+  const lock = d.lock ? UNLOCKS[d.lock] : null;
+  return {
+    key: `diff:${id}`, icon: { kind: 'shop', id: 'power' }, color: id === 'easy' ? '#2f9e5b' : id === 'normal' ? '#1f74c8' : '#e2402f',
+    title: `难度 · ${d.name}`, sub: '敌人与奖励倍率', badge: un ? '已解锁' : '未解锁', desc: d.desc,
+    stats: [row('敌人生命', `×${d.hpMul}`), row('敌人伤害', `×${d.dmgMul}`), row('敌人移速', `×${d.spdMul}`), row('经验', `×${d.xpMul}`), row('金币', `×${d.goldMul}`)],
+    sections: [sec('倍率与说明', [`生命 ×${d.hpMul} · 伤害 ×${d.dmgMul} · 移速 ×${d.spdMul} · 经验 ×${d.xpMul} · 金币 ×${d.goldMul}`, d.desc]), sec('解锁', un ? ['已解锁'] : [`${lock.milestone}（不可购买）`])],
+    note: '每日挑战固定为标准难度',
+  };
+}
+
+function buildShopDetail(id, ctx = {}) {
+  const d = SHOP[id], meta = SD[id];
+  if (!d || !meta) return null;
+  const save = ctx.save || defaultSave();
+  const lv = shopLevel(save, id), maxed = lv >= d.maxLevel;
+  const cost = maxed ? 0 : shopCost(d, lv);
+  let total = 0;
+  for (let i = 0; i < d.maxLevel; i++) total += shopCost(d, i);
+  return {
+    key: `shop:${id}`, icon: { kind: 'shop', id }, color: d.color, title: d.name, sub: `局外工坊 · Lv${lv}/${d.maxLevel}`, badge: maxed ? '已满级' : `Lv${lv}/${d.maxLevel}`, desc: d.desc,
+    stats: [row('当前等级', `Lv${lv}/${d.maxLevel}`), row('当前效果', shopEffectText(id, lv)), row('每级效果', meta[0]), row('满级效果', meta[2]), row('下一级价格', maxed ? '已满级' : `${cost}◎`), row('持有金币', `${save.gold}◎`)],
+    sections: [sec('成长预览', [
+      row('当前', `Lv${lv}/${d.maxLevel} · ${shopEffectText(id, lv)}`),
+      row('每级', meta[0]),
+      row(maxed ? '满级' : `下一级 Lv${lv + 1}`, maxed ? meta[2] : meta[1](lv + 1)),
+      row('满级', meta[2]),
+      row('价格', maxed ? `已满级（累计 ${total}◎）` : `下一级 ${cost}◎ · 基础价 ${d.cost}◎ · 涨幅 ×${d.growth} · 满级共需 ${total}◎`),
+    ]), sec('规则', ['永久生效、不重置、不转世；金币来自结算与成就奖励'])],
+    note: maxed ? '该工坊已满级' : save.gold >= cost ? '金币足够，可直接购买' : `金币不足，还差 ${cost - save.gold}◎`,
+  };
+}
+
+function buildAchDetail(id, ctx = {}) {
+  const a = ACHIEVEMENTS.find((x) => x.id === id);
+  if (!a) return null;
+  const save = ctx.save || defaultSave();
+  const got = !!save.achievements[a.id];
+  const p = a.prog(save);
+  const pct = got ? 100 : Math.max(0, Math.min(100, Math.round((p[0] / p[1]) * 100)));
+  return {
+    key: `ach:${id}`, icon: { kind: 'ach', id }, color: a.color || '#c78a10', title: a.name, sub: '成就徽章', badge: got ? '已达成' : '未达成', desc: a.desc,
+    stats: [row('奖励', `+${a.reward}◎`), row('状态', got ? '已达成' : '未达成'), row('进度', achievementProgress(save, a)), row('完成度', `${pct}%`)],
+    sections: [sec('达成条件', [a.desc]), sec('当前进度', [`${achievementProgress(save, a)}（${pct}%）`, got ? '奖励已发放，不会重复发放' : `达成后发放 ${a.reward}◎`])],
+    note: '成就永久累积，无重置',
+  };
+}
+
+function buildMasteryDetail(id, ctx = {}) {
+  const c = CHARS[id];
+  if (!c) return null;
+  const save = ctx.save || defaultSave();
+  const md = masteryInfo(save, id), un = canUse(save, 'char', id);
+  const next = md.level < MASTERY_MAX ? md.level + 1 : null;
+  return {
+    key: `mastery:${id}`, icon: { kind: 'mastery', id }, color: c.color, title: `${c.name} · 专精 Lv${md.level}/${MASTERY_MAX}`, sub: `称号：${md.title}`, badge: un ? '已解锁' : '未解锁',
+    desc: `永久加成：伤害 +${(md.level * 1.2).toFixed(1)}% · 生命 +${(md.level * 1.2).toFixed(1)}% · 移速 +${(md.level * 0.5).toFixed(1)}%`,
+    stats: [row('等级', `Lv${md.level}/${MASTERY_MAX}`), row('称号', md.title), row('经验', md.level >= MASTERY_MAX ? '已满级' : `${md.xp}/${md.need}`), row('进度', `${md.pct}%`), row('下一级', next ? `${masteryTitle(next)} · 还需 ${Math.max(0, md.need - md.xp)} 经验` : '已满级')],
+    sections: [
+      sec('永久加成（每级 / 满级）', ['每级：全部伤害 +1.2% · 最大生命 +1.2% · 移速 +0.5%', `当前：伤害 +${(md.level * 1.2).toFixed(1)}% · 生命 +${(md.level * 1.2).toFixed(1)}% · 移速 +${(md.level * 0.5).toFixed(1)}%`, 'Lv10 满级：+12% / +12% / +5%']),
+      sec('经验与称号', ['升级所需 120 + 40×当前等级（Lv0→1 需 120 … Lv9→10 需 480），不消耗金币、不清零', '经验 = floor(存活秒/4 + 击杀/15 + Boss击杀×12 + 通关60)', '称号：Lv0 初出茅庐 · Lv3 专精学徒 · Lv6 专精行家 · Lv10 专精大师（额外称号「专精大师·角色名」）']),
+    ],
+    note: un ? '使用该角色完成任意对局累积专精经验' : '先解锁角色后即可累积专精经验',
+  };
+}
+
+function buildDailyDetail(key, ctx = {}) {
+  const save = ctx.save || defaultSave();
+  const hist = Array.isArray(save.dailyHistory) ? save.dailyHistory : [];
+  const date = key.startsWith('daily:history:') ? key.slice(14) : '';
+  const hit = date ? hist.find((h) => h.date === date) : null;
+  const streak = save.dailyStreak || 0;
+  const bonus = 20 + 5 * Math.min(4, Math.max(0, streak));
+  if (hit) {
+    return {
+      key, icon: { kind: 'shop', id: 'greed' }, color: hit.won ? '#c78a10' : '#1f74c8', title: `每日纪录 · ${hit.date}`, sub: '每日挑战本地纪录', badge: hit.won ? '通关' : '已参与',
+      desc: `${hit.date} 最佳存活 ${fmtTime(hit.bestTime)} · 最佳击杀 ${hit.bestKills} · 挑战 ${hit.runs} 次`,
+      stats: [row('日期', hit.date), row('挑战次数', `${hit.runs} 次`), row('最佳存活', fmtTime(hit.bestTime)), row('最佳击杀', `${hit.bestKills} 杀`), row('结果', hit.won ? '已通关' : '未通关')],
+      sections: [sec('当日成绩', [`最佳存活 ${fmtTime(hit.bestTime)}（${(hit.bestTime / 60).toFixed(2)} 分钟）· 击杀 ${hit.bestKills} · ${hit.runs} 次`]), sec('连续与称号', [`连续 ${streak} 天 · 最长 ${save.dailyBestStreak || 0} 天 · 累计 ${save.dailyTotal || 0} 次 · 称号：${save.title || '暂无'}`])],
+      note: '本地单机纪录，不联网、无排行榜',
+    };
+  }
+  return {
+    key, icon: { kind: 'shop', id: 'greed' }, color: '#c78a10', title: '每日挑战本地纪录', sub: `连续 ${streak} 天 · 最长 ${save.dailyBestStreak || 0} 天 · 累计 ${save.dailyTotal || 0} 次`, badge: `第 ${streak} 天`,
+    desc: '每天固定种子与地图、标准难度；金币 +20%，本地保存最近 7 天纪录、连续天数与称号。',
+    stats: [row('当前连续', `${streak} 天`), row('历史最长', `${save.dailyBestStreak || 0} 天`), row('累计次数', `${save.dailyTotal || 0} 次`), row('今日首战奖励', `${bonus}◎`), row('当前称号', save.title || '暂无')],
+    sections: [
+      sec('今日与奖励', [`今日 ${ctx.date || '—'} · 种子 ${ctx.date ? dailySeed(ctx.date) : '—'} · ${ctx.date ? MAPS[mapForDate(ctx.date)].name : '—'} · 固定标准 · 金币 ×1.2`, '每个新日期首次完成奖励 20 + 5×min(4, 连续−1) 金币（20–40◎）；同日多次不加天数', '连续 3 天「三日连勤」· 连续 7 天「七日全勤」· 累计 10 次「每日行者」']),
+      sec('最近纪录（最近 7 天）', hist.length ? hist.map((h) => `${h.date}：${fmtTime(h.bestTime)} · ${h.bestKills} 杀 · ${h.runs} 次${h.won ? ' · 通关' : ''}`) : ['暂无每日挑战纪录']),
+    ],
+    note: '按本地日期计算，手动改系统时间会影响纪录',
+  };
+}
+
+// ---------- 本局 HUD / 暂停 / 结算 ----------
+function hudGame(key, ctx) {
+  const g = ctx.game;
+  if (!g) return null;
+  const save = ctx.save || defaultSave();
+  const [kind, id] = key.split(':').slice(1);
+  const ps = g.ps || {};
+  if (kind === 'weapon') {
+    const def = WEAPONS[id], w = g.weapons.find((x) => x.id === id);
+    if (!def || !w) return buildWeaponDetail(id, ctx);
+    const base = buildWeaponDetail(id, { ...ctx, save });
+    const st = evolutionStatus(g, w), p = PASSIVES[def.evoPassive], cur = weaponConfig(g, w);
+    const next = w.evolved ? null : w.level < MAX_WEAPON_LEVEL ? formatWeaponStats(def.levels[w.level], id) : w.evolved ? '已进化' : `已满级 · 需${p.name}Lv5`;
+    return { ...base, key, title: w.evolved ? def.evoName : def.name, sub: `本局武器 · ${w.evolved ? '已进化' : `Lv${w.level}/6`}`, badge: w.evolved ? '已进化 ✦' : `Lv${w.level}`,
+      stats: [row('当前', formatWeaponStats(cur, id)), row('下一级', next), row('进化', `${def.evoName}（${st.evolved ? '已完成' : `${p.name} ${st.have}/5`}）`), row('进化数值', formatWeaponStats(def.evo, id))],
+      sections: [sec('当前 / 下一级', [`当前：${formatWeaponStats(cur, id)}`, `下一级：${next}`, `进化：${def.name} Lv6 + ${p.name} Lv5（${w.level}/6 与 ${st.have}/5）`]), ...base.sections],
+      note: `武器槽 ${g.weapons.length}/${MAX_WEAPONS} · 打开详情时战斗冻结` };
+  }
+  if (kind === 'passive') {
+    const def = PASSIVES[id], own = g.passives.find((x) => x.id === id);
+    if (!def || !own || !PD[id]) return buildPassiveDetail(id, ctx);
+    const base = buildPassiveDetail(id, ctx), lv = own.level, meta = PD[id];
+    return { ...base, key, sub: `本局被动 · Lv${lv}/${MAX_PASSIVE_LEVEL}`, badge: `Lv${lv}`,
+      stats: [row('当前', passiveEffectText(id, lv)), row('下一级', lv >= 5 ? '已满级' : passiveEffectText(id, lv + 1)), row('满级', meta[2])],
+      sections: [sec('当前 → 下一级', [`Lv${lv}：${passiveEffectText(id, lv)}`, lv >= 5 ? '已满级' : `Lv${lv + 1}：${passiveEffectText(id, lv + 1)}`]), ...base.sections.slice(0, 2)],
+      note: `被动槽 ${g.passives.length}/${MAX_PASSIVES}` };
+  }
+  if (kind === 'rune') {
+    const def = RUNES[id], info = RUNE_EFF[id];
+    if (!def || !info) return null;
+    const base = buildRuneDetail(id, ctx), owned = g.runes.includes(id);
+    return { ...base, key, sub: `本局符文 · ${owned ? '已持有' : '未持有'}`, badge: owned ? '已持有' : '未持有', stats: [row('效果', info[0]), row('状态', owned ? '本局已持有' : '本局未持有'), row('限制', '每局每种限一次')] };
+  }
+  if (kind === 'gold') {
+    const m = g.meta || {};
+    return { key, icon: { kind: 'shop', id: 'greed' }, color: '#c78a10', title: `金币 ◎ ${Math.round(g.goldRun)}`, sub: `本局金币 · 倍率 ×${(ps.goldMul || 1).toFixed(2)}`, badge: `◎ ${Math.round(g.goldRun)}`,
+      stats: [row('本局金币', `◎ ${Math.round(g.goldRun)}`), row('金币倍率', `×${(ps.goldMul || 1).toFixed(2)}`), row('掉率', `${((ps.goldDrop || 0) * 100).toFixed(1)}% / 击杀`), row('宝箱金币', `×${(ps.luckGold || 1).toFixed(2)}`)],
+      sections: [sec('来源与结算', ['击杀 5.5%+ 掉金币；精英 4 枚、Boss 6 枚 + 必掉宝箱；宝箱受点金 / 幸运四叶加成', `倍率构成：难度/地图/模式 ×${(g.cfg.goldMul || 1).toFixed(2)} · 财富嗅觉 +${10 * (m.greed || 0)}% · 淘金筛 +${6 * (m.goldDrop || 0)}% · 点金 +${12 * passiveLevel(g, 'fortune')}%`, '结算 = (通关 50 + 0.08×秒 + 0.04×击杀 + 2×等级 + 15×Boss + 8×进化) × 倍率'])],
+      note: '每日挑战 ×1.2；速战局 ×0.55' };
+  }
+  if (kind === 'kills') {
+    return { key, icon: { kind: 'enemy', id: 'circle' }, color: '#e2402f', title: `击杀 ${g.kills}`, sub: `精英 ${g.eliteKills} · Boss ${g.bossKills}`, badge: `${g.kills}`,
+      stats: [row('总击杀', g.kills), row('精英击杀', g.eliteKills), row('Boss 击杀', g.bossKills), row('下一精英', fmtTime(Math.max(0, g.nextWave - g.time))), row('下一 Boss', fmtTime(Math.max(0, g.nextBoss - g.time)))],
+      sections: [sec('掉落与统计', ['常规掉经验宝石与少量金币；精英每 30s：6 宝石 + 4 金币 + 35% 宝箱；Boss 每 2min：12 宝石 + 6 金币 + 必掉宝箱', `伤害 ${Math.round(g.stats.damage)} · 承伤 ${Math.round(g.stats.taken)} · 回复 ${Math.round(g.stats.healed)} · 宝箱 ${g.chestsOpened} · 进化 ${g.evolutions} · Lv${g.player.level}`, '击杀计入结算金币（0.04×击杀）与专精经验（击杀/15）'])] };
+  }
+  if (kind === 'time') {
+    return { key, icon: { kind: 'shop', id: 'scholar' }, color: '#1f74c8', title: `时间 ${fmtTime(g.time)}`, sub: `${MODES[g.mode].name} · ${DIFFICULTIES[g.difficulty].name} · ${MAPS[g.map].name}`, badge: g.duration === Infinity ? '∞' : `${fmtTime(g.time)} / ${fmtTime(g.duration)}`,
+      stats: [row('当前时间', fmtTime(g.time)), row('目标时长', g.duration === Infinity ? '∞（无尽）' : fmtTime(g.duration)), row('下一精英', fmtTime(Math.max(0, g.nextWave - g.time))), row('下一 Boss', fmtTime(Math.max(0, g.nextBoss - g.time))), row('下一符文', fmtTime(Math.max(0, g.nextRune - g.time))), row('Boss 序号', g.bossIndex)],
+      sections: [sec('时间轴与成长', [`每 ${WAVE_TIME}s 增援 + 精英；每 ${BOSS_TIME}s Boss 降临与符文三选一；${g.mode === 'short' ? '速战 3:00 通关' : g.mode === 'endless' ? '无尽：时间到后继续，Boss 无限增强' : '标准 15:00 通关（7 只 Boss）'}`, '成长：生命 ×(1+0.35m)(1+0.12m) · 伤害 ×(1+0.09m) · 移速 ×(1+0.03×min(10,m)) · 刷新 min(8, 1.3+0.52m−0.008m²) 只/秒'])],
+      note: '暂停 / 三选一 / 详情卡打开时时间冻结' };
+  }
+  if (kind === 'buff') {
+    const ch = CHARS[g.char], md = masteryInfo(save, g.char);
+    return { key, icon: { kind: 'char', id: g.char }, color: ch.color, title: '当前增益总览', sub: `${ch.name} · 专精 Lv${md.level} · 工坊 ${SHOP_IDS.reduce((a, x) => a + shopLevel(save, x), 0)} 级`, badge: ch.name,
+      stats: [row('伤害', `×${ps.atk.toFixed(2)}`), row('冷却', `×${ps.cdMul.toFixed(2)}`), row('暴击', `${Math.round(ps.crit * 100)}% / ×${ps.critMul.toFixed(2)}`), row('移速', `${Math.round(ps.speed)}`), row('经验', `×${ps.xpMul.toFixed(2)}`), row('金币', `×${ps.goldMul.toFixed(2)}`)],
+      sections: [sec('实时属性', [`伤害 ×${ps.atk.toFixed(2)} · 冷却 ×${ps.cdMul.toFixed(2)} · 范围 ×${ps.area.toFixed(2)} · 移速 ${Math.round(ps.speed)} · 拾取 ${Math.round(ps.pickup)}`, `生命 ${ps.maxHp} · 护甲 ${Math.round(ps.armor * 100)}% · 闪避 ${Math.round((ps.dodge || 0) * 100)}% · 回复 ${ps.regen.toFixed(2)}/s · 暴击 ${Math.round(ps.crit * 100)}% / ×${ps.critMul.toFixed(2)}`, `经验 ×${ps.xpMul.toFixed(2)} · 金币 ×${ps.goldMul.toFixed(2)} · 复活 ${ps.hasRevive ? `${Math.round(ps.reviveHeal * 100)}%` : '无'} · 护盾 ${Math.round(ps.startShield || 0)}`]),
+        sec('来源与下一级', [`角色 ${ch.name}（${ch.innateLabel}）· 专精 Lv${md.level}`, `被动 ${g.passives.length ? g.passives.map((p) => `${PASSIVES[p.id].name}Lv${p.level}`).join('、') : '无'} · 符文 ${g.runes.length ? g.runes.map((r) => RUNES[r].name).join('、') : '无'}`, `工坊：${SHOP_IDS.filter((x) => shopLevel(save, x) > 0).map((x) => `${SHOP[x].name}Lv${shopLevel(save, x)}`).join('、') || '无'}；升级被动 / 专精 / 工坊继续提升`])],
+      note: '数值来自 refreshStats 刷新后的 ps' };
+  }
+  if (kind === 'boss') {
+    const b = g.boss && !g.boss.dead ? g.boss : null;
+    const idx = b ? ((b.bossIdx % 7) + 7) % 7 : 0;
+    const base = buildBossDetail(`boss_${idx}`, ctx);
+    if (!base) return null;
+    const pct = b ? Math.round((b.hp / b.maxHp) * 100) : 0;
+    return { ...base, key, title: b ? b.name : base.title, sub: `Boss 机制与阶段 · ${base.sub}`, badge: b ? `${pct}%` : base.badge,
+      stats: [row('当前生命', b ? `${Math.ceil(b.hp)} / ${Math.ceil(b.maxHp)}（${pct}%）` : '当前无 Boss'), row('当前阶段', b ? (b.hp / b.maxHp <= 0.5 ? '半血强化已触发' : '常规阶段（HP > 50%）') : '等待下一只 Boss'), row('弹幕主题', BOSSES[idx].pattern), row('半血机制', BOSSES[idx].pattern.slice(Math.max(0, BOSSES[idx].pattern.indexOf('半血'))) || '强化')],
+      sections: [sec('当前战斗', [b ? `生命 ${Math.ceil(b.hp)}/${Math.ceil(b.maxHp)} · ${b.hp / b.maxHp <= 0.5 ? '半血强化' : '常规阶段'} · 击破必掉宝箱 + 6 金币 + 12 宝石` : '当前无 Boss；击破必掉宝箱 + 6 金币 + 12 宝石']), ...base.sections],
+      note: '长按 Boss 血条 / 名字暂停查看机制' };
+  }
+  if (kind === 'lv' || kind === 'char') {
+    const base = buildCharDetail(g.char, { ...ctx, save });
+    if (!base) return null;
+    const p = g.player;
+    return { ...base, key, sub: `本局 ${CHARS[g.char].name} · Lv${p.level} · 经验 ${Math.floor(p.xp)}/${p.xpNeed}`,
+      stats: [row('等级', `Lv${p.level}`), row('经验', `${Math.floor(p.xp)}/${p.xpNeed}`), row('生命', `${Math.ceil(p.hp)}/${Math.ceil(p.maxHp)}${p.shield > 0 ? ` +盾${Math.ceil(p.shield)}` : ''}`), row('伤害/冷却', `×${ps.atk.toFixed(2)} / ×${ps.cdMul.toFixed(2)}`), row('暴击', `${Math.round(ps.crit * 100)}% / ×${ps.critMul.toFixed(2)}`), row('移速/范围', `${Math.round(ps.speed)} / ×${ps.area.toFixed(2)}`)],
+      sections: [sec('本局属性', [`生命 ${Math.ceil(p.hp)}/${Math.ceil(p.maxHp)} · 伤害 ×${ps.atk.toFixed(2)} · 冷却 ×${ps.cdMul.toFixed(2)} · 范围 ×${ps.area.toFixed(2)}`, `暴击 ${Math.round(ps.crit * 100)}% / ×${ps.critMul.toFixed(2)} · 护甲 ${Math.round(ps.armor * 100)}% · 闪避 ${Math.round((ps.dodge || 0) * 100)}% · 回复 ${ps.regen.toFixed(2)}/s`]), ...base.sections] };
+  }
+  return null;
+}
+
+
+// ---------- 三选一（升级 / 宝箱 / 符文）完整对比 ----------
+function buildChoiceDetail(opt, ctx = {}) {
+  if (!opt) return null;
+  const g = ctx.game || null, id = opt.id, key = ctx.key || `choice:${id}`;
+  if (opt.kind === 'weapon') {
+    const def = WEAPONS[id];
+    if (!def) return null;
+    const base = buildWeaponDetail(id, { save: ctx.save }), p = PASSIVES[def.evoPassive];
+    const own = g ? g.weapons.find((w) => w.id === id) : null;
+    const curLv = own ? own.level : 0, nextLv = own ? Math.min(MAX_WEAPON_LEVEL, own.level + 1) : 1;
+    const cur = own ? (own.evolved ? def.evo : def.levels[curLv - 1]) : null, nxt = def.levels[nextLv - 1];
+    const have = g ? passiveLevel(g, def.evoPassive) : 0, evolved = !!(own && own.evolved);
+    const will = !evolved && nextLv >= MAX_WEAPON_LEVEL && have >= MAX_PASSIVE_LEVEL;
+    return { ...base, key, title: opt.name || def.name, sub: opt.isNew ? '新武器 · Lv1' : `武器升级 · Lv${curLv} → Lv${nextLv}`, badge: opt.evolve ? '可进化 ✦' : opt.tag || '武器',
+      stats: [row('当前等级', curLv ? `Lv${curLv}` : '未持有'), row('选择后', `Lv${nextLv}${will ? ' → 立刻进化 ✦' : ''}`), row('当前效果', cur ? formatWeaponStats(cur, id) : '未持有'), row('下一级效果', formatWeaponStats(nxt, id)), row('进化', `${def.evoName}（需${p.name}Lv5）`), row('进化数值', formatWeaponStats(def.evo, id))],
+      sections: [
+        sec('数值对比（当前 → 下一级）', [row('当前', cur ? `Lv${curLv}：${formatWeaponStats(cur, id)}` : '未持有'), row('选择后', `Lv${nextLv}：${formatWeaponStats(nxt, id)}`)]),
+        sec(`进化「${def.evoName}」与所需被动`, [row('条件', `${def.name} Lv6 + 被动「${p.name}」Lv5`), row('当前进度', `${nextLv}/6 与 ${p.name} ${have}/5${will ? '（本次立刻进化）' : ''}`), row('进化效果', def.evoDesc), row('进化数值', formatWeaponStats(def.evo, id))]),
+        ...base.sections,
+      ], note: `最多 ${MAX_WEAPONS} 把武器 · 长按卡片或点「详情」不会选择` };
+  }
+  if (opt.kind === 'passive') {
+    const def = PASSIVES[id], meta = PD[id];
+    if (!def || !meta) return null;
+    const base = buildPassiveDetail(id, { save: ctx.save });
+    const own = g ? g.passives.find((p) => p.id === id) : null;
+    const curLv = own ? own.level : 0, nextLv = own ? Math.min(MAX_PASSIVE_LEVEL, own.level + 1) : 1;
+    return { ...base, key, title: opt.name || def.name, sub: opt.isNew ? '新被动 · Lv1' : `被动升级 · Lv${curLv} → Lv${nextLv}`, badge: opt.tag || '被动',
+      stats: [row('当前等级', curLv ? `Lv${curLv}` : '未持有'), row('选择后', `Lv${nextLv}`), row('当前效果', passiveEffectText(id, curLv)), row('下一级效果', meta[1](nextLv)), row('满级效果', meta[2])],
+      sections: [sec('数值对比（当前 → 下一级）', [row('当前', passiveEffectText(id, curLv)), row('选择后', `Lv${nextLv}：${meta[1](nextLv)}`), row('每级', meta[0]), row('满级 Lv5', meta[2])]), ...base.sections],
+      note: `最多 ${MAX_PASSIVES} 个被动 · 长按卡片或点「详情」不会选择` };
+  }
+  if (opt.kind === 'rune') {
+    const def = RUNES[id], info = RUNE_EFF[id];
+    if (!def || !info) return null;
+    const base = buildRuneDetail(id, ctx);
+    return { ...base, key, title: opt.name || def.name, sub: '符文抉择 · 三选一', badge: '符文',
+      stats: [row('效果', info[0]), row('时机', `每 ${RUNE_TIME}s 与 Boss 同刻`), row('限制', '每局每种限一次'), row('已持有', g ? `${g.runes.length} 枚` : '未开局')],
+      sections: [sec('完整效果', [def.desc, info[0]]), sec('叠加与注意', [info[1]]), sec('已持有符文', [g && g.runes.length ? g.runes.map((r) => RUNES[r].name).join('、') : '无'])],
+      note: '每种符文每局只能拥有一次' };
+  }
+  if (opt.kind === 'heal' || opt.kind === 'gold' || opt.kind === 'xp') {
+    const maxHp = g && g.player ? g.player.maxHp : PLAYER_HP, curHp = g && g.player ? Math.ceil(g.player.hp) : 0;
+    const info = opt.kind === 'heal'
+      ? { t: '生命药剂', c: '#2f9e5b', ic: 'regen', e: `回复 35% 最大生命（约 +${Math.round(maxHp * 0.35)}）`, rows: [`回复 35% 最大生命 ≈ ${Math.round(maxHp * 0.35)} 点（当前 ${curHp}/${Math.ceil(maxHp)}）`, '满级后的补给选项，不溢出最大生命'] }
+      : opt.kind === 'gold'
+        ? { t: '金币袋', c: '#c78a10', ic: 'greed', e: '立刻获得金币（受金币倍率影响）', rows: ['受财富嗅觉 / 淘金筛 / 点金 / 地图难度倍率影响', '与击杀金币一起计入本局并参与结算'] }
+        : { t: '经验结晶', c: '#1f74c8', ic: 'scholar', e: '立刻获得 150 经验', rows: ['150 经验可触发连锁升级（每次升级回复 18% 生命并再次三选一）', '经验受经验倍率影响'] };
+    return { key, icon: { kind: 'shop', id: info.ic }, color: info.c, title: opt.name || info.t, sub: '满级后的补给选项', badge: opt.tag || '补给', desc: opt.desc,
+      stats: [row('效果', info.e), row('类型', '补给（武器与被动满级后出现）')],
+      sections: [sec('完整效果', [opt.desc, ...info.rows])], note: '补给不会新增武器或被动槽位' };
+  }
+  return null;
+}
+
+
+// ---------- 统一入口：解析 detail key ----------
+function buildDetail(key, ctx = {}) {
+  if (!key || typeof key !== 'string') return null;
+  const c = { ...ctx, save: ctx.save || defaultSave() };
+  if (key === 'daily:summary' || key.startsWith('daily:history:')) return buildDailyDetail(key, c);
+  const i = key.indexOf(':');
+  const head = i < 0 ? key : key.slice(0, i), rest = i < 0 ? '' : key.slice(i + 1);
+  switch (head) {
+    case 'char': return buildCharDetail(rest, c);
+    case 'map': return buildMapDetail(rest, c);
+    case 'mode': return buildModeDetail(rest, c);
+    case 'diff': return buildDifficultyDetail(rest, c);
+    case 'shop': return buildShopDetail(rest, c);
+    case 'weapon': return buildWeaponDetail(rest, c);
+    case 'passive': return buildPassiveDetail(rest, c);
+    case 'rune': return buildRuneDetail(rest, c);
+    case 'enemy': return buildEnemyDetail(rest, c);
+    case 'boss': return buildBossDetail(rest, c);
+    case 'ach': return buildAchDetail(rest, c);
+    case 'mastery': return buildMasteryDetail(rest, c);
+    case 'hud': case 'pause': case 'result': return hudGame(`hud:${rest}`, c);
+    case 'choice': {
+      const opt = c.option || (c.game && c.game.offer ? c.game.offer.options[Number(rest)] : null);
+      return buildChoiceDetail(opt, { ...c, key });
+    }
+    default: return null;
+  }
+}
+
 // ---------- src/art.js ----------
 // 几何幸存者 · Canvas 绘制（纸面 #f2efe6 + 墨线 #20242a + 强调色几何风格）
 // 零外部资源：全部图形、图标、地图地形、粒子由代码绘制。
@@ -9069,12 +7276,15 @@ function paintIcon(canvas, kind, id) {
 
 
 
+
 const el = (id) => document.getElementById(id);
 const ui = {
   app: el('app'), stage: el('stage'), hub: el('hub'), hubTabs: el('hub-tabs'), hubGold: el('hub-gold'), hubBody: el('hub-body'),
-  btnSound: el('btn-sound'), hud: el('hud'), hudChar: el('hud-char'), hudLv: el('hud-lv'), hudXp: el('hud-xp'),
+  btnSound: el('btn-sound'), hud: el('hud'), hudChar: el('hud-char'), hudLv: el('hud-lv'), hudXp: el('hud-xp'), hudBuild: el('hud-build'),
   hudTime: el('hud-time'), hudKills: el('hud-kills'), hudGold: el('hud-gold'), hudNext: el('hud-next'), btnPause: el('btn-pause'),
-  bossBar: el('boss-bar'), bossName: el('boss-name'), bossFill: el('boss-fill'), bossHpText: el('boss-hp-text'),
+  bossBar: el('boss-bar'), bossIco: el('boss-ico'), bossName: el('boss-name'), bossFill: el('boss-fill'), bossHpText: el('boss-hp-text'),
+  detail: el('detail'), detailClose: el('detail-close'), detailIcon: el('detail-icon'), detailSub: el('detail-sub'), detailTitle: el('detail-title'),
+  detailBadge: el('detail-badge'), detailBody: el('detail-body'),
   levelup: el('levelup'), levelupEyebrow: el('levelup-eyebrow'), levelupTitle: el('levelup-title'), levelupSub: el('levelup-sub'),
   levelupOptions: el('levelup-options'), levelupHint: el('levelup-hint'), btnSkip: el('btn-skip'),
   rune: el('rune'), runeSub: el('rune-sub'), runeOptions: el('rune-options'),
@@ -9180,6 +7390,16 @@ let toastTimer = 0;
 let runCount = 0;
 let advCounter = 0;
 const keys = new Set();
+const detailState = { open: false, key: '' };
+const detailPress = createLongPress({ ms: LONG_PRESS_MS, moveLimit: LONG_PRESS_MOVE });
+let detailPressTimer = 0;
+let detailPressTarget = null;
+let detailPressKey = '';
+let detailSuppressClick = false;
+let detailHoverTimer = 0;
+let detailHoverTarget = null;
+let lastHudBuildSig = '';
+let lastBossIco = '';
 
 function todayStr() {
   const d = new Date();
@@ -9427,8 +7647,9 @@ function toastMessage(text, ms = 2000) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => ui.toast.classList.remove('show'), ms);
 }
-function iconTag(kind, id, size = 34) {
-  return `<canvas class="ico" width="${size}" height="${size}" data-icon="${kind}:${id}" aria-hidden="true"></canvas>`;
+function iconTag(kind, id, size = 34, detailKey = '') {
+  const tap = detailKey ? ` data-tap-detail="1" data-detail="${detailKey}"` : '';
+  return `<canvas class="ico" width="${size}" height="${size}" data-icon="${kind}:${id}"${tap} aria-hidden="true"></canvas>`;
 }
 function paintIcons(root) {
   const list = root.querySelectorAll('canvas[data-icon]');
@@ -9495,9 +7716,10 @@ function playHtml() {
     const un = canUse(save, 'char', id);
     const lock = ch.lock ? UNLOCKS[ch.lock] : null;
     const md = masteryInfo(save, id);
-    return `<div class="char-card ${sel.char === id ? 'selected' : ''} ${un ? '' : 'locked'}" role="button" tabindex="0" data-char="${id}" aria-pressed="${sel.char === id}" style="--c:${ch.color}" title="${ch.blurb}">
+    return `<div class="char-card ${sel.char === id ? 'selected' : ''} ${un ? '' : 'locked'}" role="button" tabindex="0" data-char="${id}" data-detail="char:${id}" aria-pressed="${sel.char === id}" style="--c:${ch.color}" title="${ch.blurb}（长按 / 右键查看角色详情）">
       ${un ? `<span class="mastery-badge" title="专精 Lv${md.level}/${MASTERY_MAX} · ${md.title}（伤害/生命 +${(md.level * 1.2).toFixed(0)}%，移速 +${(md.level * 0.5).toFixed(1)}%）">${iconTag('mastery', id, 16)}<em>${md.level}</em></span>` : ''}
-      ${iconTag('char', id, 32)}
+      <i class="info-dot" data-tap-detail="1" data-detail="char:${id}" aria-label="查看${ch.name}详情"></i>
+      ${iconTag('char', id, 32, `char:${id}`)}
       <b class="char-name">${ch.name}</b>
       ${un
         ? `<span class="char-sub">${wd.name}</span><span class="char-sub innate">${ch.innateLabel}</span><span class="char-mastery">专精 Lv${md.level} · ${md.title}</span>`
@@ -9510,20 +7732,20 @@ function playHtml() {
     const un = canUse(save, 'map', id);
     const on = isDaily ? dm === id : sel.map === id;
     const lock = m.lock ? UNLOCKS[m.lock] : null;
-    return `<button class="pick-chip ${on ? 'on' : ''} ${un ? '' : 'locked'}" type="button" data-map="${id}" title="${m.desc}">${m.name}${un ? '' : `<span class="lk">${lock.price}◎</span>`}</button>`;
+    return `<button class="pick-chip ${on ? 'on' : ''} ${un ? '' : 'locked'}" type="button" data-map="${id}" data-detail="map:${id}" title="${m.desc}">${m.name}${un ? '' : `<span class="lk">${lock.price}◎</span>`}<i class="info-dot chip-dot" data-tap-detail="1" data-detail="map:${id}" aria-label="查看${m.name}详情"></i></button>`;
   }).join('');
 
   const modeChips = MODE_IDS.map((id) => {
     const m = MODES[id];
     const un = canUse(save, 'mode', id);
-    return `<button class="pick-chip ${sel.mode === id ? 'on' : ''} ${un ? '' : 'locked'}" type="button" data-mode="${id}" title="${m.desc}">${m.name} ${m.label}${un ? '' : '<span class="lk">未解锁</span>'}</button>`;
+    return `<button class="pick-chip ${sel.mode === id ? 'on' : ''} ${un ? '' : 'locked'}" type="button" data-mode="${id}" data-detail="mode:${id}" title="${m.desc}">${m.name} ${m.label}${un ? '' : '<span class="lk">未解锁</span>'}<i class="info-dot chip-dot" data-tap-detail="1" data-detail="mode:${id}" aria-label="查看${m.name}详情"></i></button>`;
   }).join('');
 
   const diffChips = DIFF_IDS.map((id) => {
     const d = DIFFICULTIES[id];
     const un = canUse(save, 'diff', id);
     const on = isDaily ? id === 'normal' : sel.difficulty === id;
-    return `<button class="pick-chip ${on ? 'on' : ''} ${un ? '' : 'locked'} ${isDaily && id !== 'normal' ? 'dim' : ''}" type="button" data-diff="${id}" title="${d.desc}">${d.name}${un ? '' : '<span class="lk">未解锁</span>'}</button>`;
+    return `<button class="pick-chip ${on ? 'on' : ''} ${un ? '' : 'locked'} ${isDaily && id !== 'normal' ? 'dim' : ''}" type="button" data-diff="${id}" data-detail="diff:${id}" title="${d.desc}">${d.name}${un ? '' : '<span class="lk">未解锁</span>'}<i class="info-dot chip-dot" data-tap-detail="1" data-detail="diff:${id}" aria-label="查看${d.name}详情"></i></button>`;
   }).join('');
 
   let summary;
@@ -9567,9 +7789,9 @@ function shopHtml() {
     const maxed = lv >= d.maxLevel;
     const cost = maxed ? 0 : shopCost(d, lv);
     const afford = save.gold >= cost;
-    return `<div class="shop-card ${maxed ? 'maxed' : ''}" data-id="${id}" style="--c:${d.color}">
-      ${iconTag('shop', id, 32)}
-      <div class="shop-info">
+    return `<div class="shop-card ${maxed ? 'maxed' : ''}" data-id="${id}" data-detail="shop:${id}" style="--c:${d.color}" title="长按 / 右键查看每级效果、满级效果与价格">
+      ${iconTag('shop', id, 32, `shop:${id}`)}
+      <div class="shop-info" data-tap-detail="1" data-detail="shop:${id}">
         <div class="shop-top"><b>${d.name}</b><span class="pips" title="等级 ${lv}/${d.maxLevel}">${pipsHtml(lv, d.maxLevel, d.color)}</span></div>
         <p>${d.desc}</p>
       </div>
@@ -9594,7 +7816,7 @@ function codexData() {
       const l0 = d.levels[0];
       const l6 = d.levels[5];
       return {
-        icon: `weapon:${id}`, name: d.name, badge: got ? '已收录' : '未获得', cls: got ? 'seen' : '',
+        icon: `weapon:${id}`, detailKey: `weapon:${id}`, name: d.name, badge: got ? '已收录' : '未获得', cls: got ? 'seen' : '',
         desc: d.desc,
         meta: `Lv1 伤害 ${l0.dmg} → Lv6 伤害 ${l6.dmg} · 进化「${d.evoName}」（需${PASSIVES[d.evoPassive].name} Lv5）：${d.evoDesc}`,
       };
@@ -9605,7 +7827,7 @@ function codexData() {
       const d = PASSIVES[id];
       const got = seen.passives.includes(id);
       const users = WEAPON_IDS.filter((wid) => WEAPONS[wid].evoPassive === id).map((wid) => `${WEAPONS[wid].name}→${WEAPONS[wid].evoName}`);
-      return { icon: `passive:${id}`, name: d.name, badge: got ? '已收录' : '未获得', cls: got ? 'seen' : '', desc: d.desc, meta: users.length ? `可触发进化：${users.join('、')}` : '通用生存被动（不绑定进化）' };
+      return { icon: `passive:${id}`, detailKey: `passive:${id}`, name: d.name, badge: got ? '已收录' : '未获得', cls: got ? 'seen' : '', desc: d.desc, meta: users.length ? `可触发进化：${users.join('、')}` : '通用生存被动（不绑定进化）' };
     });
   }
   if (codexTab === 'enemies') {
@@ -9614,7 +7836,7 @@ function codexData() {
       const isBoss = String(d.id).startsWith('boss_');
       const hpTxt = d.id === 'elite' ? `生命 ×${d.hp}（随时间成长）` : isBoss ? `基础生命 ${d.hp}（每只 +34%，随序号成长）` : `生命 ${d.hp}`;
       return {
-        icon: `enemy:${d.id}`, name: d.name, badge: got ? '已遭遇' : '未遭遇', cls: got ? 'seen' : '', desc: d.desc,
+        icon: `enemy:${d.id}`, detailKey: `enemy:${d.id}`, name: d.name, badge: got ? '已遭遇' : '未遭遇', cls: got ? 'seen' : '', desc: d.desc,
         meta: `${hpTxt} · 速度 ${d.spd} · 接触伤害 ${d.dmg}${isBoss && d.pattern ? ` · 弹幕主题：${d.pattern}` : ''}`,
       };
     });
@@ -9626,7 +7848,7 @@ function codexData() {
       const lock = c.lock ? UNLOCKS[c.lock] : null;
       const md = masteryInfo(save, id);
       return {
-        icon: `char:${id}`, name: `${c.name} · ${c.title}`, badge: un ? '已解锁' : '未解锁', cls: un ? 'owned' : '',
+        icon: `char:${id}`, detailKey: `char:${id}`, name: `${c.name} · ${c.title}`, badge: un ? '已解锁' : '未解锁', cls: un ? 'owned' : '',
         desc: c.blurb,
         meta: `初始武器 ${WEAPONS[c.weapon].name} · 天赋 ${c.innateLabel} · 专精 Lv${md.level}/${MASTERY_MAX}（${md.title}：伤害/生命 +${(md.level * 1.2).toFixed(0)}%，移速 +${(md.level * 0.5).toFixed(1)}%）${un ? '' : ` · ${lock.price}◎ 或${lock.milestone}解锁`}`,
       };
@@ -9638,7 +7860,7 @@ function codexData() {
       const un = canUse(save, 'map', id);
       const lock = m.lock ? UNLOCKS[m.lock] : null;
       return {
-        icon: `map:${id}`, name: m.name, badge: un ? '已解锁' : '未解锁', cls: un ? 'owned' : '',
+        icon: `map:${id}`, detailKey: `map:${id}`, name: m.name, badge: un ? '已解锁' : '未解锁', cls: un ? 'owned' : '',
         desc: m.desc, meta: un ? '已可出征' : `${lock.price}◎ 或${lock.milestone}解锁`,
       };
     });
@@ -9646,7 +7868,7 @@ function codexData() {
   return RUNE_IDS.map((id) => {
     const d = RUNES[id];
     const got = seen.runes.includes(id);
-    return { icon: `rune:${id}`, name: d.name, badge: got ? '已收录' : '未获得', cls: got ? 'seen' : '', desc: d.desc, meta: '每 2 分钟 Boss 战后三选一，每局每种限一次' };
+    return { icon: `rune:${id}`, detailKey: `rune:${id}`, name: d.name, badge: got ? '已收录' : '未获得', cls: got ? 'seen' : '', desc: d.desc, meta: '每 2 分钟 Boss 战后三选一，每局每种限一次' };
   });
 }
 
@@ -9654,7 +7876,7 @@ function codexHtml() {
   const data = codexData();
   const got = data.filter((d) => d.cls).length;
   const tabs = CODEX_TABS.map(([id, name]) => `<button class="pick-chip ${codexTab === id ? 'on' : ''}" type="button" data-codex="${id}">${name}</button>`).join('');
-  const cards = data.map((d) => `<div class="codex-card ${d.cls ? '' : 'unseen'}">
+  const cards = data.map((d) => `<div class="codex-card ${d.cls ? '' : 'unseen'}" data-detail="${d.detailKey}" data-tap-detail="1" title="点击查看完整数值与说明">
       ${iconTag(d.icon.split(':')[0], d.icon.split(':')[1], 34)}
       <div class="codex-info">
         <div class="codex-name">${d.name}<span class="tag-badge ${d.cls}">${d.badge}</span></div>
@@ -9675,7 +7897,7 @@ function achHtml() {
     const got = !!save.achievements[a.id];
     const p = a.prog(save);
     const pct = got ? 100 : Math.max(0, Math.min(100, Math.round((p[0] / p[1]) * 100)));
-    return `<div class="ach-card ${got ? 'done' : ''}" data-ach="${a.id}">
+    return `<div class="ach-card ${got ? 'done' : ''}" data-ach="${a.id}" data-detail="ach:${a.id}" data-tap-detail="1" title="点击查看达成条件与进度">
       ${iconTag('ach', a.id, 32)}
       <div class="ach-info">
         <div class="ach-name">${a.name}<span class="ach-reward">+${a.reward}◎</span></div>
@@ -9696,7 +7918,7 @@ function growthHtml() {
     const c = CHARS[id];
     const md = masteryInfo(save, id);
     const un = canUse(save, 'char', id);
-    return `<div class="mastery-card ${un ? '' : 'locked'}" data-mastery="${id}" style="--c:${c.color}">
+    return `<div class="mastery-card ${un ? '' : 'locked'}" data-mastery="${id}" data-detail="mastery:${id}" data-tap-detail="1" style="--c:${c.color}" title="点击查看专精等级、加成与称号">
       <div class="mastery-ico">${iconTag('mastery', id, 30)}</div>
       <div class="mastery-info">
         <div class="mastery-top"><b>${c.name}</b><span class="mastery-title">${md.title}</span><span class="mastery-lv">Lv ${md.level}/${MASTERY_MAX}</span></div>
@@ -9707,7 +7929,7 @@ function growthHtml() {
   }).join('');
   const hist = Array.isArray(save.dailyHistory) ? save.dailyHistory : [];
   const rows = hist.length
-    ? hist.map((h) => `<div class="daily-row ${h.won ? 'won' : ''}" data-day="${h.date}"><b>${h.date.slice(5)}</b><span>${fmtTime(h.bestTime)}</span><span>${numFmt(h.bestKills)} 杀</span><span>${h.runs} 次</span><em>${h.won ? '通关' : '已参与'}</em></div>`).join('')
+    ? hist.map((h) => `<div class="daily-row ${h.won ? 'won' : ''}" data-day="${h.date}" data-detail="daily:history:${h.date}" data-tap-detail="1" title="点击查看当日纪录详情"><b>${h.date.slice(5)}</b><span>${fmtTime(h.bestTime)}</span><span>${numFmt(h.bestKills)} 杀</span><span>${h.runs} 次</span><em>${h.won ? '通关' : '已参与'}</em></div>`).join('')
     : '<p class="fine">还没有每日挑战纪录：在「作战」页选择「每日挑战」开始第一天。</p>';
   const titles = Array.isArray(save.titles) && save.titles.length ? save.titles.map((t) => `<span class="title-chip">${t}</span>`).join('') : '<span class="fine">尚未获得称号</span>';
   return `<div class="growth-wrap">
@@ -9716,7 +7938,7 @@ function growthHtml() {
     </div>
     <div class="mastery-grid">${mCards}</div>
     <div class="daily-record">
-      <div class="daily-head">
+      <div class="daily-head" data-detail="daily:summary" data-tap-detail="1" title="点击查看每日挑战规则与连续纪录">
         <b>每日挑战本地纪录</b>
         <span class="daily-streak">连续参与 <b>${save.dailyStreak || 0}</b> 天 · 最长 <b>${save.dailyBestStreak || 0}</b> 天 · 累计 ${save.dailyTotal || 0} 次</span>
         <span class="daily-title">当前称号：${save.title || '暂无'}</span>
@@ -9970,6 +8192,7 @@ ui.btnGuideNext.addEventListener('click', guideNext);
 ui.btnGuideSkip.addEventListener('click', guideFinish);
 
 function startRun(override) {
+  closeDetail();
   const cfg = Object.assign({ char: sel.char, map: sel.map, mode: sel.mode, difficulty: sel.difficulty }, override || {});
   if (!canUse(save, 'char', cfg.char)) {
     toastMessage('角色未解锁');
@@ -10022,6 +8245,7 @@ function startRun(override) {
 
 // 从 localStorage 快照恢复上次对局：进入战斗并停在暂停面板，由玩家继续
 function continueRun() {
+  closeDetail();
   if (!runSnap) {
     toastMessage('没有可继续的对局');
     return false;
@@ -10351,8 +8575,9 @@ function choiceCardHtml(opt, i) {
   else if (opt.kind === 'passive') pips = pipsHtml(opt.level, MAX_PASSIVE_LEVEL, opt.color, opt.evolve ? ' ✦' : '');
   const tag = opt.tag || (opt.kind === 'rune' ? '符文' : '强化');
   const hint = opt.passiveHint !== undefined ? opt.passiveHint : (opt.kind === 'rune' ? '每局每种限一次 · 立刻生效' : '');
-  return `<button class="opt-card ${opt.evolve ? 'evo' : ''} ${isFiller ? 'filler' : ''}" type="button" data-choice="${i}" style="--c:${opt.color || PAL.ink}">
+  return `<button class="opt-card ${opt.evolve ? 'evo' : ''} ${isFiller ? 'filler' : ''}" type="button" data-choice="${i}" data-detail="choice:${i}" style="--c:${opt.color || PAL.ink}" title="长按 / 右键查看完整数值对比">
     <span class="opt-key">${i + 1}</span>
+    <span class="opt-info" data-tap-detail="1" data-detail="choice:${i}" role="button" aria-label="查看${opt.name}详情">详情</span>
     <div class="opt-top">
       ${iconTag(iconKind, iconId, 32)}
       <div class="opt-title-wrap">
@@ -10460,24 +8685,24 @@ function pauseTabContent(g) {
       items = WEAPON_IDS.map((id) => {
         const d = WEAPONS[id];
         const got = save.seen.weapons.includes(id);
-        return `<div class="p-card ${got ? '' : 'dim'}">${iconTag('weapon', id, 26)}<div><b>${d.name}</b> <span class="p-badge">${got ? '已收录' : '未获得'}</span><p>${d.desc}</p><em>进化「${d.evoName}」：需 ${d.name} Lv6 + 被动「${PASSIVES[d.evoPassive].name}」Lv5</em></div></div>`;
+        return `<div class="p-card ${got ? '' : 'dim'}" data-detail="weapon:${id}" data-tap-detail="1" title="点击查看完整数值与进化">${iconTag('weapon', id, 26)}<div><b>${d.name}</b> <span class="p-badge">${got ? '已收录' : '未获得'}</span><p>${d.desc}</p><em>进化「${d.evoName}」：需 ${d.name} Lv6 + 被动「${PASSIVES[d.evoPassive].name}」Lv5</em></div></div>`;
       }).join('');
     } else if (pauseTab === 'passives') {
       items = PASSIVE_IDS.map((id) => {
         const d = PASSIVES[id];
         const got = save.seen.passives.includes(id);
-        return `<div class="p-card ${got ? '' : 'dim'}">${iconTag('passive', id, 26)}<div><b>${d.name}</b> <span class="p-badge">${got ? '已收录' : '未获得'}</span><p>${d.desc}</p></div></div>`;
+        return `<div class="p-card ${got ? '' : 'dim'}" data-detail="passive:${id}" data-tap-detail="1" title="点击查看每级效果">${iconTag('passive', id, 26)}<div><b>${d.name}</b> <span class="p-badge">${got ? '已收录' : '未获得'}</span><p>${d.desc}</p></div></div>`;
       }).join('');
     } else if (pauseTab === 'runes') {
       items = RUNE_IDS.map((id) => {
         const d = RUNES[id];
         const got = save.seen.runes.includes(id);
-        return `<div class="p-card ${got ? '' : 'dim'}">${iconTag('rune', id, 26)}<div><b>${d.name}</b> <span class="p-badge">${got ? '已收录' : '未获得'}</span><p>${d.desc}</p></div></div>`;
+        return `<div class="p-card ${got ? '' : 'dim'}" data-detail="rune:${id}" data-tap-detail="1" title="点击查看符文效果">${iconTag('rune', id, 26)}<div><b>${d.name}</b> <span class="p-badge">${got ? '已收录' : '未获得'}</span><p>${d.desc}</p></div></div>`;
       }).join('');
     } else {
       items = CODEX_ENEMIES.map((d) => {
         const got = save.seen.enemies.includes(d.id);
-        return `<div class="p-card ${got ? '' : 'dim'}">${iconTag('enemy', d.id, 26)}<div><b>${d.name}</b> <span class="p-badge">${got ? '已遭遇' : '未遭遇'}</span><p>${d.desc}</p></div></div>`;
+        return `<div class="p-card ${got ? '' : 'dim'}" data-detail="enemy:${d.id}" data-tap-detail="1" title="点击查看敌人目标与数值">${iconTag('enemy', d.id, 26)}<div><b>${d.name}</b> <span class="p-badge">${got ? '已遭遇' : '未遭遇'}</span><p>${d.desc}</p></div></div>`;
       }).join('');
     }
     return `<p class="sub">暂停中查看图鉴（对局保持冻结）· 点击上方标签返回「当前构筑」</p><div class="p-list">${items}</div>`;
@@ -10487,17 +8712,17 @@ function pauseTabContent(g) {
       const got = !!save.achievements[a.id];
       const p = a.prog(save);
       const pct = got ? 100 : Math.max(0, Math.min(100, Math.round((p[0] / p[1]) * 100)));
-      return `<div class="p-card ${got ? 'done' : 'dim'}">${iconTag('ach', a.id, 26)}<div><b>${a.name}</b> <span class="p-badge">${got ? '已达成' : achievementProgress(save, a)}</span><p>${a.desc}（+${a.reward}◎）</p><div class="bar"><i style="width:${pct}%"></i></div></div></div>`;
+      return `<div class="p-card ${got ? 'done' : 'dim'}" data-detail="ach:${a.id}" data-tap-detail="1" title="点击查看成就详情">${iconTag('ach', a.id, 26)}<div><b>${a.name}</b> <span class="p-badge">${got ? '已达成' : achievementProgress(save, a)}</span><p>${a.desc}（+${a.reward}◎）</p><div class="bar"><i style="width:${pct}%"></i></div></div></div>`;
     }).join('');
     return `<p class="sub">暂停中查看成就（${ACHIEVEMENTS.filter((a) => save.achievements[a.id]).length}/${ACHIEVEMENTS.length} 已达成，对局保持冻结）</p><div class="p-list">${cards}</div>`;
   }
   const p = g.player;
   const wItems = g.weapons.map((w) => {
     const d = WEAPONS[w.id];
-    return `<span class="build-item ${w.evolved ? 'evolved' : ''}" style="--c:${d.color}">${iconTag('weapon', w.id, 18)}${w.evolved ? d.evoName : d.name} <em>Lv${w.level}${w.evolved ? ' · 进化' : ''}</em></span>`;
+    return `<span class="build-item ${w.evolved ? 'evolved' : ''}" style="--c:${d.color}" data-detail="hud:weapon:${w.id}" data-tap-detail="1" title="点击查看武器当前 / 下一级效果">${iconTag('weapon', w.id, 18)}${w.evolved ? d.evoName : d.name} <em>Lv${w.level}${w.evolved ? ' · 进化' : ''}</em></span>`;
   }).join('') || '<span class="fine">暂无武器</span>';
-  const pItems = g.passives.map((ps) => `<span class="build-item">${iconTag('passive', ps.id, 18)}${PASSIVES[ps.id].name} <em>Lv${ps.level}</em></span>`).join('') || '<span class="fine">暂无被动</span>';
-  const rItems = g.runes.map((id) => `<span class="build-item rune">${iconTag('rune', id, 18)}${RUNES[id].name}</span>`).join('') || '<span class="fine">暂无符文</span>';
+  const pItems = g.passives.map((ps) => `<span class="build-item" data-detail="hud:passive:${ps.id}" data-tap-detail="1" title="点击查看被动当前 / 下一级效果">${iconTag('passive', ps.id, 18)}${PASSIVES[ps.id].name} <em>Lv${ps.level}</em></span>`).join('') || '<span class="fine">暂无被动</span>';
+  const rItems = g.runes.map((id) => `<span class="build-item rune" data-detail="hud:rune:${id}" data-tap-detail="1" title="点击查看符文效果">${iconTag('rune', id, 18)}${RUNES[id].name}</span>`).join('') || '<span class="fine">暂无符文</span>';
   const evoItems = g.weapons.map((w) => {
     const d = WEAPONS[w.id];
     const st = evolutionStatus(g, w);
@@ -10514,7 +8739,7 @@ function pauseTabContent(g) {
     ['暴击', `${Math.round(ps.crit * 100)}%/${ps.critMul.toFixed(2)}`], ['护甲', `${Math.round(ps.armor * 100)}%`],
     ['闪避', `${Math.round((ps.dodge || 0) * 100)}%`], ['回复', `${ps.regen.toFixed(2)}/s`],
     ['移速', `${Math.round(ps.speed)}`], ['复活', p.reviveLeft > 0 ? `可用（${Math.round(ps.reviveHeal * 100)}%）` : '无'],
-  ].map(([k, v]) => `<span class="stat-chip"><b>${k}</b>${v}</span>`).join('');
+  ].map(([k, v]) => `<span class="stat-chip" data-detail="hud:buff" data-tap-detail="1" title="点击查看当前增益总览"><b>${k}</b>${v}</span>`).join('');
   const modeLine = `${MODES[g.mode].name} · ${DIFFICULTIES[g.difficulty].name} · ${MAPS[g.map].name}${g.mode === 'daily' ? ` · ${g.dailyDate}` : ''}`;
   return `<p class="sub">${modeLine} · 续玩快照已自动保存 · 按 Esc / P 继续</p>
     <div class="build-row">
@@ -10544,6 +8769,7 @@ ui.pauseBody.addEventListener('click', (e) => {
 });
 
 function pauseToHub() {
+  closeDetail();
   if (!game || game.screen !== 'playing') return false;
   saveRunSnapshotNow();
   game = null;
@@ -10630,10 +8856,10 @@ function renderResult(res, sum) {
   ui.resultStats.innerHTML = cells.map(([k, v, sub]) => `<div class="rs"><span>${k}</span><b>${v}</b><i>${sub}</i></div>`).join('');
   const wChips = res.weapons.map((w) => {
     const d = WEAPONS[w.id];
-    return `<span class="rb-chip ${w.evolved ? 'evo' : ''}" style="--c:${d.color}">${w.evolved ? d.evoName + ' ✦' : d.name + ' Lv' + w.level}</span>`;
+    return `<span class="rb-chip ${w.evolved ? 'evo' : ''}" style="--c:${d.color}" data-detail="hud:weapon:${w.id}" data-tap-detail="1" title="点击查看武器详情">${w.evolved ? d.evoName + ' ✦' : d.name + ' Lv' + w.level}</span>`;
   }).join('') || '<span class="rb-chip">无武器</span>';
-  const pChips = res.passives.map((ps) => `<span class="rb-chip passive">${PASSIVES[ps.id] ? PASSIVES[ps.id].name : ps.id} Lv${ps.level}</span>`).join('') || '<span class="rb-chip passive">无被动</span>';
-  const rChips = res.runes.map((id) => `<span class="rb-chip rune">${RUNES[id] ? RUNES[id].name : id}</span>`).join('') || '<span class="rb-chip rune">无符文</span>';
+  const pChips = res.passives.map((ps) => `<span class="rb-chip passive" data-detail="hud:passive:${ps.id}" data-tap-detail="1" title="点击查看被动详情">${PASSIVES[ps.id] ? PASSIVES[ps.id].name : ps.id} Lv${ps.level}</span>`).join('') || '<span class="rb-chip passive">无被动</span>';
+  const rChips = res.runes.map((id) => `<span class="rb-chip rune" data-detail="hud:rune:${id}" data-tap-detail="1" title="点击查看符文详情">${RUNES[id] ? RUNES[id].name : id}</span>`).join('') || '<span class="rb-chip rune">无符文</span>';
   ui.resultBuild.innerHTML = `<span class="rb-label">本局构筑</span><div class="rb-row"><b>武器</b>${wChips}<i>进化 ${res.evolutions}</i></div><div class="rb-row"><b>被动</b>${pChips}</div><div class="rb-row"><b>符文</b>${rChips}</div>`;
   const build = res.weapons.map((w) => `${w.evolved ? WEAPONS[w.id].evoName : WEAPONS[w.id].name} ${w.evolved ? '✦' : 'Lv' + w.level}`).join('、');
   let detail = `构筑：${build || '无'}`;
@@ -10665,6 +8891,7 @@ ui.btnToShop.addEventListener('click', () => finishToHub('shop'));
 ui.btnToHub.addEventListener('click', () => finishToHub('play'));
 
 function finishToHub(tab) {
+  closeDetail();
   game = null;
   current = null;
   fx = null;
@@ -10684,8 +8911,217 @@ function finishToHub(tab) {
 }
 
 // =====================================================================
+// 统一详情卡（长按 450ms / 点击 / 右键 / 悬停；点空白 / × / Esc 关闭）
+// =====================================================================
+function detailEsc(s) {
+  return String(s === undefined || s === null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function renderDetail(d) {
+  paintIcon(ui.detailIcon, d.icon.kind, d.icon.id);
+  ui.detailSub.textContent = d.sub || '';
+  ui.detailTitle.textContent = d.title || '';
+  ui.detailBadge.textContent = d.badge || '';
+  ui.detailBadge.hidden = !d.badge;
+  ui.detail.style.setProperty('--dc', d.color || 'var(--ink)');
+  let html = d.desc ? `<p class="dt-desc">${detailEsc(d.desc)}</p>` : '';
+  if (d.stats && d.stats.length) {
+    html += `<div class="dt-stats">${d.stats.map(([k, v]) => `<div class="dt-stat"><span>${detailEsc(k)}</span><b>${detailEsc(v)}</b></div>`).join('')}</div>`;
+  }
+  for (const sec of d.sections || []) {
+    html += `<section class="dt-sec"><h3>${detailEsc(sec.title)}</h3>`;
+    for (const r of sec.rows || []) {
+      if (Array.isArray(r)) html += `<div class="dt-kv"><span>${detailEsc(r[0])}</span><b>${detailEsc(r[1])}</b></div>`;
+      else html += `<p class="dt-line">${detailEsc(r)}</p>`;
+    }
+    html += '</section>';
+  }
+  if (d.note) html += `<p class="dt-note">${detailEsc(d.note)}</p>`;
+  ui.detailBody.innerHTML = html;
+  ui.detailBody.scrollTop = 0;
+  ui.detail.dataset.key = d.key || '';
+  ui.detail.dataset.kind = String(d.key || '').split(':')[0];
+}
+
+function clearDetailHover() {
+  clearTimeout(detailHoverTimer);
+  detailHoverTimer = 0;
+  detailHoverTarget = null;
+}
+function cancelDetailPress() {
+  clearTimeout(detailPressTimer);
+  detailPressTimer = 0;
+  detailPressTarget = null;
+  detailPressKey = '';
+  detailPress.cancel();
+}
+function openDetail(key, anchor) {
+  if (!key) return false;
+  let ctx = { save, game, date: todayStr() };
+  let d;
+  if (String(key).startsWith('choice:') && game && game.offer) {
+    const i = Number(String(key).slice(7));
+    d = buildDetail(key, { ...ctx, option: game.offer.options[i] });
+  } else {
+    d = buildDetail(key, ctx);
+  }
+  if (!d) return false;
+  if (game && game.screen === 'playing' && openModal === '') resetStick();
+  detailState.open = true;
+  detailState.key = key;
+  renderDetail(d);
+  ui.detail.hidden = false;
+  ui.detail.setAttribute('aria-hidden', 'false');
+  if (anchor && anchor.scrollIntoView) { /* 不滚动背景，保持布局稳定 */ }
+  sfx.play('pick');
+  return true;
+}
+function closeDetail() {
+  if (!detailState.open) return false;
+  detailState.open = false;
+  detailState.key = '';
+  ui.detail.hidden = true;
+  ui.detail.setAttribute('aria-hidden', 'true');
+  if (game && game.screen === 'playing' && openModal === '') {
+    acc = 0;
+    lastTs = 0;
+  }
+  return true;
+}
+ui.detailClose.addEventListener('click', (e) => {
+  e.preventDefault();
+  closeDetail();
+});
+ui.detail.addEventListener('click', (e) => {
+  if (e.target.closest('.detail-card')) return;
+  e.preventDefault();
+  closeDetail();
+});
+
+// 长按（触屏 / 鼠标左键 450ms，移动 > 8px 取消）与右键打开详情
+document.addEventListener('pointerdown', (e) => {
+  clearDetailHover();
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  if (detailState.open) return;
+  const t = e.target && e.target.closest ? e.target.closest('[data-detail]') : null;
+  if (!t) return;
+  detailPressTarget = t;
+  detailPressKey = t.dataset.detail || '';
+  if (!detailPress.start(e.pointerId, e.clientX, e.clientY, performance.now())) {
+    detailPressTarget = null;
+    detailPressKey = '';
+    return;
+  }
+  clearTimeout(detailPressTimer);
+  detailPressTimer = setTimeout(() => {
+    detailPressTimer = 0;
+    if (detailState.open || !detailPressTarget) return;
+    if (detailPress.tick(performance.now())) {
+      const key = detailPressKey;
+      detailPressTarget = null;
+      detailSuppressClick = true;
+      if (key) openDetail(key);
+      setTimeout(() => { detailSuppressClick = false; }, 650);
+    }
+  }, LONG_PRESS_MS);
+}, true);
+document.addEventListener('pointermove', (e) => {
+  if (detailPress.pointerId === null) return;
+  if (detailHoverTimer) clearDetailHover();
+  if (detailPress.move(e.pointerId, e.clientX, e.clientY) === 'cancelled') {
+    clearTimeout(detailPressTimer);
+    detailPressTimer = 0;
+    detailPressTarget = null;
+    detailPressKey = '';
+  }
+}, true);
+function finishDetailPress(e) {
+  clearTimeout(detailPressTimer);
+  detailPressTimer = 0;
+  const r = detailPress.end(e ? e.pointerId : undefined);
+  detailPressTarget = null;
+  detailPressKey = '';
+  if (r.fired || r.cancelled) {
+    detailSuppressClick = true;
+    setTimeout(() => { detailSuppressClick = false; }, 650);
+  }
+}
+document.addEventListener('pointerup', finishDetailPress, true);
+document.addEventListener('pointercancel', finishDetailPress, true);
+document.addEventListener('click', (e) => {
+  if (detailSuppressClick) {
+    detailSuppressClick = false;
+    e.preventDefault();
+    e.stopPropagation();
+    return;
+  }
+  const t = e.target && e.target.closest ? e.target.closest('[data-tap-detail]') : null;
+  if (!t || !t.dataset.detail) return;
+  e.preventDefault();
+  e.stopPropagation();
+  clearDetailHover();
+  cancelDetailPress();
+  openDetail(t.dataset.detail, t);
+}, true);
+document.addEventListener('contextmenu', (e) => {
+  const t = e.target && e.target.closest ? e.target.closest('[data-detail]') : null;
+  if (!t) return;
+  e.preventDefault();
+  if (detailState.open) return;
+  clearDetailHover();
+  cancelDetailPress();
+  detailSuppressClick = false;
+  openDetail(t.dataset.detail, t);
+});
+document.addEventListener('pointerover', (e) => {
+  if (e.pointerType !== 'mouse' || detailState.open || detailPress.pointerId !== null) return;
+  const t = e.target && e.target.closest ? e.target.closest('[data-detail]') : null;
+  if (!t) {
+    clearDetailHover();
+    return;
+  }
+  if (t === detailHoverTarget && detailHoverTimer) return;
+  clearDetailHover();
+  detailHoverTarget = t;
+  detailHoverTimer = setTimeout(() => {
+    detailHoverTimer = 0;
+    const el2 = detailHoverTarget;
+    detailHoverTarget = null;
+    if (!el2 || detailState.open || detailPress.pointerId !== null || !el2.isConnected) return;
+    try {
+      if (!el2.matches(':hover')) return;
+    } catch {
+      /* 环境不支持 :hover 时直接使用 */
+    }
+    openDetail(el2.dataset.detail, el2);
+  }, 1000);
+});
+document.addEventListener('pointerout', (e) => {
+  if (e.pointerType !== 'mouse') return;
+  if (detailHoverTimer) clearDetailHover();
+});
+
+// =====================================================================
 // HUD 更新
 // =====================================================================
+function hudBuildHtml(g) {
+  const items = [];
+  for (const w of g.weapons) {
+    items.push({ detail: `hud:weapon:${w.id}`, icon: ['weapon', w.id], label: `${w.evolved ? WEAPONS[w.id].evoName : WEAPONS[w.id].name} Lv${w.level}${w.evolved ? ' 进化' : ''}`, cls: w.evolved ? 'evo' : 'wpn' });
+  }
+  for (const ps of g.passives) {
+    items.push({ detail: `hud:passive:${ps.id}`, icon: ['passive', ps.id], label: `${PASSIVES[ps.id].name} Lv${ps.level}`, cls: 'pas' });
+  }
+  for (const id of g.runes) {
+    items.push({ detail: `hud:rune:${id}`, icon: ['rune', id], label: RUNES[id].name, cls: 'rne' });
+  }
+  const maxIcons = 10;
+  const shown = items.slice(0, maxIcons);
+  let html = shown.map((it) => `<button class="hud-ico ${it.cls}" type="button" data-detail="${it.detail}" data-tap-detail="1" title="${it.label}" aria-label="${it.label}">${iconTag(it.icon[0], it.icon[1], 16)}</button>`).join('');
+  if (items.length > maxIcons) html += `<button class="hud-ico more" type="button" data-detail="hud:buff" data-tap-detail="1" title="还有 ${items.length - maxIcons} 项，点击查看增益总览">+${items.length - maxIcons}</button>`;
+  html += `<button class="hud-ico buff" type="button" data-detail="hud:buff" data-tap-detail="1" title="增益总览" aria-label="增益总览">${iconTag('mastery', g.char, 16)}</button>`;
+  return html;
+}
 function updateHud() {
   if (!game || ui.hud.hidden) return;
   const g = game;
@@ -10700,17 +9136,29 @@ function updateHud() {
   ui.hudTime.textContent = g.duration === Infinity ? `${fmtTime(g.time)} ∞` : `${fmtTime(g.time)} / ${fmtTime(g.duration)}`;
   ui.hudKills.textContent = `击杀 ${numFmt(g.kills)}`;
   ui.hudGold.textContent = `◎ ${numFmt(g.goldRun)}`;
+  const buildSig = `${g.char}|${g.weapons.map((w) => `${w.id}:${w.level}:${w.evolved ? 1 : 0}`).join(',')}|${g.passives.map((p) => `${p.id}:${p.level}`).join(',')}|${g.runes.join(',')}`;
+  if (buildSig !== lastHudBuildSig) {
+    lastHudBuildSig = buildSig;
+    ui.hudBuild.innerHTML = hudBuildHtml(g);
+    paintIcons(ui.hudBuild);
+  }
   const nw = Math.max(0, g.nextWave - g.time);
   const nb = Math.max(0, g.nextBoss - g.time);
   ui.hudNext.textContent = nb <= 15 ? `Boss ${fmtTime(nb)}` : `精英 ${fmtTime(nw)} · Boss ${fmtTime(nb)}`;
   if (g.boss && !g.boss.dead) {
     ui.bossBar.hidden = false;
     ui.bossName.textContent = g.boss.name;
+    const bossIcoKey = `boss_${((g.boss.bossIdx % 7) + 7) % 7}`;
+    if (bossIcoKey !== lastBossIco) {
+      lastBossIco = bossIcoKey;
+      paintIcon(ui.bossIco, 'enemy', bossIcoKey);
+    }
     const frac = Math.max(0, Math.min(1, g.boss.hp / g.boss.maxHp));
     ui.bossFill.style.width = `${(frac * 100).toFixed(1)}%`;
     ui.bossHpText.textContent = `${Math.ceil(g.boss.hp)} / ${Math.ceil(g.boss.maxHp)}`;
   } else if (!ui.bossBar.hidden) {
     ui.bossBar.hidden = true;
+    lastBossIco = '';
   }
 }
 
@@ -10785,6 +9233,13 @@ function applyInput() {
 
 window.addEventListener('keydown', (e) => {
   const code = e.code;
+  if (detailState.open) {
+    if (code === 'Escape') {
+      closeDetail();
+      e.preventDefault();
+    }
+    return;
+  }
   if (game && openModal === '') {
     if (code === 'Escape' || code === 'KeyP') {
       togglePause();
@@ -10842,6 +9297,8 @@ window.addEventListener('keyup', (e) => {
 window.addEventListener('blur', () => {
   keys.clear();
   pointerUp();
+  cancelDetailPress();
+  clearDetailHover();
 });
 window.addEventListener('pointerdown', () => sfx.unlock(), { passive: true });
 document.addEventListener('visibilitychange', () => {
@@ -10877,7 +9334,7 @@ function frame(ts) {
   bgm.setMode(bgmModeNow());
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (game && fx) {
-    if (game.screen === 'playing' && openModal === '') {
+    if (game.screen === 'playing' && openModal === '' && !detailState.open) {
       acc += dt;
       let steps = 0;
       while (acc >= STEP && steps < 5 && game.screen === 'playing') {
@@ -10929,7 +9386,7 @@ window.__survivors = {
     let left = Math.max(0, Number(seconds) || 0);
     const maxSteps = Math.ceil(left / STEP);
     let n = 0;
-    while (n < maxSteps && game.screen === 'playing' && openModal === '') {
+    while (n < maxSteps && game.screen === 'playing' && openModal === '' && !detailState.open) {
       step(game, STEP);
       left -= STEP;
       n += 1;
@@ -10991,6 +9448,10 @@ window.__survivors = {
     };
   },
   saveKey: SAVE_KEY,
+  get detailKey() { return detailState.open ? detailState.key : null; },
+  get detailOpen() { return detailState.open; },
+  openDetail(key) { return openDetail(key); },
+  closeDetail() { return closeDetail(); },
 };
 
 // 启动

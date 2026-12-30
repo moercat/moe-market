@@ -885,18 +885,18 @@ button:disabled {
 
 /* 390×844 主页紧凑排版：新增每日入口/档案行后仍不滚动 */
 .card-select {
-  padding: 16px 16px 12px;
+  padding: 11px 14px 9px;
 }
 
 .card-select .sub {
-  margin: 4px 0 8px;
-  font-size: 12.5px;
-  line-height: 1.45;
+  margin: 3px 0 6px;
+  font-size: 11.8px;
+  line-height: 1.38;
 }
 
 .card-select .daily-panel {
-  margin-bottom: 8px;
-  padding: 6px 8px;
+  margin-bottom: 6px;
+  padding: 5px 7px;
 }
 
 .card-select .daily-info {
@@ -910,19 +910,19 @@ button:disabled {
 }
 
 .card-select .class-options {
-  gap: 6px;
+  gap: 5px;
 }
 
 .card-select .class-card {
-  padding: 5px 8px;
-  gap: 8px;
+  padding: 4px 7px;
+  gap: 7px;
   border-radius: 14px;
   box-shadow: 2px 2px 0 var(--ink);
 }
 
 .card-select .class-emblem {
-  width: 40px !important;
-  height: 40px !important;
+  width: 36px !important;
+  height: 36px !important;
 }
 
 .card-select .class-body {
@@ -940,13 +940,13 @@ button:disabled {
 }
 
 .card-select .class-skill {
-  font-size: 10.5px;
-  line-height: 1.3;
+  font-size: 10px;
+  line-height: 1.25;
 }
 
 .card-select .fine {
-  margin-top: 6px;
-  line-height: 1.4;
+  margin-top: 4px;
+  line-height: 1.34;
 }
 
 .card-select #best-line {
@@ -960,7 +960,7 @@ button:disabled {
 }
 
 .card-select .select-actions {
-  margin-top: 5px;
+  margin-top: 4px;
 }
 
 /* 祝福祭坛：双列竖卡（与奖励三选一列表区分） */
@@ -1428,6 +1428,685 @@ button:disabled {
     font-size: 13px;
   }
 }
+
+/* ================= 1.2.0 战斗可读性 / 详情卡 / 觉醒 / 星辉商店 ================= */
+.design-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 390px;
+  height: 844px;
+  transform-origin: top left;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.battle-ui {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.status-row {
+  position: absolute;
+  left: 10px;
+  top: 95px;
+  width: 370px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.status-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: 164px;
+  pointer-events: auto;
+}
+
+.status-right {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 4px;
+  max-width: 196px;
+  pointer-events: auto;
+}
+
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 19px;
+  padding: 0 5px 0 3px;
+  border: 1.2px solid rgba(32, 34, 42, 0.55);
+  border-radius: 999px;
+  background: #fbfaf5;
+  color: var(--ink);
+  font: 800 9px/1 var(--font);
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 1px 1px 0 rgba(32, 36, 42, 0.25);
+}
+
+.status-chip.buff {
+  background: #eef6fb;
+  border-color: #1f74c8;
+}
+
+.status-chip.debuff {
+  background: #fbeee6;
+  border-color: #c9541a;
+}
+
+.status-chip .chip-icon {
+  display: block;
+  flex: none;
+}
+
+.status-chip .chip-text {
+  font-weight: 800;
+}
+
+.status-chip.status-more {
+  padding: 0 6px;
+  background: var(--ink);
+  color: var(--paper-card);
+  border-color: var(--ink);
+}
+
+.info-chip {
+  height: 20px;
+  padding: 0 7px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: #f4eedd;
+  color: var(--ink);
+  font: 800 9.5px/1 var(--font);
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 1.5px 1.5px 0 var(--ink);
+  touch-action: manipulation;
+}
+
+.info-chip:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+/* 常驻主动技说明条 */
+.skill-info {
+  position: absolute;
+  left: 12px;
+  top: 646px;
+  width: 366px;
+  height: 54px;
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  padding: 5px 6px 5px 9px;
+  border: 1.8px solid var(--ink);
+  border-radius: 13px;
+  background: #fbfaf5;
+  box-shadow: 2px 2px 0 rgba(32, 36, 42, 0.55);
+  pointer-events: auto;
+}
+
+.skill-info-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.skill-info-main b {
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.skill-info-main span {
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.28;
+  color: #3a4048;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.skill-info-btns {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  flex: none;
+}
+
+.mini-btn {
+  padding: 3px 7px;
+  border: 1.4px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper-card);
+  color: var(--ink);
+  font: 800 9.5px/1.15 var(--font);
+  cursor: pointer;
+  white-space: nowrap;
+  touch-action: manipulation;
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+.mini-btn:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.mini-btn.accent {
+  background: var(--ink);
+  color: var(--paper-card);
+}
+
+/* 首次战斗提示（不挡操作） */
+.battle-tips {
+  position: absolute;
+  left: 24px;
+  top: 304px;
+  width: 342px;
+  padding: 9px 11px 8px;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: rgba(251, 250, 245, 0.96);
+  box-shadow: 3px 3px 0 var(--ink);
+  pointer-events: auto;
+  z-index: 2;
+}
+
+.battle-tips strong {
+  display: block;
+  font-size: 11.5px;
+  margin-bottom: 4px;
+}
+
+.battle-tips ul {
+  margin: 0 0 6px;
+  padding-left: 15px;
+  font-size: 10px;
+  line-height: 1.45;
+  color: #333941;
+}
+
+.battle-tips li {
+  margin-bottom: 2px;
+}
+
+/* 详情卡（统一） */
+.modal-info {
+  z-index: 32;
+  padding: 8px;
+}
+
+.card-info {
+  width: min(420px, 100%);
+  max-height: calc(100% - 8px);
+  padding: 14px 14px 10px;
+}
+
+.card-info h2 {
+  font-size: 22px;
+}
+
+.info-body {
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.info-hero {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 9px;
+  margin: 4px 0 8px;
+  border-radius: 12px;
+  background: #f4eedd;
+  border: 1.5px solid var(--line);
+}
+
+.info-hero canvas {
+  flex: none;
+}
+
+.info-hero .info-type {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #8a5a06;
+}
+
+.info-hero .info-sub {
+  font-size: 11px;
+  color: var(--ink-soft);
+  font-weight: 700;
+  margin-top: 1px;
+}
+
+.info-section {
+  margin: 7px 0;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: #fbf8ef;
+  border: 1px solid var(--line);
+}
+
+.info-section > b {
+  display: block;
+  font-size: 11px;
+  margin-bottom: 3px;
+}
+
+.info-lines {
+  margin: 0;
+  padding-left: 15px;
+}
+
+.info-lines li {
+  margin: 2px 0;
+}
+
+.info-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 4px 0;
+  border-bottom: 1px dashed var(--line);
+}
+
+.info-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.info-row canvas {
+  flex: none;
+  margin-top: 1px;
+}
+
+.info-row .info-row-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.info-row .info-row-body strong {
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.info-row .info-row-body small {
+  display: block;
+  font-size: 10.5px;
+  line-height: 1.42;
+  color: #3d444c;
+}
+
+.info-row .info-row-body .muted {
+  color: var(--ink-soft);
+}
+
+.info-tag {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #efe6cf;
+  color: #6b4a04;
+  font-size: 9.5px;
+  font-weight: 800;
+  margin-left: 4px;
+}
+
+.info-actions {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* 觉醒弹窗 */
+.awaken-options {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 6px 0 4px;
+}
+
+.awaken-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  background: linear-gradient(180deg, #fdf7e8, #f3ead2);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 var(--ink);
+  touch-action: manipulation;
+}
+
+.awaken-card:hover,
+.awaken-card:focus-visible {
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0 var(--ink);
+  outline: none;
+}
+
+.awaken-card:active {
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.awaken-card .awaken-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.awaken-card strong {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.awaken-card em {
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 800;
+  color: #8a5a06;
+}
+
+.awaken-card small {
+  font-size: 10.8px;
+  line-height: 1.4;
+  color: #394049;
+}
+
+/* 奖励弹窗补充 */
+.reward-last {
+  margin: -4px 0 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.build-slot {
+  font: inherit;
+  color: var(--ink);
+  cursor: pointer;
+  padding: 0;
+}
+
+.build-slot.empty {
+  cursor: default;
+}
+
+.build-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.build-head .head-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.reward-card .opt-extra {
+  display: block;
+  margin-top: 2px;
+  font-size: 10px;
+  line-height: 1.38;
+  color: #4c535c;
+}
+
+.reward-card .opt-extra b {
+  color: var(--ink);
+}
+
+.reward-next {
+  cursor: pointer;
+}
+
+.reward-next .next-detail {
+  margin-left: auto;
+  padding: 1px 6px;
+  border: 1.2px solid #8a5a06;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 800;
+  color: #6b4a04;
+  background: #fff8e6;
+}
+
+/* 祝福对比 */
+.blessing-compare {
+  display: block;
+  margin-top: 2px;
+  padding: 3px 5px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px dashed rgba(32, 36, 42, 0.25);
+  font-size: 9.6px;
+  line-height: 1.35;
+  color: #394049;
+  text-align: left;
+}
+
+.blessing-extra {
+  display: block;
+  font-size: 9.6px;
+  line-height: 1.35;
+  color: #6b4a04;
+  font-weight: 700;
+}
+
+/* 结算统计 */
+.result-stats {
+  margin: 6px 0 2px;
+  padding: 7px 9px;
+  border-radius: 11px;
+  background: #f4eedd;
+  border: 1.5px solid var(--line);
+  cursor: pointer;
+}
+
+.rs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px 6px;
+  font-size: 10px;
+  line-height: 1.3;
+}
+
+.rs-grid b {
+  display: block;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.rs-label {
+  color: var(--ink-soft);
+  font-weight: 700;
+}
+
+.rs-bars {
+  margin-top: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rs-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 9.5px;
+  font-weight: 700;
+}
+
+.rs-bar-row .rs-name {
+  width: 54px;
+  flex: none;
+  color: #3d444c;
+}
+
+.rs-bar-track {
+  flex: 1;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(32, 36, 42, 0.1);
+  overflow: hidden;
+}
+
+.rs-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.rs-bar-row .rs-val {
+  width: 62px;
+  text-align: right;
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 星辉商店 */
+.shop-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 6px 0;
+}
+
+.shop-card {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 9px;
+  border: 1.6px solid var(--ink);
+  border-radius: 13px;
+  background: #fbf8ef;
+}
+
+.shop-card .shop-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.shop-card strong {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.shop-card small {
+  display: block;
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--ink-soft);
+  margin-top: 2px;
+}
+
+.shop-cost {
+  flex: none;
+  font-size: 10px;
+  font-weight: 800;
+  color: #8a5a06;
+}
+
+.shop-btn {
+  flex: none;
+  padding: 4px 8px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper-card);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.shop-btn:disabled {
+  background: #cfc9b8;
+  color: #6c6a63;
+  border-color: #8e8a7d;
+  cursor: not-allowed;
+}
+
+.select-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.select-actions .ghost {
+  padding: 4px 8px;
+  font-size: 10.5px;
+}
+
+.hover-tip {
+  position: absolute;
+  z-index: 25;
+  max-width: 220px;
+  padding: 4px 7px;
+  border: 1.4px solid var(--ink);
+  border-radius: 8px;
+  background: rgba(251, 250, 245, 0.97);
+  color: var(--ink);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  pointer-events: none;
+  box-shadow: 2px 2px 0 rgba(32, 36, 42, 0.25);
+}
+
+@media (max-width: 360px) {
+  .card-info {
+    padding: 12px 10px 8px;
+  }
+  .card-info h2 {
+    font-size: 19px;
+  }
+  .info-body {
+    font-size: 11px;
+  }
+}
+
+@media (max-height: 660px) {
+  .card-info {
+    padding: 10px 11px 7px;
+  }
+  .card-info h2 {
+    font-size: 18px;
+  }
+  .info-hero {
+    padding: 5px 7px;
+    margin: 2px 0 5px;
+  }
+}
 </style>
 </head>
 <body>
@@ -1440,11 +2119,42 @@ button:disabled {
     <button id="btn-restart" class="hud-btn" type="button">重开</button>
   </div>
 
+  <div id="design-layer" class="design-layer" hidden>
+    <div id="battle-ui" class="battle-ui" hidden>
+      <div id="status-row" class="status-row">
+        <div id="status-player" class="status-chips"></div>
+        <div class="status-right">
+          <div id="status-enemy" class="status-chips"></div>
+          <button id="btn-enemy-info" class="info-chip" type="button">对手详情</button>
+        </div>
+      </div>
+      <div id="skill-info" class="skill-info">
+        <div id="skill-info-main" class="skill-info-main">
+          <b id="skill-info-name"></b>
+          <span id="skill-info-desc"></span>
+        </div>
+        <div class="skill-info-btns">
+          <button id="btn-skill-detail" class="mini-btn" type="button">技能</button>
+          <button id="btn-build-detail" class="mini-btn" type="button">构筑</button>
+        </div>
+      </div>
+      <div id="battle-tips" class="battle-tips" hidden>
+        <strong>战斗速览（首次提示，可在主页设置关闭）</strong>
+        <ul>
+          <li><b>主动技</b>：点下方大圆或按空格释放；长按技能/图标可看完整数值与觉醒。</li>
+          <li><b>状态</b>：血条下方显示灼烧/中毒/冻结/护盾等，点按或长按查看效果与剩余时间。</li>
+          <li><b>克制与狂暴</b>：看双方护甲/抗性；90 秒后进入狂暴，双方伤害每秒 +10%。</li>
+        </ul>
+        <button id="btn-tips-close" class="mini-btn" type="button">知道了</button>
+      </div>
+    </div>
+  </div>
+
   <section id="select" class="modal" aria-labelledby="select-title">
     <div class="card card-select">
-      <p class="eyebrow">竖屏 1v1 肉鸽 · 每日挑战 · 无尽 · 无卡牌</p>
+      <p class="eyebrow">竖屏 1v1 肉鸽 · 12 场三段 · 觉醒 · 每日挑战 · 无尽</p>
       <h1 id="select-title">符文决斗</h1>
-      <p class="sub">选一位冒险者进入竞技场：开局二选一祝福，普攻自动进行，主动技由你点按。每赢一场三选一（叠符文 / 合大符文 / 收遗物），连胜 8 场击败竞技场之主，还可继续深入无尽。</p>
+      <p class="sub">选一位冒险者：开局二选一祝福，普攻自动、主动技由你点按。12 场三段（小组赛/挑战赛/冠军试炼），每场三选一，第 4/8 场觉醒二选一，第 12 场击败竞技场之主后继续深入无尽。</p>
       <div id="daily-panel" class="daily-panel">
         <div class="daily-row">
           <span class="daily-tag">每日挑战</span>
@@ -1456,8 +2166,10 @@ button:disabled {
       <div id="class-options" class="class-options"></div>
       <p id="best-line" class="fine"></p>
       <p id="profile-line" class="fine profile-line"></p>
-      <p class="fine">点职业开局（键盘 1–5）· D 每日挑战 · 空格放主动技 · 右上角「图鉴」含成就/称号</p>
+      <p class="fine">点职业开局（键盘 1–5）· D 每日 · 长按/右键图标看详情 · 右上角「图鉴」含成就/称号</p>
       <div class="select-actions">
+        <button id="btn-shop" class="ghost small-btn" type="button">星辉兑换</button>
+        <button id="btn-tips-toggle" class="ghost small-btn" type="button">战斗提示：开</button>
         <button id="btn-select-codex" class="ghost small-btn" type="button">图鉴 / 成就</button>
       </div>
     </div>
@@ -1472,7 +2184,17 @@ button:disabled {
       <div class="actions">
         <button id="btn-blessing-reroll" class="ghost small-btn" type="button">重选祝福</button>
       </div>
-      <p class="fine">选择一个祝福后进入第 1 场 · 符文祝福占 1 个符文槽，属性祝福不占槽 · 键盘 1–2</p>
+      <p class="fine">点选祝福进入第 1 场 · 长按/右键看完整效果与属性对比 · 符文祝福占 1 槽，属性祝福不占槽 · 键盘 1–2</p>
+    </div>
+  </section>
+
+  <section id="awaken" class="modal" hidden aria-labelledby="awaken-title">
+    <div class="card">
+      <p class="eyebrow">段末奖励 · 主动技觉醒二选一</p>
+      <h2 id="awaken-title">主动技觉醒</h2>
+      <p id="awaken-sub" class="sub"></p>
+      <div id="awaken-options" class="awaken-options"></div>
+      <p class="fine">第 4 场觉醒一阶，第 8 场可升二阶或转修另一方向 · 长按/右键看技能数值 · 键盘 1–2</p>
     </div>
   </section>
 
@@ -1481,11 +2203,12 @@ button:disabled {
       <p class="eyebrow">决斗胜利</p>
       <h2 id="reward-title">第 1 场胜利</h2>
       <p id="reward-sub" class="sub"></p>
+      <p id="reward-last" class="reward-last"></p>
       <div id="reward-build" class="reward-build"></div>
       <p id="reward-hint" class="reward-hint"></p>
-      <div id="reward-next" class="reward-next"></div>
+      <div id="reward-next" class="reward-next" role="button" tabindex="0" title="点击/长按查看对手详情"></div>
       <div id="reward-options" class="reward-options"></div>
-      <p class="fine">三选一：约 70% 符文 / 30% 遗物，三项不重复、只出可用项 · 同名符文叠到 3 层合成大符文（数值 ×2）· 键盘 1–3</p>
+      <p class="fine">三选一：约 70% 符文 / 30% 遗物，三项不重复；第 6/10 场保底遗物或可合成大符文 · 长按奖励卡看详情 · 键盘 1–3</p>
     </div>
   </section>
 
@@ -1493,12 +2216,12 @@ button:disabled {
     <div class="card card-small">
       <p id="over-eyebrow" class="eyebrow">决斗失败</p>
       <h2 id="over-title">止步第 1 场</h2>
-      <div id="over-endless-banner" class="endless-banner" hidden>∞ 冠军之路 · 第 9 层起持续成长</div>
+      <div id="over-endless-banner" class="endless-banner" hidden>∞ 冠军之路 · 第 13 层起持续成长</div>
       <div class="result">
         <div class="result-main">
           <span id="over-wins-label">击败对手</span>
           <strong id="over-wins">0</strong>
-          <em id="over-wins-em">/ 8</em>
+          <em id="over-wins-em">/ 12</em>
           <i id="over-new" hidden>新纪录</i>
         </div>
         <dl>
@@ -1507,6 +2230,7 @@ button:disabled {
         </dl>
       </div>
       <p id="over-detail" class="sub"></p>
+      <div id="over-stats" class="result-stats" title="点击/长按查看完整战斗统计"></div>
       <div class="actions">
         <button id="btn-again" class="primary" type="button">再战一局 <kbd>Enter</kbd></button>
         <button id="btn-style" class="ghost" type="button">换个职业</button>
@@ -1517,13 +2241,13 @@ button:disabled {
 
   <section id="won" class="modal" hidden aria-labelledby="won-title">
     <div class="card card-small">
-      <p id="won-eyebrow" class="eyebrow">8 连胜 · 通关</p>
+      <p id="won-eyebrow" class="eyebrow">12 连胜 · 通关</p>
       <h2 id="won-title">击败竞技场之主！</h2>
       <div class="result">
         <div class="result-main">
           <span>击败对手</span>
-          <strong id="won-wins">8</strong>
-          <em>/ 8</em>
+          <strong id="won-wins">12</strong>
+          <em>/ 12</em>
           <i id="won-new" hidden>新纪录</i>
         </div>
         <dl>
@@ -1532,6 +2256,7 @@ button:disabled {
         </dl>
       </div>
       <p id="won-detail" class="sub"></p>
+      <div id="won-stats" class="result-stats" title="点击/长按查看完整战斗统计"></div>
       <div class="actions">
         <button id="btn-won-endless" class="primary endless-btn" type="button">继续深入 · 无尽</button>
         <button id="btn-won-again" class="ghost" type="button">再战一局 <kbd>Enter</kbd></button>
@@ -1545,7 +2270,7 @@ button:disabled {
     <div class="card card-codex">
       <div class="codex-head">
         <div>
-          <p class="eyebrow">竞技场手册</p>
+          <p class="eyebrow">竞技场手册 · 点/长按条目可看详情卡</p>
           <h2 id="codex-title">图鉴</h2>
         </div>
         <button id="btn-codex-close" class="ghost small-btn" type="button">关闭</button>
@@ -1555,6 +2280,36 @@ button:disabled {
     </div>
   </section>
 
+  <section id="shop" class="modal" hidden aria-labelledby="shop-title">
+    <div class="card card-small">
+      <div class="codex-head">
+        <div>
+          <p class="eyebrow">星辉兑换 · 不卖战斗数值</p>
+          <h2 id="shop-title">星辉商店</h2>
+        </div>
+        <button id="btn-shop-close" class="ghost small-btn" type="button">关闭</button>
+      </div>
+      <p id="shop-balance" class="sub"></p>
+      <div id="shop-list" class="shop-list"></div>
+      <p class="fine">星辉来源：每日首次完成 +1；每通过一段（第 4/8/12 场）+1。解锁的祝福会进入初始祝福池，不占额外槽位。</p>
+    </div>
+  </section>
+
+  <section id="info" class="modal modal-info" hidden aria-labelledby="info-title">
+    <div class="card card-info">
+      <div class="codex-head">
+        <div>
+          <p id="info-eyebrow" class="eyebrow">详情</p>
+          <h2 id="info-title">详情</h2>
+        </div>
+        <button id="btn-info-close" class="ghost small-btn" type="button">关闭</button>
+      </div>
+      <div id="info-body" class="info-body"></div>
+      <p class="fine">点空白 / 关闭 / Esc 返回 · 长按或右键任意大图标也可打开详情卡</p>
+    </div>
+  </section>
+
+  <div id="hover-tip" class="hover-tip" hidden></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </main>
 <script>
@@ -1562,11 +2317,12 @@ button:disabled {
 'use strict';
 // ---------- src/model.js ----------
 // 符文决斗 · 纯规则模拟（无 DOM，可在 Node 直接测试）
-// 流程：选职业 → 实时 1v1（自动普攻 + 手动/自动主动技）→ 胜利回血 18% 并三选一（符文 / 遗物）→ 第 8 场通关。
+// 流程：选职业 → 实时 1v1（自动普攻 + 手动/自动主动技）→ 胜利回血 26% 并三选一（符文 / 遗物）
+// → 12 场三段（第 4/8 场觉醒二选一、第 6/10 场保底）→ 第 12 场击败竞技场之主 → 第 13 层起无尽。
 // 随机性全部来自 g.rng（同种子 + 同操作可复现）；所有表现层只读取 g 与 g.events。
 
-const MAX_ROUNDS = 8;
-const WIN_HEAL_PCT = 0.18;
+const MAX_ROUNDS = 12;
+const WIN_HEAL_PCT = 0.26;
 const ENRAGE_TIME = 90;
 const ENRAGE_PER_SEC = 0.1;
 const SLOT_LIMIT = 6;
@@ -1580,15 +2336,36 @@ const BURN_TIME = 4;
 const POISON_TIME = 5;
 const ARMOR_PER_POINT = 0.04; // 每点护甲使直接伤害 -4%
 const ARMOR_CAP = 0.6;
-const ENDLESS_HP_GROWTH = 1.1; // 无尽第 9 层起每层对手生命 ×1.10
+const SHIELD_DURATION = 4; // 盾墙持续 4 秒
+const SHIELD_DR = 0.3; // 盾墙期间直接伤害 -30%
+const SHIELD_BREAK_VULN = 2.5; // 破盾后易伤 2.5 秒（受到伤害 +20%）
+const VULN_MUL = 1.2;
+const ENDLESS_HP_GROWTH = 1.1; // 无尽第 13 层起每层对手生命 ×1.10
 const ENDLESS_ATK_GROWTH = 1.035; // 无尽每层对手攻击 ×1.035
-// 1.1.0 加入开局祝福 / 新符文遗物后的全局对手调平系数
-const ENEMY_HP_SCALE = 1.08;
-const ENEMY_ATK_SCALE = 1.045;
-const VERSION = '1.1.0';
-const PROFILE_VERSION = 1;
+// 1.2.0：12 场三段流程的全局对手调平系数（让单场中位落在 20–35 秒）
+const ENEMY_HP_SCALE = 2.45;
+const ENEMY_ATK_SCALE = 1.30;
+const VERSION = '1.2.0';
+const PROFILE_VERSION = 2;
 const PROFILE_KEY = 'rune-duel-profile-v1';
 const BEST_KEY = 'rune-duel-best-v1';
+const STAGES = [
+  { id: 1, name: '小组赛', from: 1, to: 4, desc: '第 1–4 场 · 第 4 场精英' },
+  { id: 2, name: '挑战赛', from: 5, to: 8, desc: '第 5–8 场 · 第 8 场小首领' },
+  { id: 3, name: '冠军试炼', from: 9, to: 12, desc: '第 9–12 场 · 第 12 场竞技场之主' },
+];
+const AWAKEN_ROUNDS = [4, 8];
+const GUARANTEE_ROUNDS = [6, 10];
+const STAGE_STARGLOW = { 4: 1, 8: 1, 12: 1 };
+
+function stageOfRound(round) {
+  if (round > MAX_ROUNDS) return null;
+  return STAGES.find((s) => round >= s.from && round <= s.to) || STAGES[0];
+}
+
+function classRole(id) {
+  return { warrior: '坦克', berserker: '狂暴', priest: '治疗', mage: '爆发', ranger: '连射' }[id] || '均衡';
+}
 
 // ---------- 随机数（mulberry32） ----------
 function makeRng(seed) {
@@ -1610,13 +2387,14 @@ const CLASSES = {
     color: '#1f74c8',
     tag: 'physical',
     tagName: '物理',
-    hp: 130,
-    atk: 13.5,
-    speed: 0.9,
-    armor: 4,
+    hp: 118,
+    atk: 16.3,
+    speed: 0.95,
+    armor: 1,
     crit: 0.05,
     resist: { physical: 0.15, nature: 0.1 },
-    skill: { id: 'shieldwall', name: '盾墙', cd: 9, desc: '3.5 秒内受到的伤害 -50%（圣印延长）' },
+    skill: { id: 'shieldwall', name: '盾墙', cd: 9, desc: '获得 45 护盾并减伤 30%，持续 4 秒（随攻击/护甲成长）' },
+    passive: { name: '重甲', desc: '生命 118、护甲 1，自带物理抗性 15%；盾墙可吸收伤害并减伤，觉醒后大幅强化。' },
     blurb: '生命与护甲最高，盾墙硬吃爆发；反伤与持久构筑的底子。',
   },
   berserker: {
@@ -1625,13 +2403,14 @@ const CLASSES = {
     color: '#e2402f',
     tag: 'physical',
     tagName: '物理',
-    hp: 108,
-    atk: 11,
+    hp: 121,
+    atk: 12.85,
     speed: 1.0,
-    armor: 1,
+    armor: 2,
     crit: 0.08,
     resist: { physical: 0.1, shadow: 0.1 },
-    skill: { id: 'frenzy', name: '嗜血', cd: 10, desc: '5 秒内攻速 +60%、吸血 +20%' },
+    skill: { id: 'frenzy', name: '嗜血', cd: 10, desc: '5 秒内攻速 +60%、吸血 +13.5%' },
+    passive: { name: '狂血', desc: '基础暴击 8%，嗜血期间以战养战，攻速与吸血大幅提升。' },
     blurb: '基础输出最高但身板脆；嗜血一开以战养战，越打越凶。',
   },
   priest: {
@@ -1641,12 +2420,13 @@ const CLASSES = {
     tag: 'holy',
     tagName: '神圣',
     hp: 120,
-    atk: 12.5,
+    atk: 14.5,
     speed: 0.85,
     armor: 2,
     crit: 0.05,
     resist: { holy: 0.2, shadow: 0.15 },
     skill: { id: 'heal', name: '圣愈', cd: 10, desc: '回复 13% 最大生命并净化灼烧、中毒与冻结' },
+    passive: { name: '神恩', desc: '神圣抗性 20%、暗影抗性 15%，圣愈净化自身负面状态。' },
     blurb: '自带治疗与净化，续航最强；适合拖长线叠持续伤害。',
   },
   mage: {
@@ -1655,14 +2435,15 @@ const CLASSES = {
     color: '#8657c9',
     tag: 'shadow',
     tagName: '暗影',
-    hp: 128,
+    hp: 150,
     atk: 13,
     speed: 0.8,
-    armor: 1,
+    armor: 2,
     crit: 0.05,
     resist: { shadow: 0.25, holy: 0.1 },
-    skill: { id: 'arcane', name: '奥术冲击', cd: 6, desc: '立刻造成 300% 伤害并点燃（2 点/秒，4 秒）' },
-    blurb: '攻击最高、身板最脆；奥术冲击配合暴击能瞬间融化对手。',
+    skill: { id: 'arcane', name: '奥术冲击', cd: 6, desc: '造成 300% 攻击伤害并点燃（2 点/秒，持续 4 秒）' },
+    passive: { name: '秘法屏障', desc: '受到的伤害 -22%（已计入受伤倍率）；奥术冲击爆发高但身板较脆。' },
+    blurb: '法术爆发高；奥术冲击配合暴击与觉醒能瞬间融化对手。',
   },
   ranger: {
     name: '游侠',
@@ -1670,19 +2451,20 @@ const CLASSES = {
     color: '#2f9e5b',
     tag: 'nature',
     tagName: '自然',
-    hp: 128,
+    hp: 138,
     atk: 10.4,
     speed: 1.05,
-    armor: 1,
+    armor: 2,
     crit: 0.12,
     resist: { nature: 0.2, physical: 0.1 },
-    skill: { id: 'volley', name: '连珠箭', cd: 8, desc: '立刻射出 5 箭，每箭 55% 伤害（均可触发命中符文）' },
+    skill: { id: 'volley', name: '连珠箭', cd: 8, desc: '射出 5 箭，每箭 55% 伤害（均可触发命中符文）' },
+    passive: { name: '灵巧', desc: '受到的伤害 -12%，每次命中回复 0.4% 最大生命；暴击率 12%。' },
     blurb: '攻速与暴击最高；靠命中特效（灼烧 / 毒 / 冻结 / 连击）滚雪球。',
   },
 };
 const CLASS_IDS = ['warrior', 'berserker', 'priest', 'mage', 'ranger'];
 
-// ---------- 符文（13 种，可叠层，3 层合成大符文） ----------
+// ---------- 符文（15 种，可叠层，3 层合成大符文） ----------
 // per: 每 1 层（= 1 单位）的效果描述；大符文 = 6 单位（3 层数值 ×2）
 const RUNES = {
   ruby: { name: '红玉', color: '#e2402f', per: '攻击 +12%' },
@@ -1742,25 +2524,26 @@ function runeEffectText(id, units) {
   }
 }
 
-// ---------- 遗物（12 种，唯一被动） ----------
+// ---------- 遗物（12 种，唯一被动；trigger 为触发条件，effect 为数值效果） ----------
 const RELICS = {
-  bloodrage: { name: '狂战之血', color: '#e2402f', desc: '生命低于 40% 时，攻速 +40%' },
-  pendant: { name: '圣光吊坠', color: '#f0b322', desc: '每 5 秒回复 3% 最大生命' },
-  executioner: { name: '处刑者', color: '#20242a', desc: '目标生命低于 25% 时，伤害 +50%' },
-  thorncrown: { name: '荆棘王冠', color: '#2f9e5b', desc: '反伤额外 +12%，且反伤可以暴击' },
-  hourglass: { name: '时之沙漏', color: '#1f74c8', desc: '每场战斗第一次主动技不进入冷却' },
-  twinrune: { name: '双生符文', color: '#8657c9', desc: '第一个符文槽视为多 1 层（可直接养成大符文）' },
-  coin: { name: '诅咒硬币', color: '#d99a1a', desc: '攻击 +35%，但受到的伤害 +20%' },
-  revive: { name: '复活甲', color: '#2f9e5b', desc: '本次冒险第一次倒下时，以 30% 生命复活' },
-  belt: { name: '巨人腰带', color: '#b0325a', desc: '最大生命 +18%，并立即回复等量生命' },
-  emberheart: { name: '余烬之心', color: '#e2601f', desc: '灼烧与毒的伤害 +50%' },
-  bloodmoon: { name: '血月护符', color: '#b0325a', desc: '暴击率 +10%，暴击伤害 +20%' },
-  watch: { name: '守望之盾', color: '#1f74c8', desc: '护甲 +2，受到的伤害 -8%' },
+  bloodrage: { name: '狂战之血', color: '#e2402f', trigger: '生命低于 40% 时', effect: '攻速 +40%', desc: '生命低于 40% 时，攻速 +40%' },
+  pendant: { name: '圣光吊坠', color: '#f0b322', trigger: '每 5 秒', effect: '回复 3% 最大生命', desc: '每 5 秒回复 3% 最大生命' },
+  executioner: { name: '处刑者', color: '#20242a', trigger: '目标生命低于 25% 时', effect: '造成的伤害 +50%', desc: '目标生命低于 25% 时，伤害 +50%' },
+  thorncrown: { name: '荆棘王冠', color: '#2f9e5b', trigger: '受到直接伤害时', effect: '反伤 +12%（可与荆棘叠加），且反伤可暴击', desc: '反伤额外 +12%，且反伤可以暴击' },
+  hourglass: { name: '时之沙漏', color: '#1f74c8', trigger: '每场战斗第一次释放主动技', effect: '不进入冷却（冷却归零）', desc: '每场战斗第一次主动技不进入冷却' },
+  twinrune: { name: '双生符文', color: '#8657c9', trigger: '常驻（第一个符文槽）', effect: '第一个符文槽视为多 1 层（1 层当 2 层，再拿 1 次合成大符文）', desc: '第一个符文槽视为多 1 层（可直接养成大符文）' },
+  coin: { name: '诅咒硬币', color: '#d99a1a', trigger: '常驻', effect: '攻击 +35%，但受到的伤害 +20%', desc: '攻击 +35%，但受到的伤害 +20%' },
+  revive: { name: '复活甲', color: '#2f9e5b', trigger: '本次冒险第一次倒下时', effect: '以 30% 最大生命复活', desc: '本次冒险第一次倒下时，以 30% 生命复活' },
+  belt: { name: '巨人腰带', color: '#b0325a', trigger: '获得时', effect: '最大生命 +18%，并立即回复等量生命', desc: '最大生命 +18%，并立即回复等量生命' },
+  emberheart: { name: '余烬之心', color: '#e2601f', trigger: '常驻', effect: '灼烧与毒的伤害 +50%', desc: '灼烧与毒的伤害 +50%' },
+  bloodmoon: { name: '血月护符', color: '#b0325a', trigger: '常驻', effect: '暴击率 +10%，暴击伤害 +20%', desc: '暴击率 +10%，暴击伤害 +20%' },
+  watch: { name: '守望之盾', color: '#1f74c8', trigger: '常驻', effect: '护甲 +2，受到的伤害 -8%', desc: '护甲 +2，受到的伤害 -8%' },
 };
 const RELIC_IDS = ['bloodrage', 'pendant', 'executioner', 'thorncrown', 'hourglass', 'twinrune', 'coin', 'revive', 'belt', 'emberheart', 'bloodmoon', 'watch'];
 
 // ---------- 初始祝福（每局开局 2 选 1） ----------
 // kind:'rune' 直接获得 1 层符文；kind:'stat' 提供少量永久属性（不占符文槽）
+// 前 10 个为默认池；b_insight / b_ward 可用星辉在兑换商店解锁后加入祝福池
 const BLESSINGS = {
   b_ruby: { kind: 'rune', id: 'ruby', name: '红玉祝福', color: '#e2402f', desc: '开局获得【红玉】1 层：攻击 +12%' },
   b_gale: { kind: 'rune', id: 'gale', name: '疾风祝福', color: '#1f74c8', desc: '开局获得【疾风】1 层：攻速 +10%' },
@@ -1772,8 +2555,103 @@ const BLESSINGS = {
   b_vitality: { kind: 'stat', stat: 'hpMul', value: 0.08, name: '生命祝福', color: '#2f9e5b', desc: '最大生命永久 +8%（不占符文槽）' },
   b_might: { kind: 'stat', stat: 'atkMul', value: 0.08, name: '力量祝福', color: '#e2402f', desc: '攻击永久 +8%（不占符文槽）' },
   b_focus: { kind: 'stat', stat: 'cdr', value: 0.08, name: '专注祝福', color: '#8657c9', desc: '主动技冷却 -8%（不占符文槽）' },
+  b_insight: { kind: 'rune', id: 'insight', name: '洞察祝福', color: '#2a9d8f', locked: true, desc: '开局获得【洞察】1 层：暴击率 +4%，暴击伤害 +10%' },
+  b_ward: { kind: 'rune', id: 'ward', name: '护佑祝福', color: '#6b7f3a', locked: true, desc: '开局获得【护佑】1 层：受到的伤害 -2%' },
 };
 const BLESSING_IDS = Object.keys(BLESSINGS);
+const BASE_BLESSING_IDS = BLESSING_IDS.filter((id) => !BLESSINGS[id].locked);
+const LOCKED_BLESSING_IDS = BLESSING_IDS.filter((id) => BLESSINGS[id].locked);
+
+// 星辉兑换（选职业界面进入，不直接卖战斗数值，只解锁祝福池 / 初始重选券）
+const STARGLOW_SHOP = [
+  { id: 'b_insight', cost: 2, name: '解锁【洞察祝福】', desc: '初始祝福池加入洞察祝福：开局获得洞察 1 层（暴击率 +4%、暴击伤害 +10%）' },
+  { id: 'b_ward', cost: 2, name: '解锁【护佑祝福】', desc: '初始祝福池加入护佑祝福：开局获得护佑 1 层（受到的伤害 -2%）' },
+  { id: 'extraReroll', cost: 2, name: '初始额外重选券', desc: '每局初始祝福重选次数 +1（需先通关解锁重选祝福）' },
+];
+
+function activeBlessingIds(profile) {
+  const u = (profile && profile.unlocks) || {};
+  const ids = BASE_BLESSING_IDS.slice();
+  for (const id of LOCKED_BLESSING_IDS) if (u[id]) ids.push(id);
+  return ids;
+}
+
+function unlockWithStarglow(profile, id) {
+  const item = STARGLOW_SHOP.find((x) => x.id === id);
+  if (!item || !profile) return false;
+  if (!profile.unlocks) profile.unlocks = { blessingReroll: false, b_insight: false, b_ward: false, extraReroll: false };
+  if (profile.unlocks[id]) return false;
+  if (id === 'extraReroll' && !profile.unlocks.blessingReroll) return false;
+  if (!profile.totals) profile.totals = { starglow: 0 };
+  if ((profile.totals.starglow || 0) < item.cost) return false;
+  profile.totals.starglow = (profile.totals.starglow || 0) - item.cost;
+  profile.unlocks[id] = true;
+  return true;
+}
+
+// ---------- 主动技觉醒（5 职业 × 2 方向；第 4 场觉醒一阶，第 8 场可升二阶或转修另一方向） ----------
+const AWAKENINGS = {
+  warrior: [
+    { id: 'thornwall', name: '反伤壁垒', color: '#e2402f', glyph: 'thorns', lv1: '盾墙护盾量 +20%，持续期间反伤 +15%', lv2: '盾墙护盾量 +40%，持续期间反伤 +30%；盾墙结束时对敌人造成 150% 攻击伤害' },
+    { id: 'aegis', name: '圣光壁垒', color: '#e8a417', glyph: 'bulwark', lv1: '盾墙护盾量 +55%，持续期间每秒回复 0.8% 最大生命', lv2: '盾墙护盾量 +110%，每秒回复 1.6% 最大生命；盾墙结束时造成 150% 攻击伤害并眩晕敌人 1 秒' },
+  ],
+  berserker: [
+    { id: 'bloodlord', name: '血怒狂潮', color: '#b0325a', glyph: 'bloodrage', lv1: '嗜血期间攻速再 +15%、吸血再 +7.5%', lv2: '嗜血期间攻速再 +30%、吸血再 +14.5%' },
+    { id: 'undying', name: '不屈战魂', color: '#d99a1a', glyph: 'leech', lv1: '释放嗜血立即回复 8% 最大生命，期间受到的伤害 -12%', lv2: '释放嗜血立即回复 16% 最大生命，期间受到的伤害 -24%' },
+  ],
+  priest: [
+    { id: 'sanctuary', name: '圣域护盾', color: '#3a8fd0', glyph: 'ward', lv1: '圣愈额外回复 3% 最大生命，并给予 12% 最大生命的护盾（持续 5 秒）', lv2: '圣愈额外回复 6%，护盾提高到 24% 最大生命（持续 5 秒）' },
+    { id: 'purify', name: '净化圣焰', color: '#e2601f', glyph: 'flame', lv1: '圣愈对敌人造成 120% 攻击的神圣伤害，主动技冷却 -1 秒', lv2: '圣愈对敌人造成 240% 攻击的神圣伤害，主动技冷却 -2 秒' },
+  ],
+  mage: [
+    { id: 'pyroclasm', name: '炎爆术', color: '#e2601f', glyph: 'flame', lv1: '奥术冲击的灼烧强度 +50%', lv2: '奥术冲击的灼烧强度 +100%' },
+    { id: 'frostnova', name: '霜环新星', color: '#3a8fd0', glyph: 'frost', lv1: '奥术冲击额外冻结目标 0.6 秒并追加 80% 攻击的冰霜伤害', lv2: '冻结 1.2 秒并追加 160% 攻击的冰霜伤害' },
+  ],
+  ranger: [
+    { id: 'barrage', name: '箭雨倾泻', color: '#8657c9', glyph: 'bow', lv1: '连珠箭额外射出 2 箭（共 7 箭）', lv2: '连珠箭额外射出 4 箭（共 9 箭）' },
+    { id: 'piercing', name: '穿云箭', color: '#d99a1a', glyph: 'insight', lv1: '连珠箭每箭伤害提高到 70%，最后一箭必定暴击', lv2: '连珠箭每箭伤害提高到 85%，最后一箭必定暴击且暴击伤害 +30%' },
+  ],
+};
+
+function awakeningLv(f, id) {
+  return (f && f.awakenings && f.awakenings[id]) || 0;
+}
+
+function awakeningDef(cls, id) {
+  return (AWAKENINGS[cls] || []).find((a) => a.id === id) || null;
+}
+
+function awakeningOptionsFor(f, round) {
+  const list = AWAKENINGS[f.cls] || [];
+  if (!list.length) return [];
+  const slot = round <= 4 ? 0 : 1;
+  return list.map((a) => {
+    const from = awakeningLv(f, a.id);
+    const to = Math.min(2, from + 1);
+    return {
+      id: a.id,
+      cls: f.cls,
+      name: a.name,
+      color: a.color,
+      glyph: a.glyph,
+      from,
+      to,
+      slot,
+      desc: to === 2 ? a.lv2 : a.lv1,
+    };
+  });
+}
+
+function applyAwakening(f, opt) {
+  if (!opt || !f) return false;
+  const def = awakeningDef(f.cls, opt.id);
+  if (!def) return false;
+  if (!f.awakenings) f.awakenings = {};
+  const cur = f.awakenings[opt.id] || 0;
+  if (cur >= 2) return false;
+  f.awakenings[opt.id] = cur + 1;
+  return true;
+}
 
 // ---------- 每日挑战（按本地日期确定种子 / 职业 / 修正） ----------
 const DAILY_MODIFIERS = [
@@ -1833,48 +2711,68 @@ function createDailyGame(dateStr) {
   return g;
 }
 
-// ---------- 8 场对手 ----------
-// 基础生命 / 攻击按 GDD 的 1.16^场次 曲线落在各自表格里；精英带已有遗物，第 8 场双形态。
+// ---------- 12 场对手（三段：小组赛 1–4 / 挑战赛 5–8 / 冠军试炼 9–12） ----------
+// 第 4 / 8 / 12 场为精英或首领；第 12 场「竞技场之主」保留双形态 + 首次复活体系并升级。
 const OPPONENTS = [
   {
-    id: 'recruit', name: '新兵', cls: 'warrior', title: '基础 · 无特性', theme: 'yard', tint: '#5c7a99',
-    hp: 95, atk: 5.6, speed: 0.5, armor: 4, crit: 0.05, runes: {}, relics: [],
+    id: 'recruit', name: '新兵', cls: 'warrior', stage: 1, title: '基础 · 无特性', theme: 'yard', tint: '#5c7a99',
+    hp: 95, atk: 5.0, speed: 0.5, armor: 4, crit: 0.05, runes: {}, relics: [],
     trait: '初出茅庐，没有任何符文与遗物。',
   },
   {
-    id: 'ascetic', name: '苦修者', cls: 'priest', title: '1 符文 · 每 6 秒自愈 3%', theme: 'cloister', tint: '#c98a12',
-    hp: 112, atk: 6.2, speed: 0.45, armor: 3, crit: 0.05, runes: { ruby: 1 }, relics: [], regen: { pct: 0.03, every: 6 }, cdMul: 1.5,
+    id: 'ascetic', name: '苦修者', cls: 'priest', stage: 1, title: '1 符文 · 每 6 秒自愈 3%', theme: 'cloister', tint: '#c98a12',
+    hp: 112, atk: 5.4, speed: 0.45, armor: 3, crit: 0.05, runes: { ruby: 1 }, relics: [], regen: { pct: 0.03, every: 6 }, cdMul: 1.45,
     trait: '每隔 6 秒回复 3% 最大生命，并会用圣愈治疗自己。',
   },
   {
-    id: 'mercenary', name: '佣兵', cls: 'ranger', title: '2 符文 · 高闪避 15%', theme: 'forest', tint: '#2f9e5b',
-    hp: 145, atk: 3.6, speed: 0.55, armor: 2, crit: 0.12, dodge: 0.15, runes: { gale: 1, eagle: 1 }, relics: [],
-    trait: '15% 概率闪避你的攻击。',
+    id: 'mercenary', name: '佣兵', cls: 'ranger', stage: 1, title: '2 符文 · 高闪避 15%', theme: 'forest', tint: '#2f9e5b',
+    hp: 130, atk: 3.6, speed: 0.55, armor: 2, crit: 0.12, dodge: 0.15, runes: { gale: 1, eagle: 1 }, relics: [], cdMul: 1.4,
+    trait: '15% 概率闪避你的攻击，连珠箭可触发命中符文。',
   },
   {
-    id: 'pyro', name: '火术士', cls: 'mage', elite: true, title: '精英 · 2 符文 + 遗物【余烬之心】', theme: 'ember', tint: '#e2601f',
-    hp: 160, atk: 4.2, speed: 0.4, armor: 3, crit: 0.05, runes: { bulwark: 1, ruby: 1 }, relics: ['emberheart'], cdMul: 1.3,
+    id: 'pyro', name: '火术士', cls: 'mage', stage: 1, elite: true, title: '精英 · 2 符文 + 遗物【余烬之心】', theme: 'ember', tint: '#e2601f',
+    hp: 155, atk: 4.2, speed: 0.4, armor: 3, crit: 0.05, runes: { bulwark: 1, ruby: 1 }, relics: ['emberheart'], cdMul: 1.25,
     trait: '奥术冲击点燃你，灼烧伤害 +50%。',
   },
   {
-    id: 'chief', name: '狂战酋长', cls: 'berserker', title: '3 符文 · 残血狂暴', theme: 'tribal', tint: '#c22d24',
-    hp: 185, atk: 5.0, speed: 0.55, armor: 3, crit: 0.08, runes: { ruby: 1, gale: 1, bloodblade: 1 }, relics: [], innate: ['bloodrage'], cdMul: 1.3,
-    trait: '生命低于 40% 时攻速 +40%。',
+    id: 'chief', name: '狂战酋长', cls: 'berserker', stage: 2, title: '3 符文 · 先天【狂战之血】', theme: 'tribal', tint: '#c22d24',
+    hp: 175, atk: 5.0, speed: 0.55, armor: 3, crit: 0.08, runes: { ruby: 1, gale: 1, bloodblade: 1 }, relics: [], innate: ['bloodrage'], cdMul: 1.25,
+    trait: '生命低于 40% 时攻速 +40%，嗜血期间爆发极高。',
   },
   {
-    id: 'templar', name: '圣殿骑士', cls: 'warrior', elite: true, title: '精英 · 3 符文 + 遗物【荆棘王冠】', theme: 'bastion', tint: '#3c6fa8',
-    hp: 140, atk: 8.2, speed: 0.6, armor: 6, crit: 0.05, runes: { bulwark: 1, gale: 1, eagle: 1 }, relics: ['thorncrown'], cdMul: 1.3,
-    trait: '高护甲，受击时反伤 12% 并可暴击。',
+    id: 'templar', name: '圣殿骑士', cls: 'warrior', stage: 2, elite: true, title: '精英 · 3 符文 + 遗物【荆棘王冠】', theme: 'bastion', tint: '#3c6fa8',
+    hp: 160, atk: 6.4, speed: 0.6, armor: 4, crit: 0.05, runes: { bulwark: 1, gale: 1, eagle: 1 }, relics: ['thorncrown'], cdMul: 1.25,
+    trait: '高护甲，受击时反伤 12% 并可暴击，半血后开盾墙。',
   },
   {
-    id: 'shadowpriest', name: '暗影祭司', cls: 'priest', tag: 'shadow', title: '4 符文 + 遗物【巨人腰带】', theme: 'sanctum', tint: '#7a4fb3',
-    hp: 170, atk: 8.5, speed: 0.5, armor: 4, crit: 0.05, runes: { venom: 2, leech: 1, bulwark: 1 }, relics: ['belt'], cdMul: 1.6,
-    trait: '暗影伤害，每次命中叠 4 层毒，并会用圣愈回血。',
+    id: 'shadowpriest', name: '暗影祭司', cls: 'priest', stage: 2, title: '3 符文 · 暗影叠毒与圣愈', theme: 'sanctum', tint: '#7a4fb3',
+    hp: 182, atk: 6.6, speed: 0.5, armor: 4, crit: 0.05, runes: { venom: 1, bulwark: 1, ruby: 1 }, relics: [], cdMul: 1.45,
+    trait: '暗影伤害，每次命中叠毒，并会用圣愈回血。',
   },
   {
-    id: 'lord', name: '竞技场之主', cls: 'mage', elite: true, title: '5 符文 + 2 遗物 · 半血变身', theme: 'throne', tint: '#b8860b',
-    hp: 190, atk: 3.4, speed: 0.48, armor: 4, crit: 0.05, runes: { ruby: 2, gale: 1, bulwark: 2 }, relics: ['revive', 'executioner'], cdMul: 1.1, ramp: { every: 5, mult: 0.14 },
-    form: { cls: 'warrior', tag: 'physical', base: { hp: 190, atk: 7.7, speed: 0.62, armor: 3, crit: 0.05, dodge: 0 } },
+    id: 'frostlord', name: '霜狱典狱长', cls: 'warrior', stage: 2, elite: true, title: '精英 · 3 符文 + 遗物【荆棘王冠】 · 冰甲反伤', theme: 'frostkeep', tint: '#3d8fb5',
+    hp: 170, atk: 6.8, speed: 0.58, armor: 3, crit: 0.06, runes: { bulwark: 1, frost: 1, thorns: 1 }, relics: ['thorncrown'], cdMul: 1.22,
+    trait: '寒霜冻结你，高护甲并反伤 20%，半血后开盾墙。',
+  },
+  {
+    id: 'bladedancer', name: '刃舞者', cls: 'ranger', stage: 3, title: '5 符文 + 2 遗物 · 连击刃舞', theme: 'dojo', tint: '#c2416b',
+    hp: 220, atk: 5.0, speed: 0.68, armor: 2, crit: 0.16, runes: { gale: 2, eagle: 1, combo: 2, bloodblade: 1 }, relics: ['bloodmoon', 'hourglass'], cdMul: 1.15,
+    trait: '高攻速高暴击，连珠箭与连击频繁触发；时之沙漏让第一次主动技免费。',
+  },
+  {
+    id: 'plaguebringer', name: '瘟疫医师', cls: 'priest', tag: 'shadow', stage: 3, title: '4 符文 + 遗物【余烬之心】 · 叠毒烈焰', theme: 'plague', tint: '#6a8f2f',
+    hp: 205, atk: 6.2, speed: 0.5, armor: 4, crit: 0.05, runes: { venom: 1, flame: 1, leech: 1, bulwark: 1 }, relics: ['emberheart'], regen: { pct: 0.015, every: 6 }, cdMul: 1.35,
+    trait: '每次命中叠毒并附加灼烧，持续伤害 +50%，半血后圣愈。',
+  },
+  {
+    id: 'runeknight', name: '符文骑士', cls: 'warrior', stage: 3, elite: true, title: '精英 · 4 符文 + 遗物【复活甲】 · 圣盾反击', theme: 'citadel', tint: '#4f6fae',
+    hp: 175, atk: 7.0, speed: 0.6, armor: 3, crit: 0.06, runes: { bulwark: 1, holy: 1, ruby: 1, thorns: 1 }, relics: ['revive'], cdMul: 1.15,
+    trait: '高护甲反伤与圣印强化，首次倒下以 30% 生命复活，半血后盾墙。',
+  },
+  {
+    id: 'lord', name: '竞技场之主', cls: 'mage', stage: 3, elite: true, title: '最终首领 · 5 符文 + 2 遗物 · 半血变身', theme: 'throne', tint: '#b8860b',
+    hp: 190, atk: 3.5, speed: 0.48, armor: 3, crit: 0.05, runes: { ruby: 2, gale: 1, bulwark: 2 }, relics: ['revive', 'executioner'], cdMul: 1.1, ramp: { every: 5, mult: 0.14 },
+    form: { cls: 'warrior', tag: 'physical', base: { hp: 190, atk: 7.2, speed: 0.62, armor: 3, crit: 0.05, dodge: 0 } },
     resist: { physical: 0.15, nature: 0.1, holy: 0.1, shadow: 0.2 },
     trait: '每 5 秒伤害 +14%；生命低于 50% 时化身战神：转为物理、高护甲并改用盾墙；首次倒下会以 30% 生命复活。',
   },
@@ -1923,6 +2821,10 @@ const FOE_META = {
   chief: { style: '残血狂攻', opening: '1.6 秒起手嗜血，残血狂暴', ai: { type: 'rush', delay: 1.6 } },
   templar: { style: '坦克反伤', opening: '高护甲反伤，半血后盾墙', ai: { type: 'guard', hp: 0.45 } },
   shadowpriest: { style: '叠毒消耗', opening: '命中叠 4 层毒，半血后圣愈', ai: { type: 'sustain', hp: 0.55 } },
+  frostlord: { style: '冰甲反伤', opening: '寒霜冻结，高甲反伤，半血盾墙', ai: { type: 'guard', hp: 0.5 } },
+  bladedancer: { style: '连击刃舞', opening: '1.4 秒连珠箭，连击追击，开局双技能', ai: { type: 'burst', delay: 1.4 } },
+  plaguebringer: { style: '瘟疫诅咒', opening: '命中叠毒并点燃，每 5 秒自愈，半血圣愈', ai: { type: 'sustain', hp: 0.58 } },
+  runeknight: { style: '圣盾反击', opening: '高甲反伤，每 5 秒回血，首倒复活', ai: { type: 'guard', hp: 0.55 } },
   lord: { style: '双形态威压', opening: '每 5 秒威压，半血变战神并复活', ai: { type: 'boss', delay: 2.0 } },
   glad: { style: '铁甲反伤', opening: '慢速重甲，受击反伤，半血盾墙', ai: { type: 'guard', hp: 0.5 } },
   hexer: { style: '双持续爆发', opening: '1.5 秒奥术冲击 + 点燃叠毒', ai: { type: 'burst', delay: 1.5 } },
@@ -1945,10 +2847,17 @@ function blankTransient() {
     cd: 0,
     cdMax: 0,
     shieldWall: 0,
+    shield: 0,
+    shieldTime: 0,
     frenzy: 0,
     freeze: 0,
-    burn: { active: false, buckets: [0, 0, 0, 0], idx: 0, added: 0 },
-    poison: { stacks: 0, buckets: [0, 0, 0, 0, 0], idx: 0, added: 0 },
+    stun: 0,
+    vuln: 0,
+    aegisTick: 0,
+    aegisHealPool: 0,
+    rangerHealPool: 0,
+    burn: { active: false, buckets: [0, 0, 0, 0], idx: 0, added: 0, lastApply: 0 },
+    poison: { stacks: 0, buckets: [0, 0, 0, 0, 0], idx: 0, added: 0, lastApply: 0 },
     burnTick: 1,
     poisonTick: 1,
     hourglassUsed: false,
@@ -2006,36 +2915,55 @@ function maxHpOf(f) {
 
 function statsOf(f) {
   const u = (id) => runeUnits(f, id);
+  const awk = (id) => awakeningLv(f, id);
   const coin = hasRelic(f, 'coin');
   const bless = f.bless || {};
+  const bloodlord = awk('bloodlord');
+  const undying = awk('undying');
+  const thornwall = awk('thornwall');
+  const aegis = awk('aegis');
   let speed = f.base.speed * (1 + 0.1 * u('gale'));
-  if (f.frenzy > 0) speed *= 1.6;
+  if (f.frenzy > 0) speed *= 1.6 + (bloodlord === 2 ? 0.3 : bloodlord === 1 ? 0.15 : 0);
   if (hasRelic(f, 'bloodrage') && f.hp > 0 && f.hp / f.maxHp < 0.4) speed *= 1.4;
   let leech = 0.06 * u('leech');
-  if (f.frenzy > 0) leech += 0.2;
+  if (f.frenzy > 0) leech += 0.135 + (bloodlord === 2 ? 0.145 : bloodlord === 1 ? 0.075 : 0);
   const crit = Math.min(1, f.base.crit + 0.08 * u('eagle') + 0.04 * u('insight') + (hasRelic(f, 'bloodmoon') ? 0.1 : 0));
   const armor = f.base.armor + 2 * u('bulwark') + (hasRelic(f, 'watch') ? 2 : 0);
   const reduce = Math.min(0.35, Math.min(0.2, 0.02 * u('ward')) + (hasRelic(f, 'watch') ? 0.08 : 0));
+  const undyingReduce = f.frenzy > 0 ? (undying === 2 ? 0.24 : undying === 1 ? 0.12 : 0) : 0;
+  const thornsBase = 0.08 * u('thorns') + (hasRelic(f, 'thorncrown') ? 0.12 : 0);
+  const thornsActive = f.shieldWall > 0 && thornwall > 0 ? (thornwall === 2 ? 0.3 : 0.15) : 0;
   return {
     maxHp: maxHpOf(f),
     atk: f.base.atk * (1 + 0.12 * u('ruby')) * (coin ? 1.35 : 1) * (bless.atkMul || 1),
-    speed: Math.min(speed, 4),
+    speed: Math.min(speed, 5),
     armor,
     armorMit: Math.min(ARMOR_CAP, armor * ARMOR_PER_POINT),
     crit,
     critDmg: CRIT_BASE + 0.25 * u('bloodblade') + 0.1 * u('insight') + (hasRelic(f, 'bloodmoon') ? 0.2 : 0),
     dodge: Math.min(0.6, f.base.dodge || 0),
     leech,
-    thorns: 0.08 * u('thorns') + (hasRelic(f, 'thorncrown') ? 0.12 : 0),
+    thorns: thornsBase + thornsActive,
     thornsCrit: hasRelic(f, 'thorncrown'),
     cdr: Math.min(0.5, 0.08 * u('holy') + (bless.cdr || 0)),
     healBoost: 1 + 0.15 * u('holy'),
+    shieldGainMul: 1 + (aegis === 2 ? 1.1 : aegis === 1 ? 0.55 : 0) + (thornwall === 2 ? 0.4 : thornwall === 1 ? 0.2 : 0),
+    aegisLv: aegis,
+    thornwallLv: thornwall,
+    bloodlordLv: bloodlord,
+    undyingLv: undying,
+    sanctuaryLv: awk('sanctuary'),
+    purifyLv: awk('purify'),
+    pyroclasmLv: awk('pyroclasm'),
+    frostnovaLv: awk('frostnova'),
+    barrageLv: awk('barrage'),
+    piercingLv: awk('piercing'),
     flameDps: 1 * u('flame'),
     frostChance: 0.18 * u('frost'),
     poisonLayers: 2 * u('venom'),
     comboChance: Math.min(1, 0.2 * u('combo')),
     armorPen: Math.min(0.8, 0.12 * u('sunder')),
-    dmgTakenMul: (1 - reduce) * (coin ? 1.2 : 1),
+    dmgTakenMul: (1 - reduce) * (1 - undyingReduce) * (f.cls === 'mage' && f.isPlayer ? 0.78 : 1) * (f.cls === 'ranger' && f.isPlayer ? 0.88 : 1) * (coin ? 1.2 : 1),
     emberMul: hasRelic(f, 'emberheart') ? 1.5 : 1,
     executioner: hasRelic(f, 'executioner'),
   };
@@ -2043,7 +2971,16 @@ function statsOf(f) {
 
 function skillCdMax(f) {
   const def = CLASSES[f.cls].skill;
-  return Math.max(2, def.cd * (1 - statsOf(f).cdr));
+  const purify = awakeningLv(f, 'purify');
+  const base = Math.max(2, def.cd - purify * 1);
+  return Math.max(2, base * (1 - statsOf(f).cdr));
+}
+
+function shieldAmountOf(f) {
+  const sf = statsOf(f);
+  const power = f.isPlayer ? 1 : 0.4; // 对手的护盾/治疗强度为玩家 50%
+  const base = 23.4 + sf.atk * 1.2 + sf.armor * 2.0;
+  return Math.max(1, Math.round(base * sf.healBoost * (sf.shieldGainMul || 1) * power));
 }
 
 function refreshMaxHp(f, healDelta) {
@@ -2069,6 +3006,7 @@ function newFighter(o) {
     runes: [],
     relics: [...(o.relics || [])],
     innate: [...(o.innate || [])],
+    awakenings: { ...(o.awakenings || {}) },
     hp: 0,
     maxHp: 0,
     reviveUsed: false,
@@ -2109,7 +3047,7 @@ function enemyDefFor(round, rules = {}, endless = false) {
     }
     return def;
   }
-  // 无尽：第 9 层起 6 种无尽流派轮流出现，生命 ×1.13^depth、攻击 ×1.055^depth，并逐层叠加符文
+  // 无尽：第 13 层起 6 种无尽流派轮流出现，生命 ×1.10^depth、攻击 ×1.035^depth，并逐层叠加符文
   const depth = round - MAX_ROUNDS;
   const base = ENDLESS_FOES[(round - MAX_ROUNDS - 1) % ENDLESS_FOES.length];
   const hpMul = hpRule * Math.pow(ENDLESS_HP_GROWTH, depth);
@@ -2192,6 +3130,14 @@ function blankStats() {
     burnDealt: 0,
     poisonDealt: 0,
     maxCombo: 0,
+    hitDealt: 0,
+    skillDealt: 0,
+    comboDealt: 0,
+    leechHeal: 0,
+    skillHeal: 0,
+    relicHeal: 0,
+    battleTime: 0,
+    battles: 0,
   };
 }
 
@@ -2221,12 +3167,13 @@ function createGame(seed = 1, opts = {}) {
     rules,
     enrageTime: rules.enrageTime,
     blessEnabled: !!opts.bless,
+    blessPool: Array.isArray(opts.blessPool) && opts.blessPool.length >= 2 ? opts.blessPool.slice() : BASE_BLESSING_IDS.slice(),
     rerollsLeft: opts.rerolls || 0,
     endless: false,
     cleared: false,
     pendingEndless: false,
     floor: 0,
-    screen: 'select', // select | blessing | battle | reward | over | won
+    screen: 'select', // select | blessing | battle | awaken | reward | over | won
     round: 1,
     wins: 0,
     score: 0,
@@ -2234,10 +3181,16 @@ function createGame(seed = 1, opts = {}) {
     player: null,
     enemy: null,
     blessings: null,
+    awakenOptions: null,
+    rewardOptions: null,
+    rewardGuaranteed: false,
+    lastBattle: null,
+    battleStart: null,
+    battleRecorded: false,
+    starglowEarned: 0,
     time: 0,
     enraged: false,
     combo: 0,
-    rewardOptions: null,
     lastWinHeal: 0,
     events: [],
     seen: blankSeen(),
@@ -2271,6 +3224,12 @@ function chooseClass(g, id) {
   g.pendingEndless = false;
   g.floor = 0;
   g.rewardOptions = null;
+  g.awakenOptions = null;
+  g.rewardGuaranteed = false;
+  g.lastBattle = null;
+  g.battleStart = null;
+  g.battleRecorded = false;
+  g.starglowEarned = 0;
   g.blessings = null;
   g.stats = blankStats();
   g.seen = blankSeen();
@@ -2286,7 +3245,7 @@ function chooseClass(g, id) {
 
 // ---------- 初始祝福（2 选 1） ----------
 function rollBlessings(g) {
-  const pool = BLESSING_IDS.slice();
+  const pool = (g.blessPool && g.blessPool.length >= 2 ? g.blessPool : BASE_BLESSING_IDS).slice();
   const out = [];
   for (let i = 0; i < 2 && pool.length; i++) {
     const idx = Math.floor(g.rng() * pool.length);
@@ -2328,6 +3287,12 @@ function rerollBlessings(g) {
   return true;
 }
 
+function snapshotBattleStats(g) {
+  const st = {};
+  for (const k of Object.keys(g.stats)) if (typeof g.stats[k] === 'number') st[k] = g.stats[k];
+  return { stats: st, time: 0 };
+}
+
 function startBattle(g) {
   const def = enemyDefFor(g.round, g.rules, g.endless);
   const p = g.player;
@@ -2340,18 +3305,28 @@ function startBattle(g) {
   g.rampStacks = 0;
   g.combo = 0;
   g.rewardOptions = null;
+  g.awakenOptions = null;
+  g.rewardGuaranteed = false;
+  g.battleRecorded = false;
   p.atkTimer = Math.min(0.5, 0.5 / Math.max(0.3, statsOf(p).speed));
   p.cdMul = 1;
   p.cd = 0;
   p.cdMax = skillCdMax(p);
   g.enemy.atkTimer = Math.min(0.5, 0.5 / Math.max(0.3, statsOf(g.enemy).speed));
+  g.battleStart = snapshotBattleStats(g);
   noteSeen(g, 'opponents', def.id);
   for (const id of Object.keys(def.runes || {})) noteSeen(g, 'runes', id);
   for (const id of def.relics || []) noteSeen(g, 'relics', id);
   g.screen = 'battle';
+  const stage = g.endless ? null : stageOfRound(g.round);
+  const stageStart = !g.endless && stage && g.round === stage.from;
   g.events.push({
     type: 'battleStart',
     round: g.round,
+    stage: stage ? stage.name : '',
+    stageStart: !!stageStart,
+    stageDesc: stage ? stage.desc : '',
+    build: stageStart ? buildSummary(p) : null,
     enemy: def.id,
     name: def.name,
     elite: !!def.elite,
@@ -2396,7 +3371,7 @@ function previewRunePick(f, id) {
   return { from, to: greater ? BIG_UNITS : from + 1, isNew: false, greater };
 }
 
-function genRewards(g) {
+function genRewards(g, guarantee = false) {
   const p = g.player;
   const opts = [];
   const usedRunes = new Set();
@@ -2421,6 +3396,24 @@ function genRewards(g) {
       opts.push({ kind: 'rune', id });
     }
   }
+  // 第 6 / 10 场胜利保底：至少出现 1 个遗物或可合成大符文的选项
+  if (guarantee && opts.length) {
+    const hasRelicOpt = opts.some((o) => o.kind === 'relic');
+    const hasGreaterOpt = opts.some((o) => o.kind === 'rune' && previewRunePick(p, o.id).greater);
+    if (!hasRelicOpt && !hasGreaterOpt) {
+      const relics = RELIC_IDS.filter((id) => !hasRelic(p, id) && !usedRelics.has(id));
+      if (relics.length) {
+        const id = relics[Math.floor(g.rng() * relics.length)];
+        opts[opts.length - 1] = { kind: 'relic', id };
+      } else {
+        const greaterRunes = availableRunes(p).filter((id) => previewRunePick(p, id).greater && !usedRunes.has(id));
+        if (greaterRunes.length) {
+          const id = greaterRunes[Math.floor(g.rng() * greaterRunes.length)];
+          opts[opts.length - 1] = { kind: 'rune', id };
+        }
+      }
+    }
+  }
   return opts;
 }
 
@@ -2442,6 +3435,7 @@ function chooseReward(g, i) {
   if (!opt) return false;
   if (!applyOption(g.player, opt)) return false;
   noteSeen(g, opt.kind === 'relic' ? 'relics' : 'runes', opt.id);
+  g.rewardGuaranteed = false;
   if (g.pendingEndless) {
     g.pendingEndless = false;
     g.round = MAX_ROUNDS + 1;
@@ -2452,7 +3446,27 @@ function chooseReward(g, i) {
   return true;
 }
 
-// 通关 8 场后选择继续深入：先领一件强化，再进入第 9 层无尽
+// 第 4 / 8 场胜利后的主动技觉醒二选一
+function chooseAwakening(g, i) {
+  if (g.screen !== 'awaken' || !g.awakenOptions) return false;
+  const opt = g.awakenOptions[i];
+  if (!opt) return false;
+  if (!applyAwakening(g.player, opt)) return false;
+  g.awakenOptions = null;
+  g.events.push({ type: 'awakenPicked', id: opt.id, name: opt.name, level: opt.to, cls: g.player.cls });
+  const opts = genRewards(g, false);
+  if (!opts.length) {
+    g.round += 1;
+    startBattle(g);
+    return true;
+  }
+  g.rewardOptions = opts;
+  g.screen = 'reward';
+  g.events.push({ type: 'reward', round: g.round, endless: false });
+  return true;
+}
+
+// 通关 12 场后选择继续深入：先领一件强化，再进入第 9 层无尽
 function chooseEndless(g) {
   if (!g || g.screen !== 'won' || g.endless || g.mode === 'daily') return false;
   g.endless = true;
@@ -2460,7 +3474,7 @@ function chooseEndless(g) {
   g.pendingEndless = true;
   g.floor = g.wins;
   g.score = g.wins;
-  g.rewardOptions = genRewards(g);
+  g.rewardOptions = genRewards(g, false);
   if (!g.rewardOptions.length) {
     g.pendingEndless = false;
     g.round = MAX_ROUNDS + 1;
@@ -2499,18 +3513,23 @@ function heal(g, f, amount, kind) {
   const n = Math.min(f.maxHp - f.hp, Math.floor(amount));
   if (n <= 0) return 0;
   f.hp += n;
-  if (f.isPlayer) g.stats.heals += n;
+  if (f.isPlayer && kind !== 'win') {
+    g.stats.heals += n;
+    if (kind === 'leech') g.stats.leechHeal += n;
+    else if (kind === 'skill' || kind === 'awaken') g.stats.skillHeal += n;
+    else g.stats.relicHeal += n;
+  }
   g.events.push({ type: 'heal', who: who(f), amount: n, kind });
   return n;
 }
 
 function clearBurn(f) {
-  f.burn = { active: false, buckets: [0, 0, 0, 0], idx: 0, added: 0 };
+  f.burn = { active: false, buckets: [0, 0, 0, 0], idx: 0, added: 0, lastApply: 0 };
   f.burnTick = 1;
 }
 
 function clearPoison(f) {
-  f.poison = { stacks: 0, buckets: [0, 0, 0, 0, 0], idx: 0, added: 0 };
+  f.poison = { stacks: 0, buckets: [0, 0, 0, 0, 0], idx: 0, added: 0, lastApply: 0 };
   f.poisonTick = 1;
 }
 
@@ -2532,6 +3551,7 @@ function applyBurn(g, target, dps, kind) {
     target.burnTick = 1;
   }
   b.added += dps;
+  b.lastApply = g.time;
   g.events.push({ type: 'burn', target: who(target), dps, kind: kind || 'hit' });
 }
 
@@ -2547,15 +3567,35 @@ function applyPoison(g, target, layers) {
   }
   p.stacks = Math.min(POISON_CAP, p.stacks + layers);
   p.added += layers;
+  p.lastApply = g.time;
   g.events.push({ type: 'poison', target: who(target), layers, stacks: p.stacks });
 }
 
 function applyDamage(g, D, amount, info) {
   amount = Math.floor(amount);
   if (amount <= 0 || D.hp <= 0) return 0;
+  // 易伤：受到的伤害 +20%
+  if (D.vuln > 0 && info.kind !== 'shield') amount = Math.max(1, Math.floor(amount * VULN_MUL));
+  // 护盾优先吸收；破盾后获得易伤
+  if (D.shield > 0 && amount > 0) {
+    const absorbed = Math.min(D.shield, amount);
+    D.shield -= absorbed;
+    amount -= absorbed;
+    g.events.push({ type: 'shieldAbsorb', target: who(D), amount: absorbed, left: D.shield });
+    if (D.shield <= 0) {
+      D.shield = 0;
+      D.shieldTime = 0;
+      D.vuln = Math.max(D.vuln, SHIELD_BREAK_VULN);
+      g.events.push({ type: 'shieldBreak', target: who(D) });
+    }
+  }
+  const kind = info.kind || 'hit';
+  if (amount <= 0) {
+    g.events.push({ type: 'blocked', target: who(D), kind });
+    return 0;
+  }
   const lost = Math.min(amount, D.hp);
   D.hp -= amount;
-  const kind = info.kind || 'hit';
   g.events.push({ type: 'damage', target: who(D), by: info.by || null, amount, crit: !!info.crit, kind });
   if (info.crit) {
     g.stats.crits += 1;
@@ -2566,11 +3606,12 @@ function applyDamage(g, D, amount, info) {
     if (kind === 'hit' || kind === 'skill' || kind === 'combo') g.combo = 0;
   } else {
     g.stats.damageDealt += amount;
-    if (info.by === 'player') {
-      if (kind === 'thorns') g.stats.thornsDealt += amount;
-      else if (kind === 'burn') g.stats.burnDealt += amount;
-      else if (kind === 'poison') g.stats.poisonDealt += amount;
-    }
+    if (kind === 'hit') g.stats.hitDealt += amount;
+    else if (kind === 'skill') g.stats.skillDealt += amount;
+    else if (kind === 'combo') g.stats.comboDealt += amount;
+    else if (kind === 'thorns') g.stats.thornsDealt += amount;
+    else if (kind === 'burn') g.stats.burnDealt += amount;
+    else if (kind === 'poison') g.stats.poisonDealt += amount;
   }
   if (D.hp <= 0) {
     handleDeath(g, D);
@@ -2595,6 +3636,30 @@ function checkTransform(g) {
   g.events.push({ type: 'transform', who: 'enemy', cls: e.cls, name: CLASSES[e.cls].name });
 }
 
+function recordBattle(g, result) {
+  if (g.battleRecorded) return;
+  g.battleRecorded = true;
+  const bs = g.battleStart || { stats: {} };
+  const cur = g.stats;
+  const diff = {};
+  for (const k of Object.keys(cur)) {
+    if (typeof cur[k] === 'number' && k !== 'battleTime' && k !== 'battles') diff[k] = cur[k] - (bs.stats[k] || 0);
+  }
+  cur.battleTime = (cur.battleTime || 0) + g.time;
+  cur.battles = (cur.battles || 0) + 1;
+  const enemyName = g.enemy ? g.enemy.name : '';
+  const enemyDef = g.enemy && g.enemy.def ? { id: g.enemy.def.id, name: g.enemy.def.name, cls: g.enemy.def.cls, elite: !!g.enemy.def.elite } : null;
+  g.lastBattle = {
+    round: g.round,
+    enemy: enemyName,
+    enemyDef,
+    time: g.time,
+    result,
+    ...diff,
+    breakdown: damageBreakdown(diff),
+  };
+}
+
 function handleDeath(g, D) {
   if (D.hp > 0) return;
   if (hasRelic(D, 'revive') && !D.reviveUsed) {
@@ -2605,6 +3670,8 @@ function handleDeath(g, D) {
   }
   D.hp = 0;
   if (g.screen !== 'battle') return;
+  g.events.push({ type: 'ko', who: who(D) });
+  recordBattle(g, D.isPlayer ? 'lose' : 'win');
   if (D.isPlayer) {
     g.won = false;
     if (g.endless) {
@@ -2640,6 +3707,13 @@ function winBattle(g) {
     g.floor = g.wins;
     g.score = g.wins;
   }
+  // 段末奖励：第 4 / 8 / 12 场胜利各有星辉（在最终结算一并写入档案）
+  if (!g.endless && STAGE_STARGLOW[g.round]) {
+    const gain = STAGE_STARGLOW[g.round];
+    g.starglowEarned = (g.starglowEarned || 0) + gain;
+    const stage = stageOfRound(g.round);
+    g.events.push({ type: 'stageClear', stage: stage ? stage.id : 0, stageName: stage ? stage.name : '', round: g.round, starglow: gain });
+  }
   if (!g.endless && g.round >= MAX_ROUNDS) {
     g.won = true;
     g.cleared = true;
@@ -2647,18 +3721,30 @@ function winBattle(g) {
     g.floor = g.wins;
     g.screen = 'won';
     g.events.push({ type: 'runEnd', won: true, wins: g.wins, score: g.score, cleared: true, endless: false, floor: 0 });
-  } else {
-    const opts = genRewards(g);
-    if (!opts.length) {
-      // 已集齐全部符文（均为大符文）与遗物：无尽直接进入下一层，避免空奖励卡住
-      g.round += 1;
-      startBattle(g);
+    return;
+  }
+  // 第 4 / 8 场胜利：额外给主动技觉醒二选一（先觉醒，再进入奖励三选一）
+  if (!g.endless && AWAKEN_ROUNDS.includes(g.round)) {
+    const aw = awakeningOptionsFor(p, g.round);
+    if (aw.length) {
+      g.awakenOptions = aw;
+      g.screen = 'awaken';
+      g.events.push({ type: 'awakenOffer', round: g.round, options: aw.map((o) => o.id), names: aw.map((o) => o.name) });
       return;
     }
-    g.screen = 'reward';
-    g.rewardOptions = opts;
-    g.events.push({ type: 'reward', round: g.round, endless: !!g.endless });
   }
+  const guarantee = !g.endless && GUARANTEE_ROUNDS.includes(g.round);
+  const opts = genRewards(g, guarantee);
+  if (!opts.length) {
+    // 已集齐全部符文（均为大符文）与遗物：无尽直接进入下一层，避免空奖励卡住
+    g.round += 1;
+    startBattle(g);
+    return;
+  }
+  g.screen = 'reward';
+  g.rewardOptions = opts;
+  g.rewardGuaranteed = guarantee;
+  g.events.push({ type: 'reward', round: g.round, endless: !!g.endless, guaranteed: guarantee });
 }
 
 // 一次直接命中（普攻 / 技能 / 连击追击）。返回对目标造成的有效伤害。
@@ -2671,13 +3757,13 @@ function strike(g, A, D, mult, o = {}) {
     if (A.isPlayer) g.combo = 0;
     return 0;
   }
-  const crit = g.rng() < sa.crit;
+  const crit = o.forceCrit ? true : g.rng() < sa.crit;
   let dmg = sa.atk * mult;
-  if (crit) dmg *= 1 + sa.critDmg;
+  if (crit) dmg *= 1 + sa.critDmg + (o.extraCritDmg || 0);
   const resist = D.resist[A.tag] || 0;
   dmg *= 1 - resist;
   if (sa.executioner && D.hp / D.maxHp < 0.25) dmg *= 1.5;
-  if (D.shieldWall > 0) dmg *= 0.5;
+  if (D.shieldWall > 0) dmg *= 1 - SHIELD_DR;
   dmg *= sd.dmgTakenMul;
   dmg *= rageMul(g);
   if (A.ramp) dmg *= rampMul(g, A.ramp);
@@ -2687,13 +3773,21 @@ function strike(g, A, D, mult, o = {}) {
   const amount = Math.max(1, Math.floor(dmg));
   const kind = o.kind || 'hit';
   const lost = applyDamage(g, D, amount, { crit, kind, by: who(A) });
-  if (lost > 0) {
+  if (lost > 0 && D.hp > 0 && g.screen === 'battle') {
     if (A.isPlayer && D.isPlayer === false) {
       g.combo += 1;
       if (g.combo > g.stats.maxCombo) g.stats.maxCombo = g.combo;
     }
     // 命中触发的符文
-    if (!o.noOnHit && D.hp > 0) {
+    if (A.isPlayer && A.cls === 'ranger' && A.hp > 0) {
+      A.rangerHealPool = (A.rangerHealPool || 0) + A.maxHp * 0.004;
+      if (A.rangerHealPool >= 1) {
+        const ha = Math.floor(A.rangerHealPool);
+        A.rangerHealPool -= ha;
+        heal(g, A, ha, 'regen');
+      }
+    }
+    if (!o.noOnHit) {
       if (sa.flameDps > 0) applyBurn(g, D, sa.flameDps, kind);
       if (sa.frostChance > 0 && g.rng() < sa.frostChance) {
         D.freeze = Math.max(D.freeze, FREEZE_TIME);
@@ -2713,7 +3807,7 @@ function strike(g, A, D, mult, o = {}) {
         td *= 1 + sd.critDmg;
         tcrit = true;
       }
-      if (A.shieldWall > 0) td *= 0.5;
+      if (A.shieldWall > 0) td *= 1 - SHIELD_DR;
       td *= sa.dmgTakenMul * rageMul(g);
       const tamount = Math.max(1, Math.floor(td));
       applyDamage(g, A, tamount, { crit: tcrit, kind: 'thorns', by: who(D) });
@@ -2736,7 +3830,7 @@ function castSkill(g, forWho = 'player') {
   const sf = statsOf(f);
   const cdMax = skillCdMax(f) * (f.cdMul || 1);
   f.cdMax = cdMax;
-  const power = f.isPlayer ? 1 : 0.6; // 对手的护盾 / 治疗强度略低
+  const power = f.isPlayer ? 1 : 0.4; // 对手的护盾 / 治疗强度略低
   if (hasRelic(f, 'hourglass') && !f.hourglassUsed) {
     f.hourglassUsed = true;
     f.cd = 0;
@@ -2745,24 +3839,64 @@ function castSkill(g, forWho = 'player') {
     f.cd = cdMax;
   }
   g.events.push({ type: 'skill', who: who(f), id: def.id, name: def.name, cls: f.cls });
+  const activeAw = (AWAKENINGS[f.cls] || []).filter((a) => awakeningLv(f, a.id) > 0).map((a) => ({ id: a.id, lv: awakeningLv(f, a.id), name: a.name, color: a.color }));
+  if (activeAw.length) g.events.push({ type: 'awakenCast', who: who(f), cls: f.cls, awakenings: activeAw });
   if (f.isPlayer) g.stats.skillCasts += 1;
 
   if (def.id === 'shieldwall') {
-    f.shieldWall = 3.5 * sf.healBoost * power;
-    g.events.push({ type: 'shield', who: who(f), time: f.shieldWall });
+    f.shieldWall = SHIELD_DURATION;
+    const amt = shieldAmountOf(f);
+    f.shield = Math.max(f.shield || 0, amt);
+    f.shieldTime = Math.max(f.shieldTime || 0, SHIELD_DURATION);
+    g.events.push({ type: 'shield', who: who(f), time: SHIELD_DURATION, amount: amt });
   } else if (def.id === 'frenzy') {
     f.frenzy = 5;
-    g.events.push({ type: 'frenzy', who: who(f), time: 5 });
+    const undying = awakeningLv(f, 'undying');
+    let healed = 0;
+    if (undying > 0) healed = heal(g, f, f.maxHp * (undying === 2 ? 0.16 : 0.08) * sf.healBoost * power, 'awaken');
+    g.events.push({ type: 'frenzy', who: who(f), time: 5, healed });
   } else if (def.id === 'heal') {
-    const healed = heal(g, f, f.maxHp * 0.13 * sf.healBoost * power, 'skill');
+    const sanctuary = awakeningLv(f, 'sanctuary');
+    const purify = awakeningLv(f, 'purify');
+    const pct = 0.13 + (sanctuary === 2 ? 0.06 : sanctuary === 1 ? 0.03 : 0);
+    const healed = heal(g, f, f.maxHp * pct * sf.healBoost * power, 'skill');
     cleanse(f);
+    if (sanctuary > 0) {
+      const sh = Math.max(1, Math.round(f.maxHp * (sanctuary === 2 ? 0.24 : 0.12) * sf.healBoost * power));
+      f.shield = Math.max(f.shield || 0, sh);
+      f.shieldTime = Math.max(f.shieldTime || 0, 5);
+      g.events.push({ type: 'shield', who: who(f), time: 5, amount: sh });
+    }
+    if (purify > 0 && other.hp > 0 && g.screen === 'battle') {
+      strike(g, f, other, purify === 2 ? 2.4 : 1.2, { kind: 'skill', noCombo: true });
+    }
     g.events.push({ type: 'cleanse', who: who(f), healed });
   } else if (def.id === 'arcane') {
     strike(g, f, other, 3, { kind: 'skill', noCombo: true });
-    if (other.hp > 0 && g.screen === 'battle') applyBurn(g, other, 2, 'skill');
+    if (other.hp > 0 && g.screen === 'battle') {
+      const pyro = awakeningLv(f, 'pyroclasm');
+      const dps = 2 * (pyro === 2 ? 2 : pyro === 1 ? 1.5 : 1);
+      applyBurn(g, other, dps, 'skill');
+    }
+    const frostnova = awakeningLv(f, 'frostnova');
+    if (frostnova > 0 && other.hp > 0 && g.screen === 'battle') {
+      const frz = frostnova === 2 ? 1.2 : 0.6;
+      other.freeze = Math.max(other.freeze, frz);
+      g.events.push({ type: 'freeze', target: who(other), by: who(f), time: frz });
+      if (other.hp > 0 && g.screen === 'battle') strike(g, f, other, frostnova === 2 ? 1.6 : 0.8, { kind: 'skill', noCombo: true });
+    }
   } else if (def.id === 'volley') {
-    for (let i = 0; i < 5 && other.hp > 0 && f.hp > 0 && g.screen === 'battle'; i++) {
-      strike(g, f, other, 0.55, { kind: 'skill', noCombo: true });
+    const barrage = awakeningLv(f, 'barrage');
+    const piercing = awakeningLv(f, 'piercing');
+    const n = 5 + (barrage === 2 ? 4 : barrage === 1 ? 2 : 0);
+    const mult = piercing === 2 ? 0.85 : piercing === 1 ? 0.7 : 0.55;
+    for (let i = 0; i < n && other.hp > 0 && f.hp > 0 && g.screen === 'battle'; i++) {
+      const opt = { kind: 'skill', noCombo: true };
+      if (piercing > 0 && i === n - 1) {
+        opt.forceCrit = true;
+        if (piercing === 2) opt.extraCritDmg = 0.3;
+      }
+      strike(g, f, other, mult, opt);
     }
   }
   return true;
@@ -2809,11 +3943,49 @@ function tickDots(g, f, dt) {
 }
 
 function advanceTimers(g, f, dt) {
+  const prevShieldWall = f.shieldWall;
   f.shieldWall = Math.max(0, f.shieldWall - dt);
   f.frenzy = Math.max(0, f.frenzy - dt);
   f.freeze = Math.max(0, f.freeze - dt);
+  f.stun = Math.max(0, f.stun - dt);
+  f.vuln = Math.max(0, f.vuln - dt);
   f.cd = Math.max(0, f.cd - dt);
+  if (f.shield > 0) {
+    if (f.shieldTime > 0) f.shieldTime = Math.max(0, f.shieldTime - dt);
+    if (f.shieldTime <= 0) {
+      f.shield = 0;
+      if (f.hp > 0 && g.screen === 'battle') g.events.push({ type: 'shieldExpire', target: who(f) });
+    }
+  }
   if (f.hp <= 0) return;
+  // 圣光壁垒：盾墙期间每秒回复最大生命
+  if (f.shieldWall > 0 && awakeningLv(f, 'aegis') > 0 && g.screen === 'battle') {
+    const lv = awakeningLv(f, 'aegis');
+    f.aegisTick += dt;
+    f.aegisHealPool += f.maxHp * (lv === 2 ? 0.016 : 0.008) * dt;
+    if (f.aegisHealPool >= 1) {
+      const ha = Math.floor(f.aegisHealPool);
+      f.aegisHealPool -= ha;
+      heal(g, f, ha, 'awaken');
+    }
+  } else if (f.shieldWall <= 0) {
+    f.aegisTick = 0;
+    f.aegisHealPool = 0;
+  }
+  // 觉醒二阶：盾墙结束时爆发（反伤壁垒 / 圣光壁垒）
+  if (prevShieldWall > 0 && f.shieldWall <= 0 && f.hp > 0 && g.screen === 'battle') {
+    const other = f.isPlayer ? g.enemy : g.player;
+    const tw = awakeningLv(f, 'thornwall');
+    const ae = awakeningLv(f, 'aegis');
+    if (other && other.hp > 0 && (tw === 2 || ae === 2)) {
+      strike(g, f, other, 1.5, { kind: 'skill', noCombo: true });
+      g.events.push({ type: 'awakenBurst', who: who(f), cls: f.cls });
+      if (ae === 2 && other.hp > 0 && g.screen === 'battle') {
+        other.stun = Math.max(other.stun, 1);
+        g.events.push({ type: 'stun', target: who(other), by: who(f), time: 1 });
+      }
+    }
+  }
   if (hasRelic(f, 'pendant')) {
     f.pendantT -= dt;
     if (f.pendantT <= 0) {
@@ -2831,10 +4003,11 @@ function advanceTimers(g, f, dt) {
 }
 
 function attackTick(g, A, D, dt) {
-  if (A.hp <= 0 || D.hp <= 0 || A.freeze > 0) return;
+  if (A.hp <= 0 || D.hp <= 0 || A.freeze > 0 || A.stun > 0) return;
   A.atkTimer -= dt;
   let guard = 0;
   while (A.atkTimer <= 0 && A.hp > 0 && D.hp > 0 && g.screen === 'battle' && guard++ < 8) {
+    if (A.freeze > 0 || A.stun > 0) break;
     const sa = statsOf(A);
     A.atkTimer += 1 / Math.max(0.25, sa.speed);
     strike(g, A, D, 1, { kind: 'hit', allowCombo: true });
@@ -2845,6 +4018,7 @@ function attackTick(g, A, D, dt) {
 function enemyUpkeep(g) {
   const e = g.enemy;
   if (!e || e.hp <= 0 || g.screen !== 'battle') return;
+  if (e.stun > 0) return;
   if (e.cd > 0) return;
   const sid = CLASSES[e.cls].skill.id;
   const defensiveSkill = sid === 'shieldwall' || sid === 'heal';
@@ -2937,7 +4111,9 @@ function createProfile() {
     achievements: {},
     titles: ['无名冒险者'],
     title: '无名冒险者',
-    unlocks: { blessingReroll: false },
+    unlocks: { blessingReroll: false, b_insight: false, b_ward: false, extraReroll: false },
+    settings: { tips: true },
+    tutorialSeen: false,
   };
 }
 
@@ -2974,7 +4150,14 @@ function normalizeProfile(raw, legacyBest) {
     if (raw.achievements && typeof raw.achievements === 'object') p.achievements = { ...raw.achievements };
     if (Array.isArray(raw.titles)) p.titles = [...new Set(['无名冒险者', ...raw.titles.filter((x) => typeof x === 'string')])];
     if (typeof raw.title === 'string' && p.titles.includes(raw.title)) p.title = raw.title;
-    if (raw.unlocks && typeof raw.unlocks === 'object') p.unlocks.blessingReroll = !!raw.unlocks.blessingReroll;
+    if (raw.unlocks && typeof raw.unlocks === 'object') {
+      p.unlocks.blessingReroll = !!raw.unlocks.blessingReroll;
+      p.unlocks.b_insight = !!raw.unlocks.b_insight;
+      p.unlocks.b_ward = !!raw.unlocks.b_ward;
+      p.unlocks.extraReroll = !!raw.unlocks.extraReroll;
+    }
+    if (raw.settings && typeof raw.settings === 'object') p.settings.tips = raw.settings.tips !== false;
+    p.tutorialSeen = !!raw.tutorialSeen;
   }
   if (legacyBest && typeof legacyBest === 'object') {
     const lw = Math.max(0, Number(legacyBest.wins) || 0);
@@ -3001,14 +4184,16 @@ function dailyEntry(profile, date) {
   return profile.daily[date] || null;
 }
 
-// 18 个成就：累计、职业、无尽、无遗物、暴击 / 反伤 / 灼烧 / 毒 / 连击与每日挑战
+// 20 个成就：累计、三阶段、职业、无尽、无遗物、暴击 / 反伤 / 灼烧 / 毒 / 连击与每日挑战
 const ACHIEVEMENTS = [
   { id: 'first_blood', name: '初战告捷', desc: '累计击败 1 个对手', title: '新星', check: (p) => p.totals.wins >= 1 },
+  { id: 'stage_1', name: '小组出线', desc: '单局通过第 4 场（小组赛）', title: '初露锋芒', check: (p, s) => !!s && (Number(s.wins) || 0) >= 4 },
+  { id: 'stage_2', name: '挑战者', desc: '单局通过第 8 场（挑战赛）', title: '冠军候补', check: (p, s) => !!s && (Number(s.wins) || 0) >= 8 },
   { id: 'veteran', name: '百战老兵', desc: '累计击败 50 个对手', title: '百战老兵', check: (p) => p.totals.wins >= 50 },
   { id: 'legend', name: '竞技场传奇', desc: '累计击败 200 个对手', title: '竞技场传奇', check: (p) => p.totals.wins >= 200 },
-  { id: 'champion', name: '登顶', desc: '8 连胜通关 1 次（普通或每日）', title: '竞技场之主', unlock: 'blessingReroll', check: (p) => p.totals.clears >= 1 },
+  { id: 'champion', name: '登顶', desc: '12 连胜通关 1 次（普通或每日）', title: '竞技场之主', unlock: 'blessingReroll', check: (p) => p.totals.clears >= 1 },
   { id: 'all_classes', name: '五职宗师', desc: '5 个职业各通关至少 1 次', title: '五职宗师', unlock: 'blessingReroll', check: (p) => CLASS_IDS.every((id) => p.classes[id].clears >= 1) },
-  { id: 'no_relic', name: '苦行者', desc: '不携带任何遗物通关 8 场', title: '苦行者', check: (p, s) => !!(s && s.cleared) && (s.relics || []).length === 0 },
+  { id: 'no_relic', name: '苦行者', desc: '不携带任何遗物通关 12 场', title: '苦行者', check: (p, s) => !!(s && s.cleared) && (s.relics || []).length === 0 },
   { id: 'full_build', name: '构筑大成', desc: '单局填满 6 个符文槽，或拥有 2 个以上大符文', title: '构筑大师', check: (p, s) => !!s && ((s.runes || []).length >= SLOT_LIMIT || (s.runes || []).filter((r) => r.greater).length >= 2) },
   { id: 'crit_storm', name: '暴击风暴', desc: '单局玩家暴击 30 次', title: '暴击风暴', check: (p, s) => !!s && ((s.stats && s.stats.playerCrits) || 0) >= 30 },
   { id: 'thorns_lord', name: '荆棘之怒', desc: '单局反伤对敌人造成 150 点伤害', title: '荆棘之怒', check: (p, s) => !!s && ((s.stats && s.stats.thornsDealt) || 0) >= 150 },
@@ -3016,9 +4201,9 @@ const ACHIEVEMENTS = [
   { id: 'venom', name: '剧毒大师', desc: '单局毒对敌人造成 200 点伤害', title: '剧毒大师', check: (p, s) => !!s && ((s.stats && s.stats.poisonDealt) || 0) >= 200 },
   { id: 'combo', name: '连击大师', desc: '单局最高连击达到 15', title: '连击大师', check: (p, s) => !!s && ((s.stats && s.stats.maxCombo) || 0) >= 15 },
   { id: 'endless_start', name: '无尽旅人', desc: '通关后选择继续深入 1 次', title: '无尽旅人', check: (p) => p.totals.endlessRuns >= 1 },
-  { id: 'endless_10', name: '深入者', desc: '无尽模式到达第 10 层', title: '深入者', check: (p) => p.endlessBest >= 10 },
-  { id: 'endless_15', name: '深渊行者', desc: '无尽模式到达第 15 层', title: '深渊行者', check: (p) => p.endlessBest >= 15 },
-  { id: 'endless_20', name: '冠军之路', desc: '无尽模式到达第 20 层', title: '冠军之路', check: (p) => p.endlessBest >= 20 },
+  { id: 'endless_10', name: '深入者', desc: '无尽模式到达第 14 层', title: '深入者', check: (p) => p.endlessBest >= 14 },
+  { id: 'endless_15', name: '深渊行者', desc: '无尽模式到达第 19 层', title: '深渊行者', check: (p) => p.endlessBest >= 19 },
+  { id: 'endless_20', name: '冠军之路', desc: '无尽模式到达第 24 层', title: '冠军之路', check: (p) => p.endlessBest >= 24 },
   { id: 'daily_1', name: '每日一练', desc: '完成 1 次每日挑战', title: '每日新星', check: (p) => Object.keys(p.daily).length >= 1 },
   { id: 'daily_7', name: '日日精进', desc: '在 7 个不同日期完成每日挑战', title: '日日精进', check: (p) => Object.keys(p.daily).length >= 7 },
 ];
@@ -3058,9 +4243,12 @@ function runSummary(g) {
     continuation: !!(g.endless && g.cleared),
     baseWins: MAX_ROUNDS,
     baseScore: MAX_ROUNDS * 100 + WIN_BONUS,
+    starglowEarned: g.starglowEarned || 0,
+    awakenings: g.player && g.player.awakenings ? { ...g.player.awakenings } : {},
     runes: (g.player ? g.player.runes : []).map((r) => ({ id: r.id, stacks: r.stacks, greater: !!r.greater })),
     relics: g.player ? [...g.player.relics] : [],
     stats: { ...g.stats },
+    lastBattle: g.lastBattle ? { ...g.lastBattle } : null,
     seen: g.seen
       ? { opponents: [...g.seen.opponents], runes: [...g.seen.runes], relics: [...g.seen.relics] }
       : { opponents: [], runes: [], relics: [] },
@@ -3076,7 +4264,17 @@ function applyRunToProfile(profile, summary) {
   const s = summary || {};
   const cls = s.cls && p.classes[s.cls] ? s.cls : CLASS_IDS[0];
   let starglowGained = 0;
+  let dailyStarglowGained = 0;
+  let stageStarglowGained = 0;
   let dailyFirst = false;
+  if (!s.continuation) {
+    const sg = Math.max(0, Number(s.starglowEarned) || 0);
+    if (sg) {
+      p.totals.starglow += sg;
+      starglowGained += sg;
+      stageStarglowGained = sg;
+    }
+  }
   if (s.continuation) {
     const delta = Math.max(0, (Number(s.wins) || 0) - (Number(s.baseWins) || MAX_ROUNDS));
     p.totals.wins += delta;
@@ -3110,7 +4308,8 @@ function applyRunToProfile(profile, summary) {
           starglow: true,
         };
         p.totals.starglow += 1;
-        starglowGained = 1;
+        starglowGained += 1;
+        dailyStarglowGained = 1;
         dailyFirst = true;
       }
       entry.runs += 1;
@@ -3137,7 +4336,471 @@ function applyRunToProfile(profile, summary) {
   // 写回调用方传入的对象，保持同一引用
   for (const k of Object.keys(profile)) delete profile[k];
   Object.assign(profile, p);
-  return { newBest, unlocked, starglowGained, dailyFirst, profile };
+  return { newBest, unlocked, starglowGained, dailyStarglowGained, stageStarglowGained, dailyFirst, profile };
+}
+
+
+// ---------- 1.2.0 可读性：伤害/治疗构成、构筑摘要、状态说明、技能/对象详情 ----------
+const DAMAGE_SOURCES = [
+  { id: 'hit', label: '普攻', color: '#20242a' },
+  { id: 'skill', label: '技能', color: '#8657c9' },
+  { id: 'combo', label: '连击', color: '#c0426a' },
+  { id: 'burn', label: '灼烧', color: '#e2601f' },
+  { id: 'poison', label: '毒', color: '#6a9e2f' },
+  { id: 'thorns', label: '反伤', color: '#2f9e5b' },
+];
+
+function damageBreakdown(stats) {
+  const st = stats || {};
+  const map = {
+    hit: st.hitDealt || 0,
+    skill: st.skillDealt || 0,
+    combo: st.comboDealt || 0,
+    burn: st.burnDealt || 0,
+    poison: st.poisonDealt || 0,
+    thorns: st.thornsDealt || 0,
+  };
+  let total = DAMAGE_SOURCES.reduce((a, d) => a + (map[d.id] || 0), 0);
+  if (total <= 0) total = st.damageDealt || 0;
+  return DAMAGE_SOURCES.map((d) => {
+    const value = Math.round(map[d.id] || 0);
+    return { ...d, value, pct: total > 0 ? value / total : 0 };
+  });
+}
+
+function healingBreakdown(stats) {
+  const st = stats || {};
+  const rows = [
+    { id: 'leech', label: '吸血', value: Math.round(st.leechHeal || 0), color: '#c0426a' },
+    { id: 'skill', label: '技能回复', value: Math.round(st.skillHeal || 0), color: '#2f9e5b' },
+    { id: 'relic', label: '遗物/其它回复', value: Math.round(st.relicHeal || 0), color: '#e8a417' },
+  ];
+  const total = rows.reduce((a, r) => a + r.value, 0) || st.heals || 0;
+  return rows.map((r) => ({ ...r, pct: total > 0 ? r.value / total : 0 }));
+}
+
+function buildSummary(f) {
+  if (!f) return { runes: [], totalUnits: 0, greaterCount: 0, relicCount: 0, relics: [], awakenings: [], rating: 0, maxHp: 0, atk: 0, speed: 0 };
+  const runes = f.runes.map((slot, idx) => {
+    const units = slotUnits(f, slot, idx);
+    return { id: slot.id, name: RUNES[slot.id].name, stacks: slot.stacks, units, greater: units >= BIG_UNITS };
+  });
+  const totalUnits = runes.reduce((a, r) => a + r.units, 0);
+  const greaterCount = runes.filter((r) => r.greater).length;
+  const aw = [];
+  for (const [id, lv] of Object.entries(f.awakenings || {})) {
+    if (!lv) continue;
+    const def = awakeningDef(f.cls, id);
+    if (def) aw.push({ id, lv, name: def.name });
+  }
+  const st = statsOf(f);
+  const rating = Math.round(st.atk * (0.8 + st.speed) * (1 + st.crit * st.critDmg) * 8 + st.maxHp * 0.5 + st.armor * 10 + (st.thorns + st.leech) * 200) + greaterCount * 25 + aw.reduce((a, x) => a + x.lv * 20, 0) + f.relics.length * 10;
+  return { runes, totalUnits, greaterCount, relicCount: f.relics.length, relics: [...f.relics], awakenings: aw, rating, maxHp: st.maxHp, atk: st.atk, speed: st.speed };
+}
+
+const STATUS_DEFS = {
+  burn: { name: '灼烧', icon: 'flame', color: '#e2601f', kind: 'debuff', desc: '每秒受到持续灼烧伤害，可叠加，持续 4 秒。' },
+  poison: { name: '中毒', icon: 'venom', color: '#6a9e2f', kind: 'debuff', desc: '每层每秒 0.5 点伤害，持续 5 秒，上限 40 层。' },
+  freeze: { name: '冻结', icon: 'frost', color: '#3a8fd0', kind: 'debuff', desc: '无法普攻，持续 0.6 秒（可被圣愈净化）。' },
+  stun: { name: '眩晕', icon: 'dizzy', color: '#d99a1a', kind: 'debuff', desc: '无法普攻与释放主动技。' },
+  vuln: { name: '易伤', icon: 'vuln', color: '#c9541a', kind: 'debuff', desc: '受到的伤害 +20%，破盾后触发。' },
+  shield: { name: '护盾', icon: 'bulwark', color: '#1f74c8', kind: 'buff', desc: '优先吸收等量伤害；护盾破裂后获得易伤。' },
+  shieldwall: { name: '盾墙', icon: 'watch', color: '#1f74c8', kind: 'buff', desc: '受到的直接伤害 -30%，并附带吸收护盾。' },
+  frenzy: { name: '嗜血', icon: 'axe', color: '#e2402f', kind: 'buff', desc: '攻速 +60%、吸血 +13.5%，持续 5 秒。' },
+  bloodrage: { name: '狂怒', icon: 'bloodrage', color: '#e2402f', kind: 'buff', desc: '生命低于 40% 时攻速 +40%。' },
+  enrage: { name: '狂暴', icon: 'bloodrage', color: '#a1261a', kind: 'debuff', desc: '战斗超时后双方伤害每秒 +10%。' },
+  ramp: { name: '威压', icon: 'bloodmoon', color: '#8a5a06', kind: 'debuff', desc: '首领每数秒提升伤害。' },
+  thorns: { name: '反伤', icon: 'thorns', color: '#2f9e5b', kind: 'buff', desc: '受到直接伤害时按比例回敬伤害。' },
+  leech: { name: '吸血', icon: 'leech', color: '#c0426a', kind: 'buff', desc: '造成伤害时按比例回复生命。' },
+  haste: { name: '加速', icon: 'gale', color: '#1f74c8', kind: 'buff', desc: '攻速提升（来自疾风符文等）。' },
+  combo: { name: '连击', icon: 'combo', color: '#8657c9', kind: 'buff', desc: '连续命中敌人叠加，受到直接伤害或闪避会清零；连击触发追加伤害。' },
+};
+
+function statusesOf(f, g) {
+  const out = [];
+  if (!f) return out;
+  const push = (id, extra = {}) => {
+    const d = STATUS_DEFS[id];
+    if (!d) return;
+    out.push({
+      id,
+      name: d.name,
+      icon: d.icon,
+      color: d.color,
+      kind: d.kind,
+      time: extra.time ?? null,
+      stacks: extra.stacks ?? null,
+      value: extra.value ?? null,
+      desc: extra.desc || d.desc,
+      detail: extra.detail || d.desc,
+    });
+  };
+  if (f.freeze > 0.05) push('freeze', { time: +f.freeze.toFixed(1), desc: `无法普攻，剩余 ${f.freeze.toFixed(1)} 秒` });
+  if (f.stun > 0.05) push('stun', { time: +f.stun.toFixed(1), desc: `无法普攻与施放主动技，剩余 ${f.stun.toFixed(1)} 秒` });
+  if (f.vuln > 0.05) push('vuln', { time: +f.vuln.toFixed(1), desc: `受到的伤害 +20%，剩余 ${f.vuln.toFixed(1)} 秒` });
+  if (f.burn && f.burn.active) {
+    const dps = (f.burn.buckets || []).reduce((a, b) => a + b, 0) + (f.burn.added || 0);
+    const elapsed = g ? Math.max(0, (g.time || 0) - (f.burn.lastApply || 0)) : 0;
+    const rem = Math.max(0.1, Math.min(BURN_TIME, BURN_TIME - elapsed));
+    push('burn', { stacks: Math.round(dps * 10) / 10, time: +rem.toFixed(1), desc: `每秒受到 ${Math.round(dps * 10) / 10} 点灼烧伤害，剩余约 ${rem.toFixed(1)} 秒` });
+  }
+  if (f.poison && f.poison.stacks > 0) {
+    const elapsed = g ? Math.max(0, (g.time || 0) - (f.poison.lastApply || 0)) : 0;
+    const rem = Math.max(0.1, Math.min(POISON_TIME, POISON_TIME - elapsed));
+    push('poison', { stacks: f.poison.stacks, time: +rem.toFixed(1), desc: `中毒 ${f.poison.stacks} 层，每层 0.5 点/秒，剩余约 ${rem.toFixed(1)} 秒` });
+  }
+  if (f.shield > 0.5) {
+    const stTxt = f.shieldTime > 0 ? `，持续 ${Math.max(0.1, f.shieldTime).toFixed(1)} 秒` : '';
+    push('shield', { stacks: Math.round(f.shield), time: f.shieldTime > 0 ? +f.shieldTime.toFixed(1) : null, desc: `护盾吸收 ${Math.round(f.shield)} 点伤害${stTxt}；破盾后易伤 2.5 秒` });
+  }
+  if (f.shieldWall > 0.05) push('shieldwall', { time: +f.shieldWall.toFixed(1), desc: `受到的直接伤害 -30%，剩余 ${f.shieldWall.toFixed(1)} 秒` });
+  if (f.frenzy > 0.05) {
+    const st = statsOf(f);
+    push('frenzy', { time: +f.frenzy.toFixed(1), desc: `攻速加成中、吸血 ${Math.round(st.leech * 100)}%，剩余 ${f.frenzy.toFixed(1)} 秒` });
+  }
+  if (hasRelic(f, 'bloodrage') && f.hp > 0 && f.hp / f.maxHp < 0.4) push('bloodrage', { desc: `生命 ${Math.round((f.hp / f.maxHp) * 100)}%（低于 40%），攻速 +40%` });
+  if (g && g.enraged && g.screen === 'battle') {
+    const bonus = Math.max(0, Math.round((g.time - (g.enrageTime || ENRAGE_TIME)) * ENRAGE_PER_SEC * 100));
+    push('enrage', { stacks: bonus, desc: `双方伤害每秒 +10%（当前 +${bonus}%）` });
+  }
+  if (f.ramp && g && g.rampStacks > 0) {
+    push('ramp', { stacks: g.rampStacks, desc: `伤害 ×${Math.pow(1 + f.ramp.mult, g.rampStacks).toFixed(2)}（每 ${f.ramp.every} 秒 +${Math.round(f.ramp.mult * 100)}%）` });
+  }
+  const s = statsOf(f);
+  if (s.thorns > 0.0001) push('thorns', { stacks: Math.round(s.thorns * 100), desc: `反伤 ${Math.round(s.thorns * 100)}%${s.thornsCrit ? '，且可暴击' : ''}` });
+  if (s.leech > 0.0001) push('leech', { stacks: Math.round(s.leech * 100), desc: `吸血 ${Math.round(s.leech * 100)}%（造成伤害时回复生命）` });
+  const galeU = runeUnits(f, 'gale');
+  if (galeU > 0) push('haste', { stacks: galeU * 10, desc: `攻速 +${galeU * 10}%（疾风 ${galeU} 单位）` });
+  if (f.isPlayer && g && g.combo >= 2) push('combo', { stacks: g.combo, desc: `当前 ${g.combo} 连击（受伤或闪避会清零）` });
+  return out;
+}
+
+function cloneFighterForPreview(f) {
+  const c = {
+    ...f,
+    base: { ...f.base },
+    resist: { ...(f.resist || {}) },
+    bless: { hpMul: 1, atkMul: 1, cdr: 0, ...(f.bless || {}) },
+    runes: f.runes.map((r) => ({ ...r })),
+    relics: [...f.relics],
+    innate: [...f.innate],
+    awakenings: { ...(f.awakenings || {}) },
+    burn: { ...f.burn, buckets: [...(f.burn.buckets || [])] },
+    poison: { ...f.poison, buckets: [...(f.poison.buckets || [])] },
+  };
+  return c;
+}
+
+function blessingPreview(f, opt) {
+  const before = statsOf(f);
+  const c = cloneFighterForPreview(f);
+  applyBlessing(c, opt);
+  const after = statsOf(c);
+  const diffs = [];
+  if (after.maxHp !== before.maxHp) diffs.push(`最大生命 ${before.maxHp} → ${after.maxHp}（${after.maxHp > before.maxHp ? '+' : ''}${after.maxHp - before.maxHp}）`);
+  if (Math.abs(after.atk - before.atk) > 1e-6) diffs.push(`攻击 ${before.atk.toFixed(1)} → ${after.atk.toFixed(1)}`);
+  if (Math.abs(after.speed - before.speed) > 1e-6) diffs.push(`攻速 ${before.speed.toFixed(2)} → ${after.speed.toFixed(2)}`);
+  if (Math.abs(after.crit - before.crit) > 1e-9) diffs.push(`暴击率 ${Math.round(before.crit * 100)}% → ${Math.round(after.crit * 100)}%`);
+  if (Math.abs(after.critDmg - before.critDmg) > 1e-9) diffs.push(`暴击伤害 ${Math.round((1 + before.critDmg) * 100)}% → ${Math.round((1 + after.critDmg) * 100)}%`);
+  if (Math.abs(after.cdr - before.cdr) > 1e-9) diffs.push(`主动技冷却 -${Math.round(after.cdr * 100)}%（当前冷却 ${skillCdMax(f).toFixed(1)}s → ${skillCdMax(c).toFixed(1)}s）`);
+  if (Math.abs(after.armor - before.armor) > 1e-9) diffs.push(`护甲 ${before.armor} → ${after.armor}`);
+  if (Math.abs(after.leech - before.leech) > 1e-9) diffs.push(`吸血 ${Math.round(before.leech * 100)}% → ${Math.round(after.leech * 100)}%`);
+  if (Math.abs(after.dmgTakenMul - before.dmgTakenMul) > 1e-9) diffs.push(`受到伤害倍率 ${Math.round(before.dmgTakenMul * 100)}% → ${Math.round(after.dmgTakenMul * 100)}%`);
+  if (Math.abs(after.flameDps - before.flameDps) > 1e-9) diffs.push(`命中灼烧 ${before.flameDps} → ${after.flameDps} 点/秒`);
+  if (Math.abs(after.thorns - before.thorns) > 1e-9) diffs.push(`反伤 ${Math.round(before.thorns * 100)}% → ${Math.round(after.thorns * 100)}%`);
+  if (Math.abs(after.frostChance - before.frostChance) > 1e-9) diffs.push(`冻结概率 ${Math.round(before.frostChance * 100)}% → ${Math.round(after.frostChance * 100)}%`);
+  if (Math.abs(after.poisonLayers - before.poisonLayers) > 1e-9) diffs.push(`每次命中叠毒 ${before.poisonLayers} → ${after.poisonLayers} 层`);
+  if (Math.abs(after.comboChance - before.comboChance) > 1e-9) diffs.push(`连击概率 ${Math.round(before.comboChance * 100)}% → ${Math.round(after.comboChance * 100)}%`);
+  if (Math.abs(after.armorPen - before.armorPen) > 1e-9) diffs.push(`破甲 ${Math.round(before.armorPen * 100)}% → ${Math.round(after.armorPen * 100)}%`);
+  return { diffs, before, after, rune: opt.kind === 'rune' ? runeDetail(f, opt.id) : null };
+}
+
+function runeDetail(f, id) {
+  const r = RUNES[id];
+  if (!r) return null;
+  const idx = f ? f.runes.findIndex((s) => s.id === id) : -1;
+  const slot = idx >= 0 ? f.runes[idx] : null;
+  const owned = !!slot;
+  const currentUnits = owned ? slotUnits(f, slot, idx) : 0;
+  const currentGreater = owned && currentUnits >= BIG_UNITS;
+  const currentStacks = owned ? slot.stacks : 0;
+  const currentEffect = owned ? runeEffectText(id, currentUnits) : '尚未拥有';
+  let nextUnits = currentUnits;
+  let nextGreater = currentGreater;
+  let nextText = '';
+  let afterGreaterText = '';
+  let mergeHint = '';
+  if (!owned) {
+    nextUnits = f && f.runes.length === 0 && hasRelic(f, 'twinrune') ? 2 : 1;
+    nextGreater = false;
+    nextText = `获得后 ${nextUnits} 层：${runeEffectText(id, nextUnits)}`;
+    const need = nextUnits === 2 ? '再获得 1 层（第 3 层）合成大符文' : '再获得 2 层（同名叠到 3 层）合成大符文';
+    mergeHint = `${need}：${runeEffectText(id, BIG_UNITS)}`;
+    afterGreaterText = `大符文：${runeEffectText(id, BIG_UNITS)}`;
+  } else if (currentGreater) {
+    nextText = '已是大符文，不可继续叠层';
+    mergeHint = '已合成大符文';
+    afterGreaterText = `大符文：${runeEffectText(id, BIG_UNITS)}`;
+  } else {
+    const pv = previewRunePick(f, id);
+    nextUnits = pv.to;
+    nextGreater = pv.greater;
+    nextText = `再获得 1 层（${pv.from} → ${pv.to}）：${runeEffectText(id, pv.to)}`;
+    if (pv.greater) {
+      mergeHint = '本次选择将直接合成大符文（数值 = 3 层 ×2，仍占 1 槽）';
+      afterGreaterText = `合成后：${runeEffectText(id, BIG_UNITS)}`;
+    } else {
+      const need = 3 - (slot.stacks + 1) - (idx === 0 && hasRelic(f, 'twinrune') ? 1 : 0);
+      mergeHint = need <= 1 ? '再叠 1 层即可合成大符文' : `再叠 ${Math.max(1, need)} 层合成大符文`;
+      afterGreaterText = `大符文（3 层合成）：${runeEffectText(id, BIG_UNITS)}`;
+    }
+  }
+  return {
+    kind: 'rune',
+    id,
+    name: r.name,
+    type: `符文 · ${r.physicalOnly ? '仅物理职业' : '通用'}`,
+    color: r.color,
+    owned,
+    currentStacks,
+    currentUnits,
+    currentGreater,
+    currentEffect,
+    nextUnits,
+    nextGreater,
+    nextText,
+    mergeHint,
+    greaterEffect: runeEffectText(id, BIG_UNITS),
+    afterGreaterText,
+    source: '初始祝福 / 每场胜利三选一 / 图鉴',
+  };
+}
+
+function relicDetail(id) {
+  const r = RELICS[id];
+  if (!r) return null;
+  return {
+    kind: 'relic',
+    id,
+    name: r.name,
+    type: '遗物 · 唯一被动（不占符文槽）',
+    color: r.color,
+    trigger: r.trigger || '常驻',
+    effect: r.effect || r.desc,
+    desc: r.desc,
+    source: '每场胜利三选一（约 30% 概率）/ 对手持有 / 图鉴',
+  };
+}
+
+function blessingDetail(f, opt) {
+  const b = BLESSINGS[opt.key || opt.id] || opt;
+  const key = opt.key || opt.id;
+  const prev = f ? blessingPreview(f, { key, ...b }) : null;
+  const lines = [b.desc];
+  if (prev && prev.diffs.length) lines.push(...prev.diffs);
+  if (b.kind === 'rune' && prev && prev.rune) {
+    lines.push(prev.rune.owned ? prev.rune.nextText : prev.rune.mergeHint);
+  }
+  return {
+    kind: 'blessing',
+    key,
+    name: b.name,
+    type: b.kind === 'rune' ? `初始祝福 · 符文（${RUNES[b.id].name}）· 占 1 槽` : '初始祝福 · 永久属性（不占符文槽）',
+    color: b.color,
+    desc: b.desc,
+    lines,
+    diffs: prev ? prev.diffs : [],
+    rune: prev ? prev.rune : null,
+    source: b.locked ? '星辉兑换解锁后加入初始祝福池' : '开局二选一',
+  };
+}
+
+function skillDetails(f) {
+  const clsDef = CLASSES[f.cls];
+  const def = clsDef.skill;
+  const sf = statsOf(f);
+  const lvOf = (id) => awakeningLv(f, id);
+  const power = f.isPlayer ? 1 : 0.4;
+  const cd = skillCdMax(f) * (f.cdMul || 1);
+  const cdTxt = String(Math.round(cd * 10) / 10);
+  const cdrPct = Math.round((1 - cd / Math.max(0.01, def.cd - lvOf('purify'))) * 100);
+  let summary = '';
+  const lines = [];
+  const upgrades = [];
+  if (def.id === 'shieldwall') {
+    const amt = shieldAmountOf(f);
+    const tw = lvOf('thornwall');
+    const ae = lvOf('aegis');
+    summary = `获得 ${amt} 护盾并减伤 ${Math.round(SHIELD_DR * 100)}%，持续 ${SHIELD_DURATION} 秒；冷却 ${cdTxt} 秒；随攻击/护甲成长`;
+    lines.push(`当前护盾量：${amt}（基础 23.4 + 攻击 ${sf.atk.toFixed(1)}×1.2 + 护甲 ${sf.armor}×2.0，受圣印/觉醒加成）`);
+    lines.push(`减伤：直接伤害 -${Math.round(SHIELD_DR * 100)}%；护盾持续 ${SHIELD_DURATION} 秒，护盾破裂后获得易伤 2.5 秒`);
+    if (tw) lines.push(`觉醒·反伤壁垒 Lv${tw}：盾墙期间反伤 +${tw === 2 ? 30 : 15}%${tw === 2 ? '，结束时造成 150% 攻击伤害' : ''}`);
+    if (ae) lines.push(`觉醒·圣光壁垒 Lv${ae}：护盾量 +${ae === 2 ? 110 : 55}%，盾墙期间每秒回复 ${ae === 2 ? 1.6 : 0.8}% 最大生命${ae === 2 ? '，结束时造成 150% 攻击并眩晕 1 秒' : ''}`);
+    lines.push(`护盾成长：随攻击与护甲提高；圣印每层使护盾 +15% 并降低冷却 8%`);
+  } else if (def.id === 'frenzy') {
+    const bl = lvOf('bloodlord');
+    const ud = lvOf('undying');
+    const speedBonus = 60 + (bl === 2 ? 30 : bl === 1 ? 15 : 0);
+    const leechBonus = 13.5 + (bl === 2 ? 14.5 : bl === 1 ? 7.5 : 0);
+    summary = `5 秒内攻速 +${speedBonus}%、吸血 +${leechBonus}%；冷却 ${cdTxt} 秒`;
+    lines.push(`当前攻速：${sf.speed.toFixed(2)} → 嗜血期间更高（基础 +60%）`);
+    lines.push(`当前吸血：${Math.round(sf.leech * 100)}% → 嗜血期间 +${leechBonus}%（基础 13.5%）`);
+    if (bl) lines.push(`觉醒·血怒狂潮 Lv${bl}：攻速再 +${bl === 2 ? 30 : 15}%，吸血再 +${bl === 2 ? 14.5 : 7.5}%`);
+    if (ud) lines.push(`觉醒·不屈战魂 Lv${ud}：释放时回复 ${ud === 2 ? 16 : 8}% 最大生命，期间受到伤害 -${ud === 2 ? 24 : 12}%`);
+  } else if (def.id === 'heal') {
+    const sa = lvOf('sanctuary');
+    const pu = lvOf('purify');
+    const pct = 13 + (sa === 2 ? 6 : sa === 1 ? 3 : 0);
+    const healAmt = Math.floor((f.maxHp * pct * 0.01) * sf.healBoost * power);
+    summary = `回复 ${pct}% 最大生命（当前 ${healAmt} 点）并净化灼烧/中毒/冻结；冷却 ${cdTxt} 秒`;
+    lines.push(`基础回复：13% 最大生命，受圣印治疗加成 ×${sf.healBoost.toFixed(2)}`);
+    lines.push(`净化：移除灼烧、中毒与冻结`);
+    if (sa) lines.push(`觉醒·圣域护盾 Lv${sa}：额外回复 ${sa === 2 ? 6 : 3}% 最大生命，并给予 ${sa === 2 ? 24 : 12}% 最大生命的护盾（5 秒）`);
+    if (pu) lines.push(`觉醒·净化圣焰 Lv${pu}：对敌人造成 ${pu === 2 ? 240 : 120}% 攻击的神圣伤害，冷却 -${pu} 秒`);
+  } else if (def.id === 'arcane') {
+    const py = lvOf('pyroclasm');
+    const fn = lvOf('frostnova');
+    const dps = 2 * (py === 2 ? 2 : py === 1 ? 1.5 : 1);
+    const hitAmt = Math.floor(sf.atk * 3);
+    summary = `造成 300% 伤害（当前约 ${hitAmt} 点）并点燃（${dps} 点/秒，持续 4 秒）；冷却 ${cdTxt} 秒`;
+    lines.push(`直接伤害：${sf.atk.toFixed(1)} × 300% = 约 ${hitAmt} 点（受暴击/抗性/护甲影响）`);
+    lines.push(`点燃：${dps} 点/秒，持续 4 秒，可叠加（余烬之心 +50%）`);
+    if (py) lines.push(`觉醒·炎爆术 Lv${py}：点燃强度 +${py === 2 ? 100 : 50}%`);
+    if (fn) lines.push(`觉醒·霜环新星 Lv${fn}：额外冻结 ${fn === 2 ? 1.2 : 0.6} 秒并追加 ${fn === 2 ? 160 : 80}% 攻击冰霜伤害`);
+  } else if (def.id === 'volley') {
+    const ba = lvOf('barrage');
+    const pi = lvOf('piercing');
+    const n = 5 + (ba === 2 ? 4 : ba === 1 ? 2 : 0);
+    const mult = pi === 2 ? 0.85 : pi === 1 ? 0.7 : 0.55;
+    const per = Math.floor(sf.atk * mult);
+    summary = `射出 ${n} 箭，每箭 ${Math.round(mult * 100)}% 伤害（约 ${per} 点/箭，均可触发命中符文）；冷却 ${cdTxt} 秒`;
+    lines.push(`当前每箭：${sf.atk.toFixed(1)} × ${Math.round(mult * 100)}% ≈ ${per} 点，共 ${n} 箭`);
+    lines.push(`命中特效：每箭都可触发灼烧/毒/冻结/连击/吸血${pi ? '；最后一箭必定暴击' : ''}`);
+    if (ba) lines.push(`觉醒·箭雨倾泻 Lv${ba}：箭数 +${ba === 2 ? 4 : 2}（共 ${n} 箭）`);
+    if (pi) lines.push(`觉醒·穿云箭 Lv${pi}：每箭 ${Math.round(mult * 100)}%，最后一箭必定暴击${pi === 2 ? '且暴击伤害 +30%' : ''}`);
+  }
+  lines.push(`冷却：当前 ${cd.toFixed(1)} 秒（基础 ${def.cd} 秒${lvOf('purify') ? ` - ${lvOf('purify')}` : ''}，冷却缩减 ${Math.max(0, cdrPct)}%）`);
+  for (const a of AWAKENINGS[f.cls] || []) {
+    const lv = lvOf(a.id);
+    upgrades.push({ id: a.id, name: a.name, color: a.color, glyph: a.glyph, lv, lv1: a.lv1, lv2: a.lv2, current: lv === 2 ? a.lv2 : lv === 1 ? a.lv1 : '未觉醒' });
+  }
+  return { id: def.id, name: def.name, cls: f.cls, className: clsDef.name, role: classRole(f.cls), cd, baseCd: def.cd, cdrPct, summary, lines, upgrades, awakeningList: upgrades.filter((u) => u.lv > 0) };
+}
+
+function classDetail(id) {
+  const c = CLASSES[id];
+  if (!c) return null;
+  const f = newFighter({ name: c.name, cls: id, isPlayer: true, base: { hp: c.hp, atk: c.atk, speed: c.speed, armor: c.armor, crit: c.crit, dodge: 0 }, resist: c.resist });
+  return {
+    kind: 'class',
+    id,
+    name: c.name,
+    type: `职业 · ${classRole(id)} · ${c.tagName}`,
+    color: c.color,
+    glyph: c.glyph,
+    blurb: c.blurb,
+    passive: c.passive || null,
+    stats: `生命 ${c.hp} · 攻击 ${c.atk} · 攻速 ${c.speed.toFixed(2)} · 护甲 ${c.armor} · 暴击 ${Math.round(c.crit * 100)}%`,
+    resist: Object.entries(c.resist).map(([k, v]) => `${tagNameCn(k)}抗性 ${Math.round(v * 100)}%`).join('，'),
+    skill: skillDetails(f),
+    source: '开局五选一 / 每日挑战按日期轮换职业',
+  };
+}
+
+function tagNameCn(t) {
+  return { physical: '物理', holy: '神圣', shadow: '暗影', nature: '自然' }[t] || t;
+}
+
+function enemyInfo(defOrEnemy, g) {
+  const def = defOrEnemy && defOrEnemy.def ? defOrEnemy.def : defOrEnemy;
+  const ent = defOrEnemy && defOrEnemy.def ? defOrEnemy : makeEnemy(def);
+  if (!def) return null;
+  const c = CLASSES[def.cls];
+  const skill = skillDetails(ent);
+  const runes = Object.entries(def.runes || {}).map(([id, n]) => {
+    const units = n >= 3 ? BIG_UNITS : n;
+    return { id, name: RUNES[id].name, stacks: n, greater: n >= 3, effect: runeEffectText(id, units) };
+  });
+  const relics = (def.relics || []).map((id) => relicDetail(id));
+  const passives = [];
+  if (def.dodge) passives.push(`闪避 ${Math.round(def.dodge * 100)}%`);
+  if (def.regen) passives.push(`每 ${def.regen.every} 秒回复 ${Math.round(def.regen.pct * 100)}% 最大生命`);
+  if (def.ramp) passives.push(`每 ${def.ramp.every} 秒伤害 +${Math.round(def.ramp.mult * 100)}%（威压）`);
+  if (def.form) passives.push(`生命低于 50% 变身为${CLASSES[def.form.cls].name}（攻击 ${def.form.base.atk}、攻速 ${def.form.base.speed}、护甲 ${def.form.base.armor}）`);
+  if ((def.relics || []).includes('revive')) passives.push('首次倒下以 30% 生命复活');
+  for (const id of def.innate || []) {
+    const r = RELICS[id];
+    if (r) passives.push(`先天特性【${r.name}】：${r.desc}`);
+  }
+  if (def.tag) passives.push(`${tagNameCn(def.tag)}属性伤害`);
+  const stage = def.endlessDepth ? `无尽第 ${def.endlessDepth} 层强化` : stageOfRound(OPPONENTS.findIndex((o) => o.id === def.id) + 1)?.name || '';
+  const st = statsOf(ent);
+  const statuses = g && g.enemy === ent ? statusesOf(ent, g) : [];
+  return {
+    kind: 'enemy',
+    id: def.id,
+    name: def.name,
+    type: `对手 · ${c.name} · ${classRole(def.cls)} · ${def.elite ? '精英' : '普通'}${stage ? ' · ' + stage : ''}`,
+    color: def.tint || c.color,
+    glyph: c.glyph,
+    style: def.style || '',
+    opening: def.opening || '',
+    trait: def.trait || '',
+    titleText: def.title || '',
+    stats: `生命 ${ent.maxHp} · 攻击 ${st.atk.toFixed(1)} · 攻速 ${st.speed.toFixed(2)} · 护甲 ${st.armor} · 暴击 ${Math.round(st.crit * 100)}%${st.dodge ? ` · 闪避 ${Math.round(st.dodge * 100)}%` : ''}`,
+    skill,
+    runes,
+    relics,
+    passives,
+    statuses,
+    source: def.endlessDepth ? '无尽第 13 层起循环出现的强化流派' : '常规 12 场流程 / 对手图鉴',
+  };
+}
+
+function buildDetail(f) {
+  if (!f) return null;
+  const bs = buildSummary(f);
+  const runes = f.runes.map((slot, idx) => {
+    const d = runeDetail(f, slot.id);
+    d.currentStacks = slot.stacks;
+    d.currentUnits = slotUnits(f, slot, idx);
+    d.currentGreater = d.currentUnits >= BIG_UNITS;
+    d.currentEffect = runeEffectText(slot.id, d.currentUnits);
+    return d;
+  });
+  const relics = f.relics.map((id) => relicDetail(id));
+  const aw = [];
+  for (const [id, lv] of Object.entries(f.awakenings || {})) {
+    if (!lv) continue;
+    const a = awakeningDef(f.cls, id);
+    if (a) aw.push({ id, name: a.name, lv, desc: lv === 2 ? a.lv2 : a.lv1, color: a.color, glyph: a.glyph });
+  }
+  const skill = skillDetails(f);
+  return { kind: 'build', name: `${CLASSES[f.cls].name} · 当前构筑`, type: `符文 ${f.runes.length}/${SLOT_LIMIT} · 总层数 ${bs.totalUnits} · 遗物 ${f.relics.length} · 觉醒 ${aw.reduce((a, x) => a + x.lv, 0)}`, color: CLASSES[f.cls].color, glyph: CLASSES[f.cls].glyph, summary: bs, runes, relics, awakenings: aw, skill };
+}
+
+function combatStatsDetail(g) {
+  const st = g.stats || {};
+  const dmg = damageBreakdown(st);
+  const heal = healingBreakdown(st);
+  return {
+    kind: 'stats',
+    name: '战斗统计',
+    type: `共 ${st.battles || 0} 场 · 用时 ${(st.battleTime || 0).toFixed(1)} 秒`,
+    color: '#20242a',
+    glyph: 'insight',
+    totalDealt: Math.round(st.damageDealt || 0),
+    totalTaken: Math.round(st.damageTaken || 0),
+    totalHeal: Math.round(st.heals || 0),
+    battleTime: +(st.battleTime || 0).toFixed(1),
+    maxCombo: st.maxCombo || 0,
+    crits: st.playerCrits || 0,
+    skillCasts: st.skillCasts || 0,
+    dmg,
+    heal,
+    lastBattle: g.lastBattle || null,
+    source: '本局自动统计（含普攻/技能/连击/灼烧/毒/反伤与回复）',
+  };
 }
 
 // ---------- src/art.js ----------
@@ -3181,6 +4844,10 @@ const ARENA_THEMES = {
   temple: { bg: '#f4f0e0', dot: 'rgba(184,151,58,0.14)', line: 'rgba(140,110,35,0.16)', ring: 'rgba(184,151,58,0.28)', ring2: 'rgba(184,151,58,0.13)', accent: '#b8973a', pattern: 'arcs' },
   grove: { bg: '#e8f2ea', dot: 'rgba(46,139,87,0.13)', line: 'rgba(35,110,70,0.16)', ring: 'rgba(46,139,87,0.25)', ring2: 'rgba(46,139,87,0.12)', accent: '#2e8b57', pattern: 'chevrons' },
   abyss: { bg: '#ede8f0', dot: 'rgba(122,79,179,0.12)', line: 'rgba(80,50,120,0.16)', ring: 'rgba(217,154,26,0.26)', ring2: 'rgba(122,79,179,0.14)', accent: '#d99a1a', pattern: 'rings' },
+  frostkeep: { bg: '#e8f1f6', dot: 'rgba(61,143,181,0.13)', line: 'rgba(40,105,140,0.16)', ring: 'rgba(61,143,181,0.27)', ring2: 'rgba(61,143,181,0.13)', accent: '#3d8fb5', pattern: 'chevrons' },
+  dojo: { bg: '#f5e9ed', dot: 'rgba(194,65,107,0.13)', line: 'rgba(150,45,80,0.16)', ring: 'rgba(194,65,107,0.25)', ring2: 'rgba(194,65,107,0.12)', accent: '#c2416b', pattern: 'stripes' },
+  plague: { bg: '#eef2e2', dot: 'rgba(106,143,47,0.13)', line: 'rgba(80,110,35,0.16)', ring: 'rgba(106,143,47,0.25)', ring2: 'rgba(106,143,47,0.12)', accent: '#6a8f2f', pattern: 'dots' },
+  citadel: { bg: '#e9edf4', dot: 'rgba(79,111,174,0.13)', line: 'rgba(55,80,135,0.16)', ring: 'rgba(79,111,174,0.26)', ring2: 'rgba(79,111,174,0.12)', accent: '#4f6fae', pattern: 'bricks' },
 };
 
 function arenaTheme(name) {
@@ -3191,9 +4858,11 @@ const LAYOUT = {
   enemyPos: { x: 195, y: 206 },
   playerPos: { x: 195, y: 446 },
   emblemR: 56,
-  skillBtn: { x: 195, y: 738, r: 56 },
-  autoBtn: { x: 270, y: 720, w: 106, h: 36 },
-  runeSlot: { x0: 45, y: 574, w: 44, h: 44, gap: 7 },
+  skillBtn: { x: 195, y: 754, r: 46 },
+  autoBtn: { x: 266, y: 706, w: 112, h: 32 },
+  runeBar: { x: 12, y: 552, w: 366, h: 88 },
+  runeSlot: { x0: 45, y: 562, w: 44, h: 44, gap: 7 },
+  relicY: 624,
   banner: { x: 26, y: 288, w: 338, h: 88 },
 };
 
@@ -4353,6 +6022,104 @@ function drawGlyph(ctx, id, s, color) {
       break;
     }
 
+    // ----- 1.2.0 新祝福 / 状态 / 成就徽章 -----
+    case 'b_insight': {
+      // 星芒瞳孔 + 上下弧环
+      ctx.beginPath();
+      ctx.arc(0, 0, s * 0.62, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(0, -s * 0.42);
+      ctx.lineTo(s * 0.18, 0);
+      ctx.lineTo(0, s * 0.42);
+      ctx.lineTo(-s * 0.18, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.9, 0);
+      ctx.quadraticCurveTo(0, -s * 0.28, s * 0.9, 0);
+      ctx.stroke();
+      break;
+    }
+    case 'b_ward': {
+      // 四角守护盾 + 中心十字
+      ctx.beginPath();
+      ctx.moveTo(0, -s * 0.9);
+      ctx.lineTo(s * 0.76, -s * 0.46);
+      ctx.lineTo(s * 0.62, s * 0.34);
+      ctx.lineTo(0, s * 0.92);
+      ctx.lineTo(-s * 0.62, s * 0.34);
+      ctx.lineTo(-s * 0.76, -s * 0.46);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(0, -s * 0.36);
+      ctx.lineTo(0, s * 0.4);
+      ctx.moveTo(-s * 0.34, 0);
+      ctx.lineTo(s * 0.34, 0);
+      ctx.stroke();
+      break;
+    }
+    case 'dizzy': {
+      // 双螺旋眩晕环 + 头顶小星
+      ctx.beginPath();
+      ctx.ellipse(0, s * 0.18, s * 0.82, s * 0.34, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(0, s * 0.18, s * 0.36, s * 0.72, 0.5, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(0, -s * 0.95);
+      ctx.lineTo(s * 0.14, -s * 0.66);
+      ctx.lineTo(0, -s * 0.42);
+      ctx.lineTo(-s * 0.14, -s * 0.66);
+      ctx.closePath();
+      ctx.fill();
+      break;
+    }
+    case 'vuln': {
+      // 裂开的盾牌 + 向下箭头
+      ctx.beginPath();
+      ctx.moveTo(0, -s * 0.9);
+      ctx.lineTo(s * 0.78, -s * 0.56);
+      ctx.lineTo(s * 0.68, s * 0.2);
+      ctx.lineTo(0, s * 0.92);
+      ctx.lineTo(-s * 0.68, s * 0.2);
+      ctx.lineTo(-s * 0.78, -s * 0.56);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(0, -s * 0.75);
+      ctx.lineTo(-s * 0.18, -s * 0.12);
+      ctx.lineTo(s * 0.16, s * 0.1);
+      ctx.lineTo(-s * 0.06, s * 0.74);
+      ctx.stroke();
+      break;
+    }
+    case 'ach_stage_1': {
+      // 三格阶梯领奖台 + 顶部旗标
+      ctx.strokeRect(-s * 0.9, s * 0.12, s * 0.55, s * 0.72);
+      ctx.strokeRect(-s * 0.35, -s * 0.18, s * 0.55, s * 1.02);
+      ctx.strokeRect(s * 0.2, -s * 0.48, s * 0.55, s * 1.32);
+      ctx.beginPath();
+      ctx.arc(s * 0.475, -s * 0.78, s * 0.16, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+    }
+    case 'ach_stage_2': {
+      // 双剑交叉 + 中央圆环
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.8, -s * 0.8);
+      ctx.lineTo(s * 0.8, s * 0.8);
+      ctx.moveTo(s * 0.8, -s * 0.8);
+      ctx.lineTo(-s * 0.8, s * 0.8);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, 0, s * 0.34, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+    }
+
     // ----- 杂项 -----
     case 'heart':
       ctx.beginPath();
@@ -4564,7 +6331,7 @@ function drawEmblem(ctx, cls, x, y, r, opt = {}) {
     ctx.stroke();
   }
   // 徽章底
-  ctx.fillStyle = opt.flash > 0.01 ? hexA(PAL.red, Math.min(0.85, opt.flash)) : PAL.card;
+  ctx.fillStyle = opt.flash > 0.01 ? hexA('#ffffff', Math.min(0.92, opt.flash * 1.1)) : PAL.card;
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
   ctx.fill();
@@ -4583,7 +6350,7 @@ function drawEmblem(ctx, cls, x, y, r, opt = {}) {
   // 徽记
   ctx.save();
   ctx.translate(x, y);
-  drawGlyph(ctx, opt.glyph || CLASSES_GLYPH(cls), r * 0.52, opt.flash > 0.01 ? PAL.card : col);
+  drawGlyph(ctx, opt.glyph || CLASSES_GLYPH(cls), r * 0.52, opt.flash > 0.35 ? PAL.ink : col);
   ctx.restore();
   // 旋转小刻度
   ctx.strokeStyle = hexA(PAL.ink, 0.35);
@@ -4678,7 +6445,7 @@ function drawTopHUD(ctx, g, clock) {
   ctx.fillStyle = PAL.card;
   ctx.font = `800 11.5px ${FONT}`;
   ctx.textAlign = 'center';
-  const roundTxt = g.endless || g.round > 8 ? `无尽 ${g.round} 层` : g.mode === 'daily' ? `每日 ${g.round}/8` : `第 ${g.round}/8 场`;
+  const roundTxt = g.endless || g.round > 12 ? `无尽 ${g.round} 层` : g.mode === 'daily' ? `每日 ${g.round}/12` : `第 ${g.round}/12 场`;
   ctx.fillText(roundTxt, 195, 19.5);
   // 计时（左）
   ctx.textAlign = 'left';
@@ -4743,7 +6510,7 @@ function drawTopHUD(ctx, g, clock) {
     capItems.push({ text: `甲 ${s.armor}`, bg: '#cfe1f4', fg: '#14508c' });
     const res = resistOf(f);
     if (res > 0.001) capItems.push({ text: `抗 ${Math.round(res * 100)}%`, bg: '#e9e4d6', fg: '#4a4f57' });
-    const caps = capItems.concat(statusList(f, g));
+    const caps = capItems;
     // 左对齐（玩家） / 右对齐（敌人）
     if (isPlayer) drawCapsules(ctx, caps, left + 36, rowY, 'left', 134);
     else drawCapsules(ctx, caps.slice().reverse(), left - 36, rowY, 'right', 134);
@@ -4781,6 +6548,79 @@ function resistOf(f) {
   return st.resistShown || 0;
 }
 
+function drawShieldAura(ctx, f, x, y, r, clock, isPlayer) {
+  if (!f) return;
+  // 护盾 / 盾墙光环
+  if (f.shieldWall > 0.02 || f.shield > 0.5) {
+    const p = 0.5 + 0.5 * Math.sin(clock * 5);
+    const col = f.shieldWall > 0.02 ? PAL.blue : '#3a8fd0';
+    ctx.save();
+    ctx.globalAlpha = 0.55 + 0.25 * p;
+    ctx.strokeStyle = col;
+    ctx.lineWidth = f.shieldWall > 0.02 ? 5 : 3;
+    ctx.beginPath();
+    ctx.arc(x, y, r + 10, -Math.PI * 0.88, -Math.PI * 0.12);
+    ctx.stroke();
+    if (f.shield > 0.5) {
+      ctx.globalAlpha = 0.85;
+      ctx.fillStyle = col;
+      ctx.font = `900 11px ${FONT}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const labelY = y - r - 19;
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = PAL.card;
+      ctx.strokeText(`盾 ${Math.round(f.shield)}`, x, labelY);
+      ctx.fillText(`盾 ${Math.round(f.shield)}`, x, labelY);
+    }
+    ctx.restore();
+  }
+  // 觉醒光环
+  const aw = f.awakenings || {};
+  const lvSum = Object.values(aw).reduce((a, b) => a + (b || 0), 0);
+  if (lvSum > 0) {
+    ctx.save();
+    ctx.globalAlpha = 0.7;
+    ctx.strokeStyle = PAL.gold;
+    ctx.lineWidth = 2;
+    ctx.setLineDash([4, 5]);
+    ctx.beginPath();
+    ctx.arc(x, y, r + 7 + lvSum * 2, clock * 0.8, clock * 0.8 + Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    for (let i = 0; i < lvSum; i++) {
+      const a = clock * 0.5 + (i * Math.PI * 2) / Math.max(2, lvSum);
+      const dx = x + Math.cos(a) * (r + 12 + lvSum * 2);
+      const dy = y + Math.sin(a) * (r + 12 + lvSum * 2);
+      ctx.beginPath();
+      ctx.arc(dx, dy, 3, 0, Math.PI * 2);
+      ctx.fillStyle = PAL.gold;
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+  // 易伤标记
+  if (f.vuln > 0.05) {
+    ctx.save();
+    ctx.globalAlpha = 0.8;
+    ctx.fillStyle = '#c9541a';
+    ctx.font = `900 10px ${FONT}`;
+    ctx.textAlign = 'center';
+    ctx.fillText('易伤', x + r * 0.72, y + r * 0.82);
+    ctx.restore();
+  }
+  // 眩晕星环
+  if (f.stun > 0.05) {
+    ctx.save();
+    ctx.strokeStyle = PAL.gold;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(x, y - r - 16, 18, 5, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
 function drawArena(ctx, g, fx, theme) {
   const p = g.player;
   const e = g.enemy;
@@ -4804,6 +6644,7 @@ function drawArena(ctx, g, fx, theme) {
     spin: clock * 0.6,
   });
   ctx.restore();
+  drawShieldAura(ctx, e, E.x + eShake, E.y, LAYOUT.emblemR, clock, false);
   // 敌人身上的状态文字（在徽记下方：符文/遗物小图标）
   const eRowY = E.y + LAYOUT.emblemR + 18;
   const icons = [];
@@ -4854,6 +6695,7 @@ function drawArena(ctx, g, fx, theme) {
     spin: -clock * 0.6,
   });
   ctx.restore();
+  drawShieldAura(ctx, p, P.x + pShake, P.y, LAYOUT.emblemR, clock, true);
   // 玩家施法文字
   if (fx.cast.player.t > 0) {
     const a = Math.min(1, fx.cast.player.t * 2.5);
@@ -4960,10 +6802,11 @@ function drawArena(ctx, g, fx, theme) {
 function drawRuneBar(ctx, g, fx) {
   const p = g.player;
   if (!p) return;
-  const x = 12;
-  const y = 564;
-  const w = 366;
-  const h = 88;
+  const RB = LAYOUT.runeBar;
+  const x = RB.x;
+  const y = RB.y;
+  const w = RB.w;
+  const h = RB.h;
   ctx.save();
   ctx.fillStyle = 'rgba(32,36,42,0.12)';
   roundRect(ctx, x + 3, y + 3, w, h, 16);
@@ -5052,7 +6895,7 @@ function drawRuneBar(ctx, g, fx) {
     ctx.font = `700 10px ${FONT}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('遗物 · 尚未获得（每场胜利三选一）', 195, 635);
+    ctx.fillText('遗物 · 尚未获得（点符文/遗物看说明）', 195, LAYOUT.relicY);
   } else {
     const step = 24;
     const total = relics.length * step - 4;
@@ -5060,7 +6903,7 @@ function drawRuneBar(ctx, g, fx) {
     for (const id of relics) {
       const col = RELIC_COLOR[id] || PAL.gold;
       ctx.save();
-      ctx.translate(rx, 635);
+      ctx.translate(rx, LAYOUT.relicY);
       roundRect(ctx, -10, -10, 20, 20, 6);
       ctx.fillStyle = '#f7f0dc';
       ctx.fill();
@@ -5101,7 +6944,7 @@ function drawBottom(ctx, g, fx) {
 
   ctx.save();
   // 左侧属性面板
-  roundRect(ctx, 14, 696, 118, 84, 14);
+  roundRect(ctx, 14, 706, 112, 84, 14);
   ctx.fillStyle = PAL.card;
   ctx.fill();
   ctx.strokeStyle = PAL.ink;
@@ -5115,15 +6958,15 @@ function drawBottom(ctx, g, fx) {
     ['暴击', `${Math.round((st.crit || 0) * 100)}%`],
   ];
   rows.forEach(([k, v], i) => {
-    const ry = 710 + i * 19.5;
+    const ry = 720 + i * 19;
     ctx.textAlign = 'left';
-    ctx.font = `700 10.5px ${FONT}`;
+    ctx.font = `700 10px ${FONT}`;
     ctx.fillStyle = PAL.soft;
-    ctx.fillText(k, 25, ry);
+    ctx.fillText(k, 24, ry);
     ctx.textAlign = 'right';
-    ctx.font = `800 11.5px ${FONT}`;
+    ctx.font = `800 11px ${FONT}`;
     ctx.fillStyle = PAL.ink;
-    ctx.fillText(v, 121, ry);
+    ctx.fillText(v, 120, ry);
   });
 
   // 技能大圆按钮
@@ -5136,13 +6979,26 @@ function drawBottom(ctx, g, fx) {
   ctx.beginPath();
   ctx.arc(3, 5, B.r + 2, 0, Math.PI * 2);
   ctx.fill();
+  // 觉醒外环
+  const awList = [];
+  for (const id of Object.keys(p.awakenings || {})) if (p.awakenings[id] > 0) awList.push(id);
+  if (awList.length) {
+    ctx.save();
+    ctx.strokeStyle = hexA(PAL.gold, 0.85);
+    ctx.lineWidth = 3;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.arc(0, 0, B.r + 6.5, fx.clock * 0.6, fx.clock * 0.6 + Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
   // 就绪脉冲圈
   if (ready) {
     const pulse = (fx.clock * 0.9) % 1;
     ctx.strokeStyle = hexA(col, 0.45 * (1 - pulse));
     ctx.lineWidth = 4;
     ctx.beginPath();
-    ctx.arc(0, 0, B.r + 3 + pulse * 12, 0, Math.PI * 2);
+    ctx.arc(0, 0, B.r + 3 + pulse * 10, 0, Math.PI * 2);
     ctx.stroke();
     if ((fx.skillReadyT || 0) > 0) {
       const k = Math.min(1, fx.skillReadyT / 0.8);
@@ -5158,7 +7014,7 @@ function drawBottom(ctx, g, fx) {
   ctx.arc(0, 0, B.r, 0, Math.PI * 2);
   ctx.fillStyle = ready ? hexA(col, 0.2) : '#e2ddcf';
   ctx.fill();
-  // 冷却扇形（剩余冷却：从顶部顺时针的深色扇形 + 高亮剩余弧线）
+  // 冷却扇形
   if (!ready) {
     ctx.save();
     ctx.beginPath();
@@ -5172,14 +7028,12 @@ function drawBottom(ctx, g, fx) {
     ctx.closePath();
     ctx.fillStyle = 'rgba(32,36,42,0.34)';
     ctx.fill();
-    // 剩余弧线
     ctx.beginPath();
-    ctx.arc(0, 0, B.r - 4.5, start, end);
+    ctx.arc(0, 0, B.r - 4, start, end);
     ctx.strokeStyle = hexA(col, 0.95);
-    ctx.lineWidth = 6;
+    ctx.lineWidth = 5.5;
     ctx.lineCap = 'round';
     ctx.stroke();
-    // 冷却中提示暗环
     ctx.beginPath();
     ctx.arc(0, 0, B.r - 1, 0, Math.PI * 2);
     ctx.strokeStyle = 'rgba(32,36,42,0.18)';
@@ -5190,31 +7044,31 @@ function drawBottom(ctx, g, fx) {
   // 图标 + 文案
   ctx.save();
   ctx.globalAlpha = ready ? 1 : 0.4;
-  ctx.translate(0, -17);
-  drawGlyph(ctx, CLASSES_GLYPH(p.cls), 13.5, ready ? col : PAL.soft);
+  ctx.translate(0, -14);
+  drawGlyph(ctx, CLASSES_GLYPH(p.cls), 12.5, ready ? col : PAL.soft);
   ctx.restore();
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = ready ? PAL.ink : 'rgba(32,36,42,0.78)';
-  ctx.font = `900 13px ${FONT}`;
+  ctx.font = `900 12px ${FONT}`;
   ctx.fillText(CLASS_SKILL_NAME[p.cls] || '主动技', 0, 8);
   if (ready) {
     ctx.fillStyle = col;
-    ctx.font = `900 11.5px ${FONT}`;
-    ctx.fillText('就绪 · 点按', 0, 27);
+    ctx.font = `900 10.5px ${FONT}`;
+    ctx.fillText('就绪 · 点按', 0, 23);
   } else {
     ctx.fillStyle = '#a1261a';
-    ctx.font = `900 15px ${FONT}`;
-    ctx.fillText(`${cd.toFixed(1)}s`, 0, 27);
+    ctx.font = `900 14px ${FONT}`;
+    ctx.fillText(`${cd.toFixed(1)}s`, 0, 22);
     ctx.fillStyle = PAL.soft;
-    ctx.font = `800 9.5px ${FONT}`;
-    ctx.fillText('冷却中', 0, 43);
+    ctx.font = `800 8.5px ${FONT}`;
+    ctx.fillText('冷却中', 0, 36);
   }
   // 外环
   ctx.beginPath();
   ctx.arc(0, 0, B.r, 0, Math.PI * 2);
   ctx.strokeStyle = PAL.ink;
-  ctx.lineWidth = 3.6;
+  ctx.lineWidth = 3.2;
   ctx.stroke();
   ctx.restore();
 
@@ -5235,11 +7089,10 @@ function drawBottom(ctx, g, fx) {
   ctx.stroke();
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'left';
-  ctx.font = `800 11px ${FONT}`;
+  ctx.font = `800 10.5px ${FONT}`;
   ctx.fillStyle = fx.auto ? '#fff' : PAL.ink;
-  ctx.fillText('自动施放', A.x + 11, A.y + A.h / 2 + 0.5);
-  // 小开关
-  const tx = A.x + A.w - 36;
+  ctx.fillText('自动施放', A.x + 10, A.y + A.h / 2 + 0.5);
+  const tx = A.x + A.w - 38;
   const ty = A.y + A.h / 2 - 8;
   roundRect(ctx, tx, ty, 28, 16, 8);
   ctx.fillStyle = fx.auto ? 'rgba(255,255,255,0.35)' : '#d9d4c6';
@@ -5254,6 +7107,11 @@ function drawBottom(ctx, g, fx) {
   ctx.strokeStyle = fx.auto ? PAL.green : PAL.ink;
   ctx.lineWidth = 1.4;
   ctx.stroke();
+  // 右下小提示按钮区文字（对手/状态可点）
+  ctx.textAlign = 'left';
+  ctx.font = `700 8.5px ${FONT}`;
+  ctx.fillStyle = PAL.soft;
+  ctx.fillText('右侧「对手」· 点状态/符文/遗物看说明', A.x, A.y + A.h + 14);
   ctx.restore();
 
   // 底部提示
@@ -5261,8 +7119,8 @@ function drawBottom(ctx, g, fx) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = 'rgba(32,36,42,0.42)';
-  ctx.font = `700 10px ${FONT}`;
-  ctx.fillText('普攻自动进行 · 点技能或按空格释放 · 1/2/3 选奖励', 195, 826);
+  ctx.font = `700 9.5px ${FONT}`;
+  ctx.fillText('普攻自动 · 点技能/空格释放 · 长按图标看详情 · 1/2/3 选奖励', 195, 826);
   ctx.restore();
   ctx.restore();
 }
@@ -5311,7 +7169,7 @@ function drawBanner(ctx, fx) {
 // 主入口
 function draw(ctx, game, fx) {
   ctx.save();
-  const enemyTheme = game.enemy && game.enemy.def && game.enemy.def.theme ? game.enemy.def.theme : game.round > 8 ? 'abyss' : 'yard';
+  const enemyTheme = game.enemy && game.enemy.def && game.enemy.def.theme ? game.enemy.def.theme : game.round > 12 ? 'abyss' : 'yard';
   const theme = arenaTheme(enemyTheme);
   drawBg(ctx, fx.clock, theme);
   if (game.player && game.enemy) {
@@ -5364,7 +7222,7 @@ function drawIdleBackdrop(ctx, fx) {
 }
 
 // ---------- src/main.js ----------
-// 符文决斗 · 页面胶水层：缩放画布、输入、弹窗、音效与动画循环
+// 符文决斗 1.2.0 · 页面胶水层：缩放画布、输入、弹窗、详情卡、音效与动画循环
 
 
 
@@ -5381,6 +7239,19 @@ const ui = {
   btnRestart: el('btn-restart'),
   btnCodex: el('btn-codex'),
   btnSound: el('btn-sound'),
+  designLayer: el('design-layer'),
+  battleUi: el('battle-ui'),
+  statusPlayer: el('status-player'),
+  statusEnemy: el('status-enemy'),
+  btnEnemyInfo: el('btn-enemy-info'),
+  skillInfo: el('skill-info'),
+  skillInfoMain: el('skill-info-main'),
+  skillInfoName: el('skill-info-name'),
+  skillInfoDesc: el('skill-info-desc'),
+  btnSkillDetail: el('btn-skill-detail'),
+  btnBuildDetail: el('btn-build-detail'),
+  battleTips: el('battle-tips'),
+  btnTipsClose: el('btn-tips-close'),
   select: el('select'),
   classOptions: el('class-options'),
   bestLine: el('best-line'),
@@ -5389,15 +7260,22 @@ const ui = {
   dailyInfo: el('daily-info'),
   dailyBest: el('daily-best'),
   btnDaily: el('btn-daily'),
+  btnShop: el('btn-shop'),
+  btnTipsToggle: el('btn-tips-toggle'),
   btnSelectCodex: el('btn-select-codex'),
   blessing: el('blessing'),
   blessingTitle: el('blessing-title'),
   blessingSub: el('blessing-sub'),
   blessingOptions: el('blessing-options'),
   btnBlessingReroll: el('btn-blessing-reroll'),
+  awaken: el('awaken'),
+  awakenTitle: el('awaken-title'),
+  awakenSub: el('awaken-sub'),
+  awakenOptions: el('awaken-options'),
   reward: el('reward'),
   rewardTitle: el('reward-title'),
   rewardSub: el('reward-sub'),
+  rewardLast: el('reward-last'),
   rewardBuild: el('reward-build'),
   rewardHint: el('reward-hint'),
   rewardNext: el('reward-next'),
@@ -5413,6 +7291,7 @@ const ui = {
   overBest: el('over-best'),
   overNew: el('over-new'),
   overDetail: el('over-detail'),
+  overStats: el('over-stats'),
   btnAgain: el('btn-again'),
   btnStyle: el('btn-style'),
   btnOverCodex: el('btn-over-codex'),
@@ -5423,6 +7302,7 @@ const ui = {
   wonBest: el('won-best'),
   wonNew: el('won-new'),
   wonDetail: el('won-detail'),
+  wonStats: el('won-stats'),
   btnWonEndless: el('btn-won-endless'),
   btnWonAgain: el('btn-won-again'),
   btnWonStyle: el('btn-won-style'),
@@ -5432,6 +7312,17 @@ const ui = {
   codexTabs: el('codex-tabs'),
   codexList: el('codex-list'),
   btnCodexClose: el('btn-codex-close'),
+  shop: el('shop'),
+  shopBalance: el('shop-balance'),
+  shopList: el('shop-list'),
+  btnShopClose: el('btn-shop-close'),
+  info: el('info'),
+  infoEyebrow: el('info-eyebrow'),
+  infoTitle: el('info-title'),
+  infoBody: el('info-body'),
+  btnInfoClose: el('btn-info-close'),
+  hoverTip: el('hover-tip'),
+  toast: el('toast'),
 };
 
 // ---------- 长期档案（localStorage：新档独立保存，兼容旧 rune-duel-best-v1） ----------
@@ -5469,6 +7360,9 @@ let uiKey = '';
 let view = { scale: 1, offX: 0, offY: 0 };
 let lastTs = 0;
 let acc = 0;
+let lastDomSync = 0;
+let nextPreviewDef = null;
+let codexTab = 'runes';
 
 // ---------- 音效（WebAudio 合成，可关闭） ----------
 const snd = { ctx: null, on: true, hits: 0, lastHit: 0 };
@@ -5524,6 +7418,10 @@ function sfx(name) {
       tone(560, 0.07, 'sawtooth', 0.04);
       tone(180, 0.11, 'square', 0.03, 0.02);
       break;
+    case 'combo':
+      tone(640, 0.05, 'triangle', 0.03);
+      tone(860, 0.06, 'triangle', 0.03, 0.04);
+      break;
     case 'thorns':
       tone(300, 0.05, 'triangle', 0.03, 0, -120);
       break;
@@ -5533,6 +7431,28 @@ function sfx(name) {
     case 'skill':
       tone(320, 0.14, 'triangle', 0.055, 0, 280);
       tone(640, 0.1, 'sine', 0.03, 0.03, 200);
+      break;
+    case 'shield':
+      tone(300, 0.1, 'triangle', 0.045, 0, 180);
+      tone(520, 0.12, 'sine', 0.035, 0.04, 120);
+      break;
+    case 'shieldBreak':
+      tone(520, 0.09, 'sawtooth', 0.05, 0, -320);
+      tone(120, 0.18, 'square', 0.04, 0.03, -50);
+      break;
+    case 'stun':
+      tone(900, 0.08, 'triangle', 0.03, 0, -360);
+      tone(700, 0.08, 'triangle', 0.03, 0.08, -260);
+      break;
+    case 'awaken':
+      [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.13, 'triangle', 0.05, i * 0.07));
+      break;
+    case 'stage':
+      [392, 523, 659, 784].forEach((f, i) => tone(f, 0.15, 'triangle', 0.055, i * 0.09));
+      break;
+    case 'ko':
+      tone(150, 0.12, 'square', 0.045, 0, 80);
+      tone(95, 0.28, 'sawtooth', 0.045, 0.05, -45);
       break;
     case 'heal':
       tone(523, 0.09, 'sine', 0.05);
@@ -5608,6 +7528,7 @@ function makeFx() {
     skillReadyT: 0,
     lastCd: 0,
     statusHint: {},
+    quake: 0,
   };
 }
 
@@ -5615,8 +7536,12 @@ function nextSeed() {
   return fixedSeed ?? (((Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0) || 1);
 }
 
+function rerollCount() {
+  return (profile.unlocks.blessingReroll ? 1 : 0) + (profile.unlocks.extraReroll ? 1 : 0);
+}
+
 function makeNormalGame(seed) {
-  return createGame(seed, { bless: true, rerolls: profile.unlocks.blessingReroll ? 1 : 0 });
+  return createGame(seed, { bless: true, rerolls: rerollCount(), blessPool: activeBlessingIds(profile) });
 }
 
 function freshGame() {
@@ -5646,6 +7571,8 @@ function resetForGame() {
   recorded = false;
   uiKey = '';
   acc = 0;
+  nextPreviewDef = null;
+  closeInfo();
 }
 
 function syncSeenFromGame() {
@@ -5674,7 +7601,8 @@ function startDaily() {
   const date = dateKey();
   const cfg = dailyConfig(date);
   game = createDailyGame(date);
-  game.rerollsLeft = profile.unlocks.blessingReroll ? 1 : 0;
+  game.blessPool = activeBlessingIds(profile);
+  game.rerollsLeft = rerollCount();
   resetForGame();
   const ok = chooseClass(game, cfg.classId);
   if (!ok) return false;
@@ -5727,7 +7655,8 @@ function quickRestart(classId) {
   const seed = fixedSeed ?? ((((Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0) || 1) + 1);
   if (wasDaily) {
     game = createDailyGame(dateKey());
-    game.rerollsLeft = profile.unlocks.blessingReroll ? 1 : 0;
+    game.blessPool = activeBlessingIds(profile);
+    game.rerollsLeft = rerollCount();
   } else {
     game = makeNormalGame(seed);
   }
@@ -5740,8 +7669,359 @@ function quickRestart(classId) {
 }
 
 function restartToSelect() {
+  closeInfo();
+  ui.shop.hidden = true;
   freshGame();
   syncUI(true);
+}
+
+// ---------- 统一详情卡（点击 / 长按 450ms / 右键 / 悬浮提示） ----------
+function escHtml(s) {
+  return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
+
+function iconHtml(glyph, color, size = 34, bg = '#f2efe6', cls = '') {
+  return `<canvas class="${cls}" data-glyph="${glyph}" data-color="${color || '#20242a'}" data-size="${size}" data-bg="${bg || ''}" aria-hidden="true"></canvas>`;
+}
+
+function paintInside(root) {
+  root.querySelectorAll('canvas[data-glyph]').forEach((cv) => {
+    paintIcon(cv, cv.dataset.glyph, cv.dataset.color, Number(cv.dataset.size) || 34, cv.dataset.bg || null);
+  });
+}
+
+function infoHeroHtml(glyph, color, type, sub, size = 46, bg = '#fbf1d6') {
+  return `<div class="info-hero">${iconHtml(glyph, color, size, bg)}<div><div class="info-type">${escHtml(type)}</div><div class="info-sub">${sub || ''}</div></div></div>`;
+}
+
+function showPayload(p) {
+  if (!p) return false;
+  ui.infoTitle.textContent = p.title || '详情';
+  ui.infoEyebrow.textContent = p.eyebrow || '详情';
+  ui.infoBody.innerHTML = p.html || '';
+  paintInside(ui.infoBody);
+  ui.info.hidden = false;
+  ui.hoverTip.hidden = true;
+  sfx('click');
+  return true;
+}
+
+function closeInfo() {
+  if (ui.info) ui.info.hidden = true;
+}
+
+function payloadClass(id) {
+  const d = classDetail(id);
+  if (!d) return null;
+  const sk = d.skill;
+  let html = infoHeroHtml(d.glyph, d.color, d.type, d.blurb);
+  html += `<div class="info-section"><b>基础属性</b><div>${d.stats}</div><div>${d.resist}</div></div>`;
+  html += `<div class="info-section"><b>主动技 · ${sk.name} <span class="info-tag">冷却 ${sk.cd.toFixed(1)}s</span></b><div>${sk.summary}</div><ul class="info-lines">${sk.lines.map((l) => `<li>${l}</li>`).join('')}</ul></div>`;
+  html += `<div class="info-section"><b>觉醒方向（第 4 / 8 场二选一）</b>${sk.upgrades.map((u) => `<div class="info-row">${iconHtml(u.glyph, u.color, 26, '#f6efdc')}<div class="info-row-body"><strong>${u.name}</strong><small>一阶：${u.lv1}</small><small>二阶：${u.lv2}</small></div></div>`).join('')}</div>`;
+  html += `<div class="info-section"><b>来源 / 解锁</b><div>${d.source}</div></div>`;
+  return { title: `${d.name}`, eyebrow: '职业详情', html };
+}
+
+function payloadSkill(f) {
+  if (!f) return null;
+  const d = skillDetails(f);
+  const c = CLASSES[f.cls];
+  const active = d.awakeningList.length ? ` · 觉醒 ${d.awakeningList.map((a) => `${a.name} Lv${a.lv}`).join(' / ')}` : '';
+  let html = infoHeroHtml(c.glyph, c.color, `${d.className} · ${d.role} · 主动技`, `当前冷却 ${d.cd.toFixed(1)} 秒（基础 ${d.baseCd} 秒）${active}`);
+  html += `<div class="info-section"><b>完整效果</b><div>${d.summary}</div></div>`;
+  html += `<div class="info-section"><b>当前数值与冷却明细</b><ul class="info-lines">${d.lines.map((l) => `<li>${l}</li>`).join('')}</ul></div>`;
+  html += `<div class="info-section"><b>觉醒方向（第 4 / 8 场二选一）</b>${d.upgrades.map((u) => `<div class="info-row">${iconHtml(u.glyph, u.color, 28, '#f6efdc')}<div class="info-row-body"><strong>${u.name}${u.lv ? ` · 已觉醒 Lv${u.lv}` : ''}</strong><small>一阶：${u.lv1}</small><small>二阶：${u.lv2}</small></div></div>`).join('')}</div>`;
+  html += `<div class="info-section"><b>来源 / 成长</b><div>${d.className}固定主动技；冷却随圣印与专注祝福降低；第 4/8 场觉醒改变效果与视觉。</div></div>`;
+  return { title: `${d.name} · 主动技`, eyebrow: '主动技详情', html };
+}
+
+function payloadStatus() {
+  const sides = [['己方状态', game && game.player], ['对手状态', game && game.enemy]];
+  let html = '';
+  for (const [label, f] of sides) {
+    if (!f) continue;
+    const list = statusesOf(f, game);
+    html += `<div class="info-section"><b>${label}（${list.length}）</b>`;
+    if (!list.length) html += `<div class="muted">当前没有激活的状态。</div>`;
+    for (const s of list) {
+      const meta = [s.time != null ? `剩余 ${s.time.toFixed(1)} 秒` : '', s.stacks != null ? `层数/数值 ${s.stacks}` : ''].filter(Boolean).join(' · ');
+      html += `<div class="info-row">${iconHtml(s.icon, s.color, 26, '#f6efdc')}<div class="info-row-body"><strong>${s.name}${meta ? `<span class="info-tag">${meta}</span>` : ''}</strong><small>${s.desc}</small><small class="muted">${s.detail}</small></div></div>`;
+    }
+    html += `</div>`;
+  }
+  html += `<div class="info-section"><b>全部状态说明</b>${Object.entries(STATUS_DEFS).map(([id, d]) => `<div class="info-row">${iconHtml(d.icon, d.color, 22, '#f6efdc')}<div class="info-row-body"><strong>${d.name}<span class="info-tag">${d.kind === 'buff' ? '增益' : '减益'}</span></strong><small>${d.desc}</small></div></div>`).join('')}</div>`;
+  return { title: '状态说明', eyebrow: '状态 / 增益 / 减益', html };
+}
+
+function payloadRune(id, f) {
+  const d = runeDetail(f || (game && game.player), id);
+  if (!d) return null;
+  let html = infoHeroHtml(id, d.color, d.type, `当前：${d.owned ? `${d.currentGreater ? '大符文' : `Lv${d.currentStacks}`}（${d.currentUnits} 层）` : '尚未拥有'}`, 42);
+  html += `<div class="info-section"><b>当前效果</b><div>${d.owned ? d.currentEffect : '尚未拥有（获得后生效）'}</div></div>`;
+  html += `<div class="info-section"><b>下一层 / 选择后</b><div>${d.nextText}</div><div>${d.mergeHint}</div></div>`;
+  html += `<div class="info-section"><b>大符文（3 层合成）</b><div>${d.afterGreaterText}（${d.greaterEffect}；仍占 1 槽，数值 = 3 层 ×2）</div></div>`;
+  html += `<div class="info-section"><b>来源 / 解锁</b><div>${d.source}</div></div>`;
+  return { title: d.name, eyebrow: '符文详情', html };
+}
+
+function payloadRelic(id) {
+  const d = relicDetail(id);
+  if (!d) return null;
+  let html = infoHeroHtml(id, d.color, d.type, '唯一被动，不占符文槽', 42, '#f6efdc');
+  html += `<div class="info-section"><b>触发条件</b><div>${d.trigger}</div></div>`;
+  html += `<div class="info-section"><b>完整效果 / 数值</b><div>${d.effect}</div><div class="muted">${d.desc}</div></div>`;
+  html += `<div class="info-section"><b>来源 / 解锁</b><div>${d.source}</div></div>`;
+  return { title: d.name, eyebrow: '遗物详情', html };
+}
+
+function payloadBlessing(opt) {
+  const f = game && game.player;
+  const d = blessingDetail(f, opt);
+  if (!d) return null;
+  let html = infoHeroHtml(d.key, d.color, d.type, d.desc, 42);
+  html += `<div class="info-section"><b>完整效果</b><ul class="info-lines">${d.lines.map((l) => `<li>${l}</li>`).join('')}</ul></div>`;
+  if (d.rune) {
+    html += `<div class="info-section"><b>符文层数与合成</b><div>当前：${d.rune.owned ? d.rune.currentEffect : '未拥有'}</div><div>${d.rune.mergeHint}</div><div>大符文：${d.rune.greaterEffect}</div></div>`;
+  }
+  html += `<div class="info-section"><b>来源 / 解锁</b><div>${d.source}</div></div>`;
+  return { title: d.name, eyebrow: '初始祝福详情', html };
+}
+
+function payloadBuild(f) {
+  const d = buildDetail(f || (game && game.player));
+  if (!d) return null;
+  let html = infoHeroHtml(d.glyph, d.color, d.type, `构筑评分 ${d.summary.rating} · 基础攻击 ${d.summary.atk.toFixed(1)} · 生命 ${d.summary.maxHp}`, 44);
+  html += `<div class="info-section"><b>主动技 · ${d.skill.name} <span class="info-tag">冷却 ${d.skill.cd.toFixed(1)}s</span></b><div>${d.skill.summary}</div></div>`;
+  html += `<div class="info-section"><b>觉醒（${d.awakenings.length}）</b>${d.awakenings.length ? d.awakenings.map((a) => `<div class="info-row">${iconHtml(a.glyph, a.color, 24, '#f6efdc')}<div class="info-row-body"><strong>${a.name} Lv${a.lv}</strong><small>${a.desc}</small></div></div>`).join('') : '<div class="muted">尚未觉醒（第 4 / 8 场胜利后二选一）</div>'}</div>`;
+  html += `<div class="info-section"><b>符文槽（${d.runes.length}/6 · 总层数 ${d.summary.totalUnits} · 大符文 ${d.summary.greaterCount}）</b>${d.runes.length ? d.runes.map((r) => `<div class="info-row">${iconHtml(r.id, r.color, 26, r.currentGreater ? '#fbf1d6' : '#f2efe6')}<div class="info-row-body"><strong>${r.name} ${r.currentGreater ? '· 大符文' : `Lv${r.currentStacks}`}<span class="info-tag">${r.currentUnits} 层</span></strong><small>当前：${r.currentEffect}</small><small>${r.currentGreater ? '已满层（6 单位）' : r.nextText}</small><small class="muted">${r.mergeHint}</small></div></div>`).join('') : '<div class="muted">尚未获得符文</div>'}</div>`;
+  html += `<div class="info-section"><b>遗物（${d.relics.length}）</b>${d.relics.length ? d.relics.map((r) => `<div class="info-row">${iconHtml(r.id, r.color, 26, '#f6efdc')}<div class="info-row-body"><strong>${r.name}</strong><small>触发：${r.trigger}</small><small>${r.effect}</small></div></div>`).join('') : '<div class="muted">尚未获得遗物</div>'}</div>`;
+  html += `<div class="info-section"><b>来源 / 成长</b><div>每场胜利三选一 + 第 4/8 场觉醒 + 第 6/10 场保底（遗物或大符文）。</div></div>`;
+  return { title: d.name, eyebrow: '当前构筑详情', html };
+}
+
+function payloadEnemy(def, live = false) {
+  let d;
+  if (live && game && game.enemy) {
+    d = enemyInfo(game.enemy, game);
+  } else {
+    if (!def) return null;
+    d = enemyInfo(def, null);
+  }
+  if (!d) return null;
+  let html = infoHeroHtml(d.glyph, d.color, d.type, d.trait, 44, '#f6efdc');
+  html += `<div class="info-section"><b>战斗定位 / 数值</b><div>流派：${d.style || '普通'} ｜ 起手：${d.opening || '—'}</div><div>${d.stats}</div><div class="muted">${d.titleText ? d.titleText + ' · ' : ''}对手护盾/治疗为玩家的 40%，技能冷却为玩家的 1.15–1.6 倍。</div></div>`;
+  html += `<div class="info-section"><b>对手主动技 · ${d.skill.name} <span class="info-tag">冷却约 ${d.skill.cd.toFixed(1)}s</span></b><div>${d.skill.summary}</div></div>`;
+  html += `<div class="info-section"><b>关键被动 / 机制</b>${d.passives.length ? `<ul class="info-lines">${d.passives.map((p) => `<li>${p}</li>`).join('')}</ul>` : '<div class="muted">无额外被动（仅基础普攻与主动技）。</div>'}</div>`;
+  html += `<div class="info-section"><b>符文（${d.runes.length}）</b>${d.runes.length ? d.runes.map((r) => `<div class="info-row">${iconHtml(r.id, (RUNES[r.id] && RUNES[r.id].color) || '#20242a', 22, '#f2efe6')}<div class="info-row-body"><strong>${r.name} ×${r.stacks}${r.greater ? '（大）' : ''}</strong><small>${r.effect}</small></div></div>`).join('') : '<div class="muted">无</div>'}</div>`;
+  html += `<div class="info-section"><b>遗物（${d.relics.length}）</b>${d.relics.length ? d.relics.map((r) => `<div class="info-row">${iconHtml(r.id, r.color, 22, '#f6efdc')}<div class="info-row-body"><strong>${r.name}</strong><small>触发：${r.trigger}；${r.effect}</small></div></div>`).join('') : '<div class="muted">无</div>'}</div>`;
+  if (live && game && game.enemy) {
+    const sts = statusesOf(game.enemy, game);
+    html += `<div class="info-section"><b>当前战斗状态</b><div>生命 ${Math.max(0, Math.ceil(game.enemy.hp))}/${game.enemy.maxHp} · 护盾 ${Math.round(game.enemy.shield || 0)} · 技能冷却 ${Math.max(0, game.enemy.cd).toFixed(1)}s</div>${sts.length ? sts.map((s) => `<div class="info-row">${iconHtml(s.icon, s.color, 22, '#f6efdc')}<div class="info-row-body"><strong>${s.name}</strong><small>${s.desc}</small></div></div>`).join('') : '<div class="muted">当前没有激活状态。</div>'}</div>`;
+  }
+  html += `<div class="info-section"><b>来源 / 解锁</b><div>${d.source}</div></div>`;
+  return { title: d.name, eyebrow: live ? '对手详情（战斗中）' : '对手详情', html };
+}
+
+function payloadAwakening(opt) {
+  if (!opt) return null;
+  const f = game && game.player;
+  const sk = f ? skillDetails(f) : null;
+  const cur = sk ? sk.upgrades.find((u) => u.id === opt.id) : null;
+  let html = infoHeroHtml(opt.glyph || CLASSES[opt.cls].glyph, opt.color || '#e8a417', `主动技觉醒 · ${CLASSES[opt.cls].name} · ${opt.to === 2 ? '二阶' : '一阶'}`, `当前 Lv${opt.from || 0} → 选择后 Lv${opt.to}`, 42);
+  html += `<div class="info-section"><b>觉醒效果（Lv${opt.to}）</b><div>${opt.desc}</div></div>`;
+  if (cur) {
+    html += `<div class="info-section"><b>两条觉醒路线</b><ul class="info-lines"><li><b>${cur.name}</b> 一阶：${cur.lv1}</li><li><b>${cur.name}</b> 二阶：${cur.lv2}</li></ul></div>`;
+  }
+  if (sk) html += `<div class="info-section"><b>当前主动技 · ${sk.name} <span class="info-tag">冷却 ${sk.cd.toFixed(1)}s</span></b><div>${sk.summary}</div></div>`;
+  html += `<div class="info-section"><b>来源 / 解锁</b><div>第 4 场胜利后觉醒一阶二选一；第 8 场胜利后可升二阶或转修另一方向。</div></div>`;
+  return { title: `觉醒 · ${opt.name}`, eyebrow: '主动技觉醒详情', html };
+}
+
+function payloadCombat() {
+  if (!game) return null;
+  const d = combatStatsDetail(game);
+  let html = infoHeroHtml(d.glyph, d.color, d.type, d.source, 40);
+  html += `<div class="info-section"><b>总览</b><div class="rs-grid"><div><span class="rs-label">总伤害</span><b>${d.totalDealt}</b></div><div><span class="rs-label">总承伤</span><b>${d.totalTaken}</b></div><div><span class="rs-label">总治疗</span><b>${d.totalHeal}</b></div><div><span class="rs-label">战斗用时</span><b>${d.battleTime.toFixed(1)}s</b></div><div><span class="rs-label">最高连击</span><b>${d.maxCombo}</b></div><div><span class="rs-label">暴击次数</span><b>${d.crits}</b></div></div></div>`;
+  html += `<div class="info-section"><b>伤害来源占比</b>${d.dmg.map((x) => `<div class="info-row"><div class="info-row-body"><strong>${x.label}<span class="info-tag">${Math.round(x.pct * 100)}%</span></strong><small>${x.value} 点伤害</small></div></div>`).join('')}</div>`;
+  html += `<div class="info-section"><b>治疗来源</b>${d.heal.map((x) => `<div class="info-row"><div class="info-row-body"><strong>${x.label}<span class="info-tag">${Math.round(x.pct * 100)}%</span></strong><small>${x.value} 点回复</small></div></div>`).join('')}</div>`;
+  if (d.lastBattle) {
+    const lb = d.lastBattle;
+    html += `<div class="info-section"><b>最后一战 · 第 ${lb.round} 场 vs ${lb.enemy}</b><div>结果：${lb.result === 'win' ? '胜利' : '失败'} · 用时 ${lb.time.toFixed(1)}s · 造成 ${Math.round(lb.damageDealt || 0)} · 承伤 ${Math.round(lb.damageTaken || 0)} · 回复 ${Math.round(lb.heals || 0)}</div></div>`;
+  }
+  return { title: '战斗统计', eyebrow: '伤害构成 / 承伤 / 治疗', html };
+}
+
+function lockedPayload(kind, name) {
+  const html = `<div class="info-section"><b>尚未发现</b><div>${name} 还没有在冒险中遭遇或获得。</div></div><div class="info-section"><b>解锁条件</b><div>${kind === 'relic' ? '在奖励中获得或面对持有者后解锁。' : kind === 'rune' ? '在初始祝福或奖励中获得后解锁。' : '在常规流程或无尽中遭遇后解锁。'}</div></div>`;
+  return { title: '？？？', eyebrow: '图鉴未解锁', html };
+}
+
+// 通用长按（touch/mouse 450ms，移动 >8px 取消）/ 右键 / 点击详情
+function bindLongPress(node, getPayload, opts = {}) {
+  let timer = null;
+  let sx = 0;
+  let sy = 0;
+  let lp = false;
+  let active = false;
+  const open = () => {
+    const p = getPayload();
+    if (p) showPayload(p);
+  };
+  node.addEventListener('pointerdown', (e) => {
+    if (e.button === 2) return;
+    sx = e.clientX;
+    sy = e.clientY;
+    lp = false;
+    active = true;
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => {
+      timer = null;
+      if (!active) return;
+      lp = true;
+      open();
+    }, 450);
+  });
+  node.addEventListener('pointermove', (e) => {
+    if (timer && (Math.abs(e.clientX - sx) > 8 || Math.abs(e.clientY - sy) > 8)) {
+      clearTimeout(timer);
+      timer = null;
+    }
+  });
+  node.addEventListener('pointerup', () => {
+    active = false;
+    if (timer) {
+      clearTimeout(timer);
+      timer = null;
+    }
+    setTimeout(() => {
+      lp = false;
+    }, 0);
+  });
+  node.addEventListener('pointercancel', () => {
+    active = false;
+    lp = false;
+    if (timer) {
+      clearTimeout(timer);
+      timer = null;
+    }
+  });
+  node.addEventListener('pointerleave', () => {
+    if (timer) {
+      clearTimeout(timer);
+      timer = null;
+    }
+  });
+  node.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    if (timer) {
+      clearTimeout(timer);
+      timer = null;
+    }
+    lp = false;
+    open();
+  });
+  node.addEventListener(
+    'click',
+    (e) => {
+      if (lp) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        lp = false;
+        return;
+      }
+      if (opts.tapDetail) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        open();
+      }
+    },
+    true,
+  );
+}
+
+// ---------- 战斗 DOM：状态胶囊 / 技能常驻说明 / 首次提示 ----------
+function chipText(s) {
+  if (s.time != null && s.stacks != null) return `${s.name} ${s.id === 'shield' ? s.stacks : '×' + s.stacks} ${s.time.toFixed(1)}s`;
+  if (s.time != null) return `${s.name} ${s.time.toFixed(1)}s`;
+  if (s.stacks != null) {
+    if (s.id === 'thorns' || s.id === 'leech' || s.id === 'haste' || s.id === 'enrage') return `${s.name} +${s.stacks}${s.id === 'enrage' ? '%' : '%'}`;
+    if (s.id === 'shield') return `护盾 ${s.stacks}`;
+    if (s.id === 'combo') return `连击 ×${s.stacks}`;
+    if (s.id === 'poison') return `毒 ×${s.stacks}`;
+    if (s.id === 'burn') return `灼烧 ${s.stacks}`;
+    return `${s.name} ${s.stacks}`;
+  }
+  return s.name;
+}
+
+function makeStatusChip(s) {
+  const elChip = document.createElement('button');
+  elChip.type = 'button';
+  elChip.className = 'status-chip ' + s.kind;
+  elChip.dataset.id = s.id;
+  elChip.innerHTML = `<canvas class="chip-icon" aria-hidden="true"></canvas><span class="chip-text"></span>`;
+  paintIcon(elChip.querySelector('canvas'), s.icon, s.color, 15, null);
+  bindLongPress(elChip, payloadStatus, { tapDetail: true });
+  return elChip;
+}
+
+function renderStatusChips(container, list, who) {
+  const maxShow = 2;
+  const existing = new Map([...container.querySelectorAll('.status-chip')].map((c) => [c.dataset.id, c]));
+  const show = list.slice(0, maxShow);
+  const keep = new Set(show.map((s) => s.id));
+  for (const [id, node] of existing) {
+    if (!keep.has(id) && id !== 'more') node.remove();
+  }
+  let prev = null;
+  for (const s of show) {
+    let node = existing.get(s.id);
+    if (!node) {
+      node = makeStatusChip(s);
+      container.appendChild(node);
+      existing.set(s.id, node);
+    }
+    if (prev ? prev.nextSibling !== node : container.firstChild !== node) {
+      container.insertBefore(node, prev ? prev.nextSibling : container.firstChild);
+    }
+    node.dataset.kind = s.kind;
+    node.className = 'status-chip ' + s.kind;
+    node.dataset.who = who;
+    node.querySelector('.chip-text').textContent = chipText(s);
+    node.title = `${s.name}：${s.desc}`;
+    prev = node;
+  }
+  const extra = list.length - maxShow;
+  let more = container.querySelector('.status-chip.status-more');
+  if (extra > 0) {
+    if (!more) {
+      more = document.createElement('button');
+      more.type = 'button';
+      more.className = 'status-chip status-more';
+      more.dataset.id = 'more';
+      bindLongPress(more, payloadStatus, { tapDetail: true });
+    }
+    more.textContent = `+${extra}`;
+    more.title = '查看全部状态';
+    container.appendChild(more);
+  } else if (more) more.remove();
+}
+
+function syncBattleDom(force = false) {
+  if (!game || game.screen !== 'battle' || !game.player || !game.enemy) return;
+  const now = performance.now();
+  if (!force && now - lastDomSync < 55) return;
+  lastDomSync = now;
+  const sd = skillDetails(game.player);
+  const aw = sd.awakeningList;
+  const nameTxt = `${sd.name}${aw.length ? ' · ' + aw.map((a) => a.name).join('+') : ''}`;
+  if (ui.skillInfoName.textContent !== nameTxt) ui.skillInfoName.textContent = nameTxt;
+  if (ui.skillInfoDesc.textContent !== sd.summary) ui.skillInfoDesc.textContent = sd.summary;
+  ui.skillInfo.title = sd.summary;
+  renderStatusChips(ui.statusPlayer, statusesOf(game.player, game), 'player');
+  renderStatusChips(ui.statusEnemy, statusesOf(game.enemy, game), 'enemy');
+  const showTips = !!profile.settings.tips && !profile.tutorialSeen && game.round === 1;
+  if (ui.battleTips.hidden === showTips) ui.battleTips.hidden = !showTips;
 }
 
 // ---------- 事件 → 画面特效 ----------
@@ -5759,7 +8039,7 @@ function addFloat(target, text, color, size, opts = {}) {
     t: 0,
     life: opts.life || 0.95,
   });
-  if (fx.floats.length > 46) fx.floats.splice(0, fx.floats.length - 46);
+  if (fx.floats.length > 50) fx.floats.splice(0, fx.floats.length - 50);
 }
 
 function hitFx(target, opt = {}) {
@@ -5772,7 +8052,8 @@ function hitFx(target, opt = {}) {
     fx.flash.player = Math.max(fx.flash.player, opt.flash || 0.6);
     fx.slashes.push({ target: 'player', t: 0, crit: !!opt.crit, color: opt.color || '#e2402f' });
   }
-  if (fx.slashes.length > 14) fx.slashes.shift();
+  if (fx.slashes.length > 16) fx.slashes.shift();
+  fx.quake = Math.max(fx.quake || 0, opt.crit ? 0.18 : 0.08);
 }
 
 function drainEvents(fast = false) {
@@ -5793,10 +8074,20 @@ function drainEvents(fast = false) {
     }
     switch (e.type) {
       case 'battleStart': {
-        const title = e.endless && e.round > 8 ? `无尽第 ${e.round} 层` : e.daily ? `每日 ${e.round}/8` : `第 ${e.round} 场`;
+        const stageTxt = e.stage ? ` · ${e.stage}` : '';
+        let title;
+        if (e.endless && e.round > MAX_ROUNDS) title = `无尽第 ${e.round} 层`;
+        else if (e.daily) title = `每日 ${e.round}/${MAX_ROUNDS}${stageTxt}`;
+        else if (e.stageStart) title = `第 ${e.round}–${stageOfRound(e.round) ? stageOfRound(e.round).to : ''} 场 · ${e.stage}`;
+        else title = `第 ${e.round}/${MAX_ROUNDS} 场${stageTxt}`;
         const sub = `${e.elite ? '精英 · ' : ''}${e.name} · ${e.style || '挑战者'}${e.round === 1 && game.daily ? ` · ${game.daily.name}` : ''}`;
-        const tip = e.opening ? `起手：${e.opening}` : '';
-        fx.banner = { title, sub, tip, t: 2.0, total: 2.0 };
+        let tip = e.opening ? `起手：${e.opening}` : '';
+        if (e.build) {
+          const b = e.build;
+          const awTxt = b.awakenings.length ? ` · 觉醒 ${b.awakenings.map((a) => `${a.name}Lv${a.lv}`).join('/')}` : '';
+          tip = `构筑评分 ${b.rating} · 符文总层 ${b.totalUnits}（大符文 ${b.greaterCount}）· 遗物 ${b.relicCount}${awTxt}`;
+        }
+        fx.banner = { title, sub, tip, t: e.stageStart ? 2.3 : 2.0, total: e.stageStart ? 2.3 : 2.0 };
         fx.floats = [];
         fx.slashes = [];
         fx.pulses = [];
@@ -5810,7 +8101,8 @@ function drainEvents(fast = false) {
         const key = `burn_${e.target}`;
         if (!fx.statusHint[key] || fx.clock - fx.statusHint[key] > 1.1) {
           fx.statusHint[key] = fx.clock;
-          addFloat(e.target, '灼烧', '#e2601f', 13, { weight: 900, life: 0.7 });
+          addFloat(e.target, `灼烧 +${e.dps}`, '#e2601f', 14, { weight: 900, life: 0.8 });
+          sfx('dot');
         }
         break;
       }
@@ -5818,36 +8110,36 @@ function drainEvents(fast = false) {
         const key = `poison_${e.target}`;
         if (!fx.statusHint[key] || fx.clock - fx.statusHint[key] > 1.1) {
           fx.statusHint[key] = fx.clock;
-          addFloat(e.target, `中毒 ×${e.stacks}`, '#5b8a22', 13, { weight: 900, life: 0.75 });
+          addFloat(e.target, `中毒 ×${e.stacks}`, '#5b8a22', 14, { weight: 900, life: 0.8 });
         }
         break;
       }
       case 'damage': {
         const target = e.target;
         if (e.kind === 'burn') {
-          addFloat(target, `灼烧 -${e.amount}`, '#c9541a', 13, { weight: 800, life: 0.82 });
+          addFloat(target, `灼烧 -${e.amount}`, '#e2601f', 14, { weight: 900, life: 0.85 });
           sfx('dot');
         } else if (e.kind === 'poison') {
-          addFloat(target, `毒 -${e.amount}`, '#4f8a1f', 13, { weight: 800, life: 0.82 });
+          addFloat(target, `毒 -${e.amount}`, '#4f8a1f', 14, { weight: 900, life: 0.85 });
           sfx('dot');
         } else if (e.kind === 'thorns') {
-          addFloat(target, e.crit ? `反伤暴击 -${e.amount}` : `反伤 -${e.amount}`, '#e2601f', e.crit ? 17 : 14, { big: !!e.crit, life: 0.95, weight: 900 });
+          addFloat(target, e.crit ? `反伤暴击 -${e.amount}` : `反伤 -${e.amount}`, '#e2601f', e.crit ? 18 : 14, { big: !!e.crit, life: 0.95, weight: 900 });
           fx.pulses.push({ target: target === 'enemy' ? 'player' : 'enemy', t: 0, color: '#e2601f' });
           sfx(e.crit ? 'crit' : 'thorns');
         } else if (e.kind === 'combo') {
-          addFloat(target, `连击 -${e.amount}`, '#8657c9', 17, { weight: 900 });
+          addFloat(target, `连击 -${e.amount}`, '#8657c9', 18, { weight: 900 });
           hitFx(target, { shake: 0.16, flash: 0.4, color: '#8657c9' });
-          sfx('hit');
+          sfx('combo');
         } else if (e.kind === 'skill') {
           const col = target === 'enemy' ? '#8657c9' : '#e2402f';
-          addFloat(target, e.crit ? `暴击 -${e.amount}` : `-${e.amount}`, e.crit ? '#d9480f' : col, e.crit ? 29 : 25, { big: !!e.crit, weight: 900 });
-          hitFx(target, { shake: e.crit ? 0.46 : 0.34, flash: 0.9, crit: e.crit, color: col });
+          addFloat(target, e.crit ? `暴击 -${e.amount}` : `-${e.amount}`, e.crit ? '#d9480f' : col, e.crit ? 31 : 26, { big: !!e.crit, weight: 900 });
+          hitFx(target, { shake: e.crit ? 0.48 : 0.34, flash: 0.95, crit: e.crit, color: col });
           sfx(e.crit ? 'crit' : 'hit');
         } else {
           if (target === 'enemy') {
-            addFloat('enemy', e.crit ? `暴击 -${e.amount}` : `-${e.amount}`, e.crit ? '#d9480f' : '#20242a', e.crit ? 29 : 22, { big: !!e.crit, weight: 900 });
+            addFloat('enemy', e.crit ? `暴击 -${e.amount}` : `-${e.amount}`, e.crit ? '#d9480f' : '#20242a', e.crit ? 31 : 22, { big: !!e.crit, weight: 900 });
           } else {
-            addFloat('player', e.crit ? `暴击 -${e.amount}` : `-${e.amount}`, e.crit ? '#d9480f' : '#e2402f', e.crit ? 28 : 21, { big: !!e.crit, weight: 900 });
+            addFloat('player', e.crit ? `暴击 -${e.amount}` : `-${e.amount}`, e.crit ? '#d9480f' : '#e2402f', e.crit ? 29 : 21, { big: !!e.crit, weight: 900 });
           }
           hitFx(target, { crit: e.crit });
           sfx(e.crit ? 'crit' : 'hit');
@@ -5855,22 +8147,42 @@ function drainEvents(fast = false) {
         break;
       }
       case 'dodge': {
-        const target = e.target;
-        addFloat(target, '闪避', '#1f74c8', 16, { weight: 900 });
+        addFloat(e.target, '闪避', '#1f74c8', 16, { weight: 900 });
         sfx('dodge');
         break;
       }
       case 'freeze':
-        addFloat(e.target, '冻结!', '#1f74c8', 15, { weight: 900 });
+        addFloat(e.target, '冻结!', '#1f74c8', 16, { weight: 900 });
         fx.pulses.push({ target: e.target, t: 0, color: '#3a8fd0' });
         sfx('freeze');
         break;
+      case 'stun':
+        addFloat(e.target, '眩晕!', '#d99a1a', 17, { weight: 900 });
+        fx.pulses.push({ target: e.target, t: 0, color: '#d99a1a' });
+        sfx('stun');
+        break;
+      case 'shield': {
+        addFloat(e.who, `护盾 +${e.amount}`, '#1f74c8', 17, { weight: 900, life: 1.0 });
+        fx.pulses.push({ target: e.who, t: 0, color: '#1f74c8' });
+        fx.pulses.push({ target: e.who, t: -0.1, color: '#3a8fd0' });
+        sfx('shield');
+        break;
+      }
+      case 'shieldBreak': {
+        addFloat(e.target, '护盾破碎!', '#1f74c8', 22, { weight: 900, big: true, life: 1.05 });
+        fx.pulses.push({ target: e.target, t: 0, color: '#1f74c8' });
+        fx.pulses.push({ target: e.target, t: -0.1, color: '#e2601f' });
+        fx.shake[e.target] = Math.max(fx.shake[e.target] || 0, 0.36);
+        fx.quake = Math.max(fx.quake || 0, 0.22);
+        sfx('shieldBreak');
+        break;
+      }
       case 'heal':
         if (e.kind === 'win') break;
         if (e.who === 'player') {
           addFloat('player', `+${e.amount}`, '#2f9e5b', 17, { weight: 900 });
-          if (e.kind === 'skill') sfx('heal');
-        } else if (e.kind === 'skill' || e.kind === 'pendant') {
+          if (e.kind === 'skill' || e.kind === 'awaken') sfx('heal');
+        } else if (e.kind === 'skill' || e.kind === 'pendant' || e.kind === 'regen') {
           addFloat('enemy', `+${e.amount}`, '#2f9e5b', 14, { weight: 900 });
           if (e.kind === 'skill') sfx('heal');
         }
@@ -5881,8 +8193,22 @@ function drainEvents(fast = false) {
         sfx('skill');
         break;
       }
+      case 'awakenCast': {
+        const first = e.awakenings && e.awakenings[0];
+        if (first) {
+          fx.cast[e.who] = { text: `${first.name}!`, t: 1.05 };
+          addFloat(e.who, `觉醒·${e.awakenings.map((a) => a.name).join('+')}`, first.color || '#e8a417', 14, { weight: 900, life: 1.05 });
+          fx.pulses.push({ target: e.who, t: -0.08, color: '#e8a417' });
+        }
+        break;
+      }
+      case 'awakenBurst':
+        addFloat(e.who, '觉醒爆发!', '#e8a417', 18, { weight: 900, big: true, life: 0.95 });
+        fx.pulses.push({ target: e.who === 'player' ? 'enemy' : 'player', t: 0, color: '#e8a417' });
+        sfx('crit');
+        break;
       case 'cleanse':
-        addFloat(e.who, '净化', '#1f74c8', 14, { weight: 900 });
+        addFloat(e.who, '净化', '#1f74c8', 15, { weight: 900 });
         break;
       case 'hourglass':
         addFloat(e.who, '沙漏 · 冷却重置', '#e8a417', 13, { weight: 900 });
@@ -5890,7 +8216,7 @@ function drainEvents(fast = false) {
       case 'transform':
         fx.cast.enemy = { text: '战神变身!', t: 1.3 };
         fx.pulses.push({ target: 'enemy', t: 0, color: '#e2402f' });
-        fx.banner = { title: '竞技场之主 · 战神形态', sub: '转为物理伤害 · 高护甲 · 盾墙', t: 1.3, total: 1.3 };
+        fx.banner = { title: '竞技场之主 · 战神形态', sub: '转为物理伤害 · 高护甲 · 盾墙', t: 1.4, total: 1.4 };
         sfx('transform');
         break;
       case 'ramp':
@@ -5904,8 +8230,30 @@ function drainEvents(fast = false) {
         sfx('revive');
         break;
       }
+      case 'ko': {
+        const target = e.who === 'enemy' ? 'enemy' : 'player';
+        fx.pulses.push({ target, t: 0, color: '#e8a417' });
+        fx.pulses.push({ target, t: -0.1, color: '#e2402f' });
+        fx.pulses.push({ target, t: -0.2, color: '#fff' });
+        fx.shake[target] = Math.max(fx.shake[target] || 0, 0.5);
+        fx.quake = Math.max(fx.quake || 0, 0.35);
+        addFloat(target, target === 'enemy' ? '击破!' : '倒下!', '#d9480f', 24, { weight: 900, big: true, life: 1.1 });
+        sfx('ko');
+        break;
+      }
+      case 'stageClear':
+        fx.banner = { title: `${e.stageName || `第 ${e.stage} 段`} 通过!`, sub: `星辉 +${e.starglow} · 解锁段末奖励`, tip: e.round === MAX_ROUNDS ? '12 场通关 · 竞技场之主已击败' : '接下来是主动技觉醒二选一', t: 1.8, total: 1.8 };
+        sfx('stage');
+        break;
+      case 'awakenOffer':
+        sfx('awaken');
+        break;
+      case 'awakenPicked':
+        fx.banner = { title: `觉醒 · ${e.name}`, sub: `主动技觉醒 Lv${e.level} · 效果与视觉已改变`, t: 1.5, total: 1.5 };
+        sfx('awaken');
+        break;
       case 'endlessStart':
-        fx.banner = { title: '无尽开启', sub: '第 9 层起对手成长 · 层数 = 得分', t: 1.5, total: 1.5 };
+        fx.banner = { title: '无尽开启', sub: '第 13 层起对手成长 · 层数 = 得分', t: 1.5, total: 1.5 };
         sfx('win');
         break;
       case 'win':
@@ -5922,6 +8270,7 @@ function drainEvents(fast = false) {
         sfx('reward');
         break;
       case 'lose':
+        fx.banner = { title: '战败', sub: `止步第 ${e.round} 场 · 点击再战`, t: 1.35, total: 1.35 };
         sfx('lose');
         break;
       default:
@@ -5941,6 +8290,8 @@ function recordBest() {
   game.newBest = res.newBest;
   game.lastRunSummary = summary;
   game.lastStarglowGained = res.starglowGained;
+  game.lastDailyStarglow = res.dailyStarglowGained;
+  game.lastStageStarglow = res.stageStarglowGained;
   if (!Array.isArray(game.unlockedAchievements)) game.unlockedAchievements = [];
   for (const a of res.unlocked) if (!game.unlockedAchievements.includes(a.id)) game.unlockedAchievements.push(a.id);
 }
@@ -5960,6 +8311,7 @@ function render() {
   canvas.style.height = `${ch}px`;
   const scale = Math.min(cw / W, ch / H);
   view = { scale, offX: (cw - W * scale) / 2, offY: (ch - H * scale) / 2 };
+  ui.designLayer.style.transform = `translate(${view.offX}px, ${view.offY}px) scale(${view.scale})`;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = '#e4e0d4';
   ctx.fillRect(0, 0, pw, ph);
@@ -5976,6 +8328,53 @@ function toDesign(clientX, clientY) {
 function toClient(x, y) {
   const rect = canvas.getBoundingClientRect();
   return { x: rect.left + view.offX + x * view.scale, y: rect.top + view.offY + y * view.scale };
+}
+
+function relicCenter(idx, count) {
+  const step = 24;
+  const total = count * step - 4;
+  return { x: 195 - total / 2 + 10 + idx * step, y: LAYOUT.relicY };
+}
+
+// 画布对象命中（战斗）：技能按钮 / 符文槽 / 遗物 / 对手 HUD / 己方徽记
+function canvasHit(px, py) {
+  if (game.screen !== 'battle' || !game.player) return null;
+  if (hitSkill(px, py)) return { kind: 'skill' };
+  if (hitAuto(px, py)) return { kind: 'auto' };
+  const S = LAYOUT.runeSlot;
+  for (let i = 0; i < 6; i++) {
+    const sx = S.x0 + i * (S.w + S.gap);
+    if (px >= sx && px <= sx + S.w && py >= S.y && py <= S.y + S.h) {
+      const slot = game.player.runes[i];
+      return slot ? { kind: 'rune', id: slot.id, idx: i } : { kind: 'build' };
+    }
+  }
+  const relics = game.player.relics;
+  for (let i = 0; i < relics.length; i++) {
+    const c = relicCenter(i, relics.length);
+    if (Math.abs(px - c.x) <= 12 && Math.abs(py - c.y) <= 12) return { kind: 'relic', id: relics[i] };
+  }
+  // 对手 HUD（血条/名字区）与画布徽记
+  if (py <= 94 && px >= 205) return { kind: 'enemy' };
+  if (Math.hypot(px - LAYOUT.enemyPos.x, py - LAYOUT.enemyPos.y) <= LAYOUT.emblemR + 8) return { kind: 'enemy' };
+  if (Math.hypot(px - LAYOUT.playerPos.x, py - LAYOUT.playerPos.y) <= LAYOUT.emblemR + 8) return { kind: 'build' };
+  if (px >= 12 && px <= 378 && py >= LAYOUT.runeBar.y && py <= LAYOUT.runeBar.y + LAYOUT.runeBar.h) return { kind: 'build' };
+  return null;
+}
+
+function payloadForCanvasHit(hit) {
+  if (!hit) return null;
+  if (hit.kind === 'skill' || hit.kind === 'build') return hit.kind === 'skill' ? payloadSkill(game.player) : payloadBuild(game.player);
+  if (hit.kind === 'rune') return payloadRune(hit.id, game.player);
+  if (hit.kind === 'relic') return payloadRelic(hit.id);
+  if (hit.kind === 'enemy') return payloadEnemy(null, true);
+  return null;
+}
+
+function openCanvasDetail(px, py) {
+  const hit = canvasHit(px, py);
+  const p = payloadForCanvasHit(hit);
+  if (p) showPayload(p);
 }
 
 // ---------- 操作 ----------
@@ -6006,6 +8405,7 @@ function castPlayerSkill() {
     sfx('click');
   }
   drainEvents();
+  syncBattleDom(true);
   syncUI(true);
   return ok;
 }
@@ -6016,69 +8416,96 @@ function tapDesign(px, py) {
     castPlayerSkill();
   } else if (hitAuto(px, py)) {
     toggleAuto();
+  } else {
+    const hit = canvasHit(px, py);
+    if (hit && hit.kind !== 'auto') {
+      const p = payloadForCanvasHit(hit);
+      if (p) showPayload(p);
+    }
   }
 }
 
+// 画布长按 450ms / 右键详情；松开短按执行原操作
+let canvasPtr = null;
 canvas.addEventListener('pointerdown', (e) => {
   e.preventDefault();
   audioCtx();
+  if (e.button === 2) return;
   const p = toDesign(e.clientX, e.clientY);
-  tapDesign(p.x, p.y);
+  if (canvasPtr) clearTimeout(canvasPtr.timer);
+  const ptr = { x: e.clientX, y: e.clientY, px: p.x, py: p.y, moved: false, long: false, timer: null };
+  ptr.timer = setTimeout(() => {
+    if (!canvasPtr || canvasPtr !== ptr || ptr.moved) return;
+    ptr.long = true;
+    openCanvasDetail(ptr.px, ptr.py);
+  }, 450);
+  canvasPtr = ptr;
 });
-
-window.addEventListener('keydown', (e) => {
-  if (e.metaKey || e.ctrlKey || e.altKey) return;
-  if (!ui.codex.hidden) {
-    if (e.code === 'Escape') closeCodex();
-    return;
-  }
-  if (game.screen === 'blessing') {
-    const n = Number(e.key);
-    if (n >= 1 && n <= 2) {
-      pickBlessing(n - 1);
-      e.preventDefault();
-    } else if (e.key === 'r' || e.key === 'R') {
-      rerollBlessing();
+canvas.addEventListener('pointermove', (e) => {
+  if (canvasPtr) {
+    if (Math.abs(e.clientX - canvasPtr.x) > 8 || Math.abs(e.clientY - canvasPtr.y) > 8) {
+      canvasPtr.moved = true;
+      if (canvasPtr.timer) {
+        clearTimeout(canvasPtr.timer);
+        canvasPtr.timer = null;
+      }
     }
-    return;
   }
-  if (game.screen === 'select') {
-    const n = Number(e.key);
-    if (n >= 1 && n <= CLASS_IDS.length) {
-      startClass(CLASS_IDS[n - 1]);
-      e.preventDefault();
-    } else if (e.key === 'd' || e.key === 'D') {
-      startDaily();
-      e.preventDefault();
+  if (e.pointerType === 'mouse' && game.screen === 'battle' && !game.player) return;
+  if (e.pointerType === 'mouse' && game.screen === 'battle') {
+    const p = toDesign(e.clientX, e.clientY);
+    const hit = canvasHit(p.x, p.y);
+    let txt = '';
+    if (hit) {
+      if (hit.kind === 'skill') txt = '点击释放主动技 · 长按/右键查看完整数值与冷却';
+      else if (hit.kind === 'auto') txt = '自动施放开关';
+      else if (hit.kind === 'rune') txt = `${RUNES[hit.id].name} · 点击/长按查看当前与下一层效果`;
+      else if (hit.kind === 'relic') txt = `${RELICS[hit.id].name} · 点击/长按查看触发与数值`;
+      else if (hit.kind === 'enemy') txt = '对手详情 · 点击/长按查看职业、技能与遗物';
+      else if (hit.kind === 'build') txt = '当前构筑 · 点击/长按查看符文/遗物/觉醒详情';
     }
-    return;
-  }
-  if (game.screen === 'reward') {
-    const n = Number(e.key);
-    if (n >= 1 && n <= game.rewardOptions.length) {
-      takeReward(n - 1);
-      e.preventDefault();
+    if (txt) {
+      ui.hoverTip.textContent = txt;
+      ui.hoverTip.style.left = `${Math.min(window.innerWidth - 150, Math.max(4, e.clientX + 10))}px`;
+      ui.hoverTip.style.top = `${Math.max(4, e.clientY - 28)}px`;
+      ui.hoverTip.hidden = false;
+    } else {
+      ui.hoverTip.hidden = true;
     }
-    return;
   }
-  if (game.screen === 'over' || game.screen === 'won') {
-    if ((e.code === 'Enter' || e.code === 'Space') && !e.repeat) {
-      quickRestart();
-      e.preventDefault();
-    }
-    return;
+});
+function endCanvasPtr(e) {
+  if (!canvasPtr) return;
+  const ptr = canvasPtr;
+  clearTimeout(ptr.timer);
+  canvasPtr = null;
+  if (!ptr.long && !ptr.moved && e.type === 'pointerup') tapDesign(ptr.px, ptr.py);
+}
+canvas.addEventListener('pointerup', endCanvasPtr);
+canvas.addEventListener('pointercancel', () => {
+  if (canvasPtr) {
+    clearTimeout(canvasPtr.timer);
+    canvasPtr = null;
   }
+});
+canvas.addEventListener('pointerleave', () => {
+  ui.hoverTip.hidden = true;
+});
+canvas.addEventListener('contextmenu', (e) => {
+  e.preventDefault();
   if (game.screen === 'battle') {
-    if (e.code === 'Space' || e.code === 'Enter') {
-      if (!e.repeat) castPlayerSkill();
-      e.preventDefault();
-    }
+    const p = toDesign(e.clientX, e.clientY);
+    openCanvasDetail(p.x, p.y);
   }
 });
 
-// ---------- 弹窗内容 ----------
+// ---------- 界面文案辅助 ----------
 function pct(v) {
   return `${Math.round(v * 100)}%`;
+}
+
+function tagName(t) {
+  return tagNameCn(t);
 }
 
 function buildClassOptions() {
@@ -6099,27 +8526,23 @@ function buildClassOptions() {
       `</span>` +
       `<kbd>${i + 1}</kbd>`;
     btn.addEventListener('click', () => startClass(id));
+    bindLongPress(btn, () => payloadClass(id));
+    btn.title = `${c.name}：长按/右键查看完整属性与主动技详情`;
     ui.classOptions.appendChild(btn);
     paintIcon(btn.querySelector('canvas'), c.glyph, c.color, 46, '#f2efe6');
   });
 }
 
-function tagName(t) {
-  return { physical: '物理', holy: '神圣', shadow: '暗影', nature: '自然' }[t] || t;
-}
-
-function classRole(id) {
-  return { warrior: '坦克', berserker: '吸血', priest: '治疗', mage: '爆发', ranger: '连射' }[id];
-}
-
 function updateBestLine() {
   if (!ui.bestLine) return;
   if (best.wins > 0) ui.bestLine.textContent = `最佳战绩：连胜 ${best.wins} 场 · 最高 ${best.score} 分${best.clears ? ` · 通关 ${best.clears} 次` : ''}`;
-  else ui.bestLine.textContent = '最佳战绩：暂无 —— 连胜 8 场，击败竞技场之主';
+  else ui.bestLine.textContent = '最佳战绩：暂无 —— 12 场三段试炼，击败竞技场之主';
   if (ui.profileLine) {
     const done = ACHIEVEMENT_IDS.filter((id) => profile.achievements[id]).length;
-    ui.profileLine.textContent = `称号「${profile.title}」· 成就 ${done}/${ACHIEVEMENTS.length} · 无尽最高 ${profile.endlessBest} 层 · 星辉 ${profile.totals.starglow}`;
+    const unlockedBless = ['b_insight', 'b_ward', 'extraReroll'].filter((k) => profile.unlocks[k]).length;
+    ui.profileLine.textContent = `称号「${profile.title}」· 成就 ${done}/${ACHIEVEMENTS.length} · 无尽最高 ${profile.endlessBest} 层 · 星辉 ${profile.totals.starglow} · 已解锁 ${unlockedBless}/3`;
   }
+  if (ui.btnTipsToggle) ui.btnTipsToggle.textContent = `战斗提示：${profile.settings.tips ? '开' : '关'}`;
   if (ui.dailyPanel) {
     const date = dateKey();
     const cfg = dailyConfig(date);
@@ -6141,7 +8564,6 @@ function takeReward(index) {
   if (!opt) return false;
   const p = game.player;
   if (!chooseReward(game, index)) return false;
-  // 新符文槽 / 合成大符文时高亮对应槽位
   if (opt.kind === 'rune') {
     const idx = p.runes.findIndex((r) => r.id === opt.id);
     if (idx >= 0 && opt.preview && (opt.preview.isNew || opt.preview.greater)) {
@@ -6150,6 +8572,18 @@ function takeReward(index) {
     }
   }
   sfx('click');
+  drainEvents();
+  syncSeenFromGame();
+  syncUI(true);
+  return true;
+}
+
+function takeAwakening(index) {
+  if (game.screen !== 'awaken') return false;
+  const opt = game.awakenOptions && game.awakenOptions[index];
+  if (!opt) return false;
+  if (!chooseAwakening(game, index)) return false;
+  sfx('awaken');
   drainEvents();
   syncSeenFromGame();
   syncUI(true);
@@ -6165,49 +8599,100 @@ function stateTextFor(opt) {
     const slot = p.runes.length + 1;
     return pv.to > 1 ? `新符文（第 ${slot} 槽）· 双生符文使其直接视为 ${pv.to} 层` : `新符文（第 ${slot} 槽）`;
   }
-  if (pv.greater) return `同名 ${pv.from} 层 → 选它合成大符文（${pv.to} 倍单层，占 1 槽）`;
+  if (pv.greater) return `已有 ${pv.from} 层 → 选它合成大符文（${pv.to} 倍单层，占 1 槽）`;
   return `已有 ${pv.from} 层 → 升到 ${pv.to} 层`;
 }
 
 function buildCurrentBuild() {
   const p = game.player;
   ui.rewardBuild.innerHTML = '';
+  const bs = buildSummary(p);
   const head = document.createElement('div');
   head.className = 'build-head';
-  const greater = p.runes.filter((r) => r.greater).length;
-  head.textContent = `当前构筑 · 符文槽 ${p.runes.length}/6${greater ? `（大符文 ${greater}）` : ''} · 遗物 ${p.relics.length}`;
+  const headText = document.createElement('span');
+  headText.className = 'head-text';
+  headText.textContent = `当前构筑 · 符文槽 ${p.runes.length}/6${bs.greaterCount ? `（大符文 ${bs.greaterCount}）` : ''} · 总层数 ${bs.totalUnits} · 遗物 ${p.relics.length} · 评分 ${bs.rating}`;
+  const detailBtn = document.createElement('button');
+  detailBtn.type = 'button';
+  detailBtn.className = 'mini-btn';
+  detailBtn.id = 'btn-reward-build-detail';
+  detailBtn.textContent = '构筑详情';
+  detailBtn.addEventListener('click', () => showPayload(payloadBuild(p)));
+  barLongPress(detailBtn, () => payloadBuild(p));
+  head.appendChild(headText);
+  head.appendChild(detailBtn);
   ui.rewardBuild.appendChild(head);
   const strip = document.createElement('div');
   strip.className = 'build-strip';
   for (let i = 0; i < 6; i++) {
     const slot = p.runes[i];
-    const cell = document.createElement('span');
-    cell.className = 'build-slot' + (slot ? '' : ' empty') + (slot && slot.greater ? ' greater' : '');
     if (slot) {
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      cell.className = 'build-slot' + (slot.greater ? ' greater' : '');
+      cell.dataset.id = slot.id;
       const cv = document.createElement('canvas');
       cell.appendChild(cv);
       const tag = document.createElement('i');
       tag.textContent = slot.greater ? '大' : `×${slot.stacks}`;
       cell.appendChild(tag);
-      cell.title = `${RUNES[slot.id].name}${slot.greater ? '（大符文）' : ` ×${slot.stacks}`}`;
+      cell.title = `${RUNES[slot.id].name}${slot.greater ? '（大符文）' : ` ×${slot.stacks}`} · 点击/长按看完整说明`;
       strip.appendChild(cell);
-      const col = RUNES[slot.id].color;
-      paintIcon(cv, slot.id, col, 24, slot.greater ? '#fbf1d6' : '#f2efe6');
+      paintIcon(cv, slot.id, RUNES[slot.id].color, 24, slot.greater ? '#fbf1d6' : '#f2efe6');
+      cell.addEventListener('click', () => showPayload(payloadRune(slot.id, p)));
+      barLongPress(cell, () => payloadRune(slot.id, p));
     } else {
+      const cell = document.createElement('span');
+      cell.className = 'build-slot empty';
       cell.textContent = '+';
       strip.appendChild(cell);
     }
   }
   for (const id of p.relics) {
-    const cell = document.createElement('span');
+    const cell = document.createElement('button');
+    cell.type = 'button';
     cell.className = 'build-slot relic';
+    cell.dataset.id = id;
     const cv = document.createElement('canvas');
     cell.appendChild(cv);
-    cell.title = RELICS[id].name;
+    cell.title = `${RELICS[id].name} · 点击/长按看触发与效果`;
     strip.appendChild(cell);
     paintIcon(cv, id, RELICS[id].color, 24, '#f6efdc');
+    cell.addEventListener('click', () => showPayload(payloadRelic(id)));
+    barLongPress(cell, () => payloadRelic(id));
   }
   ui.rewardBuild.appendChild(strip);
+}
+
+function barLongPress(node, getPayload) {
+  bindLongPress(node, getPayload);
+}
+
+function buildAwaken() {
+  const g = game;
+  if (!g.awakenOptions || !g.player) return;
+  const cls = CLASSES[g.player.cls];
+  const stage = stageOfRound(g.round);
+  ui.awakenTitle.textContent = `${cls.name} · 主动技觉醒`;
+  ui.awakenSub.textContent = `你通过了${stage ? stage.name : `第 ${g.round} 场`}！在下列两个觉醒方向中二选一（第 4 场为一阶，第 8 场可升二阶或转修另一方向），觉醒会改变主动技效果与视觉。当前生命 ${Math.ceil(g.player.hp)}/${g.player.maxHp}。`;
+  ui.awakenOptions.innerHTML = '';
+  g.awakenOptions.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'awaken-card';
+    btn.dataset.choice = String(i);
+    btn.dataset.id = opt.id;
+    btn.dataset.level = String(opt.to);
+    const lvLine = opt.from > 0 ? `Lv${opt.from} → Lv${opt.to}（进阶）` : `新觉醒 · Lv${opt.to}（一阶）`;
+    btn.innerHTML =
+      iconHtml(opt.glyph, opt.color, 46, '#fbf1d6', 'awaken-icon') +
+      `<span class="awaken-body"><strong>${opt.name}</strong><em>${lvLine}</em><small>${opt.desc}</small></span><kbd>${i + 1}</kbd>`;
+    btn.addEventListener('click', () => takeAwakening(i));
+    bindLongPress(btn, () => payloadAwakening(opt));
+    btn.title = `${opt.name} · 长按/右键查看觉醒与技能数值`;
+    ui.awakenOptions.appendChild(btn);
+  });
+  paintInside(ui.awakenOptions);
 }
 
 function buildReward() {
@@ -6216,23 +8701,33 @@ function buildReward() {
   ui.rewardTitle.textContent = g.pendingEndless ? `第 ${g.round} 场胜利 · 开启无尽` : g.endless ? `无尽第 ${g.round} 层通过` : `第 ${g.round} 场胜利`;
   const healTxt = g.lastWinHeal > 0 ? `回复 ${g.lastWinHeal} 点生命（18%）` : '生命已满';
   const clsName = CLASSES[p.cls].name;
-  const nextTxt = g.pendingEndless ? '选一项强化，进入无尽第 9 层（层数 = 得分）' : g.endless ? `选一项强化，进入无尽第 ${g.round + 1} 层` : `选一项强化，进入第 ${g.round + 1} 场`;
+  const nextTxt = g.pendingEndless ? '选一项强化，进入无尽第 13 层（层数 = 得分）' : g.endless ? `选一项强化，进入无尽第 ${g.round + 1} 层` : `选一项强化，进入第 ${g.round + 1} 场`;
   ui.rewardSub.textContent = `${healTxt} · 当前 ${clsName} 生命 ${Math.ceil(p.hp)}/${p.maxHp} · ${nextTxt}`;
+  if (ui.rewardLast) {
+    const lb = g.lastBattle;
+    ui.rewardLast.textContent = lb ? `上场：${lb.time.toFixed(1)} 秒 · 造成 ${Math.round(lb.damageDealt || 0)} · 承伤 ${Math.round(lb.damageTaken || 0)} · 回复 ${Math.round(lb.heals || 0)} · 连击最高 ${lb.maxCombo || 0}` : '';
+  }
   buildCurrentBuild();
   const greaterOpts = g.rewardOptions.filter((o) => o.kind === 'rune' && previewRunePick(p, o.id).greater).map((o) => RUNES[o.id].name);
   const stackOpts = g.rewardOptions.filter((o) => o.kind === 'rune' && !previewRunePick(p, o.id).greater && !previewRunePick(p, o.id).isNew).map((o) => `${RUNES[o.id].name}×${previewRunePick(p, o.id).to}`);
-  if (greaterOpts.length) ui.rewardHint.textContent = `合成提示：选择【${greaterOpts.join(' / ')}】可合成大符文（数值 ×2，仍占 1 槽）！`;
-  else if (stackOpts.length) ui.rewardHint.textContent = `叠层提示：${stackOpts.join('、')} 可继续叠层；同名叠到 3 层合成大符文。`;
-  else ui.rewardHint.textContent = '三选一：约 70% 符文 / 30% 遗物，三项不重复；同名符文叠到 3 层合成大符文（数值 ×2）。';
+  let hint;
+  if (greaterOpts.length) hint = `合成提示：选择【${greaterOpts.join(' / ')}】可合成大符文（数值 ×2，仍占 1 槽）！`;
+  else if (stackOpts.length) hint = `叠层提示：${stackOpts.join('、')} 可继续叠层；同名叠到 3 层合成大符文。`;
+  else hint = '三选一：约 70% 符文 / 30% 遗物，三项不重复；同名符文叠到 3 层合成大符文（数值 ×2）。';
+  if (g.rewardGuaranteed) hint = `保底：第 6/10 场必出遗物或可合成大符文！` + hint;
+  ui.rewardHint.textContent = hint;
   const nextRound = g.pendingEndless ? MAX_ROUNDS + 1 : g.round + 1;
   const nextEndless = !!(g.endless || g.pendingEndless || nextRound > MAX_ROUNDS);
   const nd = enemyDefFor(nextRound, g.rules, nextEndless);
+  nextPreviewDef = nd;
   if (ui.rewardNext) {
     ui.rewardNext.dataset.enemy = nd.id;
+    const stageTxt = !nextEndless && stageOfRound(nextRound) && nextRound === stageOfRound(nextRound).from ? ` · 进入${stageOfRound(nextRound).name}` : '';
     ui.rewardNext.innerHTML =
       `<span class="next-tag">${nextEndless ? '下一层' : '下一场'}</span>` +
       `<strong>${nd.name}</strong>` +
-      `<span class="next-meta">${CLASSES[nd.cls].name} · ${nd.style || (nd.elite ? '精英' : '普通')}</span>` +
+      `<span class="next-meta">${CLASSES[nd.cls].name} · ${nd.style || (nd.elite ? '精英' : '普通')}${stageTxt}</span>` +
+      `<span class="next-detail">对手详情</span>` +
       `<span class="next-tip">起手：${nd.opening || nd.trait}</span>`;
   }
   ui.rewardOptions.innerHTML = '';
@@ -6245,22 +8740,32 @@ function buildReward() {
     btn.dataset.id = opt.id;
     let name;
     let kindLine;
+    let stateLine;
     let effect;
+    let extra;
     let color;
     let glyph;
     if (opt.kind === 'relic') {
       const r = RELICS[opt.id];
+      const d = relicDetail(opt.id);
       name = r.name;
       kindLine = '遗物 · 唯一被动';
-      effect = r.desc;
+      stateLine = stateTextFor(opt);
+      effect = `触发：${d.trigger}；效果：${d.effect}`;
+      extra = `<b>完整说明</b>：${r.desc}`;
       color = r.color;
       glyph = opt.id;
     } else {
       const r = RUNES[opt.id];
       const pv = previewRunePick(p, opt.id);
+      const d = runeDetail(p, opt.id);
       name = r.name;
       kindLine = `符文 · ${r.physicalOnly ? '物理职业' : '通用'}`;
-      effect = runeEffectText(opt.id, pv.to);
+      stateLine = stateTextFor(opt);
+      effect = `选择后（${pv.to} 层）：${runeEffectText(opt.id, pv.to)}`;
+      const curLine = d.owned ? `当前（${d.currentUnits} 层）：${d.currentEffect}` : '当前：未拥有';
+      const mergeLine = pv.greater ? `合成大符文：${runeEffectText(opt.id, 6)}（数值 ×2，占 1 槽）` : `大符文（3 层合成）：${runeEffectText(opt.id, 6)}`;
+      extra = `<b>${curLine}</b><br>${mergeLine}`;
       color = r.color;
       glyph = opt.id;
       if (pv.greater) btn.classList.add('is-greater');
@@ -6269,18 +8774,20 @@ function buildReward() {
       `<canvas class="opt-icon" aria-hidden="true"></canvas>` +
       `<span class="opt-body">` +
       `<strong>${name} <small>${kindLine}</small></strong>` +
-      `<em class="opt-state">${stateTextFor(opt)}</em>` +
+      `<em class="opt-state">${stateLine}</em>` +
       `<small class="opt-effect">${effect}</small>` +
+      `<small class="opt-extra">${extra}</small>` +
       `</span>` +
       `<kbd>${i + 1}</kbd>`;
     btn.addEventListener('click', () => takeReward(i));
+    bindLongPress(btn, () => (opt.kind === 'relic' ? payloadRelic(opt.id) : payloadRune(opt.id, p)));
+    btn.title = `${name} · 点击选择 · 长按/右键看完整详情`;
     ui.rewardOptions.appendChild(btn);
-    paintIcon(btn.querySelector('canvas'), glyph, color, 44, opt.kind === 'relic' ? '#f6efdc' : '#f2efe6');
+    paintIcon(btn.querySelector('canvas'), glyph, color, 42, opt.kind === 'relic' ? '#f6efdc' : '#f2efe6');
   });
 }
 
 function blessingGlyph(opt) {
-  // 每个初始祝福都有独立几何构图（key 即徽记 id），不复用符文 / 遗物图形
   return opt.key;
 }
 
@@ -6291,8 +8798,8 @@ function buildBlessing() {
   const cfg = g.daily;
   ui.blessingTitle.textContent = cfg ? `每日挑战 · ${cls.name}` : `${cls.name} · 初始祝福`;
   ui.blessingSub.textContent = cfg
-    ? `${cfg.date} ${cfg.name}：${cfg.desc}。${cfg.goal}。每日重打只刷新最佳，不再发首次星辉。`
-    : '在祭坛前二选一：开局符文（占 1 槽）或属性祝福（不占槽），选定后进入第 1 场。';
+    ? `${cfg.date} ${cfg.name}：${cfg.desc}。${cfg.goal}。每日 12 场；重打只刷新最佳，不再发首次星辉。`
+    : '在祭坛前二选一：开局符文（占 1 槽）或属性祝福（不占槽），卡内显示选择后的属性变化；选定后进入第 1 场。';
   ui.blessingOptions.innerHTML = '';
   g.blessings.forEach((opt, i) => {
     const btn = document.createElement('button');
@@ -6301,15 +8808,22 @@ function buildBlessing() {
     btn.dataset.choice = String(i);
     btn.dataset.kind = opt.kind;
     btn.dataset.key = opt.key;
+    const bd = blessingDetail(g.player, opt);
     const kindLine = opt.kind === 'rune' ? `初始符文 · ${RUNES[opt.id].name}` : '属性祝福 · 不占槽';
+    const compare = bd.diffs && bd.diffs.length ? bd.diffs.join('；') : '';
+    const extra = bd.rune ? (bd.rune.owned ? bd.rune.nextText : bd.rune.mergeHint) : '';
     btn.innerHTML =
       `<span class="blessing-sigil"><canvas aria-hidden="true"></canvas></span>` +
       `<kbd class="blessing-key">${i + 1}</kbd>` +
       `<strong class="blessing-name">${opt.name}</strong>` +
       `<em class="blessing-kind">${kindLine}</em>` +
       `<small class="blessing-desc">${opt.desc}</small>` +
+      (compare ? `<span class="blessing-compare">选择后：${compare}</span>` : '') +
+      (extra ? `<span class="blessing-extra">${extra}</span>` : '') +
       `<span class="blessing-pick">选择此祝福</span>`;
     btn.addEventListener('click', () => pickBlessing(i));
+    bindLongPress(btn, () => payloadBlessing(opt));
+    btn.title = `${opt.name} · 长按/右键看完整效果与符文合成`;
     ui.blessingOptions.appendChild(btn);
     paintIcon(btn.querySelector('canvas'), blessingGlyph(opt), opt.color, 54, '#fbf1d6');
   });
@@ -6326,6 +8840,25 @@ function achievementNames(ids) {
   return (ids || []).map((id) => (ACHIEVEMENTS.find((a) => a.id === id) || {}).name).filter(Boolean);
 }
 
+function statsHtml(g) {
+  const st = g.stats || {};
+  const dmg = damageBreakdown(st);
+  const heal = healingBreakdown(st);
+  const dmgRows = dmg.map((d) => `<div class="rs-bar-row"><span class="rs-name">${d.label}</span><span class="rs-bar-track"><span class="rs-bar-fill" style="width:${Math.round(d.pct * 100)}%;background:${d.color}"></span></span><span class="rs-val">${Math.round(d.pct * 100)}% · ${d.value}</span></div>`).join('');
+  const healRows = heal.map((h) => `<div class="rs-bar-row"><span class="rs-name">${h.label}</span><span class="rs-bar-track"><span class="rs-bar-fill" style="width:${Math.round(h.pct * 100)}%;background:${h.color}"></span></span><span class="rs-val">${Math.round(h.pct * 100)}% · ${h.value}</span></div>`).join('');
+  return (
+    `<div class="rs-grid">` +
+    `<div><span class="rs-label">总伤害</span><b>${Math.round(st.damageDealt || 0)}</b></div>` +
+    `<div><span class="rs-label">总承伤</span><b>${Math.round(st.damageTaken || 0)}</b></div>` +
+    `<div><span class="rs-label">总治疗</span><b>${Math.round(st.heals || 0)}</b></div>` +
+    `<div><span class="rs-label">战斗用时</span><b>${(st.battleTime || 0).toFixed(1)}s</b></div>` +
+    `<div><span class="rs-label">最高连击</span><b>${st.maxCombo || 0}</b></div>` +
+    `<div><span class="rs-label">暴击次数</span><b>${st.playerCrits || 0}</b></div>` +
+    `</div>` +
+    `<div class="rs-bars">${dmgRows}<div style="height:1px;background:var(--line);margin:2px 0"></div>${healRows}</div>`
+  );
+}
+
 function buildResult(screen) {
   const g = game;
   const won = screen === 'won';
@@ -6333,15 +8866,23 @@ function buildResult(screen) {
   const bestTxt = `${best.wins} 场 / ${best.score} 分${profile.endlessBest ? ` · 无尽 ${profile.endlessBest} 层` : ''}`;
   const unlocked = achievementNames(g.unlockedAchievements);
   const unlockTxt = unlocked.length ? ` 新成就：${unlocked.join('、')}。` : '';
-  const starTxt = g.lastStarglowGained ? ' 每日首次完成奖励：星辉 +1。' : '';
+  let starTxt = '';
+  if (g.lastStarglowGained) {
+    const parts = [];
+    if (g.lastStageStarglow) parts.push(`段末奖励 ${g.lastStageStarglow}`);
+    if (g.lastDailyStarglow) parts.push(`每日首次 ${g.lastDailyStarglow}`);
+    starTxt = ` 本局获得星辉 +${g.lastStarglowGained}${parts.length ? `（${parts.join(' + ')}）` : ''}。`;
+  }
+  const statsContent = statsHtml(g);
   if (won) {
-    ui.wonEyebrow.textContent = '8 连胜 · 通关';
+    ui.wonEyebrow.textContent = '12 连胜 · 通关';
     ui.wonWins.textContent = String(g.wins);
     ui.wonScore.textContent = String(g.score);
     ui.wonBest.textContent = bestTxt;
     ui.wonNew.hidden = !g.newBest;
-    const playTxt = g.mode === 'daily' ? '今日每日最佳已更新。可以重打刷新最佳（首次星辉不重复发）。' : '可以「继续深入」进入无尽（第 9 层起对手成长，层数 = 得分），或再战一局。';
-    ui.wonDetail.textContent = `8 场全胜！职业「${clsName}」击败了竞技场之主。得分 = 胜场 × 100 + 通关奖励 ${WIN_BONUS}。${playTxt}${starTxt}${unlockTxt}`;
+    const playTxt = g.mode === 'daily' ? '今日每日最佳已更新。可以重打刷新最佳（首次星辉不重复发）。' : '可以「继续深入」进入无尽（第 13 层起对手成长，层数 = 得分），或再战一局。';
+    ui.wonDetail.textContent = `12 场全胜！职业「${clsName}」通过小组赛、挑战赛、冠军试炼并击败竞技场之主。得分 = 胜场 × 100 + 通关奖励 ${WIN_BONUS}。${playTxt}${starTxt}${unlockTxt}`;
+    ui.wonStats.innerHTML = statsContent;
     ui.btnWonEndless.hidden = g.mode === 'daily';
   } else {
     const enemyDef = (g.enemy && g.enemy.def) || OPPONENTS[Math.min(g.round, MAX_ROUNDS) - 1];
@@ -6360,40 +8901,37 @@ function buildResult(screen) {
       ui.overNew.hidden = !g.newBest;
       ui.overDetail.textContent = `在无尽第 ${floor} 层败给「${enemyDef.name}」（${enemyDef.title}）。本局 ${g.wins} 胜，无尽最高纪录：第 ${profile.endlessBest} 层（层数 = 得分）。${starTxt}${unlockTxt}`;
     } else {
+      const stage = stageOfRound(Math.min(g.round, MAX_ROUNDS));
       ui.overEyebrow.textContent = g.mode === 'daily' ? '每日挑战结算' : '决斗失败';
       ui.overTitle.textContent = `止步第 ${Math.min(g.round, MAX_ROUNDS)} 场`;
       ui.overWinsLabel.textContent = '击败对手';
-      ui.overWinsEm.textContent = '/ 8';
+      ui.overWinsEm.textContent = '/ 12';
       ui.overWins.textContent = String(g.wins);
       ui.overScore.textContent = String(g.score);
       ui.overBest.textContent = bestTxt;
       ui.overNew.hidden = !g.newBest;
       const dailyTxt = g.mode === 'daily' && g.daily ? ` 今日最佳：${(dailyEntry(profile, g.daily.date) || {}).bestWins || g.wins} 胜。` : '';
-      ui.overDetail.textContent = `败给「${enemyDef.name}」（${enemyDef.title}）。${dailyTxt}${starTxt}${unlockTxt}${suggestTip(g)}`;
+      ui.overDetail.textContent = `败给「${enemyDef.name}」（${enemyDef.title}）${stage ? `，止步${stage.name}` : ''}。${dailyTxt}${starTxt}${unlockTxt}${suggestTip(g)}`;
     }
+    ui.overStats.innerHTML = statsContent;
   }
 }
 
 function suggestTip(g) {
   const p = g.player;
   const tips = [];
-  if (!p.relics.some((r) => ['leech', 'pendant', 'revive', 'belt'].includes(r)) && !p.runes.some((r) => r.id === 'leech' || r.id === 'bulwark' || r.id === 'thorns')) {
+  if (!p.relics.some((r) => ['pendant', 'revive', 'belt'].includes(r)) && !p.runes.some((r) => r.id === 'leech' || r.id === 'bulwark' || r.id === 'thorns')) {
     tips.push('构筑里缺少续航：吸血 / 铁壁 / 荆棘或保命遗物能让你走得更远');
   } else if (p.runes.length >= 5 && !p.runes.some((r) => r.greater)) {
     tips.push('把同名符文叠到 3 层合成大符文，收益远高于铺新符文');
   } else {
-    tips.push('留意下一场对手的抗性与特性，别让主动技空转');
+    tips.push('留意下一场对手的抗性与特性，把觉醒主动技用对时机');
   }
   return `再试一次，或换个职业与构筑。提示：${tips[0]}。`;
 }
 
 // ---------- 图鉴 ----------
-let codexTab = 'runes';
-
 function openCodex() {
-  if (game.screen === 'battle') {
-    // 图鉴打开时战斗暂停（主循环检查 hidden）
-  }
   ui.codex.hidden = false;
   buildCodex();
   sfx('click');
@@ -6447,6 +8985,8 @@ function buildCodex() {
       ui.codexList.appendChild(row);
       if (known) paintIcon(row.querySelector('canvas'), id, r.color, 36, '#f2efe6');
       else paintIcon(row.querySelector('canvas'), 'unknown', '#b8b2a2', 36, '#efebe0');
+      bindLongPress(row, () => (known ? payloadRune(id, game && game.player) : lockedPayload('rune', '符文')), { tapDetail: true });
+      row.title = known ? `${r.name} · 点击/长按查看当前与合成详情` : '尚未发现';
     });
     const note = document.createElement('p');
     note.className = 'codex-note';
@@ -6463,16 +9003,18 @@ function buildCodex() {
       row.dataset.seen = known ? '1' : '0';
       row.innerHTML = known
         ? `<canvas class="codex-icon" aria-hidden="true"></canvas>` +
-          `<span class="codex-body"><strong>${r.name} <small>遗物 · 唯一被动</small></strong><small>${r.desc}</small></span>`
+          `<span class="codex-body"><strong>${r.name} <small>遗物 · 唯一被动</small></strong><small>触发：${r.trigger || '常驻'}；${r.effect || r.desc}</small><small class="codex-greater">${r.desc}</small></span>`
         : `<canvas class="codex-icon" aria-hidden="true"></canvas>` +
           `<span class="codex-body"><strong>？？？ <small>尚未发现</small></strong><small>在奖励或面对持有者时解锁。</small></span>`;
       ui.codexList.appendChild(row);
       if (known) paintIcon(row.querySelector('canvas'), id, r.color, 36, '#f6efdc');
       else paintIcon(row.querySelector('canvas'), 'unknown', '#b8b2a2', 36, '#efebe0');
+      bindLongPress(row, () => (known ? payloadRelic(id) : lockedPayload('relic', '遗物')), { tapDetail: true });
+      row.title = known ? `${r.name} · 点击/长按查看触发条件与数值` : '尚未发现';
     });
     const note = document.createElement('p');
     note.className = 'codex-note';
-    note.textContent = `已发现 ${seen.length}/${RELIC_IDS.length} 件遗物。每次胜利三选一：每个选项约 30% 概率是遗物（只出未拥有的），否则是可用符文；三项互不重复。`;
+    note.textContent = `已发现 ${seen.length}/${RELIC_IDS.length} 件遗物。每次胜利三选一：每个选项约 30% 概率是遗物（只出未拥有的），否则是可用符文；三项互不重复；第 6/10 场保底遗物或大符文。`;
     ui.codexList.appendChild(note);
   } else if (codexTab === 'foes') {
     const seen = profile.codex.opponents || [];
@@ -6497,14 +9039,16 @@ function buildCodex() {
           `<small>符文：${runeTxt} ｜ 遗物：${relicTxt}</small>` +
           `<small>${o.trait}${formTxt ? ` ${formTxt}。` : ''}</small></span>`
         : `<canvas class="codex-icon" aria-hidden="true"></canvas>` +
-          `<span class="codex-body"><strong>${label}. ？？？ <small>${endless ? '无尽流派 · 尚未遭遇' : '尚未遭遇'}</small></strong><small>${endless ? '在无尽第 9 层后遭遇该流派时解锁。' : '在冒险中遇到该对手后解锁。'}</small></span>`;
+          `<span class="codex-body"><strong>${label}. ？？？ <small>${endless ? '无尽流派 · 尚未遭遇' : '尚未遭遇'}</small></strong><small>${endless ? '在无尽第 13 层后遭遇该流派时解锁。' : '在冒险中遇到该对手后解锁。'}</small></span>`;
       ui.codexList.appendChild(row);
-      if (known) paintIcon(row.querySelector('canvas'), c.glyph, o.tint || (i === 7 ? '#e2402f' : c.color), 36, endless ? '#f6efdc' : '#f2efe6');
+      if (known) paintIcon(row.querySelector('canvas'), c.glyph, o.tint || c.color, 36, endless ? '#f6efdc' : '#f2efe6');
       else paintIcon(row.querySelector('canvas'), 'unknown', '#b8b2a2', 36, '#efebe0');
+      bindLongPress(row, () => (known ? payloadEnemy(o, false) : lockedPayload('foe', '对手')), { tapDetail: true });
+      row.title = known ? `${o.name} · 点击/长按查看职业、技能与遗物` : '尚未遭遇';
     });
     const note = document.createElement('p');
     note.className = 'codex-note';
-    note.textContent = `已遭遇常规对手 ${seenBase}/${OPPONENTS.length}、无尽流派 ${seenEndless}/${ENDLESS_FOES.length}。对手 AI：进攻型冷却一好就放主动技，治疗/护盾型在生命低于 40% 时释放；无尽第 9 层起 6 种流派轮流出现并持续成长。`;
+    note.textContent = `已遭遇常规对手 ${seenBase}/${OPPONENTS.length}、无尽流派 ${seenEndless}/${ENDLESS_FOES.length}。常规 12 场分三段，每段末为精英/小首领；无尽第 13 层起 6 种流派轮流出现并持续成长。`;
     ui.codexList.appendChild(note);
   } else {
     const titleBox = document.createElement('div');
@@ -6524,7 +9068,7 @@ function buildCodex() {
       });
     });
     const achColors = {
-      first_blood: '#2f9e5b', veteran: '#1f74c8', legend: '#b8860b', champion: '#e8a417', all_classes: '#8657c9',
+      first_blood: '#2f9e5b', stage_1: '#2a9d8f', stage_2: '#1f74c8', veteran: '#1f74c8', legend: '#b8860b', champion: '#e8a417', all_classes: '#8657c9',
       no_relic: '#5c6570', full_build: '#2a9d8f', crit_storm: '#e2402f', thorns_lord: '#e2601f', pyro: '#d9480f',
       venom: '#6a9e2f', combo: '#8657c9', endless_start: '#2a9d8f', endless_10: '#1f74c8', endless_15: '#7a4fb3',
       endless_20: '#b8860b', daily_1: '#e8a417', daily_7: '#c0426a',
@@ -6542,12 +9086,64 @@ function buildCodex() {
         `<small>${a.desc}</small><small class="codex-reward">${reward}</small></span>`;
       ui.codexList.appendChild(row);
       paintIcon(row.querySelector('canvas'), 'ach_' + a.id, done ? achColors[a.id] || '#20242a' : '#b0aa9a', 34, done ? '#fbf1d6' : '#efebe0');
+      const payloadAch = () => ({
+        title: a.name,
+        eyebrow: '成就 / 称号',
+        html: infoHeroHtml('ach_' + a.id, done ? achColors[a.id] || '#20242a' : '#b0aa9a', done ? '已达成' : '未达成', a.desc, 46, '#fbf1d6') + `<div class="info-section"><b>奖励 / 解锁</b><div>${reward}</div></div><div class="info-section"><b>条件</b><div>${a.desc}</div></div>`,
+      });
+      bindLongPress(row, payloadAch, { tapDetail: true });
+      row.title = `${a.name} · 点击/长按查看条件与奖励`;
     });
     const note = document.createElement('p');
     note.className = 'codex-note';
-    note.textContent = '成就奖励仅为装饰称号与「初始祝福重选」（每局可重选一次二选一），不直接增加战斗数值；称号可在上方点击切换。';
+    note.textContent = '成就奖励为装饰称号、初始祝福重选与星辉；星辉可在主页「星辉兑换」解锁 2 个新祝福或额外初始重选券（不卖直接战斗数值）。称号可在上方点击切换。';
     ui.codexList.appendChild(note);
   }
+}
+
+// ---------- 星辉商店 ----------
+function openShop() {
+  buildShop();
+  ui.shop.hidden = false;
+  sfx('click');
+}
+
+function closeShop() {
+  ui.shop.hidden = true;
+  sfx('click');
+}
+
+function buildShop() {
+  if (!ui.shopBalance || !ui.shopList) return;
+  ui.shopBalance.textContent = `当前星辉：${profile.totals.starglow} · 解锁的祝福会进入初始祝福池（不占额外槽位）。`;
+  ui.shopList.innerHTML = '';
+  STARGLOW_SHOP.forEach((item) => {
+    const owned = !!profile.unlocks[item.id];
+    const needRerollBase = item.id === 'extraReroll' && !profile.unlocks.blessingReroll;
+    const canBuy = !owned && !needRerollBase && profile.totals.starglow >= item.cost;
+    const card = document.createElement('div');
+    card.className = 'shop-card';
+    card.dataset.id = item.id;
+    let btnLabel = `兑换 ${item.cost} 星辉`;
+    if (owned) btnLabel = '已解锁';
+    else if (needRerollBase) btnLabel = '需先解锁重选';
+    card.innerHTML =
+      `<div class="shop-body"><strong>${item.name} <span class="shop-cost">${owned ? '已解锁' : `${item.cost} 星辉`}</span></strong><small>${item.desc}</small></div>` +
+      `<button type="button" class="shop-btn" data-buy="${item.id}" ${canBuy ? '' : 'disabled'}>${btnLabel}</button>`;
+    ui.shopList.appendChild(card);
+    const btn = card.querySelector('.shop-btn');
+    btn.addEventListener('click', () => {
+      if (unlockWithStarglow(profile, item.id)) {
+        saveProfile();
+        sfx('coin');
+        buildShop();
+        updateBestLine();
+        syncUI(true);
+      } else {
+        sfx('click');
+      }
+    });
+  });
 }
 
 // ---------- 界面同步 ----------
@@ -6557,8 +9153,11 @@ function syncUI(force = false) {
   app.dataset.screen = screen;
   const inBattle = screen === 'battle';
   ui.hudbar.hidden = !inBattle;
+  ui.designLayer.hidden = !inBattle;
+  ui.battleUi.hidden = !inBattle;
   ui.select.hidden = screen !== 'select';
   ui.blessing.hidden = screen !== 'blessing';
+  ui.awaken.hidden = screen !== 'awaken';
   ui.reward.hidden = screen !== 'reward';
   ui.over.hidden = screen !== 'over';
   ui.won.hidden = screen !== 'won';
@@ -6566,28 +9165,41 @@ function syncUI(force = false) {
   ui.btnSound.setAttribute('aria-pressed', snd.on ? 'true' : 'false');
 
   let key = screen;
-  if (screen === 'reward') key += `|${g.round}|${g.pendingEndless}|${g.endless}|${g.rewardOptions.map((o) => o.kind + o.id).join(',')}|${g.player.hp}`;
-  if (screen === 'blessing') key += `|${g.player.cls}|${g.daily ? g.daily.date : ''}|${g.blessings.map((o) => o.key).join(',')}|${g.rerollsLeft}|${profile.unlocks.blessingReroll}`;
-  if (screen === 'over' || screen === 'won') key += `|${g.mode}|${g.endless}|${g.floor}|${g.score}|${g.wins}|${g.round}|${g.player.cls}|${g.newBest}|${(g.unlockedAchievements || []).join(',')}`;
+  if (screen === 'reward') key += `|${g.round}|${g.pendingEndless}|${g.endless}|${g.rewardOptions.map((o) => o.kind + o.id).join(',')}|${g.player.hp}|${g.rewardGuaranteed}`;
+  if (screen === 'blessing') key += `|${g.player.cls}|${g.daily ? g.daily.date : ''}|${g.blessings.map((o) => o.key).join(',')}|${g.rerollsLeft}|${profile.unlocks.blessingReroll}|${profile.unlocks.extraReroll}`;
+  if (screen === 'awaken') key += `|${g.round}|${g.player.cls}|${(g.awakenOptions || []).map((o) => o.id + o.to).join(',')}`;
+  if (screen === 'over' || screen === 'won') key += `|${g.mode}|${g.endless}|${g.floor}|${g.score}|${g.wins}|${g.round}|${g.player.cls}|${g.newBest}|${(g.unlockedAchievements || []).join(',')}|${g.stats.damageDealt}|${g.stats.battleTime}`;
   if (screen === 'select') {
     const date = dateKey();
     const ent = dailyEntry(profile, date);
-    key += `|${best.wins}|${best.score}|${best.clears}|${profile.title}|${Object.keys(profile.achievements).length}|${profile.endlessBest}|${profile.totals.starglow}|${ent ? ent.bestWins + ':' + ent.first.wins : 'none'}`;
+    key += `|${best.wins}|${best.score}|${best.clears}|${profile.title}|${Object.keys(profile.achievements).length}|${profile.endlessBest}|${profile.totals.starglow}|${ent ? ent.bestWins + ':' + ent.first.wins : 'none'}|${profile.settings.tips}|${profile.unlocks.b_insight}|${profile.unlocks.b_ward}|${profile.unlocks.extraReroll}`;
   }
   if (force) uiKey = '';
-  if (key === uiKey) return;
+  if (key === uiKey) {
+    if (inBattle) syncBattleDom(force);
+    return;
+  }
+  const prevUiKey = uiKey;
   uiKey = key;
 
   if (screen === 'select') {
     updateBestLine();
   } else if (screen === 'blessing') {
     buildBlessing();
+  } else if (screen === 'awaken') {
+    buildAwaken();
   } else if (screen === 'reward') {
     buildReward();
   } else if (screen === 'over') {
     buildResult('over');
   } else if (screen === 'won') {
     buildResult('won');
+  }
+  if (inBattle) syncBattleDom(true);
+  if (prevUiKey !== key && screen === 'battle') {
+    // 进入新战斗：刷新一次状态栏与常驻技能说明
+    lastDomSync = 0;
+    syncBattleDom(true);
   }
 }
 
@@ -6603,6 +9215,14 @@ ui.btnSound.addEventListener('click', () => {
   syncUI(true);
 });
 ui.btnDaily.addEventListener('click', () => startDaily());
+ui.btnShop.addEventListener('click', () => openShop());
+ui.btnTipsToggle.addEventListener('click', () => {
+  profile.settings.tips = !profile.settings.tips;
+  saveProfile();
+  sfx('click');
+  syncBattleDom(true);
+  updateBestLine();
+});
 ui.btnSelectCodex.addEventListener('click', () => openCodex());
 ui.btnBlessingReroll.addEventListener('click', () => rerollBlessing());
 ui.btnAgain.addEventListener('click', () => quickRestart());
@@ -6616,12 +9236,106 @@ ui.btnCodexClose.addEventListener('click', () => closeCodex());
 ui.codex.addEventListener('pointerdown', (e) => {
   if (e.target === ui.codex) closeCodex();
 });
+ui.btnShopClose.addEventListener('click', () => closeShop());
+ui.shop.addEventListener('pointerdown', (e) => {
+  if (e.target === ui.shop) closeShop();
+});
+ui.btnInfoClose.addEventListener('click', () => closeInfo());
+ui.info.addEventListener('pointerdown', (e) => {
+  if (e.target === ui.info) closeInfo();
+});
+ui.btnSkillDetail.addEventListener('click', () => showPayload(payloadSkill(game.player)));
+ui.skillInfoMain.addEventListener('click', () => showPayload(payloadSkill(game.player)));
+bindLongPress(ui.btnSkillDetail, () => payloadSkill(game.player));
+bindLongPress(ui.skillInfoMain, () => payloadSkill(game.player));
+ui.btnBuildDetail.addEventListener('click', () => showPayload(payloadBuild(game.player)));
+bindLongPress(ui.btnBuildDetail, () => payloadBuild(game.player));
+ui.btnEnemyInfo.addEventListener('click', () => showPayload(payloadEnemy(null, true)));
+bindLongPress(ui.btnEnemyInfo, () => payloadEnemy(null, true));
+ui.btnTipsClose.addEventListener('click', () => {
+  profile.tutorialSeen = true;
+  saveProfile();
+  ui.battleTips.hidden = true;
+  sfx('click');
+});
+bindLongPress(ui.rewardNext, () => payloadEnemy(nextPreviewDef || (game && game.enemy && game.enemy.def), false), { tapDetail: true });
+bindLongPress(ui.wonStats, payloadCombat, { tapDetail: true });
+bindLongPress(ui.overStats, payloadCombat, { tapDetail: true });
+
+window.addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (!ui.info.hidden) {
+    if (e.code === 'Escape') closeInfo();
+    return;
+  }
+  if (!ui.shop.hidden) {
+    if (e.code === 'Escape') closeShop();
+    return;
+  }
+  if (!ui.codex.hidden) {
+    if (e.code === 'Escape') closeCodex();
+    return;
+  }
+  if (game.screen === 'blessing') {
+    const n = Number(e.key);
+    if (n >= 1 && n <= 2) {
+      pickBlessing(n - 1);
+      e.preventDefault();
+    } else if (e.key === 'r' || e.key === 'R') {
+      rerollBlessing();
+    }
+    return;
+  }
+  if (game.screen === 'awaken') {
+    const n = Number(e.key);
+    if (n >= 1 && n <= 2) {
+      takeAwakening(n - 1);
+      e.preventDefault();
+    }
+    return;
+  }
+  if (game.screen === 'select') {
+    const n = Number(e.key);
+    if (n >= 1 && n <= CLASS_IDS.length) {
+      startClass(CLASS_IDS[n - 1]);
+      e.preventDefault();
+    } else if (e.key === 'd' || e.key === 'D') {
+      startDaily();
+      e.preventDefault();
+    }
+    return;
+  }
+  if (game.screen === 'reward') {
+    const n = Number(e.key);
+    if (n >= 1 && n <= game.rewardOptions.length) {
+      takeReward(n - 1);
+      e.preventDefault();
+    }
+    return;
+  }
+  if (game.screen === 'over' || game.screen === 'won') {
+    if ((e.code === 'Enter' || e.code === 'Space') && !e.repeat) {
+      quickRestart();
+      e.preventDefault();
+    }
+    return;
+  }
+  if (game.screen === 'battle') {
+    if (e.code === 'Space' || e.code === 'Enter') {
+      if (!e.repeat) castPlayerSkill();
+      e.preventDefault();
+    } else if (e.key === 'e' || e.key === 'E') {
+      showPayload(payloadEnemy(null, true));
+    }
+  }
+});
 
 // ---------- 主循环 ----------
 function stepFx(dt) {
   fx.clock += dt;
   fx.shake.enemy = Math.max(0, fx.shake.enemy - dt);
   fx.shake.player = Math.max(0, fx.shake.player - dt);
+  fx.quake = Math.max(0, (fx.quake || 0) - dt);
   fx.flash.enemy = Math.max(0, fx.flash.enemy - dt * 2.4);
   fx.flash.player = Math.max(0, fx.flash.player - dt * 2.4);
   fx.press = Math.max(0, fx.press - dt * 2.6);
@@ -6629,7 +9343,10 @@ function stepFx(dt) {
   fx.newSlotT = Math.max(0, fx.newSlotT - dt);
   fx.skillReadyT = Math.max(0, fx.skillReadyT - dt);
   fx.comboPop = Math.max(0, fx.comboPop - dt * 3.2);
-  if (game.combo > fx.lastCombo && game.combo >= 2) fx.comboPop = 1;
+  if (game.combo > fx.lastCombo && game.combo >= 2) {
+    fx.comboPop = 1;
+    sfx('combo');
+  }
   fx.lastCombo = game.combo;
   if (game.screen === 'battle' && game.player) {
     const cdNow = game.player.cd;
@@ -6662,7 +9379,7 @@ function frame(ts) {
   let dt = (ts - lastTs) / 1000;
   lastTs = ts;
   if (dt > 0.1) dt = 0.1;
-  const paused = !ui.codex.hidden;
+  const paused = !ui.codex.hidden || !ui.info.hidden || !ui.shop.hidden;
   if (!paused) stepFx(dt);
   if (!paused && game.screen === 'battle') {
     acc += dt;
@@ -6682,6 +9399,7 @@ function frame(ts) {
     acc = 0;
   }
   render();
+  if (game.screen === 'battle') syncBattleDom();
   syncUI();
   requestAnimationFrame(frame);
 }
@@ -6728,6 +9446,9 @@ window.__rune = {
   get view() {
     return view;
   },
+  get version() {
+    return VERSION;
+  },
   chooseClass(id) {
     return startClass(id);
   },
@@ -6749,6 +9470,9 @@ window.__rune = {
   chooseReward(i) {
     return takeReward(i);
   },
+  chooseAwakening(i) {
+    return takeAwakening(i);
+  },
   advance(seconds) {
     return advanceGame(seconds);
   },
@@ -6765,6 +9489,36 @@ window.__rune = {
     const b = LAYOUT.autoBtn;
     return toClient(b.x + b.w / 2, b.y + b.h / 2);
   },
+  runeClient(i) {
+    const S = LAYOUT.runeSlot;
+    return toClient(S.x0 + i * (S.w + S.gap) + S.w / 2, S.y + S.h / 2);
+  },
+  relicClient(id) {
+    const p = game.player;
+    if (!p) return null;
+    const idx = p.relics.indexOf(id);
+    if (idx < 0) return null;
+    const c = relicCenter(idx, p.relics.length);
+    return toClient(c.x, c.y);
+  },
+  enemyClient() {
+    return toClient(LAYOUT.enemyPos.x, LAYOUT.enemyPos.y);
+  },
+  openSkillInfo() {
+    return showPayload(payloadSkill(game.player));
+  },
+  openStatusInfo() {
+    return showPayload(payloadStatus());
+  },
+  openBuildInfo() {
+    return showPayload(payloadBuild(game.player));
+  },
+  openEnemyInfo() {
+    return showPayload(payloadEnemy(null, game && game.screen === 'battle'));
+  },
+  closeInfo,
+  openShop,
+  closeShop,
   quickRestart,
   restartToSelect,
   openCodex,

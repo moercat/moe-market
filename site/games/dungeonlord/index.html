@@ -1022,6 +1022,105 @@ kbd {
   .ci-ico { width: 12px; height: 12px; }
   .ci-ico .ico { width: 11px; height: 11px; }
 }
+
+/* ============================================================
+   v1.2.1：完整说明 / 详情卡 / 可点击意图 / 结算伤害统计
+   ============================================================ */
+.p-context { overscroll-behavior: contain; }
+.room-btn small { white-space: normal; overflow: visible; text-overflow: clip; word-break: break-all; line-height: 1.12; }
+.rb-more { display: none; font-style: normal; font-size: 6.8px; font-weight: 800; color: var(--faint); line-height: 1.1; white-space: nowrap; }
+.ri-cur { color: var(--purple) !important; font-weight: 800 !important; }
+.res-item .ri-body { cursor: pointer; }
+.link-mini {
+  border: 0; background: none; padding: 0; font-size: 8.8px; font-weight: 900;
+  color: var(--purple); text-decoration: underline; cursor: pointer;
+}
+.ctx-hover-tag { font-size: 7.8px; font-weight: 900; color: var(--orange); letter-spacing: .08em; margin-bottom: 1px; }
+.ctx-room { border-top: 1px dashed var(--line); margin-top: 4px; padding-top: 4px; }
+.intent-chip { cursor: pointer; font-family: inherit; }
+.intent-chip.on { background: #fff3c4; border-color: var(--gold); box-shadow: 0 0 0 1.5px rgba(232,164,23,.35); }
+.intent-detail, .adv-detail {
+  margin: 3px 0 4px; padding: 4px 6px; border: 1.5px solid var(--ink); border-radius: 8px;
+  background: rgba(255, 243, 196, .55); font-size: 8.8px; line-height: 1.4; color: var(--ink);
+}
+.intent-detail b, .adv-detail b { font-weight: 900; }
+.intent-detail p { margin: 1px 0 0; }
+.adv-detail { background: rgba(242, 239, 230, .92); border-color: var(--blue); }
+.adv-stats { display: flex; flex-wrap: wrap; gap: 2px 5px; margin: 2px 0; font-size: 8px; color: var(--soft); font-weight: 700; }
+.adv-stats b { color: var(--ink); font-family: var(--mono); }
+.ctx-ico svg { width: 14px; height: 14px; }
+
+.codex-item { cursor: pointer; }
+.codex-item .ci-more { display: none; margin-top: 4px; padding-top: 4px; border-top: 1px dashed var(--line); font-size: 9px; line-height: 1.45; color: var(--ink); }
+.codex-item.open .ci-more { display: block; }
+.codex-item.open { border-color: var(--c, var(--ink)); background: #fffdf6; }
+.codex-item .ci-lock { margin-left: auto; font-size: 7.5px; font-weight: 800; color: var(--faint); }
+.codex-item .ci-stat-line { font-family: var(--mono); font-size: 8.4px; font-weight: 800; color: var(--soft); margin-bottom: 2px; }
+.codex-item .ci-full { margin: 2px 0 3px; font-size: 9px; line-height: 1.48; }
+.codex-item .ci-links { margin-top: 3px; }
+.codex-item .ci-links b { display: inline; font-size: 9px; }
+.ci-list { margin: 2px 0 0; padding-left: 13px; display: grid; gap: 2px; }
+.ci-list li { font-size: 8.8px; line-height: 1.42; }
+.ci-list em { font-style: normal; color: var(--soft); }
+
+.res-highlights .res-dmg { grid-column: 1 / -1; border: 1.5px solid var(--line); border-radius: 9px; background: rgba(242, 239, 230, .82); padding: 4px 6px; display: grid; gap: 2px; }
+.res-dmg .rd-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 8.6px; }
+.res-dmg .rd-head b { font-weight: 900; color: var(--ink); }
+.res-dmg .rd-head span { font-family: var(--mono); font-weight: 800; color: var(--soft); }
+.rd-row { display: grid; grid-template-columns: 62px 34px 28px 1fr; align-items: center; gap: 4px; font-size: 8.2px; }
+.rd-row span { color: var(--soft); font-weight: 800; white-space: nowrap; }
+.rd-row b { font-family: var(--mono); font-weight: 900; color: var(--ink); text-align: right; }
+.rd-row i { font-style: normal; font-family: var(--mono); font-weight: 800; color: var(--purple); text-align: right; }
+.rd-row em { height: 5px; border-radius: 999px; background: rgba(32, 36, 42, .1); overflow: hidden; display: block; }
+.rd-row u { display: block; height: 100%; background: linear-gradient(90deg, var(--purple), var(--gold)); border-radius: 999px; text-decoration: none; }
+
+.detail-overlay {
+  position: absolute; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center;
+  padding: 8px; background: rgba(32, 36, 42, .42); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+}
+.card-detail {
+  width: min(660px, 100%); max-height: calc(100% - 8px); overflow: auto; padding: 11px 15px 12px;
+  background: var(--card); border: 2px solid var(--ink); border-radius: 16px; box-shadow: 5px 5px 0 var(--ink);
+  user-select: text; -webkit-user-select: text; font-size: 10.5px; line-height: 1.5;
+}
+.card-detail .sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.card-detail h2 { margin: 0; font-size: 17px; font-weight: 900; color: var(--ink); }
+.card-detail .eyebrow { margin: 0 0 1px; font-size: 9px; font-weight: 900; letter-spacing: .08em; color: var(--purple); }
+.detail-body { color: var(--ink); font-weight: 600; }
+.dt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 8px; margin-bottom: 5px; }
+.dt-row { display: flex; gap: 5px; align-items: baseline; padding: 3px 6px; border-radius: 7px; background: rgba(242, 239, 230, .86); border: 1px solid var(--line); font-size: 9.4px; }
+.dt-row b { flex: 0 0 auto; color: var(--soft); font-weight: 800; }
+.dt-row span { color: var(--ink); font-weight: 800; }
+.dt-sec { margin-top: 5px; }
+.dt-sec h3 { margin: 0 0 2px; font-size: 10px; font-weight: 900; color: var(--ink); }
+.dt-sec p { margin: 0; font-size: 9.8px; line-height: 1.55; color: var(--ink); }
+.dt-list { margin: 2px 0 0; padding-left: 15px; display: grid; gap: 2px; }
+.dt-list li { font-size: 9.6px; line-height: 1.5; }
+.dt-list em { font-style: normal; color: var(--soft); }
+.dt-lead { font-size: 11px; font-weight: 900; color: var(--ink); margin: 2px 0 4px; }
+.dt-dim { color: var(--soft) !important; font-size: 9px !important; }
+
+@media (max-height: 378px), (max-width: 700px) {
+  .rb-more { display: none; }
+  .room-btn small { font-size: 6.8px; line-height: 1.1; }
+  .detail-overlay { padding: 5px; }
+  .card-detail { padding: 7px 10px 8px; border-radius: 12px; max-height: calc(100% - 4px); box-shadow: 3px 3px 0 var(--ink); }
+  .card-detail h2 { font-size: 14px; }
+  .card-detail .eyebrow { font-size: 8px; }
+  .detail-body { font-size: 9px; }
+  .dt-grid { gap: 2px 5px; }
+  .dt-row { font-size: 8px; padding: 2px 4px; }
+  .dt-sec h3 { font-size: 8.8px; }
+  .dt-sec p, .dt-list li { font-size: 8.4px; line-height: 1.42; }
+  .dt-lead { font-size: 9.4px; }
+  .codex-item .ci-more { font-size: 8px; }
+  .codex-item .ci-full { font-size: 8px; }
+  .ci-list li { font-size: 7.8px; }
+  .rd-row { grid-template-columns: 52px 28px 24px 1fr; font-size: 7.4px; }
+  .res-dmg .rd-head { font-size: 7.8px; }
+  .adv-detail, .intent-detail { font-size: 7.8px; line-height: 1.32; padding: 3px 4px; }
+  .adv-stats { font-size: 7.2px; }
+}
 </style>
 </head>
 <body>
@@ -1038,6 +1137,7 @@ kbd {
         <span class="chip c-gold" id="hud-gold">金 60</span>
         <span class="chip c-soul" id="hud-soul">魂 0</span>
         <span class="spacer"></span>
+        <button id="btn-guide-inline" class="mini-btn" type="button" title="回看玩法指引">?</button>
         <button id="btn-pause" class="mini-btn" type="button" title="暂停 / 继续（空格）">Ⅱ</button>
         <button id="btn-exit" class="mini-btn" type="button" title="保存并返回大厅">退出</button>
       </div>
@@ -1049,10 +1149,10 @@ kbd {
       <div class="p-preview" id="hud-preview"></div>
       <div class="p-context" id="hud-context"></div>
       <div class="p-skills">
-        <button id="btn-lightning" class="skill-btn sk-lightning" type="button" title="落雷（L）">
+        <button id="btn-lightning" class="skill-btn sk-lightning" type="button" title="落雷（L）· 长按查看详情" data-detail="skill:lightning">
           <b>落雷</b><small id="lightning-info">伤害 16</small><i id="lightning-cd">就绪</i>
         </button>
-        <button id="btn-repair" class="skill-btn sk-repair" type="button" title="修复核心（R）">
+        <button id="btn-repair" class="skill-btn sk-repair" type="button" title="修复核心（R）· 长按查看详情" data-detail="skill:repair">
           <b>修复核心</b><small id="repair-info">+3</small><i id="repair-cd">就绪</i>
         </button>
       </div>
@@ -1075,7 +1175,7 @@ kbd {
       <div class="brand">
         <span class="brand-mark" aria-hidden="true"></span>
         <div>
-          <h1>地下城领主 <small style="font-size:10px;color:var(--purple);font-weight:900">v1.2 横屏反向经营</small></h1>
+          <h1>地下城领主 <small style="font-size:10px;color:var(--purple);font-weight:900">v1.2.1 横屏反向经营</small></h1>
           <small>10 种房间 × 10 种怪物 × 6 职业冒险者 · 24 波 · 守核心 · 反杀冒险者</small>
         </div>
       </div>
@@ -1119,6 +1219,7 @@ kbd {
       <h2 id="guide-title">你是地下城</h2>
       <div id="guide-body" class="guide-body"></div>
       <div class="actions">
+        <button id="btn-guide-prev" class="ghost" type="button">上一步</button>
         <button id="btn-guide-skip" class="ghost" type="button">跳过</button>
         <button id="btn-guide-next" class="primary" type="button">下一步</button>
       </div>
@@ -1199,6 +1300,17 @@ kbd {
       <div id="ach-list" class="ach-list"></div>
     </div>
   </section>
+
+  <!-- 统一详情卡：长按 / 右键 / 点击可查看完整属性与说明 -->
+  <div id="detail" class="detail-overlay" hidden>
+    <div class="card card-detail" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+      <div class="sheet-head">
+        <div><p class="eyebrow" id="detail-eyebrow">详情</p><h2 id="detail-title"></h2></div>
+        <button id="detail-close" class="ghost small-btn" type="button" aria-label="关闭详情">× 关闭</button>
+      </div>
+      <div id="detail-body" class="detail-body"></div>
+    </div>
+  </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </main>
@@ -1293,56 +1405,83 @@ const ROOM_IDS = ['nest', 'trap', 'vault', 'altar', 'training', 'workshop', 'pri
 
 const ROOMS = {
   nest: {
-    id: 'nest', name: '巢穴', cost: 20, up: [26, 36], color: '#2f9e5b',
+    id: 'nest', name: '巢穴', role: '产怪 / 拦截', cost: 20, up: [26, 36], color: '#2f9e5b',
     short: '每波刷新一批怪物拦路',
-    levels: ['每波 2 只哥布林', '每波 2 哥布林 + 1 骷髅兵 + 1 毒蛛', '每波 2 哥布林 + 2 骷髅兵 + 1 毒蛛 + 1 石像鬼 + 1 小恶魔'],
+    levels: ['每波产出：2 只哥布林', '每波产出：2 哥布林 + 1 骷髅兵 + 1 毒蛛', '每波产出：2 哥布林 + 2 骷髅兵 + 1 毒蛛 + 1 石像鬼 + 1 小恶魔'],
+    full: '开波时在巢穴旁生成怪物，主动拦截闯入的冒险者。Lv1 每波 2 只哥布林；Lv2 追加 1 骷髅兵与 1 毒蛛（毒蛛咬中减速 30% / 1.5 秒）；Lv3 追加石像鬼（1 护甲、守巢）、小恶魔（护库溅射）、邪眼、黑暗祭司、地狱犬、窃金地精。不受“同类最多 2 座”限制，但占用总房间数 20 上限。与训练场相邻触发「战巢」每波额外 +1 哥布林；与传送阵相邻触发「恶魔召唤」每波额外 +1 地狱犬；天赋「变异孵化」每级每波额外 +1 自爆史莱姆。',
   },
   trap: {
-    id: 'trap', name: '陷阱房', cost: 25, up: [30, 42], color: '#e2402f',
-    short: '冒险者踏入即触发一次地刺',
-    levels: ['地刺：7 点伤害', '地刺：12 点伤害', '地刺：18 点伤害'],
+    id: 'trap', name: '陷阱房', role: '一次性爆发', cost: 25, up: [30, 42], color: '#e2402f',
+    short: '冒险者首次踏入触发一次地刺',
+    levels: ['冒险者首次踏入：地刺造成 10 点伤害', '冒险者首次踏入：地刺造成 15 点伤害', '冒险者首次踏入：地刺造成 22 点伤害'],
+    full: '每名冒险者每座陷阱房只触发一次地刺（Boss 同样会触发）。Lv1→Lv3 基础伤害 10→15→22。相邻祭坛触发「毒雾走廊」（伤害 ×1.5 并减速 30% / 3 秒）；相邻工坊触发「连锁地刺」（二次触发 60% 伤害并击退 1 格）；相邻地刺走廊触发「连环尖刺」（走廊脉冲 ×1.6 并减速）；相邻宝库触发「贪欲金库」（开箱时立刻触发本陷阱 80% 伤害）；相邻传送阵触发「空间陷阱」（踏入传送阵先触发本陷阱）。放在必经竖井与入口附近收益最高。',
   },
   vault: {
-    id: 'vault', name: '宝库', cost: 30, up: [36, 48], color: '#f0b322',
+    id: 'vault', name: '宝库', role: '诱饵 / 经济', cost: 30, up: [36, 48], color: '#f0b322',
     short: '诱饵：冒险者会绕路开箱偷金',
-    levels: ['容量 14 · 每波 +7 金', '容量 22 · 每波 +11 金', '容量 30 · 每波 +15 金'],
+    levels: ['容量 14 金 · 每波注资 +7 金', '容量 22 金 · 每波注资 +11 金', '容量 30 金 · 每波注资 +15 金'],
+    full: '每波开始向宝库注资并封顶于容量（14/22/30）。盗贼、刺客、贪婪精英会绕路来开箱，每次偷走 10+3×等级 金（盗贼/刺客/贪婪词条有额外倍率），开箱会停留数秒。冒险者被击杀时返还其携带金币的 50%（贪婪契约每级 +10%）。相邻陷阱房触发「贪欲金库」：每波多存 30% 且开箱立刻触发相邻陷阱房（80% 伤害）。适合放在远离主通道的侧室拖时间，或紧贴陷阱房做杀阵。',
   },
   altar: {
-    id: 'altar', name: '祭坛', cost: 40, up: [40, 55], color: '#8657c9',
+    id: 'altar', name: '祭坛', role: '强化技能', cost: 40, up: [40, 55], color: '#8657c9',
     short: '强化领主技能：落雷与冷却',
-    levels: ['落雷 +25% 伤害，技能冷却 −8%', '再叠加：落雷 +25%，冷却 −8%', '再叠加：落雷 +25%，冷却 −8%'],
+    levels: ['落雷伤害 +25%，技能冷却 −8%', '再叠加：落雷伤害 +50%，技能冷却 −16%', '再叠加：落雷伤害 +75%，技能冷却 −24%'],
+    full: '按等级为领主技能提供全局加成：每级落雷伤害 +25%、落雷与修复核心冷却 −8%（Lv1/Lv2/Lv3 累计 +25%/+50%/+75%，冷却 −8%/−16%/−24%）。会被法师封印 4 秒、圣骑士净化 6 秒，期间加成失效，画面上显示“封印祭坛/净化祭坛”。紧贴核心触发「深渊祭坛」：落雷伤害再 +30%、技能冷却再 −15%。',
   },
   training: {
-    id: 'training', name: '训练场', cost: 45, up: [45, 60], color: '#1b9aaa',
+    id: 'training', name: '训练场', role: '强化怪物', cost: 45, up: [45, 60], color: '#1b9aaa',
     short: '全局怪物 +12% 攻击与生命 / 级',
-    levels: ['怪物攻击 +12%，生命 +12%', '再叠加一层', '再叠加一层'],
+    levels: ['全部怪物攻击 +12%、生命 +12%', '全部怪物攻击 +24%、生命 +24%', '全部怪物攻击 +36%、生命 +36%'],
+    full: '全局光环：每级让所有怪物（含巢穴新怪与自爆史莱姆）攻击 +12%、最大生命 +12%，Lv3 累计各 +36%。放在安全的后排即可生效。相邻工坊触发「军备流水线」：相邻训练场与工坊效果 ×1.25（生命/攻击变为每级 +15%）；相邻巢穴触发「战巢」：巢穴每波额外 +1 哥布林。',
   },
   workshop: {
-    id: 'workshop', name: '工坊', cost: 50, up: [50, 65], color: '#ee7d1f',
+    id: 'workshop', name: '工坊', role: '强化怪物', cost: 50, up: [50, 65], color: '#ee7d1f',
     short: '全局怪物 +1 护甲、+6% 攻击 / 级',
-    levels: ['怪物护甲 +1，攻击 +6%', '再叠加一层', '再叠加一层'],
+    levels: ['全部怪物护甲 +1、攻击 +6%', '全部怪物护甲 +2、攻击 +12%', '全部怪物护甲 +3、攻击 +18%'],
+    full: '全局光环：每级让所有怪物护甲 +1（每次受击减免 1 点怪物伤害）且攻击 +6%，Lv3 累计护甲 +3、攻击 +18%。相邻陷阱房触发「连锁地刺」：陷阱二次触发 60% 伤害并击退冒险者 1 格；相邻训练场触发「军备流水线」：相邻训练场与工坊效果 ×1.25。',
   },
   prison: {
-    id: 'prison', name: '监狱', cost: 35, up: [40, 52], color: '#3f6fb0',
+    id: 'prison', name: '监狱', role: '控制 / 持续', cost: 35, up: [40, 52], color: '#3f6fb0',
     short: '禁锢 2 格内冒险者并持续拷问',
-    levels: ['2 格内移速 −25%，每秒 1 伤害', '2 格内移速 −35%，每秒 2 伤害', '2 格内移速 −45%，每秒 3 伤害'],
+    levels: ['2 格内冒险者移速 −25%，每秒受 1 伤害', '2 格内冒险者移速 −35%，每秒受 2 伤害', '2 格内冒险者移速 −45%，每秒受 3 伤害'],
+    full: '范围 2 格（切比雪夫距离）的持续光环：范围内所有冒险者移速降低 25%/35%/45% 且每秒受到 1/2/3 点伤害（盗贼的监狱减速减半）。可对空血冒险者补刀。相邻刑房触发「严刑逼供」：刑房优先拷打范围内被监狱关押的冒险者，伤害 ×1.6 并眩晕 0.6 秒。天赋「铁腕统治」每级 +25% 监狱/刑房效果，研究「牢笼加固」每级 +12%。',
   },
   torture: {
-    id: 'torture', name: '刑房', cost: 40, up: [46, 60], color: '#8e3b6b',
+    id: 'torture', name: '刑房', role: '周期爆发 / 易伤', cost: 40, up: [46, 60], color: '#8e3b6b',
     short: '每 3 秒拷打 2 格内冒险者并施加易伤',
-    levels: ['每 3 秒拷打 6 伤害，易伤 +25%（3 秒）', '拷打 9 伤害，易伤 +35%', '拷打 12 伤害，易伤 +45%'],
+    levels: ['每 3 秒拷打 2 格内一名冒险者：6 伤害并施加 +25% 易伤（3 秒）', '每 3 秒拷打：9 伤害并施加 +35% 易伤（3 秒）', '每 3 秒拷打：12 伤害并施加 +45% 易伤（3 秒）'],
+    full: '每 3 秒自动拷打 2 格内当前生命最高的一名冒险者，造成 6/9/12 伤害并施加 3 秒易伤：其受到的怪物/自爆伤害提高 25%/35%/45%。相邻监狱触发「严刑逼供」：优先拷打被监狱关押的冒险者，伤害 ×1.6 并眩晕 0.6 秒。天赋「铁腕统治」每级 +25%，研究「牢笼加固」每级 +12%。',
   },
   portal: {
-    id: 'portal', name: '传送阵', cost: 45, up: [50, 66], color: '#00a8c6',
+    id: 'portal', name: '传送阵', role: '位移 / 控制', cost: 45, up: [50, 66], color: '#00a8c6',
     short: '首次踏入的冒险者被传回入口并受伤',
-    levels: ['传回入口并造成 6 伤害', '8 伤害', '10 伤害'],
+    levels: ['冒险者首次踏入：传回入口并受 6 伤害', '冒险者首次踏入：传回入口并受 8 伤害', '冒险者首次踏入：传回入口并受 10 伤害'],
+    full: '每名冒险者每座传送阵只触发一次：踏入后被传回顶部入口并受到 6/8/10 伤害（相当于走回头路）。Boss 免疫传送，但受到同样伤害并眩晕 1 秒。相邻巢穴触发「恶魔召唤」：每波在传送阵额外召唤 1 只地狱犬；相邻陷阱房触发「空间陷阱」：踏入时先触发相邻陷阱房再传送。放在入口下方的主竖井上效果最好。天赋「虚空裂隙」每级伤害 +40% 并让被传送者眩晕 0.8 秒；研究「空间稳定」每级伤害 +15%。',
   },
   corridor: {
-    id: 'corridor', name: '地刺走廊', cost: 30, up: [34, 46], color: '#9a6b3f',
+    id: 'corridor', name: '地刺走廊', role: '通道持续', cost: 30, up: [34, 46], color: '#9a6b3f',
     short: '通道脉冲：持续刺伤停留在格内的冒险者',
-    levels: ['每 2 秒对格内冒险者造成 5 伤害', '每 2 秒 8 伤害', '每 2 秒 11 伤害'],
+    levels: ['每 2 秒对停留在格内的冒险者造成 5 伤害', '每 2 秒对停留在格内的冒险者造成 8 伤害', '每 2 秒对停留在格内的冒险者造成 11 伤害'],
+    full: '只要冒险者停留在地刺走廊格内，每 2 秒触发一次脉冲，对所有格内冒险者造成 5/8/11 伤害；离开格子的冒险者不会被脉冲命中。与被刺中减速。相邻陷阱房触发「连环尖刺」：走廊脉冲伤害 ×1.6 并令被刺中者减速 30%（1.5 秒）。天赋「尖刺工艺」每级 +30% 陷阱与走廊伤害，研究「陷阱工艺」每级 +8%。',
   },
 };
+
+const ROOM_BRIEFS = {
+  nest: ['每波 2 哥布林', '每波 4 怪 +骷髅+毒蛛', '每波 11 怪满编'],
+  trap: ['踩中 10 伤害', '踩中 15 伤害', '踩中 22 伤害'],
+  vault: ['容量14 · 每波+7', '容量22 · 每波+11', '容量30 · 每波+15'],
+  altar: ['落雷+25% 冷却-8%', '落雷+50% 冷却-16%', '落雷+75% 冷却-24%'],
+  training: ['怪物攻血 +12%', '怪物攻血 +24%', '怪物攻血 +36%'],
+  workshop: ['怪护甲+1 攻+6%', '怪护甲+2 攻+12%', '怪护甲+3 攻+18%'],
+  prison: ['减速25% · 1伤/秒', '减速35% · 2伤/秒', '减速45% · 3伤/秒'],
+  torture: ['每3秒 6伤 易伤25%', '每3秒 9伤 易伤35%', '每3秒 12伤 易伤45%'],
+  portal: ['传回入口 · 6伤', '传回入口 · 8伤', '传回入口 · 10伤'],
+  corridor: ['每2秒 5 伤害', '每2秒 8 伤害', '每2秒 11 伤害'],
+};
+function roomBrief(type, level) {
+  const b = ROOM_BRIEFS[type];
+  return b ? b[Math.max(0, Math.min(2, (level || 1) - 1))] : '';
+}
 
 const TRAP_DMG = [10, 15, 22];
 const VAULT_CAP = [14, 22, 30];
@@ -1374,6 +1513,7 @@ const MONSTERS = {
   snatcher: { id: 'snatcher', name: '窃金地精', hp: 18, atk: 3, int: 1.0, speed: 2.8, aggro: 2, steal: true, instinct: 'thief', gold: 5, soul: 1, color: '#b8860b', sym: 'coin', desc: '开波时从宝库偷金，击杀可夺回，本能：偷金护库' },
 };
 const MONSTER_IDS = ['goblin', 'skeleton', 'spider', 'gargoyle', 'imp', 'eye', 'priest', 'hound', 'snatcher'];
+const ALL_MONSTER_IDS = [...MONSTER_IDS, 'slime'];
 
 const CLASS_IDS = ['warrior', 'rogue', 'cleric', 'mage', 'thief', 'paladin'];
 const CLASSES = {
@@ -1403,38 +1543,38 @@ const FINAL_BOSS_NAME = '深渊魔王 阿撒兹';
 
 // 16 个领主天赋（每 2 波三选一，消耗 1 灵魂）
 const TALENTS = [
-  { id: 'fury', name: '狂暴血统', max: 3, desc: '所有怪物攻击 +18%' },
-  { id: 'traps', name: '尖刺工艺', max: 3, desc: '陷阱与地刺走廊伤害 +30%' },
-  { id: 'mutation', name: '变异孵化', max: 2, desc: '每个巢穴每波额外产出 1 只自爆史莱姆' },
-  { id: 'tar', name: '黏稠沥青', max: 2, desc: '冒险者移动速度 −8%' },
-  { id: 'obsidian', name: '黑曜核心', max: 3, desc: '核心最大生命 +2 并立即回复 2' },
-  { id: 'greed', name: '贪婪契约', max: 2, desc: '宝库每波多存 15% 金币；击杀夺回比例 +10%' },
-  { id: 'fangs', name: '利齿', max: 3, desc: '所有怪物生命 +18%' },
-  { id: 'chain', name: '连锁反应', max: 2, desc: '房间联动效果 +30%' },
-  { id: 'storm', name: '风暴之眼', max: 2, desc: '落雷冷却 −2 秒、伤害 +20%' },
-  { id: 'mend', name: '深渊血脉', max: 2, desc: '修复核心额外 +1 点' },
-  { id: 'bounty', name: '赏金猎人', max: 2, desc: '击杀冒险者的金币 +10%' },
-  { id: 'soulharvest', name: '灵魂收割', max: 2, desc: '击杀灵魂 +1，但冒险者生命 +20%' },
-  { id: 'ironGrip', name: '铁腕统治', max: 2, desc: '监狱与刑房效果 +25%' },
-  { id: 'rift', name: '虚空裂隙', max: 2, desc: '传送阵伤害 +40%，被传送者眩晕 0.8 秒' },
-  { id: 'execute', name: '处决', max: 2, desc: '对生命低于 30% 的冒险者伤害 +10%' },
-  { id: 'shieldCore', name: '核心护盾', max: 2, desc: '每波开始核心获得 1 点护盾（每级 +1）' },
+  { id: 'fury', name: '狂暴血统', max: 3, desc: '所有怪物攻击 +18%', per: '每级所有怪物攻击 +18%', full: '所有怪物（含巢穴新怪与自爆）攻击力每级 +18%，Lv3 累计 +54%。' },
+  { id: 'traps', name: '尖刺工艺', max: 3, desc: '陷阱与地刺走廊伤害 +30%', per: '每级陷阱房与地刺走廊伤害 +30%', full: '陷阱房地刺与地刺走廊每次脉冲伤害每级 +30%，Lv3 累计 ×1.9。' },
+  { id: 'mutation', name: '变异孵化', max: 2, desc: '每个巢穴每波额外产出 1 只自爆史莱姆', per: '每级每个巢穴每波 +1 自爆史莱姆', full: '每座巢穴每波额外产出 1 只自爆史莱姆（每级 +1，Lv2 每巢 +2）；自爆伤害 12+2×(波数−1)。' },
+  { id: 'tar', name: '黏稠沥青', max: 2, desc: '冒险者移动速度 −8%', per: '每级冒险者移速 −8%', full: '所有冒险者移动速度每级 −8%，Lv2 累计 −16%。' },
+  { id: 'obsidian', name: '黑曜核心', max: 3, desc: '核心最大生命 +2 并立即回复 2', per: '每级核心上限 +2 并立即回复 2', full: '核心最大生命每级 +2，选择时立刻回复 2 点生命。' },
+  { id: 'greed', name: '贪婪契约', max: 2, desc: '宝库每波多存 15% 金币；击杀夺回比例 +10%', per: '每级宝库注资/容量 +15%，击杀夺回 +10%', full: '宝库每波注资与容量每级 +15%；击杀携带金币的冒险者时夺回比例每级 +10%（基础 50%）。' },
+  { id: 'fangs', name: '利齿', max: 3, desc: '所有怪物生命 +18%', per: '每级所有怪物生命 +18%', full: '所有怪物最大生命每级 +18%，Lv3 累计 +54%。' },
+  { id: 'chain', name: '连锁反应', max: 2, desc: '房间联动效果 +30%', per: '每级所有房间联动效果 +30%', full: '所有相邻联动（毒雾/连锁/军备/战巢/贪欲/深渊/严刑/召唤/空间/连环）的数值效果每级 +30%。' },
+  { id: 'storm', name: '风暴之眼', max: 2, desc: '落雷冷却 −2 秒、伤害 +20%', per: '每级落雷冷却 −2 秒、伤害 +20%', full: '落雷冷却每级 −2 秒、伤害每级 +20%，Lv2 累计冷却 −4 秒、伤害 +40%。' },
+  { id: 'mend', name: '深渊血脉', max: 2, desc: '修复核心额外 +1 点', per: '每级修复核心额外 +1 点', full: '「修复核心」每次额外回复 1 点生命（每级 +1，Lv2 共 +2）。' },
+  { id: 'bounty', name: '赏金猎人', max: 2, desc: '击杀冒险者的金币 +10%', per: '每级击杀金币 +10%', full: '击杀冒险者获得的金币每级 +10%。' },
+  { id: 'soulharvest', name: '灵魂收割', max: 2, desc: '击杀灵魂 +1，但冒险者生命 +20%', per: '每级击杀灵魂 +1，冒险者生命 +20%', full: '每次击杀冒险者额外 +1 灵魂（每级叠加），代价是所有冒险者最大生命每级 +20%。' },
+  { id: 'ironGrip', name: '铁腕统治', max: 2, desc: '监狱与刑房效果 +25%', per: '每级监狱与刑房效果 +25%', full: '监狱减速/伤害与刑房拷打伤害/易伤加成每级 +25%。' },
+  { id: 'rift', name: '虚空裂隙', max: 2, desc: '传送阵伤害 +40%，被传送者眩晕 0.8 秒', per: '每级传送阵伤害 +40%，被传送者眩晕 +0.8 秒', full: '传送阵伤害每级 +40%；被传送的冒险者眩晕 0.8 秒/级。' },
+  { id: 'execute', name: '处决', max: 2, desc: '对生命低于 30% 的冒险者伤害 +10%', per: '每级对残血（<30%）冒险者伤害 +10%', full: '对所有生命低于 30% 的冒险者，任何来源伤害每级 +10%。' },
+  { id: 'shieldCore', name: '核心护盾', max: 2, desc: '每波开始核心获得 1 点护盾（每级 +1）', per: '每级每波开始核心 +1 护盾', full: '每波开始时核心获得 1 点护盾/级，优先吸收对核心的伤害。' },
 ];
 const TALENT_MAP = {};
 for (const t of TALENTS) TALENT_MAP[t.id] = t;
 
 // 房间相邻联动（上下左右相邻即生效）
 const SYNERGIES = [
-  { id: 'poison', name: '毒雾走廊', a: 'trap', b: 'altar', desc: '与祭坛相邻的陷阱房伤害 ×1.5，并让踩中的冒险者减速 30%（3 秒）' },
-  { id: 'chain', name: '连锁地刺', a: 'trap', b: 'workshop', desc: '与工坊相邻的陷阱房二次触发（60% 伤害）并把冒险者击退 1 格' },
-  { id: 'arsenal', name: '军备流水线', a: 'training', b: 'workshop', desc: '与工坊相邻的训练场、与训练场相邻的工坊效果 ×1.25' },
-  { id: 'warnest', name: '战巢', a: 'nest', b: 'training', desc: '与训练场相邻的巢穴每波额外产出 1 只哥布林' },
-  { id: 'lure', name: '贪欲金库', a: 'vault', b: 'trap', desc: '与陷阱房相邻的宝库每波多存 30% 金币，开箱时立刻触发相邻陷阱' },
-  { id: 'abyss', name: '深渊祭坛', a: 'altar', b: 'core', desc: '与核心相邻的祭坛使落雷伤害 +30%、技能冷却 −15%' },
-  { id: 'interrog', name: '严刑逼供', a: 'prison', b: 'torture', desc: '与监狱相邻的刑房优先拷打被关押的冒险者，伤害 ×1.6 并眩晕 0.6 秒' },
-  { id: 'demonsummon', name: '恶魔召唤', a: 'portal', b: 'nest', desc: '与巢穴相邻的传送阵每波额外召唤 1 只地狱犬' },
-  { id: 'spacetrap', name: '空间陷阱', a: 'portal', b: 'trap', desc: '冒险者踏入传送阵时立刻触发相邻陷阱房，再将其传回入口' },
-  { id: 'spikecombo', name: '连环尖刺', a: 'corridor', b: 'trap', desc: '与陷阱房相邻的地刺走廊脉冲伤害 ×1.6，并让踩中的冒险者减速 30%（1.5 秒）' },
+  { id: 'poison', name: '毒雾走廊', a: 'trap', b: 'altar', desc: '与祭坛相邻的陷阱房伤害 ×1.5，并让踩中的冒险者减速 30%（3 秒）', how: '把「陷阱房」上下左右紧挨「祭坛」摆放；踩中陷阱的冒险者会掉 1.5 倍血并被减速 30% 持续 3 秒。' },
+  { id: 'chain', name: '连锁地刺', a: 'trap', b: 'workshop', desc: '与工坊相邻的陷阱房二次触发（60% 伤害）并把冒险者击退 1 格', how: '把「陷阱房」上下左右紧挨「工坊」摆放；触发时同一冒险者再吃 60% 伤害并被击退回上一格。' },
+  { id: 'arsenal', name: '军备流水线', a: 'training', b: 'workshop', desc: '与工坊相邻的训练场、与训练场相邻的工坊效果 ×1.25', how: '把「训练场」与「工坊」上下左右相邻摆放；两者对怪物的加成各自 ×1.25（训练场每级 +15% 攻血，工坊每级 +1.25 护甲与 +7.5% 攻击）。' },
+  { id: 'warnest', name: '战巢', a: 'nest', b: 'training', desc: '与训练场相邻的巢穴每波额外产出 1 只哥布林', how: '把「巢穴」上下左右紧挨「训练场」摆放；每波该巢穴额外孵化 1 只哥布林。' },
+  { id: 'lure', name: '贪欲金库', a: 'vault', b: 'trap', desc: '与陷阱房相邻的宝库每波多存 30% 金币，开箱时立刻触发相邻陷阱', how: '把「宝库」上下左右紧挨「陷阱房」摆放；宝库容量与注资 +30%，冒险者开箱瞬间触发旁边陷阱房一次（80% 伤害）。' },
+  { id: 'abyss', name: '深渊祭坛', a: 'altar', b: 'core', desc: '与核心相邻的祭坛使落雷伤害 +30%、技能冷却 −15%', how: '把「祭坛」紧挨核心建在正上方/正左/正右相邻格（核心位于 (4,12)）；该祭坛额外提供落雷伤害 +30%、技能冷却 −15%。' },
+  { id: 'interrog', name: '严刑逼供', a: 'prison', b: 'torture', desc: '与监狱相邻的刑房优先拷打被关押的冒险者，伤害 ×1.6 并眩晕 0.6 秒', how: '把「监狱」与「刑房」上下左右紧挨摆放；刑房会优先拷打监狱 2 格光环内的冒险者，伤害 ×1.6 并眩晕 0.6 秒。' },
+  { id: 'demonsummon', name: '恶魔召唤', a: 'portal', b: 'nest', desc: '与巢穴相邻的传送阵每波额外召唤 1 只地狱犬', how: '把「传送阵」上下左右紧挨「巢穴」摆放；每波该传送阵额外召唤 1 只地狱犬参战。' },
+  { id: 'spacetrap', name: '空间陷阱', a: 'portal', b: 'trap', desc: '冒险者踏入传送阵时立刻触发相邻陷阱房，再将其传回入口', how: '把「传送阵」上下左右紧挨「陷阱房」摆放；冒险者踩上传送阵时先触发相邻陷阱房，再被传回入口。' },
+  { id: 'spikecombo', name: '连环尖刺', a: 'corridor', b: 'trap', desc: '与陷阱房相邻的地刺走廊脉冲伤害 ×1.6，并让踩中的冒险者减速 30%（1.5 秒）', how: '把「地刺走廊」上下左右紧挨「陷阱房」摆放；走廊每次脉冲伤害 ×1.6，被刺中的冒险者减速 30% 持续 1.5 秒。' },
 ];
 const SYNERGY_MAP = {};
 for (const s of SYNERGIES) SYNERGY_MAP[s.id] = s;
@@ -1603,6 +1743,225 @@ function researchEffects(levels) {
     portal: 1 + 0.15 * get('portal'),
     coreRegen: get('coreRegen'),
     startSoul: get('startSoul'),
+  };
+}
+
+// ---------- 1.2.1 图鉴 / 说明 / 数值辅助（UI 与测试共用，全部返回完整可读文本） ----------
+
+const MONSTER_INSTINCT = {
+  guard: '护巢', nest: '护巢', intercept: '拦截', ranged: '远程射击', heal: '治疗护巢',
+  vault: '保护宝库', charge: '冲锋拦截', thief: '偷金护库',
+};
+
+// 每项研究的每级精确效果（数值来自 researchEffects）
+const RESEARCH_PER = {
+  gold: { text: '每级开局金币 +10', unit: '金' },
+  coreHp: { text: '每级核心最大生命 +2', unit: '生命' },
+  monHp: { text: '每级怪物生命 +6%', unit: '%' },
+  monAtk: { text: '每级怪物攻击 +5%', unit: '%' },
+  trap: { text: '每级陷阱房/地刺走廊伤害 +8%', unit: '%' },
+  lightning: { text: '每级落雷伤害 +10%', unit: '%' },
+  vault: { text: '每级宝库容量与每波注资 +10%', unit: '%' },
+  prison: { text: '每级监狱与刑房效果 +12%（减速/伤害/易伤）', unit: '%' },
+  repair: { text: '每级修复核心额外 +1 点', unit: '点' },
+  dig: { text: '每级挖掘费用 −1 金', unit: '金' },
+  build: { text: '每级房间造价 −6%', unit: '%' },
+  portal: { text: '每级传送阵伤害 +15%', unit: '%' },
+  soul: { text: '每级每波结束额外灵魂 +1', unit: '魂' },
+  reroll: { text: '每级每次天赋三选一免费重选 +1 次', unit: '次' },
+  coreRegen: { text: '每级每波结束核心回复 +1', unit: '生命' },
+  startSoul: { text: '每级开局灵魂 +1', unit: '魂' },
+};
+
+function researchCurrentText(id, lv) {
+  const r = RESEARCH_MAP[id];
+  if (!r) return '';
+  const n = Math.max(0, Math.min(r.max, lv || 0));
+  const per = RESEARCH_PER[id];
+  const cur = researchEffects({ [id]: n });
+  let val = '';
+  if (id === 'gold') val = `开局金币 +${10 * n}`;
+  else if (id === 'coreHp') val = `核心最大生命 +${2 * n}`;
+  else if (id === 'monHp') val = `怪物生命 +${Math.round((cur.monHp - 1) * 100)}%`;
+  else if (id === 'monAtk') val = `怪物攻击 +${Math.round((cur.monAtk - 1) * 100)}%`;
+  else if (id === 'trap') val = `陷阱伤害 +${Math.round((cur.trap - 1) * 100)}%`;
+  else if (id === 'lightning') val = `落雷伤害 +${Math.round((cur.lightning - 1) * 100)}%`;
+  else if (id === 'vault') val = `宝库容量/注资 +${Math.round((cur.vault - 1) * 100)}%`;
+  else if (id === 'prison') val = `监狱/刑房效果 +${Math.round((cur.prison - 1) * 100)}%`;
+  else if (id === 'repair') val = `修复核心 +${n} 点`;
+  else if (id === 'dig') val = `挖掘费用 −${n} 金`;
+  else if (id === 'build') val = `房间造价 −${Math.round((1 - cur.build) * 100)}%`;
+  else if (id === 'portal') val = `传送阵伤害 +${Math.round((cur.portal - 1) * 100)}%`;
+  else if (id === 'soul') val = `每波额外灵魂 +${n}`;
+  else if (id === 'reroll') val = `免费重选 +${n} 次`;
+  else if (id === 'coreRegen') val = `每波核心回复 +${n}`;
+  else if (id === 'startSoul') val = `开局灵魂 +${n}`;
+  return `${n > 0 ? `当前 Lv${n}/${r.max}：${val}` : `当前 Lv0/${r.max}：尚未生效`}（${per ? per.text : r.desc}）`;
+}
+
+function talentFullText(id) {
+  const t = TALENT_MAP[id];
+  if (!t) return '';
+  return `${t.name}（上限 ${t.max} 级）：${t.desc}。${t.full || ''} ${t.per || ''}`.trim();
+}
+
+function affixDetail(id) {
+  const a = AFFIX_MAP[id];
+  if (!a) return '';
+  return `精英词条「${a.name}」：${a.desc}（${AFFIXES.length} 种词条之一，仅出现在精英冒险者身上）`;
+}
+
+function monsterDetail(id) {
+  const m = MONSTERS[id];
+  if (!m) return '';
+  const inst = MONSTER_INSTINCT[m.instinct] || '拦截';
+  const bits = [
+    `${m.name} · 本能：${inst}`,
+    `生命 ${m.hp} · 攻击 ${m.atk} · 攻速 ${m.int} 秒/次 · 移速 ${m.speed}`,
+  ];
+  if (m.aggro) bits.push(`索敌/护巢范围 ${m.aggro} 格`);
+  if (m.armor) bits.push(`护甲 ${m.armor}（每次受击减伤 ${m.armor}）`);
+  if (m.range) bits.push(`射程 ${m.range} 格（固定炮台）`);
+  if (m.slow) bits.push(`命中减速 30% 持续 ${m.slow} 秒`);
+  if (m.splash) bits.push('攻击附带范围溅射');
+  if (m.boom) bits.push(`自爆伤害 ${m.boom}+2×(波数−1)`);
+  if (m.heal) bits.push(`每 ${m.healInt} 秒治疗 ${m.healRadius} 格内最虚弱怪物 +${m.heal} 生命`);
+  if (m.charge) bits.push(`每 ${m.chargeEvery} 秒下次攻击 ×${m.chargeMul} 并击退 1 格`);
+  if (m.steal) bits.push('开波时从最富宝库偷金携带，击杀可夺回');
+  if (m.guardVault) bits.push('优先锁定正在开箱/靠近宝库的冒险者');
+  bits.push(`击杀掉落 ${m.gold} 金 + ${m.soul} 魂`);
+  bits.push(m.desc);
+  return bits.join(' · ');
+}
+
+function classDetail(id) {
+  const c = CLASSES[id];
+  if (!c) return '';
+  const g = CLASS_GOALS[id];
+  const bits = [
+    `${c.name} · 目标：${g ? g.name : ''}`,
+    `生命 ${c.hp} · 攻击 ${c.atk} · 攻击间隔 ${c.int} 秒 · 移速 ${c.speed} · 闪避 ${Math.round((c.dodge || 0) * 100)}% · 护甲 ${c.armor || 0}`,
+    `击杀掉落 ${c.gold} 金 + ${c.soul} 魂`,
+  ];
+  if (c.steal) bits.push(`开宝库多拿 ${Math.round((c.steal - 1) * 100)}%`);
+  if (c.lootSpeed) bits.push(`开箱速度 ×${c.lootSpeed}（更快）`);
+  if (c.lockpick) bits.push('监狱减速减半');
+  if (c.heal) bits.push(`每 ${c.healInt} 秒治疗 2 格内最虚弱队友 +${c.heal} 生命`);
+  if (c.aoe) bits.push('隔 1 格远程施法并溅射');
+  if (c.shield) bits.push(`每 ${c.shieldInt} 秒为 2 格内队友加 ${c.shield} 护盾（每级 +0.3）并驱散减速/易伤/眩晕`);
+  if (c.cleanse) bits.push('进入祭坛时净化祭坛 6 秒');
+  if (id === 'mage') bits.push('进入祭坛时封印祭坛 4 秒');
+  if (g) bits.push(g.desc);
+  bits.push(c.desc);
+  return bits.join(' · ');
+}
+
+// 冒险者头顶意图说明（点击胶囊 / 长按冒险者时显示）
+const INTENT_INFO = {
+  lock: { name: '开锁', desc: '盗贼正在撬宝库：速度 ×0.35（慢）、多拿 50% 金币；可优先落雷打断。' },
+  loot: { name: '开箱', desc: '冒险者正在宝库开箱，每次偷走 10+3×等级 金；击杀可夺回 50% 携带金币。' },
+  treasure: { name: '偷宝', desc: '盗贼/刺客/贪婪精英正绕路前往宝库，开箱多拿 30%~50%。' },
+  break: { name: '破墙', desc: '路径被岩层挡住：每次攻击对岩层造成等同攻击力的伤害（岩层 6 HP），挖开后会刷新全队路径。' },
+  stun: { name: '眩晕', desc: '被落雷/传送/严刑逼供眩晕，无法移动与攻击；可趁机集火。' },
+  core: { name: '砍核', desc: '站在核心格持续攻击核心（每次攻击力等同伤害，核心护甲减伤）；尽快落雷或修复。' },
+  fight: { name: '迎战', desc: '与怪物同格正在近战：怪物与冒险者互相攻击，用房间联动支援怪物。' },
+  purify: { name: '净化', desc: '圣骑士进入祭坛格净化 6 秒，祭坛的落雷/冷却加成暂时失效。' },
+  sabotage: { name: '毁坛', desc: '法师进入祭坛格封印 4 秒，祭坛加成暂时失效；优先击杀法师。' },
+  seek: { name: '寻敌', desc: '战士/法师主动锁定 2~4 格内的怪物或巢穴，前来开路或远程轰击。' },
+  rescue: { name: '救援', desc: '牧师正靠近生命低于 72% 的队友，每 2.6 秒治疗 2 格内最虚弱者。' },
+  detour: { name: '绕路', desc: '为宝库/祭坛/队友暂时偏离主路，耗时更长；可在绕路上布陷阱。' },
+  slow: { name: '被缠', desc: '被监狱/减速/黏液拖慢，移速下降；适合用刑房与陷阱补伤害。' },
+  shield: { name: '护盾', desc: '圣骑士即将为 2 格内队友施加护盾并驱散控制。' },
+  heal: { name: '治疗', desc: '牧师即将治疗 2 格内最虚弱的队友。' },
+  pillow: { name: '驱散', desc: '圣骑士即将驱散队友身上的减速/易伤/眩晕。' },
+  push: { name: '推进', desc: '沿最短路径向核心推进；没有其他目标时的默认行动。' },
+};
+
+function intentDesc(code) {
+  const i = INTENT_INFO[code];
+  return i ? `${i.name}：${i.desc}` : '';
+}
+
+function classIntentDetail(id) {
+  const c = CLASSES[id];
+  const g = CLASS_GOALS[id];
+  const codes = [];
+  if (id === 'thief') codes.push('lock', 'treasure', 'loot');
+  else if (id === 'rogue') codes.push('treasure', 'loot');
+  else if (id === 'cleric') codes.push('rescue', 'heal');
+  else if (id === 'mage') codes.push('sabotage', 'seek');
+  else if (id === 'paladin') codes.push('purify', 'shield', 'pillow');
+  else codes.push('seek');
+  const lines = codes.map((k) => intentDesc(k));
+  return `${c ? c.name : ''}常用意图：${lines.join('；')}${g ? `。目标：${g.name}——${g.desc}` : ''}`;
+}
+
+function roomLinks(type) {
+  return SYNERGIES.filter((s) => s.a === type || s.b === type);
+}
+
+function roomLevelEffect(type, level) {
+  const r = ROOMS[type];
+  if (!r) return '';
+  const lv = Math.max(1, Math.min(3, level || 1));
+  return r.levels[lv - 1] || '';
+}
+
+function roomDetail(type) {
+  const r = ROOMS[type];
+  if (!r) return null;
+  const lim = ROOM_TYPE_LIMIT[type];
+  return {
+    id: r.id, name: r.name, role: r.role, cost: r.cost, up: r.up.slice(), color: r.color,
+    limit: lim ? `${lim} 座` : '受总房间上限 20 限制',
+    short: r.short, levels: r.levels.slice(), briefs: (ROOM_BRIEFS[type] || []).slice(), full: r.full,
+    effectNow: r.levels[0], nextEffect: r.levels[1] || null, maxEffect: r.levels[2],
+    synergies: roomLinks(type).map((s) => ({ id: s.id, name: s.name, desc: s.desc, how: s.how })),
+  };
+}
+
+function synergyDetail(id) {
+  const s = SYNERGY_MAP[id];
+  if (!s) return null;
+  const na = s.a === 'core' ? '核心' : ROOMS[s.a].name;
+  const nb = s.b === 'core' ? '核心' : ROOMS[s.b].name;
+  return { id: s.id, name: s.name, pair: [na, nb], desc: s.desc, how: s.how, text: `${s.name}（${na} + ${nb}）：${s.desc}。摆法：${s.how}` };
+}
+
+// 指定格当前房间的完整状态 + 联动激活情况 + 相邻可触发但尚未满足的联动提示
+function roomStateAt(g, idx) {
+  const cell = g ? g.cells[idx] : null;
+  if (!cell || cell.t !== 'room') return null;
+  const def = ROOMS[cell.type];
+  const active = activeSynergies(g);
+  const activeIds = new Set(active.list.filter((x) => x.a === idx || x.b === idx).map((x) => x.id));
+  const links = roomLinks(cell.type).map((s) => {
+    const d = synergyDetail(s.id);
+    return { id: s.id, name: s.name, active: activeIds.has(s.id), desc: s.desc, how: s.how, text: d.text };
+  });
+  // 对侧相邻已具备的候选（用于提示“还差什么”）：检查周围 4 格
+  const neighbors = [];
+  const c = colOf(idx);
+  const r = rowOf(idx);
+  const add = (cc, rr) => {
+    if (cc < 0 || rr < 0 || cc >= COLS || rr >= ROWS) return;
+    const k = idxOf(cc, rr);
+    const cl = g.cells[k];
+    if (!cl) return;
+    neighbors.push({ idx: k, c: cc, r: rr, name: cl.t === 'core' ? '核心' : cl.t === 'room' ? ROOMS[cl.type].name : null, type: cl.t === 'room' ? cl.type : cl.t });
+  };
+  add(c - 1, r); add(c + 1, r); add(c, r - 1); add(c, r + 1);
+  const missing = roomLinks(cell.type).filter((s) => !activeIds.has(s.id)).map((s) => {
+    const other = s.a === cell.type ? s.b : s.a;
+    const otherName = other === 'core' ? '核心' : ROOMS[other].name;
+    return { id: s.id, name: s.name, otherName, desc: s.desc, how: s.how };
+  });
+  return {
+    id: cell.type, name: def.name, level: cell.level, role: def.role, color: def.color,
+    effect: roomLevelEffect(cell.type, cell.level),
+    next: cell.level < 3 ? roomLevelEffect(cell.type, cell.level + 1) : null,
+    full: def.full,
+    links, activeLinks: links.filter((x) => x.active), missing, neighbors,
   };
 }
 
@@ -1824,6 +2183,21 @@ function roomKillLabel(key) {
   return (ROOMS[key] && ROOMS[key].name) || '其他';
 }
 
+function dmgSourceLabel(key) {
+  const map = { trap: '陷阱房', mon: '怪物攻击', lightning: '落雷', prison: '监狱', torture: '刑房', portal: '传送阵', corridor: '地刺走廊', boom: '自爆', reflect: '护盾反伤', other: '其他' };
+  return map[key] || (ROOMS[key] ? ROOMS[key].name : '其他');
+}
+
+// 本局伤害构成：按来源排序，带百分比（结算亮点与测试共用）
+function dmgBreakdown(dmg) {
+  const d = dmg || {};
+  const rows = Object.keys(d).map((k) => ({ key: k, name: dmgSourceLabel(k), value: Math.round(d[k] || 0) })).filter((x) => x.value > 0);
+  const total = rows.reduce((s, x) => s + x.value, 0);
+  for (const r of rows) r.pct = total > 0 ? Math.round((r.value / total) * 100) : 0;
+  rows.sort((a, b) => b.value - a.value);
+  return { total, rows };
+}
+
 function codexProgress(profile) {
   let unlocked = 0;
   for (const k of Object.keys(profile.codex)) unlocked += Object.keys(profile.codex[k]).filter((id) => profile.codex[k][id]).length;
@@ -1903,6 +2277,8 @@ function summaryOf(g) {
     leakCellHits,
     coreDmg: run.coreDmg || 0,
     dmg,
+    roomDmg: { ...dmg },
+    roomDmgRank: dmgBreakdown(dmg).rows,
   };
 }
 
@@ -2265,7 +2641,7 @@ function createGame(seed, opts = {}) {
     run: {
       bossKills: 0, synMax: 0, builtTypes: {}, killsByRoom: {}, portalTrips: 0,
       maxCombo: 0, combo: 0, lastKillT: -99, coreDmg: 0, coreDmgByWave: {}, leakCells: {}, goldSnatched: 0,
-      dmg: { trap: 0, lightning: 0, mon: 0, prison: 0, torture: 0, portal: 0, other: 0 },
+      dmg: { trap: 0, lightning: 0, mon: 0, prison: 0, torture: 0, portal: 0, corridor: 0, boom: 0, reflect: 0, other: 0 },
     },
     codex,
     events: [],
@@ -2931,6 +3307,17 @@ function hurtAdv(g, adv, raw, source, cell, killerCell) {
     adv.shield -= ab;
     dmg -= ab;
     g.events.push({ type: 'shieldHit', id: adv.id, x: adv.x, y: adv.y, amount: ab, cell: adv.cell });
+    // 护盾反伤：圣骑士护盾吸收伤害时，对同格攻击来源怪物反弹 2 点伤害
+    if ((source === 'mon' || source === 'boom') && killerCell != null && g.monsters) {
+      const srcM = g.monsters.find((m) => m.alive && m.cell === killerCell);
+      if (srcM) {
+        const rd = 2;
+        srcM.hp -= rd;
+        if (g.run && g.run.dmg) g.run.dmg.reflect = (g.run.dmg.reflect || 0) + rd;
+        g.events.push({ type: 'hurtMon', id: srcM.id, x: srcM.x, y: srcM.y, amount: rd, reflect: true, cell: srcM.cell });
+        if (srcM.hp <= 0) { srcM.hp = 0; killMon(g, srcM, null); }
+      }
+    }
     if (dmg <= 0) return 0;
   }
   adv.hp -= dmg;
@@ -4116,7 +4503,7 @@ function restoreGame(raw) {
     g.run.coreDmgByWave = g.run.coreDmgByWave || {};
     g.run.leakCells = g.run.leakCells || {};
     g.run.goldSnatched = g.run.goldSnatched || 0;
-    g.run.dmg = { trap: 0, lightning: 0, mon: 0, prison: 0, torture: 0, portal: 0, other: 0, ...(g.run.dmg || {}) };
+    g.run.dmg = { trap: 0, lightning: 0, mon: 0, prison: 0, torture: 0, portal: 0, corridor: 0, boom: 0, reflect: 0, other: 0, ...(g.run.dmg || {}) };
     for (const a of g.advs) {
       a.trapped = a.trapped || {};
       a.portalUsed = a.portalUsed || {};
@@ -6690,6 +7077,7 @@ const ui = {
   hudSoul: el('hud-soul'),
   btnPause: el('btn-pause'),
   btnExit: el('btn-exit'),
+  btnGuideInline: el('btn-guide-inline'),
   coreBar: el('core-fill').parentElement,
   coreFill: el('core-fill'),
   coreText: el('core-text'),
@@ -6712,6 +7100,7 @@ const ui = {
   guideTitle: el('guide-title'),
   guideBody: el('guide-body'),
   btnGuideSkip: el('btn-guide-skip'),
+  btnGuidePrev: el('btn-guide-prev'),
   btnGuideNext: el('btn-guide-next'),
   talent: el('talent'),
   talentEyebrow: el('talent-eyebrow'),
@@ -6747,6 +7136,11 @@ const ui = {
   achCount: el('ach-count'),
   achList: el('ach-list'),
   btnAchClose: el('btn-ach-close'),
+  detail: el('detail'),
+  detailEyebrow: el('detail-eyebrow'),
+  detailTitle: el('detail-title'),
+  detailBody: el('detail-body'),
+  btnDetailClose: el('detail-close'),
   toast: el('toast'),
 };
 
@@ -6939,6 +7333,10 @@ const uiState = {
   paused: false,
   codexTab: 'rooms',
   guidePage: 0,
+  codexOpen: '',
+  intentCode: '',
+  inspectAdv: 0,
+  detailOpen: false,
 };
 
 // ---------- 本地存储 ----------
@@ -7187,6 +7585,14 @@ function addLog(s, color) {
   fx.log.push({ s, c: color || PAL.soft });
   if (fx.log.length > 8) fx.log.splice(0, fx.log.length - 8);
 }
+// 统一横幅：priority 越大越优先（波次 3 / 核心受击 4 / 技能与联动 2 / 默认 1）
+function showBanner(title, sub, color, life, priority) {
+  const cur = fx.banner;
+  const pr = priority == null ? 1 : priority;
+  if (cur && (cur.priority || 1) > pr && cur.t < cur.life * 0.75) return false;
+  fx.banner = { title, sub: sub || '', color: color || '#ffd84a', t: 0, life: life || 1.4, priority: pr };
+  return true;
+}
 
 function stepFx(dt) {
   fx.time += dt;
@@ -7242,11 +7648,11 @@ function drainEvents() {
   for (const e of evs) {
     switch (e.type) {
       case 'waveStart': {
-        fx.banner = {
-          title: `第 ${e.wave} 波 来袭！`,
-          sub: e.final ? '深渊魔王 阿撒兹 现身 · 守住最后一波！' : e.boss ? `${g.waveTheme || ''} Boss 率队闯入 · 守住核心！` : `${g.waveTheme || ''} · ${e.teams} 队 ${e.total} 人 · ${g.wavePurpose || ''}`,
-          t: 0, life: 2.4, color: e.final ? PAL.purple : e.boss ? PAL.red : '#ffd84a',
-        };
+        showBanner(
+          `第 ${e.wave} 波 来袭！`,
+          e.final ? '深渊魔王 阿撒兹 现身 · 守住最后一波！' : e.boss ? `${g.waveTheme || ''} Boss 率队闯入 · 守住核心！` : `${g.waveTheme || ''} · ${e.teams} 队 ${e.total} 人 · ${g.wavePurpose || ''}`,
+          e.final ? PAL.purple : e.boss ? PAL.red : '#ffd84a', 2.4, 2,
+        );
         addLog(`第 ${e.wave} 波来袭：${e.total} 名冒险者${e.boss ? ' + Boss' : ''}${g.wavePurpose ? ' · ' + g.wavePurpose : ''}`, e.boss ? PAL.red : PAL.ink);
         sfx('wave');
         break;
@@ -7254,7 +7660,7 @@ function drainEvents() {
       case 'waveEnd': {
         if (g.phase !== 'over') {
           const regenTxt = e.regen ? ` · 核心+${e.regen}` : '';
-          fx.banner = { title: `第 ${e.wave} 波 击退！`, sub: `+${e.bonusGold} 金币 · +${e.bonusSoul} 灵魂${regenTxt}`, t: 0, life: 1.6, color: '#7ee2a0' };
+          showBanner(`第 ${e.wave} 波 击退！`, `+${e.bonusGold} 金币 · +${e.bonusSoul} 灵魂${regenTxt}`, '#7ee2a0', 1.6, 2);
           addLog(`第 ${e.wave} 波击退 +${e.bonusGold} 金 +${e.bonusSoul} 魂${regenTxt}`, PAL.green);
           if (e.regen) {
             const c = cellCenter(3, 11);
@@ -7266,15 +7672,19 @@ function drainEvents() {
         break;
       }
       case 'hurtAdv': {
-        const srcCol = e.source === 'lightning' ? '#b8860b' : e.source === 'portal' ? '#00838f' : e.source === 'torture' ? '#8e3b6b' : e.source === 'prison' ? '#3f6fb0' : e.source === 'corridor' ? '#9a6b3f' : PAL.red;
+        // 伤害飘字分类：怪物红 / 技能金 / 房间紫 / 反伤绿
+        const isMon = e.source === 'mon' || e.source === 'boom';
+        const srcCol = e.source === 'lightning' ? '#9a6a00' : e.source === 'portal' ? '#00838f' : e.source === 'torture' ? '#8e3b6b' : e.source === 'prison' ? '#3f6fb0' : e.source === 'corridor' ? '#9a6b3f' : e.source === 'trap' ? PAL.red : '#c62828';
+        const prefix = e.source === 'lightning' ? '雷' : isMon ? '怪' : e.source === 'trap' ? '陷' : e.source === 'corridor' ? '刺' : e.source === 'torture' ? '刑' : e.source === 'prison' ? '狱' : e.source === 'portal' ? '阵' : '';
         const small = e.source === 'prison' || e.source === 'corridor';
-        addFloat(`-${e.amount}`, px(e.x), py(e.y) - 4, srcCol, small ? 7.6 : 10, small ? 0.45 : 0.7);
+        addFloat(`${prefix}-${e.amount}`, px(e.x), py(e.y) - 4, srcCol, small ? 8.2 : e.source === 'lightning' ? 11 : 10, small ? 0.5 : 0.75);
         fx.unitFlash.set(e.id, 0.24);
         if (e.source === 'trap' || e.source === 'corridor') fx.cellFlash.set(e.cell, { t: 0.32 });
         break;
       }
       case 'hurtMon':
-        addFloat(`-${e.amount}`, px(e.x) + 5, py(e.y) - 2, PAL.soft, 8.5, 0.55);
+        if (e.reflect) addFloat(`反伤-${e.amount}`, px(e.x) + 5, py(e.y) - 10, PAL.green, 9.5, 0.7);
+        else addFloat(`-${e.amount}`, px(e.x) + 5, py(e.y) - 2, '#2f6fb0', 8.5, 0.55);
         fx.unitFlash.set(e.id, 0.2);
         break;
       case 'killAdv': {
@@ -7303,12 +7713,16 @@ function drainEvents() {
           addFloat('毒雾!', px(colOf(e.cell)), py(rowOf(e.cell)) - 8, '#2f9e5b', 10, 0.8);
           addPulse(e.cell, '#2f9e5b', 5, 26, 0.45);
           addLog(`毒雾走廊：地刺 ${e.dmg} 伤害并减速`, '#2f9e5b');
+          if (e.lure) showBanner('贪欲金库！', `开箱触发陷阱 -${e.dmg} · 毒雾减速`, '#b8860b', 1.2, 2);
+          else showBanner('毒雾走廊！', `陷阱 ×1.5 -${e.dmg} · 减速 30% / 3 秒`, '#2f9e5b', 1.2, 2);
         }
         if (e.chain) {
           addFloat('连锁!', px(colOf(e.cell)) + 8, py(rowOf(e.cell)) - 10, PAL.orange, 9.5, 0.7);
           addPulse(e.cell, PAL.orange, 4, 24, 0.4);
           addShake(0.18);
+          showBanner('连锁地刺！', `二次触发 -${e.dmg} · 击退 1 格`, PAL.orange, 1.2, 2);
         }
+        if (e.lure && !e.poison) showBanner('贪欲金库！', `开箱触发陷阱 -${e.dmg}`, '#b8860b', 1.2, 2);
         sfx('trap');
         break;
       case 'portal': {
@@ -7323,6 +7737,9 @@ function drainEvents() {
         if (e.syn) {
           addFloat('空间陷阱!', from.x, from.y - 17, PAL.red, 9.5, 0.85);
           addLog('空间陷阱：传送阵联动触发相邻陷阱房！', '#00838f');
+          showBanner('空间陷阱！', `先触发相邻陷阱，再传回入口 -${e.dmg}`, '#00838f', 1.3, 2);
+        } else {
+          showBanner('传送阵！', e.teleported ? `传回入口 -${e.dmg}` : `Boss 免疫传送 · 眩晕 -${e.dmg}`, '#00a8c6', 1.2, 2);
         }
         addShake(0.22);
         addLog(e.teleported ? `传送阵将冒险者传回入口（${e.dmg} 伤害）` : `Boss 免疫传送（${e.dmg} 伤害并眩晕）`, '#00838f');
@@ -7338,6 +7755,7 @@ function drainEvents() {
           addFloat('严刑逼供!', c.x, c.y - 18, '#3f6fb0', 9.5, 0.85);
           addShake(0.18);
           addLog(`严刑逼供：刑房拷打 ${e.dmg} 伤害并眩晕 0.6 秒`, '#8e3b6b');
+          showBanner('严刑逼供！', `拷打 -${e.dmg} · ×1.6 · 眩晕 0.6 秒`, '#8e3b6b', 1.2, 2);
         }
         sfx('torture');
         break;
@@ -7350,6 +7768,7 @@ function drainEvents() {
           addFloat('连环尖刺!', c.x, c.y - 18, PAL.orange, 9.5, 0.8);
           addPulse(e.cell, PAL.orange, 5, 24, 0.4);
           addShake(0.15);
+          showBanner('连环尖刺！', `走廊脉冲 ×1.6 -${e.dmg} · 减速 30%`, PAL.orange, 1.2, 2);
         }
         sfx('trap');
         break;
@@ -7361,6 +7780,7 @@ function drainEvents() {
         addFloat(`-${e.amount}金`, px(e.x), py(e.y) - 6, PAL.red, 11, 0.9);
         addPulse(e.cell, PAL.gold, 4, 20, 0.4);
         addLog(`冒险者开箱偷走 ${e.amount} 金`, '#9a6a00');
+        showBanner('宝库被开！', `被偷走 ${e.amount} 金 · 击杀可夺回`, '#9a6a00', 1.1, 2);
         sfx('steal');
         break;
       case 'snatch':
@@ -7416,6 +7836,8 @@ function drainEvents() {
         fx.coreShake = Math.max(fx.coreShake, 0.2);
         addShake(0.5);
         addPulse(e.cell, '#ffd84a', 6, 30, 0.45);
+        addFloat(`落雷-${e.dmg}`, px(colOf(e.cell)), py(rowOf(e.cell)) - 12, '#9a6a00', 11.5, 0.8);
+        showBanner('落雷！', `命中 ${e.hits} 人 · 每人 -${e.dmg} 伤害 · 眩晕 0.8 秒`, '#ffd84a', 1.25, 2);
         addLog(`落雷命中 ${e.hits} 人（${e.dmg} 伤害）`, '#9a6a00');
         sfx('lightning');
         break;
@@ -7438,8 +7860,10 @@ function drainEvents() {
         const c = cellCenter(3, 11);
         fx.coreFlash = 0.42;
         fx.coreShake = Math.max(fx.coreShake, 0.3);
-        addShake(0.32);
-        addFloat(`-${e.amount}`, c.x, c.y - 8, PAL.red, 12, 0.8);
+        addShake(0.5);
+        addFloat(`核心-${e.amount}`, c.x, c.y - 8, PAL.red, 14, 0.95);
+        const low = e.hp <= Math.max(2, Math.round(g.core.maxHp * 0.34));
+        showBanner(low ? '核心告急！' : '核心受击！', `漏怪砍核 -${e.amount} · 核心剩 ${e.hp}/${g.core.maxHp}`, PAL.red, low ? 1.8 : 1.3, 4);
         addLog(`核心被砍 -${e.amount}（剩 ${e.hp}）`, PAL.red);
         sfx('core');
         break;
@@ -7530,6 +7954,226 @@ function hideModal() {
   for (const k of Object.keys(MODALS)) MODALS[k].hidden = true;
 }
 
+// ---------- 统一详情卡（长按 450ms / 右键 / 点击查看完整属性与说明） ----------
+
+const DT = (label, value) => `<div class="dt-row"><b>${label}</b><span>${value}</span></div>`;
+const dlist = (arr) => `<ul class="dt-list">${arr.filter(Boolean).map((x) => `<li>${x}</li>`).join('')}</ul>`;
+
+function detailContent(kind, id) {
+  if (kind === 'room') {
+    const r = roomDetail(id);
+    if (!r) return null;
+    return {
+      eyebrow: `房间详情 · ${r.role}`,
+      title: r.name,
+      html: `<div class="dt-grid">${DT('造价', `${r.cost} 金`)}${DT('升级', `Lv2 ${r.up[0]} 金 / Lv3 ${r.up[1]} 金`)}${DT('数量上限', r.limit)}${DT('定位', r.role)}</div>
+        <div class="dt-sec"><h3>每级具体效果与数值</h3>${dlist(r.levels.map((t, i) => `<b>Lv${i + 1}</b>：${t}`))}</div>
+        <div class="dt-sec"><h3>完整说明</h3><p>${r.full}</p></div>
+        <div class="dt-sec"><h3>联动怎么摆（相邻即生效）</h3>${dlist(r.synergies.map((s) => `<b>${s.name}</b>：${s.desc}<br><em>摆法：${s.how}</em>`))}</div>`,
+    };
+  }
+  if (kind === 'cellroom') {
+    const st = roomStateAt(game, Number(id));
+    if (!st) return null;
+    return {
+      eyebrow: `地图房间 · ${st.role} · Lv${st.level}`,
+      title: st.name,
+      html: `<div class="dt-grid">${DT('当前效果', st.effect)}${DT('下一级', st.next || '已满级 Lv3')}${DT('完整定位', st.role)}</div>
+        <div class="dt-sec"><h3>完整说明</h3><p>${st.full}</p></div>
+        <div class="dt-sec"><h3>联动状态（${st.activeLinks.length} 条已激活）</h3>${st.activeLinks.length ? dlist(st.activeLinks.map((s) => `<b>${s.name}</b>（已激活）：${s.desc}`)) : '<p class="dt-dim">当前没有激活的联动。</p>'}</div>
+        ${st.missing.length ? `<div class="dt-sec"><h3>可触发但尚未满足</h3>${dlist(st.missing.map((s) => `<b>${s.name}</b>（需要相邻「${s.otherName}」）：${s.desc}<br><em>摆法：${s.how}</em>`))}</div>` : ''}`,
+    };
+  }
+  if (kind === 'monster') {
+    const m = MONSTERS[id];
+    if (!m) return null;
+    return {
+      eyebrow: `怪物 · 本能：${MONSTER_INSTINCT[m.instinct] || '拦截'}`,
+      title: m.name,
+      html: `<div class="dt-grid">${DT('生命', m.hp)}${DT('攻击', m.atk)}${DT('攻击间隔', `${m.int} 秒`)}${DT('移速', m.speed)}${DT('索敌/范围', `${m.aggro || 0} 格`)}${DT('护甲', m.armor || 0)}${DT('击杀掉落', `${m.gold} 金 + ${m.soul} 魂`)}${DT('本能', MONSTER_INSTINCT[m.instinct] || '拦截')}</div>
+        <div class="dt-sec"><h3>完整说明</h3><p>${monsterDetail(id)}</p></div>`,
+    };
+  }
+  if (kind === 'adv' || kind === 'class') {
+    const c = CLASSES[id];
+    if (!c) return null;
+    const g = CLASS_GOALS[id];
+    return {
+      eyebrow: `冒险者职业 · 目标：${g ? g.name : ''}`,
+      title: c.name,
+      html: `<div class="dt-grid">${DT('生命', c.hp)}${DT('攻击', c.atk)}${DT('攻击间隔', `${c.int} 秒`)}${DT('移速', c.speed)}${DT('闪避', `${Math.round((c.dodge || 0) * 100)}%`)}${DT('护甲', c.armor || 0)}${DT('击杀掉落', `${c.gold} 金 + ${c.soul} 魂`)}${DT('目标', g ? g.name : '')}</div>
+        <div class="dt-sec"><h3>完整说明</h3><p>${classDetail(id)}</p></div>
+        <div class="dt-sec"><h3>意图说明</h3><p>${classIntentDetail(id)}</p></div>`,
+    };
+  }
+  if (kind === 'affix') {
+    const a = AFFIX_MAP[id];
+    if (!a) return null;
+    return {
+      eyebrow: `精英词条 ${AFFIXES.findIndex((x) => x.id === id) + 1}/${AFFIXES.length}`,
+      title: `「${a.name}」`,
+      html: `<p class="dt-lead">${a.desc}</p><p>${affixDetail(id)}</p>`,
+    };
+  }
+  if (kind === 'talent') {
+    const t = TALENT_MAP[id];
+    if (!t) return null;
+    const lv = game && game.talents ? (game.talents[id] || 0) : 0;
+    return {
+      eyebrow: `领主天赋 · 当前 Lv${lv}/${t.max}`,
+      title: t.name,
+      html: `<div class="dt-grid">${DT('层数上限', `${t.max} 级`)}${DT('当前层数', `Lv${lv}`)}${DT('每级效果', t.per || t.desc)}</div>
+        <div class="dt-sec"><h3>完整说明</h3><p>${talentFullText(id)}</p></div>
+        <div class="dt-sec"><h3>已选层数</h3>${dlist(Array.from({ length: t.max }, (_, i) => `Lv${i + 1}${i < lv ? ' ✓ 已获得' : '（未选择）'}：${i === 0 ? (t.per || t.desc) : `累计 ${i + 1} 层效果`}`))}</div>`,
+    };
+  }
+  if (kind === 'research') {
+    const r = RESEARCH_MAP[id];
+    if (!r) return null;
+    const lv = profile.research[id] || 0;
+    return {
+      eyebrow: `局外研究 · ${(RESEARCH_TIERS.find((x) => x.tier === r.tier) || {}).name || ''}`,
+      title: r.name,
+      html: `<div class="dt-grid">${DT('当前等级', `Lv${lv}/${r.max}`)}${DT('下一级花费', lv >= r.max ? '已满级' : `${researchCost(id, lv)} 魔晶`)}${DT('每级效果', r.desc)}</div>
+        <div class="dt-sec"><h3>当前与每级数值</h3><p>${researchCurrentText(id, lv)}</p></div>
+        <div class="dt-sec"><h3>等级进度</h3><p>Lv0 → Lv${r.max}，共 ${r.max} 级，永久生效、不清零。升级花费 ${r.base} + ${r.step}×(当前等级) 魔晶。</p></div>`,
+    };
+  }
+  if (kind === 'synergy') {
+    const s = synergyDetail(id);
+    if (!s) return null;
+    return {
+      eyebrow: `房间联动 · ${s.pair[0]} + ${s.pair[1]}`,
+      title: s.name,
+      html: `<p class="dt-lead">${s.desc}</p><div class="dt-sec"><h3>怎么摆触发</h3><p>${s.how}</p></div><div class="dt-sec"><h3>触发条件</h3><p>两个房间上下左右直接相邻（斜角不算），开局前摆好即自动生效；画布上有专属连线与名称徽记。</p></div>`,
+    };
+  }
+  if (kind === 'ach') {
+    const a = ACHIEVEMENT_MAP[id];
+    if (!a) return null;
+    const on = !!profile.achievements[id];
+    return {
+      eyebrow: `成就 · ${on ? '已达成' : '未达成'}`,
+      title: a.name,
+      html: `<p class="dt-lead">${a.desc}</p><p>奖励：${a.reward} 魔晶（魔晶用于局外永久研究，不清零）。</p>`,
+    };
+  }
+  if (kind === 'intent') {
+    const i = INTENT_INFO[id];
+    if (!i) return null;
+    const cls = CLASS_IDS_UI.filter((c) => {
+      const codes = c === 'thief' ? ['lock', 'treasure', 'loot'] : c === 'rogue' ? ['treasure', 'loot'] : c === 'cleric' ? ['rescue', 'heal'] : c === 'mage' ? ['sabotage', 'seek'] : c === 'paladin' ? ['purify', 'shield', 'pillow'] : ['seek'];
+      return codes.includes(id) || id === 'push' || id === 'core' || id === 'fight' || id === 'stun' || id === 'break' || id === 'detour' || id === 'slow';
+    });
+    return {
+      eyebrow: '冒险者意图说明',
+      title: `${i.name}（${id}）`,
+      html: `<p class="dt-lead">${i.desc}</p><p class="dt-dim">点击战斗面板的意图胶囊可常驻查看；长按地图上的冒险者格也会弹出职业与意图详情。</p><p>常见职业：${cls.map((c) => CLASSES[c].name).join('、')}</p>`,
+    };
+  }
+  if (kind === 'skill') {
+    const info = game ? skillInfo(game) : { lightningDmg: 16, lightningStun: 0.8, lightningCd: 8, repairHeal: 3, repairCd: 20 };
+    if (id === 'lightning') return {
+      eyebrow: '领主主动技能',
+      title: '落雷',
+      html: `<div class="dt-grid">${DT('当前伤害', `${info.lightningDmg}`)}${DT('当前冷却', `${info.lightningCd} 秒`)}${DT('眩晕', '0.8 秒')}${DT('作用', '冒险者所在 1 格（点击或按 L 自动瞄准最密集格）')}</div>
+        <div class="dt-sec"><h3>完整说明</h3><p>对目标格内所有冒险者造成 ${info.lightningDmg} 点伤害并眩晕 0.8 秒。基础 16 伤害 / 8 秒冷却；每级祭坛 +25% 伤害、冷却 −8%；贴着核心的祭坛触发「深渊祭坛」再 +30% 伤害、冷却 −15%；研究「落雷专精」每级 +10%，天赋「风暴之眼」每级 +20% 伤害、冷却 −2 秒。</p></div>`,
+    };
+    return {
+      eyebrow: '领主主动技能',
+      title: '修复核心',
+      html: `<div class="dt-grid">${DT('当前回复', `+${info.repairHeal} 生命`)}${DT('当前冷却', `${info.repairCd} 秒`)}${DT('使用时机', '准备阶段与战斗中均可')}</div>
+        <div class="dt-sec"><h3>完整说明</h3><p>立刻为地牢核心回复 ${info.repairHeal} 点生命（不超过上限）。基础 +3 / 20 秒冷却；研究「核心修复术」每级 +1，天赋「深渊血脉」每级额外 +1，祭坛每级使冷却 −8%。</p></div>`,
+    };
+  }
+  if (kind === 'core') {
+    const c = game ? game.core : { hp: CORE_BASE_HP, maxHp: CORE_BASE_HP, level: 1, shield: 0 };
+    return {
+      eyebrow: '地牢核心',
+      title: '核心',
+      html: `<div class="dt-grid">${DT('当前生命', `${c.hp}/${c.maxHp}`)}${DT('等级', `Lv${c.level}/6`)}${DT('护盾', c.shield || 0)}</div>
+        <div class="dt-sec"><h3>说明</h3><p>核心初始 ${CORE_BASE_HP} 生命，归零即失败。升级花费 25+15×当前等级 金，最高 6 级，每级生命上限 +3 并立即回复 3。相邻祭坛触发「深渊祭坛」强化落雷。注意：冒险者砍核前会显示「砍核」意图。</p></div>`,
+    };
+  }
+  return null;
+}
+
+const CLASS_IDS_UI = Object.keys(CLASSES);
+
+function openDetail(kind, id) {
+  const d = detailContent(kind, String(id));
+  if (!d) return false;
+  ui.detailEyebrow.textContent = d.eyebrow;
+  ui.detailTitle.textContent = d.title;
+  ui.detailBody.innerHTML = d.html;
+  ui.detail.hidden = false;
+  uiState.detailOpen = true;
+  sfx('click');
+  return true;
+}
+function openDetailKey(key) {
+  const i = String(key || '').indexOf(':');
+  if (i < 0) return false;
+  return openDetail(key.slice(0, i), key.slice(i + 1));
+}
+function closeDetail() {
+  if (!ui.detail || ui.detail.hidden) return;
+  ui.detail.hidden = true;
+  uiState.detailOpen = false;
+}
+
+// 通用触屏长按（450ms，移动 > 8px 取消）+ 右键 + 无放置冲突元素的单击查看
+let lpTimer = 0;
+let lpStart = null;
+let lpEl = null;
+let lpFired = false;
+
+function cancelLongPress() {
+  if (lpTimer) { clearTimeout(lpTimer); lpTimer = 0; }
+  lpEl = null;
+}
+function bindDetailTriggers() {
+  document.addEventListener('pointerdown', (e) => {
+    const el = e.target.closest && e.target.closest('[data-detail]');
+    if (!el) return;
+    if (e.button != null && e.button !== 0) return;
+    cancelLongPress();
+    lpEl = el;
+    lpFired = false;
+    lpStart = { x: e.clientX, y: e.clientY };
+    lpTimer = setTimeout(() => {
+      lpTimer = 0;
+      if (!lpEl) return;
+      lpFired = true;
+      openDetailKey(lpEl.dataset.detail);
+      // 阻止长按后的 click 触发原操作（如建造 / 施法）
+      const swallow = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
+      document.addEventListener('click', swallow, { capture: true, once: true });
+      setTimeout(() => document.removeEventListener('click', swallow, { capture: true }), 600);
+    }, 450);
+  }, true);
+  document.addEventListener('pointermove', (e) => {
+    if (!lpTimer || !lpStart) return;
+    if (Math.hypot(e.clientX - lpStart.x, e.clientY - lpStart.y) > 8) cancelLongPress();
+  }, true);
+  document.addEventListener('pointerup', () => cancelLongPress(), true);
+  document.addEventListener('pointercancel', () => cancelLongPress(), true);
+  document.addEventListener('contextmenu', (e) => {
+    const el = e.target.closest && e.target.closest('[data-detail]');
+    if (!el) return;
+    e.preventDefault();
+    cancelLongPress();
+    openDetailKey(el.dataset.detail);
+  });
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest && e.target.closest('[data-detail-click]');
+    if (el && !lpFired && !(e.target.closest && e.target.closest('button') && !e.target.closest('[data-detail-click]'))) openDetailKey(el.dataset.detailClick || el.dataset.detail);
+    lpFired = false;
+  });
+  if (ui.btnDetailClose) ui.btnDetailClose.addEventListener('click', closeDetail);
+  if (ui.detail) ui.detail.addEventListener('pointerdown', (e) => { if (e.target === ui.detail) closeDetail(); });
+}
+
 // ---------- 引导 ----------
 
 const GUIDE_PAGES = [
@@ -7573,9 +8217,10 @@ function renderGuide() {
   ui.guideBody.innerHTML = p.items.map((it) => (
     `<div class="guide-item"><span class="gi" style="--c:${it.c}">${it.i}</span><div><b>${it.b}</b><small>${it.s}</small></div></div>`
   )).join('');
-  ui.btnGuideNext.textContent = uiState.guidePage >= GUIDE_PAGES.length - 1 ? (guideFromMenu ? '知道了，进大厅' : '继续守城') : '下一步';
-  ui.btnGuideSkip.textContent = uiState.guidePage >= GUIDE_PAGES.length - 1 ? '' : '跳过';
-  ui.btnGuideSkip.hidden = uiState.guidePage >= GUIDE_PAGES.length - 1;
+  ui.btnGuideNext.textContent = uiState.guidePage >= GUIDE_PAGES.length - 1 ? (screen === 'menu' ? '知道了，进大厅' : '继续守城') : '下一步';
+  ui.btnGuideSkip.textContent = '跳过引导';
+  ui.btnGuideSkip.hidden = false;
+  if (ui.btnGuidePrev) ui.btnGuidePrev.disabled = uiState.guidePage <= 0;
 }
 
 function openGuide(fromMenu) {
@@ -7584,6 +8229,9 @@ function openGuide(fromMenu) {
   renderGuide();
   showModal('guide');
   sfx('click');
+}
+function guidePrev() {
+  if (uiState.guidePage > 0) { uiState.guidePage -= 1; renderGuide(); sfx('click'); }
 }
 function finishGuide() {
   profile.tutorialDone = true;
@@ -7846,11 +8494,11 @@ function showTalentModal() {
     const t = TALENT_MAP[id];
     const lv = g.talents[id] || 0;
     const st = TALENT_STYLE[id] || ['天', PAL.purple];
-    return `<button class="talent-card" type="button" data-i="${i}" style="--c:${st[1]}" ${noSoul ? 'disabled' : ''}>
+    return `<button class="talent-card" type="button" data-i="${i}" data-detail="talent:${id}" style="--c:${st[1]}" ${noSoul ? 'disabled' : ''}>
       <span class="tc-top"><span class="tc-ico">${iconSvg('tal_' + id, '#fff')}</span><span><span class="tc-name">${t.name}</span><br><span class="tc-lv">Lv ${lv}/${t.max} → ${lv + 1}/${t.max}${pips(t.max, lv)}</span></span></span>
       <span class="tc-desc">${t.desc}</span>
-      <span class="tc-next">上限 ${t.max} 级${lv > 0 ? ` · 当前已叠 ${lv} 层` : ''}</span>
-      <span class="tc-pick">选择此天赋 <kbd>${i + 1}</kbd></span>
+      <span class="tc-next">${t.per || `上限 ${t.max} 级`}${lv > 0 ? ` · 当前已叠 ${lv} 层` : ''}</span>
+      <span class="tc-pick">选择此天赋 <kbd>${i + 1}</kbd> · 长按看完整说明</span>
     </button>`;
   }).join('');
   const free = g.freeRerolls || 0;
@@ -7975,7 +8623,12 @@ function showResult() {
     : '核心未受损 · 零漏怪';
   hls.push(`<span class="hl-pill" style="--c:${res.leakWave != null ? PAL.purple : PAL.green}">${iconSvg('room_core', res.leakWave != null ? PAL.purple : PAL.green)}<span><b>漏怪位置</b><em>${leakLabel}</em></span></span>`);
   if (res.portalTrips > 0) hls.push(`<span class="hl-pill" style="--c:#00a8c6">${iconSvg('room_portal', '#00a8c6')}<span><b>传送阵</b><em>传回 ${res.portalTrips} 人</em></span></span>`);
-  ui.resHighlights.innerHTML = hls.join('');
+  const bd = dmgBreakdown(res.dmg);
+  const roomRows = bd.rows.length
+    ? bd.rows.map((r) => `<div class="rd-row"><span>${r.name}</span><b>${r.value}</b><i>${r.pct}%</i><em><u style="width:${r.pct}%"></u></em></div>`).join('')
+    : '<p class="fine">本局尚未造成伤害</p>';
+  ui.resHighlights.innerHTML = hls.join('') +
+    `<div class="res-dmg" id="res-dmg"><div class="rd-head"><b>各房间 / 来源伤害统计</b><span>总计 ${bd.total}</span></div>${roomRows}</div>`; 
   const pills = [];
   for (const id of res.newAchievements) {
     const a = ACHIEVEMENT_MAP[id];
@@ -8006,10 +8659,10 @@ function renderResearch() {
     const btn = full
       ? `<button class="ghost" type="button" disabled>已满级</button>`
       : `<button class="${can ? 'primary' : 'ghost'}" type="button" data-buy="${r.id}" ${can ? '' : 'disabled'}>◆ <em>${cost}</em></button>`;
-    html += `<div class="res-item ${full ? 'full' : ''}" data-res="${r.id}">
+    html += `<div class="res-item ${full ? 'full' : ''}" data-res="${r.id}" data-detail="research:${r.id}">
       <span class="res-ico">${iconSvg('res_' + r.id, full ? PAL.green : PAL.purple)}</span>
-      <div class="ri-body"><b>${r.name} <span class="pips" style="margin-left:3px">${Array.from({ length: r.max }, (_, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('')}</span></b>
-      <small>${r.desc} · Lv ${lv}/${r.max}</small></div>
+      <div class="ri-body" data-detail-click="research:${r.id}"><b>${r.name} <span class="pips" style="margin-left:3px">${Array.from({ length: r.max }, (_, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('')}</span></b>
+      <small>${r.desc} · Lv ${lv}/${r.max}</small><small class="ri-cur">${researchCurrentText(r.id, lv)}</small></div>
       ${btn}
     </div>`;
   }
@@ -8032,37 +8685,83 @@ function codexMerged() {
   return c;
 }
 
-const MON_INSTINCT = { guard: '护巢', nest: '护巢', intercept: '拦截', ranged: '远程射击', heal: '治疗护巢', vault: '保护宝库', charge: '冲锋拦截', thief: '偷金护库' };
-
 function codexEntry(tab, id, seen) {
   let name = '';
   let desc = '';
   let stat = '';
+  let more = '';
   let color = PAL.ink;
   let ico = 'room_core';
+  const li = (arr) => `<ul class="ci-list">${arr.map((x) => `<li>${x}</li>`).join('')}</ul>`;
   if (tab === 'rooms') {
-    if (id === 'core') { name = '核心'; desc = `地牢的心脏：初始 ${CORE_BASE_HP} 生命，可花金币升到 6 级，每级 +3 上限并回复 3。归零即失败。`; color = PAL.purple; stat = `HP ${CORE_BASE_HP} · 6 级`; ico = 'room_core'; }
-    else { const r = ROOMS[id]; name = r.name; desc = `${r.short}。${r.levels[r.levels.length - 1]}`; color = r.color; stat = `造价 ${r.cost} · 升级 ${r.up.join('/')}`; ico = `room_${id}`; }
+    if (id === 'core') {
+      name = '核心'; color = PAL.purple; ico = 'room_core';
+      stat = `初始 HP ${CORE_BASE_HP} · 最高 6 级`;
+      desc = `地牢的心脏：初始 ${CORE_BASE_HP} 生命，归零即失败。`;
+      more = `<p>升级消耗 25+15×当前等级 金，最高 6 级：每级生命上限 +3 并立即回复 3 点。冒险者砍到核心每次造成等同其攻击力的伤害。</p>${li([`Lv1：上限 ${CORE_BASE_HP}`, `每级：上限 +3 并回复 3 生命`, '相邻祭坛 + 核心 → 深渊祭坛：落雷伤害 +30%、技能冷却 −15%'])}`;
+    } else {
+      const r = roomDetail(id);
+      name = r.name; color = r.color; ico = `room_${id}`;
+      stat = `造价 ${r.cost} · 升级 ${r.up.join(' / ')} · ${r.limit}`;
+      desc = `${r.role}：${r.short}。当前效果：${r.effectNow}`;
+      more = `<p class="ci-full">${r.full}</p>${li(r.levels.map((t, i) => `Lv${i + 1}：${t}`))}` +
+        `<div class="ci-links"><b>联动摆法（${r.synergies.length} 条）</b>${li(r.synergies.map((s) => `<b>${s.name}</b>：${s.desc}。${s.how}`))}</div>`;
+    }
   } else if (tab === 'monsters') {
-    const m = MONSTERS[id]; name = m.name; desc = m.desc; color = m.color; ico = `mon_${id}`;
-    const inst = { intercept: '拦截', nest: '护巢', ranged: '远程射击', heal: '治疗护巢', vault: '保护宝库', charge: '冲锋拦截', thief: '偷金护库' }[m.instinct] || '拦截';
-    stat = `本能 ${inst} · HP ${m.hp} · 攻 ${m.atk}${m.range ? ` · 射程 ${m.range}` : ''}${m.heal ? ` · 治疗 ${m.heal}` : ''}${m.charge ? ' · 冲锋' : ''}${m.steal ? ' · 偷金' : ''}${m.boom ? ` · 自爆 ${m.boom}` : ''}${m.armor ? ` · 护甲 ${m.armor}` : ''}`;
+    const m = MONSTERS[id]; name = m.name; color = m.color; ico = `mon_${id}`;
+    const inst = MONSTER_INSTINCT[m.instinct] || '拦截';
+    stat = `本能 ${inst} · HP ${m.hp} · 攻 ${m.atk} · 攻击间隔 ${m.int}s · 移速 ${m.speed}${m.armor ? ` · 护甲 ${m.armor}` : ''} · 掉落 ${m.gold}金/${m.soul}魂`;
+    desc = m.desc;
+    more = `<p class="ci-full">${monsterDetail(id)}</p>${li([
+      `本能：${inst} · 索敌/护巢范围 ${m.aggro || 0} 格 · 移速 ${m.speed} · 生命 ${m.hp} · 攻击 ${m.atk} / 每 ${m.int} 秒`,
+      m.range ? `远程：射程 ${m.range} 格` : '',
+      m.slow ? `减速：命中后移速 −30%，持续 ${m.slow} 秒` : '',
+      m.splash ? '溅射：攻击波及周围格' : '',
+      m.boom ? `自爆：伤害 ${m.boom} + 2×(波数−1)` : '',
+      m.heal ? `治疗：每 ${m.healInt} 秒为 ${m.healRadius} 格内最虚弱怪物回复 ${m.heal} 生命` : '',
+      m.charge ? `冲锋：每 ${m.chargeEvery} 秒下一次攻击 ×${m.chargeMul} 并击退 1 格` : '',
+      m.steal ? '偷金：开波时从最富宝库偷金携带，击杀可夺回' : '',
+      m.guardVault ? '护库：优先攻击开箱/靠近宝库的冒险者' : '',
+      m.armor ? `护甲：每次被冒险者攻击减伤 ${m.armor}` : '',
+    ].filter(Boolean))}`;
   } else if (tab === 'advs') {
     const c = CLASSES[id]; name = c.name; desc = c.desc; color = c.color; ico = `adv_${id}`;
     const goal = CLASS_GOALS[id];
-    stat = `目标 ${goal ? goal.name : ''} · HP ${c.hp} · 攻 ${c.atk} · 速 ${c.speed} · 闪避 ${Math.round((c.dodge || 0) * 100)}%${c.steal ? ` · 多拿 ${Math.round((c.steal - 1) * 100)}%` : ''}${c.shield ? ' · 护盾/驱散' : ''}`;
+    stat = `目标 ${goal ? goal.name : ''} · HP ${c.hp} · 攻 ${c.atk} · 间隔 ${c.int}s · 移速 ${c.speed} · 闪避 ${Math.round((c.dodge || 0) * 100)}% · 护甲 ${c.armor || 0}`;
+    more = `<p class="ci-full">${classDetail(id)}</p>` +
+      `<div class="ci-links"><b>职业目标与意图说明</b><p>${goal ? `${goal.name}：${goal.desc}` : ''}</p><p>${classIntentDetail(id)}</p>${li([
+        `生命 ${c.hp} · 攻击 ${c.atk} · 攻击间隔 ${c.int} 秒 · 移速 ${c.speed} · 闪避 ${Math.round((c.dodge || 0) * 100)}% · 护甲 ${c.armor || 0}`,
+        c.steal ? `开宝库多拿 ${Math.round((c.steal - 1) * 100)}%` : '',
+        c.lootSpeed ? `开箱速度 ×${c.lootSpeed}` : '',
+        c.lockpick ? '监狱减速减半' : '',
+        c.heal ? `每 ${c.healInt} 秒治疗 2 格内最虚弱队友 +${c.heal} 生命` : '',
+        c.aoe ? '隔 1 格施法并溅射周围怪物' : '',
+        c.shield ? `每 ${c.shieldInt} 秒为 2 格内队友加 ${c.shield}(+0.3/级) 护盾并驱散减速/易伤/眩晕` : '',
+        id === 'mage' ? '进入祭坛封印 4 秒（落雷加成失效）' : '',
+        c.cleanse ? '进入祭坛净化 6 秒（落雷加成失效）' : '',
+      ].filter(Boolean))}</div>`;
   } else if (tab === 'affixes') {
     const a = AFFIX_MAP[id]; name = `「${a.name}」`; desc = `精英冒险者词条：${a.desc}`; color = '#9a6a00'; ico = `aff_${id}`;
+    stat = `词条 ${AFFIXES.findIndex((x) => x.id === id) + 1}/${AFFIXES.length}`;
+    more = `<p class="ci-full">${affixDetail(id)}</p>${li(Object.keys(a).filter((k) => !['id', 'name', 'desc'].includes(k)).map((k) => `${k}：${a[k]}`))}`;
   } else if (tab === 'talents') {
-    const t = TALENT_MAP[id]; name = t.name; desc = t.desc; color = (TALENT_STYLE[id] || ['', PAL.purple])[1]; stat = `上限 ${t.max} 级`; ico = `tal_${id}`;
+    const t = TALENT_MAP[id]; name = t.name; desc = t.desc; color = (TALENT_STYLE[id] || ['', PAL.purple])[1]; stat = `上限 ${t.max} 级 · 每 2 波三选一`; ico = `tal_${id}`;
+    more = `<p class="ci-full">${talentFullText(id)}</p>${li([`每级：${t.per || t.desc}`, `满级（Lv${t.max}）：${t.full || t.desc}`, '每 2 波结束消耗 1 灵魂从 3 个不重复天赋中选 1 个；可花灵魂或研究免费重选']) }`;
   } else {
-    const s = SYNERGIES.find((x) => x.id === id); name = s.name; desc = s.desc; color = PAL.orange; ico = `syn_${id}`;
+    const s = synergyDetail(id); name = s.name; color = PAL.orange; ico = `syn_${id}`;
+    stat = `组合：${s.pair[0]} + ${s.pair[1]}（上下左右相邻）`;
+    desc = s.desc;
+    more = `<p class="ci-full">${s.text}</p>${li([`怎么摆：${s.how}`, `效果：${s.desc}`, '相邻指上下左右四格；斜角不算。画布上会显示连线与徽记，战报条同步提示']) }`;
   }
   const hintMap = { rooms: '建造一次后解锁', monsters: '在战斗中出现后解锁', advs: '迎战该职业后解锁', affixes: '遇到该词条精英后解锁', talents: '选择一次该天赋后解锁', synergies: '在局内激活后解锁' };
+  const open = uiState.codexOpen === `${tab}:${id}` ? ' open' : '';
+  const dk = tab === 'rooms' ? (id === 'core' ? 'core' : `room:${id}`) : `${({ monsters: 'monster', advs: 'adv', affixes: 'affix', talents: 'talent', synergies: 'synergy' })[tab]}:${id}`;
   if (!seen) {
-    return `<div class="codex-item locked"><b><span class="ci-ico locked-ico">?</span>？？？</b><small>${hintMap[tab]}</small></div>`;
+    return `<div class="codex-item locked${open}" data-ci="${tab}:${id}" data-detail="${dk}" style="--c:${color}"><b><span class="ci-ico locked-ico">?</span>${name || '？？？'}<span class="ci-lock">未收录 · 预览</span></b><small>${hintMap[tab]} · 点击展开完整说明</small>
+      <div class="ci-more"><div class="ci-stat-line">${stat}</div>${more || `<small>${desc}</small>`}</div></div>`;
   }
-  return `<div class="codex-item" style="--c:${color}"><b><span class="ci-ico">${iconSvg(ico, color)}</span>${name}</b><small>${desc}</small>${stat ? `<small class="ci-stat">${stat}</small>` : ''}</div>`;
+  return `<div class="codex-item${open}" data-ci="${tab}:${id}" data-detail="${dk}" style="--c:${color}"><b><span class="ci-ico">${iconSvg(ico, color)}</span>${name}</b><small>${desc}</small>${stat ? `<small class="ci-stat">${stat}</small>` : ''}
+    <div class="ci-more"><div class="ci-stat-line">${stat}</div>${more}</div></div>`;
 }
 
 function renderCodex() {
@@ -8070,7 +8769,7 @@ function renderCodex() {
   const tab = uiState.codexTab;
   const idsByTab = {
     rooms: [...ROOM_IDS, 'core'],
-    monsters: [...MONSTER_IDS, 'slime'],
+    monsters: ALL_MONSTER_IDS,
     advs: Object.keys(CLASSES),
     affixes: AFFIXES.map((a) => a.id),
     talents: TALENTS.map((t) => t.id),
@@ -8105,9 +8804,9 @@ function renderAch() {
   ui.achCount.textContent = `${n}/${ACHIEVEMENTS.length}`;
   ui.achList.innerHTML = ACHIEVEMENTS.map((a) => {
     const on = !!profile.achievements[a.id];
-    return `<div class="ach-item ${on ? 'on' : ''}" data-ach="${a.id}">
+    return `<div class="ach-item ${on ? 'on' : ''}" data-ach="${a.id}" data-detail="ach:${a.id}" data-detail-click="ach:${a.id}">
       <span class="ai-mark">${iconSvg('ach_' + a.id, on ? '#9a6a00' : PAL.faint)}</span>
-      <div><b>${a.name}</b><small>${a.desc}</small></div>
+      <div><b>${a.name}</b><small>${a.desc} · 奖励 +${a.reward} 魔晶</small></div>
       <span class="ai-r">${on ? '已达成' : `+${a.reward} ◆`}</span>
     </div>`;
   }).join('');
@@ -8228,10 +8927,52 @@ function intentHTML(g) {
   }
   const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 4);
   if (!entries.length) return '';
-  return `<div class="intent-box"><b>冒险者动向</b>${entries.map(([label, n]) => `<span class="intent-chip">${iconSvg('int_' + (codes[label] || 'push'), INTENT_CSS[codes[label]] || PAL.soft)}${label}×${n}</span>`).join('')}</div>`;
+  return `<div class="intent-box"><b>冒险者动向</b>${entries.map(([label, n]) => {
+    const code = codes[label] || 'push';
+    return `<button class="intent-chip${uiState.intentCode === code ? ' on' : ''}" type="button" data-intent="${code}" data-detail="intent:${code}" title="点击查看意图说明 / 长按查看详情">${iconSvg('int_' + code, INTENT_CSS[code] || PAL.soft)}${label}×${n}</button>`;
+  }).join('')}</div>`;
 }
 
 const INTENT_CSS = { lock: '#d99a1a', loot: '#e8a417', treasure: '#e8a417', break: '#e2601f', stun: '#8a8f96', core: '#e2402f', fight: '#20242a', purify: '#1f74c8', sabotage: '#8657c9', seek: '#e2402f', rescue: '#2f9e5b', detour: '#b8860b', slow: '#1f74c8', shield: '#1f74c8', heal: '#2f9e5b', pillow: '#1f74c8', push: '#5c6570' };
+
+function roomInfoBlock(g, idx, hovered) {
+  const st = roomStateAt(g, idx);
+  if (!st) return '';
+  const synActive = st.activeLinks.length
+    ? `<div class="syn-chips">${st.activeLinks.map((s) => `<span class="syn-chip" style="--c:${SYN_COLORS[s.id] || PAL.orange}">${s.name} · 已激活</span>`).join('')}</div><p class="ctx-upinfo">${st.activeLinks.map((s) => `<b>${s.name}</b>：${s.desc}`).join('；')}</p>`
+    : `<p class="ctx-upinfo">当前联动：暂无激活</p>`;
+  const missing = st.missing.slice(0, 2).map((s) => `<p class="ctx-upinfo">可联动 <b>${s.name}</b>（旁边放「${s.otherName}」）：${s.desc}。${s.how}</p>`).join('');
+  return `${hovered ? '<p class="ctx-hover-tag">悬停预览</p>' : ''}
+    <div class="ctx-head"><span class="ctx-ico" style="--c:${st.color}">${iconSvg('room_' + st.id, st.color)}</span><div><b>${st.name} Lv${st.level} · ${st.role}</b><small>${st.effect}</small></div></div>
+    <p class="ctx-desc">${st.full}</p>
+    ${synActive}
+    ${missing}
+    <p class="ctx-upinfo"><button class="link-mini" type="button" data-detail-click="cellroom:${idx}">查看完整联动与数值 ▸</button></p>`;
+}
+
+function intentDetailHTML(g) {
+  if (!uiState.intentCode) return '';
+  const info = INTENT_INFO[uiState.intentCode];
+  if (!info) return '';
+  const who = g.advs.filter((a) => a.alive).filter((a) => advIntent(g, a).code === uiState.intentCode).map((a) => `${a.name || CLASSES[a.cls].name}(${CLASSES[a.cls].name})`);
+  return `<div class="intent-detail" data-intent-detail="${uiState.intentCode}">
+    <b>意图「${info.name}」说明</b><p>${info.desc}</p>
+    <p>${who.length ? `当前仍在做的冒险者：${who.join('、')}` : '当前已无冒险者处于此意图'} · 点击胶囊可关闭</p>
+  </div>`;
+}
+
+function battleAdvHTML(g, a) {
+  const it = advIntent(g, a);
+  const C = CLASSES[a.cls];
+  const goal = CLASS_GOALS[a.cls];
+  return `<div class="adv-detail">
+    <div class="ctx-head"><span class="ctx-ico" style="--c:${C.color}">${iconSvg('adv_' + a.cls, C.color)}</span><div><b>${a.name || C.name} · ${C.name}${a.boss ? ' · Boss' : a.elite ? ' · 精英' : ''}</b><small>目标：${goal ? goal.name : ''} · 当前意图：${it.label}（${it.code}）</small></div></div>
+    <div class="adv-stats"><span>生命 <b>${Math.ceil(a.hp)}/${a.maxHp}</b></span><span>攻击 <b>${a.atk}</b></span><span>护甲 <b>${a.armor || 0}</b></span><span>闪避 <b>${Math.round((a.dodge || 0) * 100)}%</b></span><span>护盾 <b>${Math.round(a.shield || 0)}</b></span>${a.affixId ? `<span>词条 <b>${AFFIX_MAP[a.affixId].name}</b></span>` : ''}</div>
+    <p class="ctx-upinfo">${classDetail(a.cls)}</p>
+    <p class="ctx-upinfo">${intentDesc(it.code)}</p>
+    <p class="ctx-upinfo"><button class="link-mini" type="button" data-detail-click="adv:${a.cls}">查看职业完整数值 ▸</button></p>
+  </div>`;
+}
 
 function contextHTML(g) {
   const sel = uiState.sel;
@@ -8258,11 +8999,11 @@ function contextHTML(g) {
     if (sel >= 0) {
       const cell = g.cells[sel];
       if (cell && cell.t === 'room') {
-        const def = ROOMS[cell.type];
-        extra = `<p class="ctx-desc"><b>${def.name} Lv${cell.level}</b>：${def.levels[cell.level - 1]}${cell.type === 'vault' ? `（存金 ${cell.gold}/${vaultCapOf(g, cell.level)}）` : ''}</p>`;
+        extra = `<div class="ctx-room">${roomInfoBlock(g, sel, false)}${cell.type === 'vault' ? `<p class="ctx-upinfo">当前存金 <b>${cell.gold}/${vaultCapOf(g, cell.level)}</b></p>` : ''}</div>`;
       }
     }
-    const cur = g.advs.filter((a) => a.alive).slice(0, 1)[0];
+    const insp = uiState.inspectAdv ? g.advs.find((a) => a.id === uiState.inspectAdv && a.alive) : null;
+    const cur = insp || g.advs.filter((a) => a.alive)[0];
     const curInt = cur ? advIntent(g, cur) : null;
     return `<div class="battle-info">
         <div><span>冒险者</span><b class="red">${advs + pend}</b></div>
@@ -8272,11 +9013,19 @@ function contextHTML(g) {
       </div>
       ${dmgSummaryHTML(g)}
       ${intentHTML(g)}
-      <p class="ctx-tip">点地牢里的<b>冒险者所在格</b>可手动落雷（或按 L 自动瞄准最密集处）。${curInt ? `最近冒险者意图：<b>${curInt.label}</b>。` : ''}${g.run.bossKills ? `已击败 Boss ${g.run.bossKills} 名。` : ''}</p>
+      ${insp ? battleAdvHTML(g, insp) : ''}
+      ${intentDetailHTML(g)}
+      <p class="ctx-tip">点<b>冒险者所在格</b>可手动落雷（或按 L 自动瞄准最密集处）；点<b>房间格</b>查看效果与联动；<b>长按</b>任意格/意图可看完整详情。${curInt ? `当前意图：<b>${curInt.label}</b>。` : ''}${g.run.bossKills ? `已击败 Boss ${g.run.bossKills} 名。` : ''}</p>
       ${extra}`;
   }
   // prep / talent
-  if (sel < 0) return baseEmpty();
+  if (sel < 0) {
+    if (uiState.hover >= 0) {
+      const hc = g.cells[uiState.hover];
+      if (hc && hc.t === 'room') return `<div class="ctx-room">${roomInfoBlock(g, uiState.hover, true)}</div>`;
+    }
+    return baseEmpty();
+  }
   const c = colOf(sel);
   const r = rowOf(sel);
   const cell = g.cells[sel];
@@ -8296,9 +9045,10 @@ function contextHTML(g) {
       const lim = ROOM_TYPE_LIMIT[id];
       const typeCap = lim && (rc.byType[id] || 0) >= lim;
       const ok = canBuild(g, c, r, id);
-      const reason = atRoomCap ? '房间上限' : typeCap ? '已达 2 座' : '';
-      return `<button class="room-btn" type="button" data-act="build" data-room="${id}" style="--c:${def.color}" ${ok ? '' : 'disabled'} title="${reason || def.short}">
-        <b><span class="rb-ico">${iconSvg('room_' + id, def.color)}</span>${def.name}<em>${cost}</em></b><small>${typeCap ? '同类最多 2 座' : def.short}</small></button>`;
+      const reason = atRoomCap ? '房间上限' : typeCap ? `同类最多 ${lim} 座` : '';
+      const d = roomDetail(id);
+      return `<button class="room-btn" type="button" data-act="build" data-room="${id}" data-detail="room:${id}" style="--c:${def.color}" ${ok ? '' : 'disabled'} title="${reason || def.short}" aria-label="${def.name}：${d.levels[0]}，长按查看完整详情">
+        <b><span class="rb-ico">${iconSvg('room_' + id, def.color)}</span>${def.name}<em>${cost}</em></b><small>${typeCap ? '已满 · ' : ''}${roomBrief(id, 1)}</small><i class="rb-more">${d.limit} · 长按详情</i></button>`;
     }).join('');
     return `<div class="ctx-head"><span class="ctx-ico" style="--c:${PAL.gold}">地</span><div><b>空地 (${c + 1}, ${r + 1})</b><small>选择要建造的房间（${g.gold} 金 · 房间 ${rc.total}/${MAX_ROOMS}）</small></div></div>
       <div class="room-grid">${buttons}</div>
@@ -8318,25 +9068,19 @@ function contextHTML(g) {
   // room
   const def = ROOMS[cell.type];
   const info = cellInfo(g, c, r);
-  const syns = synListAt(g, sel);
+  const st = roomStateAt(g, sel);
   let extra = '';
-  if (cell.type === 'vault') extra = `存金 <b>${cell.gold}/${info.maxGold}</b>，每波都会注资；被开箱后击杀冒险者可夺回 50% 被偷金币。`;
-  else if (cell.type === 'nest') extra = `本波将产出：${rosterPreview(g, sel).join('、')}`;
-  else if (cell.type === 'altar') extra = `当前落雷 ${skillInfo(g).lightningDmg} 伤害 / 冷却 ${skillInfo(g).lightningCd}s，修复 +${skillInfo(g).repairHeal}。法师与圣骑士会企图封印/净化祭坛。`;
-  else if (cell.type === 'training') extra = `当前全局怪物生命 ×${monsterMods(g).hpMul.toFixed(2)}，攻击 ×${monsterMods(g).atkMul.toFixed(2)}。`;
-  else if (cell.type === 'workshop') extra = `当前全局怪物护甲 ${monsterMods(g).armor}，攻击 ×${monsterMods(g).atkMul.toFixed(2)}。`;
-  else if (cell.type === 'trap') extra = `相邻联动：${syns.length ? '' : '暂无（试试旁边建祭坛、工坊或地刺走廊）'}`;
-  else if (cell.type === 'prison') extra = `2 格内冒险者被禁锢并持续受伤；盗贼开锁天赋使减速减半。监狱与刑房上下左右相邻触发「严刑逼供」。`;
-  else if (cell.type === 'torture') extra = `每 3 秒拷打 2 格内一名冒险者并施加易伤（受到的怪物伤害提高）。相邻监狱可触发「严刑逼供」，优先拷打被关押者。`;
-  else if (cell.type === 'portal') extra = `每名冒险者每个传送阵只触发一次，Boss 免疫传送但会眩晕。相邻巢穴可「恶魔召唤」地狱犬，相邻陷阱可「空间陷阱」。`;
-  else if (cell.type === 'corridor') extra = `持续脉冲伤害停留在本格内的冒险者；相邻陷阱房触发「连环尖刺」提高伤害并减速。`;
+  if (cell.type === 'vault') extra = `<p class="ctx-upinfo">当前存金 <b>${cell.gold}/${info.maxGold}</b>；每波注资 +${vaultInc(g, cell.level)}，击杀开箱者可夺回 50% 带走金币。</p>`;
+  else if (cell.type === 'nest') extra = `<p class="ctx-upinfo">本波将产出：${rosterPreview(g, sel).join('、')}</p>`;
+  else if (cell.type === 'altar') extra = `<p class="ctx-upinfo">当前落雷 ${skillInfo(g).lightningDmg} 伤害 / 冷却 ${skillInfo(g).lightningCd}s，修复 +${skillInfo(g).repairHeal}。法师封印 4 秒 / 圣骑士净化 6 秒期间加成失效。</p>`;
+  else if (cell.type === 'training') extra = `<p class="ctx-upinfo">当前全局怪物生命 ×${monsterMods(g).hpMul.toFixed(2)}，攻击 ×${monsterMods(g).atkMul.toFixed(2)}。</p>`;
+  else if (cell.type === 'workshop') extra = `<p class="ctx-upinfo">当前全局怪物护甲 ${monsterMods(g).armor}，攻击 ×${monsterMods(g).atkMul.toFixed(2)}。</p>`;
   const upBtn = cell.level >= 3
     ? '<button class="ghost" type="button" disabled>已满级 Lv3</button>'
     : `<button class="primary" type="button" data-act="upgrade" ${info.canUp ? '' : 'disabled'}>升级 Lv${cell.level + 1} <em>−${info.upCost} 金</em></button>`;
-  return `<div class="ctx-head"><span class="ctx-ico" style="--c:${def.color}">${iconSvg('room_' + cell.type, def.color)}</span><div><b>${def.name} Lv${cell.level}</b><small>${def.levels[cell.level - 1]}</small></div></div>
-    <p class="ctx-desc">${extra}</p>
-    ${syns.length ? `<div class="syn-chips" style="margin-bottom:3px">${syns.map((s) => `<span class="syn-chip" style="--c:${SYN_COLORS[s.id] || PAL.orange}">${s.name}</span>`).join('')}</div>` : ''}
-    ${syns.length && ['trap', 'prison', 'torture', 'portal', 'corridor'].includes(cell.type) ? `<p class="ctx-upinfo">${syns.map((s) => s.desc).join('；')}</p>` : ''}
+  return `${roomInfoBlock(g, sel, false)}
+    <p class="ctx-upinfo">下一级：${st.next || '已满级 Lv3'}</p>
+    ${extra}
     <div class="ctx-actions">${upBtn}<button class="ghost danger" type="button" data-act="sell">拆除 <em>+${info.sell} 金</em></button></div>`;
 }
 
@@ -8421,7 +9165,7 @@ function syncPanel(force) {
   const alive = g.phase === 'battle' ? g.advs.filter((a) => a.alive).length + g.pending.reduce((s, p) => s + (p.done ? 0 : p.team.length), 0) : 0;
   const mons = g.phase === 'battle' ? g.monsters.filter((m) => m.alive).length : 0;
   const dmgSum = g.run ? Object.values(g.run.dmg || {}).reduce((a, b) => a + (b || 0), 0) : 0;
-  const cKey = [g.phase, uiState.sel, g.gridVersion, g.gold, g.wave, g.core.level, g.core.hp, g.core.maxHp, g.core.shield || 0, g.totalKills, g.goldStolen, alive, mons, g.advs.length, g.pending.length, g.monsters.length, g.talents.mutation || 0, JSON.stringify(g.talents), Math.round(dmgSum / 10), g.run ? (g.run.combo || 0) : 0, g.run ? (g.run.maxCombo || 0) : 0, g.phase === 'battle' ? Math.floor(g.battleT) : 0].join('|');
+  const cKey = [g.phase, uiState.sel, g.gridVersion, g.gold, g.wave, g.core.level, g.core.hp, g.core.maxHp, g.core.shield || 0, g.totalKills, g.goldStolen, alive, mons, g.advs.length, g.pending.length, g.monsters.length, g.talents.mutation || 0, JSON.stringify(g.talents), Math.round(dmgSum / 10), g.run ? (g.run.combo || 0) : 0, g.run ? (g.run.maxCombo || 0) : 0, g.phase === 'battle' ? Math.floor(g.battleT) : 0, g.phase !== 'battle' ? uiState.hover : '', uiState.inspectAdv, uiState.intentCode].join('|');
   if (force || cKey !== panelKey) {
     panelKey = cKey;
     ui.hudContext.innerHTML = contextHTML(g);
@@ -8456,7 +9200,7 @@ function syncPanel(force) {
     talentsKey = tKey;
     const entries = Object.entries(g.talents).filter(([, v]) => v > 0);
     ui.hudTalents.innerHTML = entries.length
-      ? entries.map(([id, v]) => `<span class="talent-chip">${iconSvg('tal_' + id, (TALENT_STYLE[id] || [null, PAL.purple])[1])}${TALENT_MAP[id].name}<em>×${v}</em></span>`).join('')
+      ? entries.map(([id, v]) => `<span class="talent-chip" data-detail="talent:${id}" data-detail-click="talent:${id}">${iconSvg('tal_' + id, (TALENT_STYLE[id] || [null, PAL.purple])[1])}${TALENT_MAP[id].name}<em>×${v}</em></span>`).join('')
       : '<span class="talent-chip none">暂无天赋 · 每 2 波三选一</span>';
     const inBattle = g.phase === 'battle';
     ui.btnWave.hidden = inBattle;
@@ -8517,6 +9261,17 @@ function doContextAct(act, room) {
 function onCellTap(idx) {
   if (!game || idx < 0) return;
   if (game.phase === 'battle') {
+    const hasAdv = game.advs.some((a) => a.alive && a.cell === idx);
+    const cell = game.cells[idx];
+    if (!hasAdv) {
+      // 没有冒险者的格子：选中并查看房间/核心的当前效果与联动状态
+      uiState.sel = uiState.sel === idx ? -1 : idx;
+      panelKey = '';
+      sfx('click');
+      syncPanel(true);
+      if (!cell || cell.t !== 'room') toast('该格没有冒险者；点冒险者所在格落雷，长按/右键可看详情');
+      return;
+    }
     if (game.cd.lightning > 0) {
       toast(`落雷冷却中 ${game.cd.lightning.toFixed(1)} 秒`);
       sfx('deny');
@@ -8529,6 +9284,7 @@ function onCellTap(idx) {
     }
     drainEvents();
     uiState.sel = idx;
+    panelKey = '';
     syncPanel(true);
     return;
   }
@@ -8626,7 +9382,7 @@ function frame(ts) {
   lastTs = ts;
   if (dt > 0.1) dt = 0.1;
   if (screen === 'game' && game) {
-    const blocking = modal != null && modal !== 'talent' && modal !== 'result';
+    const blocking = uiState.detailOpen || (modal != null && modal !== 'talent' && modal !== 'result');
     if (!blocking) {
       stepFx(dt);
       if (game.phase === 'battle' && !uiState.paused) {
@@ -8658,15 +9414,43 @@ function frame(ts) {
 
 // ---------- 输入事件绑定 ----------
 
+let cvPress = null;
+function cellDetailAt(idx) {
+  if (!game || idx < 0) return false;
+  const adv = game.advs.find((a) => a.alive && a.cell === idx);
+  if (adv) return openDetail('adv', adv.cls);
+  const mon = game.monsters.find((m) => m.alive && m.cell === idx);
+  if (mon) return openDetail('monster', mon.type);
+  const cell = game.cells[idx];
+  if (!cell) return false;
+  if (cell.t === 'room') return openDetail('cellroom', idx);
+  if (cell.t === 'core') return openDetail('core', '');
+  return false;
+}
 canvas.addEventListener('pointerdown', (e) => {
   e.preventDefault();
   unlockAudio();
   if (screen !== 'game' || !game) return;
   const p = toDesign(e.clientX, e.clientY);
   const idx = hitCell(p.x, p.y);
-  if (idx >= 0) onCellTap(idx);
+  cancelLongPress();
+  if (cvPress && cvPress.timer) clearTimeout(cvPress.timer);
+  lpFired = false;
+  const press = { x: e.clientX, y: e.clientY, idx, fired: false, timer: 0 };
+  press.timer = setTimeout(() => {
+    press.timer = 0;
+    press.fired = true;
+    lpFired = true;
+    if (cellDetailAt(press.idx)) cvPress = null;
+  }, 450);
+  cvPress = press;
 });
 canvas.addEventListener('pointermove', (e) => {
+  if (cvPress && cvPress.timer && Math.hypot(e.clientX - cvPress.x, e.clientY - cvPress.y) > 8) {
+    clearTimeout(cvPress.timer);
+    cvPress.timer = 0;
+    cvPress.moved = true;
+  }
   if (screen !== 'game' || !game) return;
   const p = toDesign(e.clientX, e.clientY);
   uiState.hover = hitCell(p.x, p.y);
@@ -8676,6 +9460,23 @@ canvas.addEventListener('pointerleave', () => {
 });
 canvas.addEventListener('pointerup', (e) => {
   e.preventDefault();
+  if (!cvPress) return;
+  const press = cvPress;
+  if (press.timer) { clearTimeout(press.timer); press.timer = 0; }
+  cvPress = null;
+  if (press.fired || press.moved || lpFired) return;
+  if (screen === 'game' && game && press.idx >= 0) onCellTap(press.idx);
+});
+canvas.addEventListener('pointercancel', () => {
+  if (cvPress && cvPress.timer) clearTimeout(cvPress.timer);
+  cvPress = null;
+});
+canvas.addEventListener('contextmenu', (e) => {
+  e.preventDefault();
+  if (screen !== 'game' || !game) return;
+  const p = toDesign(e.clientX, e.clientY);
+  const idx = hitCell(p.x, p.y);
+  cellDetailAt(idx);
 });
 
 // 大厅
@@ -8699,6 +9500,7 @@ ui.btnResearch.addEventListener('click', () => { unlockAudio(); sfx('click'); op
 ui.btnCodex.addEventListener('click', () => { unlockAudio(); sfx('click'); openCodex(); });
 ui.btnAch.addEventListener('click', () => { unlockAudio(); sfx('click'); openAch(); });
 ui.menuHelp.addEventListener('click', () => { unlockAudio(); openGuide(true); });
+if (ui.btnGuideInline) ui.btnGuideInline.addEventListener('click', () => { unlockAudio(); openGuide(false); });
 if (ui.menuLord) {
   ui.menuLord.addEventListener('click', (e) => {
     const b = e.target.closest('[data-skin]');
@@ -8715,6 +9517,15 @@ ui.menuSound.addEventListener('click', () => {
 
 // 局内面板
 ui.hudContext.addEventListener('click', (e) => {
+  const ib = e.target.closest('button[data-intent]');
+  if (ib) {
+    unlockAudio();
+    uiState.intentCode = uiState.intentCode === ib.dataset.intent ? '' : ib.dataset.intent;
+    sfx('click');
+    panelKey = '';
+    syncPanel(true);
+    return;
+  }
   const b = e.target.closest('button[data-act]');
   if (!b || b.disabled) return;
   unlockAudio();
@@ -8743,6 +9554,7 @@ ui.btnExit.addEventListener('click', () => {
 // 引导
 ui.btnGuideNext.addEventListener('click', () => guideNext());
 ui.btnGuideSkip.addEventListener('click', () => finishGuide());
+if (ui.btnGuidePrev) ui.btnGuidePrev.addEventListener('click', () => guidePrev());
 
 // 天赋
 ui.talentCards.addEventListener('click', (e) => {
@@ -8771,6 +9583,16 @@ ui.codexTabs.addEventListener('click', (e) => {
   const b = e.target.closest('button[data-tab]');
   if (!b) return;
   uiState.codexTab = b.dataset.tab;
+  uiState.codexOpen = '';
+  sfx('click');
+  renderCodex();
+});
+ui.codexList.addEventListener('click', (e) => {
+  if (lpFired) return;
+  const item = e.target.closest('[data-ci]');
+  if (!item) return;
+  const key = item.dataset.ci;
+  uiState.codexOpen = uiState.codexOpen === key ? '' : key;
   sfx('click');
   renderCodex();
 });
@@ -8799,6 +9621,10 @@ window.addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   unlockAudio();
   const key = e.key.toLowerCase();
+  if (uiState.detailOpen) {
+    if (e.code === 'Escape') { closeDetail(); e.preventDefault(); }
+    return;
+  }
   if (modal === 'guide') {
     if (e.code === 'Enter' || e.code === 'Space') { guideNext(); e.preventDefault(); } else if (e.code === 'Escape') finishGuide();
     return;
@@ -9027,11 +9853,14 @@ window.__dungeon = {
     renderMenu();
   },
   renderCanvas, syncPanel, renderMenu, renderResearch, renderCodex, renderAch, showTalentModal, settle,
+  openDetail, closeDetail, openDetailKey, openGuide, closeDetailCard: closeDetail,
+  roomInfo(idx) { return roomStateAt(game, idx); },
 };
 
 // ---------- 启动 ----------
 
 function boot() {
+  bindDetailTriggers();
   renderMenu();
   if (!profile.tutorialDone) openGuide(true);
   requestAnimationFrame(frame);

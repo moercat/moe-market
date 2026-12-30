@@ -424,6 +424,50 @@ kbd { border: 1.5px solid var(--ink); border-radius: 6px; padding: 1px 6px; font
   .tabs button { font-size: 11.5px; gap: 3px; padding: 6px 4px; }
   .tabs button i { padding: 0 4px; font-size: 9px; }
 }
+
+/* ================= v1.2.1：统一详情卡（长按 450ms / 点击 / 右键） ================= */
+.chips { pointer-events: auto; }
+.milestone { pointer-events: auto; }
+[data-detail] { cursor: pointer; -webkit-touch-callout: none; }
+.detail-modal { z-index: 30; padding: 10px; }
+.detail-card { position: relative; width: min(440px, 100%); max-height: calc(100% - 8px); overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; background: var(--card); border: 2px solid var(--ink); border-radius: 18px; box-shadow: 6px 6px 0 var(--ink); padding: 12px 14px 12px; animation: pop .18s cubic-bezier(.2,.9,.3,1.2); }
+.detail-close { position: absolute; top: 7px; right: 8px; width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font: 800 18px/1 var(--font); cursor: pointer; display: grid; place-items: center; z-index: 2; box-shadow: 1.5px 1.5px 0 var(--ink); }
+.detail-close:active { transform: translate(1px,1px); box-shadow: none; }
+.detail-head { display: flex; align-items: center; gap: 9px; padding-right: 34px; }
+.detail-ico { width: 46px; height: 46px; flex: none; border-radius: 13px; border: 1.6px solid var(--ink); display: grid; place-items: center; background: var(--paper); }
+.detail-ico .ico { width: 32px; height: 32px; }
+.detail-title { min-width: 0; flex: 1; }
+.detail-title h2 { margin: 0; font-size: 17px; line-height: 1.2; overflow-wrap: anywhere; }
+.detail-title small { display: block; margin-top: 1px; font-size: 11px; color: var(--soft); font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.detail-q { display: inline-block; margin-top: 3px; font-size: 10px; font-weight: 800; padding: 1px 7px; border-radius: 999px; border: 1.4px solid currentColor; background: rgba(251,250,245,.8); }
+.detail-rows { margin-top: 9px; display: flex; flex-direction: column; gap: 4px; }
+.d-row { display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 6px; align-items: start; padding: 4px 7px; border-radius: 8px; background: rgba(32,36,42,.045); }
+.d-k { font-size: 10.5px; font-weight: 800; color: var(--soft); line-height: 1.45; }
+.d-v { font-size: 11.5px; font-weight: 700; line-height: 1.45; min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
+.d-section { margin-top: 8px; }
+.d-section-title { font-size: 10.5px; font-weight: 800; color: var(--soft); letter-spacing: .04em; margin: 0 0 3px 2px; }
+.d-line { font-size: 11px; line-height: 1.45; padding: 3px 7px; margin-bottom: 3px; border-left: 3px solid var(--line); background: rgba(251,250,245,.6); overflow-wrap: anywhere; word-break: break-word; }
+.d-source { margin-top: 9px; padding-top: 6px; border-top: 1px dashed var(--line); font-size: 10.5px; color: var(--soft); line-height: 1.45; overflow-wrap: anywhere; }
+
+.good-chip { display: inline-flex; align-items: center; gap: 2px; padding: 0 5px; margin: 1px 3px 1px 0; border-radius: 999px; border: 1.2px solid var(--line); background: var(--paper); font-size: 10px; font-weight: 800; white-space: nowrap; }
+.good-chip .ico { width: 12px; height: 12px; }
+.plot-stock { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+
+@media (max-width: 360px) {
+  .detail-modal { padding: 6px; }
+  .detail-card { padding: 10px 9px 10px; border-radius: 15px; box-shadow: 4px 4px 0 var(--ink); }
+  .detail-ico { width: 38px; height: 38px; }
+  .detail-ico .ico { width: 26px; height: 26px; }
+  .detail-title h2 { font-size: 15px; }
+  .d-row { grid-template-columns: 64px minmax(0, 1fr); gap: 4px; padding: 3px 5px; }
+  .d-k { font-size: 10px; }
+  .d-v { font-size: 11px; }
+}
+@media (orientation: landscape) {
+  .detail-card { padding: 10px 12px; }
+  .detail-ico { width: 40px; height: 40px; }
+  .detail-ico .ico { width: 28px; height: 28px; }
+}
 </style>
 </head>
 <body>
@@ -435,7 +479,7 @@ kbd { border: 1.5px solid var(--ink); border-radius: 6px; padding: 1px 6px; font
       <div id="chips" class="chips" aria-label="资源"></div>
       <div class="hud-right">
         <span id="clock" class="clock">第 1 天 · 清晨</span>
-        <span id="rep" class="rep-pill">声望 0 · 等级 1</span>
+        <span id="rep" class="rep-pill detail-tap" data-detail="rep" data-detail-tap="1">声望 0 · 等级 1</span>
         <button id="btn-sound" class="chip-btn sound-btn" type="button" aria-label="静音" aria-pressed="false" title="静音">🔊</button>
         <button id="btn-speed" class="chip-btn" type="button">1x</button>
         <button id="btn-pause" class="chip-btn" type="button">⏸ 暂停</button>
@@ -443,7 +487,7 @@ kbd { border: 1.5px solid var(--ink); border-radius: 6px; padding: 1px 6px; font
       </div>
     </header>
     <div id="goal" class="goal" aria-live="polite"></div>
-    <div id="milestone" class="milestone" aria-live="polite"></div>
+    <div id="milestone" class="milestone detail-tap" aria-live="polite" data-detail="milestone" data-detail-tap="1"></div>
     <div id="ticker" class="ticker" aria-live="polite"></div>
     <div id="toast" class="toast" role="status"></div>
   </div>
@@ -455,7 +499,7 @@ kbd { border: 1.5px solid var(--ink); border-radius: 6px; padding: 1px 6px; font
   </section>
 
   <section id="event-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="event-title" hidden>
-    <div class="card event-card">
+    <div class="card event-card" data-detail="event" data-detail-tap="1">
       <p class="eyebrow">小镇事件 · 二选一</p>
       <div id="event-icon" class="event-icon" aria-hidden="true"></div>
       <h2 id="event-title">事件</h2>
@@ -466,7 +510,7 @@ kbd { border: 1.5px solid var(--ink); border-radius: 6px; padding: 1px 6px; font
 
   <section id="intro" class="modal" aria-labelledby="intro-title">
     <div class="card">
-      <p class="eyebrow">西幻小镇经营 · v1.2.0 · 横屏优先</p>
+      <p class="eyebrow">西幻小镇经营 · v1.2.1 · 横屏优先</p>
       <h1 id="intro-title">边陲镇长</h1>
       <p class="sub">曾经的冒险者，如今卸甲回镇当镇长。招募带着各自性格、专长与心愿的冒险者，派他们去风格迥异的地域探险，把小镇从边陲聚落经营成声名远播的领地。</p>
       <ul class="intro-list">
@@ -474,8 +518,16 @@ kbd { border: 1.5px solid var(--ink); border-radius: 6px; padding: 1px 6px; font
         <li><b>探索与心愿</b>：低语森林→铁脊矿洞→迷雾沼泽→银月遗迹→龙息火山（首领炎鳞巨龙）→无尽层；满足心愿、专长匹配、性格与战利品品质都会影响收获。</li>
         <li><b>小镇与里程碑</b>：7 种建筑与相邻套装、多样委托板、每 3 天来访商人、每日访客、每 5 天随机事件、声望里程碑（2 级开地块、3 级开酒馆）。</li>
         <li><b>长线收集</b>：18 件不同造型的藏品（普通/精良/稀有品质）、19 项成就、每日目标与连续 7 天本周大奖，进度自动存档。</li>
+        <li><b>详情卡</b>：英雄/资源/商品/建筑/藏品/成就/地域与敌人/商人/访客/事件/目标/天赋/里程碑图标均可长按约 450ms、点击或右键查看详情；点空白、× 或 Esc 关闭。</li>
       </ul>
       <button id="btn-start" class="primary" type="button">开始经营 <kbd>Enter</kbd></button>
+    </div>
+  </section>
+
+  <section id="detail-modal" class="modal detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-title" hidden>
+    <div id="detail-card" class="detail-card">
+      <button type="button" id="detail-close" class="detail-close" data-detail-close aria-label="关闭详情" title="关闭（Esc）">×</button>
+      <div id="detail-body" class="detail-body"></div>
     </div>
   </section>
 </main>
@@ -489,7 +541,7 @@ kbd { border: 1.5px solid var(--ink); border-radius: 6px; padding: 1px 6px; font
 // 耐玩系统：每日委托板、声望等级（影响稀有度权重）、招募保底、每 5 天二选一事件、存档、离线收益。
 // 只维护数值与状态；随机性全部来自 g.rng（同种子可复现）。
 
-const VERSION = '1.2.0';
+const VERSION = '1.2.1';
 const DAY_SECONDS = 9; // 一天的真实秒数（1x 速度）
 const ROSTER_LIMIT = 12;
 const RECRUIT_COST = 30;
@@ -2770,6 +2822,777 @@ function rollTreasure(g, regionIdx, hero) {
   return pick;
 }
 
+// ---------- src/details.js ----------
+// 边陲镇长 · 统一“长按 / 点击 / 右键查看详情”数据与交互状态机（v1.2.1）
+// 纯函数，可被 Node 测试直接导入：resolveDetail(g, key) 生成统一详情卡数据；
+// createPressState / pressBegin / pressMove / pressTick / pressEnd / pressCancel 为触屏长按状态机。
+
+
+const DETAIL_LONG_PRESS_MS = 450;
+const DETAIL_MOVE_TOLERANCE = 8;
+
+// ---------- 长按 / 点击交互状态机 ----------
+
+function createPressState() {
+  return {
+    active: false, fired: false, moved: false, tap: false,
+    x: 0, y: 0, startedAt: 0, at: 0, key: '', id: null, suppressClick: false,
+  };
+}
+
+function pressBegin(st, { x = 0, y = 0, t = 0, key = '', tap = false, id = null } = {}) {
+  st.active = true;
+  st.fired = false;
+  st.moved = false;
+  st.x = x;
+  st.y = y;
+  st.startedAt = t;
+  st.at = t;
+  st.tap = !!tap;
+  st.key = key;
+  st.id = id;
+  st.suppressClick = false;
+  return st;
+}
+
+function pressMove(st, x, y) {
+  if (!st.active) return 'idle';
+  if (Math.hypot(x - st.x, y - st.y) > DETAIL_MOVE_TOLERANCE) {
+    st.active = false;
+    st.moved = true;
+    return 'cancel';
+  }
+  return 'move';
+}
+
+function pressTick(st, t = 0) {
+  if (!st.active) return 'idle';
+  st.at = t;
+  if (t - st.startedAt >= DETAIL_LONG_PRESS_MS) {
+    st.active = false;
+    st.fired = true;
+    st.suppressClick = true;
+    return 'fire';
+  }
+  return 'wait';
+}
+
+function pressEnd(st, t = 0) {
+  st.at = t;
+  if (!st.active) {
+    if (st.fired) {
+      st.fired = false;
+      return 'long';
+    }
+    return st.moved ? 'cancelled' : 'idle';
+  }
+  st.active = false;
+  if (t - st.startedAt >= DETAIL_LONG_PRESS_MS) {
+    st.suppressClick = true;
+    return 'long';
+  }
+  if (st.tap) {
+    st.suppressClick = true;
+    return 'tap';
+  }
+  return 'short';
+}
+
+function pressCancel(st) {
+  if (!st.active) return 'idle';
+  st.active = false;
+  st.moved = true;
+  return 'cancel';
+}
+
+function detailSummary(d) {
+  if (!d) return '';
+  const rows = (d.rows || []).slice(0, 3).map((r) => `${r.label} ${r.value}`).join('；');
+  return `${d.title}${d.subtitle ? ' · ' + d.subtitle : ''}${rows ? '：' + rows : ''}`.slice(0, 160);
+}
+
+// ---------- 格式化辅助 ----------
+
+function rewardFmt(r) {
+  if (!r) return '—';
+  const parts = [];
+  if (r.gold) parts.push(`${r.gold} 金`);
+  if (r.crystal) parts.push(`${r.crystal} 魔晶`);
+  if (r.books) parts.push(`${r.books} 天赋书`);
+  if (r.talent) parts.push('天赋 +1');
+  if (r.rep) parts.push(`声望 +${r.rep}`);
+  if (r.hero) parts.push('1 名新冒险者');
+  if (r.treasure) parts.push('1 件藏品');
+  return parts.length ? parts.join(' + ') : '—';
+}
+
+function costFmt(cost) {
+  if (!cost) return '—';
+  const parts = [];
+  if (cost.gold) parts.push(`${cost.gold} 金`);
+  for (const k of ['wood', 'ore', 'herb', 'crystal']) if (cost[k]) parts.push(`${RES_NAMES[k]} ${cost[k]}`);
+  return parts.join(' + ') || '免费';
+}
+
+function needFmt(need) {
+  if (!need) return '无';
+  const parts = [];
+  for (const [k, v] of Object.entries(need)) {
+    if (k === 'gold') parts.push(`${v} 金`);
+    else if (k === 'buildings') parts.push(`已建 ≥${v} 座建筑（不含市政厅）`);
+    else if (k in GOODS) parts.push(`${v} ${GOODS[k].name}`);
+    else if (k in RES_NAMES) parts.push(`${v} ${RES_NAMES[k]}`);
+    else parts.push(`${k} ${v}`);
+  }
+  return parts.join(' + ') || '无';
+}
+
+function itemText(type, value) {
+  if (type === 'slot') return `建筑地块 +${value}`;
+  if (type === 'roster') return `名册上限 +${value}`;
+  if (type === 'unlockTavern') return '解锁酒馆与蜂蜜酒';
+  if (type === 'offline') return `离线收益上限 +${value} 天`;
+  if (type === 'prodPct') return `采集产出永久 +${value}%`;
+  if (type === 'salePct') return `商铺售价永久 +${value}%`;
+  if (type === 'lootPct') return `探索产出永久 +${value}%`;
+  if (type === 'gold') return `${value} 金`;
+  if (type === 'crystal') return `${value} 魔晶`;
+  return `${type} ${value}`;
+}
+
+// ---------- 英雄 6 项派生属性 ----------
+
+const HERO_ATTR_BASE = {
+  warrior: { atk: 5, def: 5, mag: 1, agi: 2, luk: 2, wil: 4 },
+  berserker: { atk: 6, def: 3, mag: 0, agi: 4, luk: 2, wil: 3 },
+  priest: { atk: 2, def: 3, mag: 5, agi: 2, luk: 3, wil: 5 },
+  mage: { atk: 1, def: 1, mag: 6, agi: 2, luk: 3, wil: 4 },
+  ranger: { atk: 4, def: 2, mag: 1, agi: 6, luk: 4, wil: 2 },
+};
+
+const HERO_ATTR_NAMES = [
+  ['attack', '攻击'], ['defense', '防御'], ['magic', '魔力'],
+  ['agility', '敏捷'], ['luck', '幸运'], ['will', '意志'],
+];
+
+// 6 项属性由 职业 / 稀有度 / 等级 / 阶位 / 天赋 / 誓约 / 特质 确定性派生（无随机，可复现）
+function heroAttributes(h) {
+  if (!h) return { attack: 0, defense: 0, magic: 0, agility: 0, luck: 0, will: 0 };
+  const c = HERO_ATTR_BASE[h.cls] || HERO_ATTR_BASE.warrior;
+  const stars = (RARITIES[h.rarity] || RARITIES[1]).stars;
+  const lv = h.level || 1;
+  const st = h.stage || 0;
+  const tal = h.talent || 0;
+  const bond = h.bond ? 1 : 0;
+  const core = 6 + stars * 3 + lv * 2 + st * 6 + tal * 2 + bond * 3;
+  return {
+    attack: core + c.atk * 2 + (h.trait === 'brave' || h.trait === 'tough' ? 2 : 0),
+    defense: core + c.def * 2 + st * 2 + (h.trait === 'cautious' ? 2 : 0),
+    magic: 4 + stars * 2 + lv * 2 + st * 4 + c.mag * 2 + tal,
+    agility: 5 + stars * 2 + lv + st * 3 + c.agi * 2 + (h.trait === 'lone' ? 2 : 0),
+    luck: 4 + stars * 2 + lv + c.luk * 2 + (h.trait === 'lucky' ? 4 : 0),
+    will: 5 + stars * 2 + lv * 2 + st * 4 + tal + c.wil * 2 + (h.trait === 'tough' ? 3 : 0),
+  };
+}
+
+// ---------- 资源 / 商品 ----------
+
+const RES_META = {
+  gold: {
+    name: '金币', icon: 'res_gold',
+    source: '商铺售卖商品、委托板奖励、每日访客与随机事件、里程碑奖励、探索见闻与勤奋特质',
+    use: '招募冒险者、英雄升级/进阶、建造与升级建筑、资助金币心愿、访客与商人交易',
+  },
+  wood: {
+    name: '木材', icon: 'res_wood',
+    source: '伐木场每日产出（4×等级，受采集加成）、低语森林/铁脊矿洞等秘境掉落、地域见闻',
+    use: '建造与升级建筑；铁匠铺、炼金坊、酒馆每日加工消耗；上缴材料委托；来访商人交换',
+  },
+  ore: {
+    name: '矿石', icon: 'res_ore',
+    source: '矿场每日产出（3×等级，受采集加成）、铁脊矿洞/龙息火山等秘境掉落、地域见闻',
+    use: '建造与升级建筑；铁匠铺每日锻造消耗；上缴材料委托；来访商人交换',
+  },
+  herb: {
+    name: '草药', icon: 'res_herb',
+    source: '药圃每日产出（3×等级，受采集加成）、迷雾沼泽/低语森林等秘境掉落、贪吃特质、地域见闻',
+    use: '建造与升级建筑；炼金坊与酒馆每日加工消耗；上缴材料委托；访客/商人买卖',
+  },
+  crystal: {
+    name: '魔晶', icon: 'res_crystal',
+    source: '铁脊矿洞及以上秘境掉落、探索解锁新地域奖励、里程碑奖励、成就/每日目标/访客、商人兑换',
+    use: '英雄进阶（1–4 阶消耗 1/2/3/4 魔晶）、来访商人交换天赋书/藏品/声望',
+  },
+  books: {
+    name: '天赋书', icon: 'res_book',
+    source: '来访商人交换（45 金 / 商品 / 4 魔晶）、击败龙息火山首领「炎鳞巨龙」、个人任务链、本周目标大奖、吟游诗人事件',
+    use: '在冒险者页对空闲英雄使用：天赋 +1（战力 +2）；拥有天赋书时英雄卡会出现「用天赋书」按钮',
+  },
+};
+
+const GOOD_META = {
+  weapon: {
+    icon: 'goods_weapon',
+    source: '铁匠铺每日消耗 1 木 + 2 矿锻造 1×等级 件（矿冶套装再 +1）；开局自带 1 件',
+    use: '商铺每日自动售出、上缴商品委托、英雄物品心愿、每日访客「军需官 罗兰」收购、商人报价',
+  },
+  elixir: {
+    icon: 'goods_elixir',
+    source: '炼金坊每日消耗 1 木 + 2 草炼制 1×等级 瓶（药剂套装再 +1）；开局自带 1 瓶',
+    use: '商铺每日自动售出、上缴商品委托、英雄物品心愿、每日访客「行商 阿德」收购、商人报价',
+  },
+  mead: {
+    icon: 'goods_mead',
+    source: '酒馆（声望 Lv.3「酒馆执照」解锁）每日消耗 1 木 + 2 草酿造 1×等级 桶，并营收 4×等级 金',
+    use: '商铺每日自动售出、上缴商品委托、英雄物品心愿、酒馆夜宴事件、商人报价',
+  },
+};
+
+function resDetail(g, key) {
+  const m = RES_META[key];
+  if (!m) return null;
+  const rows = [];
+  if (key === 'gold') {
+    rows.push({ label: '当前数量', value: `${g.gold} 金` });
+    rows.push({ label: '最近日收入', value: `${g.lastIncome || 0} 金` });
+  } else if (key === 'books') {
+    rows.push({ label: '当前数量', value: `${g.books || 0} 本` });
+  } else {
+    rows.push({ label: '当前数量', value: `${g.res[key] || 0} ${m.name}` });
+  }
+  rows.push({ label: '来源', value: m.source });
+  rows.push({ label: '用途', value: m.use });
+  if (key === 'books') rows.push({ label: '使用方式', value: '冒险者页 → 空闲英雄卡片 →「用天赋书」（天赋 +1，战力 +2）' });
+  return { kind: 'resource', title: m.name, subtitle: key === 'gold' ? 'HUD 资源' : key === 'books' ? '消耗道具' : '资源', icon: m.icon, rows, lines: [] };
+}
+
+function goodDetail(g, key) {
+  const def = GOODS[key];
+  const m = GOOD_META[key];
+  if (!def || !m) return null;
+  const have = (g.goods && g.goods[key]) || 0;
+  const price = marketPrice(g, key);
+  const saleBonus = treasureBonus(g, 'sale');
+  const real = Math.floor(price * (1 + saleBonus));
+  const mk = g.buildings.find((b) => b.id === 'market');
+  const rows = [
+    { label: '当前数量', value: `${have} ${key === 'weapon' ? '件' : key === 'elixir' ? '瓶' : '桶'}` },
+    { label: '当前售价', value: `${price} 金（${mk ? `商铺 Lv.${mk.level}` : '基础价'}；2 级商铺售价 +20%）` },
+    { label: '实际售出价', value: `${real} 金（含藏品/里程碑/羁绊售价加成 +${Math.round(saleBonus * 100)}%）` },
+    { label: '来源', value: m.source },
+    { label: '用途', value: m.use },
+  ];
+  return { kind: 'good', title: def.name, subtitle: '商品 / 库存', icon: m.icon, rows, lines: [] };
+}
+
+// ---------- 建筑 ----------
+
+function buildingFormula(id, level = 1) {
+  const lv = Math.max(1, level);
+  if (id === 'lumber') return `每日产出 ${4 * lv} 木材（4×等级，受采集加成）`;
+  if (id === 'mine') return `每日产出 ${3 * lv} 矿石（3×等级，受采集加成）`;
+  if (id === 'herb') return `每日产出 ${3 * lv} 草药（3×等级，受采集加成）`;
+  if (id === 'smith') return `每日每轮消耗 1 木材 + 2 矿石 → 锻造 ${lv} 件武器（套装 +1 轮）`;
+  if (id === 'alchemy') return `每日每轮消耗 1 木材 + 2 草药 → 炼制 ${lv} 瓶药剂（套装 +1 轮）`;
+  if (id === 'market') return `每日最多售出 ${2 * lv} 件货物（套装 +1 件）；${lv >= 2 ? '售价 +20%' : '1 级为基础售价'}`;
+  if (id === 'tavern') return `每日消耗 1 木 + 2 草 → 酿造 ${lv} 桶蜂蜜酒，并营收 ${4 * lv} 金`;
+  if (id === 'hall') return '小镇管理中心：解锁地块、发布委托、接待访客与商人（不可升级/拆除）';
+  return '—';
+}
+
+function buildingDetail(g, id, arg) {
+  if (id === 'hall') {
+    return {
+      kind: 'building', title: '市政厅', subtitle: '小镇核心建筑', icon: 'building_hall',
+      rows: [
+        { label: '等级', value: 'Lv.1（核心建筑）' },
+        { label: '作用', value: buildingFormula('hall', 1) },
+        { label: '所在地块', value: '地块 0（固定）' },
+      ],
+      lines: ['市政厅不可升级或拆除；声望等级提升会扩建更多可建地块。'],
+    };
+  }
+  const def = BUILDINGS[id];
+  if (!def) return null;
+  let slot = null;
+  let built = null;
+  if (arg && arg !== 'new') {
+    slot = Number(arg);
+    built = g.buildings.find((b) => b.slot === slot && b.id === id) || null;
+  }
+  if (!built) built = g.buildings.find((b) => b.id === id) || null;
+  const level = built ? built.level : 1;
+  const sets = BUILDING_SETS.filter((s) => s.pair.includes(id));
+  const active = activeSets(g);
+  const setLines = sets.map((s) => {
+    const on = active.some((x) => x.id === s.id);
+    return `${s.name}（${s.pair.map((p) => BUILDINGS[p].name).join(' + ')}）：${s.desc}【当前${on ? '已激活' : '未激活'}】`;
+  });
+  const rows = [
+    { label: '等级', value: built ? `Lv.${built.level}/${def.maxLevel}（地块 ${built.slot}）` : '尚未建造（按 Lv.1 显示）' },
+    { label: '产出/消耗', value: buildingFormula(id, level) },
+    { label: '升级效果', value: built && built.level >= def.maxLevel ? `已满级（Lv.${def.maxLevel}：${buildingFormula(id, def.maxLevel)}）` : def.maxLevel > 1 ? `Lv.${Math.min(2, def.maxLevel)}：${buildingFormula(id, Math.min(2, def.maxLevel))}` : '已满级' },
+    { label: '造价', value: costFmt(def.cost) },
+    { label: '升级造价', value: costFmt(def.up) },
+    { label: '相邻套装', value: setLines.length ? setLines.join('；') : '无套装联动' },
+  ];
+  if (id === 'tavern') rows.push({ label: '解锁条件', value: '声望等级 Lv.3 里程碑「酒馆执照」解锁（同时解锁新商品蜂蜜酒、名册 +2）' });
+  if (id === 'market') {
+    rows.push({ label: '商品售价', value: ['weapon', 'elixir', 'mead'].map((k) => `${GOODS[k].name} ${marketPrice(g, k)} 金`).join(' / ') });
+    rows.push({ label: '库存', value: `武器 ${g.goods.weapon || 0} · 药剂 ${g.goods.elixir || 0} · 蜂蜜酒 ${g.goods.mead || 0}` });
+  }
+  return {
+    kind: 'building', title: def.name, subtitle: slot != null || built ? `小镇建筑${built ? ' · Lv.' + built.level : ' · 未建造'}` : '可建造建筑',
+    icon: 'building_' + id,
+    rows,
+    lines: [def.desc],
+  };
+}
+
+function plotDetail(g, slot) {
+  const n = Number(slot);
+  const b = g.buildings.find((x) => x.slot === n);
+  if (b) return buildingDetail(g, b.id, String(n));
+  const options = BUILD_IDS.map((t) => `${BUILDINGS[t].name}（${costFmt(BUILDINGS[t].cost)}）`);
+  return {
+    kind: 'plot', title: `空地 · 地块 ${n}`, subtitle: '可建造地块', icon: 'ms_slot',
+    rows: [
+      { label: '地块编号', value: `${n}（共 ${g.slots - 1} 块可建地，已用 ${g.buildings.filter((x) => x.id !== 'hall').length} 块）` },
+      { label: '可建建筑', value: options.join('、') },
+      { label: '提示', value: '相邻地块建造矿场+铁匠铺、药圃+炼金坊、商铺+酒馆可激活套装额外产出' },
+    ],
+    lines: ['点击下方建筑按钮直接建造；长按/右键建筑按钮可先查看详情。'],
+  };
+}
+
+function setDetail(g, id) {
+  const s = BUILDING_SETS.find((x) => x.id === id);
+  if (!s) return null;
+  const on = activeSets(g).some((x) => x.id === id);
+  return {
+    kind: 'set', title: s.name, subtitle: '相邻建筑套装', icon: 'building_' + (s.id === 'forge' ? 'smith' : s.id === 'garden' ? 'alchemy' : 'tavern'),
+    rows: [
+      { label: '配对建筑', value: s.pair.map((p) => BUILDINGS[p].name).join(' + ') },
+      { label: '套装效果', value: s.desc },
+      { label: '激活条件', value: '两座建筑位于相邻地块（地块编号之差的绝对值 = 1）' },
+      { label: '当前状态', value: on ? '已激活' : '未激活' },
+    ],
+    lines: [],
+  };
+}
+
+// ---------- 英雄 / 图鉴 ----------
+
+function heroDetail(g, heroId) {
+  const h = g.heroes.find((x) => x.id === Number(heroId));
+  if (!h) return null;
+  const cls = CLASSES[h.cls];
+  const rar = RARITIES[h.rarity];
+  const trait = heroTrait(h);
+  const spec = heroSpec(h);
+  const ws = wishStatus(g, h);
+  const quests = heroQuests(g, h);
+  const attrs = heroAttributes(h);
+  const away = h.state === 'away';
+  const region = away ? regionDef(h.regionId).name : '';
+  const adv = canAdvance(g, h);
+  const rows = [
+    { label: '名字', value: h.name },
+    { label: '稀有度/职业', value: `${rar.name} ${'★'.repeat(rar.stars)} · ${cls.name}（${cls.desc}）` },
+    { label: '等级/阶位', value: `Lv.${h.level}/${levelCap(h)} · ${h.stage + 1} 阶${h.stage >= MAX_STAGE ? '（已满阶）' : ''}` },
+    { label: '战力', value: `${heroPower(h)}（星级×6 + 等级×2 + 阶位×9 + 天赋×2 + 誓约 +4）` },
+    { label: '性格特质', value: `${trait.name}：${trait.desc}` },
+    { label: '擅长地域', value: `${spec.name}：${spec.desc}` },
+    { label: '心愿', value: h.wish ? `${h.wish.text}（${ws.reason}${h.wish.reward ? ` · 奖励 ${rewardFmt(h.wish.reward)}` : ''}）` : '—' },
+    { label: '个人任务', value: quests.map((q) => `${q.name} ${q.claimed ? '已领取' : q.done ? '可领取' : `${q.value}/${q.need}`}`).join('；') },
+    { label: '当前状态', value: away ? `探索「${region}」中，第 ${h.returnDay} 天清晨归来` : '小镇待命（空闲，可升级/进阶/派遣/研读天赋书）' },
+    { label: '所在', value: away ? `秘境 · ${region}（第 ${h.regionId + 1} 层）` : '边陲小镇' },
+    { label: '天赋/誓约', value: `天赋 ×${h.talent || 0}（每点 +2 战力）· ${h.bond ? '专属誓约已觉醒（战力 +4）' : '誓约未觉醒（完成全部 3 个个人任务后 +4 战力）'}` },
+    { label: '累计成功探索', value: `${h.explores || 0} 次` },
+    { label: '培养提示', value: `升级消耗 ${levelCost(h)} 金；${h.stage >= MAX_STAGE ? '已达最高阶' : `进阶需 ${STAGE_COST[h.stage].gold} 金 + ${STAGE_COST[h.stage].crystal} 魔晶（${adv.ok ? '当前可进阶' : adv.reason}）`}` },
+  ];
+  return {
+    kind: 'hero', title: h.name,
+    subtitle: `${rar.name} · ${cls.name}`,
+    icon: 'cls_' + h.cls, iconColor: rar.color,
+    quality: { name: `${rar.name} ${rar.stars}★`, color: rar.color },
+    rows,
+    sections: [{
+      title: '6 项属性（由职业/稀有度/等级/阶位/天赋/特质派生）',
+      rows: HERO_ATTR_NAMES.map(([k, name]) => ({ label: name, value: `${attrs[k]}` })),
+    }],
+    source: '冒险者名册卡头像 / 场景中的小人 / 图鉴条目均可长按或右键查看；点空白、× 或 Esc 关闭。',
+  };
+}
+
+function codexDetail(g, rawKey) {
+  let key = rawKey;
+  try { key = decodeURIComponent(rawKey); } catch { /* keep */ }
+  const parts = key.split('|');
+  if (parts.length < 3) return null;
+  const name = parts[0] || '';
+  const cls = CLASSES[parts[1]];
+  const rar = RARITIES[Number(parts[2])];
+  if (!name || !cls || !rar) return null;
+  const meta = (g.codexMeta || {})[key] || {};
+  const trait = TRAITS.find((t) => t.id === meta.trait);
+  const spec = SPECIALTIES.find((s) => s.id === meta.spec);
+  const rows = [
+    { label: '名字', value: name },
+    { label: '稀有度/职业', value: `${rar ? `${rar.name} ${'★'.repeat(rar.stars)}` : '未知稀有度'} · ${cls ? cls.name : '未知职业'}` },
+    { label: '职业特性', value: cls ? cls.desc : '—' },
+    { label: '性格特质', value: trait ? `${trait.name}：${trait.desc}` : '未知特质' },
+    { label: '擅长地域', value: spec ? `${spec.name}：${spec.desc}` : '未知专长' },
+    { label: '收录进度', value: `已收录 ${g.codex.length} 条 · 当前招募费 ${recruitCost(g)} 金（图鉴每 4 条 -1 金）` },
+  ];
+  const owned = g.heroes.find((h) => h.name === name && h.cls === parts[1] && h.rarity === Number(parts[2]));
+  if (owned) rows.push({ label: '名册状态', value: `名册中（Lv.${owned.level} · 战力 ${heroPower(owned)}）` });
+  return {
+    kind: 'codex', title: name, subtitle: '冒险者图鉴条目',
+    icon: cls ? 'cls_' + parts[1] : 'res_rep', iconColor: rar ? rar.color : '',
+    quality: rar ? { name: `${rar.name} ${rar.stars}★`, color: rar.color } : null,
+    rows,
+    source: '招募到新的「名字|职业|稀有度」组合时自动收录，不随英雄离开或重开而丢失。',
+  };
+}
+
+// ---------- 收藏：藏品 / 成就 ----------
+
+function treasureDetail(g, id) {
+  const it = TREASURES.find((x) => x.id === id);
+  if (!it) return null;
+  const owned = (g.treasures || []).includes(id);
+  const q = qualityDef((g.treasureQual || {})[id]);
+  const mult = owned ? qualityMult(q.id) : 1;
+  const val = Math.round(it.effect.value * mult * 100) / 100;
+  let eff = '';
+  if (it.effect.type === 'prod') eff = `采集产出 +${val}%`;
+  else if (it.effect.type === 'sale') eff = `商铺售价 +${val}%`;
+  else if (it.effect.type === 'loot') eff = `探索产出 +${val}%`;
+  else if (it.effect.type === 'recruit') eff = `招募费用 -${val} 金`;
+  else if (it.effect.type === 'offline') eff = `离线收益上限 +${val} 天`;
+  const rows = [
+    { label: '品质', value: owned ? q.name : '尚未获得' },
+    { label: '效果数值', value: owned ? eff : `${it.desc}（获得后按品质放大：普通×1.0 / 精良×1.12 / 稀有×1.25）` },
+    { label: '阶位', value: `${it.tier} 阶藏品` },
+    { label: '收录状态', value: owned ? `已收录（${(g.treasures || []).length}/${TREASURES.length}）` : `未收录（${(g.treasures || []).length}/${TREASURES.length}）` },
+    { label: '来源', value: '成功探索秘境概率掉落（地域越深越易掉高阶）；来访商人交换；击败龙息火山首领「炎鳞巨龙」；遗迹地图事件' },
+  ];
+  return {
+    kind: 'treasure', title: owned ? it.name : '？？？', subtitle: owned ? `藏品 · ${it.tier} 阶` : `未收录藏品 · ${it.tier} 阶`,
+    icon: 'treasure_' + it.id, iconColor: owned ? '' : '#9aa3ad',
+    quality: owned ? { name: q.name, color: q.color } : { name: '未获得', color: '#9aa3ad' },
+    rows,
+    source: '藏品效果永久叠加；已集齐全部藏品后探索掉落与商人藏品报价会折算为魔晶。',
+  };
+}
+
+function achievementDetail(g, id) {
+  const a = ACHIEVEMENTS.find((x) => x.id === id);
+  if (!a) return null;
+  const done = (g.achievements || []).includes(id);
+  return {
+    kind: 'achievement', title: a.name, subtitle: '成就',
+    icon: 'ach_' + a.id,
+    quality: { name: done ? '已达成' : '未达成', color: done ? '#2f9e5b' : '#7d8794' },
+    rows: [
+      { label: '状态', value: done ? '已达成（奖励已发放）' : '未达成' },
+      { label: '达成条件', value: a.desc },
+      { label: '奖励', value: rewardFmt(a.reward) },
+      { label: '进度', value: `${(g.achievements || []).length}/${ACHIEVEMENTS.length} 项成就已达成` },
+    ],
+    source: '满足条件后自动达成并发放奖励（仅发一次），同时写入日志与存档。',
+  };
+}
+
+// ---------- 地域 / 敌人 / 首领 ----------
+
+const DETAIL_ENEMY_ICON = { grove: 'enemy_wolf', ridge: 'enemy_golem', valley: 'enemy_serpent', ruins: 'enemy_wraith', abyss: 'enemy_dragon' };
+
+function regionDetail(g, idx) {
+  const i = Math.max(0, Number(idx) || 0);
+  const def = regionDef(i);
+  const theme = regionTheme(i);
+  const st = g.regions[i] || { unlocked: false, clears: 0, bossDefeated: false };
+  const loot = Object.entries(def.loot).map(([k, [lo, hi]]) => `${RES_NAMES[k]} ${lo}-${hi}`).join(' / ');
+  const specs = SPECIALTIES.filter((s) => s.keys.includes(theme.key));
+  const evs = (def.far ? REGION_EVENTS.far : (REGION_EVENTS[def.id] || REGION_EVENTS.far)).map((e) => `${e.name}（${e.text}）`).join('；');
+  const rows = [
+    { label: '解锁状态', value: st.unlocked ? '已解锁' : '未解锁（通关上一区域后开启）' },
+    { label: '推荐战力', value: `${def.req} · 耗时 ${def.days} 天` },
+    { label: '探索进度', value: `${Math.min(st.clears, def.clearNeed)}/${def.clearNeed}${st.bossDefeated ? '（首领已击败）' : ''}` },
+    { label: '敌人/首领', value: def.boss ? `首领 ${def.boss.name}（成功探索 ${def.clearNeed} 次后迎战）` : `常见敌人：${theme.enemy}` },
+    { label: '掉落产出', value: loot },
+    { label: '匹配专长', value: specs.map((s) => `${s.name}（产出 +12%）`).join(' / ') },
+    { label: '地域主题', value: `${theme.name} · 主色 ${theme.color}${def.far ? ` · 无尽第 ${i + 1} 层` : ''}` },
+    { label: '随机见闻', value: evs },
+  ];
+  return {
+    kind: 'region', title: def.name, subtitle: def.far ? `秘境地域 · 无尽第 ${i + 1} 层` : '秘境地域',
+    icon: def.far ? 'region_far' : 'region_' + theme.key, iconColor: theme.color,
+    rows, source: def.desc, lines: [],
+  };
+}
+
+function enemyDetail(g, idx) {
+  const i = Math.max(0, Number(idx) || 0);
+  const def = regionDef(i);
+  const theme = regionTheme(i);
+  const boss = def.boss;
+  const enemyName = boss ? boss.name : theme.enemy;
+  const iconId = boss ? 'enemy_dragon' : (DETAIL_ENEMY_ICON[theme.key] || 'enemy_far');
+  const st = g.regions[i] || { unlocked: false, clears: 0, bossDefeated: false };
+  const rows = [
+    { label: '所在地域', value: def.name },
+    { label: '类型', value: boss ? '地域首领' : '常见敌人' },
+    { label: '强度/门槛', value: boss ? `推荐战力 ${def.req} · 需成功探索 ${def.clearNeed} 次后迎战（当前 ${Math.min(st.clears, def.clearNeed)}/${def.clearNeed}）` : `推荐战力 ${def.req}（成功判定门槛 ≥55%，坚韧特质 48%）` },
+    { label: '状态', value: boss ? (st.bossDefeated ? '已被击败，第 6 层及更深地域已解锁' : '尚未击败') : '威胁该地域探索队伍' },
+  ];
+  const lines = [];
+  if (boss) {
+    lines.push(boss.desc);
+    lines.push('击败奖励：80 金 + 8 魔晶 + 1 天赋书 + 1 件未收录藏品 + 声望 +6；解锁下一层并计入「屠龙勇者」成就。');
+  } else {
+    lines.push(`出没于「${def.name}」：${def.desc}`);
+    lines.push('派出战力达到推荐值的冒险者更稳妥；专长匹配与性格特质会提高产出。');
+  }
+  return {
+    kind: 'enemy', title: enemyName, subtitle: boss ? '首领' : '敌人', icon: iconId, iconColor: theme.color,
+    quality: boss ? { name: '首领', color: '#d9382a' } : null,
+    rows, lines,
+  };
+}
+
+function eventDetail(g) {
+  const ev = g.pendingEvent;
+  if (ev) {
+    const rows = [
+      { label: '事件描述', value: ev.text },
+      ...ev.choices.map((ch, i) => ({ label: `选项 ${i + 1}`, value: `${ch.label}${ch.preview ? `（${ch.preview}）` : ''}` })),
+      { label: '触发规则', value: '每 5 天触发一次二选一；未选择前天数暂停推进' },
+    ];
+    return { kind: 'event', title: ev.title, subtitle: '小镇事件 · 二选一', icon: 'event_' + ev.kind, rows, lines: [] };
+  }
+  return {
+    kind: 'event', title: '小镇事件', subtitle: '每 5 天二选一', icon: 'event_caravan',
+    rows: [{ label: '触发规则', value: '每 5 天触发一次，当前无挂起事件' }],
+    sections: [{ title: '8 种事件题材', lines: EVENT_TEMPLATES.map((t) => `${t.title}：${t.text}`) }],
+    lines: [],
+  };
+}
+
+// ---------- 商人 / 访客 / 每日 / 每周 / 里程碑 / 天赋 ----------
+
+function offerDetail(g, uid) {
+  const m = g.merchant;
+  const o = m && m.offers && m.offers.find((x) => x.uid === uid);
+  if (!o) return merchantDetail(g);
+  const sold = merchantOfferSold(g, uid);
+  const can = merchantCanBuy(g, uid);
+  const kindName = { crystal: '魔晶', book: '天赋书', treasure: '藏品', gold: '金币', rep: '声望' }[o.kind] || '交换';
+  const rewardText = [];
+  if (o.reward) {
+    if (o.reward.crystal) rewardText.push(`${o.reward.crystal} 魔晶`);
+    if (o.reward.books) rewardText.push(`${o.reward.books} 天赋书`);
+    if (o.reward.gold) rewardText.push(`${o.reward.gold} 金`);
+    if (o.reward.rep) rewardText.push(`声望 +${o.reward.rep}`);
+    if (o.reward.treasure) rewardText.push('1 件未收录藏品（集齐折算 4 魔晶）');
+  }
+  return {
+    kind: 'offer', title: `商人报价 · ${kindName}`, subtitle: '来访商人',
+    icon: 'offer_' + o.kind,
+    rows: [
+      { label: '报价内容', value: o.label },
+      { label: '需要支付', value: needFmt(o.need) },
+      { label: '获得报酬', value: rewardText.join(' + ') || o.preview || '—' },
+      { label: '当前库存/资源', value: `金 ${g.gold} · 木 ${g.res.wood} · 矿 ${g.res.ore} · 草 ${g.res.herb} · 晶 ${g.res.crystal} · 武器 ${g.goods.weapon || 0} · 药剂 ${g.goods.elixir || 0}` },
+      { label: '状态', value: sold ? '已售出' : can ? '材料充足，可交换' : '材料不足' },
+    ],
+    lines: [],
+  };
+}
+
+function merchantDetail(g) {
+  const m = g.merchant;
+  const rows = [
+    { label: '驻留状态', value: m ? `在场（第 ${g.day} 天，限时 1 天）` : '当前不在镇上' },
+    { label: '到访规律', value: '每 3 天抵达一次，仅停留 1 天（下一天清晨离开）' },
+    { label: '累计交易', value: `${g.stats.merchantBuys || 0} 次` },
+  ];
+  const lines = m ? m.offers.map((o) => `${o.label} → ${o.preview}${merchantOfferSold(g, o.uid) ? '（已售出）' : ''}`) : ['商人下次到访时会带来 3 个确定性报价，约半数带藏品类报价。'];
+  return {
+    kind: 'merchant', title: '来访商人', subtitle: '限时 1 天 · 稀有交换', icon: 'merchant',
+    rows, lines, source: '用材料/金币/商品交换魔晶、天赋书、未收录藏品、金币或声望；售出不可重复。',
+  };
+}
+
+function visitorDetail(g) {
+  const v = g.visitor;
+  if (!v) {
+    return { kind: 'visitor', title: '今日访客', subtitle: '每日一位', icon: 'visitor_help', rows: [{ label: '状态', value: '今日暂无访客' }], lines: [] };
+  }
+  const st = visitorStatus(g);
+  return {
+    kind: 'visitor', title: `今日访客 · ${v.npc}`, subtitle: v.title, icon: v.icon,
+    quality: { name: v.done ? '已接待' : st.ok ? '可接待' : '条件不足', color: v.done ? '#2f9e5b' : st.ok ? '#1f74c8' : '#d9382a' },
+    rows: [
+      { label: '诉求', value: v.text },
+      { label: '条件', value: needFmt(v.need) },
+      { label: '报酬', value: v.preview },
+      { label: '当前状态', value: v.done ? '已接待（诉求完成）' : st.ok ? `可接待：${st.label}` : `暂不可接待：${st.reason}` },
+    ],
+    lines: [],
+  };
+}
+
+function dailyDetail(g) {
+  const d = g.daily;
+  if (!d) return { kind: 'daily', title: '每日目标', subtitle: '每日刷新', icon: 'daily_sun', rows: [{ label: '状态', value: '尚未生成' }], lines: [] };
+  const ready = dailyReady(g);
+  const tpl = DAILY_TEMPLATES.find((t) => t.id === d.tpl);
+  return {
+    kind: 'daily', title: `每日目标 · ${d.name}`, subtitle: '每日刷新 · 连续天数累计', icon: 'daily_sun',
+    quality: { name: d.claimed ? '已领取' : ready ? '可领取' : '进行中', color: d.claimed ? '#2f9e5b' : ready ? '#ee7d1f' : '#7d8794' },
+    rows: [
+      { label: '目标', value: d.name },
+      { label: '进度', value: `${d.prog}/${d.need}（${tpl ? tpl.name : '—'}）` },
+      { label: '奖励', value: rewardFmt(d.reward) },
+      { label: '连续天数', value: `连续 ${g.streak || 0} 天（连续达成可累计本周目标）` },
+      { label: '状态', value: d.claimed ? '已领取（明日刷新新目标）' : ready ? '可领取（点击「领取每日奖励」）' : '进行中' },
+      { label: '来源', value: '按本地日期每日刷新一种目标模板（委托/招募/探索/建造升级/升级英雄/派遣/售货），完成后在收藏页领取' },
+    ],
+    source: '按本地日期每日刷新一种目标模板（委托/招募/探索/建造升级/升级英雄/派遣/售货），完成后在收藏页领取。',
+  };
+}
+
+function weeklyDetail(g) {
+  const prog = weeklyProg(g);
+  const ready = weeklyReady(g);
+  const claimed = !!(g.weekly && g.weekly.claimed);
+  return {
+    kind: 'weekly', title: '本周目标', subtitle: `连续 ${WEEKLY_NEED} 天达成每日目标`, icon: 'weekly_gift',
+    quality: { name: claimed ? '本周已领' : ready ? '可领取' : '进行中', color: claimed ? '#2f9e5b' : ready ? '#be185d' : '#7d8794' },
+    rows: [
+      { label: '进度', value: `${prog}/${WEEKLY_NEED} 天` },
+      { label: '额外大奖', value: rewardFmt(WEEKLY_REWARD) },
+      { label: '状态', value: claimed ? '本周大奖已领取（下一周期重置）' : ready ? '可领取（点击「领取本周大奖」或一键领取）' : '进行中' },
+      { label: '来源', value: '连续 7 天达成每日目标并领取后累计；断签或领奖后开启新周期' },
+    ],
+    source: '每领取一次每日目标累计 1 天，连续 7 天即可领取大奖；断签或领奖后开启新周期。',
+  };
+}
+
+function talentDetail(g) {
+  const heroes = g.heroes || [];
+  const rows = [
+    { label: '天赋书存量', value: `${g.books || 0} 本` },
+    { label: '效果', value: '每使用 1 本天赋书，指定空闲英雄天赋 +1（战力 +2）' },
+    { label: '来源', value: RES_META.books.source },
+    { label: '使用方式', value: '冒险者页 → 空闲英雄卡 → 点「用天赋书（余 N）」' },
+    { label: '队伍天赋', value: heroes.length ? heroes.map((h) => `${h.name} ×${h.talent || 0}`).join('；') : '暂无冒险者' },
+  ];
+  return { kind: 'talent', title: '天赋', subtitle: '英雄成长 · 天赋书', icon: 'res_talent', rows, lines: [] };
+}
+
+function milestoneDetail(g) {
+  const rank = rankOf(g);
+  const nm = nextMilestone(g);
+  const titles = unlockedTitles(g);
+  const rows = [
+    { label: '当前等级', value: `${rank} 级${titles.length ? `「${titles[titles.length - 1]}」` : ''}` },
+    { label: '当前声望', value: `${g.reputation} 点（本级进度 ${g.reputation - (rank - 1) * 10}/10）` },
+    { label: '下一里程碑', value: `Lv.${nm.rank}${nm.title ? `「${nm.title}」` : ''}：${nm.desc}（还差 ${nm.remaining} 声望）` },
+    { label: '下一奖励条目', value: nm.items.map((it) => itemText(it.type, it.value)).join(' + ') },
+    { label: '已达成里程碑', value: `${g.milestones.length} 个：${g.milestones.length ? g.milestones.map((r) => `Lv.${r}`).join('、') : '暂无'}` },
+    { label: '已获称号', value: titles.length ? titles.join('、') : '暂无' },
+  ];
+  return {
+    kind: 'milestone', title: '小镇里程碑', subtitle: `当前 Lv.${rank}${titles.length ? `「${titles[titles.length - 1]}」` : ''}`, icon: 'milestone_medal',
+    rows,
+    sections: [{ title: '里程碑奖励表', lines: RANK_MILESTONES.map((m) => `Lv.${m.rank}「${m.title}」：${m.desc}`) }],
+    source: '声望每 10 点升 1 级并解锁奖励；未列出的等级获得通用奖励（12 金 + 1 魔晶）；旧档不回溯已过等级。',
+  };
+}
+
+function repDetail(g) {
+  const nm = nextMilestone(g);
+  const titles = unlockedTitles(g);
+  return {
+    kind: 'rep', title: '声望', subtitle: '小镇等级与招募稀有度', icon: 'res_rep',
+    rows: [
+      { label: '当前声望', value: `${g.reputation} 点` },
+      { label: '当前等级', value: `Lv.${rankOf(g)}` },
+      { label: '已获称号', value: titles.length ? titles.join('、') : '暂无' },
+      { label: '距下一级', value: `还差 ${nm.remaining} 声望 → Lv.${nm.rank}${nm.title ? `「${nm.title}」` : ''}` },
+      { label: '来源', value: '领取委托、探索解锁新地域、击败首领、每日/本周目标、成就、访客、事件与商人声望交换' },
+      { label: '用途', value: '每 10 点升 1 级：提高奇才/天骄招募权重，并解锁里程碑奖励（地块/名册/离线/永久加成/称号）' },
+    ],
+    lines: [],
+  };
+}
+
+function bondDetail(g, id) {
+  const b = BONDS.find((x) => x.id === id);
+  if (!b) return null;
+  const classes = new Set((g.heroes || []).map((h) => h.cls));
+  const active = b.need.every((c) => classes.has(c));
+  const rows = [
+    { label: '需要职业', value: b.need.map((c) => CLASSES[c].name).join(' + ') },
+    { label: '羁绊效果', value: b.desc },
+    { label: '当前状态', value: active ? '已激活（全队生效）' : '未激活（名册中缺少所需职业）' },
+  ];
+  return { kind: 'bond', title: b.name, subtitle: '职业羁绊', icon: 'bond', rows, lines: active ? [] : ['集齐所需职业后自动激活，永久生效。'] };
+}
+
+// ---------- 统一解析入口 ----------
+
+function resolveDetail(g, key) {
+  if (!g || !key) return null;
+  const str = String(key);
+  const idx = str.indexOf(':');
+  const type = idx < 0 ? str : str.slice(0, idx);
+  const arg = idx < 0 ? '' : str.slice(idx + 1);
+  let d = null;
+  if (type === 'res') d = resDetail(g, arg);
+  else if (type === 'good') d = goodDetail(g, arg);
+  else if (type === 'rep') d = repDetail(g);
+  else if (type === 'hero') d = heroDetail(g, arg);
+  else if (type === 'codex') d = codexDetail(g, arg);
+  else if (type === 'building') {
+    const [id, slot] = arg.split(':');
+    d = buildingDetail(g, id, slot || '');
+  } else if (type === 'plot') d = plotDetail(g, arg);
+  else if (type === 'set') d = setDetail(g, arg);
+  else if (type === 'treasure') d = treasureDetail(g, arg);
+  else if (type === 'achievement') d = achievementDetail(g, arg);
+  else if (type === 'region') d = regionDetail(g, arg);
+  else if (type === 'enemy') d = enemyDetail(g, arg);
+  else if (type === 'merchant') d = merchantDetail(g);
+  else if (type === 'offer') d = offerDetail(g, arg);
+  else if (type === 'visitor') d = visitorDetail(g);
+  else if (type === 'event') d = eventDetail(g);
+  else if (type === 'daily') d = dailyDetail(g);
+  else if (type === 'weekly') d = weeklyDetail(g);
+  else if (type === 'talent_book') d = resDetail(g, 'books');
+  else if (type === 'talent') d = talentDetail(g);
+  else if (type === 'milestone') d = milestoneDetail(g);
+  else if (type === 'bond') d = bondDetail(g, arg);
+  if (!d) return null;
+  return {
+    key: str,
+    kind: d.kind || type,
+    title: d.title || '',
+    subtitle: d.subtitle || '',
+    icon: d.icon || 'milestone_medal',
+    iconColor: d.iconColor || '',
+    quality: d.quality || null,
+    rows: Array.isArray(d.rows) ? d.rows : [],
+    sections: Array.isArray(d.sections) ? d.sections : [],
+    lines: Array.isArray(d.lines) ? d.lines : [],
+    source: d.source || '',
+  };
+}
+
 // ---------- src/icons.js ----------
 // 边陲镇长 · 程序化矢量图标与地域主题插画（零外部资源，全部内联 SVG）
 // 原则：建筑、职业、18 件藏品、19 项成就、地域/敌人、访客/商人/事件/每日/本周/里程碑
@@ -3408,6 +4231,41 @@ function draw(ctx, g, fx, W, H) {
   else ctx.fillRect(0, sceneH, W, H - sceneH);
 }
 
+// v1.2.1：场景点击/长按命中测试（英雄小人 > 市政厅 > 地块建筑/空地）
+function sceneHit(g, fx, W, H, px, py) {
+  if (!g) return null;
+  const L = layout(W, H);
+  if (px < 0 || py < 0 || px > L.W || py > L.sceneH) return null;
+  if (fx && fx.heroPos) {
+    for (const h of g.heroes) {
+      const p = fx.heroPos[h.id];
+      if (!p || p.hidden) continue;
+      if (Math.abs(px - p.x) <= 18 && py >= p.y - 38 && py <= p.y + 9) {
+        return { type: 'hero', id: h.id, key: `hero:${h.id}` };
+      }
+    }
+  }
+  const hall = g.buildings.find((b) => b.id === 'hall');
+  if (hall) {
+    const hx0 = L.hall.x - L.hall.w / 2;
+    const hx1 = L.hall.x + L.hall.w / 2;
+    const hy0 = L.hall.baseY - L.hall.h;
+    const hy1 = L.hall.baseY;
+    if (px >= hx0 && px <= hx1 && py >= hy0 && py <= hy1) {
+      return { type: 'building', id: 'hall', slot: 0, key: 'building:hall:0' };
+    }
+  }
+  for (let slot = 1; slot < g.slots; slot++) {
+    const r = plotRect(L, g, slot);
+    if (px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.baseY + 4) {
+      const b = g.buildings.find((x) => x.slot === slot);
+      if (b) return { type: 'building', id: b.id, slot, key: `building:${b.id}:${slot}` };
+      return { type: 'plot', slot, key: `plot:${slot}` };
+    }
+  }
+  return null;
+}
+
 // ---------- src/audio.js ----------
 // 边陲镇长 · WebAudio 合成音效（零外部音频资源）
 // 首次用户手势后创建/恢复 AudioContext；静音状态持久化到 localStorage；
@@ -3664,7 +4522,8 @@ function createSfx(opts) {
 
 // ---------- src/main.js ----------
 // 边陲镇长 · 页面胶水层：场景循环、HUD、经营面板（DOM）、事件弹窗、存档与离线收益
-// v1.2.0：里程碑、来访商人/每日访客、英雄性格/专长/心愿/任务链、酒馆与相邻套装、本周目标、一键领取、资源飘字
+// v1.2.1：统一长按(450ms)/点击/右键详情卡（英雄/资源/商品/建筑/藏品/成就/地域/敌人/商人/访客/事件/目标/天赋/里程碑）
+
 
 
 
@@ -3684,6 +4543,7 @@ const ui = {
   intro: el('intro'), btnStart: el('btn-start'),
   btnSound: el('btn-sound'), floats: el('floats'),
   eventModal: el('event-modal'), eventIcon: el('event-icon'), eventTitle: el('event-title'), eventText: el('event-text'), eventChoices: el('event-choices'),
+  detailModal: el('detail-modal'), detailCard: el('detail-card'), detailBody: el('detail-body'), detailClose: el('detail-close'),
 };
 
 const sfx = createSfx({
@@ -3742,6 +4602,7 @@ function blankFx(g) {
   return {
     time: 0, heroPos: {}, selectedHero: (g ? (g.heroes.find((h) => h.state === 'idle') || g.heroes[0])?.id ?? null : null),
     tab: 'heroes', key: '', eventKey: '', savedDay: g ? g.day : 1, saveT: 0,
+    detail: null, detailSig: '',
   };
 }
 
@@ -3830,6 +4691,8 @@ function newTown() {
   resetFloats();
   ui.intro.hidden = false;
   ui.eventModal.hidden = true;
+  if (ui.detailModal) ui.detailModal.hidden = true;
+  detailKeyShown = '';
   app.dataset.started = 'no';
 }
 
@@ -3951,7 +4814,7 @@ function renderHud() {
     ['crystal', '魔晶', g.res.crystal, 'res_crystal'],
   ];
   if (g.books) res.push(['books', '天赋书', g.books, 'res_book']);
-  setHtml(ui.chips, res.map(([k, n, v, ic]) => `<span class="chip" data-chip="${k}" title="${n}">${icon(ic)}<span class="chip-name">${n}</span> <b>${v}</b></span>`).join(''));
+  setHtml(ui.chips, res.map(([k, n, v, ic]) => `<span class="chip detail-tap" data-chip="${k}" data-detail="res:${k}" data-detail-tap="1" title="${n} · 长按/点击/右键查看详情">${icon(ic)}<span class="chip-name">${n}</span> <b>${v}</b></span>`).join(''));
   const phase = g.started ? phaseOf(g) : 0;
   const clockText = `第 ${g.day} 天 · ${PHASE_NAMES[phase]}`;
   if (ui.clock.textContent !== clockText) ui.clock.textContent = clockText;
@@ -4006,14 +4869,14 @@ function heroCard(g, h) {
   const ws = wishStatus(g, h);
   const quests = heroQuests(g, h);
   const wishBtn = wish ? `<button type="button" class="mini-btn ${ws.ok ? 'go' : ''}" data-action="fulfillWish" data-id="${h.id}" ${ws.ok && !away ? '' : 'disabled'} title="${ws.reason}">${ws.label || '完成心愿'}</button>` : '';
-  return `<article class="hero ${sel ? 'selected' : ''} ${away ? 'away' : ''}" data-action="selectHero" data-id="${h.id}">
-    <div class="hero-badge" style="border-color:${rar.color};color:${rar.color}">${icon('cls_' + h.cls)}<span class="stars">${rar.stars}★</span></div>
+  return `<article class="hero ${sel ? 'selected' : ''} ${away ? 'away' : ''}" data-action="selectHero" data-id="${h.id}" data-detail="hero:${h.id}">
+    <div class="hero-badge detail-tap" data-detail="hero:${h.id}" data-detail-tap="1" style="border-color:${rar.color};color:${rar.color}">${icon('cls_' + h.cls)}<span class="stars">${rar.stars}★</span></div>
     <div class="hero-main">
       <div class="hero-line"><strong>${h.name}</strong><em style="color:${cls.color}">${icon('cls_' + h.cls)}${rar.name}·${cls.name}</em><span class="power">战力 ${heroPower(h)}</span></div>
       <div class="hero-tags">
         <span class="tag" style="--tc:${trait.color}" title="${trait.name}：${trait.desc}">${icon(trait.icon)}${trait.name}</span>
         <span class="tag" style="--tc:${spec.color}" title="${spec.name}：${spec.desc}">${icon(spec.icon)}${spec.name}</span>
-        ${h.talent ? `<span class="tag talent" title="每点天赋 +2 战力">${icon('res_talent')}天赋×${h.talent}</span>` : ''}
+        ${h.talent ? `<span class="tag talent detail-tap" data-detail="talent" data-detail-tap="1" title="每点天赋 +2 战力">${icon('res_talent')}天赋×${h.talent}</span>` : ''}
         ${h.bond ? `<span class="tag bond" title="完成全部个人任务觉醒：战力 +4">${icon('bond')}誓约</span>` : ''}
       </div>
       <small>${h.stage + 1} 阶 · Lv.${h.level}/${cap} · ${away ? `<b class="away-tag">探索 ${regionName} 中（第 ${h.returnDay} 天清晨归）</b>` : `${cls.desc}`}</small>
@@ -4098,8 +4961,8 @@ function renderRegions(g) {
     const specs = regionSpecs(i);
     const specMatch = actor && specMatchesRegion(actor.spec, i);
     const evs = (def.far ? REGION_EVENTS.far : (REGION_EVENTS[def.id] || REGION_EVENTS.far)).map((e) => e.name).join(' / ');
-    return `<article class="region theme-${theme.key} ${locked ? 'locked' : ''} ${def.far ? 'far' : ''}" style="--rc:${theme.color};--rs:${theme.soft};--rd:${theme.dark}">
-      <div class="region-art">${regionArt(i)}<span class="region-enemy">${icon(enemyId, theme.color)}<span>${def.boss ? `首领 ${def.boss.name}` : `常见敌人：${enemyName}`}</span></span><span class="region-tier">${icon(def.far ? 'region_far' : 'region_' + theme.key, theme.color)}${def.far ? `无尽第 ${i + 1} 层` : theme.name}</span></div>
+    return `<article class="region theme-${theme.key} ${locked ? 'locked' : ''} ${def.far ? 'far' : ''}" data-detail="region:${i}" style="--rc:${theme.color};--rs:${theme.soft};--rd:${theme.dark}">
+      <div class="region-art detail-tap" data-detail="region:${i}" data-detail-tap="1">${regionArt(i)}<span class="region-enemy detail-tap" data-detail="enemy:${i}" data-detail-tap="1">${icon(enemyId, theme.color)}<span>${def.boss ? `首领 ${def.boss.name}` : `常见敌人：${enemyName}`}</span></span><span class="region-tier">${icon(def.far ? 'region_far' : 'region_' + theme.key, theme.color)}${def.far ? `无尽第 ${i + 1} 层` : theme.name}</span></div>
       <div class="region-head"><strong>${locked ? '🔒 ' : ''}${def.name}</strong><span class="region-req">推荐战力 ${def.req} · ${def.days} 天</span></div>
       <small class="region-desc">${def.desc}</small>
       <div class="region-meta loot"><span class="loot-label">产出：</span>${loot}</div>
@@ -4132,8 +4995,9 @@ function commissionCard(g, c) {
     label = done ? `领取 +${c.gold} 金` : '探索中';
     ic = 'comm_explore';
   }
+  const dKey = c.type === 'deliver' ? `good:${c.good}` : c.type === 'supply' ? `res:${c.res}` : 'region:0';
   return `<article class="commission ${done ? 'done' : ''}" data-commission="${c.id}">
-    <div class="comm-ico">${icon(ic)}</div>
+    <div class="comm-ico detail-tap" data-detail="${dKey}" data-detail-tap="1">${icon(ic)}</div>
     <div class="commission-main">
       <strong>${commissionText(g, c)}</strong>
       <small>奖励：${c.gold} 金 · 声望 +${c.rep} · ${prog}</small>
@@ -4151,7 +5015,7 @@ function milestoneCard(g) {
     const ms = r === rank ? { rank: r, title: tlist[tlist.length - 1] || '' } : null;
     return ms ? `<span class="ms-badge">Lv.${ms.rank}${ms.title ? '「' + ms.title + '」' : ''}</span>` : '';
   }).join('');
-  return `<section class="milestone-card" aria-label="小镇里程碑">
+  return `<section class="milestone-card detail-tap" aria-label="小镇里程碑" data-detail="milestone" data-detail-tap="1">
     <div class="milestone-head">
       <div class="ms-medal">${icon('milestone_medal')}</div>
       <div class="ms-title"><strong>小镇里程碑 · 当前 Lv.${rank}${tlist.length ? `「${tlist[tlist.length - 1]}」` : ''}</strong><small>每升 1 级解锁具体奖励；2 级开地块、3 级开酒馆</small></div>
@@ -4170,7 +5034,7 @@ function visitorCard(g) {
   const v = g.visitor;
   if (!v) return '';
   const st = visitorStatus(g);
-  return `<section class="visitor-card ${v.done ? 'done' : st.ok ? 'ready' : ''}" aria-label="今日访客">
+  return `<section class="visitor-card detail-tap" data-detail="visitor" data-detail-tap="1" aria-label="今日访客">
     <div class="visitor-ico">${icon(v.icon)}</div>
     <div class="visitor-main">
       <div class="visitor-head"><strong>今日访客 · ${v.npc}</strong><span class="pill ${v.done ? 'good' : ''}">${v.done ? '已接待' : v.title}</span></div>
@@ -4184,7 +5048,7 @@ function visitorCard(g) {
 function merchantCard(g) {
   const m = g.merchant;
   if (!m) return '';
-  return `<section class="merchant-card" aria-label="来访商人">
+  return `<section class="merchant-card detail-tap" data-detail="merchant" data-detail-tap="1" aria-label="来访商人">
     <div class="merchant-awning"><span></span><span></span><span></span><span></span><span></span><span></span></div>
     <div class="merchant-head">
       <div class="merchant-ico">${icon('merchant')}</div>
@@ -4194,7 +5058,7 @@ function merchantCard(g) {
     <div class="merchant-offers">${m.offers.map((o) => {
       const sold = merchantOfferSold(g, o.uid);
       const can = merchantCanBuy(g, o.uid);
-      return `<div class="offer ${sold ? 'sold' : can ? 'ok' : ''}">
+      return `<div class="offer ${sold ? 'sold' : can ? 'ok' : ''} detail-tap" data-detail="offer:${o.uid}" data-detail-tap="1">
         <span class="offer-ico">${icon('offer_' + o.kind)}</span>
         <div class="offer-main"><b>${o.label}</b><small>${o.preview}</small></div>
         <button type="button" class="mini-btn ${can ? 'go' : ''}" data-action="buyOffer" data-uid="${o.uid}" ${can ? '' : 'disabled'}>${sold ? '已售出' : can ? '交换' : '材料不足'}</button>
@@ -4215,7 +5079,7 @@ function renderTown(g) {
   html += `<h3 class="sub-h">小镇地块 <small>可建地块 ${g.slots - 1} 块（已用 ${g.buildings.filter((b) => b.id !== 'hall').length} 块）</small></h3>`;
   html += `<div class="sets-row"><span class="sets-title">${icon('ach_set_master')} 相邻套装</span>${BUILDING_SETS.map((s) => {
     const on = sets.some((x) => x.id === s.id);
-    return `<span class="set-chip ${on ? 'on' : ''}" title="${s.desc}">${icon(BUILDING_SETS.indexOf(s) === 0 ? 'building_smith' : BUILDING_SETS.indexOf(s) === 1 ? 'building_alchemy' : 'building_tavern')}${s.name}${on ? ' ✓' : ''}</span>`;
+    return `<span class="set-chip ${on ? 'on' : ''} detail-tap" data-detail="set:${s.id}" data-detail-tap="1" title="${s.desc}">${icon(BUILDING_SETS.indexOf(s) === 0 ? 'building_smith' : BUILDING_SETS.indexOf(s) === 1 ? 'building_alchemy' : 'building_tavern')}${s.name}${on ? ' ✓' : ''}</span>`;
   }).join('')}<small class="sets-hint">相邻建造（矿场+铁匠铺 / 药圃+炼金坊 / 商铺+酒馆）激活额外产出</small></div>`;
   html += `<div class="plots">`;
   for (let slot = 0; slot < g.slots; slot++) {
@@ -4225,16 +5089,16 @@ function renderTown(g) {
       const def = BUILDINGS[b.id];
       const next = b.level < def.maxLevel ? def.up : null;
       const bsets = sets.filter((s) => s.slots.includes(slot));
-      html += `<article class="plot" data-slot="${slot}">
-        <div class="plot-head"><strong><span class="plot-ico">${icon('building_' + b.id)}</span>${def.name} <small>Lv.${b.level}</small></strong>
+      html += `<article class="plot" data-slot="${slot}" data-detail="building:${b.id}:${slot}">
+        <div class="plot-head"><strong class="plot-title detail-tap" data-detail="building:${b.id}:${slot}" data-detail-tap="1"><span class="plot-ico">${icon('building_' + b.id)}</span>${def.name} <small>Lv.${b.level}</small></strong>
           ${next ? `<button type="button" data-action="upgrade" data-slot="${slot}" ${canAfford(g, next) ? '' : 'disabled'}>升级 <small>${costHtml(next)}</small></button>` : `<span class="pill good">已满级</span>`}
         </div>
         <small>${def.desc}${b.id === 'market' ? ` 当前售价：武器 ${marketPrice(g, 'weapon')} / 药剂 ${marketPrice(g, 'elixir')}${g.goods.mead != null ? ` / 蜂蜜酒 ${marketPrice(g, 'mead')}` : ''}。` : ''}</small>
-        ${b.id === 'market' ? `<small>库存：武器 ${g.goods.weapon} · 药剂 ${g.goods.elixir}${g.goods.mead != null ? ` · 蜂蜜酒 ${g.goods.mead}` : ''}</small>` : ''}
+        ${b.id === 'market' ? `<small class="plot-stock">库存：${['weapon', 'elixir'].concat(g.goods.mead != null ? ['mead'] : []).map((k) => `<span class="good-chip detail-tap" data-detail="good:${k}" data-detail-tap="1">${icon(GOOD_ICON[k])}${GOODS[k].name} ${g.goods[k] || 0}</span>`).join('')}</small>` : ''}
         ${bsets.length ? `<div class="plot-sets">${bsets.map((s) => `<span class="pill good">${s.name}生效：${s.desc}</span>`).join('')}</div>` : ''}
       </article>`;
     } else {
-      html += `<article class="plot empty"><strong>空地 ${slot}</strong><div class="build-opts">` +
+      html += `<article class="plot empty" data-detail="plot:${slot}"><strong>空地 ${slot}</strong><div class="build-opts">` +
         BUILD_IDS.map((type) => {
           const def = BUILDINGS[type];
           const ok = canAfford(g, def.cost);
@@ -4242,7 +5106,7 @@ function renderTown(g) {
           const locked = type === 'tavern' && !(g.tavernUnlocked || rankOf(g) >= 3);
           const disabled = !ok || !allowed;
           const label = locked ? `${def.name} <small>Lv.3 解锁</small>` : `${def.name} <small>${costHtml(def.cost)}</small>`;
-          return `<button type="button" data-action="build" data-slot="${slot}" data-type="${type}" ${disabled ? 'disabled' : ''} title="${locked ? '声望等级 3 里程碑解锁「酒馆」' : def.desc}">${icon('building_' + type)}${label}</button>`;
+          return `<button type="button" data-action="build" data-slot="${slot}" data-type="${type}" data-detail="building:${type}:new" ${disabled ? 'disabled' : ''} title="${locked ? '声望等级 3 里程碑解锁「酒馆」' : def.desc}">${icon('building_' + type)}${label}</button>`;
         }).join('') + `</div></article>`;
     }
   }
@@ -4264,14 +5128,14 @@ function renderCollection(g) {
   </div>`;
   if (daily) {
     const pct = Math.min(100, Math.round((daily.prog / daily.need) * 100));
-    html += `<article class="daily-card ${daily.claimed ? 'done' : ready ? 'ready' : ''}">
+    html += `<article class="daily-card detail-tap" data-detail="daily" data-detail-tap="1">
       <div class="daily-head"><strong>${icon('daily_sun')}每日目标 · ${daily.name}</strong><span class="pill ${daily.claimed || ready ? 'good' : ''}">${daily.claimed ? '已领取' : `连续 ${g.streak} 天`}</span></div>
       <div class="daily-bar"><i style="width:${pct}%"></i></div>
       <div class="daily-foot"><small>进度 ${daily.prog}/${daily.need} · 奖励 ${rewardIcons(daily.reward)} ${fmtReward(daily.reward)}${ready ? ' · 可领取' : ''}</small>
         <button type="button" class="primary sm" data-action="claimDaily" ${ready ? '' : 'disabled'}>${daily.claimed ? '已完成' : '领取每日奖励'}</button></div>
     </article>`;
   }
-  html += `<article class="weekly-card ${g.weekly && g.weekly.claimed ? 'done' : wReady ? 'ready' : ''}">
+  html += `<article class="weekly-card detail-tap" ${g.weekly && g.weekly.claimed ? 'done' : wReady ? 'ready' : ''} data-detail="weekly" data-detail-tap="1">
     <div class="daily-head"><strong>${icon('weekly_gift')}本周目标 · 连续 ${WEEKLY_NEED} 天达成每日目标</strong><span class="pill ${wReady ? 'good' : ''}">${wProg}/${WEEKLY_NEED} 天</span></div>
     <div class="daily-bar weekly-bar"><i style="width:${Math.round((wProg / WEEKLY_NEED) * 100)}%"></i></div>
     <div class="daily-foot"><small>本周已达成 ${wProg}/${WEEKLY_NEED} 天 · 额外大奖 ${rewardIcons(WEEKLY_REWARD)} ${fmtReward(WEEKLY_REWARD)}</small>
@@ -4291,7 +5155,7 @@ function renderCollection(g) {
   html += `<div class="treasure-grid">` + TREASURES.map((it) => {
     const has = g.treasures.includes(it.id);
     const q = qualityDef((g.treasureQual || {})[it.id]);
-    return `<article class="treasure ${has ? 'has' : ''} ${has ? 'q-' + q.id : ''}" title="${has ? it.desc : '尚未获得'}">
+    return `<article class="treasure ${has ? 'has' : ''} ${has ? 'q-' + q.id : ''} detail-tap" data-detail="treasure:${it.id}" data-detail-tap="1" title="${has ? it.desc : '尚未获得'}">
       <div class="treasure-ico">${has ? icon('treasure_' + it.id) : `<span class="lock-ico">${icon('treasure_' + it.id, '#9aa3ad')}</span>`}</div>
       <div class="treasure-main"><strong>${has ? it.name : '？？？'}${has ? `<em class="q-tag q-${q.id}">${q.name}</em>` : ''}</strong><small>${has ? it.desc : `${it.tier} 阶藏品`}</small></div>
     </article>`;
@@ -4302,13 +5166,13 @@ function renderCollection(g) {
     const [name, cls, rar] = k.split('|');
     const c = CLASSES[cls]; const r = RARITIES[Number(rar)];
     const meta = (g.codexMeta || {})[k] || {};
-    return `<span class="codex-item" style="border-color:${r ? r.color : 'var(--line)'}">${c ? icon('cls_' + cls) : ''}${r ? `${icon('res_rep')}${r.stars}★ ` : ''}${c ? `${c.name} · ` : ''}${name}${meta.trait ? `<span class="codex-sub">${icon('trait_' + meta.trait)}</span>` : ''}${meta.spec ? `<span class="codex-sub">${icon('spec_' + meta.spec)}</span>` : ''}</span>`;
+    return `<span class="codex-item detail-tap" data-detail="codex:${encodeURIComponent(k)}" data-detail-tap="1" style="border-color:${r ? r.color : 'var(--line)'}">${c ? icon('cls_' + cls) : ''}${r ? `${icon('res_rep')}${r.stars}★ ` : ''}${c ? `${c.name} · ` : ''}${name}${meta.trait ? `<span class="codex-sub">${icon('trait_' + meta.trait)}</span>` : ''}${meta.spec ? `<span class="codex-sub">${icon('spec_' + meta.spec)}</span>` : ''}</span>`;
   }).join('') : '<span class="hint">还没有收录，招募冒险者后会记录在这里。</span>') + `</div>`;
 
   html += `<h3 class="sub-h">${icon('milestone_medal')} 成就 <small>已完成 ${g.achievements.length}/${ACHIEVEMENTS.length}</small></h3>`;
   html += `<div class="achv-list">` + ACHIEVEMENTS.map((a) => {
     const done = g.achievements.includes(a.id);
-    return `<article class="achv ${done ? 'done' : ''}"><div class="achv-ico">${icon('ach_' + a.id)}</div><div class="achv-main"><strong>${done ? '✓ ' : ''}${a.name}</strong><small>${a.desc} · 奖励 ${fmtReward(a.reward)}</small></div></article>`;
+    return `<article class="achv ${done ? 'done' : ''} detail-tap" data-detail="achievement:${a.id}" data-detail-tap="1"><div class="achv-ico">${icon('ach_' + a.id)}</div><div class="achv-main"><strong>${done ? '✓ ' : ''}${a.name}</strong><small>${a.desc} · 奖励 ${fmtReward(a.reward)}</small></div></article>`;
   }).join('') + `</div>`;
   return html;
 }
@@ -4369,6 +5233,235 @@ function renderEventModal() {
     ui.eventModal.hidden = false;
     sfx.play('event');
   }
+}
+
+
+// ---------- 统一详情卡（长按 450ms / 点击 / 右键；点空白 / × / Esc 关闭） ----------
+
+function escDetail(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function detailRowsHtml(rows) {
+  return `<div class="detail-rows">${(rows || []).map((r) => `<div class="d-row"><span class="d-k">${escDetail(r.label)}</span><span class="d-v">${escDetail(r.value)}</span></div>`).join('')}</div>`;
+}
+
+function detailCardHtml(d) {
+  const q = d.quality ? `<span class="detail-q" style="color:${d.quality.color || '#5c6570'}">${escDetail(d.quality.name)}</span>` : '';
+  const sections = (d.sections || []).map((sec) => `<div class="d-section"><div class="d-section-title">${escDetail(sec.title)}</div>${sec.rows && sec.rows.length ? detailRowsHtml(sec.rows) : ''}${(sec.lines || []).map((l) => `<div class="d-line">${escDetail(l)}</div>`).join('')}</div>`).join('');
+  const lines = (d.lines || []).map((l) => `<div class="d-line">${escDetail(l)}</div>`).join('');
+  const source = d.source ? `<div class="d-source">${escDetail(d.source)}</div>` : '';
+  return `<div class="detail-head">
+    <div class="detail-ico">${icon(d.icon, d.iconColor || undefined)}</div>
+    <div class="detail-title"><h2 id="detail-title">${escDetail(d.title)}</h2><small>${escDetail(d.subtitle)}</small>${q}</div>
+  </div>
+  ${d.rows && d.rows.length ? detailRowsHtml(d.rows) : ''}
+  ${sections}
+  ${lines ? `<div class="d-section">${lines}</div>` : ''}
+  ${source}`;
+}
+
+let detailKeyShown = '';
+function openDetail(key) {
+  if (!game || !key) return false;
+  const d = resolveDetail(game, key);
+  if (!d) return false;
+  fx.detail = { key: d.key };
+  fx.detailSig = '';
+  renderDetailModal();
+  return !!(fx.detail && fx.detail.key === d.key);
+}
+
+function closeDetail() {
+  if (!fx.detail) return false;
+  fx.detail = null;
+  fx.detailSig = '';
+  detailKeyShown = '';
+  if (ui.detailModal) ui.detailModal.hidden = true;
+  return true;
+}
+
+function renderDetailModal() {
+  if (!ui.detailModal || !ui.detailBody) return;
+  const cur = fx.detail;
+  if (!cur || !cur.key) {
+    if (!ui.detailModal.hidden) ui.detailModal.hidden = true;
+    return;
+  }
+  const fresh = resolveDetail(game, cur.key);
+  if (!fresh) { closeDetail(); return; }
+  const sig = JSON.stringify(fresh);
+  if (ui.detailModal.hidden || fx.detailSig !== sig) {
+    fx.detail = fresh;
+    fx.detailSig = sig;
+    ui.detailBody.innerHTML = detailCardHtml(fresh);
+    if (detailKeyShown !== fresh.key) {
+      detailKeyShown = fresh.key;
+      if (ui.detailCard) ui.detailCard.scrollTop = 0;
+    }
+    ui.detailModal.hidden = false;
+  }
+}
+
+const detailPress = createPressState();
+let detailTimer = null;
+let detailPressKey = '';
+
+function clearDetailTimer() {
+  if (detailTimer) { clearTimeout(detailTimer); detailTimer = null; }
+}
+
+function detailHost(target) {
+  if (!target || !target.closest) return null;
+  const host = target.closest('[data-detail]');
+  if (!host) return null;
+  if (host.closest('#detail-modal')) return null;
+  return host;
+}
+
+function detailControl(target, host) {
+  const ctl = target && target.closest ? target.closest('button, a, input, select, textarea') : null;
+  return ctl && ctl !== host ? ctl : null;
+}
+
+function detailPressArm(key, x, y, tap, id) {
+  clearDetailTimer();
+  pressBegin(detailPress, { x, y, t: performance.now(), key: String(key || ''), tap: !!tap, id: id == null ? null : id });
+  detailPressKey = String(key || '');
+  detailTimer = setTimeout(() => {
+    detailTimer = null;
+    if (!detailPress.active) return;
+    const t = Math.max(performance.now(), detailPress.startedAt + DETAIL_LONG_PRESS_MS);
+    if (pressTick(detailPress, t) === 'fire') {
+      const k = detailPressKey;
+      detailPressKey = '';
+      openDetail(k);
+    }
+  }, DETAIL_LONG_PRESS_MS);
+}
+
+document.addEventListener('pointerdown', (e) => {
+  if (!game || fx.detail) return;
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  if (e.target === canvas) return; // 场景由 canvas 自身监听
+  const host = detailHost(e.target);
+  if (!host) return;
+  if (detailControl(e.target, host)) return;
+  detailPressArm(host.dataset.detail, e.clientX, e.clientY, host.hasAttribute('data-detail-tap'), e.pointerId);
+}, true);
+
+document.addEventListener('pointermove', (e) => {
+  if (!detailPress.active) return;
+  if (detailPress.id != null && e.pointerId !== detailPress.id) return;
+  if (pressMove(detailPress, e.clientX, e.clientY) === 'cancel') clearDetailTimer();
+}, true);
+
+function finishDetailPointer(e, cancelled) {
+  if (detailPress.id != null && e.pointerId !== detailPress.id) return;
+  if (!detailPress.active) {
+    if (detailPress.fired) {
+      detailPress.fired = false;
+      setTimeout(() => { detailPress.suppressClick = false; }, 120);
+    }
+    return;
+  }
+  clearDetailTimer();
+  if (cancelled) {
+    pressCancel(detailPress);
+    detailPressKey = '';
+    detailPress.suppressClick = false;
+    return;
+  }
+  const res = pressEnd(detailPress, performance.now());
+  const k = detailPressKey;
+  detailPressKey = '';
+  if (res === 'long' || res === 'tap') openDetail(k);
+  if (detailPress.suppressClick) {
+    setTimeout(() => { detailPress.suppressClick = false; }, 120);
+  }
+}
+
+document.addEventListener('pointerup', (e) => finishDetailPointer(e, false), true);
+document.addEventListener('pointercancel', (e) => finishDetailPointer(e, true), true);
+
+// 长按/点击打开详情后抑制紧随其后的合成 click，避免误触卡片选中或按钮动作
+document.addEventListener('click', (e) => {
+  if (!detailPress.suppressClick) return;
+  detailPress.suppressClick = false;
+  e.preventDefault();
+  e.stopPropagation();
+  e.stopImmediatePropagation();
+}, true);
+
+document.addEventListener('contextmenu', (e) => {
+  if (!game) return;
+  if (fx.detail) {
+    if (e.target && e.target.closest && e.target.closest('#detail-modal')) e.preventDefault();
+    return;
+  }
+  if (e.target === canvas) return;
+  const host = detailHost(e.target);
+  if (!host) return;
+  e.preventDefault();
+  clearDetailTimer();
+  pressCancel(detailPress);
+  detailPress.suppressClick = false;
+  openDetail(host.dataset.detail);
+}, true);
+
+// 桌面鼠标悬停：把详情摘要写入 title 作为轻量悬停提示（右键打开完整详情卡）
+document.addEventListener('pointerover', (e) => {
+  if (e.pointerType !== 'mouse' || !game || fx.detail) return;
+  const host = detailHost(e.target);
+  if (!host) return;
+  const d = resolveDetail(game, host.dataset.detail);
+  if (d) host.title = detailSummary(d);
+});
+
+function sceneNavigate(e) {
+  if (!game) return null;
+  const rect = canvas.getBoundingClientRect();
+  const cw = app.clientWidth || window.innerWidth;
+  const ch = app.clientHeight || window.innerHeight;
+  const x = rect.width ? (e.clientX - rect.left) * (cw / rect.width) : e.clientX;
+  const y = rect.height ? (e.clientY - rect.top) * (ch / rect.height) : e.clientY;
+  return sceneHit(game, fx, cw, ch, x, y);
+}
+
+canvas.addEventListener('pointerdown', (e) => {
+  if (!game || fx.detail) return;
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  const hit = sceneNavigate(e);
+  if (!hit) return;
+  detailPressArm(hit.key, e.clientX, e.clientY, true, e.pointerId);
+});
+
+canvas.addEventListener('contextmenu', (e) => {
+  if (!game) return;
+  if (fx.detail) { e.preventDefault(); return; }
+  const hit = sceneNavigate(e);
+  if (!hit) return;
+  e.preventDefault();
+  clearDetailTimer();
+  pressCancel(detailPress);
+  detailPress.suppressClick = false;
+  openDetail(hit.key);
+});
+
+canvas.addEventListener('mousemove', (e) => {
+  if (!game || fx.detail || detailPress.active) return;
+  const hit = sceneNavigate(e);
+  const d = hit ? resolveDetail(game, hit.key) : null;
+  canvas.title = d ? detailSummary(d) : '';
+});
+
+if (ui.detailModal) {
+  ui.detailModal.addEventListener('click', (e) => {
+    if (e.target === ui.detailModal || (e.target.closest && e.target.closest('[data-detail-close]'))) {
+      e.preventDefault();
+      closeDetail();
+    }
+  });
 }
 
 // 模型事件队列 → 音效（批量去重、按优先级最多同帧 2 个，避免多次渲染/同帧重复播）
@@ -4484,6 +5577,8 @@ if (ui.btnSound) {
 }
 
 window.addEventListener('keydown', (e) => {
+  if (e.code === 'Escape' && fx.detail) { closeDetail(); e.preventDefault(); return; }
+  if (fx.detail) return;
   if (e.code === 'Space' && game.started && !game.pendingEvent) { game.paused = !game.paused; e.preventDefault(); }
   if (e.code === 'Enter' && !game.started) doStart();
 });
@@ -4526,6 +5621,7 @@ function frame(ts) {
   renderHud();
   detectFloats();
   renderEventModal();
+  renderDetailModal();
   renderPanel(false);
   if (game.started) {
     fx.saveT += dt;
@@ -4565,6 +5661,12 @@ window.__town = {
   get weeklyReady() { return weeklyReady(game); },
   restartTown,
   sfx,
+  openDetail,
+  closeDetail,
+  getDetail(key) { return resolveDetail(game, key); },
+  get detail() { return fx.detail; },
+  sceneHitAt(x, y) { return sceneHit(game, fx, app.clientWidth || window.innerWidth, app.clientHeight || window.innerHeight, x, y); },
+  pressState() { return { active: detailPress.active, fired: detailPress.fired, suppressClick: detailPress.suppressClick, key: detailPress.key }; },
 };
 
 boot();

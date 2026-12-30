@@ -1104,6 +1104,119 @@ button:disabled { cursor: not-allowed; }
   .room-want { font-size: 9.4px; padding: 2px 5px; }
   .next-step { max-width: 132px; }
 }
+
+/* ---------- 1.2.1 可读性 / 战斗反馈 / 统一长按详情卡 ---------- */
+.next-step .ns-main { font-weight: 800; }
+.next-step .ns-goal { font-weight: 700; opacity: 0.72; margin-left: 5px; font-size: 8.8px; }
+@media (max-width: 720px) { .next-step .ns-goal { display: inline; font-size: 8px; margin-left: 3px; } }
+
+.trait-chip { cursor: pointer; }
+.trait-chip:hover { outline: 1px solid var(--ink); }
+.mini-link { display: inline-block; font-size: 8.2px; font-weight: 800; color: var(--purple); cursor: pointer; margin-top: 1px; }
+.set-chip { cursor: pointer; }
+.fac-card, .codex-card, .merc-card, .slot-card, .bench-row, .equip-merc, .shop-card, .inv-row { cursor: pointer; }
+
+.battle-order {
+  position: absolute; left: 0; right: 0; top: calc(30px + var(--safe-top)); height: 19px; z-index: 19;
+  display: flex; align-items: center; gap: 3px; padding: 0 8px; overflow: hidden; white-space: nowrap;
+  background: rgba(251, 250, 245, 0.92); border-bottom: 1.2px solid rgba(32, 36, 42, 0.25); font-size: 8.8px;
+}
+.battle-order > b { font-size: 8.8px; color: var(--soft); flex: none; }
+.bo-chip { display: inline-flex; align-items: center; gap: 2px; padding: 0 4px; height: 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); font-weight: 800; flex: none; }
+.bo-chip.enemy { color: #a52a1f; border-color: rgba(226, 64, 47, 0.45); background: #fbe8e4; }
+.bo-chip i { font-style: normal; font-weight: 700; font-size: 7.4px; opacity: 0.65; }
+.bo-arrow { color: var(--mute); font-weight: 900; flex: none; }
+@media (max-width: 720px) { .battle-order { top: calc(30px + var(--safe-top)); height: 17px; font-size: 8px; gap: 2px; padding: 0 5px; } .bo-chip { font-size: 8px; padding: 0 3px; height: 13px; } }
+
+.battle-legend {
+  position: absolute; right: 8px; top: calc(53px + var(--safe-top)); z-index: 17; padding: 3px 6px; pointer-events: auto;
+  background: rgba(251, 250, 245, 0.9); border: 1.2px solid var(--ink); border-radius: 7px; font-size: 8px; line-height: 1.3;
+  max-width: 292px;
+}
+.battle-legend .bl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 1px 6px; }
+.battle-legend .bl-item { display: inline-flex; align-items: center; gap: 2px; font-weight: 800; white-space: nowrap; cursor: pointer; }
+.battle-legend .bl-item i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; border: 1px solid rgba(32, 36, 42, 0.35); }
+@media (max-width: 720px) { .battle-legend { max-width: 236px; font-size: 7.4px; padding: 2px 4px; top: calc(50px + var(--safe-top)); } }
+
+.act-skill .as-eff { font-style: normal; font-size: 7px; line-height: 1.15; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.act-skill.ready .as-txt i { color: var(--gold-d); font-weight: 900; }
+.act-skill.dead .as-txt i { color: var(--red); }
+.battle-actions .act-basic { flex-basis: 76px; }
+@media (max-width: 720px) { .act-skill .as-eff { font-size: 6.4px; } }
+
+.info-tip {
+  position: fixed; z-index: 120; max-width: 290px; padding: 4px 8px; background: var(--ink); color: var(--paper);
+  border-radius: 8px; font-size: 10px; font-weight: 700; line-height: 1.35; pointer-events: none;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.22);
+}
+.sheet-info { width: min(640px, 100%); max-height: 100%; }
+.info-close { height: 24px; flex: none; }
+.info-sub { margin: 2px 0 0; font-size: 9.6px; color: var(--soft); font-weight: 700; line-height: 1.35; }
+.info-body { overflow-y: auto; min-height: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; font-size: 10.4px; line-height: 1.5; padding-right: 3px; }
+.info-desc { margin: 0 0 2px; font-weight: 700; }
+.info-block { background: var(--card); border: 1.3px solid var(--line); border-left: 4px solid var(--ink); border-radius: 8px; padding: 4px 8px; }
+.info-block > b { display: block; font-size: 10px; margin-bottom: 1px; }
+.info-block p { margin: 2px 0; }
+.info-kv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; }
+.info-kv > div { background: var(--card); border: 1px solid var(--line); border-radius: 7px; padding: 3px 6px; display: flex; flex-direction: column; }
+.info-kv b { font-size: 8.4px; color: var(--soft); }
+.info-kv span { font-size: 10px; font-weight: 800; }
+.info-opt { padding: 3px 0; border-bottom: 1px dashed var(--line); font-size: 10px; margin: 0 !important; }
+.info-opt:last-child { border-bottom: none; }
+.info-item-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.info-item-name { font-size: 14px; font-weight: 900; }
+.info-tag { font-size: 9px; font-weight: 800; padding: 1px 6px; border-radius: 999px; background: var(--dim); border: 1px solid var(--line); }
+.st-chip { display: inline-flex; align-items: center; gap: 2px; color: #fff; font-size: 9px; font-weight: 900; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--ink); margin-right: 3px; }
+.st-chip.big { font-size: 13px; padding: 3px 12px; }
+.lg-item { display: inline-flex; align-items: center; gap: 3px; margin-right: 8px; font-size: 9.6px; font-weight: 800; white-space: nowrap; }
+.lg-item i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.risk-compare { width: 100%; border-collapse: collapse; font-size: 9.2px; background: var(--card); border: 1.3px solid var(--ink); border-radius: 8px; overflow: hidden; table-layout: fixed; }
+.risk-compare th, .risk-compare td { padding: 2px 6px; border-bottom: 1px solid var(--line); text-align: left; }
+.risk-compare th { background: var(--dim); font-size: 8.8px; }
+.risk-compare th.safe, .risk-compare td.safe { color: #1e6b3c; font-weight: 800; }
+.risk-compare th.danger, .risk-compare td.danger { color: #a52a1f; font-weight: 800; }
+.risk-compare tr:last-child td { border-bottom: none; }
+.risk-wrap > .risk-compare { flex: 0 0 auto; }
+@media (max-width: 720px) { .risk-compare { font-size: 8px; } .risk-compare th, .risk-compare td { padding: 1px 4px; } }
+
+.bc-txt .bc-gain { color: var(--ink); font-weight: 700; font-size: 8.8px; }
+.bc-txt .bc-cost { color: #8a5d00; font-weight: 700; font-size: 8px; }
+
+.battle-stats { border: 1.3px solid var(--ink); border-radius: 9px; background: rgba(251, 250, 245, 0.85); padding: 4px 6px; flex: 0 0 auto; }
+.bs-head { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; font-size: 9.4px; margin-bottom: 2px; }
+.bs-head b { font-size: 10.4px; }
+.bs-head span { font-size: 8.4px; color: var(--soft); }
+.bs-head .bs-legend { margin-left: auto; display: inline-flex; align-items: center; gap: 2px; }
+.bs-legend i { width: 8px; height: 3px; border-radius: 2px; display: inline-block; margin-left: 3px; }
+.bs-legend .lg-d { background: var(--red); } .bs-legend .lg-t { background: var(--blue); } .bs-legend .lg-h { background: var(--green); }
+.bs-list { max-height: 62px; overflow-y: auto; display: flex; flex-direction: column; gap: 1px; }
+.bs-row { display: grid; grid-template-columns: 50px minmax(36px, 1fr) auto auto auto minmax(70px, auto); align-items: center; gap: 3px; font-size: 8.4px; line-height: 13px; }
+.bs-name { font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bs-bars { display: flex; flex-direction: column; gap: 1px; }
+.bs-bars i { display: block; height: 2.2px; border-radius: 2px; min-width: 1px; }
+.bs-d { background: var(--red); } .bs-t { background: var(--blue); } .bs-h { background: var(--green); }
+.bs-num { font-variant-numeric: tabular-nums; font-weight: 800; white-space: nowrap; font-size: 7.8px; }
+.bs-num.d { color: #a52a1f; } .bs-num.t { color: #1f5f9e; } .bs-num.h { color: #1e6b3c; }
+.bs-src { font-size: 7.8px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.le-card .battle-stats { text-align: left; max-height: 96px; }
+.le-card .bs-list { max-height: 56px; }
+.rg-loot .battle-stats { margin-top: 2px; }
+.rg-loot .bs-list { max-height: 74px; }
+.reward-card .rc-desc { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+@media (max-width: 720px) {
+  .bs-row { grid-template-columns: 42px minmax(26px, 1fr) auto auto auto minmax(54px, auto); font-size: 7.8px; line-height: 12px; }
+  .bs-src { font-size: 7.2px; }
+  .bs-list { max-height: 52px; }
+  .le-card .bs-list { max-height: 44px; }
+  .reward-card .rc-desc { -webkit-line-clamp: 5; }
+  .sheet-info { width: min(560px, 100%); }
+  .info-body { font-size: 9.4px; }
+  .info-kv { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 720px), (max-height: 372px) {
+  .risk-wrap > .risk-compare { display: none; }
+}
+.battle-legend .bl-st { width: 11px; height: 11px; border-radius: 3px; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-style: normal; font-size: 6.6px; font-weight: 900; }
 </style>
 </head>
 <body>
@@ -1182,6 +1295,8 @@ button:disabled { cursor: not-allowed; }
       <button id="btn-retreat-battle" class="hud-chip danger" type="button" data-act="retreat-battle">撤退</button>
     </div>
   </header>
+  <div id="battle-order" class="battle-order" hidden></div>
+  <div id="battle-legend" class="battle-legend" hidden></div>
   <footer id="battle-bar" class="battle-bar" hidden>
     <div id="battle-actions" class="battle-actions"></div>
   </footer>
@@ -1205,6 +1320,10 @@ button:disabled { cursor: not-allowed; }
   <section id="help" class="modal modal-top" hidden aria-label="帮助">
     <div class="sheet sheet-help" id="help-sheet"></div>
   </section>
+  <section id="info" class="modal modal-top" hidden aria-label="详情">
+    <div class="sheet sheet-info" id="info-sheet"></div>
+  </section>
+  <div id="info-tip" class="info-tip" hidden></div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </main>
@@ -1219,7 +1338,7 @@ button:disabled { cursor: not-allowed; }
 
 const SAVE_KEY = 'mercenary-dungeon-save-v1';
 const VERSION = 1;
-const GAME_VERSION = '1.2.0';
+const GAME_VERSION = '1.2.1';
 
 // 战斗节奏配置（1.2.0：默认 2× 更顺，3× 为快速结算；动画基础等待整体压缩）
 const PACING = {
@@ -1227,6 +1346,33 @@ const PACING = {
   speeds: [1, 2, 3],
   animBase: { round: 220, cast: 200, hit: 135, act: 75, die: 35, other: 85 },
 };
+
+// 战斗状态与飘字图例（1.2.1：血条状态图标 + 分色飘字 + 详情卡）
+const STATUS_INFO = {
+  taunt: { id: 'taunt', name: '嘲讽', icon: '嘲', color: '#e2402f', rounds: 1, desc: '强制全体敌人本回合优先攻击该佣兵，持续 1 回合（盾卫「盾墙」施放后生效）' },
+  shield: { id: 'shield', name: '护盾', icon: '盾', color: '#1f74c8', rounds: 0, desc: '吸收等量伤害直到耗尽；护盾值 = 防御×1.5 + 等级×2 + 8（盾墙 / 全体防御），圣光附加攻击×0.8 护盾' },
+  defDown: { id: 'defDown', name: '破防', icon: '破', color: '#e8701f', rounds: 2, desc: '防御 -30%，持续 2 回合（战士「破甲斩」/ 炼金术士「腐蚀药剂」施加）' },
+  poison: { id: 'poison', name: '中毒', icon: '毒', color: '#2f9e5b', rounds: 1, desc: '每回合结束受到攻击×0.35 的无视防御伤害（炼金术士「毒雾」被动，回合末结算）' },
+  stun: { id: 'stun', name: '眩晕', icon: '晕', color: '#c9850f', rounds: 1, desc: '无法行动并跳过行动，持续 1 回合（控制类效果）' },
+};
+const STATUS_IDS = Object.keys(STATUS_INFO);
+const DAMAGE_LEGEND = [
+  { id: 'phys', name: '物理', color: '#20242a', sample: '-24' },
+  { id: 'magic', name: '法术', color: '#8657c9', sample: '法 -31' },
+  { id: 'crit', name: '暴击', color: '#e2402f', sample: '暴击 -48' },
+  { id: 'poison', name: '毒素', color: '#2f9e5b', sample: '毒 -12' },
+  { id: 'reflect', name: '反伤', color: '#e8701f', sample: '反伤 -9' },
+  { id: 'shield', name: '护盾吸收', color: '#1f74c8', sample: '盾挡 15' },
+  { id: 'heal', name: '治疗', color: '#2f9e5b', sample: '+28' },
+];
+const SOURCE_LABELS = { basic: '普攻', skill: '技能', passive: '被动', equip: '装备/反伤', other: '其他' };
+const RISK_COMPARE = [
+  { label: '敌人生命', safe: '+0%', danger: '+12%' },
+  { label: '敌人攻击', safe: '+0%', danger: '+15%' },
+  { label: '本层金币', safe: '+0%', danger: '+45%' },
+  { label: '第 1 列第 1 门', safe: '普通门', danger: '精英门（必掉徽记）' },
+  { label: '层 Boss 徽记', safe: '+0', danger: '+1 徽记' },
+];
 
 // ============================================================
 // 数值常量（全部实测调平，见 VERIFICATION.md）
@@ -1597,12 +1743,16 @@ function itemDef(it) {
   if (spd) parts.push(`速度 +${spd}`);
   for (const k of Object.keys(fx)) if (FX_TEXT[k]) parts.push(FX_TEXT[k](fx[k]));
   const setDef = base.set ? EQUIP_SETS[base.set] : null;
+  const fullParts = [parts.join('，')];
+  if (affix) fullParts.push(`词条「${affix.name}」：${affix.desc}`);
+  if (setDef) fullParts.push(`套装「${setDef.name}」：${setDef.desc}`);
   return {
     uid: it.uid, base: it.base, tier: it.tier || 1, def: base, name: base.name, slot: base.slot, kind: base.kind,
     tierName: tier.name, tierColor: tier.color, pct, flatDef, spd, fx,
     affix: affix ? affix.id : null, affixName: affix ? affix.name : null, affixColor: affix ? affix.color : null,
     set: setDef ? setDef.id : null, setName: setDef ? setDef.name : null, setDesc: setDef ? setDef.desc : null,
     desc: parts.join('，'),
+    fullDesc: fullParts.join('；'),
     fullName: `${tier.name}·${affix ? `${affix.name}·` : ''}${base.name}`,
   };
 }
@@ -2433,16 +2583,16 @@ function rollShopOffers(g, depth) {
 // ============================================================
 
 const BOONS = [
-  { id: 'blade', name: '锋刃祝福', icon: 'boon_blade', color: '#e2402f', desc: '本局全队攻击 +12%', fx: { atkBuff: 0.12 } },
-  { id: 'bulwark', name: '坚壁祝福', icon: 'boon_bulwark', color: '#1f74c8', desc: '本局全队防御 +25%、受伤 -6%', fx: { def: 0.25, damageReduce: 0.06 } },
-  { id: 'bloodpact', name: '血契祝福', icon: 'boon_bloodpact', color: '#c0392b', desc: '本局全队吸血 +10%、治疗量 +15%', fx: { lifesteal: 0.1, healBonus: 0.15 } },
-  { id: 'gale', name: '疾风祝福', icon: 'boon_gale', color: '#1b9aaa', desc: '本局全队速度 +4、首回合伤害 +20%', fx: { spd: 4, firstStrike: 0.2 } },
-  { id: 'hunter', name: '猎首祝福', icon: 'boon_hunter', color: '#c9850f', desc: '本局对 Boss 伤害 +25%、对残血目标 +15%', fx: { bossDmg: 0.25, execute: 0.15 } },
-  { id: 'thorn', name: '荆棘祝福', icon: 'boon_thorn', color: '#2f9e5b', desc: '本局全队反伤 +20%、受伤 -5%', fx: { thorns: 0.2, damageReduce: 0.05 } },
-  { id: 'arcane', name: '秘能祝福', icon: 'boon_arcane', color: '#8657c9', desc: '本局技能伤害 +25%', fx: { skillPower: 0.25 } },
-  { id: 'greed', name: '战利祝福', icon: 'boon_greed', color: '#d39a12', desc: '本局战斗金币 +20%，并立即获得 20+8×深度 金币', fx: { goldBonus: 0.2 }, instantGold: true },
-  { id: 'mending', name: '急救祝福', icon: 'boon_mending', color: '#2f9e5b', desc: '立即回复全队 35% 最大生命', heal: 0.35 },
-  { id: 'revive', name: '不屈祝福', icon: 'boon_revive', color: '#d39a12', desc: '复活一名倒地佣兵并回复 50% 生命（无人倒地时回复全队 25%）', revive: true },
+  { id: 'blade', name: '锋刃祝福', icon: 'boon_blade', color: '#e2402f', desc: '本局全队攻击 +12%', cost: '无负面效果；只在本局生效，撤退后消失', fx: { atkBuff: 0.12 } },
+  { id: 'bulwark', name: '坚壁祝福', icon: 'boon_bulwark', color: '#1f74c8', desc: '本局全队防御 +25%、受伤 -6%', cost: '无负面效果；只在本局生效，撤退后消失', fx: { def: 0.25, damageReduce: 0.06 } },
+  { id: 'bloodpact', name: '血契祝福', icon: 'boon_bloodpact', color: '#c0392b', desc: '本局全队吸血 +10%、治疗量 +15%', cost: '无负面效果；只在本局生效，撤退后消失', fx: { lifesteal: 0.1, healBonus: 0.15 } },
+  { id: 'gale', name: '疾风祝福', icon: 'boon_gale', color: '#1b9aaa', desc: '本局全队速度 +4、首回合伤害 +20%', cost: '无负面效果；只在本局生效，撤退后消失', fx: { spd: 4, firstStrike: 0.2 } },
+  { id: 'hunter', name: '猎首祝福', icon: 'boon_hunter', color: '#c9850f', desc: '本局对 Boss 伤害 +25%、对残血目标 +15%', cost: '无负面效果；只对本局 Boss / 残血目标生效', fx: { bossDmg: 0.25, execute: 0.15 } },
+  { id: 'thorn', name: '荆棘祝福', icon: 'boon_thorn', color: '#2f9e5b', desc: '本局全队反伤 +20%、受伤 -5%', cost: '无负面效果；只在本局生效，撤退后消失', fx: { thorns: 0.2, damageReduce: 0.05 } },
+  { id: 'arcane', name: '秘能祝福', icon: 'boon_arcane', color: '#8657c9', desc: '本局技能伤害 +25%', cost: '无负面效果；只在本局生效，撤退后消失', fx: { skillPower: 0.25 } },
+  { id: 'greed', name: '战利祝福', icon: 'boon_greed', color: '#d39a12', desc: '本局战斗金币 +20%，并立即获得 20+8×深度 金币', cost: '无负面效果；立即金币 20+8×深度 与本局战斗金币 +20%', fx: { goldBonus: 0.2 }, instantGold: true },
+  { id: 'mending', name: '急救祝福', icon: 'boon_mending', color: '#2f9e5b', desc: '立即回复全队 35% 最大生命', cost: '无负面效果；立即回复全队 35% 最大生命（一次性）', heal: 0.35 },
+  { id: 'revive', name: '不屈祝福', icon: 'boon_revive', color: '#d39a12', desc: '复活一名倒地佣兵并回复 50% 生命（无人倒地时回复全队 25%）', cost: '无负面效果；复活 1 名倒地佣兵并回复 50% 生命（无人倒地则全队回复 25%）', revive: true },
 ];
 const BOON_IDS = BOONS.map((b) => b.id);
 function boonById(id) { return BOONS.find((b) => b.id === id) || null; }
@@ -2558,7 +2708,7 @@ function beginRun(g, d, extra) {
     floorPlan: null, doors: null, atLayerExit: false, allies: [], gold: 0, badges: 0, loot: [],
     atkBuff: 0, history: [], room: null, battle: null, reward: null, seenEvents: [],
     endless, bossKills: 0, daily: null, boons: [], boonOffer: null, boonChosen: null,
-    risk: null, riskPending: true, riskLog: [], ...(extra || {}),
+    risk: null, riskPending: true, riskLog: [], totalStats: { allies: {}, enemies: {} }, lastBattle: null, ...(extra || {}),
   };
   g.run.allies = squad.map((m, i) => createAlly(g, m, i < FRONT_SLOTS));
   newLayer(g);
@@ -2737,7 +2887,56 @@ function makeBattle(g, kind, depth) {
     // 负面特质·嗜赌：每场战斗开局随机攻击 +10% 或 -10%
     a.gambleAtk = hasTrait(findMerc(g, a.uid), 'gambler') ? (nextRand(g) < 0.5 ? 0.1 : -0.1) : 0;
   }
-  return { kind, depth, round: 1, allies: run.allies, enemies, tauntUid: null, events: [] };
+  const stats = makeBattleStats(run.allies, enemies);
+  return { kind, depth, round: 1, allies: run.allies, enemies, tauntUid: null, events: [], stats };
+}
+// 战斗统计结构：每名佣兵 / 敌人 造成、承受、治疗、护盾吸收 与伤害来源（普攻/技能/被动/装备）
+function emptyUnitStats(uid, side, label) {
+  return { uid, side, label: label || '', dealt: 0, taken: 0, healed: 0, absorbed: 0, absorbedGiven: 0, sources: { basic: 0, skill: 0, passive: 0, equip: 0, enemy: 0, other: 0 } };
+}
+function makeBattleStats(allies, enemies) {
+  const out = { allies: {}, enemies: {} };
+  for (const a of allies || []) out.allies[a.uid] = emptyUnitStats(a.uid, 'ally', CLASSES[a.cls] ? CLASSES[a.cls].name : a.cls);
+  for (const e of enemies || []) out.enemies[e.uid] = emptyUnitStats(e.uid, 'enemy', e.name || e.eid || e.uid);
+  return out;
+}
+function ensureBattleStats(b) {
+  if (!b) return null;
+  if (!b.stats || typeof b.stats !== 'object') b.stats = makeBattleStats(b.allies, b.enemies);
+  if (!b.stats.allies || typeof b.stats.allies !== 'object') b.stats.allies = {};
+  if (!b.stats.enemies || typeof b.stats.enemies !== 'object') b.stats.enemies = {};
+  for (const a of b.allies || []) if (!b.stats.allies[a.uid]) b.stats.allies[a.uid] = emptyUnitStats(a.uid, 'ally', CLASSES[a.cls] ? CLASSES[a.cls].name : a.cls);
+  for (const e of b.enemies || []) if (!b.stats.enemies[e.uid]) b.stats.enemies[e.uid] = emptyUnitStats(e.uid, 'enemy', e.name || e.eid || e.uid);
+  return b.stats;
+}
+function mergeStatsInto(target, src) {
+  if (!src) return target;
+  for (const side of ['allies', 'enemies']) {
+    if (!target[side]) target[side] = {};
+    const bucket = target[side];
+    for (const uid of Object.keys(src[side] || {})) {
+      const s = src[side][uid];
+      if (!bucket[uid]) bucket[uid] = emptyUnitStats(uid, side === 'allies' ? 'ally' : 'enemy', s.label);
+      const t = bucket[uid];
+      for (const k of ['dealt', 'taken', 'healed', 'absorbed', 'absorbedGiven']) t[k] = (t[k] || 0) + (s[k] || 0);
+      t.sources = t.sources || {};
+      for (const k of Object.keys(s.sources || {})) t.sources[k] = (t.sources[k] || 0) + s.sources[k];
+      if (s.label) t.label = s.label;
+    }
+  }
+  return target;
+}
+function mainSourceOf(stats, side = 'allies') {
+  if (!stats) return null;
+  const src = stats.sources || {};
+  let best = null, bv = 0;
+  for (const k of Object.keys(src)) if (src[k] > bv) { bv = src[k]; best = k; }
+  return { key: best, name: best ? (SOURCE_LABELS[best] || best) : '—', value: bv };
+}
+// 测试 / 展示辅助：从统计对象生成按伤害排序的列表
+function battleStatsList(stats, side = 'allies') {
+  if (!stats || !stats[side]) return [];
+  return Object.values(stats[side]).sort((a, b) => b.dealt - a.dealt).map((r) => ({ ...r, mainSource: mainSourceOf(r) }));
 }
 
 function normalizeChoice(choice) {
@@ -2757,8 +2956,41 @@ function usableSkills(g) {
   return g.run.battle.allies.map((a) => {
     const c = CLASSES[a.cls];
     const cdMax = c.skill.cd + (a.impatient ? 1 : 0);
-    return { uid: a.uid, cls: a.cls, name: c.name, skill: c.skill.name, cd: a.cd, cdMax, alive: a.alive, ready: a.alive && a.cd === 0 };
+    return {
+      uid: a.uid, cls: a.cls, name: c.name, skill: c.skill.name, desc: c.skill.desc, passive: c.passive.name + '：' + c.passive.desc,
+      effect: skillEffectText(a), cd: a.cd, cdMax, alive: a.alive, ready: a.alive && a.cd === 0,
+      stateText: !a.alive ? '倒地' : a.cd > 0 ? `冷却 ${a.cd}/${cdMax} 回合` : '就绪（本回合可用）',
+    };
   });
+}
+// 技能效果摘要（按当前佣兵属性换算成实际数值，用于技能按钮 / 详情卡 / 长按说明）
+function skillEffectText(ally) {
+  if (!ally) return '';
+  const cls = ally.cls; const c = CLASSES[cls]; if (!c) return '';
+  const atk = Math.max(0, Math.round(ally.atk || 0)); const def = Math.round(ally.def || 0); const lv = ally.level || 1;
+  const sp = 1 + ((ally.eff && ally.eff.skillPower) || 0);
+  switch (cls) {
+    case 'warrior': return `对前排生命最高敌人造成 ≈${Math.round(atk * 1.9)}（190% 攻击）伤害，破防 -30% 防御 2 回合`;
+    case 'guardian': return `获得 ≈${Math.round(def * DEFEND_SKILL_DEF + DEFEND_SHIELD_BASE + lv * DEFEND_SHIELD_LV)} 护盾，嘲讽全体敌人 1 回合`;
+    case 'berserker': return `自损 ≈${Math.max(1, Math.round((ally.hp || 1) * 0.08))}（8% 当前生命），造成 ≈${Math.round(atk * 2.7)}（270% 攻击）伤害`;
+    case 'cleric': return `治疗 ≈${Math.round(atk * 2.2 + lv * 4)}，并附加 ≈${Math.round(atk * 0.8)} 护盾`;
+    case 'mage': return `全队敌人各受 ≈${Math.round(atk * 1.1 * sp)}（110% 攻击 × 技能加成）伤害，无视 35% 防御`;
+    case 'ranger': return `3 箭各 ≈${Math.round(atk * 0.7)}（70% 攻击，共 ≈${Math.round(atk * 2.1)}），优先后排最低血`;
+    case 'rogue': return `≈${Math.round(atk * 2.0)}（200% 攻击）并必定暴击（×1.6 ≈${Math.round(atk * 2.0 * CRIT_MULT)}）`;
+    case 'assassin': return `≈${Math.round(atk * 1.5)}（150% 攻击）；目标 <40% 生命改 ≈${Math.round(atk * 2.4)}（240%）并必暴（≈${Math.round(atk * 2.4 * CRIT_MULT)}）`;
+    case 'bard': return `全队攻击 +25%、速度 +4，持续 2 回合`;
+    case 'alchemist': return `全体敌人各受 ≈${Math.round(atk * 0.85)}（85% 攻击）伤害 + 破防 2 回合；治疗 ≈${Math.round(atk * 0.8)}`;
+    default: return c.skill.desc;
+  }
+}
+// 当前战斗行动顺序（按速度降序；同速我方优先，与 battleTurn 排序一致）
+function battleOrder(g) {
+  const b = g && g.run && g.run.battle; if (!b) return [];
+  const list = [];
+  for (const a of b.allies) if (a.alive) list.push({ uid: a.uid, side: 'ally', name: CLASSES[a.cls].name, cls: a.cls, spd: unitSpeed(a) });
+  for (const e of b.enemies) if (e.alive) list.push({ uid: e.uid, side: 'enemy', name: e.name, eid: e.eid, spd: unitSpeed(e) });
+  list.sort((x, y) => y.spd - x.spd || (x.side === y.side ? 0 : x.side === 'ally' ? -1 : 1));
+  return list;
 }
 
 function lowestHp(list) {
@@ -2855,7 +3087,7 @@ function allyStrike(g, ev, b, ally, target, mult, opts = {}) {
   if (target.boss && (eff.bossDmg || 0) > 0) raw *= 1 + eff.bossDmg;
   if (opts.exec !== false && (eff.execute || 0) > 0 && target.hp / target.maxHp < 0.4) raw *= 1 + eff.execute;
   const dmg = Math.max(1, Math.round(raw - enemyDefFor(ally, target) * DEF_FACTOR));
-  return hitUnit(g, ev, ally, target, dmg, { crit, skill: opts.skill || null });
+  return hitUnit(g, ev, ally, target, dmg, { crit, skill: opts.skill || null, kind: opts.kind || 'phys', source: opts.source || (opts.skill ? 'skill' : 'basic') });
 }
 
 function enemyDefFor(attacker, enemy) {
@@ -2884,17 +3116,42 @@ function hitUnit(g, ev, src, dst, dmg, opts = {}) {
     dst.alive = false;
     killed = true;
   }
+  const evSource = opts.source || (opts.skill === 'thorns' ? 'equip' : opts.skill ? 'skill' : 'basic');
+  const evKind = opts.kind || (opts.skill === 'thorns' ? 'reflect' : opts.skill === '毒雾' ? 'poison' : 'phys');
   ev.push({
     t: 'hit', srcSide: src ? src.side : null, srcUid: src ? src.uid : null, dstSide: dst.side, dstUid: dst.uid,
-    dmg: d, absorbed, hp: dst.hp, crit: !!opts.crit, killed, skill: opts.skill || null,
+    dmg: d, absorbed, hp: dst.hp, crit: !!opts.crit, killed, skill: opts.skill || null, kind: evKind, source: evSource,
   });
+  // 1.2.1 战斗统计：造成 / 承受 / 护盾吸收 / 伤害来源
+  const bStat = g && g.run && g.run.battle ? ensureBattleStats(g.run.battle) : null;
+  if (bStat) {
+    const ds = bStat[dst.side === 'ally' ? 'allies' : 'enemies'][dst.uid];
+    if (ds) { ds.taken += d; ds.absorbed += absorbed; }
+    if (src) {
+      const ss = bStat[src.side === 'ally' ? 'allies' : 'enemies'][src.uid];
+      if (ss) {
+        ss.dealt += d;
+        const key = evSource in ss.sources ? evSource : (src.side === 'ally' ? 'other' : 'enemy');
+        ss.sources[key] = (ss.sources[key] || 0) + d;
+        if (absorbed > 0) ss.absorbedGiven += absorbed;
+      }
+    }
+  }
   if (killed) ev.push({ t: 'die', side: dst.side, uid: dst.uid });
   // 荆棘反伤（按实际造成的伤害反弹）
   const th = (dst.eff && dst.eff.thorns) || 0;
   if (src && th > 0 && real > 0 && src.alive && !opts.noThorns) {
     const back = Math.max(1, Math.round(real * th));
     src.hp = Math.max(0, src.hp - back);
-    ev.push({ t: 'hit', srcSide: dst.side, srcUid: dst.uid, dstSide: src.side, dstUid: src.uid, dmg: back, absorbed: 0, hp: src.hp, crit: false, killed: false, skill: 'thorns' });
+    ev.push({ t: 'hit', srcSide: dst.side, srcUid: dst.uid, dstSide: src.side, dstUid: src.uid, dmg: back, absorbed: 0, hp: src.hp, crit: false, killed: false, skill: 'thorns', kind: 'reflect', source: 'equip' });
+    // 反伤统计（计入结算法师/装备来源）
+    const bStatT = g && g.run && g.run.battle ? ensureBattleStats(g.run.battle) : null;
+    if (bStatT) {
+      const dss = bStatT[dst.side === 'ally' ? 'allies' : 'enemies'][dst.uid]; if (dss) dss.dealt += back;
+      const sss = bStatT[src.side === 'ally' ? 'allies' : 'enemies'][src.uid]; if (sss) sss.taken += back;
+      const srcStat = bStatT[dst.side === 'ally' ? 'allies' : 'enemies'][dst.uid];
+      if (srcStat) srcStat.sources.equip = (srcStat.sources.equip || 0) + back;
+    }
     if (src.hp <= 0 && src.alive) {
       src.alive = false;
       ev.push({ t: 'die', side: src.side, uid: src.uid });
@@ -2917,7 +3174,14 @@ function healUnit(g, ev, target, amount, src, opts = {}) {
   const before = target.hp;
   target.hp = Math.min(target.maxHp, target.hp + amt);
   const healed = target.hp - before;
-  if (healed > 0) ev.push({ t: 'heal', side: target.side, uid: target.uid, amount: healed, over: amt - healed });
+  if (healed > 0) {
+    ev.push({ t: 'heal', side: target.side, uid: target.uid, amount: healed, over: amt - healed });
+    const bStatH = g && g.run && g.run.battle ? ensureBattleStats(g.run.battle) : null;
+    if (bStatH) {
+      const healer = src && src.side === 'ally' ? bStatH.allies[src.uid] : (target.side === 'ally' ? bStatH.allies[target.uid] : null);
+      if (healer) healer.healed += healed;
+    }
+  }
   return healed;
 }
 
@@ -2976,7 +3240,7 @@ function execAllySkill(g, b, ev, ally) {
     const list = enemiesAlive();
     if (!list.length) return;
     const mul = 1 + ((ally.eff && ally.eff.skillPower) || 0);
-    for (const e of list) allyStrike(g, ev, b, ally, e, 1.1 * mul, { skill: '烈焰风暴', noCrit: true, exec: false });
+    for (const e of list) allyStrike(g, ev, b, ally, e, 1.1 * mul, { skill: '烈焰风暴', noCrit: true, exec: false, kind: 'magic' });
   } else if (cls === 'ranger') {
     for (let i = 0; i < 3; i++) {
       const list = enemiesAlive();
@@ -3013,7 +3277,7 @@ function execAllySkill(g, b, ev, ally) {
     const list = enemiesAlive();
     if (!list.length) return;
     for (const e of list) {
-      allyStrike(g, ev, b, ally, e, 0.85, { skill: '腐蚀药剂', noCrit: true, exec: false });
+      allyStrike(g, ev, b, ally, e, 0.85, { skill: '腐蚀药剂', noCrit: true, exec: false, kind: 'magic' });
       if (e.alive) {
         e.defDown = 2;
         ev.push({ t: 'debuff', side: 'enemy', uid: e.uid, name: 'defDown', rounds: 2 });
@@ -3095,7 +3359,7 @@ function endOfRound(g, b) {
     for (const e of b.enemies) {
       if (!e.alive) continue;
       const dmg = Math.max(1, Math.round(a.atk * 0.35));
-      hitUnit(g, ev, a, e, dmg, { skill: '毒雾', noThorns: true, noLifesteal: true });
+      hitUnit(g, ev, a, e, dmg, { skill: '毒雾', noThorns: true, noLifesteal: true, kind: 'poison', source: 'passive' });
     }
   }
   for (const a of b.allies) {
@@ -3209,9 +3473,20 @@ function healAlliesPct(run, pct, raw = false) {
   }
 }
 
+function captureBattleStats(g) {
+  const run = g.run; const b = run && run.battle;
+  if (!b || b._statsMerged) return;
+  const stats = ensureBattleStats(b);
+  run.totalStats = run.totalStats && run.totalStats.allies ? run.totalStats : { allies: {}, enemies: {} };
+  mergeStatsInto(run.totalStats, stats);
+  const list = Object.values(stats.allies).map((x) => ({ ...x, mainSource: mainSourceOf(x) }));
+  run.lastBattle = { kind: b.kind, depth: b.depth, round: b.round, stats: list };
+  b._statsMerged = true;
+}
 function onBattleWin(g) {
   const run = g.run;
   const b = run.battle;
+  captureBattleStats(g);
   const depth = run.depth;
   const kind = b.kind;
   for (const a of b.allies) if (!a.alive) a.hp = 0;
@@ -4096,6 +4371,9 @@ function finishRun(g, outcome) {
     if (sk && grantSkin(g, sk)) newSkins.push(sk);
   }
 
+  captureBattleStats(g);
+  const runTotal = run.totalStats || { allies: {}, enemies: {} };
+  const statsList = Object.values(runTotal.allies || {}).map((x) => ({ ...x, mainSource: mainSourceOf(x) })).sort((a, b) => b.dealt - a.dealt);
   const items = run.loot.map((uid) => itemByUid(meta, uid)).filter(Boolean).map((it) => itemDef(it));
   const newUnlock = outcome === 'cleared' && d.id === 'mine' && meta.clears.mine === 1 ? 'crypt'
     : outcome === 'cleared' && d.id === 'crypt' && meta.clears.crypt === 1 ? 'dragon'
@@ -4112,6 +4390,7 @@ function finishRun(g, outcome) {
     newUnlock, achievements: newly, daily, endless,
     repGain, rep: ri.points, repRank: ri.rank, repName: ri.name, newSkins, milestones,
     riskLog: (run.riskLog || []).slice(), boons: (run.boons || []).slice(), materials: matGain,
+    stats: statsList, lastBattle: run.lastBattle || null,
   };
   g.run = null;
   g.screen = 'result';
@@ -4217,6 +4496,11 @@ function restoreGame(raw) {
       run.riskLog = Array.isArray(run.riskLog) ? run.riskLog.filter((r) => r && typeof r.layer === 'number' && ['safe', 'danger'].includes(r.risk)) : [];
       run.riskPending = !!run.riskPending;
       run.atkBuff = typeof run.atkBuff === 'number' ? run.atkBuff : 0;
+      // 1.2.1 战斗统计兼容：旧存档补齐 totalStats / 当前战斗 stats
+      if (!run.totalStats || typeof run.totalStats !== 'object' || !run.totalStats.allies) run.totalStats = { allies: {}, enemies: {} };
+      if (!run.totalStats.enemies) run.totalStats.enemies = {};
+      if (run.lastBattle === undefined) run.lastBattle = null;
+      if (run.battle) ensureBattleStats(run.battle);
       for (const a of run.allies) {
         a.atkUp = typeof a.atkUp === 'number' ? a.atkUp : 0;
         a.spdUp = typeof a.spdUp === 'number' ? a.spdUp : 0;
@@ -4573,36 +4857,36 @@ function markIntroSeen(g) {
 
 function nextStepInfo(g) {
   const meta = g.meta;
-  if (g.screen !== 'camp') return { action: 'none', tab: null, text: '', label: '' };
+  if (g.screen !== 'camp') return { action: 'none', tab: null, text: '', label: '', goal: '' };
   // 1) 有伤员 / 倒地且付得起治疗
   const wounded = meta.mercs.filter((m) => healCost(g, m) > 0);
   if (wounded.length && meta.gold > 0) {
     const cost = Math.min(healAllCost(g), meta.gold);
-    return { action: 'tab', tab: 'squad', label: '去治疗', text: `有 ${wounded.length} 名佣兵需要治疗（一键 ${cost} 金）` };
+    return { action: 'tab', tab: 'squad', label: '去治疗', goal: '目标：把生命补满再出发，倒地佣兵需治疗才能重新上阵', text: `有 ${wounded.length} 名佣兵需要治疗（一键 ${cost} 金）` };
   }
   // 2) 队伍未满且酒馆有买得起的来客
   const limit = squadLimit(g);
   if (meta.squad.length < limit) {
     const afford = meta.tavern.some((o) => o && o.cost <= meta.gold);
-    if (afford) return { action: 'tab', tab: 'tavern', label: '去招募', text: `队伍未满（${meta.squad.length}/${limit}），去酒馆招募新佣兵` };
+    if (afford) return { action: 'tab', tab: 'tavern', label: '去招募', goal: `目标：补满 ${limit} 人小队，优先招募有正面特质 / 治疗 / 坦克`, text: `队伍未满（${meta.squad.length}/${limit}），去酒馆招募新佣兵` };
   }
   // 3) 背包里有未穿戴的装备
   const equipped = new Set();
   for (const m of meta.mercs) for (const s of SLOTS) if (m.equip[s] != null) equipped.add(m.equip[s]);
   const loose = meta.items.filter((it) => !equipped.has(it.uid));
-  if (loose.length) return { action: 'tab', tab: 'equip', label: '去装备', text: `背包有 ${loose.length} 件装备未穿戴` };
+  if (loose.length) return { action: 'tab', tab: 'equip', label: '去装备', goal: '目标：把未穿戴装备分给主力，武器/护甲/饰品各 1 件并凑套装', text: `背包有 ${loose.length} 件装备未穿戴` };
   // 4) 可以解锁新兵种
   for (const cls of UNLOCK_ORDER) {
     if (!meta.unlocked.includes(cls) && meta.gold >= (UNLOCK_COSTS[cls] || 0) + 20) {
-      return { action: 'tab', tab: 'tavern', label: '去解锁', text: `可以解锁新兵种「${CLASSES[cls].name}」（${UNLOCK_COSTS[cls]} 金）` };
+      return { action: 'tab', tab: 'tavern', label: '去解锁', goal: '目标：扩充兵种池，获得克制不同敌人的新职业', text: `可以解锁新兵种「${CLASSES[cls].name}」（${UNLOCK_COSTS[cls]} 金）` };
     }
   }
   // 5) 可以升级营地设施
   const fac = facilityList(g).filter((f) => !f.locked && !f.maxed && (f.cost.gold || 0) + 20 <= meta.gold && (f.cost.badges || 0) <= meta.badges)
     .sort((a, b) => (a.cost.gold || 0) - (b.cost.gold || 0))[0];
-  if (fac) return { action: 'tab', tab: 'facility', label: '去建设', text: `可以升级「${fac.name}」（${fac.cost.gold} 金）` };
+  if (fac) return { action: 'tab', tab: 'facility', label: '去建设', goal: '目标：用永久设施提升全队属性，不随对局重置', text: `可以升级「${fac.name}」（${fac.cost.gold} 金）` };
   // 6) 出发
-  return { action: 'dungeons', tab: null, label: '选地牢', text: `队伍 ${meta.squad.length}/${limit} 人就绪，出发探索地牢` };
+  return { action: 'dungeons', tab: null, label: '选地牢', goal: '目标：选合适地牢，先过风险门再打层 Boss 带回战利品', text: `队伍 ${meta.squad.length}/${limit} 人就绪，出发探索地牢` };
 }
 
 // ============================================================
@@ -6371,6 +6655,14 @@ function artDrawBattle(ctx, W, H, t, game, fx) {
   const b = run && run.battle;
   const L = artBattleLayout(W, H);
   ctx.save();
+  // 画面震屏（暴击 / 重击 / 技能冲击）
+  if (fx && fx.shake) {
+    const sp = (t - fx.shake.t0) / fx.shake.dur;
+    if (sp >= 0 && sp < 1) {
+      const mag = fx.shake.mag || 5;
+      ctx.translate(Math.sin(sp * 58) * mag * (1 - sp), Math.cos(sp * 43) * mag * 0.45 * (1 - sp));
+    }
+  }
   // 背景墙
   ctx.fillStyle = '#ece7db'; ctx.fillRect(0, 0, W, H);
   const did = run ? run.dungeon : 'mine';
@@ -6477,7 +6769,7 @@ function artDrawBattle(ctx, W, H, t, game, fx) {
       const pr = (t - hit.t0) / hit.dur;
       if (pr >= 0 && pr < 1) shx = Math.sin(pr * 40) * 4.5 * (1 - pr);
     }
-    artDrawUnit(ctx, W, unit, { x: p.x + ox + shx, y: p.y + oy, r: p.r, row: p.row, side: p.side }, st, t, fx, hit && t - hit.t0 < 0.16);
+    artDrawUnit(ctx, W, unit, { x: p.x + ox + shx, y: p.y + oy, r: p.r, row: p.row, side: p.side }, st, t, fx, hit && t - hit.t0 < 0.18, { tauntUid: b.tauntUid });
   }
 
   // 弹道 / 圆环
@@ -6561,7 +6853,29 @@ function artDrawBattle(ctx, W, H, t, game, fx) {
   ctx.restore();
 }
 
-function artDrawUnit(ctx, W, unit, p, st, t, fx, flash) {
+function artDrawStatusChips(ctx, cx, barY, unit, st, extra) {
+  const chips = [];
+  if (extra && extra.tauntUid === unit.uid) chips.push({ k: '嘲', n: '1', c: ART_PAL.red });
+  if (st.shield > 0) chips.push({ k: '盾', n: String(Math.round(st.shield)), c: ART_PAL.blue });
+  if (unit.defDown > 0) chips.push({ k: '破', n: String(unit.defDown), c: ART_PAL.orange });
+  if (unit.poisonTurns > 0) chips.push({ k: '毒', n: String(unit.poisonTurns), c: ART_PAL.green });
+  if (unit.stunTurns > 0) chips.push({ k: '晕', n: String(unit.stunTurns), c: ART_PAL.goldDark });
+  if (unit.buffTurns > 0) chips.push({ k: '歌', n: String(unit.buffTurns), c: ART_PAL.goldDark });
+  if (!chips.length) return;
+  const widths = chips.map((c) => 11 + c.n.length * 5.2);
+  const total = widths.reduce((a, b) => a + b, 0) + (chips.length - 1) * 2;
+  let x = cx - total / 2;
+  const y = barY - 11.5;
+  for (let i = 0; i < chips.length; i++) {
+    const ch = chips[i]; const w = widths[i];
+    ctx.fillStyle = ch.c; ctx.strokeStyle = ART_PAL.ink; ctx.lineWidth = 1;
+    artRR(ctx, x, y, w, 9.5, 3); ctx.fill(); ctx.stroke();
+    artTxt(ctx, `${ch.k}${ch.n}`, x + w / 2, y + 5, 6.6, ART_PAL.card, '900');
+    x += w + 2;
+  }
+}
+
+function artDrawUnit(ctx, W, unit, p, st, t, fx, flash, extra) {
   const { x, y, r, side } = p;
   const alive = st.alive;
   // 影子
@@ -6609,6 +6923,7 @@ function artDrawUnit(ctx, W, unit, p, st, t, fx, flash) {
     const barY = y + r + 7;
     const col = hpPct > 0.5 ? ART_PAL.green : hpPct > 0.25 ? ART_PAL.goldDark : ART_PAL.red;
     artHpBar(ctx, x, barY, barW, 5.5, hpPct, col, Math.min(1, (st.shield || 0) / st.maxHp));
+    artDrawStatusChips(ctx, x, barY, unit, st, extra);
     // 名字
     artTxt(ctx, ART_CLASS_NAME[unit.cls] || '', x, barY + 12.5, 10.2, ART_PAL.ink, '800');
     // 技能角标：金色四角星 = 就绪，深色数字 = 剩余冷却回合
@@ -6671,6 +6986,7 @@ function artDrawUnit(ctx, W, unit, p, st, t, fx, flash) {
     const barW = boss ? 76 : elite ? 62 : 52;
     const barY = y + r + 7;
     artHpBar(ctx, x, barY, barW, boss ? 6.5 : 5.5, hpPct, boss ? ART_PAL.red : accent === ART_PAL.inkSoft ? ART_PAL.ink : accent, Math.min(1, (st.shield || 0) / st.maxHp));
+    artDrawStatusChips(ctx, x, barY, unit, st, extra);
     // 名字（左右边界内夹紧，避免长 Boss 名被屏幕裁切）
     const label = unit.name || '';
     const fs = boss ? 10.5 : 9.8;
@@ -6698,7 +7014,7 @@ function artTextWidth(ctx, txt, size = 12, weight = 700) {
 
 // ---------- src/main.js ----------
 // 佣兵地牢 · 页面胶水层：DOM 面板 + 弹窗 + Canvas 循环 + 输入
-const M = { SAVE_KEY, VERSION, GAME_VERSION, PACING, START_GOLD, ROSTER_MAX, MAX_LEVEL, MAX_ASCEND, LEVEL_GROWTH, ASCEND_GROWTH, SQUAD_LIMITS, FRONT_SLOTS, REFRESH_COST, HEAL_RATE, HEAL_MIN, INJURED_MULT, TPK_KEEP, CRIT_MULT, DEF_FACTOR, DEFEND_REDUCE, DEFEND_SHIELD_DEF, DEFEND_SHIELD_BASE, DEFEND_SHIELD_LV, DEFEND_SKILL_DEF, BOSS_AOE_MULT, POST_BATTLE_HEAL, BOSS_CLEAR_HEAL, CLERIC_PASSIVE_PCT, MAX_BATTLE_ROUNDS, ENEMY_HP_BASE, ENEMY_ATK_BASE, HP_STEP, ATK_STEP, ENEMY_DEF_BASE, ENEMY_DEF_STEP, BATTLE_ITEM_CHANCE, ELITE_BADGE_CHANCE, SLOTS, SLOT_NAMES, RARITIES, RARITY_IDS, TRAITS, TRAIT_POS_IDS, TRAIT_NEG_IDS, traitById, mercTraits, hasTrait, AFFIXES, AFFIX_IDS, AFFIX_CHANCE, affixById, rollAffix, CLASSES, CLASS_IDS, STARTER_UNLOCKED, UNLOCK_COSTS, UNLOCK_ORDER, STARTER_MERCS, ASCEND_COSTS, FACILITIES, FACILITY_IDS, TIERS, EQUIPMENT, EQUIPMENT_IDS, EQUIP_SETS, EQUIP_SET_IDS, FX_TEXT, FX_KEYS, emptyFx, itemDef, activeSets, DUNGEONS, MAIN_DUNGEONS, dungeonById, ROOM_WEIGHTS, ROOMS, ENEMIES, DUNGEON_POOLS, enemyStats, randInt, chance, pickOne, shuffle, findMerc, mercById, itemByUid, xpNeed, ROSTER_RANKS, MAX_RANK, rankOf, repInfo, rosterHpMult, rosterGoldMult, SKINS, MILESTONES, milestoneById, milestoneClaimed, facilityUnlocked, facilityLockText, grantSkin, checkMilestones, milestoneList, normalizeUpgrades, facLevel, facBonus, rosterMax, facilityList, buyFacility, squadLimit, unlockedClasses, mercStats, addItem, rollItem, markSeen, rollRarity, recruitCost, rollOffer, refreshTavern, recruit, deploy, dismiss, toggleSquad, reorder, squadPositions, formation, healCost, healMerc, healAllCost, healAll, unlockClass, ascendInfo, upgrade, equipItem, unequipItem, equipOptions, dungeonUnlocked, rollRoomType, genFloorPlan, rollTier, rollItemChoices, BOONS, BOON_IDS, boonById, boonFx, boonList, chooseBoon, RISK_INFO, recalcAlly, poolFor, startDungeon, aliveAllies, chooseRisk, chooseDoor, makeBattle, usableSkills, battleTurn, chooseReward, advance, retreat, roomAction, eventById, eventThemeFor, eventsForRun, EVENTS, finishRun, returnToCamp, serializeGame, restoreGame, emptyMeta, createGame, CAMP_SHOP_SIZE, CAMP_SHOP_REFRESH, CAMP_BADGE_PRICE, rollCampShop, ensureCampShop, campShopView, buyCampItem, buyCampBadge, refreshCampShop, ACHIEVEMENTS, checkAchievements, achievementList, DAILY_ATTEMPTS, DAILY_BONUS, dateKey, dailySeed, ensureDaily, dailyInfo, startDaily, endlessInfo, enemyWhere, codexData, TUTORIAL_TIPS, tutorialInfo, bumpTutorial, advanceTutorial, skipTutorial, markIntroSeen, nextStepInfo, debugGold, debugBadges, debugForceDoors, debugRep, debugEnterRoom, debugWinBattle, debugLoseBattle, debugSetMercHp, debugAddMerc, debugAddItem };
+const M = { SAVE_KEY, VERSION, GAME_VERSION, PACING, STATUS_INFO, STATUS_IDS, DAMAGE_LEGEND, SOURCE_LABELS, RISK_COMPARE, START_GOLD, ROSTER_MAX, MAX_LEVEL, MAX_ASCEND, LEVEL_GROWTH, ASCEND_GROWTH, SQUAD_LIMITS, FRONT_SLOTS, REFRESH_COST, HEAL_RATE, HEAL_MIN, INJURED_MULT, TPK_KEEP, CRIT_MULT, DEF_FACTOR, DEFEND_REDUCE, DEFEND_SHIELD_DEF, DEFEND_SHIELD_BASE, DEFEND_SHIELD_LV, DEFEND_SKILL_DEF, BOSS_AOE_MULT, POST_BATTLE_HEAL, BOSS_CLEAR_HEAL, CLERIC_PASSIVE_PCT, MAX_BATTLE_ROUNDS, ENEMY_HP_BASE, ENEMY_ATK_BASE, HP_STEP, ATK_STEP, ENEMY_DEF_BASE, ENEMY_DEF_STEP, BATTLE_ITEM_CHANCE, ELITE_BADGE_CHANCE, SLOTS, SLOT_NAMES, RARITIES, RARITY_IDS, TRAITS, TRAIT_POS_IDS, TRAIT_NEG_IDS, traitById, mercTraits, hasTrait, AFFIXES, AFFIX_IDS, AFFIX_CHANCE, affixById, rollAffix, CLASSES, CLASS_IDS, STARTER_UNLOCKED, UNLOCK_COSTS, UNLOCK_ORDER, STARTER_MERCS, ASCEND_COSTS, FACILITIES, FACILITY_IDS, TIERS, EQUIPMENT, EQUIPMENT_IDS, EQUIP_SETS, EQUIP_SET_IDS, FX_TEXT, FX_KEYS, emptyFx, itemDef, activeSets, DUNGEONS, MAIN_DUNGEONS, dungeonById, ROOM_WEIGHTS, ROOMS, ENEMIES, DUNGEON_POOLS, enemyStats, randInt, chance, pickOne, shuffle, findMerc, mercById, itemByUid, xpNeed, ROSTER_RANKS, MAX_RANK, rankOf, repInfo, rosterHpMult, rosterGoldMult, SKINS, MILESTONES, milestoneById, milestoneClaimed, facilityUnlocked, facilityLockText, grantSkin, checkMilestones, milestoneList, normalizeUpgrades, facLevel, facBonus, rosterMax, facilityList, buyFacility, squadLimit, unlockedClasses, mercStats, addItem, rollItem, markSeen, rollRarity, recruitCost, rollOffer, refreshTavern, recruit, deploy, dismiss, toggleSquad, reorder, squadPositions, formation, healCost, healMerc, healAllCost, healAll, unlockClass, ascendInfo, upgrade, equipItem, unequipItem, equipOptions, dungeonUnlocked, rollRoomType, genFloorPlan, rollTier, rollItemChoices, BOONS, BOON_IDS, boonById, boonFx, boonList, chooseBoon, RISK_INFO, recalcAlly, poolFor, startDungeon, aliveAllies, chooseRisk, chooseDoor, makeBattle, emptyUnitStats, makeBattleStats, mergeStatsInto, mainSourceOf, battleStatsList, usableSkills, skillEffectText, battleOrder, battleTurn, chooseReward, advance, retreat, roomAction, eventById, eventThemeFor, eventsForRun, EVENTS, finishRun, returnToCamp, serializeGame, restoreGame, emptyMeta, createGame, CAMP_SHOP_SIZE, CAMP_SHOP_REFRESH, CAMP_BADGE_PRICE, rollCampShop, ensureCampShop, campShopView, buyCampItem, buyCampBadge, refreshCampShop, ACHIEVEMENTS, checkAchievements, achievementList, DAILY_ATTEMPTS, DAILY_BONUS, dateKey, dailySeed, ensureDaily, dailyInfo, startDaily, endlessInfo, enemyWhere, codexData, TUTORIAL_TIPS, tutorialInfo, bumpTutorial, advanceTutorial, skipTutorial, markIntroSeen, nextStepInfo, debugGold, debugBadges, debugForceDoors, debugRep, debugEnterRoom, debugWinBattle, debugLoseBattle, debugSetMercHp, debugAddMerc, debugAddItem };
 const MD_PAL = ART_PAL;
 const mdDrawCamp = artDrawCamp;
 const mdDrawDungeon = artDrawDungeon;
@@ -6744,6 +7060,7 @@ const ui = {
   tab: 'tavern', overlay: null, introOpen: false, codexTab: 'classes',
   equipMerc: null, speed: M.PACING.defaultSpeed, busy: false, anim: null, fx: mdNewFx(),
   toastTimer: 0, helpConfirm: false, audioScreen: null,
+  info: null,
 };
 
 // ============================================================
@@ -6769,7 +7086,7 @@ function mdPaintIcons(root) {
 function mdNewFx() {
   return {
     time: 0, floats: [], shots: [], rings: [], banner: null,
-    lunge: {}, hit: {}, taunt: {}, view: null,
+    lunge: {}, hit: {}, taunt: {}, view: null, shake: null,
   };
 }
 function mdToast(msg, kind = '') {
@@ -6785,6 +7102,140 @@ function mdShowAchievements(ach, prefix) {
   const names = ach.map((a) => a.name).join('、');
   mdToast(`${prefix ? `${prefix} · ` : ''}成就达成：${names}`, 'good');
   return true;
+}
+// ============================================================
+// 统一详情卡（长按 450ms / 右键 / 点击 / 悬停）—— 全部说明与数值
+// ============================================================
+function mdInfoTable(rows) {
+  return `<div class="info-kv">${rows.map(([k, v]) => `<div><b>${k}</b><span>${v}</span></div>`).join('')}</div>`;
+}
+function mdStatusChips(unit, b) {
+  const chips = [];
+  if (!unit) return chips;
+  if (b && b.tauntUid === unit.uid) chips.push({ s: M.STATUS_INFO.taunt, extra: '1回合' });
+  if (unit.shield > 0) chips.push({ s: M.STATUS_INFO.shield, extra: `+${Math.round(unit.shield)}` });
+  if (unit.defDown > 0) chips.push({ s: M.STATUS_INFO.defDown, extra: `${unit.defDown}回合` });
+  if (unit.poisonTurns > 0) chips.push({ s: M.STATUS_INFO.poison, extra: `${unit.poisonTurns}回合` });
+  if (unit.stunTurns > 0) chips.push({ s: M.STATUS_INFO.stun, extra: `${unit.stunTurns}回合` });
+  if (unit.buffTurns > 0) chips.push({ s: { name: '战歌', icon: '歌', color: '#c9850f' }, extra: `${unit.buffTurns}回合` });
+  return chips;
+}
+function mdItemInfoHtml(d) {
+  return `<div class="info-item-head"><span class="info-item-name" style="color:${d.tierColor}">${mdEsc(d.fullName)}</span><span class="info-tag">${mdEsc(M.SLOT_NAMES[d.slot])}${d.tierName ? ` · ${d.tierName}` : ''}${d.setName ? ` · ${d.setName}` : ''}</span></div>
+    <p class="info-desc">${mdEsc(d.fullDesc || d.desc)}</p>
+    ${d.affixName ? `<div class="info-block"><b>词条「${mdEsc(d.affixName)}」</b><p>${mdEsc(mdAffixDesc(d.affix) || '')}</p></div>` : ''}
+    ${d.set ? `<div class="info-block"><b>套装「${mdEsc(d.setName)}」</b><p>${mdEsc(M.EQUIP_SETS[d.set].desc)}（同一佣兵装备 2 / 3 件同套装触发）</p></div>` : ''}
+    <p class="fine">装备价值 = 基础属性 × 品质倍率（普通 1.0 / 精良 1.5 / 史诗 2.1）+ 词条效果；同名装备可带不同词条。</p>`;
+}
+function mdAffixDesc(id) { const a = M.AFFIXES[id]; return a ? a.desc : ''; }
+function mdBoonInfoHtml(id) {
+  const b = M.BOONS.find((x) => x.id === id) || M.boonById(id);
+  if (!b) return null;
+  return { title: `${b.name} · 层间临时强化`, sub: '层 Boss 后二选一 · 只在本局生效，撤退 / 结算后消失', html: `${mdIcon('glyph', b.icon, 44, `data-size="44" data-color="${b.color}"`)}<div class="info-block"><b>收益</b><p>${mdEsc(b.desc)}</p></div><div class="info-block"><b>代价 / 限制</b><p>${mdEsc(b.cost || '无负面效果；只在本局生效')}</p></div><p class="fine">与另一个选项二选一；已持有：${(game.run && game.run.boons ? game.run.boons : []).filter((x) => x === id).length ? '已拥有' : '未拥有'}</p>` };
+}
+function mdRiskInfoHtml(risk) {
+  const info = M.RISK_INFO[risk] || M.RISK_INFO.safe;
+  return { title: `${info.name} · 风险门`, sub: '每层入口二选一；选定后整层生效', html: `<p class="info-desc">${mdEsc(info.desc)}</p>${mdRiskCompareTable()}` };
+}
+function mdRiskCompareTable() {
+  return `<table class="risk-compare"><thead><tr><th>项目</th><th class="safe">稳妥门</th><th class="danger">危险门</th></tr></thead><tbody>${M.RISK_COMPARE.map((r) => `<tr><td>${mdEsc(r.label)}</td><td class="safe">${mdEsc(r.safe)}</td><td class="danger">${mdEsc(r.danger)}</td></tr>`).join('')}</tbody></table>`;
+}
+function mdInfoFor(kind, id, ds = {}) {
+  if (kind === 'trait') {
+    const t = M.TRAITS[id]; if (!t) return null;
+    return { title: `${t.name} · ${t.kind === 'pos' ? '正面特质' : '负面特质'}`, sub: '招募时随机 1 正面 + 1 负面；永久附着在该佣兵身上', html: `${mdIcon('glyph', t.icon, 44, `data-size="44" data-color="${t.color}"`)}<div class="info-block"><b>效果数值</b><p>${mdEsc(t.desc)}</p></div><div class="info-block"><b>类型</b><p>${t.kind === 'pos' ? '正面（增益）' : '负面（代价）'} · 图标 ${t.icon}</p></div>` };
+  }
+  if (kind === 'affix') {
+    const a = M.AFFIXES[id]; if (!a) return null;
+    return { title: `${a.name} · 装备词条`, sub: '装备掉落时 72% 概率附带 1 条词条（同名装备词条可不同）', html: `<div class="info-block"><b>效果数值</b><p>${mdEsc(a.desc)}</p></div><p class="fine">词条与装备基础属性、套装效果同时生效；商店购买的装备也会带词条。</p>` };
+  }
+  if (kind === 'set') {
+    const st = M.EQUIP_SETS[id]; if (!st) return null;
+    const names = st.items.map((k) => M.EQUIPMENT[k] ? M.EQUIPMENT[k].name : k).join(' / ');
+    return { title: `${st.name} · 套装`, sub: '同一名佣兵同时装备 2 / 3 件同套装触发', html: `<div class="info-block"><b>套装成员</b><p>${mdEsc(names)}</p></div><div class="info-block"><b>2 件效果</b><p>${mdEsc(M.EQUIP_SETS[id].desc.split('；')[0].replace('2 件：', ''))}</p></div><div class="info-block"><b>3 件效果</b><p>${mdEsc(M.EQUIP_SETS[id].desc.split('；')[1] ? M.EQUIP_SETS[id].desc.split('；')[1].replace('3 件：', '') : '')}</p></div><p class="fine">完整说明：${mdEsc(st.desc)}</p>` };
+  }
+  if (kind === 'class' || kind === 'skill' || kind === 'merc') {
+    const c = M.CLASSES[id]; if (!c) return null;
+    let extra = '';
+    if (kind === 'skill') {
+      const ally = game && game.run && game.run.battle ? game.run.battle.allies.find((a) => a.uid === Number(ds.uid)) : null;
+      const cdMax = c.skill.cd + (ally && ally.impatient ? 1 : 0);
+      extra = ally ? `<div class="info-block"><b>当前状态</b><p>${ally.alive ? (ally.cd > 0 ? `冷却中：还需 ${ally.cd} 回合（上限 ${cdMax} 回合）` : `就绪 · 本回合可释放（冷却 ${cdMax} 回合）`) : '已倒地'} · 当前计算：${mdEsc(M.skillEffectText(ally))}</p></div>` : `<p class="fine">冷却上限 ${cdMax} 回合（急躁特质 +1）；效果数值会随攻击 / 防御 / 等级变化。</p>`;
+      return { title: `${c.name} · ${c.skill.name}`, sub: `主动技 · 冷却 ${c.skill.cd} 回合${ally ? ` · 当前攻击 ${Math.round(ally.atk)} / 防御 ${Math.round(ally.def)} / 等级 ${ally.level}` : ''}`, html: `${mdIcon('class', id, 44, 'data-size="44"')}<div class="info-block"><b>技能效果</b><p>${mdEsc(c.skill.desc)}</p></div>${extra}<div class="info-block"><b>被动 · ${mdEsc(c.passive.name)}</b><p>${mdEsc(c.passive.desc)}</p></div>` };
+    }
+    const unlocked = game ? M.unlockedClasses(game).includes(id) : true;
+    return { title: `${c.name} · ${c.roleName}`, sub: `${c.role === 'melee' ? '近战 · 前排' : '远程 · 后排'} · 招募底价 ${c.cost} 金${unlocked ? '' : ` · 未解锁（${M.UNLOCK_COSTS[id]} 金解锁）`}`, html: `${mdIcon('class', id, 44, 'data-size="44"')}<div class="info-block"><b>定位 / 目标</b><p>${mdEsc(c.goal)}</p></div>${mdInfoTable([['生命', c.hp], ['攻击', c.atk], ['防御', c.def], ['速度', c.spd], ['主动技', `${c.skill.name}（冷却 ${c.skill.cd} 回合）`], ['被动', c.passive.name]])}<div class="info-block"><b>主动技 · ${mdEsc(c.skill.name)}</b><p>${mdEsc(c.skill.desc)}</p></div><div class="info-block"><b>被动 · ${mdEsc(c.passive.name)}</b><p>${mdEsc(c.passive.desc)}</p></div>` };
+  }
+  if (kind === 'item') {
+    let d = null;
+    if (ds.uid != null) { const it = M.itemByUid(game.meta, Number(ds.uid)); d = it ? M.itemDef(it) : null; }
+    if (!d && ds.base && M.EQUIPMENT[ds.base]) d = M.itemDef({ base: ds.base, tier: Number(ds.tier) || 1, affix: ds.affix || null, uid: null });
+    if (!d) return null;
+    return { title: `${d.name} · 装备详情`, sub: `${d.fullName} · ${M.SLOT_NAMES[d.slot]}`, html: mdItemInfoHtml(d) };
+  }
+  if (kind === 'facility') {
+    const f = M.FACILITIES[id]; if (!f) return null;
+    const list = game ? M.facilityList(game) : [];
+    const cur = list.find((x) => x.id === id);
+    const lv = cur ? cur.level : 0;
+    return { title: `${f.name} · 营地设施`, sub: `当前 ${lv}/${f.max} 级 · 永久生效，不重置`, html: `${mdIcon('facility', f.icon, 44, 'data-size="44"')}<div class="info-block"><b>每级效果</b><p>${mdEsc(f.desc)}</p></div>${cur ? `<div class="info-block"><b>当前 / 下一级</b><p>${mdEsc(cur.maxed ? `已满级：${cur.cur}` : `${cur.cur} → ${cur.next} · 升级花费 ${cur.cost.gold || 0} 金${cur.cost.badges ? ` + ${cur.cost.badges} 徽记` : ''}`)}</p></div>` : ''}${f.milestone ? `<p class="fine">解锁条件：里程碑 ${mdEsc(M.facilityLockText ? M.facilityLockText(game, id) : f.milestone)}</p>` : ''}` };
+  }
+  if (kind === 'enemy') {
+    const e = M.ENEMIES[id]; if (!e) return null;
+    return { title: `${e.name} · ${e.boss ? 'Boss' : e.elite ? '精英' : '怪物'}`, sub: `${e.row === 'front' ? '前排' : '后排'} · 速度 ${e.spd} · 金币 ${e.gold}`, html: `${mdIcon('enemy', e.look, 44, 'data-size="44"')}<div class="info-block"><b>目标 / 行为</b><p>${mdEsc(e.goal || '普通怪物')}</p></div>${mdInfoTable([['生命倍率', `×${e.hpMul}`], ['攻击倍率', `×${e.atkMul}`], ['防御修正', `${e.defAdd >= 0 ? '+' : ''}${e.defAdd}`], ['经验倍率', `×${e.xp}`]])}<div class="info-block"><b>标签</b><p>${[e.guard && '只打前排', e.hunter && '追杀治疗/残血', e.strikeBack && '专打后排', e.trap && '首回合伏击 +25%', e.heal && '治疗队友', e.boss && '偶数回合横扫 / 40% 血量狂暴 +25% 攻击'].filter(Boolean).map(mdEsc).join('；') || '普通近战'}</p></div>` };
+  }
+  if (kind === 'event' || kind === 'eventopt') {
+    const ev = M.eventById(id); if (!ev) return null;
+    if (kind === 'eventopt') {
+      const i = Number(ds.index); const o = ev.options[i];
+      if (!o) return null;
+      return { title: `${ev.title} · 选项「${o.label}」`, sub: `事件效果 · NPC 诉求：${ev.npc || '无'} — ${ev.want || ''}`, html: `<div class="info-block"><b>完整效果 / 条件</b><p>${mdEsc(o.hint)}</p></div><p class="fine">选择后立即结算；条件不足时该选项不可点击。${ev.text ? `事件背景：${mdEsc(ev.text)}` : ''}</p>` };
+    }
+    return { title: `${ev.title} · 事件`, sub: `NPC：${ev.npc || '无'} · 诉求：${ev.want || '无'}`, html: `<p class="info-desc">${mdEsc(ev.text)}</p><div class="info-block"><b>全部选项与效果</b>${ev.options.map((o, i) => `<p class="info-opt"><b>${i + 1}. ${mdEsc(o.label)}</b><br>${mdEsc(o.hint)}</p>`).join('')}</div>` };
+  }
+  if (kind === 'risk') return mdRiskInfoHtml(id);
+  if (kind === 'boon') return mdBoonInfoHtml(id);
+  if (kind === 'status') {
+    const st = id && M.STATUS_INFO[id];
+    if (st) return { title: `${st.name} · 状态说明`, sub: '战斗血条上方会显示状态图标与剩余回合', html: `<span class="st-chip big" style="background:${st.color}">${st.icon} ${st.name}</span><div class="info-block"><b>效果与剩余时间</b><p>${mdEsc(st.desc)}</p></div>` };
+    return { title: '战斗状态与飘字图例', sub: '状态图标显示在血条上并标注剩余回合；飘字按类型分色', html: `<div class="info-block"><b>状态说明</b>${M.STATUS_IDS.map((k) => { const x = M.STATUS_INFO[k]; return `<p class="info-opt"><span class="st-chip" style="background:${x.color}">${x.icon}</span><b>${x.name}</b>：${mdEsc(x.desc)}</p>`; }).join('')}</div><div class="info-block"><b>飘字图例</b><p>${M.DAMAGE_LEGEND.map((d) => `<span class="lg-item"><i style="background:${d.color}"></i>${d.name}（${d.sample}）</span>`).join(' ')}</p></div>` };
+  }
+  if (kind === 'battleunit') {
+    const b = game && game.run && game.run.battle; if (!b) return null;
+    const ally = b.allies.find((a) => a.uid === Number(ds.uid));
+    const enemy = b.enemies.find((e) => e.uid === String(ds.uid));
+    const u = ally || enemy; if (!u) return null;
+    const chips = mdStatusChips(u, b);
+    const statusHtml = chips.length ? chips.map((c) => `<span class="st-chip" style="background:${c.s.color}">${c.s.icon} ${c.s.name}${c.extra ? ` ${c.extra}` : ''}</span>`).join(' ') : '<span class="fine">当前无状态</span>';
+    if (ally) {
+      const c = M.CLASSES[ally.cls]; const st = M.mercStats(game, M.findMerc(game, ally.uid) || { cls: ally.cls, rarity: ally.rarity, level: ally.level, equip: {}, traits: [] });
+      return { title: `${c.name} · ${c.roleName}`, sub: `我方 · Lv.${ally.level} · 生命 ${Math.max(0, Math.round(st.hp))}/${st.maxHp} · 攻击 ${st.atk} 防御 ${st.def} 速度 ${st.spd}`, html: `${mdIcon('class', ally.cls, 44, 'data-size="44"')}<div class="info-block"><b>当前生命 / 护盾</b><p>生命 ${Math.round(u.hp)}/${u.maxHp} · 护盾 ${Math.round(u.shield || 0)} · 技能冷却 ${u.cd || 0}/${c.skill.cd + (u.impatient ? 1 : 0)} 回合</p></div><div class="info-block"><b>状态（图标 + 剩余回合）</b><p>${statusHtml}</p></div><div class="info-block"><b>主动技 · ${mdEsc(c.skill.name)}（冷却 ${c.skill.cd} 回合）</b><p>${mdEsc(c.skill.desc)}</p><p><b>当前数值</b>：${mdEsc(M.skillEffectText(ally))}</p></div><div class="info-block"><b>被动 · ${mdEsc(c.passive.name)}</b><p>${mdEsc(c.passive.desc)}</p></div>` };
+    }
+    const e = M.ENEMIES[enemy.eid] || {};
+    return { title: `${enemy.name} · ${enemy.boss ? 'Boss' : enemy.elite ? '精英' : '怪物'}`, sub: `${enemy.row === 'front' ? '前排' : '后排'} · 生命 ${Math.round(enemy.hp)}/${enemy.maxHp} · 攻击 ${enemy.atk} 防御 ${enemy.def} 速度 ${enemy.spd}`, html: `${mdIcon('enemy', enemy.look, 44, 'data-size="44"')}<div class="info-block"><b>目标 / 行为</b><p>${mdEsc(e.goal || '普通怪物')}</p></div><div class="info-block"><b>状态（图标 + 剩余回合）</b><p>${statusHtml}</p></div>${enemy.boss ? `<div class="info-block"><b>Boss 机制</b><p>偶数回合释放横扫（全体伤害）；生命 ≤40% 狂暴：攻击 +25%${enemy.enraged ? '（已狂暴）' : ''}</p></div>` : ''}` };
+  }
+  return null;
+}
+function mdOpenInfo(kind, id, ds = {}) {
+  const info = mdInfoFor(kind, id, ds);
+  if (!info) return false;
+  ui.info = { ...info, kind, id };
+  mdAudioPlay('ui');
+  mdSync();
+  return true;
+}
+function mdOpenInfoFromEl(el) {
+  if (!el || !el.dataset) return false;
+  const d = el.dataset;
+  return mdOpenInfo(d.info || d.infoKind || d.kind, d.infoId || d.id, d);
+}
+function mdRenderInfo() {
+  const el = $('info-sheet');
+  if (!ui.info) return;
+  el.innerHTML = `<div class="sheet-head"><div><p class="eyebrow">佣兵地牢 · 完整详情卡</p><h2>${mdEsc(ui.info.title)}</h2>${ui.info.sub ? `<p class="info-sub">${mdEsc(ui.info.sub)}</p>` : ''}</div><button class="btn ghost info-close" type="button" data-act="close-info">× 关闭</button></div>
+    <div class="info-body">${ui.info.html}</div>
+    <p class="fine">提示：长按 / 右键任意图标、技能、特质、词条、状态、敌人或事件选项都可打开本详情卡；点空白、× 或 Esc 关闭。</p>`;
+  mdPaintIcons(el);
 }
 function mdPersist() {
   try { if (game) localStorage.setItem(M.SAVE_KEY, M.serializeGame(game)); } catch { /* 隐私模式忽略 */ }
@@ -6829,9 +7280,10 @@ function mdRenderNextStep() {
   const el = $('next-step');
   if (!el) return;
   const nx = M.nextStepInfo(game);
-  el.textContent = `下一步：${nx.text}`;
+  el.innerHTML = `<span class="ns-main">下一步：${mdEsc(nx.text)}</span>${nx.goal ? `<span class="ns-goal">${mdEsc(nx.goal)}</span>` : ''}`;
   el.dataset.target = nx.action === 'dungeons' ? 'dungeons' : nx.tab || '';
-  el.title = `下一步指引：${nx.text}（点击${nx.label}）`;
+  el.dataset.goal = nx.goal || '';
+  el.title = `下一步指引：${nx.text}${nx.goal ? `｜${nx.goal}` : ''}（点击${nx.label}）`;
 }
 
 function mdRenderGuide() {
@@ -6927,14 +7379,14 @@ function mdTabTavern() {
     const sample = { cls: o.cls, rarity: o.rarity, level: 1 + M.facLevel(g, 'veteran'), exp: 0, hp: 1, equip: { weapon: null, armor: null, trinket: null } };
     const st = M.mercStats(g, sample);
     const can = g.meta.gold >= o.cost && !rosterFull;
-    return `<article class="merc-card rar-${o.rarity}" data-slot="${i}">
+    return `<article class="merc-card rar-${o.rarity}" data-slot="${i}" data-info="class" data-info-id="${o.cls}" data-info-tip="${mdEsc(c.name)}：${mdEsc(c.skill.name)}（冷却 ${c.skill.cd}）${mdEsc(c.skill.desc)}｜被动 ${mdEsc(c.passive.name)}：${mdEsc(c.passive.desc)}">
       <div class="mc-top">
         ${mdIcon('class', o.cls, 46, 'data-size="46"')}
         <div class="mc-title"><b>${c.name}</b><span class="rar-tag" style="color:${rr.color}">${rr.name}</span><em>${c.roleName} · ${c.role === 'melee' ? '前排' : '后排'} · 初始 Lv.${sample.level}</em></div>
         <span class="price">${o.cost} 金</span>
       </div>
       <div class="mc-stats"><span>生命 <b>${st.hp}</b></span><span>攻击 <b>${st.atk}</b></span><span>防御 <b>${st.def}</b></span><span>速度 <b>${st.spd}</b></span></div>
-      <div class="mc-skill"><b>${c.skill.name}</b><i>冷却 ${c.skill.cd}</i><p>${c.skill.desc}</p></div>
+      <div class="mc-skill"><b>${c.skill.name}</b><i>冷却 ${c.skill.cd} 回合</i><p>${c.skill.desc}</p></div>
       <div class="mc-passive"><b>被动 · ${c.passive.name}</b> ${c.passive.desc}</div>
       <div class="mc-note"><span>定位：${c.roleName}</span><span>随机 1 正面 + 1 负面特质</span></div>
       <button class="btn primary mc-buy" type="button" data-act="recruit" data-slot="${i}" ${can ? '' : 'disabled'}>${rosterFull ? '名册已满' : g.meta.gold < o.cost ? `金币不足 · 需 ${o.cost}` : `招募 · ${o.cost} 金`}</button>
@@ -6955,7 +7407,7 @@ function mdHpBar(hp, max, extraClass = '') {
 function mdTraitIcons(merc, size = 15, withName = false) {
   const list = M.mercTraits(merc);
   if (!list.length) return '';
-  return `<span class="traits">${list.map((t) => `<span class="trait-chip ${t.kind}" title="${mdEsc(t.name)}：${mdEsc(t.desc)}">${mdIcon('glyph', t.icon, size, `data-size="${size}" data-color="${t.color}"`)}${withName ? `<i>${mdEsc(t.name)}</i>` : ''}</span>`).join('')}</span>`;
+  return `<span class="traits">${list.map((t) => `<span class="trait-chip ${t.kind}" role="button" tabindex="0" data-act="info" data-info="trait" data-info-id="${t.id}" data-info-tip="${mdEsc(t.name)}（${t.kind === 'pos' ? '正面' : '负面'}）：${mdEsc(t.desc)}" title="${mdEsc(t.name)}（${t.kind === 'pos' ? '正面' : '负面'}）：${mdEsc(t.desc)} · 点击 / 长按查看详情">${mdIcon('glyph', t.icon, size, `data-size="${size}" data-color="${t.color}"`)}${withName ? `<i>${mdEsc(t.name)}</i>` : ''}</span>`).join('')}</span>`;
 }
 
 function mdTabSquad() {
@@ -6968,7 +7420,7 @@ function mdTabSquad() {
     const st = M.mercStats(g, m);
     const idx = g.meta.squad.indexOf(m.id);
     const down = m.hp <= 0;
-    return `<div class="slot-card rar-${m.rarity} ${down ? 'down' : ''}" data-merc="${m.id}">
+    return `<div class="slot-card rar-${m.rarity} ${down ? 'down' : ''}" data-merc="${m.id}" data-info="class" data-info-id="${m.cls}" data-info-tip="${mdEsc(c.name)} Lv.${m.level} · ${mdEsc(c.skill.name)}：${mdEsc(c.skill.desc)}">
       <div class="sc-top">${mdIcon('class', m.cls, 28, 'data-size="28"')}<div class="sc-name"><b>${c.name}</b><em>Lv.${m.level} · ${c.roleName}</em></div>${mdTraitIcons(m, 15)}${down ? '<span class="tag-down">倒地</span>' : m.injured ? '<span class="tag-inj">重伤</span>' : ''}</div>
       ${mdHpBar(m.hp, st.hp)}
       <div class="sc-hp">${Math.max(0, m.hp)}/${st.hp} · 攻 ${st.atk} 防 ${st.def} 速 ${st.spd}</div>
@@ -6986,7 +7438,7 @@ function mdTabSquad() {
     const c = M.CLASSES[m.cls];
     const st = M.mercStats(g, m);
     const cost = M.healCost(g, m);
-    return `<div class="bench-row rar-${m.rarity}" data-merc="${m.id}">
+    return `<div class="bench-row rar-${m.rarity}" data-merc="${m.id}" data-info="class" data-info-id="${m.cls}" data-info-tip="${mdEsc(c.name)} Lv.${m.level} · ${mdEsc(c.skill.name)}：${mdEsc(c.skill.desc)}">
       ${mdIcon('class', m.cls, 24, 'data-size="24"')}
       <div class="br-main"><div class="br-name"><b>${c.name}</b><em>Lv.${m.level} · ${M.RARITIES[m.rarity].name}${m.injured ? ' · 重伤' : ''}</em>${mdTraitIcons(m, 14)}</div>${mdHpBar(m.hp, st.hp)}</div>
       <span class="br-hp">${Math.max(0, m.hp)}/${st.hp}</span>
@@ -7026,7 +7478,7 @@ function mdTabEquip() {
     const c = M.CLASSES[m.cls];
     const st = M.mercStats(g, m);
     const inSquad = g.meta.squad.includes(m.id);
-    return `<button type="button" class="equip-merc ${m.id === ui.equipMerc ? 'active' : ''}" data-act="equip-pick" data-merc="${m.id}">
+    return `<button type="button" class="equip-merc ${m.id === ui.equipMerc ? 'active' : ''}" data-act="equip-pick" data-merc="${m.id}" data-info="class" data-info-id="${m.cls}" data-info-tip="${mdEsc(c.name)} Lv.${m.level}：${mdEsc(c.skill.name)} · ${mdEsc(c.skill.desc)}">
       ${mdIcon('class', m.cls, 24, 'data-size="24"')}
       <span class="em-name"><b>${c.name}</b><em>Lv.${m.level}${inSquad ? ' · 上阵' : ''}</em></span>
       <span class="em-hp ${m.hp <= 0 ? 'bad' : ''}">${m.hp <= 0 ? '倒地' : `${Math.round((m.hp / st.hp) * 100)}%`}</span>
@@ -7040,10 +7492,10 @@ function mdTabEquip() {
       const uid = sel.equip[slot];
       const it = uid != null ? M.itemByUid(g.meta, uid) : null;
       const d = it ? M.itemDef(it) : null;
-      return `<div class="slot-row">
+      return `<div class="slot-row" ${d ? `data-info="item" data-uid="${uid}" data-act="info" data-info-kind="item" data-info-id="${uid}"` : ''}>
         <span class="slot-name">${M.SLOT_NAMES[slot]}</span>
         ${d ? mdIcon('item', d.kind, 30, `data-size="30" data-tier-color="${d.tierColor}"`) : `<span class="slot-empty-ico"></span>`}
-        <div class="slot-info"><b>${d ? d.fullName : '未装备'}</b><p>${d ? d.desc : '从右侧背包选择一件装备'}</p></div>
+        <div class="slot-info"><b>${d ? d.fullName : '未装备'}</b><p>${d ? d.fullDesc || d.desc : '从右侧背包选择一件装备'}</p>${d && d.affixName ? `<span class="mini-link" data-act="info" data-info="affix" data-info-id="${d.affix}" title="${mdEsc(mdAffixDesc(d.affix))}">词条：${mdEsc(d.affixName)} · 说明</span> ` : ''}${d && d.setName ? `<span class="mini-link" data-act="info" data-info="set" data-info-id="${d.set}">套装：${mdEsc(d.setName)} · 查看</span>` : ''}</div>
         <button class="mini-btn" type="button" data-act="unequip" data-slot="${slot}" ${d ? '' : 'disabled'}>卸下</button>
       </div>`;
     }).join('');
@@ -7060,11 +7512,12 @@ function mdTabEquip() {
     if (st.eff.bossDmg) fxList.push(`对 Boss +${Math.round(st.eff.bossDmg * 100)}%`);
     if (st.eff.pierce) fxList.push(`无视防御 ${Math.round(st.eff.pierce * 100)}%`);
     const sets = M.activeSets(g, sel).map((s) => `${s.name} ${s.count}/${s.total}${s.two ? '（已激活）' : ''}`);
+    const setChips = M.activeSets(g, sel).map((s) => `<i class="set-chip" data-act="info" data-info="set" data-info-id="${s.id}">${s.name} ${s.count}/${s.total}${s.two ? ' · 已激活' : ''}</i>`).join('');
     detail = `<div class="ed-head">${mdIcon('class', sel.cls, 34, 'data-size="34"')}<div><b>${c.name} · ${M.RARITIES[sel.rarity].name} · Lv.${sel.level}</b><em>${c.roleName}｜${c.skill.name}｜${c.passive.name}</em></div></div>
       <div class="ed-stats"><span>生命 <b>${st.hp}</b></span><span>攻击 <b>${st.atk}</b></span><span>防御 <b>${st.def}</b></span><span>速度 <b>${st.spd}</b></span></div>
       ${mdTraitIcons(sel, 15, true) ? `<div class="ed-traits">${mdTraitIcons(sel, 15, true)}</div>` : ''}
       ${fxList.length ? `<div class="ed-fx">${fxList.map((x) => `<i>${x}</i>`).join('')}</div>` : ''}
-      ${sets.length ? `<div class="ed-sets">${sets.map((x) => `<i>${x}</i>`).join('')}</div>` : ''}
+      ${sets.length ? `<div class="ed-sets">${setChips}</div>` : ''}
       <div class="ed-slots">${slots}</div>`;
   }
   const items = g.meta.items.slice().sort((a, b) => (b.tier || 1) - (a.tier || 1) || a.uid - b.uid);
@@ -7072,9 +7525,9 @@ function mdTabEquip() {
     const d = M.itemDef(it);
     const owner = g.meta.mercs.find((m) => M.SLOTS.some((s) => m.equip[s] === it.uid));
     const isSelf = owner && sel && owner.id === sel.id;
-    return `<div class="inv-row">
+    return `<div class="inv-row" data-info="item" data-uid="${it.uid}" data-info-uid="${it.uid}">
       ${mdIcon('item', d.kind, 28, `data-size="28" data-tier-color="${d.tierColor}"`)}
-      <div class="inv-info"><b>${d.fullName}</b><p>${d.desc}</p></div>
+      <div class="inv-info"><b>${d.fullName}</b><p>${d.fullDesc || d.desc}</p>${d.affixName ? `<span class="mini-link" data-act="info" data-info="affix" data-info-id="${d.affix}" title="${mdEsc(mdAffixDesc(d.affix))}">词条「${mdEsc(d.affixName)}」：${mdEsc(d.affixDesc || mdAffixDesc(d.affix))}</span>` : ''}</div>
       ${owner ? `<span class="inv-owner">${isSelf ? '已装备' : `${M.CLASSES[owner.cls].name}装备中`}</span>` : '<span class="inv-owner none">背包</span>'}
       <button class="mini-btn primary" type="button" data-act="equip-item" data-uid="${it.uid}" ${isSelf || !sel ? 'disabled' : ''}>${isSelf ? '已装备' : '装备'}</button>
     </div>`;
@@ -7092,11 +7545,11 @@ function mdTabShop() {
   const view = M.campShopView(g);
   const cards = view.items.map((it) => {
     const d = it.def;
-    return `<article class="shop-card ${it.sold ? 'sold' : ''}" data-index="${it.index}">
+    return `<article class="shop-card ${it.sold ? 'sold' : ''}" data-index="${it.index}" data-info="item" data-base="${it.base || (it.def && it.def.base) || ''}" data-tier="${(it.def && it.def.tier) || 1}" data-affix="${(it.def && it.def.affix) || ''}" data-info-base="${it.base || (it.def && it.def.base) || ''}" data-info-tier="${(it.def && it.def.tier) || 1}" data-info-affix="${(it.def && it.def.affix) || ''}" data-info-tip="${mdEsc(d.fullName)}：${mdEsc(d.fullDesc || d.desc)}">
       <div class="shop-top">${mdIcon('item', d.kind, 42, `data-size="42" data-tier-color="${d.tierColor}"`)}<span class="tier-tag" style="color:${d.tierColor}">${d.tierName}</span></div>
       <h4>${d.name}${d.affixName ? `<em class="affix-tag" style="color:${d.affixColor}">「${d.affixName}」</em>` : ''}</h4>
       <span class="shop-slot">${M.SLOT_NAMES[d.slot]}${d.setName ? ` · ${d.setName}` : ''}</span>
-      <p class="shop-desc">${d.desc}</p>
+      <p class="shop-desc">${mdEsc(d.fullDesc || d.desc)}</p>
       <button class="btn ${it.canBuy ? 'primary' : ''}" type="button" data-act="buy-item" data-index="${it.index}" ${it.canBuy ? '' : 'disabled'}>${it.sold ? '已售出' : `购买 · ${it.price} 金`}</button>
     </article>`;
   }).join('');
@@ -7121,13 +7574,13 @@ function mdTabFacility() {
   const ri = M.repInfo(g);
   const cards = list.map((f) => {
     if (f.locked) {
-      return `<article class="fac-card locked" data-facility="${f.id}">
+      return `<article class="fac-card locked" data-facility="${f.id}" data-info="facility" data-info-id="${f.id}" data-info-tip="${mdEsc(f.name)}：${mdEsc(f.desc)}">
         <div class="fac-top">${mdIcon('facility', f.icon, 22, 'data-size="22"')}<b>${f.name}</b><span class="fac-lv">${Array.from({ length: f.max }, () => '<i></i>').join('')}</span></div>
         <p class="fac-desc">${f.desc}</p>
         <div class="fac-bottom"><span class="fac-lock">${f.lockText}</span></div>
       </article>`;
     }
-    return `<article class="fac-card ${f.maxed ? 'maxed' : ''}" data-facility="${f.id}">
+    return `<article class="fac-card ${f.maxed ? 'maxed' : ''}" data-facility="${f.id}" data-info="facility" data-info-id="${f.id}" data-info-tip="${mdEsc(f.name)}（${f.level}/${f.max} 级）：${mdEsc(f.desc)}">
       <div class="fac-top">${mdIcon('facility', f.icon, 22, 'data-size="22"')}<b>${f.name}</b><span class="fac-lv" title="等级 ${f.level}/${f.max}">${Array.from({ length: f.max }, (_, i) => `<i class="${i < f.level ? 'on' : ''}"></i>`).join('')}</span></div>
       <p class="fac-desc">${f.desc}</p>
       <div class="fac-bottom"><span class="fac-cur">${f.maxed ? `已满级 · ${f.cur}` : `${f.cur} → ${f.next}`}</span>${f.maxed
@@ -7163,7 +7616,7 @@ function mdTabCodex() {
     `<button type="button" class="sub-tab ${tab === id ? 'active' : ''}" data-act="codex-tab" data-codex="${id}">${name} <b>${cnt.seen}/${cnt.total}</b></button>`).join('');
   let body = '';
   if (tab === 'classes') {
-    body = `<div class="codex-grid">${data.classes.map((k) => `<article class="codex-card class-card ${k.unlocked ? '' : 'locked'}">
+    body = `<div class="codex-grid">${data.classes.map((k) => `<article class="codex-card class-card ${k.unlocked ? '' : 'locked'}" data-act="info" data-info="class" data-info-id="${k.id}">
         ${mdIcon('class', k.id, 36, 'data-size="36"')}
         <div class="cc-body"><div class="cc-head"><b>${k.unlocked ? k.name : '？？？'}</b><span>${k.roleName || (k.role === 'melee' ? '近战 · 前排' : '远程 · 后排')}${k.ascend ? ` · 升阶 ${k.ascend}/3` : ''}</span></div>
         ${k.unlocked ? `<p class="cc-line cc-goal"><b>定位目标</b> ${k.goal}</p><p class="cc-line"><b>${k.skill.name}</b>（冷却 ${k.skill.cd}）${k.skill.desc}</p><p class="cc-line"><b>被动·${k.passive.name}</b> ${k.passive.desc}</p><p class="cc-line dim">基础：生命 ${k.hp} / 攻击 ${k.atk} / 防御 ${k.def} / 速度 ${k.spd} · 持有 ${k.count} 名</p>`
@@ -7171,16 +7624,16 @@ function mdTabCodex() {
       </article>`).join('')}</div>`;
   } else if (tab === 'items') {
     body = `<div class="codex-grid">${data.items.map((it) => it.seen
-      ? `<article class="codex-card item-card">${mdIcon('item', it.kind, 32, `data-size="32" data-tier-color="${MD_PAL.ink}"`)}<div class="cc-body"><div class="cc-head"><b>${it.name}</b><span>${M.SLOT_NAMES[it.slot]}${it.setName ? ` · ${it.setName}` : ''}</span></div><p class="cc-line dim">${it.desc}</p>${it.setDesc ? `<p class="cc-line set-line">套装：${it.setDesc}</p>` : ''}</div></article>`
+      ? `<article class="codex-card item-card" data-act="info" data-info="item" data-info-base="${it.id}" data-info-tier="1" data-info-affix="" data-base="${it.id}" data-tier="${it.tier || 1}" data-affix="${it.affix || ''}">${mdIcon('item', it.kind, 32, `data-size="32" data-tier-color="${MD_PAL.ink}"`)}<div class="cc-body"><div class="cc-head"><b>${it.name}</b><span>${M.SLOT_NAMES[it.slot]}${it.setName ? ` · ${it.setName}` : ''}</span></div><p class="cc-line dim">${it.desc}</p>${it.setDesc ? `<p class="cc-line set-line">套装：${it.setDesc}</p>` : ''}</div></article>`
       : `<article class="codex-card locked">${mdIcon('glyph', 'question', 32, 'data-size="32"')}<div class="cc-body"><div class="cc-head"><b>？？？</b><span>未发现</span></div><p class="cc-line dim">在地牢掉落、宝箱或商店中获得后收录（同名装备可能带不同词条）。</p></div></article>`).join('')}</div>`;
   } else if (tab === 'enemies') {
     body = `<div class="codex-grid">${data.enemies.map((e) => e.seen
-      ? `<article class="codex-card enemy-card">${mdIcon('enemy', e.look, 32, 'data-size="32"')}<div class="cc-body"><div class="cc-head"><b>${e.name}</b><span>${e.boss ? 'Boss' : e.elite ? '精英' : '普通'} · ${e.row === 'front' ? '前排' : '后排'}</span></div><p class="cc-line cc-goal">${e.goal}</p><p class="cc-line dim">${e.where.join(' / ')} · 生命×${e.hpMul} 攻击×${e.atkMul} · 金币 ${e.gold}</p></div></article>`
+      ? `<article class="codex-card enemy-card" data-act="info" data-info="enemy" data-info-id="${e.id}">${mdIcon('enemy', e.look, 32, 'data-size="32"')}<div class="cc-body"><div class="cc-head"><b>${e.name}</b><span>${e.boss ? 'Boss' : e.elite ? '精英' : '普通'} · ${e.row === 'front' ? '前排' : '后排'}</span></div><p class="cc-line cc-goal">${e.goal}</p><p class="cc-line dim">${e.where.join(' / ')} · 生命×${e.hpMul} 攻击×${e.atkMul} · 金币 ${e.gold}</p></div></article>`
       : `<article class="codex-card locked">${mdIcon('glyph', 'question', 32, 'data-size="32"')}<div class="cc-body"><div class="cc-head"><b>？？？</b><span>未遭遇</span></div><p class="cc-line dim">在地牢战斗中遭遇后收录。</p></div></article>`).join('')}</div>`;
   } else if (tab === 'events') {
     const dgName = { any: '通用', mine: '矿坑', crypt: '墓穴', dragon: '龙裔', abyss: '深渊' };
     body = `<div class="codex-grid">${data.events.map((e) => e.seen
-      ? `<article class="codex-card event-card">${mdIcon('event', e.icon, 32, `data-size="32" data-color="${e.color}"`)}<div class="cc-body"><div class="cc-head"><b>${e.title}</b><span>${dgName[e.dungeon] || '通用'} · 已遭遇</span></div><p class="cc-line cc-goal">NPC：${e.npc} — ${e.want}</p><p class="cc-line dim">${e.text}</p></div></article>`
+      ? `<article class="codex-card event-card" data-act="info" data-info="event" data-info-id="${e.id}">${mdIcon('event', e.icon, 32, `data-size="32" data-color="${e.color}"`)}<div class="cc-body"><div class="cc-head"><b>${e.title}</b><span>${dgName[e.dungeon] || '通用'} · 已遭遇</span></div><p class="cc-line cc-goal">NPC：${e.npc} — ${e.want}</p><p class="cc-line dim">${e.text}</p></div></article>`
       : `<article class="codex-card locked">${mdIcon('glyph', 'question', 32, 'data-size="32"')}<div class="cc-body"><div class="cc-head"><b>？？？</b><span>未遭遇</span></div><p class="cc-line dim">在地牢「事件」房间中遇到后收录。</p></div></article>`).join('')}</div>`;
   } else {
     body = ach.html;
@@ -7321,9 +7774,9 @@ function mdRenderDungeon() {
         <div class="boon-grid">${offer.map((b, i) => {
           const isPick = run.boonChosen === i;
           const dim = run.boonChosen != null && !isPick;
-          return `<button class="boon-card ${isPick ? 'picked' : ''} ${dim ? 'dim' : ''}" type="button" data-act="pick-boon" data-index="${i}" style="--bc:${b.color}" ${run.boonChosen != null ? 'disabled' : ''}>
+          return `<button class="boon-card ${isPick ? 'picked' : ''} ${dim ? 'dim' : ''}" type="button" data-act="pick-boon" data-index="${i}" data-info="boon" data-info-id="${b.id}" style="--bc:${b.color}" ${run.boonChosen != null ? 'disabled' : ''}>
             ${mdIcon('glyph', b.icon, 24, `data-size="24" data-color="${b.color}"`)}
-            <span class="bc-txt"><b>${b.name}</b><em>${b.desc}</em></span>
+            <span class="bc-txt"><b>${b.name}</b><em class="bc-gain">收益：${b.desc}</em><em class="bc-cost">代价：${b.cost || '无负面效果 · 仅本局生效'}</em></span>
             <i class="bc-pick">${isPick ? '已选择' : '选它'}</i>
           </button>`;
         }).join('')}</div>
@@ -7334,6 +7787,7 @@ function mdRenderDungeon() {
         <p class="eyebrow">第 ${run.layer} 层已肃清${chosen ? ` · 已获得「${chosen.name}」` : ''}</p>
         <h3>继续深入，还是见好就收？</h3>
         <p class="le-meta">下一层：深度 ${nextDepth} · 首领预计 <b>${nextBoss.name}</b>${run.daily ? ' · 每日悬赏层数有限' : ''}</p>
+        ${run.totalStats && run.totalStats.allies && Object.keys(run.totalStats.allies).length ? mdStatsPanelHtml(run.totalStats, '本局佣兵统计（累计伤害 / 承伤 / 治疗）') : ''}
         ${boonHTML}
         <div class="le-btns">
           <button class="btn primary big" type="button" data-act="layer-continue" ${needBoon ? 'disabled' : ''}>${needBoon ? '请先选择一项临时强化' : `继续深入 · 第 ${run.layer + 1} 层`}</button>
@@ -7350,7 +7804,7 @@ function mdRenderDungeon() {
     row.innerHTML = `<div class="risk-wrap">
       <div class="risk-head"><b>第 ${run.layer} 层入口 · 选择风险门</b><span>${d.name} · 深度 ${run.depth}${d.affix ? ` · 词缀：${d.affix.name}（${d.affix.desc}）` : ''}</span></div>
       <div class="risk-row">
-        <button class="risk-card safe" type="button" data-act="choose-risk" data-risk="safe" style="--rc:${safe.color}">
+        <button class="risk-card safe" type="button" data-act="choose-risk" data-risk="safe" data-info="risk" data-info-id="safe" style="--rc:${safe.color}">
           ${mdIcon('glyph', 'safegate', 38, 'data-size="38" data-color="#2f9e5b"')}
           <span class="risk-tag">稳妥 · 普通奖励</span>
           <b>${safe.name}</b>
@@ -7358,7 +7812,7 @@ function mdRenderDungeon() {
           <span class="risk-prev">预告：本层首领 <b>${bossNow.name}</b> · 金币 / 掉落按基础结算</span>
           <span class="risk-go">走稳妥门</span>
         </button>
-        <button class="risk-card danger" type="button" data-act="choose-risk" data-risk="danger" style="--rc:${danger.color}">
+        <button class="risk-card danger" type="button" data-act="choose-risk" data-risk="danger" data-info="risk" data-info-id="danger" style="--rc:${danger.color}">
           ${mdIcon('glyph', 'dangergate', 38, 'data-size="38" data-color="#e2402f"')}
           <span class="risk-tag">危险 · 精英 + 更高奖励</span>
           <b>${danger.name}</b>
@@ -7367,6 +7821,7 @@ function mdRenderDungeon() {
           <span class="risk-go danger">走危险门</span>
         </button>
       </div>
+      ${mdRiskCompareTable()}
     </div>`;
   } else if (run.doors && run.doors.length === 1 && run.doors[0].type === 'boss') {
     const boss = mdBossFor(run);
@@ -7441,7 +7896,7 @@ function mdRenderRoom() {
       ${done ? `<div class="room-result"><p>${room.result.text}</p><button class="btn primary" type="button" data-act="advance">继续前进</button></div>`
         : `<div class="opt-list">${ev.options.map((o, i) => {
           const can = !o.can || o.can(game);
-          return `<button class="opt-btn ${i === ev.options.length - 1 ? 'safe' : ''}" type="button" data-act="room-option" data-index="${i}" ${can ? '' : 'disabled'}><b>${o.label}</b><span>${o.hint}</span></button>`;
+          return `<button class="opt-btn ${i === ev.options.length - 1 ? 'safe' : ''}" type="button" data-act="room-option" data-index="${i}" data-info="eventopt" data-info-id="${ev.id}" data-event="${ev.id}" data-index-info="${i}" ${can ? '' : 'disabled'}><b>${o.label}</b><span>${o.hint}</span></button>`;
         }).join('')}</div>`}`;
   } else if (room.type === 'camp') {
     const done = room.done != null;
@@ -7468,6 +7923,30 @@ function mdRenderRoom() {
   mdPaintIcons(sheet);
 }
 
+// 战斗统计面板（战后 / 层出口 / 结算共用）：伤害 / 承伤 / 治疗 + 主要来源
+function mdStatsPanelHtml(statsLike, title = '战斗统计', side = 'allies') {
+  let list = [];
+  if (Array.isArray(statsLike)) list = statsLike.map((r) => ({ ...r, mainSource: r.mainSource || M.mainSourceOf(r) }));
+  else if (statsLike) list = M.battleStatsList(statsLike, side);
+  if (!list || !list.length) return '';
+  const maxD = Math.max(1, ...list.map((r) => r.dealt || 0));
+  const maxT = Math.max(1, ...list.map((r) => r.taken || 0));
+  const maxH = Math.max(1, ...list.map((r) => r.healed || 0));
+  return `<div class="battle-stats" data-testid="battle-stats">
+    <div class="bs-head"><b>${mdEsc(title)}</b><span>伤 / 承 / 疗 · 条形与主要来源</span><span class="bs-legend"><i class="lg-d"></i>伤<i class="lg-t"></i>承<i class="lg-h"></i>疗</span></div>
+    <div class="bs-list">${list.map((r) => {
+      const cls = r.label || (r.uid && M.findMerc(game, r.uid) ? M.CLASSES[M.findMerc(game, r.uid).cls].name : '佣兵');
+      const ms = r.mainSource || M.mainSourceOf(r);
+      const pct = ms && ms.value > 0 && r.dealt > 0 ? Math.round(ms.value / r.dealt * 100) : 0;
+      return `<div class="bs-row" data-uid="${mdEsc(r.uid)}">
+        <span class="bs-name">${mdEsc(cls)}</span>
+        <span class="bs-bars"><i class="bs-d" style="width:${Math.round((r.dealt || 0) / maxD * 100)}%"></i><i class="bs-t" style="width:${Math.round((r.taken || 0) / maxT * 100)}%"></i><i class="bs-h" style="width:${Math.round((r.healed || 0) / maxH * 100)}%"></i></span>
+        <span class="bs-num d">伤${Math.round(r.dealt || 0)}</span><span class="bs-num t">承${Math.round(r.taken || 0)}</span><span class="bs-num h">疗${Math.round(r.healed || 0)}</span>
+        <span class="bs-src">${ms && ms.key ? `主：${mdEsc(ms.name)} ${pct}%` : '主：—'}</span>
+      </div>`;
+    }).join('')}</div>
+  </div>`;
+}
 // ============================================================
 // 战利品 / 奖励弹窗
 // ============================================================
@@ -7482,12 +7961,12 @@ function mdRenderReward() {
     const d = M.itemDef({ base: ch.base, tier: ch.tier, uid: null });
     const picked = rw.picked === i;
     const dim = rw.picked >= 0 && !picked;
-    return `<button class="reward-card ${picked ? 'picked' : ''} ${dim ? 'dim' : ''}" type="button" data-act="reward-pick" data-index="${i}" ${rw.picked >= 0 ? 'disabled' : ''} style="--c:${d.tierColor}">
+    return `<button class="reward-card ${picked ? 'picked' : ''} ${dim ? 'dim' : ''}" type="button" data-act="reward-pick" data-index="${i}" data-info="item" data-info-id="${ch.affix || ''}" data-base="${ch.base}" data-tier="${ch.tier}" data-info-base="${ch.base}" data-info-tier="${ch.tier}" data-info-affix="${ch.affix || ''}" ${rw.picked >= 0 ? 'disabled' : ''} style="--c:${d.tierColor}">
       <span class="rc-tier" style="color:${d.tierColor}">${d.tierName}</span>
       ${mdIcon('item', d.kind, 44, `data-size="44" data-tier-color="${d.tierColor}"`)}
       <b class="rc-name">${d.name}</b>
       <span class="rc-slot">${M.SLOT_NAMES[d.slot]}${d.affix ? ` · <em class="affix-tag" style="color:${d.affixColor}">「${d.affixName}」</em>` : ''}${d.setName ? ` · ${d.setName}` : ''}</span>
-      <span class="rc-desc">${d.desc}</span>
+      <span class="rc-desc">${mdEsc(d.fullDesc || d.desc)}</span>
       <span class="rc-pick">${picked ? '已选入背包' : '选择这件装备'}</span>
     </button>`;
   }).join('')}</div>` : `<div class="no-drop">这次没有装备掉落，继续前进吧。</div>`;
@@ -7505,6 +7984,7 @@ function mdRenderReward() {
     </div>
     ${rw.itemChoices ? `<p class="rw-hint">装备三选一（选入背包后可在营地「装备」页穿戴）</p>` : ''}
     ${choices}
+    ${run.battle && run.battle.stats ? mdStatsPanelHtml(run.battle.stats, `本场战斗统计 · ${kindLabel}`) : (run.lastBattle && run.lastBattle.stats ? mdStatsPanelHtml(run.lastBattle.stats, `本场战斗统计 · ${kindLabel}`) : '')}
     <div class="reward-foot">
       <span class="fine">${needPick ? '先从三件装备中选择一件才能继续' : rw.itemChoices ? '已选好，继续前进吧' : '金币与徽记会在结算时一起入账'}</span>
       <button class="btn primary big" type="button" data-act="advance" ${needPick ? 'disabled' : ''}>${nextLabel}</button>
@@ -7554,6 +8034,7 @@ function mdRenderResult() {
         <div class="loot-list">${items.length ? items.map((d) => `<span class="loot-item">${mdIcon('item', d.kind, 22, `data-size="22" data-tier-color="${d.tierColor}"`)}<b style="color:${d.tierColor}">${d.fullName}</b></span>`).join('') : '<span class="fine">本局没有获得装备</span>'}</div>
         <div class="col-label"><b>队伍</b><i>${last.outcome === 'defeat' ? '全员重伤' : '存活成员保留当前生命'}</i></div>
         <div class="rm-mercs">${mercs}</div>
+        ${last.stats && last.stats.length ? mdStatsPanelHtml(last.stats, '本局佣兵统计（伤害 / 承伤 / 治疗）') : ''}
       </div>
       <div class="rg-col rg-actions">
         <p class="rg-tip">${last.outcome === 'defeat' ? '回营地先治疗伤员，再去「建设」提升永久属性或「酒馆」补充新血。' : isEndless ? '想冲更高层数，回营地提升兵种升阶、装备与营地建设后再来。' : '回营地治疗、开装备、升阶兵种或投资营地建设，让下一趟走得更远。'}</p>
@@ -7579,9 +8060,21 @@ function mdRenderBattle() {
   $('bt-place').textContent = `${d.name} · 第 ${run.layer}${run.endless ? '' : `/${run.layers}`} 层 · 深度 ${run.depth}`;
   $('bt-kind').textContent = MD_BATTLE_KIND[b.kind] || '战斗';
   $('bt-kind').dataset.kind = b.kind;
-  $('bt-round').textContent = `第 ${b.round} 回合`;
+  $('bt-round').textContent = `第 ${b.round} / ${M.MAX_BATTLE_ROUNDS} 回合`;
   $('bt-run').innerHTML = `本局 <b>${run.gold}</b> 金 · <b>${run.badges}</b> 徽记`;
   $('btn-speed').textContent = mdSpeedLabel();
+  // 行动顺序（按当前速度降序，同速我方优先；每回合开始按当前存活/增益刷新）
+  const order = M.battleOrder(game);
+  const ordEl = $('battle-order');
+  ordEl.innerHTML = `<b>行动顺序</b>${order.map((o, i) => `<span class="bo-chip ${o.side}${o.side === 'enemy' && o.uid === (order.find((x) => x.side === 'enemy') || {}).uid ? '' : ''}" data-info="battleunit" data-info-id="${mdEsc(o.uid)}" title="${mdEsc(o.name)} · 速度 ${o.spd}">${i + 1}.${mdEsc(o.name)}<i>${o.spd}</i></span>`).join('<span class="bo-arrow">›</span>')}`;
+  ordEl.title = '本回合行动顺序（速度从高到低，同速我方优先）；长按 / 右键单位可看详情';
+  // 飘字图例 + 状态说明
+  const lg = $('battle-legend');
+  if (!lg.dataset.built) {
+    lg.innerHTML = `<div class="bl-row">${M.DAMAGE_LEGEND.map((d) => `<span class="bl-item" data-info="status" data-info-id="" title="点击查看状态与飘字说明"><i style="background:${d.color}"></i>${d.name}</span>`).join('')}</div>
+      <div class="bl-row">${M.STATUS_IDS.map((k) => { const st = M.STATUS_INFO[k]; return `<span class="bl-item" data-info="status" data-info-id="${k}" title="${mdEsc(st.name)}：${mdEsc(st.desc)}"><i class="bl-st" style="background:${st.color}">${st.icon}</i>${st.name}</span>`; }).join('')}</div>`;
+    lg.dataset.built = '1';
+  }
   mdRenderBattleActions(false);
 }
 
@@ -7592,16 +8085,18 @@ function mdRenderBattleActions(disabled) {
   const skills = b.allies.map((a) => {
     const c = M.CLASSES[a.cls];
     const ready = a.alive && a.cd === 0;
-    const state = !a.alive ? '倒地' : a.cd > 0 ? `冷却 ${a.cd}` : '就绪';
+    const cdMax = c.skill.cd + (a.impatient ? 1 : 0);
+    const state = !a.alive ? '倒地' : a.cd > 0 ? `冷却 ${a.cd}/${cdMax}` : `就绪 · CD${cdMax}`;
+    const eff = M.skillEffectText(a);
     const dis = disabled || !ready;
-    return `<button type="button" class="act-skill ${ready ? 'ready' : ''} ${a.alive ? '' : 'dead'}" data-act="turn-skill" data-uid="${a.uid}" style="--c:${c.color}" ${dis ? 'disabled' : ''} title="${c.name} · ${c.skill.name}：${c.skill.desc}">
+    return `<button type="button" class="act-skill ${ready ? 'ready' : ''} ${a.alive ? '' : 'dead'}" data-act="turn-skill" data-uid="${a.uid}" data-info="skill" data-info-id="${a.cls}" style="--c:${c.color}" ${dis ? 'disabled' : ''} title="${c.name} · ${c.skill.name}（冷却 ${cdMax} 回合）：${c.skill.desc}\n当前效果：${eff}\n状态：${state}（长按 / 右键看完整说明）">
       <span class="as-ico">${mdIcon('class', a.cls, 20, 'data-size="20"')}</span>
-      <span class="as-txt"><b>${c.skill.name}</b><i>${state}</i></span>
+      <span class="as-txt"><b>${c.skill.name}</b><i>${state}</i><em class="as-eff">${eff}</em></span>
     </button>`;
   }).join('');
   const root = $('battle-actions');
-  root.innerHTML = `<button type="button" class="act-basic defend" data-act="turn-defend" ${disabled ? 'disabled' : ''} title="全体防御：本回合所有人受伤 -25%，并获得护盾（防御×1.5 + 等级×2 + 8）"><b>全体防御</b><i>-25% 受伤 + 护盾</i></button>
-    <button type="button" class="act-basic" data-act="turn-basic" ${disabled ? 'disabled' : ''} title="不放技能：本回合全员普通攻击"><b>普通迎击</b><i>全员普攻</i></button>
+  root.innerHTML = `<button type="button" class="act-basic defend" data-act="turn-defend" ${disabled ? 'disabled' : ''} data-info="status" data-info-id="" title="全体防御：本回合所有人受伤 -25%，并获得护盾（防御×1.5 + 等级×2 + 8）"><b>全体防御</b><i>-25% 受伤 + 护盾</i></button>
+    <button type="button" class="act-basic" data-act="turn-basic" ${disabled ? 'disabled' : ''} title="不放技能：本回合全员普通攻击 · 其余佣兵自动普攻"><b>普通迎击</b><i>全员普攻</i></button>
     <div class="act-skills">${skills}</div>`;
   mdPaintIcons(root);
 }
@@ -7628,10 +8123,15 @@ function mdApplyEvent(ev, view, b) {
   };
   const pushFloat = (x, y, text, color, size = 18.5, dur = 0.95, rise = 34) => fx.floats.push({ x, y, text, color, size, t0, dur, rise });
   if (ev.t === 'round') {
-    fx.banner = { text: `第 ${ev.n} 回合`, sub: '', color: MD_PAL.gold, t0, dur: 0.78 };
+    fx.banner = { text: `第 ${ev.n} 回合`, sub: '行动顺序见顶部', color: MD_PAL.gold, t0, dur: 0.72 };
   } else if (ev.t === 'cast') {
     const p = at(ev.side, ev.uid);
     const col = colOf(ev.side, ev.uid);
+    // 技能名横幅：所有技能施放都显示，2× 速度下也能看到（横幅时长按真实时间计算）
+    let who = ev.side === 'ally' ? '我方' : '敌方';
+    if (ev.side === 'ally') { const a = b.allies.find((x) => x.uid === ev.uid); if (a && M.CLASSES[a.cls]) who = `我方 · ${M.CLASSES[a.cls].name}`; }
+    else { const e = b.enemies.find((x) => x.uid === ev.uid); if (e) who = `敌方 · ${e.name}`; }
+    fx.banner = { text: `${ev.skill || '技能'}`, sub: who, color: ev.side === 'ally' ? col : MD_PAL.red, t0, dur: 0.88 };
     fx.rings.push({ x: p.x, y: p.y, r0: p.r + 4, r1: p.r + 28, color: col, t0, dur: 0.45, width: 3.4 });
     pushFloat(p.x, p.y - p.r - 16, ev.skill || '技能', ev.side === 'ally' ? MD_PAL.ink : MD_PAL.red, 12.5, 1.0, 16);
     if (ev.side === 'ally') {
@@ -7674,15 +8174,20 @@ function mdApplyEvent(ev, view, b) {
     else if (allyDst) mdAudioPlay('allyHit');
     else mdAudioPlay('hit');
     if (ev.killed) mdAudioPlay(allyDst ? 'allyDown' : 'enemyDie');
-    if (ev.skill === 'thorns') {
-      pushFloat(p.x + 12, p.y - p.r - 8, `反伤 -${ev.dmg}`, MD_PAL.orange, 12.5, 0.85, 24);
+    const kind = ev.kind || (ev.skill === 'thorns' ? 'reflect' : 'phys');
+    if (ev.skill === 'thorns' || kind === 'reflect') {
+      pushFloat(p.x + 12, p.y - p.r - 8, `反伤 -${ev.dmg}`, MD_PAL.orange, 13, 0.9, 24);
     } else {
-      const col = ev.crit ? MD_PAL.red : allyDst ? MD_PAL.red : MD_PAL.ink;
-      if (real > 0) pushFloat(p.x, p.y - p.r - 2, ev.crit ? `暴击 ${real}` : `${real}`, col, ev.crit ? 22 : 18.5, 0.95, ev.crit ? 42 : 34);
-      if (absorbed > 0) pushFloat(p.x - 14, p.y - p.r + 14, `盾挡 ${absorbed}`, MD_PAL.blue, 12, 0.85, 22);
+      const col = ev.crit ? MD_PAL.red : kind === 'magic' ? MD_PAL.purple : kind === 'poison' ? MD_PAL.green : MD_PAL.ink;
+      if (real > 0) {
+        const label = ev.crit ? `暴击 -${real}` : kind === 'magic' ? `法 -${real}` : kind === 'poison' ? `毒 -${real}` : `${real}`;
+        pushFloat(p.x, p.y - p.r - 2, label, col, ev.crit ? 22 : 18.5, 0.98, ev.crit ? 42 : 34);
+      }
+      if (absorbed > 0) pushFloat(p.x - 14, p.y - p.r + 14, `盾挡 ${absorbed}`, MD_PAL.blue, 12.5, 0.9, 22);
     }
+    if (ev.crit || real >= 20 || kind === 'magic') fx.shake = { t0, dur: ev.crit ? 0.28 : 0.2, mag: ev.crit ? 7 : 4 };
     if (st) st.hp = ev.hp;
-    fx.hit[ev.dstUid] = { t0, dur: 0.36 };
+    fx.hit[ev.dstUid] = { t0, dur: ev.crit ? 0.42 : 0.36 };
     fx.rings.push({ x: p.x, y: p.y, r0: p.r * 0.4, r1: p.r + 13, color: ev.crit ? MD_PAL.gold : MD_PAL.red, t0, dur: 0.28, width: ev.crit ? 3.6 : 2.2 });
     if (ev.killed && st) {
       st.alive = false;
@@ -7692,24 +8197,25 @@ function mdApplyEvent(ev, view, b) {
     const p = at(ev.side, ev.uid);
     const st = view[ev.uid];
     if (st) st.hp = Math.min(st.maxHp, st.hp + ev.amount);
-    pushFloat(p.x, p.y - p.r - 4, `+${ev.amount}`, MD_PAL.green, 18.5, 0.95, 36);
+    pushFloat(p.x, p.y - p.r - 4, `治疗 +${ev.amount}`, MD_PAL.green, 17.5, 0.98, 36);
     fx.rings.push({ x: p.x, y: p.y, r0: p.r, r1: p.r + 18, color: MD_PAL.green, t0, dur: 0.42, width: 3 });
     mdAudioPlay('heal');
   } else if (ev.t === 'shield') {
     const p = at(ev.side, ev.uid);
     const st = view[ev.uid];
     if (st) st.shield = (st.shield || 0) + ev.amount;
-    pushFloat(p.x, p.y - p.r - 6, `护盾 +${ev.amount}`, MD_PAL.blue, 15, 0.95, 30);
+    pushFloat(p.x, p.y - p.r - 6, `护盾 +${ev.amount}`, MD_PAL.blue, 15.5, 0.98, 30);
     fx.rings.push({ x: p.x, y: p.y, r0: p.r, r1: p.r + 24, color: MD_PAL.blue, t0, dur: 0.45, width: 3.2, kind: 'shield' });
     mdAudioPlay('shield');
   } else if (ev.t === 'taunt') {
     const p = at(ev.side, ev.uid);
     fx.taunt[ev.uid] = t0;
-    pushFloat(p.x, p.y - p.r - 20, '嘲讽!', MD_PAL.red, 14, 1.0, 18);
+    pushFloat(p.x, p.y - p.r - 20, '嘲讽! 1回合', MD_PAL.red, 14, 1.0, 18);
     mdAudioPlay('taunt');
   } else if (ev.t === 'debuff') {
     const p = at(ev.side, ev.uid);
-    pushFloat(p.x + p.r * 0.7, p.y - p.r - 10, '破甲', MD_PAL.orange, 13, 1.0, 20);
+    pushFloat(p.x + p.r * 0.7, p.y - p.r - 10, `破防 ${ev.rounds || 2}回合`, MD_PAL.orange, 13, 1.05, 20);
+    fx.rings.push({ x: p.x, y: p.y, r0: p.r, r1: p.r + 20, color: MD_PAL.orange, t0, dur: 0.4, width: 2.8 });
   } else if (ev.t === 'selfhurt') {
     const p = at(ev.side, ev.uid);
     const st = view[ev.uid];
@@ -7805,6 +8311,9 @@ function mdSync() {
   $('dungeon-main').hidden = !showDungeon;
   $('battle-top').hidden = !showBattle;
   $('battle-bar').hidden = !showBattle;
+  $('battle-order').hidden = !showBattle;
+  $('battle-legend').hidden = !showBattle;
+  $('info').hidden = !ui.info;
   $('room').hidden = !inRoom;
   $('reward').hidden = !inReward;
   $('result').hidden = !showResult;
@@ -7819,6 +8328,7 @@ function mdSync() {
   if (showCamp) { mdRenderTop(); mdRenderTabs(); mdRenderCamp(); mdRenderGuide(); }
   if (overlay === 'dungeons') mdRenderDungeons();
   if (overlay === 'help') mdRenderHelp();
+  if (ui.info) mdRenderInfo();
   if (introVisible) mdRenderIntro();
   mdPersist();
   mdAudioReactScreen(g);
@@ -7864,6 +8374,8 @@ function mdEnterRun(r) {
 function mdHandle(act, el) {
   const g = game;
   switch (act) {
+    case 'info': { mdOpenInfoFromEl(el); break; }
+    case 'close-info': { ui.info = null; mdAudioPlay('ui'); mdSync(); break; }
     case 'intro-start': {
       M.markIntroSeen(g);
       ui.introOpen = false;
@@ -8159,20 +8671,110 @@ function mdHandle(act, el) {
   }
 }
 
+// ---------- 统一交互规范：长按 450ms / 右键 / 悬停 / 点击查看完整详情卡 ----------
+let mdlp = null, mdCanvasLp = null, suppressClickUntil = 0, mdHoverInfoEl = null;
+function mdClearLp() {
+  if (mdlp && mdlp.timer) clearTimeout(mdlp.timer);
+  mdlp = null;
+  if (mdCanvasLp && mdCanvasLp.timer) clearTimeout(mdCanvasLp.timer);
+  mdCanvasLp = null;
+}
+function mdHideInfoTip() { const t = $('info-tip'); if (t) t.hidden = true; mdHoverInfoEl = null; }
+function mdShowInfoTip(el, cx, cy) {
+  const tip = $('info-tip'); const txt = el && (el.dataset.infoTip || el.title); if (!tip || !txt) return;
+  tip.textContent = txt; tip.hidden = false;
+  const w = tip.offsetWidth || 240, h = tip.offsetHeight || 30;
+  tip.style.left = Math.max(4, Math.min(window.innerWidth - w - 4, cx + 10)) + 'px';
+  tip.style.top = Math.max(4, Math.min(window.innerHeight - h - 4, cy + 14)) + 'px';
+}
+document.addEventListener('pointerdown', (ev) => {
+  const el = ev.target && ev.target.closest ? ev.target.closest('[data-info]') : null;
+  if (!el) return;
+  if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+  if (mdlp && mdlp.timer) clearTimeout(mdlp.timer);
+  mdlp = { el, sx: ev.clientX, sy: ev.clientY, timer: setTimeout(() => { mdlp = null; suppressClickUntil = Date.now() + 180; mdHideInfoTip(); mdOpenInfoFromEl(el); }, 450) };
+}, true);
+document.addEventListener('pointermove', (ev) => {
+  if (mdlp && Math.hypot(ev.clientX - mdlp.sx, ev.clientY - mdlp.sy) > 8) { clearTimeout(mdlp.timer); mdlp = null; }
+}, true);
+document.addEventListener('pointerup', () => { if (mdlp && mdlp.timer) clearTimeout(mdlp.timer); mdlp = null; }, true);
+document.addEventListener('pointercancel', () => { if (mdlp && mdlp.timer) clearTimeout(mdlp.timer); mdlp = null; }, true);
+document.addEventListener('contextmenu', (ev) => {
+  const el = ev.target && ev.target.closest ? ev.target.closest('[data-info]') : null;
+  if (el) { ev.preventDefault(); mdHideInfoTip(); mdOpenInfoFromEl(el); }
+});
+document.addEventListener('pointerover', (ev) => {
+  if (ev.pointerType === 'touch') return;
+  const el = ev.target && ev.target.closest ? ev.target.closest('[data-info]') : null;
+  if (el && (el.dataset.infoTip || el.title)) { mdHoverInfoEl = el; mdShowInfoTip(el, ev.clientX, ev.clientY); }
+  else if (mdHoverInfoEl) mdHideInfoTip();
+});
+document.addEventListener('pointerout', (ev) => {
+  if (ev.pointerType === 'touch') return;
+  const el = ev.target && ev.target.closest ? ev.target.closest('[data-info]') : null;
+  if (el && el === mdHoverInfoEl && !(ev.relatedTarget && ev.relatedTarget.closest && ev.relatedTarget.closest('[data-info]') === el)) mdHideInfoTip();
+});
+// 战斗画布：长按 / 右键 / 悬停佣兵或敌人查看完整属性与状态
+function mdCanvasBattleUnitAt(clientX, clientY) {
+  const b = game && game.screen === 'battle' && game.run && game.run.battle;
+  if (!b) return null;
+  const rect = canvas.getBoundingClientRect();
+  const x = (clientX - rect.left) / Math.max(1, rect.width) * ui.W;
+  const y = (clientY - rect.top) / Math.max(1, rect.height) * ui.H;
+  const view = ui.anim && ui.anim.b ? ui.anim.b : b;
+  const pos = mdUnitPositions(view, ui.W, ui.H);
+  let best = null, bd = 1e9;
+  for (const [uid, p] of pos) { const d = Math.hypot(p.x - x, p.y - y); if (d <= p.r + 12 && d < bd) { bd = d; best = uid; } }
+  return best;
+}
+canvas.addEventListener('pointerdown', (ev) => {
+  if (!game || game.screen !== 'battle') return;
+  const uid = mdCanvasBattleUnitAt(ev.clientX, ev.clientY);
+  if (!uid) return;
+  if (mdCanvasLp && mdCanvasLp.timer) clearTimeout(mdCanvasLp.timer);
+  mdCanvasLp = { sx: ev.clientX, sy: ev.clientY, timer: setTimeout(() => { mdCanvasLp = null; suppressClickUntil = Date.now() + 180; mdHideInfoTip(); mdOpenInfo('battleunit', uid, { uid }); }, 450) };
+});
+canvas.addEventListener('pointermove', (ev) => {
+  if (!game || game.screen !== 'battle') { if (mdHoverInfoEl && mdHoverInfoEl.dataset && mdHoverInfoEl.dataset.info === 'canvas') mdHideInfoTip(); return; }
+  if (mdCanvasLp && Math.hypot(ev.clientX - mdCanvasLp.sx, ev.clientY - mdCanvasLp.sy) > 8) { clearTimeout(mdCanvasLp.timer); mdCanvasLp = null; }
+  if (ev.pointerType === 'touch') return;
+  const uid = mdCanvasBattleUnitAt(ev.clientX, ev.clientY);
+  if (!uid) { if (mdHoverInfoEl && mdHoverInfoEl.dataset && mdHoverInfoEl.dataset.info === 'canvas') mdHideInfoTip(); return; }
+  const b = game.run.battle;
+  const a = b.allies.find((x) => x.uid === uid); const e = b.enemies.find((x) => x.uid === uid);
+  const txt = a ? `${M.CLASSES[a.cls].name} · ${M.CLASSES[a.cls].skill.name}：${M.CLASSES[a.cls].skill.desc}（右键 / 长按看完整详情）` : (e ? `${e.name}${e.boss ? '（Boss）' : e.elite ? '（精英）' : ''}：${(M.ENEMIES[e.eid] || {}).goal || ''}（右键 / 长按看完整详情）` : '');
+  const tip = $('info-tip');
+  if (tip) { tip.textContent = txt; tip.hidden = false; const w = tip.offsetWidth || 260, h = tip.offsetHeight || 30; tip.style.left = Math.max(4, Math.min(window.innerWidth - w - 4, ev.clientX + 10)) + 'px'; tip.style.top = Math.max(4, Math.min(window.innerHeight - h - 4, ev.clientY + 14)) + 'px'; mdHoverInfoEl = { dataset: { info: 'canvas' } }; }
+});
+canvas.addEventListener('pointerup', () => { if (mdCanvasLp && mdCanvasLp.timer) clearTimeout(mdCanvasLp.timer); mdCanvasLp = null; });
+canvas.addEventListener('pointercancel', () => { if (mdCanvasLp && mdCanvasLp.timer) clearTimeout(mdCanvasLp.timer); mdCanvasLp = null; });
+canvas.addEventListener('contextmenu', (ev) => {
+  if (!game || game.screen !== 'battle') return;
+  const uid = mdCanvasBattleUnitAt(ev.clientX, ev.clientY);
+  if (uid) { ev.preventDefault(); mdHideInfoTip(); mdOpenInfo('battleunit', uid, { uid }); }
+});
+
 app.addEventListener('click', (e) => {
+  if (Date.now() < suppressClickUntil) { e.preventDefault(); e.stopPropagation(); return; }
   const modal = e.target.closest('.modal');
-  if (modal && e.target === modal && (modal.id === 'dungeons' || modal.id === 'help')) {
+  if (modal && e.target === modal && (modal.id === 'dungeons' || modal.id === 'help' || modal.id === 'info')) {
+    if (modal.id === 'info') { ui.info = null; mdSync(); return; }
     ui.overlay = null; ui.helpConfirm = false; mdSync();
     return;
   }
   const el = e.target.closest('[data-act]');
-  if (!el || el.disabled) return;
+  if (!el || el.disabled) {
+    const infoEl = e.target.closest ? e.target.closest('[data-info]') : null;
+    if (!el && infoEl && infoEl.dataset.act == null) mdOpenInfoFromEl(infoEl);
+    return;
+  }
   mdHandle(el.dataset.act, el);
 });
 
 window.addEventListener('keydown', (e) => {
-  if (!game || ui.introOpen) return;
   const k = e.key.toLowerCase();
+  if (ui.info && k === 'escape') { ui.info = null; mdHideInfoTip(); mdSync(); return; }
+  if (!game || ui.introOpen) return;
   if (game.screen === 'camp' && !ui.overlay) {
     const idx = ['1', '2', '3', '4', '5', '6', '7'].indexOf(k);
     if (idx >= 0) { ui.tab = MD_TABS[idx][0]; mdSync(); return; }
