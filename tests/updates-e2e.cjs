@@ -71,8 +71,12 @@ function fixture(releases, installed = {}) {
       await page.waitForSelector('.installed-row');
       assert.match(await page.locator('.installed-row').innerText(),/1\.20/);
       await page.locator('#mobile-nav a[href="#discover"]').click();
-      assert.equal(await page.locator('.app-card .download-pill').innerText(),'打开');
-      assert.equal(await page.locator('.app-card .download-pill').getAttribute('data-release'),`${previewPackage}-20`);
+      await page.waitForSelector('.app-card');
+      assert.match(await page.locator('.app-card').first().innerText(),/已装|更新/);
+      await page.locator('.app-card').first().click();
+      await page.waitForSelector('.download-pill');
+      assert.equal(await page.locator('.download-pill').innerText(),'打开');
+      assert.equal(await page.locator('.download-pill').getAttribute('data-release'),`${previewPackage}-20`);
     });
     await test('two installed channels update only the older matching package',fixture([release(stablePackage,200),release(previewPackage,50)],{[stablePackage]:{versionCode:200,version:'1.200'},[previewPackage]:{versionCode:10,version:'1.10'}}),async page=>{
       await page.waitForSelector('.update-card');

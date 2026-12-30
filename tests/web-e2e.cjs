@@ -45,9 +45,13 @@ let browser;
   await page.reload();
   await page.waitForSelector('.app-card');
   assert.equal(await page.locator('.app-card').count(), 1);
+  await page.locator('.app-card').first().click();
+  await page.waitForURL('**/#app/legado');
+  const downloadButton=page.getByRole('button',{name:/下载并安装/});
+  await downloadButton.waitFor();
 
   const downloadEvent = page.waitForEvent('download');
-  await page.locator('.download-pill').click();
+  await downloadButton.click();
   const download = await downloadEvent;
   assert.match(download.suggestedFilename(), /^legado-.*\.apk$/);
   assert.equal(await download.failure(), null);

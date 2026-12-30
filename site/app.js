@@ -185,12 +185,12 @@
 
   function appCard(app) {
     const release=preferredRelease(app),game=miniFor(app),installed=installedFor(app),update=updateFor(app);
-    const installedLabel=update?'有更新':installed?'已安装':'';
-    return `<article class="app-card market-app-card" data-action="detail" data-app="${esc(app.id)}" role="link" tabindex="0" aria-label="查看 ${esc(app.name)} 详情">
-      <div class="market-card-main"><a href="#app/${esc(app.id)}" class="market-icon-link"><img class="market-app-icon" src="${esc(app.icon)}" alt="${esc(app.shortName||app.name)} 图标"></a>
-      <div class="market-card-copy"><div class="market-card-title"><h3><a href="#app/${esc(app.id)}">${esc(app.name)}</a></h3>${installedLabel?`<em class="installed-label ${update?'has-update':''}">${installedLabel}</em>`:''}</div>
-      <p>${esc(app.summary)}</p><div class="market-card-meta"><span>${game?(native?'免安装 · 离线可玩':'免安装 · 浏览器游玩'):esc(app.category)}</span><span>${game?`内置 v${esc(game.version)} · ${game.saveMode==='run'?'自动存档':game.saveMode==='checkpoint'?'阶段存档':'仅保存成绩'}`:release?`v${esc(release.version)}`:'待发布'}</span>${!game&&release?`<span>${size(release.size)}</span>`:''}</div></div></div>
-      <div class="market-card-actions">${game?playButton(game):downloadButton(app,release)}${game?`<button class="soft-button" data-action="detail" data-app="${esc(app.id)}">详情 / APK</button>`:''}</div></article>`;
+    const badge=update?'<span class="tile-badge update">更新</span>':installed?'<span class="tile-badge installed">已装</span>':'';
+    return `<article class="app-card market-app-card app-tile" data-action="detail" data-app="${esc(app.id)}" role="link" tabindex="0" aria-label="查看 ${esc(app.name)} 详情">
+      <span class="tile-icon-wrap"><img class="market-app-icon" src="${esc(app.icon)}" alt="${esc(app.shortName||app.name)} 图标">${badge}</span>
+      <h3><a href="#app/${esc(app.id)}">${esc(app.name)}</a></h3>
+      <p class="sr-only">${esc(app.summary)}</p>
+      <span class="sr-only">${game?`内置小游戏 v${esc(game.version)}`:release?`v${esc(release.version)}`:'等待发布'}</span></article>`;
   }
   function filteredApps(favoritesOnly=false) {
     const gamesOnly=route()==='games';
@@ -207,10 +207,9 @@
     const gamesOnly=route()==='games',categories=[...new Set(state.catalog.apps.map(a=>a.category))];
     const title=favoritesOnly?'我的收藏':gamesOnly?'随时玩一局':'我的应用小集';
     const sorting=`<label class="sort-control"><span class="sr-only">应用排序</span><select id="app-sort" aria-label="应用排序">${[['recent','最近更新'],['name','名称排序'],['size','包体大小'],...(gamesOnly?[['played','最近玩过']]:[])].map(([value,label])=>`<option value="${value}" ${state.sort===value?'selected':''}>${label}</option>`).join('')}</select></label>`;
-    return pageLayout(`<div class="market-heading"><div><h1>${title}</h1><p>${gamesOnly?'免安装，打开就能玩。':'自己的作品，放在一起。'}</p></div>${gamesOnly?sorting:`<span class="collection-count">${state.catalog.apps.length} 款</span>`}</div>
-      <div class="market-search-row"><label class="market-search">${icon('search')}<input id="app-search" type="search" placeholder="${gamesOnly?'查找小游戏':'查找应用'}" aria-label="搜索应用" value="${esc(state.search)}"><button class="market-search-clear" data-action="clear-search" aria-label="清除搜索" ${state.search?'':'hidden'}>${icon('close')}</button></label></div>
-      ${gamesOnly?'':`<div class="list-toolbar"><div class="market-categories">${['全部',...categories].map(c=>`<button class="market-category ${state.filter===c?'active':''}" data-action="filter" data-filter="${esc(c)}">${esc(c)}</button>`).join('')}</div>${sorting}</div>`}<div id="result-count" class="result-count" aria-live="polite" ${state.search?'':'hidden'}>找到 ${filteredApps(favoritesOnly).length} 款</div>`,
-      `${selfBanner()}${warning()}${gamesOnly?'<div class="mini-note">小游戏存档独立保存在喵仓中，与独立安装的游戏 App 分开。</div>':''}<div id="app-grid" class="app-grid">${cardsMarkup(favoritesOnly)}</div>`);
+    const toolbar=gamesOnly?`<div class="list-toolbar games-toolbar"><span class="collection-count">${filteredApps(favoritesOnly).length} 款小游戏</span>${sorting}</div>`:`<div class="list-toolbar"><div class="market-categories">${['全部',...categories].map(c=>`<button class="market-category ${state.filter===c?'active':''}" data-action="filter" data-filter="${esc(c)}">${esc(c)}</button>`).join('')}</div>${sorting}</div>`;
+    return pageLayout(`<div class="market-heading"><div><h1>${title}</h1><p>${gamesOnly?'免安装，打开就能玩。':'自己的作品，放在一起。'}</p></div>${gamesOnly?'':`<span class="collection-count">${state.catalog.apps.length} 款</span>`}</div>`,
+      `<div class="market-search-row"><label class="market-search">${icon('search')}<input id="app-search" type="search" placeholder="${gamesOnly?'查找小游戏':'查找应用'}" aria-label="搜索应用" value="${esc(state.search)}"><button class="market-search-clear" data-action="clear-search" aria-label="清除搜索" ${state.search?'':'hidden'}>${icon('close')}</button></label></div>${toolbar}<div id="result-count" class="result-count" aria-live="polite" ${state.search?'':'hidden'}>找到 ${filteredApps(favoritesOnly).length} 款</div>${selfBanner()}${warning()}${gamesOnly?'<div class="mini-note">小游戏存档独立保存在喵仓中，与独立安装的游戏 App 分开。</div>':''}<div id="app-grid" class="app-grid">${cardsMarkup(favoritesOnly)}</div>`);
   }
   function renderDetail(id) {
     const app = appById(id);
@@ -323,7 +322,7 @@
       case 'filter': state.filter=button.dataset.filter;render();break;
       case 'clear-search': state.search='';render();$('#app-search')?.focus();break;
       case 'favorite': state.favorites=state.favorites.includes(app.id)?state.favorites.filter(id=>id!==app.id):[...state.favorites,app.id];storage.set('moe-favorites',state.favorites);render();toast(state.favorites.includes(app.id)?'已加入收藏':'已取消收藏');break;
-      case 'settings': $('#source-url').value=state.source||new URL('.',location.href).href.replace(/\/$/,'');$('#source-error').textContent='';$('#settings-dialog').showModal();break;
+      case 'settings': $('#source-url').value=state.source||new URL('.',location.href).href.replace(/\/$/,'');$('#source-error').textContent='';const settingsBody=$('#settings-dialog .dialog-body');if(settingsBody)settingsBody.scrollTop=0;$('#settings-dialog').showModal();break;
       case 'choose-source': if(syncBusy)return;button.disabled=true;try{await sync(button.dataset.source);$('#settings-dialog').close();}finally{button.disabled=false;}break;
       case 'close-settings': $('#settings-dialog').close();break;
       case 'refresh': if(native && !state.source){$('#source-url').value='';$('#source-error').textContent='';$('#settings-dialog').showModal();}else await sync();break;

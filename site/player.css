@@ -1,1 +1,145 @@
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px)}font:14px -apple-system,BlinkMacSystemFont,"Noto Sans SC",sans-serif;color:#243b31;background:#f7f8f4}header{min-height:calc(48px + var(--safe-top));display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(4px + var(--safe-top)) max(12px,env(safe-area-inset-right)) 4px max(12px,env(safe-area-inset-left));border-bottom:1px solid #dce4d8}header strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}a,button{color:inherit;font:inherit;touch-action:manipulation}a{text-decoration:none}button{min-height:40px;border:1px solid #d3ddcc;border-radius:10px;padding:8px 16px;background:white;cursor:pointer}main{position:relative;min-width:0;min-height:0;overflow:hidden}iframe{border:0;width:100%;height:100%;display:block;background:#f2efe6}section{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;background:#f7f8f4}section[hidden],button[hidden]{display:none!important}section p{color:#7b8875;line-height:1.7;max-width:350px}#pause-menu{background:#263d35aa;backdrop-filter:blur(4px)}#pause-menu>div{background:#f7f8f4;border-radius:18px;padding:24px;max-width:360px}#pause-menu button,#pause-menu a{display:block;width:100%;margin-top:12px;padding:12px}#resume-game{background:#304d3d;color:white}h1,h2{font-size:22px}#game-message.error h1{color:#9d533c}header a{min-height:40px;display:flex;align-items:center;white-space:nowrap}:focus-visible{outline:3px solid #8eae60;outline-offset:2px}
+:root{
+  --paper:#f4f6f1;
+  --surface:#ffffff;
+  --ink:#20352b;
+  --muted:#718075;
+  --line:#dde5d6;
+  --green:#2f4b3b;
+  --green-soft:#e7efe0;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+  --safe-left:env(safe-area-inset-left,0px);
+  --safe-right:env(safe-area-inset-right,0px);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Segoe UI",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{
+  height:100dvh;
+  display:grid;
+  grid-template-rows:auto minmax(0,1fr);
+  background:var(--paper);
+  color:var(--ink);
+  font:15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Segoe UI",sans-serif;
+  -webkit-font-smoothing:antialiased;
+  overscroll-behavior:none;
+}
+header{
+  min-height:calc(52px + var(--safe-top));
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:calc(4px + var(--safe-top)) max(12px,var(--safe-right)) 4px max(12px,var(--safe-left));
+  border-bottom:1px solid var(--line);
+  background:var(--paper);
+}
+header strong{
+  flex:1;
+  min-width:0;
+  text-align:center;
+  font-size:15px;
+  font-weight:680;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  letter-spacing:-.1px;
+}
+header a,button{color:inherit;font:inherit;touch-action:manipulation}
+a{text-decoration:none}
+button{cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+header a{
+  min-height:44px;
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:0 12px 0 10px;
+  border-radius:12px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  font-size:13px;
+  font-weight:620;
+  white-space:nowrap;
+  flex-shrink:0;
+}
+#pause-game{
+  min-height:44px;
+  min-width:64px;
+  border:0;
+  border-radius:12px;
+  padding:0 16px;
+  background:var(--green);
+  color:#fff;
+  font-size:13.5px;
+  font-weight:650;
+  flex-shrink:0;
+}
+#pause-game:disabled{background:var(--green-soft);color:#7e9179;opacity:1}
+main{position:relative;min-width:0;min-height:0;overflow:hidden}
+iframe{border:0;width:100%;height:100%;display:block;background:#f2efe6}
+section{
+  position:absolute;
+  inset:0;
+  display:grid;
+  place-content:center;
+  justify-items:center;
+  text-align:center;
+  padding:24px;
+  background:var(--paper);
+}
+section[hidden],button[hidden]{display:none!important}
+section h1{font-size:20px;margin:0 0 8px;font-weight:720}
+section p{color:var(--muted);line-height:1.7;max-width:350px;margin:0 0 16px;font-size:13.5px}
+#retry-game{min-height:46px;min-width:120px;border:0;border-radius:12px;padding:0 20px;background:var(--green);color:#fff;font-weight:650}
+#pause-menu{background:rgba(24,44,34,.5);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+#pause-menu>div{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:22px;
+  padding:24px 22px calc(20px + var(--safe-bottom));
+  width:min(360px,calc(100vw - 32px));
+  max-height:calc(100dvh - 32px);
+  overflow-y:auto;
+  box-shadow:0 24px 70px -18px rgba(22,42,32,.42);
+}
+#pause-menu h2{font-size:21px;margin:0 0 6px;font-weight:750}
+#pause-menu p{margin:0 auto 16px}
+#pause-menu button,#pause-menu a{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  min-height:48px;
+  margin-top:10px;
+  padding:0 16px;
+  border-radius:13px;
+  font-size:14.5px;
+  font-weight:650;
+  border:1px solid var(--line);
+  background:var(--surface);
+}
+#resume-game{background:var(--green) !important;color:#fff;border-color:var(--green) !important}
+#game-message.error h1{color:#9d533c}
+:focus-visible{outline:3px solid #8eae60;outline-offset:2px}
+
+@media(max-width:420px){
+  header a{padding:0 10px 0 8px;font-size:12.5px}
+  header strong{font-size:14px}
+  #pause-game{min-width:58px;padding:0 12px}
+}
+
+@media(max-height:480px){
+  header{min-height:calc(42px + var(--safe-top));padding-top:calc(2px + var(--safe-top));padding-bottom:2px}
+  header a,#pause-game{min-height:38px}
+  header strong{font-size:14px}
+  #pause-menu>div{padding:16px 18px calc(14px + var(--safe-bottom))}
+  #pause-menu h2{font-size:18px;margin-bottom:2px}
+  #pause-menu p{margin-bottom:8px;font-size:12.5px}
+  #pause-menu button,#pause-menu a{min-height:42px;margin-top:7px;font-size:13.5px}
+}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
