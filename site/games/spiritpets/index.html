@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
   <meta name="theme-color" content="#f2efe6">
-  <title>灵宠师 2.2.0 · 七等阶系统 + 野外探索 + 野生遭遇捕捉 · 1025 宝可梦图鉴</title>
+  <title>灵宠师 2.3.0 · 七等阶系统 + 野外探索 + 野生遭遇捕捉 · 1025 宝可梦图鉴</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f2efe6'/%3E%3Cpath d='M32 12 50 24 46 46 32 54 18 46 14 24Z' fill='%23e2402f' stroke='%2320242a' stroke-width='4' stroke-linejoin='round'/%3E%3Ccircle cx='24' cy='30' r='5' fill='%23fbfaf5' stroke='%2320242a' stroke-width='2.5'/%3E%3Ccircle cx='40' cy='30' r='5' fill='%23fbfaf5' stroke='%2320242a' stroke-width='2.5'/%3E%3Cpath d='M24 42l8 6 8-6' fill='none' stroke='%2320242a' stroke-width='3.5' stroke-linejoin='round'/%3E%3C/svg%3E">
   <style>
 :root {
@@ -4308,6 +4308,1348 @@ button:disabled {
 .daily-side .card .fine { font-size: 8px; line-height: 1.25; }
 .daily-side .card-h b { font-size: 10.5px; }
 .daily-side .primary.sm { padding: 3px 8px; font-size: 9.5px; }
+
+/* ============================ 2.3.0 UI 专项改造：固定顶栏/页签头/底栏，仅中间内容区滚动 ============================ */
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+}
+
+#app {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.lobby {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.topbar,
+.tutorial,
+.next-step,
+.tabbar {
+  flex-shrink: 0;
+}
+
+.content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.tabbar {
+  height: 44px;
+}
+
+.tabbar button {
+  min-height: 44px;
+  font-size: 12.5px;
+}
+
+.tab-panel {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.tab-panel:not([hidden]) {
+  animation: spTabIn 0.17s ease-out both;
+}
+
+@keyframes spTabIn {
+  from { opacity: 0.25; transform: translateY(5px); }
+  to { opacity: 1; transform: none; }
+}
+
+.tab-shell {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow: hidden;
+}
+
+.tab-head {
+  flex: 0 0 auto;
+  min-height: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 0 8px;
+  border: 1.4px solid var(--ink);
+  border-radius: 9px;
+  background: var(--card);
+  box-shadow: 1.5px 1.5px 0 rgba(32, 36, 42, 0.78);
+  overflow: hidden;
+}
+
+.tab-head .th-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+
+.tab-head .th-title b {
+  font-size: 13px;
+  font-weight: 900;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.tab-head .th-title span {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.tab-head .th-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.th-btn {
+  padding: 2px 8px;
+  font-size: 9.5px;
+  white-space: nowrap;
+}
+
+.th-tag {
+  font-size: 9px;
+  font-weight: 900;
+  color: var(--soft);
+  background: var(--paper);
+  border: 1px solid rgba(32, 36, 42, 0.25);
+  border-radius: 999px;
+  padding: 1px 7px;
+  white-space: nowrap;
+}
+
+.th-page {
+  font-size: 9.5px;
+  font-weight: 900;
+  color: var(--soft);
+  white-space: nowrap;
+  min-width: 30px;
+  text-align: center;
+}
+
+.tab-head .sub-tabs {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.tab-head .sub-tab {
+  padding: 3px 9px;
+  font-size: 10px;
+  border-radius: 8px;
+  min-height: 22px;
+}
+
+.tab-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 1px 2px 2px;
+}
+
+.tab-scroll::-webkit-scrollbar { width: 0; height: 0; }
+
+/* 所有页签统一在 .tab-scroll 中排版：内部不再出现自建滚动条（禁止嵌套滚动） */
+.tab-scroll .summon-left,
+.tab-scroll .summon-right,
+.tab-scroll .roster,
+.tab-scroll .pet-detail,
+.tab-scroll .codex-left,
+.tab-scroll .codex-grid,
+.tab-scroll .codex-detail,
+.tab-scroll .achv-grid,
+.tab-scroll .shop-side,
+.tab-scroll .daily-tasks,
+.tab-scroll .daily-side,
+.tab-scroll .wild-side,
+.tab-scroll .wild-routes,
+.tab-scroll .type-table-scroll,
+.tab-scroll .dc-type-table-wrap {
+  overflow: visible;
+  max-height: none;
+}
+
+.tab-scroll > .adv-wrap,
+.tab-scroll > .pets-wrap,
+.tab-scroll > .codex-wrap,
+.tab-scroll > .daily-wrap {
+  height: auto;
+  min-height: 100%;
+  overflow: visible;
+}
+
+.tab-scroll > .summon-wrap,
+.tab-scroll > .shop-wrap,
+.tab-scroll > .wild-wrap {
+  height: 100%;
+  overflow: visible;
+}
+
+.tab-scroll > .wild-wrap.wild-wrap-route { height: 100%; }
+.tab-scroll > .wild-enc {
+  height: auto;
+  min-height: 100%;
+  overflow: visible;
+}
+
+/* 冒险 / 野外 / 召唤 / 灵宠 / 图鉴 / 商店 / 每日：头部固定后内容按需自然增高 */
+.adv-side .card,
+.wild-side .card,
+.daily-side .card {
+  flex: 0 0 auto;
+}
+
+.adv-main .stage-row {
+  min-height: 92px;
+}
+
+/* 野外地区分页：4 个/页，全部节点保留在 DOM 以兼容原有断言 */
+.wild-regions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  overflow: hidden;
+}
+
+.w-region-tab {
+  min-height: 34px;
+  padding: 3px 7px;
+}
+
+.w-region-tab[hidden] { display: none !important; }
+
+/* 召唤页：左侧固定一屏按钮，右侧 5×2 结果网格；无内部滚动 */
+.summon-left {
+  padding: 5px 7px;
+  gap: 3px;
+  overflow: visible;
+}
+
+.summon-left h3 {
+  font-size: 13px;
+  line-height: 1.15;
+}
+
+.summon-desc {
+  font-size: 8.6px;
+  line-height: 1.25;
+}
+
+.summon-right {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  min-height: 0;
+  padding: 0;
+  overflow: visible;
+}
+
+#summon-results, .tab-scroll .summon-right {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
+  gap: 5px !important;
+  height: 100%;
+  min-height: 0;
+  overflow: visible !important;
+}
+
+.summon-right .pull-card {
+  min-height: 0;
+  overflow: hidden;
+  justify-content: flex-start;
+  padding: 4px 3px;
+}
+
+.summon-right .summon-empty {
+  grid-column: 1 / -1;
+  grid-row: 1 / -1;
+  margin: auto;
+}
+
+/* 灵宠页：队伍/箱子分页 */
+.roster-tabs {
+  flex-shrink: 0;
+}
+
+.roster {
+  display: grid;
+  gap: 4px;
+  padding: 1px;
+  flex: 0 0 auto;
+  align-content: start;
+}
+
+.roster.team-roster { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.roster.box-roster { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.roster-pet {
+  padding: 4px 2px 3px;
+}
+
+.roster-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  flex-shrink: 0;
+  font-size: 9px;
+  font-weight: 800;
+  color: var(--soft);
+}
+
+.roster-pager .mini-btn {
+  padding: 2px 7px;
+  font-size: 9px;
+  min-height: 22px;
+}
+
+.pet-detail {
+  padding: 6px 9px;
+  gap: 3px;
+  overflow: visible;
+}
+
+/* 图鉴：固定子页签在顶栏；内容区滚动；分页 24/页保留 */
+.tab-head .sub-tabs .sub-tab {
+  min-width: 82px;
+}
+
+.codex-left {
+  width: 310px;
+}
+
+.codex-grid {
+  flex: 0 0 auto;
+  overflow: visible;
+  padding: 1px;
+}
+
+.codex-detail {
+  overflow: visible;
+  padding: 7px 10px;
+}
+
+.achv-wrap {
+  height: auto;
+  min-height: 100%;
+  overflow: visible;
+}
+
+.achv-head {
+  justify-content: flex-end;
+}
+
+.achv-grid {
+  flex: 0 0 auto;
+  overflow: visible;
+}
+
+/* 商店：15 种 5×3 固定货架，内容区一屏优先 */
+.shop-wrap {
+  height: 100%;
+  min-height: 0;
+}
+
+.shop-grid {
+  height: 100%;
+  min-height: 0;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  grid-template-rows: repeat(3, minmax(0, 1fr)) !important;
+}
+
+.shop-side {
+  height: 100%;
+  overflow: visible;
+  gap: 3px;
+  padding: 6px 8px;
+}
+
+.shop-side .fine-list {
+  font-size: 8.8px;
+  line-height: 1.3;
+}
+
+.shop-card {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* 每日：委托与侧栏在同一内容流；无嵌套滚动 */
+.daily-tasks {
+  overflow: visible;
+  gap: 4px;
+  padding: 6px 9px;
+}
+
+.daily-side {
+  overflow: visible;
+  gap: 4px;
+}
+
+.daily-side .card {
+  flex: 0 0 auto;
+}
+
+.task-row {
+  padding: 4px 7px;
+}
+
+/* 弹窗：头部/尾部固定，中间 .modal-body 滚动；卡片不整体滚动 */
+.starter-card,
+.result-card,
+.guide-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden !important;
+  max-height: calc(100dvh - 14px);
+  animation: spModalIn 0.18s ease-out both;
+}
+
+@keyframes spModalIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
+.modal-head,
+.guide-head {
+  flex: 0 0 auto;
+}
+
+.modal-body {
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.modal-body::-webkit-scrollbar { width: 0; height: 0; }
+
+.modal-foot {
+  flex: 0 0 auto;
+}
+
+.starter-head {
+  flex-shrink: 0;
+}
+
+.starter-body {
+  flex: 0 1 auto;
+  padding: 1px 2px;
+}
+
+.starter-foot {
+  flex-shrink: 0;
+  margin: 3px 0 0;
+}
+
+.starter-card {
+  padding: 10px 16px 8px;
+}
+
+.result-card {
+  padding: 9px 14px 8px;
+}
+
+.result-body {
+  flex: 1 1 auto;
+  padding: 2px 2px;
+}
+
+.result-card .actions {
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px dashed rgba(32, 36, 42, 0.22);
+}
+
+.result-card .actions button {
+  min-height: 34px;
+}
+
+.guide-card {
+  padding: 8px 12px 10px;
+}
+
+.guide-head {
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(32, 36, 42, 0.14);
+  margin-bottom: 4px;
+}
+
+.guide-body {
+  flex: 1 1 auto;
+  padding-right: 2px;
+}
+
+.guide-body .type-table-scroll {
+  max-height: none;
+  overflow: visible;
+}
+
+/* 战斗内换宠/道具面板：头部固定 + 内容不滚动（6 只/5 道具均可一屏） */
+.bt-panel {
+  max-height: 88%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.bt-panel .bp-head {
+  flex: 0 0 auto;
+}
+
+.bt-panel .bp-grid,
+.bt-panel .bp-items {
+  min-height: 0;
+  overflow: visible;
+}
+
+/* 统一详情卡：头部（标题+×）固定，仅 .detail-body 滚动 */
+.detail-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 75;
+  width: min(470px, 92vw);
+  max-height: calc(100dvh - 18px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden !important;
+  padding: 0;
+  background: var(--card);
+  border: 1.8px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: 4px 4px 0 var(--ink);
+  text-align: left;
+  animation: spDetailIn 0.16s ease-out both;
+}
+
+@keyframes spDetailIn {
+  from { opacity: 0; transform: translate(-50%, -47%) scale(0.985); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+.detail-head-fixed {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 34px;
+  padding: 4px 8px 4px 12px;
+  border-bottom: 1px solid rgba(32, 36, 42, 0.16);
+  background: var(--paper);
+}
+
+.detail-title {
+  font-size: 11px;
+  font-weight: 900;
+  color: var(--soft);
+  letter-spacing: 0.04em;
+}
+
+.detail-card .detail-close {
+  position: static;
+  float: none;
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink);
+  background: var(--card);
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1;
+  box-shadow: 1.5px 1.5px 0 var(--ink);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.detail-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 7px 11px 10px;
+}
+
+.detail-body::-webkit-scrollbar { width: 0; height: 0; }
+
+.detail-card .dc-head {
+  padding-right: 0;
+}
+
+.dc-type-table-wrap {
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+/* 弹窗与弹层动效 */
+.starter-opt,
+.primary,
+.ghost,
+.mini-btn,
+.tabbar button,
+.sub-tab {
+  transition: background-color 0.14s ease, color 0.14s ease, transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.overlay[hidden] { display: none !important; }
+
+/* Toast / 成长横幅 / 揭示横幅：固定到顶部安全区，不遮挡底部页签与主按钮 */
+.toast {
+  top: 5px;
+  left: 50%;
+  transform: translate(-50%, -6px);
+  max-width: min(54vw, 460px);
+  padding: 4px 12px;
+  font-size: 11px;
+  line-height: 1.25;
+  z-index: 90;
+}
+
+.toast.show {
+  transform: translate(-50%, 0);
+}
+
+.growth-banner {
+  top: 5px;
+  left: 50%;
+  min-width: 0;
+  max-width: min(62vw, 540px);
+  padding: 4px 10px 4px 8px;
+  gap: 6px;
+  z-index: 88;
+}
+
+.growth-banner.pop {
+  animation: growthPopTop 2.75s ease-out both;
+}
+
+@keyframes growthPopTop {
+  0% { opacity: 0; transform: translateX(-50%) translateY(-8px) scale(0.94); }
+  10% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1.02); }
+  18% { transform: translateX(-50%) translateY(0) scale(1); }
+  82% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-6px); }
+}
+
+.tier-reveal {
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 40px;
+  z-index: 70;
+}
+
+.tier-reveal .tr-card {
+  max-width: 70%;
+}
+
+/* 紧凑横屏（667×360）下保持固定头部、禁止整页滚动、触摸主按钮仍 ≥ 40px */
+@media (max-width: 730px), (max-height: 376px) {
+  .tabbar {
+    height: 44px;
+  }
+
+  .tabbar button {
+    min-height: 44px;
+    font-size: 11.5px;
+  }
+
+  .tab-head {
+    height: 25px;
+    min-height: 25px;
+    padding: 0 6px;
+  }
+
+  .tab-head .th-title b {
+    font-size: 12px;
+  }
+
+  .tab-head .th-title span {
+    font-size: 8.5px;
+  }
+
+  .th-btn {
+    padding: 1px 6px;
+    font-size: 8.5px;
+  }
+
+  .tab-shell {
+    gap: 3px;
+  }
+
+  .tab-head .sub-tab {
+    padding: 2px 7px;
+    font-size: 9px;
+    min-height: 20px;
+  }
+
+  .summon-right {
+    gap: 3px;
+  }
+
+  .roster.team-roster {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .roster.box-roster {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .roster-pet canvas {
+    width: 28px !important;
+    height: 28px !important;
+  }
+
+  .roster-pet b {
+    font-size: 9px;
+  }
+
+  .roster-pet > span {
+    font-size: 7.5px;
+  }
+
+  .w-region-tab {
+    min-height: 30px;
+    padding: 2px 5px;
+  }
+
+  .wild-enc .we-stage {
+    min-height: 112px;
+  }
+
+  .starter-card,
+  .result-card,
+  .guide-card {
+    max-height: calc(100dvh - 10px);
+    padding: 6px 10px;
+  }
+
+  .starter-card h1 {
+    font-size: 19px;
+  }
+
+  .starter-card .sub {
+    font-size: 9px;
+    line-height: 1.3;
+  }
+
+  .starter-opt {
+    padding: 4px 5px;
+  }
+
+  .starter-opt canvas {
+    width: 44px !important;
+    height: 44px !important;
+  }
+
+  .result-card .actions button {
+    min-height: 32px;
+    padding: 4px 8px;
+  }
+
+  .toast {
+    top: 3px;
+    max-width: 48vw;
+    font-size: 9.5px;
+    padding: 3px 9px;
+  }
+
+  .growth-banner {
+    top: 3px;
+    max-width: 58vw;
+    padding: 3px 8px;
+  }
+
+  .tier-reveal {
+    padding-top: 32px;
+  }
+
+  .detail-card {
+    max-height: calc(100dvh - 12px);
+  }
+
+  .detail-head-fixed {
+    min-height: 30px;
+    padding: 2px 6px 2px 9px;
+  }
+
+  .detail-card .detail-close {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    font-size: 16px;
+  }
+
+  .detail-body {
+    padding: 5px 8px 7px;
+  }
+}
+
+/* ============================ 2.3.0 首屏紧凑与一屏优先（商店/野外/冒险/召唤/每日） ============================ */
+.tab-head {
+  min-height: 26px;
+  height: 26px;
+}
+
+.tab-scroll {
+  padding-top: 0;
+}
+
+/* 冒险：8 地区一排放置，关卡四卡 + 详情 + 侧栏在 844×390 首屏可见 */
+.region-tabs {
+  grid-template-columns: repeat(8, minmax(0, 1fr)) !important;
+  gap: 3px !important;
+}
+
+.region-tab {
+  min-height: 30px;
+  padding: 2px 5px !important;
+}
+
+.region-tab b { font-size: 10px !important; }
+.region-tab i { font-size: 7.6px !important; }
+
+.region-eco {
+  padding: 1px 5px;
+  font-size: 8.2px;
+}
+
+.adv-main {
+  gap: 4px !important;
+}
+
+.stage-row {
+  min-height: 84px;
+  gap: 4px !important;
+}
+
+.stage-card {
+  padding: 3px 5px !important;
+}
+
+.stage-detail {
+  padding: 3px 6px !important;
+  gap: 5px !important;
+}
+
+.stage-detail .trainer-badge.big {
+  width: 30px !important;
+  height: 30px !important;
+}
+
+.adv-side {
+  gap: 4px !important;
+}
+
+.adv-side .card {
+  padding: 4px 7px;
+  gap: 2px;
+}
+
+.adv-side .card-h b { font-size: 11px; }
+.adv-side .fine { font-size: 8.2px; line-height: 1.22; }
+.adv-side .primary { min-height: 24px; }
+
+/* 召唤页：标题已在固定顶栏，左侧压缩；按钮 2 行固定一屏，触控高度 ≥40 */
+.summon-left {
+  padding: 4px 6px !important;
+  gap: 3px !important;
+}
+
+.summon-left h3 {
+  display: none;
+}
+
+.summon-desc {
+  display: none;
+}
+
+.gen-row {
+  gap: 2px !important;
+  margin: 0 !important;
+}
+
+.gen-chip {
+  padding: 1px 4px !important;
+  font-size: 8px !important;
+  line-height: 1.25;
+  min-height: 19px;
+}
+
+.summon-tier-rates .tier-prob {
+  padding: 1px 0 !important;
+  font-size: 7px !important;
+}
+
+.pity-box {
+  padding: 2px 5px !important;
+}
+
+.pity-row { font-size: 8.4px !important; }
+.pity-bar { height: 4px !important; margin: 1px 0 !important; }
+.pity-note { font-size: 7.4px !important; line-height: 1.15 !important; }
+.tp-row { font-size: 6.8px !important; line-height: 1.12 !important; }
+.tp-row .tp-lab { width: 32px !important; }
+.tp-row b { font-size: 6.8px !important; }
+.tp-row em { font-size: 6.4px !important; }
+
+.summon-btns {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 3px !important;
+  margin-top: auto !important;
+}
+
+.pull-btn {
+  min-height: 40px;
+  padding: 3px 5px !important;
+  justify-content: center;
+}
+
+.pull-btn b { font-size: 9.2px !important; }
+.pull-btn i { font-size: 7.2px !important; }
+
+.summon-right .pull-card {
+  padding: 3px 2px !important;
+  gap: 0 !important;
+}
+
+.pc-name { font-size: 10px; line-height: 1.1; }
+.pc-em canvas { width: 38px !important; height: 38px !important; }
+.pc-meta .tier-chip.sm, .pc-meta .el-chip.sm { font-size: 6.8px; }
+.pc-b { font-size: 7.4px; }
+
+/* 商店：右侧只留精简说明，5×3 货架一屏可见 */
+.shop-side {
+  padding: 5px 7px !important;
+  gap: 2px !important;
+}
+
+.shop-side h3 {
+  font-size: 11px !important;
+}
+
+.shop-side .fine {
+  font-size: 8.2px !important;
+  line-height: 1.25 !important;
+}
+
+.shop-side .primary.sm {
+  min-height: 26px;
+}
+
+.fine-list {
+  font-size: 8px !important;
+  line-height: 1.28 !important;
+  padding-left: 11px !important;
+}
+
+.shop-buy {
+  min-height: 20px;
+}
+
+/* 每日：委托行横向紧凑，奖励与按钮同行 */
+.daily-tasks {
+  gap: 3px !important;
+  padding: 4px 7px !important;
+}
+
+.daily-tasks > .fine {
+  display: none;
+}
+
+.task-row {
+  padding: 3px 6px !important;
+  gap: 5px !important;
+}
+
+.task-main {
+  gap: 0 !important;
+}
+
+.task-main b {
+  font-size: 10.5px !important;
+  line-height: 1.15;
+}
+
+.task-main span {
+  font-size: 8.4px !important;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.task-prog {
+  margin-top: 1px !important;
+}
+
+.task-prog i { height: 4px !important; }
+.task-prog em { font-size: 8px !important; }
+
+.task-side {
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  flex-wrap: wrap !important;
+  gap: 2px !important;
+  max-width: 62%;
+}
+
+.task-side .rw {
+  font-size: 7.6px !important;
+  padding: 0 4px !important;
+}
+
+.task-side .tier-chip.sm {
+  align-self: center !important;
+  font-size: 7px !important;
+}
+
+.task-claim {
+  padding: 2px 8px !important;
+  font-size: 9px !important;
+  min-height: 22px;
+}
+
+.daily-side .card {
+  padding: 4px 7px !important;
+  gap: 2px !important;
+}
+
+.daily-side .card-h b { font-size: 10px !important; }
+.daily-side .fine { font-size: 7.8px !important; line-height: 1.2 !important; }
+.daily-side .primary.sm { padding: 2px 7px !important; font-size: 8.8px !important; min-height: 22px; }
+.daily-choice-card .fine { display: none; }
+
+/* 野外路线：侧栏卡片压缩，路线+补给+记录 844×390 一屏 */
+.wild-side {
+  gap: 3px !important;
+}
+
+.wild-side .card {
+  padding: 3px 6px !important;
+  gap: 2px !important;
+}
+
+.wild-side .card-h {
+  margin-bottom: 1px !important;
+}
+
+.wild-side .card-h b { font-size: 10px !important; }
+.wild-side .card-h .tag { font-size: 8px !important; }
+
+.wb-row {
+  height: 17px;
+  font-size: 8.5px;
+  gap: 3px;
+}
+
+.wb-row canvas.item-icon { width: 14px !important; height: 14px !important; }
+.wb-row b { font-size: 8.6px; }
+.wb-n { font-size: 8px; }
+.wb-buy { padding: 0 5px !important; font-size: 7.6px !important; line-height: 1.3; }
+
+.wild-tier-rates .tier-prob { padding: 0 !important; font-size: 6.4px !important; }
+.wild-tier-rates .tier-prob b { font-size: 6.8px !important; }
+.wtier-head { margin-top: 0; font-size: 7.2px; }
+.wtier-head b { font-size: 7.8px; }
+.w-stat-card .ws-stats { display: none; }
+.w-stat-card .fine { display: none; }
+
+.wild-trail {
+  min-height: 64px;
+}
+
+.wild-go {
+  min-height: 34px;
+  padding: 4px 12px;
+  font-size: 11px;
+}
+
+.wild-regions .w-region-tab {
+  min-height: 32px;
+}
+
+/* 顶部提示：同一时刻只显示一条，避免互相遮挡 */
+.toast {
+  top: 4px;
+  max-width: 44vw;
+}
+
+.growth-banner {
+  top: 4px;
+  max-width: 56vw;
+}
+
+@media (max-width: 730px), (max-height: 376px) {
+  .region-tab { min-height: 26px; }
+  .region-tab b { font-size: 9px !important; }
+  .region-tab i { font-size: 6.8px !important; }
+  .stage-card { padding: 2px 4px !important; }
+  .stage-detail { padding: 2px 5px !important; }
+  .summon-left { padding: 3px 5px !important; gap: 2px !important; }
+  .pull-btn { min-height: 36px; padding: 2px 4px !important; }
+  .pull-btn b { font-size: 8.4px !important; }
+  .pull-btn i { font-size: 6.6px !important; }
+  .pc-em canvas { width: 32px !important; height: 32px !important; }
+  .pc-name { font-size: 9px; }
+  .pc-badges { min-height: 0; }
+  .shop-side { padding: 4px 6px !important; }
+  .fine-list { font-size: 7.4px !important; }
+  .daily-tasks { padding: 3px 6px !important; gap: 2px !important; }
+  .task-row { padding: 2px 5px !important; }
+  .task-main b { font-size: 9.6px !important; }
+  .task-main span { font-size: 7.6px !important; }
+  .task-side .rw { font-size: 6.8px !important; padding: 0 3px !important; }
+  .daily-side .card { padding: 3px 6px !important; }
+  .daily-side .card:nth-child(3) .fine { display: none; }
+  .wb-row { height: 15px; }
+  .wild-side .card { padding: 2px 5px !important; }
+  .wild-go { min-height: 30px; padding: 3px 8px; font-size: 10px; }
+  .we-actions { height: 44px !important; }
+  .wild-side { width: 188px; }
+  .toast { max-width: 42vw; }
+  .growth-banner { max-width: 52vw; }
+}
+
+/* 2.3.0 首屏微调（实测 844×390 / 667×360 后） */
+.stage-row {
+  min-height: 80px;
+}
+
+.wb-row {
+  height: 15px !important;
+}
+
+.wild-trail {
+  min-height: 70px;
+}
+
+.wild-main {
+  gap: 4px !important;
+}
+
+.daily-tasks {
+  padding: 3px 6px !important;
+  gap: 2px !important;
+}
+
+.task-row {
+  padding: 2px 5px !important;
+}
+
+.task-main {
+  flex-direction: row !important;
+  align-items: baseline !important;
+  flex-wrap: wrap !important;
+  column-gap: 4px !important;
+  row-gap: 0 !important;
+}
+
+.task-main b {
+  font-size: 9.8px !important;
+}
+
+.task-main span {
+  font-size: 7.6px !important;
+  flex: 1;
+  min-width: 0;
+}
+
+.task-prog {
+  flex: 1 0 100%;
+  margin-top: 0 !important;
+}
+
+.task-prog i { height: 3px !important; }
+
+.task-side {
+  max-width: 60% !important;
+}
+
+.task-claim {
+  padding: 1px 7px !important;
+  min-height: 20px !important;
+  font-size: 8.4px !important;
+}
+
+.daily-side .card .fine {
+  display: none !important;
+}
+
+.daily-side .card {
+  padding: 3px 6px !important;
+}
+
+.daily-choice-card {
+  padding: 3px 6px !important;
+}
+
+.daily-offer {
+  padding: 2px 3px !important;
+}
+
+.do-top b { font-size: 7.8px !important; }
+.do-rw .rw { font-size: 6.6px !important; }
+
+@media (max-width: 730px), (max-height: 376px) {
+  .adv-side .daily-card .tw-team,
+  .adv-side .daily-card .tw-rw {
+    display: none !important;
+  }
+
+  .adv-side .card {
+    padding: 2px 5px !important;
+  }
+
+  .wild-main {
+    gap: 3px !important;
+  }
+
+  .wild-trail {
+    min-height: 66px;
+  }
+
+  .wild-routes {
+    gap: 4px !important;
+  }
+
+  .wild-go-row {
+    gap: 5px !important;
+  }
+
+  .task-main b { font-size: 9.2px !important; }
+  .task-main span { font-size: 7px !important; }
+  .task-claim { min-height: 19px !important; padding: 0 6px !important; }
+  .daily-side .card { padding: 2px 5px !important; }
+}
+
+.region-eco {
+  height: 16px;
+  min-height: 16px;
+  padding: 0 5px !important;
+  line-height: 15px;
+  font-size: 8px !important;
+}
+
+.wb-row {
+  height: 14px !important;
+}
+
+@media (max-width: 730px), (max-height: 376px) {
+  .wb-row {
+    height: 13px !important;
+  }
+
+  .w-route-card .wr-prog {
+    display: none !important;
+  }
+
+  .wild-side .card {
+    padding: 1px 4px !important;
+  }
+
+  .wild-trail {
+    min-height: 0;
+  }
+}
+@media (max-width: 730px), (max-height: 376px) {
+  .adv-main { gap: 3px !important; }
+}
+
+/* 2.3.0 文案不溢出：商店短说明两行内；召唤结果卡标签换行不裁切 */
+.shop-card {
+  gap: 1px !important;
+}
+
+.sh-desc {
+  font-size: 8px !important;
+  line-height: 1.22 !important;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+
+.sh-top canvas {
+  width: 18px !important;
+  height: 18px !important;
+}
+
+.pc-meta {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1px 2px;
+}
+
+.pc-badges {
+  flex-shrink: 0;
+}
+
+@media (max-width: 730px), (max-height: 376px) {
+  .sh-desc { font-size: 7px !important; line-height: 1.18 !important; }
+  .pc-em canvas { width: 30px !important; height: 30px !important; }
+  .pc-name { font-size: 8.6px; }
+  .pc-meta .rar-chip { display: none; }
+  .pc-meta .tier-chip.sm, .pc-meta .el-chip.sm { font-size: 6.4px; }
+  .pc-b { font-size: 7px; }
+}
+@media (max-width: 730px), (max-height: 376px) {
+  .summon-right .pull-card {
+    padding: 2px 2px !important;
+  }
+  .summon-right .pc-em canvas {
+    width: 28px !important;
+    height: 28px !important;
+  }
+  .pc-b {
+    line-height: 1.25 !important;
+  }
+  .pc-badges {
+    row-gap: 0 !important;
+  }
+}
 </style>
 </head>
 <body>
@@ -4317,7 +5659,7 @@ button:disabled {
   <!-- ================= 大厅 ================= -->
   <div id="lobby" class="lobby" hidden>
     <header class="topbar">
-      <div class="brand"><i class="brand-dot"></i>灵宠师<em>2.2.0 七等阶 · 1025 种 · 6v6</em></div>
+      <div class="brand"><i class="brand-dot"></i>灵宠师<em>2.3.0 七等阶 · 1025 种 · 6v6</em></div>
       <div class="res" id="res-bar">
         <span class="chip res-coins" id="res-coins" title="金币：升级、特训、商店">金币 0</span>
         <span class="chip res-stones" id="res-stones" title="星石：召唤灵宠">星石 0</span>
@@ -4396,9 +5738,12 @@ button:disabled {
   <!-- ================= 弹窗 ================= -->
   <section id="starter" class="overlay" hidden aria-labelledby="starter-title">
     <div class="card starter-card">
-      <p class="eyebrow">2.2.0 七等阶 白·绿·蓝·紫·金·红·彩 · 18 系 · 1025 物种 · 954 招式 · 322 特性</p>
-      <h1 id="starter-title">灵宠师</h1>
-      <p class="sub">选择你的第一只灵宠（草 / 火 / 水经典御三家三选一）。之后通过召唤、金币捕获或「野外」探索与野生遭遇捕捉集齐 1025 种图鉴，组一支 6 只的队伍，挑战 8 个地区 32 场（8 位道馆馆主 + 帕底亚冠军），再向 50 层无尽塔进发。</p>
+      <div class="modal-head starter-head">
+        <p class="eyebrow">2.3.0 七等阶 白·绿·蓝·紫·金·红·彩 · 18 系 · 1025 物种 · 954 招式 · 322 特性</p>
+        <h1 id="starter-title">灵宠师</h1>
+        <p class="sub">选择你的第一只灵宠（草 / 火 / 水经典御三家三选一）。之后通过召唤、金币捕获或「野外」探索与野生遭遇捕捉集齐 1025 种图鉴，组一支 6 只的队伍，挑战 8 个地区 32 场（8 位道馆馆主 + 帕底亚冠军），再向 50 层无尽塔进发。</p>
+      </div>
+      <div class="modal-body starter-body">
       <div class="starter-options">
         <button class="starter-opt" type="button" data-starter="bulbasaur">
           <canvas class="emblem-canvas" data-species="bulbasaur" data-size="74" style="width:74px;height:74px"></canvas>
@@ -4422,20 +5767,25 @@ button:disabled {
           <span class="so-desc">水系单属性，特性激流（残血水系增伤）；缩入壳中强化防御，水流喷射先制补刀。</span>
         </button>
       </div>
-      <p class="fine">点击卡片直接选择 · 初始灵宠 5 级 · 开局赠送 900 星石与 3000 金币，足够先来 3 次十连</p>
+      </div>
+      <p class="fine starter-foot">点击卡片直接选择 · 初始灵宠 5 级 · 开局赠送 900 星石与 3000 金币，足够先来 3 次十连</p>
     </div>
   </section>
 
   <section id="result" class="overlay" hidden aria-labelledby="result-title">
     <div class="card result-card">
-      <p class="eyebrow" id="result-eyebrow">战斗胜利</p>
-      <h2 id="result-title">胜利</h2>
-      <p class="sub" id="result-sub"></p>
-      <div class="res-rewards" id="result-rewards"></div>
-      <div class="res-team" id="result-team"></div>
-      <div class="res-stats" id="result-stats"></div>
-      <p class="fine" id="result-note"></p>
-      <div class="actions">
+      <div class="modal-head">
+        <p class="eyebrow" id="result-eyebrow">战斗胜利</p>
+        <h2 id="result-title">胜利</h2>
+        <p class="sub" id="result-sub"></p>
+      </div>
+      <div class="modal-body result-body">
+        <div class="res-rewards" id="result-rewards"></div>
+        <div class="res-team" id="result-team"></div>
+        <div class="res-stats" id="result-stats"></div>
+        <p class="fine" id="result-note"></p>
+      </div>
+      <div class="modal-foot actions">
         <button id="btn-result-levelup" class="primary gold" type="button">一键升级队伍</button>
         <button id="btn-result-next" class="primary" type="button">下一关</button>
         <button id="btn-result-retry" class="primary" type="button">重新挑战</button>
@@ -4446,22 +5796,22 @@ button:disabled {
 
   <section id="guide" class="overlay" hidden aria-labelledby="guide-title">
     <div class="card guide-card">
-      <div class="guide-head">
+      <div class="guide-head modal-head-fixed">
         <div>
           <p class="eyebrow">灵宠师手册</p>
           <h2 id="guide-title">玩法与属性克制</h2>
         </div>
         <button id="btn-guide-close" class="ghost small-btn" type="button">关闭</button>
       </div>
-      <div id="guide-body" class="guide-body"></div>
+      <div id="guide-body" class="guide-body modal-body"></div>
     </div>
   </section>
 
   <div id="growth-banner" class="growth-banner" hidden role="status" aria-live="polite"></div>
   <div id="detail-backdrop" class="detail-backdrop" hidden></div>
   <section id="detail-card" class="detail-card" hidden role="dialog" aria-label="详情卡">
-    <button id="detail-close" class="detail-close" type="button" aria-label="关闭详情">×</button>
-    <div id="detail-body" class="detail-body"></div>
+    <div class="detail-head-fixed"><span class="detail-title">详情</span><button id="detail-close" class="detail-close" type="button" aria-label="关闭详情">×</button></div>
+    <div id="detail-body" class="detail-body modal-body"></div>
   </section>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </main>
@@ -4489,8 +5839,29 @@ const POKEDEX_META = D.meta;
 const SAVE_KEY = 'spirit-pets-save-v2';
 const LEGACY_SAVE_KEY = 'spirit-pets-save-v1';
 const VERSION = 3; // 存档 schema 保持 v3：2.0.1 与 2.0.0 / 1.x 旧存档完全兼容
-const GAME_VERSION = '2.2.0';
+const GAME_VERSION = '2.3.0';
 const MAX_TOWER_FLOOR = 50;
+
+// 2.3.0 UI 分页纯数据工具（页面只负责渲染，分页/夹取/切片可单测）
+const UI_PAGE_SIZES = Object.freeze({ dex: 24, rosterTeam: 6, rosterBox: 8, wildRegions: 4, achievements: 8, daily: 5 });
+function uiPageCount(total, size) {
+  const n = Math.max(0, Number(total) || 0);
+  const s = Math.max(1, Math.floor(Number(size) || 1));
+  return Math.max(1, Math.ceil(n / s));
+}
+function uiClampPage(page, total, size) {
+  const max = uiPageCount(total, size) - 1;
+  return Math.max(0, Math.min(max, Math.floor(Number(page) || 0)));
+}
+function uiPaginate(list, page, size) {
+  const items = Array.isArray(list) ? list : [];
+  const s = Math.max(1, Math.floor(Number(size) || 1));
+  const pages = uiPageCount(items.length, s);
+  const p = Math.max(0, Math.min(pages - 1, Math.floor(Number(page) || 0)));
+  const start = p * s;
+  const pageItems = items.slice(start, start + s);
+  return { page: p, pages, size: s, total: items.length, start, end: start + pageItems.length, items: pageItems, hasPrev: p > 0, hasNext: p < pages - 1 };
+}
 
 // ---------- 全局数值 ----------
 const TEAM_SIZE = 6;
@@ -11420,7 +12791,7 @@ function drawBattle(ctx, W, H, view, fx, time) {
 }
 
 // ---------- src/main.js ----------
-const M = { POKEDEX_META, SAVE_KEY, LEGACY_SAVE_KEY, VERSION, GAME_VERSION, MAX_TOWER_FLOOR, TEAM_SIZE, MAX_STAR, STAR_MAX, MAX_LEVEL_BY_STAR, STAR_COST, DUP_SHARDS, EVOLVE_LEVEL, LEVEL_MULT, STAR_MULT, EVOLVE_MULT, BOND_MAX, BOND_STEP, BOND_COST, DMG_K, STAB, CRIT_RATE, CRIT_MULT, STAGE_MAX, ATK_DEF_STEP, SPD_STEP, EVA_STEP, STAGE_MULTS, BURN_PCT, BURN_TURNS, POISON_PCT, POISON_TURNS, POISON_MAX, PARA_SKIP, PARA_TURNS, SLEEP_TURNS, FREEZE_TURNS, FREEZE_THAW, CONFUSE_TURNS, CONFUSE_SELF, MAX_ROUNDS, FIELD_TURNS, GACHA, GACHA_TIER_RATES, GACHA_TIER_PITY, GACHA_TEN_TIER_FLOOR, CAPTURE_COST, START, ATTACK_HEAL_PCT, REVIVE_PCT, CURE_HEAL_PCT, ETHER_PP, WARD_SHIELD_PCT, ELEMENTS, ELEMENT_IDS, TYPE_ADV, TYPE_DIS, typeMult, typeEffectText, FIELD_INFO, RARITY, RARITY_IDS, TIERS, TIER_IDS, TIER_QUALITY, TIER_CATCH_MOD, tierInfo, tierOrder, maxTier, tierBonus, tierMult, tierCatchMod, tierByWeights, petTierScore, qualityTierOf, computePetTier, petTierOf, tierList, ITEMS, ITEM_IDS, BALL_IDS, BATTLE_ITEMS, BATTLE_ITEM_NAMES, TASKS, SKILL_KIND_NAMES, SKILL_CAT_NAMES, STAT_NAMES, STAT_KEYS, STAGE_STATS, STAGE_NAMES, STATUS_NAMES, STATUS_IDS, STATUS_EMOJI, STATUS_INFO, SHIELD_INFO, statusInfoOf, stageInfoOf, typeMatchup, compareMoves, ABILITIES, ABILITY_IDS, abilityFx, NATURES, NATURE_IDS, IV_MAX, IV_STATS, IV_GRADE_NAMES, ivStatGrade, ivTotalOf, ivTotalGrade, ivGradeName, rollIV, stableIV, normalizeIV, ivTrainCost, natureMult, STYLE_ARCHETYPES, STYLE_IDS, MOVES, MOVE_IDS, MOVE_INDEX, describeFxList, describeMoveInfo, SPECIES, SPECIES_IDS, POKEDEX, BASE_IDS, poolRarityOf, familyOf, lineOf, getSpecies, getMove, getAbility, allSkills, evolutionsOf, GACHA_IDS, GACHA_POOLS, GACHA_BY_GEN, TM_POOL, rand, makeRng, hashStr, levelMult, starMult, bondMult, powerMult, maxLevelOf, LEVEL_COST_K, levelCost, totalLevelCost, trainCost, statsWithIV, speciesStats, petStats, powerOf, teamPower, shardFamily, ownShards, shardsOf, REGIONS, GYM_STAGES, STAGE_STRENGTHS, STAGES, LEVEL_COUNT, CHAMPION_STAGE, FINAL_CHAMPION_STAGE, STAGE_THEMES, stageThemeOf, trainerProfile, regionForProgress, wildPoolFor, wildTeamFor, TOWER_UNLOCK, TOWER_BASE, TOWER_STEP, DAILY_UNLOCK, stageInfo, enemyStar, towerStrength, towerEnemyLevel, towerEnemyStar, stageRewards, towerRewards, AI_TIERS, aiTierOf, TRAINER_LEVEL_XP, trainerLevel, trainerInfo, towerTeamFor, dailyKeyOf, dailyInfo, REWARD_TIER_BASE, rewardTierWeights, rewardTierRates, deterministicTier, dailyRewards, taskRewardInfo, dailyOffers, dailyChoiceAvailable, chooseDailyOffer, newPet, createGame, LEGACY_SPECIES_MAP, migrateLegacy, nextDay, syncDay, markTutorial, tutorialDone, claimTask, STARTERS, starterOffers, chooseStarter, ensureGacha, gachaTierInfo, rollGachaTier, gachaCost, gacha, capture, STAMINA_MAX, STAMINA_ITEM_RESTORE, WILD_SHINY_RATE, WILD_LEVEL_SPAN, EXPLORE_DAILY_BONUS, BALL_RATES, CATCH_BASE, WILD_RARITY_RATES, RARE_SCENT_RATES, WILD_TIER_BASE, wildTierWeights, wildTierRates, WILD_BIOMES, EXPLORE_ROUTES, exploreRouteOf, exploreRoutesOfRegion, exploreDayKey, exploreRegionUnlocked, ensureWild, explorePoolFor, exploreRareOf, wildRollRarity, generateWild, exploreStep, wildCaptureChance, wildFight, wildFeed, wildThrow, wildFlee, useStaminaItem, exploreInfo, levelUp, quickLevelTeam, useFruit, train, trainIV, appraisePet, starUp, canEvolve, evolve, learnableMoves, learnSkill, buyItem, buildTeam, autoTeam, toggleTeam, moveInTeam, ACHIEVEMENTS, ACHIEVEMENT_IDS, achievementState, achievementList, claimableAchievements, claimAchievement, dexSummary, codexList, nextStepAdvice, startLevel, towerAiTier, startTower, startDaily, stageMul, spdStageMul, effStat, effSpe, skillOf, accMul, calcDamage, abilityModFor, abilityDefenseMod, fieldModFor, skillHint, aiScore, aiSwitchReason, aiItemReason, aiChoose, canUseBattleItem, resolveRound, chooseSkill, switchPet, useBattleItem, autoBattle, advance, forfeitBattle, endBattle, snapshotBattle, applyBattleEvent, serialize, restore, describeReward, activeOfBattle };
+const M = { POKEDEX_META, SAVE_KEY, LEGACY_SAVE_KEY, VERSION, GAME_VERSION, MAX_TOWER_FLOOR, UI_PAGE_SIZES, uiPageCount, uiClampPage, uiPaginate, TEAM_SIZE, MAX_STAR, STAR_MAX, MAX_LEVEL_BY_STAR, STAR_COST, DUP_SHARDS, EVOLVE_LEVEL, LEVEL_MULT, STAR_MULT, EVOLVE_MULT, BOND_MAX, BOND_STEP, BOND_COST, DMG_K, STAB, CRIT_RATE, CRIT_MULT, STAGE_MAX, ATK_DEF_STEP, SPD_STEP, EVA_STEP, STAGE_MULTS, BURN_PCT, BURN_TURNS, POISON_PCT, POISON_TURNS, POISON_MAX, PARA_SKIP, PARA_TURNS, SLEEP_TURNS, FREEZE_TURNS, FREEZE_THAW, CONFUSE_TURNS, CONFUSE_SELF, MAX_ROUNDS, FIELD_TURNS, GACHA, GACHA_TIER_RATES, GACHA_TIER_PITY, GACHA_TEN_TIER_FLOOR, CAPTURE_COST, START, ATTACK_HEAL_PCT, REVIVE_PCT, CURE_HEAL_PCT, ETHER_PP, WARD_SHIELD_PCT, ELEMENTS, ELEMENT_IDS, TYPE_ADV, TYPE_DIS, typeMult, typeEffectText, FIELD_INFO, RARITY, RARITY_IDS, TIERS, TIER_IDS, TIER_QUALITY, TIER_CATCH_MOD, tierInfo, tierOrder, maxTier, tierBonus, tierMult, tierCatchMod, tierByWeights, petTierScore, qualityTierOf, computePetTier, petTierOf, tierList, ITEMS, ITEM_IDS, BALL_IDS, BATTLE_ITEMS, BATTLE_ITEM_NAMES, TASKS, SKILL_KIND_NAMES, SKILL_CAT_NAMES, STAT_NAMES, STAT_KEYS, STAGE_STATS, STAGE_NAMES, STATUS_NAMES, STATUS_IDS, STATUS_EMOJI, STATUS_INFO, SHIELD_INFO, statusInfoOf, stageInfoOf, typeMatchup, compareMoves, ABILITIES, ABILITY_IDS, abilityFx, NATURES, NATURE_IDS, IV_MAX, IV_STATS, IV_GRADE_NAMES, ivStatGrade, ivTotalOf, ivTotalGrade, ivGradeName, rollIV, stableIV, normalizeIV, ivTrainCost, natureMult, STYLE_ARCHETYPES, STYLE_IDS, MOVES, MOVE_IDS, MOVE_INDEX, describeFxList, describeMoveInfo, SPECIES, SPECIES_IDS, POKEDEX, BASE_IDS, poolRarityOf, familyOf, lineOf, getSpecies, getMove, getAbility, allSkills, evolutionsOf, GACHA_IDS, GACHA_POOLS, GACHA_BY_GEN, TM_POOL, rand, makeRng, hashStr, levelMult, starMult, bondMult, powerMult, maxLevelOf, LEVEL_COST_K, levelCost, totalLevelCost, trainCost, statsWithIV, speciesStats, petStats, powerOf, teamPower, shardFamily, ownShards, shardsOf, REGIONS, GYM_STAGES, STAGE_STRENGTHS, STAGES, LEVEL_COUNT, CHAMPION_STAGE, FINAL_CHAMPION_STAGE, STAGE_THEMES, stageThemeOf, trainerProfile, regionForProgress, wildPoolFor, wildTeamFor, TOWER_UNLOCK, TOWER_BASE, TOWER_STEP, DAILY_UNLOCK, stageInfo, enemyStar, towerStrength, towerEnemyLevel, towerEnemyStar, stageRewards, towerRewards, AI_TIERS, aiTierOf, TRAINER_LEVEL_XP, trainerLevel, trainerInfo, towerTeamFor, dailyKeyOf, dailyInfo, REWARD_TIER_BASE, rewardTierWeights, rewardTierRates, deterministicTier, dailyRewards, taskRewardInfo, dailyOffers, dailyChoiceAvailable, chooseDailyOffer, newPet, createGame, LEGACY_SPECIES_MAP, migrateLegacy, nextDay, syncDay, markTutorial, tutorialDone, claimTask, STARTERS, starterOffers, chooseStarter, ensureGacha, gachaTierInfo, rollGachaTier, gachaCost, gacha, capture, STAMINA_MAX, STAMINA_ITEM_RESTORE, WILD_SHINY_RATE, WILD_LEVEL_SPAN, EXPLORE_DAILY_BONUS, BALL_RATES, CATCH_BASE, WILD_RARITY_RATES, RARE_SCENT_RATES, WILD_TIER_BASE, wildTierWeights, wildTierRates, WILD_BIOMES, EXPLORE_ROUTES, exploreRouteOf, exploreRoutesOfRegion, exploreDayKey, exploreRegionUnlocked, ensureWild, explorePoolFor, exploreRareOf, wildRollRarity, generateWild, exploreStep, wildCaptureChance, wildFight, wildFeed, wildThrow, wildFlee, useStaminaItem, exploreInfo, levelUp, quickLevelTeam, useFruit, train, trainIV, appraisePet, starUp, canEvolve, evolve, learnableMoves, learnSkill, buyItem, buildTeam, autoTeam, toggleTeam, moveInTeam, ACHIEVEMENTS, ACHIEVEMENT_IDS, achievementState, achievementList, claimableAchievements, claimAchievement, dexSummary, codexList, nextStepAdvice, startLevel, towerAiTier, startTower, startDaily, stageMul, spdStageMul, effStat, effSpe, skillOf, accMul, calcDamage, abilityModFor, abilityDefenseMod, fieldModFor, skillHint, aiScore, aiSwitchReason, aiItemReason, aiChoose, canUseBattleItem, resolveRound, chooseSkill, switchPet, useBattleItem, autoBattle, advance, forfeitBattle, endBattle, snapshotBattle, applyBattleEvent, serialize, restore, describeReward, activeOfBattle };
 // 灵宠师 · 页面胶水层：状态、页签、弹窗、战斗动画时间线、音效与 Canvas 循环
 
 
@@ -11482,11 +12853,31 @@ const ui = {
   dexMax: '',
   dexPage: 0,
   wildRegion: 0,
+  wildRegionPage: 0,
   wildRoute: null,
   wildFx: null,
   wildNotice: '',
+  rosterTab: 'team',
+  rosterTeamPage: 0,
+  rosterBoxPage: 0,
 };
 const DEX_PAGE_SIZE = 24;
+const ROSTER_TEAM_PAGE_SIZE = 6;
+const ROSTER_BOX_PAGE_SIZE = 8;
+const WILD_REGION_PAGE_SIZE = 4;
+let resetTabScrollFlag = false;
+function requestTabScrollTop() {
+  resetTabScrollFlag = true;
+}
+function tabShell(tab, title, subHtml, actionsHtml, bodyHtml) {
+  return `<div class="tab-shell" data-shell="${tab}">
+    <header class="tab-head" data-tab-head="${tab}">
+      <div class="th-title"><b>${escHtml(title)}</b>${subHtml ? `<span>${subHtml}</span>` : ''}</div>
+      <div class="th-actions">${actionsHtml || ''}</div>
+    </header>
+    <div class="tab-scroll" data-tab-scroll="${tab}">${bodyHtml}</div>
+  </div>`;
+}
 
 const TUTORIAL_TEXT = {
   1: '去「召唤」页做一次灵宠召唤（每日免费单抽别错过，十连必得史诗以上）',
@@ -11796,6 +13187,8 @@ function showGrowth(kind, title, sub, detail) {
   const color = kind === 'gold' ? '#c98a00' : kind === 'evolve' ? '#8657c9' : kind === 'learn' ? '#1f74c8' : '#2f9e5b';
   el.style.setProperty('--gc', color);
   el.innerHTML = `<span class="gb-tag">${kind === 'evolve' ? '进化' : kind === 'learn' ? '新招' : kind === 'gold' ? '升星' : '成长'}</span><div class="gb-main"><b>${escHtml(title)}</b><i>${escHtml(sub)}</i>${detail ? `<em>${escHtml(detail)}</em>` : ''}</div>`;
+  const toastEl = $id('toast');
+  if (toastEl) toastEl.classList.remove('show');
   el.hidden = false;
   el.classList.remove('pop');
   void el.offsetWidth;
@@ -11808,6 +13201,7 @@ function renderTab() {
   for (const p of document.querySelectorAll('.tab-panel')) p.hidden = p.dataset.panel !== ui.tab;
   const panel = $id('tab-' + ui.tab);
   if (!panel) return;
+  const prevScroll = panel.querySelector('.tab-scroll') ? panel.querySelector('.tab-scroll').scrollTop : 0;
   if (ui.tab === 'adventure') renderAdventure(panel);
   else if (ui.tab === 'wild') renderWild(panel);
   else if (ui.tab === 'summon') renderSummon(panel);
@@ -11821,6 +13215,9 @@ function renderTab() {
   paintIcons(panel);
   paintBadges(panel);
   paintTrainerBadges(panel);
+  const sc = panel.querySelector('.tab-scroll');
+  if (sc) sc.scrollTop = resetTabScrollFlag ? 0 : prevScroll;
+  resetTabScrollFlag = false;
 }
 function renderLobby() {
   renderHud();
@@ -11833,6 +13230,7 @@ function afterChange() {
 }
 function switchTab(tab) {
   ui.tab = tab;
+  requestTabScrollTop();
   const gb = $id('growth-banner');
   if (gb && !gb.hidden) {
     clearTimeout(growthTimer);
@@ -11907,7 +13305,8 @@ function renderAdventure(panel) {
     <span class="re-treasure">守护宝物：${eco.treasure}</span>
     <span class="re-note">${eco.note}</span>
   </div>`;
-  panel.innerHTML = `<div class="adv-wrap">
+  const advHeadSub = `${reg.name} · 已通关 ${maxC}/${M.LEVEL_COUNT} 关 · 队伍战力 ${myPower}${adv.teamFull ? '' : `（${adv.teamCount}/${adv.teamSize}）`}`;
+  panel.innerHTML = tabShell('adventure', '冒险', escHtml(advHeadSub), `<button type="button" class="mini-btn th-btn" data-act="goto-summon">去召唤</button>`, `<div class="adv-wrap">
     <div class="adv-main">
       <div class="region-tabs">${regionTabs}</div>
       ${ecoHtml}
@@ -11936,7 +13335,7 @@ function renderAdventure(panel) {
         <button type="button" id="btn-daily-challenge" class="primary sm" data-act="daily-challenge" ${daily.locked || daily.done ? 'disabled' : ''}>${daily.done ? '今日已完成' : daily.locked ? '通关 1-1 后开放' : '挑战今日对手'}</button>
       </div>
     </aside>
-  </div>`;
+  </div>`);
 }
 
 // ---------- 野外探索页（2.1.0：生态路线 / 野生遭遇 / 投球捕捉） ----------
@@ -11957,12 +13356,17 @@ function renderWildRouteView(g, info) {
   const prog = info.routes[route.id] || { steps: 0, encounters: 0, captures: 0 };
   const rareId = M.exploreRareOf(route);
   const rareSp = rareId ? SP[rareId] : null;
+  const regPages = M.uiPageCount(info.regions.length, WILD_REGION_PAGE_SIZE);
+  ui.wildRegionPage = Math.max(0, Math.min(regPages - 1, Math.floor(Number(ui.wildRegionPage) || 0)));
+  const regPage = ui.wildRegionPage;
   const regs = info.regions
-    .map((r) => {
+    .map((r, idx) => {
       const eco = M.REGIONS[r.id].ecology;
-      return `<button type="button" class="w-region-tab${regId === r.id ? ' active' : ''}${r.unlocked ? '' : ' locked'}" style="--rg:${r.color}" data-act="wild-region" data-region="${r.id}" ${r.unlocked ? '' : 'disabled'} title="${r.unlocked ? eco.biome : `通关 ${r.need} 关（上一地区道馆）解锁`}"><b>${r.name}</b><i>${r.unlocked ? eco.biome : '🔒 ' + r.need + ' 关'}</i></button>`;
+      const offPage = Math.floor(idx / WILD_REGION_PAGE_SIZE) !== regPage;
+      return `<button type="button" class="w-region-tab${regId === r.id ? ' active' : ''}${r.unlocked ? '' : ' locked'}" style="--rg:${r.color}" data-act="wild-region" data-region="${r.id}" ${r.unlocked ? '' : 'disabled'}${offPage ? ' hidden' : ''} title="${r.unlocked ? eco.biome : `通关 ${r.need} 关（上一地区道馆）解锁`}"><b>${r.name}</b><i>${r.unlocked ? eco.biome : '🔒 ' + r.need + ' 关'}</i></button>`;
     })
     .join('');
+  const regPagerHtml = `<button type="button" class="mini-btn th-btn" data-act="wild-region-page" data-dir="-1" ${regPage <= 0 ? 'disabled' : ''}>‹ 地区</button><span class="th-page">${regPage + 1}/${regPages}</span><button type="button" class="mini-btn th-btn" data-act="wild-region-page" data-dir="1" ${regPage >= regPages - 1 ? 'disabled' : ''}>地区 ›</button>`;
   const routeCards = routes
     .map((rt) => {
       const bm = M.WILD_BIOMES[rt.biome];
@@ -11987,7 +13391,8 @@ function renderWildRouteView(g, info) {
     })
     .join('');
   const notice = ui.wildNotice ? `<div id="wild-notice" class="wild-notice" role="status">${escHtml(ui.wildNotice)}</div>` : '<div id="wild-notice" class="wild-notice" role="status" hidden></div>';
-  return `<div class="wild-wrap">
+  const wildHeadSub = `${M.REGIONS[regId].name} · ${route.name} · 体力 ${info.stamina}/${info.max} · 已捕获 ${info.captures}`;
+  return tabShell('wild', '野外探索', escHtml(wildHeadSub), regPagerHtml, `<div class="wild-wrap">
     <div class="wild-main">
       <div class="wild-regions">${regs}</div>
       <div class="wild-routes">${routeCards}</div>
@@ -12027,7 +13432,7 @@ function renderWildRouteView(g, info) {
         <p class="fine">等阶越高越稀有（红/彩极稀有），战斗加成更高但更难捕获；高难度地区与稀有气息会提升高阶权重。先削弱/安抚再投球，大师球必中。</p>
       </div>
     </aside>
-  </div>`;
+  </div>`);
 }
 function renderWildEncounterView(g, wild) {
   const info = M.exploreInfo(g);
@@ -12146,8 +13551,11 @@ function renderWildEncounterView(g, wild) {
 function renderWild(panel) {
   const g = game;
   const info = M.exploreInfo(g);
-  if (info.encounter) panel.innerHTML = renderWildEncounterView(g, info.encounter);
-  else panel.innerHTML = renderWildRouteView(g, info);
+  if (info.encounter) {
+    const w = info.encounter;
+    const encHead = `${M.REGIONS[w.region].name} · ${w.routeName} · 体力 ${info.stamina}/${info.max}`;
+    panel.innerHTML = tabShell('wild', '野生遭遇', escHtml(encHead), `<span class="th-tag">${TIE[w.tier] ? TIE[w.tier].name + '阶' : ''}</span>`, renderWildEncounterView(g, w));
+  } else panel.innerHTML = renderWildRouteView(g, info);
 }
 
 // ---------- 召唤页 ----------
@@ -12195,7 +13603,9 @@ function renderSummon(panel) {
     const lf = tinfo.left[key];
     return `<div class="tp-row tier-${key}" style="--tc:${t.color};--ts:${t.soft};--tb:${t.border}"><span class="tp-lab">${t.name}阶保底</span><div class="tp-bar"><i style="width:${Math.round((cur / max) * 100)}%"></i></div><b id="tp-count-${key}">${cur}/${max}</b><em>再 ${lf} 抽</em></div>`;
   };
-  panel.innerHTML = `<div class="summon-wrap">
+  const poolName = ui.summonGen ? `${ui.summonGen} 代卡池` : '全世代卡池';
+  const summonHead = `${poolName} · 星石 ${g.stones} · 传说保底 ${pity}/${M.GACHA.pity}`;
+  panel.innerHTML = tabShell('summon', '灵宠召唤', escHtml(summonHead), `<span class="th-tag">${M.GACHA_IDS.length} 种</span>`, `<div class="summon-wrap">
     <aside class="summon-left card">
       <h3>灵宠召唤</h3>
       ${genChips}
@@ -12216,7 +13626,7 @@ function renderSummon(panel) {
       </div>
     </aside>
     <section class="summon-right" id="summon-results">${cards}</section>
-  </div>`;
+  </div>`);
 }
 
 // ---------- 灵宠页 ----------
@@ -12245,18 +13655,15 @@ function renderPets(panel) {
   const g = game;
   const owned = Object.keys(g.pets);
   if (!ui.selectedPet || !g.pets[ui.selectedPet]) ui.selectedPet = g.team[0] || owned[0] || null;
-  const ids = rosterOrder(g);
-  const teamSlots = Array.from({ length: M.TEAM_SIZE }, (_, i) => {
-    const id = g.team[i];
-    if (!id || !g.pets[id]) return `<div class="team-slot empty"><span>${i + 1}</span><i>空位</i></div>`;
-    const p = g.pets[id];
-    const sp = SP[id];
-    const tier = M.petTierOf(g, id);
-    return `<button type="button" class="team-slot tier-${tier}${ui.selectedPet === id ? ' selected' : ''}" data-act="pet-select" data-pet="${id}" data-tier="${tier}" data-detail="pet:${id}" title="${sp.name} Lv${p.level} · ${TIE[tier].name}阶（长按/右键查看完整详情）">
-      <span class="ts-no">${i + 1}</span>${emblem(id, 30, { shiny: p.shiny, bg: false, detail: `pet:${id}`, tier })}<span class="ts-info"><b>${sp.name}</b><i>Lv ${p.level}${p.shiny ? ' ✦' : ''} · <em class="ts-tier">${TIE[tier].name}阶</em></i></span>
-    </button>`;
-  }).join('');
-  const roster = ids
+  const teamIds = g.team.filter((id) => g.pets[id]);
+  const boxIds = Object.keys(g.pets).filter((id) => !teamIds.includes(id)).sort((a, b) => M.powerOf(g, b) - M.powerOf(g, a));
+  const rTab = ui.rosterTab === 'box' ? 'box' : 'team';
+  const rList = rTab === 'team' ? teamIds : boxIds;
+  const rSize = rTab === 'team' ? ROSTER_TEAM_PAGE_SIZE : ROSTER_BOX_PAGE_SIZE;
+  const rView = M.uiPaginate(rList, rTab === 'team' ? ui.rosterTeamPage : ui.rosterBoxPage, rSize);
+  if (rTab === 'team') ui.rosterTeamPage = rView.page;
+  else ui.rosterBoxPage = rView.page;
+  const roster = rView.items
     .map((id) => {
       const p = g.pets[id];
       const sp = SP[id];
@@ -12270,7 +13677,16 @@ function renderPets(panel) {
         <i class="el-chip sm" style="--ec:${EL[sp.el].dark};--eb:${EL[sp.el].soft};--ebc:${EL[sp.el].color}">${EL[sp.el].name}${sp.types[1] ? '/' + EL[sp.types[1]].name : ''}</i>
       </button>`;
     })
-    .join('');
+    .join('') || `<p class="fine pad">${rTab === 'box' ? '箱子为空，去召唤或野外捕获吧' : '暂无出战灵宠'}</p>`;
+  const rosterPager = `<div class="roster-pager">
+    <button type="button" class="mini-btn" id="btn-roster-prev" data-act="roster-page" data-dir="-1" ${rView.hasPrev ? '' : 'disabled'}>‹ 上一页</button>
+    <span id="roster-page-info">第 ${rView.page + 1}/${rView.pages} 页 · ${rTab === 'team' ? '队伍' : '箱子'} ${rView.total} 只</span>
+    <button type="button" class="mini-btn" id="btn-roster-next" data-act="roster-page" data-dir="1" ${rView.hasNext ? '' : 'disabled'}>下一页 ›</button>
+  </div>`;
+  const rosterTabs = `<div class="sub-tabs roster-tabs">
+    <button type="button" class="sub-tab${rTab === 'team' ? ' active' : ''}" data-act="roster-tab" data-tab="team">队伍 ${teamIds.length}/${M.TEAM_SIZE}</button>
+    <button type="button" class="sub-tab${rTab === 'box' ? ' active' : ''}" data-act="roster-tab" data-tab="box">箱子 ${boxIds.length}</button>
+  </div>`;
   let detail = '<div class="pet-detail card"><p class="fine pad">还没有灵宠，先去召唤吧。</p></div>';
   if (ui.selectedPet && g.pets[ui.selectedPet]) {
     const id = ui.selectedPet;
@@ -12370,14 +13786,16 @@ function renderPets(panel) {
       </div>
     </div>`;
   }
-  panel.innerHTML = `<div class="pets-wrap">
+  const petsHeadSub = `队伍 ${g.team.length}/${M.TEAM_SIZE} · 箱子 ${boxIds.length} · 名册 ${owned.length} 只`;
+  panel.innerHTML = tabShell('pets', '灵宠', escHtml(petsHeadSub), '', `<div class="pets-wrap">
     <aside class="pets-left">
-      <div class="team-head"><b>出战队伍 ${g.team.length}/${M.TEAM_SIZE}</b><button type="button" id="btn-auto-team" class="mini-btn" data-act="auto-team">自动编队</button></div>
-      <div class="team-strip">${teamSlots}</div>
-      <div class="roster">${roster || '<p class="fine pad">暂无灵宠</p>'}</div>
+      ${rosterTabs}
+      <div class="team-head"><b>${rTab === 'team' ? '出战队伍' : '箱子 / 花名册'}</b><button type="button" id="btn-auto-team" class="mini-btn" data-act="auto-team">自动编队</button></div>
+      <div class="roster ${rTab === 'box' ? 'box-roster' : 'team-roster'}">${roster}</div>
+      ${rosterPager}
     </aside>
     ${detail}
-  </div>`;
+  </div>`);
 }
 
 // ---------- 图鉴 / 成就页 ----------
@@ -12424,16 +13842,17 @@ function renderCodex(panel) {
         </div>`;
       })
       .join('');
-    panel.innerHTML = `<div class="achv-wrap">
-      <div class="achv-head">${subtabs}<p class="achv-sum">已达成 <b>${done}</b> / ${list.length} 个成就 · 已领取 ${list.filter((a) => a.claimed).length} 个 · 达成后点「领取」领星石与金币，进度永久保留</p></div>
+    panel.innerHTML = tabShell('codex', '图鉴 / 成就', `已达成 ${done}/${list.length} · 已领 ${list.filter((a) => a.claimed).length}`, subtabs, `<div class="achv-wrap">
+      <div class="achv-head"><p class="achv-sum">已达成 <b>${done}</b> / ${list.length} 个成就 · 达成后点「领取」领星石与金币，进度永久保留</p></div>
       <div class="achv-grid">${cards}</div>
-    </div>`;
+    </div>`);
     return;
   }
   const list = filteredDex(g);
-  const pages = Math.max(1, Math.ceil(list.length / DEX_PAGE_SIZE));
-  ui.dexPage = Math.max(0, Math.min(pages - 1, ui.dexPage || 0));
-  const slice = list.slice(ui.dexPage * DEX_PAGE_SIZE, ui.dexPage * DEX_PAGE_SIZE + DEX_PAGE_SIZE);
+  const dexView = M.uiPaginate(list, ui.dexPage || 0, DEX_PAGE_SIZE);
+  const pages = dexView.pages;
+  ui.dexPage = dexView.page;
+  const slice = dexView.items;
   if (!ui.selectedDex || !SP[ui.selectedDex]) {
     ui.selectedDex = M.SPECIES_IDS.find((id) => g.dex[id] && g.dex[id].caught) || M.SPECIES_IDS[0];
   }
@@ -12508,8 +13927,9 @@ function renderCodex(panel) {
   const sortOpts = [['dex', '排序：编号'], ['total', '排序：种族值'], ['iv', '排序：个体值'], ['tier', '排序：等阶']].map(([v, t]) => `<option value="${v}"${ui.dexSort === v ? ' selected' : ''}>${t}</option>`).join('');
   const tierOpts = ['<option value="all">全部等阶</option>'].concat(M.TIER_IDS.map((tid) => `<option value="${tid}"${ui.dexTier === tid ? ' selected' : ''}>${TIE[tid].name}阶</option>`)).join('');
   const hasFilter = ui.dexQuery || ui.dexType !== 'all' || ui.dexGen || ui.dexOwned || ui.dexAbility !== 'all' || ui.dexTier !== 'all' || ui.dexMove || ui.dexMin !== '' || ui.dexMax !== '';
-  panel.innerHTML = `<div class="codex-wrap">
-    <aside class="codex-left">${subtabs}
+  const codexHeadSub = `图鉴 ${ds.unlocked}/${ds.total} · 异色 ${ds.shinies} · 训练师 Lv ${ti.level} · 捕获 ${ti.catches}`;
+  panel.innerHTML = tabShell('codex', '图鉴 / 成就', escHtml(codexHeadSub), subtabs, `<div class="codex-wrap">
+    <aside class="codex-left">
       <div class="dex-meta"><span>✦ 异色图鉴 <b>${ds.shinies}/${ds.total}</b></span><span>训练师 <b>Lv ${ti.level}</b></span><span>捕获 <b>${ti.catches}</b></span></div>
       <div class="dex-tools">
         <input id="dex-search" type="search" placeholder="搜索中文名 / 英文名 / 编号" value="${escAttr(ui.dexQuery)}" autocomplete="off">
@@ -12535,23 +13955,41 @@ function renderCodex(panel) {
       <div class="codex-grid" id="dex-grid">${cells || '<p class="fine pad">没有符合条件的灵宠</p>'}</div>
     </aside>
     <section class="codex-detail card">${detail}</section>
-  </div>`;
+  </div>`);
   const abilitySel = $id('dex-ability');
   if (abilitySel) abilitySel.value = ui.dexAbility;
 }
 
 // ---------- 商店页 ----------
+// 2.3.0 手机化：5×3 固定货架内只放一屏短说明，完整说明在点击/长按详情卡中展示
+const SHOP_SHORT_DESC = {
+  potion: '回复30%生命（耗行动）',
+  revive: '复活并回复40%生命',
+  cure: '解除异常并回15%生命',
+  ether: '回复全部技能各5PP',
+  ward: '25%护盾并提升双防',
+  fruit: '等级+1（不超上限）',
+  evostone: 'Lv20 进化消耗1枚',
+  tm: '扩第4技能/替换技能',
+  stardust: '升星可当任意星屑',
+  ticket: '免费单抽1次（计保底）',
+  pokeball: '野外捕捉 · 概率×1',
+  greatball: '野外捕捉 · 概率×1.6',
+  masterball: '野外未濒死时必中',
+  bait: '喂食安抚：捕获×1.4',
+  stamina: '恢复3点探索体力',
+};
 function renderShop(panel) {
   const g = game;
   const cards = M.ITEM_IDS.map((id) => {
     const it = IT[id];
     return `<div class="shop-card tier-card tier-${it.tier || 'white'}" data-tier="${it.tier || 'white'}" data-detail="item:${id}" title="点击/长按/右键查看道具详情">
       <div class="sh-top">${itemIconCanvas(id, 30)}<b>${it.name}</b>${tierChip(it.tier || 'white', true)}<i class="sh-own">持有 ${g.items[id] || 0}</i></div>
-      <p class="sh-desc">${it.desc}</p>
+      <p class="sh-desc">${SHOP_SHORT_DESC[id] || it.desc}</p>
       <div class="sh-buy"><span class="sh-price">${it.price} 金币${it.qty > 1 ? ` · ${it.qty} 个` : ''}</span><button type="button" class="shop-buy" data-act="shop-buy" data-id="${id}" ${g.coins >= it.price ? '' : 'disabled'}>购买</button></div>
     </div>`;
   }).join('');
-  panel.innerHTML = `<div class="shop-wrap">
+  panel.innerHTML = tabShell('shop', '商店', `金币 ${g.coins} · ${M.ITEM_IDS.length} 种道具 · 5×3 固定货架`, `<button type="button" class="primary sm th-btn" data-act="capture" ${g.coins >= M.CAPTURE_COST ? '' : 'disabled'}>金币捕获 ${M.CAPTURE_COST}</button>`, `<div class="shop-wrap">
     <div class="shop-grid">${cards}</div>
     <aside class="shop-side card">
       <h3>金币捕获</h3>
@@ -12560,14 +13998,13 @@ function renderShop(panel) {
       <hr>
       <h3>小贴士</h3>
       <ul class="fine-list">
-        <li>金币优先用于队伍升级与特训（特训每级 +3%，最多 5 级）；升星需要星屑（重复灵宠碎片 / 万能星屑，首通与塔层会送）。</li>
-        <li>进化按真实进化链：等级进化达到等级即可；需道具/交换的进化在 20 级消耗 1 枚通用进化石（伊布等有多条分支）。</li>
-        <li>技能机可把 3 技能扩展为 4 技能，或替换任意技能位为学招表 / 通用招式池里的新招。</li>
-        <li>战斗道具：伤药 / 复苏羽 / 净化露 / 能量露 / 守护符；8 个道馆首通赠进化石与星屑。</li>
-        <li>后期关卡与冠军 AI 会按属性克制换宠、使用道具，注意 18 系克制与队伍深度。</li>
+        <li>金币优先用于队伍升级/特训；升星需要星屑（重复碎片 / 万能星屑）。</li>
+        <li>进化按真实链：等级进化，或 Lv20 + 1 枚通用进化石。</li>
+        <li>技能机可把 3 技能扩为 4 技能，或替换技能位。</li>
+        <li>8 个道馆首通赠进化石与星屑；冠军 AI 会克制换宠与用道具。</li>
       </ul>
     </aside>
-  </div>`;
+  </div>`);
 }
 
 // ---------- 每日页 ----------
@@ -12599,7 +14036,9 @@ function renderDaily(panel) {
       </button>`;
     })
     .join('');
-  panel.innerHTML = `<div class="daily-wrap">
+  const claimedTasks = M.TASKS.filter((t) => g.daily.tasks[t.id] && g.daily.tasks[t.id].claimed).length;
+  const dailyHeadSub = `第 ${g.day} 天 · 委托 ${claimedTasks}/${M.TASKS.length} · 三选一 ${choiceReady ? '免费 1 次' : '今日已选'}`;
+  panel.innerHTML = tabShell('daily', '每日', escHtml(dailyHeadSub), `<button type="button" class="mini-btn th-btn" data-act="goto-adventure">去冒险 →</button>`, `<div class="daily-wrap">
     <section class="card daily-tasks"><div class="card-h"><b>每日委托</b><span class="tag">第 ${g.day} 天 · 每天 0 点刷新</span></div>${rows}
       <p class="fine pad">完成委托后记得点「领取」。委托奖励带等阶（白/绿/蓝/紫/金/红/彩），进度越高越容易出高阶。累计完成 5 次委托可解锁成就「持之以恒」。</p>
     </section>
@@ -12621,7 +14060,7 @@ function renderDaily(panel) {
         <button type="button" id="btn-daily-tab-challenge" class="primary sm" data-act="goto-adventure">前往冒险页</button>
       </div>
     </aside>
-  </div>`;
+  </div>`);
 }
 function rewardChipsOf(r) {
   const out = [];
@@ -12717,16 +14156,25 @@ function onLobbyAction(act, elm) {
       return doCapture();
     case 'wild-region': {
       ui.wildRegion = Number(elm.dataset.region) || 0;
+      ui.wildRegionPage = Math.floor(ui.wildRegion / WILD_REGION_PAGE_SIZE);
       const rs = M.exploreRoutesOfRegion(ui.wildRegion);
       ui.wildRoute = rs[0] ? rs[0].id : ui.wildRoute;
       ui.wildNotice = '';
       ui.wildFx = null;
+      requestTabScrollTop();
+      sfx('click');
+      return renderTab();
+    }
+    case 'wild-region-page': {
+      ui.wildRegionPage = Math.max(0, (ui.wildRegionPage || 0) + Number(elm.dataset.dir || 0));
+      requestTabScrollTop();
       sfx('click');
       return renderTab();
     }
     case 'wild-route': {
       ui.wildRoute = elm.dataset.route;
       ui.wildNotice = '';
+      requestTabScrollTop();
       sfx('click');
       return renderTab();
     }
@@ -12764,6 +14212,7 @@ function onLobbyAction(act, elm) {
       }
       ui.wildNotice = notice;
       if (r.dailyBonus) showGrowth('gold', '每日首次探索奖励', `金币 +${r.dailyBonus.coins} · 星石 +${r.dailyBonus.stones}`, '精灵球 ×2 · 安抚果 ×1 · 每天 0 点体力补满');
+      if (r.event === 'encounter') requestTabScrollTop();
       return afterChange();
     }
     case 'wild-fight': {
@@ -12825,6 +14274,7 @@ function onLobbyAction(act, elm) {
       if (!r.ok) return toast(r.reason, 'bad');
       ui.wildFx = null;
       ui.wildNotice = r.wasCaught ? `带着 ${r.name} 继续探索吧！` : '';
+      requestTabScrollTop();
       sfx('click');
       return afterChange();
     }
@@ -12842,6 +14292,19 @@ function onLobbyAction(act, elm) {
       toast(`购买 ${IT[id].name} ×${r.qty}（-${r.cost} 金币）`, 'good');
       sfx('click');
       return afterChange();
+    }
+    case 'roster-tab':
+      ui.rosterTab = elm.dataset.tab === 'box' ? 'box' : 'team';
+      requestTabScrollTop();
+      sfx('click');
+      return renderTab();
+    case 'roster-page': {
+      const dir = Number(elm.dataset.dir || 0);
+      if (ui.rosterTab === 'box') ui.rosterBoxPage = Math.max(0, (ui.rosterBoxPage || 0) + dir);
+      else ui.rosterTeamPage = Math.max(0, (ui.rosterTeamPage || 0) + dir);
+      requestTabScrollTop();
+      sfx('click');
+      return renderTab();
     }
     case 'pet-select':
       ui.selectedPet = elm.dataset.pet;
@@ -12936,6 +14399,7 @@ function onLobbyAction(act, elm) {
     }
     case 'dex-sub':
       ui.dexTab = elm.dataset.sub;
+      requestTabScrollTop();
       sfx('click');
       return renderTab();
     case 'dex-select':
@@ -12948,11 +14412,13 @@ function onLobbyAction(act, elm) {
       return renderTab();
     case 'dex-page':
       ui.dexPage = Math.max(0, (ui.dexPage || 0) + Number(elm.dataset.dir || 0));
+      requestTabScrollTop();
       sfx('click');
       return renderTab();
     case 'dex-own':
       ui.dexOwned = !ui.dexOwned;
       ui.dexPage = 0;
+      requestTabScrollTop();
       sfx('click');
       return renderTab();
     case 'dex-reset':
@@ -12967,6 +14433,7 @@ function onLobbyAction(act, elm) {
       ui.dexMin = '';
       ui.dexMax = '';
       ui.dexPage = 0;
+      requestTabScrollTop();
       sfx('click');
       return renderTab();
     case 'daily-choice': {
@@ -13243,6 +14710,8 @@ function startTimeline(before, evs) {
 function showBanner(text) {
   const el = $id('bt-banner');
   el.textContent = text;
+  const toastEl = $id('toast');
+  if (toastEl) toastEl.classList.remove('show');
   el.hidden = false;
   el.classList.remove('pop');
   void el.offsetWidth;
@@ -14350,6 +15819,7 @@ function bindEvents() {
     if (e.target.id === 'dex-search') {
       ui.dexQuery = e.target.value || '';
       ui.dexPage = 0;
+      requestTabScrollTop();
       renderTab();
       const el = $id('dex-search');
       if (el) {
@@ -14360,6 +15830,7 @@ function bindEvents() {
     } else if (e.target.id === 'dex-move') {
       ui.dexMove = e.target.value || '';
       ui.dexPage = 0;
+      requestTabScrollTop();
       renderTab();
       const el = $id('dex-move');
       if (el) {
@@ -14377,30 +15848,37 @@ function bindEvents() {
     if (e.target.id === 'dex-type') {
       ui.dexType = e.target.value || 'all';
       ui.dexPage = 0;
+      requestTabScrollTop();
       renderTab();
     } else if (e.target.id === 'dex-gen') {
       ui.dexGen = Number(e.target.value) || 0;
       ui.dexPage = 0;
+      requestTabScrollTop();
       renderTab();
     } else if (e.target.id === 'dex-ability') {
       ui.dexAbility = e.target.value || 'all';
       ui.dexPage = 0;
+      requestTabScrollTop();
       renderTab();
     } else if (e.target.id === 'dex-tier') {
       ui.dexTier = e.target.value || 'all';
       ui.dexPage = 0;
+      requestTabScrollTop();
       renderTab();
     } else if (e.target.id === 'dex-sort') {
       ui.dexSort = e.target.value || 'dex';
       ui.dexPage = 0;
+      requestTabScrollTop();
       renderTab();
     } else if (e.target.id === 'dex-min') {
       ui.dexMin = e.target.value || '';
       ui.dexPage = 0;
+      requestTabScrollTop();
       renderTab();
     } else if (e.target.id === 'dex-max') {
       ui.dexMax = e.target.value || '';
       ui.dexPage = 0;
+      requestTabScrollTop();
       renderTab();
     }
   });

@@ -27,7 +27,7 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html, body { margin: 0; height: 100%; overflow: hidden; background: #dcd8cc; color: var(--ink); font-family: var(--font); font-size: 11px; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: #dcd8cc; color: var(--ink); font-family: var(--font); font-size: 11px; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
 button { font-family: inherit; color: var(--ink); cursor: pointer; touch-action: manipulation; }
 button:disabled { cursor: default; opacity: 0.5; }
 b, strong { font-weight: 800; }
@@ -146,12 +146,12 @@ b, strong { font-weight: 800; }
 .bond .b-tiers i { font-style: normal; font-size: 7.5px; font-weight: 800; width: 12px; height: 12px; line-height: 11px; text-align: center; border-radius: 3px; border: 1px solid var(--line2); color: var(--ink2); }
 .bond .b-tiers i.hit { background: var(--ink); color: #fff; border-color: var(--ink); }
 .bond .b-desc { font-size: 7.4px; color: var(--ink2); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bag { display: flex; flex-wrap: wrap; gap: 3px; min-height: 22px; align-content: flex-start; max-height: 46px; overflow-y: auto; padding: 1px; }
+.bag { display: flex; flex-wrap: wrap; gap: 3px; min-height: 22px; align-content: flex-start; max-height: 46px; overflow: hidden; padding: 1px; }
 .bag-chip { width: 22px; height: 22px; border: 1.3px solid var(--ink); border-radius: 6px; background: var(--paper); padding: 0; display: flex; align-items: center; justify-content: center; }
 .bag-chip canvas { width: 18px !important; height: 18px !important; }
 .bag-chip.on { box-shadow: 0 0 0 2px var(--gold); background: #fff4d2; }
 .bag-empty { font-size: 8.5px; color: var(--ink2); padding: 4px 2px; }
-.augs { display: flex; flex-wrap: wrap; gap: 2px; min-height: 16px; max-height: 34px; overflow-y: auto; }
+.augs { display: flex; flex-wrap: wrap; gap: 2px; min-height: 16px; max-height: 34px; overflow: hidden; }
 .aug-chip { font-size: 8px; font-weight: 800; padding: 2px 4px; border-radius: 5px; border: 1.2px solid var(--ink); background: var(--paper); }
 
 /* ---------- 商店 ---------- */
@@ -224,7 +224,7 @@ b, strong { font-weight: 800; }
 .btn.sm { padding: 3px 7px; font-size: 9.5px; border-radius: 7px; }
 .btn:disabled { opacity: 0.45; }
 .close-x { position: absolute; right: 8px; top: 8px; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--ink); background: var(--paper); font-weight: 800; font-size: 12px; line-height: 1; padding: 0; z-index: 2; }
-.scroll { overflow-y: auto; }
+.scroll { overflow: visible; }
 .scroll::-webkit-scrollbar { width: 6px; height: 6px; }
 .scroll::-webkit-scrollbar-thumb { background: rgba(32, 36, 42, 0.3); border-radius: 3px; }
 
@@ -449,7 +449,7 @@ b, strong { font-weight: 800; }
 .dp-head span { font-size: 8px; color: var(--ink2); font-weight: 700; }
 .dp-total { display: flex; justify-content: space-between; gap: 4px; font-size: 8px; color: var(--ink2); margin-bottom: 3px; }
 .dp-total b { font-size: 9.5px; color: var(--ink); }
-.dp-rows { display: flex; flex-direction: column; gap: 1.5px; overflow-y: auto; min-height: 0; padding-right: 1px; }
+.dp-rows { display: flex; flex-direction: column; gap: 1.5px; overflow: visible; min-height: 0; padding-right: 1px; }
 .dp-row { display: grid; grid-template-columns: 16px 56px 1fr auto auto auto; align-items: center; gap: 3px; font-size: 8px; line-height: 13px; }
 .dp-row canvas { width: 16px !important; height: 16px !important; }
 .dp-name { font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -493,7 +493,7 @@ b, strong { font-weight: 800; }
 .toast.warn { background: var(--red); }
 
 /* ---------- 1.2.1 可读性 / 反馈 / 统一长按详情 ---------- */
-.sel-panel { overflow-y: auto; padding-bottom: 26px; scrollbar-width: thin; }
+.sel-panel { overflow: hidden; padding-bottom: 26px; scrollbar-width: none; }
 .sel-panel::-webkit-scrollbar { width: 4px; }
 .sel-panel::-webkit-scrollbar-thumb { background: rgba(32,36,42,0.3); border-radius: 2px; }
 .sel-skill { line-height: 1.35; }
@@ -685,6 +685,205 @@ b, strong { font-weight: 800; }
 .cx-item { border-width: 1.6px !important; }
 .cx-item .tier-badge, .info-card .tier-badge { margin-right: 3px; }
 .res-champion .res-burst { opacity: 0.8; background: repeating-conic-gradient(from 0deg, rgba(240,179,34,0.7) 0deg 7deg, rgba(194,86,143,0.35) 7deg 12deg, transparent 12deg 22deg); }
+
+
+/* ======================================================================
+   1.5.0 UI 专项：手游大厅 + 固定标题/底部操作栏 + 仅内容区滚动
+   ====================================================================== */
+html, body { height: 100%; max-height: 100%; overflow: hidden !important; overscroll-behavior: none; }
+body { position: fixed; inset: 0; }
+#app { position: fixed; inset: 0; overflow: hidden; }
+#frame { overflow: hidden; }
+
+/* 弹窗/切屏过渡 180ms */
+.modal:not([hidden]) { animation: modalFade 0.18s ease-out both; }
+.modal:not([hidden]) > .sheet { animation: sheetIn 0.18s cubic-bezier(.2, .9, .3, 1) both; }
+@keyframes modalFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sheetIn { from { opacity: 0; transform: translateY(4px) scale(0.985); } to { opacity: 1; transform: none; } }
+@keyframes pageSlide { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+
+/* 弹窗骨架：header 固定 / content 唯一滚动区 / footer 固定 */
+.modal { padding: 4px; }
+.sheet { display: flex; flex-direction: column; max-height: calc(100% - 4px); overflow: hidden; padding: 8px 12px; }
+.sheet > .sheet-head, .sheet > .cx-head, .sheet > .rr-eyebrow, .sheet > .res-head { flex: none; min-height: 0; }
+.sheet-head { position: relative; padding-right: 34px; }
+.sheet > .sheet-body, .sheet > .cx-body, .sheet > .info-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-right: 4px; }
+.sheet-body::-webkit-scrollbar, .cx-body::-webkit-scrollbar, .info-body::-webkit-scrollbar, .t-sub-body::-webkit-scrollbar { width: 5px; height: 5px; }
+.sheet-body::-webkit-scrollbar-thumb, .cx-body::-webkit-scrollbar-thumb, .info-body::-webkit-scrollbar-thumb, .t-sub-body::-webkit-scrollbar-thumb { background: rgba(32, 36, 42, 0.28); border-radius: 3px; }
+.sheet > .sheet-actions, .sheet > .cx-foot, .sheet > .t-sub-foot { flex: none; margin-top: 4px; padding-top: 4px; }
+.sheet-actions { align-items: center; }
+.sheet-actions .btn { min-height: 40px; padding: 0 13px; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
+.sheet-actions .btn.primary { min-height: 44px; }
+.sheet-actions .btn.sm { min-height: 36px; padding: 0 10px; }
+.close-x { width: 30px; height: 30px; right: 4px; top: 4px; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; box-shadow: 1px 1px 0 var(--ink); }
+.sheet h2 { padding-right: 30px; }
+.sheet .sub { padding-right: 2px; }
+.sheet-lg { width: 790px; height: 374px; max-height: calc(100% - 4px); padding: 8px 10px; }
+.sheet-mid { width: 600px; max-height: calc(100% - 4px); }
+.sheet-result { width: 640px; max-height: 378px; padding: 8px 12px; }
+.sheet-guide { width: 560px; max-height: 378px; }
+.sheet-unit { width: 548px; max-height: 376px; }
+.sheet-info { width: 560px; max-height: 368px; }
+#m-round .sheet { width: 706px; max-height: 378px; }
+
+/* ---------- 1.5.0 手游大厅 ---------- */
+#m-title { padding: 0; }
+#m-title .sheet { width: 844px; height: 390px; max-height: none; border: none; border-radius: 0; box-shadow: none; background: transparent; padding: 6px 10px; gap: 4px; }
+.lobby-head { flex: none; display: flex; align-items: center; gap: 10px; padding-bottom: 4px; border-bottom: 1.5px solid var(--ink); min-height: 40px; }
+.lobby-head .t-logo { flex: 1; min-width: 0; }
+.lobby-head .t-logo .mark { width: 32px; height: 32px; }
+.lobby-head .t-logo h1 { font-size: 23px; letter-spacing: 2.5px; }
+.lobby-head .t-logo p { font-size: 8.5px; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lobby-head .t-prog { flex: none; }
+.lobby-head .t-pts { padding: 3px 8px; }
+.lobby-head .t-pts b { font-size: 14px; }
+.lobby-head .t-passbar { width: 142px; }
+.lobby-home { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 5px; }
+.lobby-main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 286px; gap: 8px; }
+.lobby-left { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 5px; }
+.lobby-left .mode-list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+.lobby-left .mode-card { display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 5px; min-height: 70px; padding: 6px 7px; border-radius: 10px; box-shadow: 1.5px 1.5px 0 var(--ink); }
+.lobby-left .mode-card.on { box-shadow: 2px 2px 0 var(--gold); }
+.mc-top { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.mc-top b { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mc-dot { width: 9px; height: 9px; border-radius: 50%; border: 1.4px solid var(--ink); flex: none; }
+.mc-meta { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+.mc-tag { font-size: 8px; font-weight: 800; padding: 0 4px; border: 1px solid var(--ink); border-radius: 999px; background: var(--card); white-space: nowrap; }
+.mode-card.on .mc-tag { color: #fff; border-color: #fff; background: transparent; }
+.mc-best { font-size: 8px; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.mode-card.on .mc-best { color: #fff; }
+.lobby-left .mode-desc { flex: none; font-size: 9.4px; line-height: 1.42; padding: 5px 7px; border-radius: 8px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; min-height: 50px; max-height: 62px; }
+.lobby-steps { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+.lstep { border: 1.2px solid var(--line2); border-radius: 8px; background: var(--card); padding: 5px 6px; display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; overflow: hidden; }
+.lstep b { font-size: 10.5px; color: var(--ink); white-space: nowrap; }
+.lstep span { font-size: 8px; color: var(--ink2); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lobby-left .mode-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.lobby-left .fact { padding: 2px 6px; font-size: 7.5px; border-radius: 7px; line-height: 1.25; }
+.lobby-left .fact b { font-size: 9.5px; margin-top: 0; }
+.lobby-right { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 5px; }
+.lobby-actions { margin: 0; display: flex; flex-direction: column; gap: 5px; }
+.lobby-actions .start-btn { width: 100%; min-height: 62px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px 10px; flex: none; }
+.start-main { font-size: 15px; font-weight: 900; letter-spacing: 1px; }
+.start-sub { font-size: 8.5px; font-weight: 700; opacity: 0.92; }
+.lobby-subactions { display: flex; gap: 5px; }
+.lobby-subactions .btn { flex: 1; min-height: 42px; padding: 0 6px; font-size: 10px; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
+.lobby-card { flex: 1; min-height: 0; border: 1.4px solid var(--ink); border-radius: 10px; background: var(--paper); padding: 5px 7px; display: flex; flex-direction: column; gap: 3px; overflow: hidden; }
+.lobby-card .t-sec { flex: none; }
+.lobby-card .t-rec { flex: 1; min-height: 0; overflow: hidden; gap: 2px; }
+.lobby-card .t-rec-row { padding: 1px 5px; font-size: 8.5px; }
+.lobby-card .t-rec-row .meta { font-size: 8px; }
+.lobby-card .t-stats-line { flex: none; font-size: 8px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lobby-card .t-empty { flex: none; padding: 6px; font-size: 8.5px; line-height: 1.4; }
+.lobby-nav { flex: none; display: flex; gap: 5px; }
+.lobby-nav .btn { flex: 1; min-height: 46px; padding: 0 4px; font-size: 10px; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; box-shadow: 1.5px 1.5px 0 var(--ink); }
+.t-subpage { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 5px; animation: pageSlide 0.18s ease-out both; }
+.t-subpage[hidden] { display: none !important; }
+.t-sub-head { flex: none; display: flex; align-items: center; gap: 8px; padding-bottom: 4px; border-bottom: 1.5px solid var(--ink); min-height: 40px; }
+.t-sub-head b { font-size: 14px; white-space: nowrap; }
+.t-sub-head .t-stats-line { margin-left: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.t-sub-head .btn { min-height: 36px; }
+.t-subpage .t-sub-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 4px 4px 0; display: flex; flex-direction: column; gap: 5px; animation: pageSlide 0.18s ease-out both; }
+.t-sub-foot { display: flex; align-items: center; justify-content: center; gap: 10px; padding-top: 4px; border-top: 1px dashed var(--line); font-size: 9px; }
+.t-sub-foot .btn { min-height: 36px; }
+.t-pick-row { display: flex; flex-wrap: wrap; gap: 4px; }
+.t-pick-row .tac-chip { min-height: 32px; padding: 3px 8px 3px 5px; font-size: 9.5px; }
+
+/* ---------- 1.5.0 弹窗：仅中间内容区滚动 ---------- */
+/* 引导 */
+.sheet-guide .guide-top { flex: none; margin-bottom: 4px; }
+.sheet-guide .guide-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; }
+.sheet-guide .guide-art { height: 86px; margin: 2px 0 6px; flex: none; }
+.sheet-guide .guide-body { min-height: 0; }
+.sheet-guide .guide-actions { margin-top: 4px; }
+.sheet-guide .guide-actions .btn { min-height: 38px; }
+.sheet-guide .guide-dots { margin-right: auto; }
+
+/* 强化符文 / 奇遇 / 选秀 */
+.sheet > .aug-body, .sheet > .enc-body, .sheet > .draft-body { padding-right: 2px; }
+.aug-cards { margin-top: 0; gap: 7px; }
+.aug-card { min-height: 126px; padding: 7px 8px; gap: 3px; }
+.aug-card b { font-size: 14px; }
+.aug-card p { font-size: 9.4px; line-height: 1.42; }
+.aug-foot { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--line); flex-wrap: nowrap; gap: 6px; }
+.aug-foot .btn { height: 40px; min-height: 40px; padding: 0 10px; font-size: 9.5px; }
+.aug-foot .btn.sm { min-height: 36px; height: 36px; }
+.aug-foot .fine { font-size: 7.8px; line-height: 1.3; min-width: 0; overflow: hidden; }
+.enc-head { margin: 2px 0 4px; padding: 4px 6px; gap: 7px; }
+.enc-head canvas { width: 38px !important; height: 38px !important; }
+.enc-head h2 { font-size: 17px; padding-right: 0; }
+.enc-cards { gap: 7px; margin-top: 0; }
+.enc-card { min-height: 86px; padding: 7px 8px; gap: 4px; }
+.enc-card b { font-size: 13px; }
+.enc-card p { font-size: 9.2px; line-height: 1.4; }
+.enc-foot .fine { font-size: 7.8px; line-height: 1.3; overflow: hidden; }
+.draft-theme-line { margin-bottom: 3px; padding: 2px 6px; font-size: 8.5px; }
+.order-line { margin-bottom: 3px; font-size: 8.5px; }
+.draft-cards { margin-top: 0; gap: 5px; }
+.draft-card { min-height: 92px; padding: 5px 4px; }
+.draft-card b { font-size: 10px; }
+.draft-card span { font-size: 7.6px; }
+.draft-foot .fine { font-size: 7.8px; line-height: 1.3; }
+
+/* 设置 / 详情 */
+.set-body { padding-right: 4px; }
+.set-row { padding: 4px 0; }
+.seg button { min-height: 30px; padding: 3px 10px; }
+.unit-body { padding-right: 4px; }
+.unit-body .unit-detail { padding-bottom: 2px; }
+.sheet-info .sheet-head h2 { margin-bottom: 2px; }
+.info-body { overflow-y: auto; overscroll-behavior: contain; }
+.info-body .info-block:last-child { margin-bottom: 2px; }
+
+/* 回合结算 / 最终结算 */
+.rr-body { padding-right: 4px; }
+.rr-wrap { min-height: 0; }
+.rr-main { margin-bottom: 5px; padding: 5px 8px; }
+.rr-others { gap: 1px; margin-bottom: 4px; }
+.rr-row { padding: 1px 6px; }
+.rr-items { margin-bottom: 4px; }
+.rr-damage { max-height: none; overflow: visible; }
+.dp-rows { overflow: visible; padding-right: 0; }
+.res-head { margin-bottom: 4px; flex: none; }
+.res-body { padding-right: 4px; }
+.res-box { min-height: 0; }
+.res-cols { gap: 6px; }
+
+/* 图鉴 / 成就 / 通行证：标题 tab 固定、内容滚动、底部关闭固定 */
+.cx-head { margin-bottom: 4px; padding-right: 34px; }
+.cx-head h2 { padding-right: 0; }
+.cx-tabs { flex-wrap: nowrap; }
+.cx-tab { min-height: 34px; padding: 0 10px; display: inline-flex; align-items: center; font-size: 9.5px; }
+.cx-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; }
+.cx-foot { display: flex; align-items: center; gap: 8px; border-top: 1px dashed var(--line); margin-top: 4px; padding-top: 4px; }
+.cx-foot .fine { margin: 0; font-size: 8px; line-height: 1.25; overflow: hidden; }
+
+/* 战斗 HUD：无面板滚动条；选中的棋子信息压缩 + 详情弹窗查看全文 */
+#left { overflow: hidden; }
+#right { overflow: hidden; }
+.sel-panel { overflow: hidden; padding-bottom: 26px; }
+.sel-panel .sel-head { flex-wrap: wrap; }
+.sel-stats { line-height: 1.3; }
+.sel-role { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sel-skill { line-height: 1.28; }
+.sel-desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.sel-skill .dim { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.sel-awake { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.sel-items { max-height: 22px; overflow: hidden; }
+.sel-actions button { min-height: 22px; }
+.bag { overflow: hidden; }
+.augs { overflow: hidden; }
+.opp-line b, .opp-meta { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.bond .b-desc { min-width: 0; }
+#shopbar { overflow: hidden; }
+.shop-card .sc-desc { -webkit-line-clamp: 3; }
+.tip { min-width: 0; }
+.toast { top: 30px; max-width: 460px; z-index: 18; }
+
+/* 战斗主操作与 HUD 触控优化（1.5.0） */
+.fight-btn { height: 44px; font-size: 13.5px; }
+.mini-btn { height: 26px; }
+.sel-skill .dim { display: none; }
+.sel-awake { -webkit-line-clamp: 1; }
 </style>
 </head>
 <body>
@@ -3347,6 +3546,19 @@ function weeklyVariantOf(key) {
 }
 
 // ============================================================ 存档
+// ---------- UI 分页纯数据工具（1.5.0 界面改造） ----------
+const UI_PAGE_SIZES = { records: 5 };
+function paginateList(list, page = 1, pageSize = 10) {
+  const items = Array.isArray(list) ? list : [];
+  const size = Math.max(1, Math.floor(Number(pageSize) || 1));
+  const pages = Math.max(1, Math.ceil(items.length / size));
+  const raw = Math.floor(Number(page) || 1);
+  const cur = Math.min(pages, Math.max(1, raw));
+  const start = (cur - 1) * size;
+  const end = Math.min(items.length, start + size);
+  return { page: cur, pages, pageSize: size, total: items.length, start, end, items: items.slice(start, end), hasPrev: cur > 1, hasNext: cur < pages };
+}
+
 function serializeRun(g) {
   if (!g) return null;
   if (g.phase !== 'prep' && g.phase !== 'roundEnd') return null;
@@ -4121,6 +4333,7 @@ let savedRunRaw = loadRunRaw();
 let game = null;
 let screen = 'title';
 let titleMode = 'casual';
+let titlePage = 'home', recordPage = 1;
 let selected = null, itemSel = -1, drag = null, hoverSlot = -1, hoverBench = -1, dropSlot = -1, dropBench = -1;
 let codexTab = 'units';
 let guideIdx = 0, guidePendingStart = false;
@@ -4324,15 +4537,17 @@ function openInfo(kind, id) {
       <div class="info-block"><b>伤害飘字</b><div class="info-list">${DAMAGE_LEGEND.map((d) => `<div class="info-status"><span class="st-dot" style="background:${d.color}"></span><div><b>${d.name}</b><p>示例：${d.sample}</p></div></div>`).join('')}</div></div>`;
   } else { title = '说明'; body = '<p class="fine">暂无说明</p>'; }
   sheetEls.info.innerHTML = `<button class="close-x" data-act="close-overlay" data-modal="info" type="button" aria-label="关闭">×</button>
-    <p class="eyebrow">小小棋阵 · 完整说明</p><h2>${title}</h2><p class="sub">${sub}</p><div class="info-body scroll">${body}</div>
+    <div class="sheet-head"><p class="eyebrow">小小棋阵 · 完整说明</p><h2>${title}</h2><p class="sub">${sub}</p></div>
+    <div class="sheet-body info-body">${body}</div>
     <div class="sheet-actions"><button class="btn primary" data-act="close-overlay" data-modal="info" type="button">关闭</button></div>`;
   paintCanvases(sheetEls.info);
+  const ib = sheetEls.info.querySelector('.info-body'); if (ib) ib.scrollTop = 0;
   hideModal('info'); showModal('info');
 }
 function todayKey() { return dateKeyOf(new Date()); }
 
 // ---------- 弹窗控制 ----------
-function showModal(name) { if (modEls[name]) modEls[name].hidden = false; }
+function showModal(name) { if (!modEls[name]) return; if (els.fxLayer && BLOCKING.includes(name)) els.fxLayer.querySelectorAll('.fx-pop').forEach((n) => { try { n.remove(); } catch { /* ignore */ } }); modEls[name].hidden = false; }
 function hideModal(name) { if (modEls[name]) modEls[name].hidden = true; }
 function hideAllModals() { for (const k of Object.keys(modEls)) modEls[k].hidden = true; }
 function hideOverlays() { for (const k of OVERLAYS) modEls[k].hidden = true; }
@@ -4428,9 +4643,9 @@ function renderLeft() {
   els.btnFight.hidden = inBattle; els.battleCtl.hidden = !inBattle;
   if (inBattle) els.btnSpeed.textContent = `${playback.speed}× 速度`;
   const stageCls = game.stageType === 'draft' ? 'draft' : game.stageType === 'pve' ? 'pve' : 'pvp';
-  els.btnFight.textContent = game.stageType === 'draft' ? '进入选秀 🎁' : game.stageType === 'pve' ? '挑战野怪 ▶' : '开战 ▶';
+  els.btnFight.textContent = game.pendingEncounter ? '处理奇遇 ✦' : game.pendingAugments ? '选择符文 ✦' : game.stageType === 'draft' ? '进入选秀 🎁' : game.stageType === 'pve' ? '挑战野怪 ▶' : '开战 ▶';
   els.btnFight.className = 'fight-btn ' + stageCls;
-  els.btnFight.disabled = inBattle || game.phase !== 'prep' || !!game.pendingAugments || !!game.pendingEncounter || game.over || isModalOpen('draft');
+  els.btnFight.disabled = inBattle || game.phase !== 'prep' || game.over || isModalOpen('draft');
   const prep = game.phase === 'prep' && !inBattle && !game.over;
   const rc = refreshCost(me);
   els.btnXp.disabled = !prep || me.gold < XP_COST || me.level >= MAX_LEVEL;
@@ -4486,7 +4701,7 @@ function renderSel() {
     <div class="sel-head"><b>${def.name}</b><span class="tag">${'★'.repeat(u.star)}</span><span class="tag tier-${unitTierOf(u.id)}" style="background:${tierInfo(unitTierOf(u.id)).shade};border-color:${tierInfo(unitTierOf(u.id)).color};color:${tierInfo(unitTierOf(u.id)).color}">${tierInfo(unitTierOf(u.id)).name}·${def.cost}费</span>${unitIndOf(u) !== 'white' ? `<span class="tag" style="background:${tierInfo(unitIndOf(u)).color};color:#fff">${tierInfo(unitIndOf(u)).name}个体</span>` : ''}</div>
     <div class="sel-stats">生命 ${st.maxHp} · 攻击 ${st.atk} · 攻速 ${st.as} · 护甲 ${st.armor}<br>射程 ${st.range} · 法力 ${st.manaMax} · 暴击 ${Math.round(st.crit * 100)}% · 法强 ${Math.round(st.sp * 100)}%</div>
     <div class="sel-role"><b>定位：${UNIT_ROLES[u.id].role}</b> · ${UNIT_ROLES[u.id].target}</div>
-    <div class="sel-skill"><b>${def.skillName}</b>（法力 ${def.mana} 满后自动施放 · 冷却 0）<br>${def.desc}<br><span class="dim">${skillDetail(u.id, { star: u.star, atk: st.atk, sp: st.sp, skillDmg: st.skillDmg, maxHp: st.maxHp, healMul: st.healMul }).values}</span></div>
+    <div class="sel-skill"><b>${def.skillName}</b>（法力 ${def.mana} 满后自动施放 · 冷却 0）<br><span class="sel-desc">${def.desc}</span><br><span class="dim">${skillDetail(u.id, { star: u.star, atk: st.atk, sp: st.sp, skillDmg: st.skillDmg, maxHp: st.maxHp, healMul: st.healMul }).values}</span></div>
     ${u.star >= 3 && AWAKENINGS[u.id] ? `<div class="sel-awake ${isHighTier(unitIndOf(u)) ? 'aw-tier-' + unitIndOf(u) : ''}"><b>★3 觉醒${unitIndOf(u) !== 'white' ? ` · ${tierInfo(unitIndOf(u)).name}阶` : ''} · ${AWAKENINGS[u.id].name}</b>：${AWAKENINGS[u.id].desc}${unitIndOf(u) !== 'white' ? `（${indBonusText(unitIndOf(u))}）` : ''}</div>` : ''}
     ${u.items.length ? `<div class="sel-items">${u.items.map((it, i) => `<button class="sel-item" data-act="unequip" data-slot="${i}" type="button" title="点击卸下 ${ITEMS[it].name}"><canvas data-glyph="${ITEMS[it].glyph}" data-color="#fff" data-bg="${ITEMS[it].color}" data-size="14"></canvas>${ITEMS[it].name}</button>`).join('')}</div>` : ''}
     <div class="sel-actions"><button data-act="unit-detail" type="button">详情</button><button data-act="info" data-kind="skill" data-id="${u.id}" type="button">技能</button><button class="sell" data-act="sell" type="button">出售 +${sellValue(u)} 金</button></div>`;
@@ -4863,7 +5078,7 @@ function renderTitle() {
   const usedCount = Object.keys(L.used || {}).filter((id) => UNITS[id]).length;
   const modeHtml = MODE_IDS.map((m) => {
     const cfg = MODES[m]; const best = meta.best[m] && meta.best[m].rank;
-    return `<button class="mode-card ${titleMode === m ? 'on' : ''}" data-act="tmode" data-mode="${m}" type="button"><span class="mc-dot" style="background:${cfg.color}"></span><b>${cfg.name}</b><span class="mc-tag">${cfg.tag}</span><span class="mc-best">${best ? `最佳 #${best}` : '未挑战'}</span></button>`;
+    return `<button class="mode-card ${titleMode === m ? 'on' : ''}" data-act="tmode" data-mode="${m}" type="button"><span class="mc-top"><span class="mc-dot" style="background:${cfg.color}"></span><b>${cfg.name}</b></span><span class="mc-meta"><span class="mc-tag">${cfg.tag}</span><span class="mc-best">${best ? `最佳 #${best}` : '未挑战'}</span></span></button>`;
   }).join('');
   let desc = MODES[titleMode].desc;
   if (titleMode === 'daily') desc += ` 今日（${today}）变体：${VARIANTS[dVar].name} — ${VARIANTS[dVar].desc}。今日已玩 ${meta.daily.date === today ? meta.daily.done : 0} 次${meta.daily.date === today && meta.daily.bestRank ? `，今日最佳 #${meta.daily.bestRank}` : ''}。`;
@@ -4877,8 +5092,13 @@ function renderTitle() {
     return `<button class="tac-chip ${on ? 'on' : ''} ${ok ? '' : 'locked'}" data-act="tboard" data-id="${id}" type="button" title="${b.desc}"><span class="dot" style="background:${b.bg};border-color:${b.accent}"></span>${b.name}${ok ? '' : `·${boardReqPts(id)}`}</button>`;
   }).join('');
   const emoteHtml = EMOTE_IDS.filter((id) => un.emotes.includes(id)).map((id) => `<button class="tac-chip ${meta.selected.emote === id ? 'on' : ''}" data-act="temote" data-id="${id}" type="button"><span class="dot" style="background:var(--paper)"></span>${EMOTES[id].glyph}</button>`).join('');
-  const recs = meta.records.slice(0, 5);
-  const recHtml = recs.length ? recs.map((r) => `<div class="t-rec-row"><span class="rk ${r.rank === 1 ? 'r1' : ''}">#${r.rank}</span><span class="md">${MODES[r.mode] ? MODES[r.mode].short : r.mode}</span><span>第 ${r.round} 回合</span><span class="meta">+${r.points} 棋魂 · ${r.date.slice(5)}</span></div>`).join('') : `<div class="t-empty">还没有战绩：选好模式点「开始对局」。<br>每局结算获得棋魂积分，解锁通行证奖励。</div>`;
+  const allRecs = meta.records.slice(0, 10);
+  const recPage = paginateList(allRecs, recordPage, UI_PAGE_SIZES.records);
+  recordPage = recPage.page;
+  const recRow = (r) => `<div class="t-rec-row"><span class="rk ${r.rank === 1 ? 'r1' : ''}">#${r.rank}</span><span class="md">${MODES[r.mode] ? MODES[r.mode].short : r.mode}</span><span>第 ${r.round} 回合</span><span class="meta">+${r.points} 棋魂 · ${r.date.slice(5)}</span></div>`;
+  const recHtml = allRecs.slice(0, 2).map(recRow).join('');
+  const recPageHtml = recPage.items.map(recRow).join('');
+  const emptyHtml = `<div class="t-empty">还没有战绩：选好模式点「开始对局」。<br>每局结算获得棋魂积分，解锁通行证奖励。</div>`;
   const canResume = !!restoreRun(savedRunRaw);
   const cfgSel = MODES[titleMode];
   const aiLabel = titleMode === 'casual' ? '偏弱 · 不存利息' : titleMode === 'blitz' ? '快节奏 · 约12回合' : titleMode === 'ranked' ? '进阶 · 会存钱/转型' : '进阶 · 变体规则';
@@ -4887,22 +5107,56 @@ function renderTitle() {
     ['初始金币', `${cfgSel.startGold} 金`], ['每回合收入', `${cfgSel.income} 金`], ['自动经验', `+${cfgSel.xpRound} / 回合`],
     ['伤害倍率', `×${cfgSel.dmgMul}`], ['AI 强度', aiLabel], ['本模式最佳', bestSel],
   ];
+  const bestLine = MODE_IDS.filter((m) => meta.best[m]).map((m) => `${MODES[m].short} #${meta.best[m].rank}`).join(' · ') || '暂无';
   sheetEls.title.innerHTML = `
-    <div class="t-head">
-      <div class="t-logo"><span class="mark"></span><div><h1>小小棋阵</h1><p>8 人自走棋 · 30 棋子 · 10 羁绊 · 14 装备 · 19 符文 · 7 种 AI 性格</p></div></div>
+    <header class="lobby-head">
+      <div class="t-logo"><span class="mark"></span><div><h1>小小棋阵</h1><p>8 人自走棋 · 30 棋子 · 10 羁绊 · 14 装备 · 19 符文</p></div></div>
       <div class="t-prog">
         <div class="t-pts">棋魂 <b>${meta.points}</b></div>
         <div class="t-passbar"><div class="lbl"><span>佣兵通行证 Lv.${lvl}</span><span>${lvl >= PASS_REWARDS.length ? '已满级' : `${meta.points - curBase}/${PASS_STEP}`}</span></div><div class="bar"><i style="width:${passPct}%"></i></div></div>
       </div>
-    </div>
-    <div class="t-body">
-      <div class="t-col">
-        <div class="t-sec"><span>选择模式</span><em>新手与进阶分开</em></div>
-        <div class="mode-list">${modeHtml}</div>
-        <div class="mode-desc" id="mode-desc">${desc}</div>
-        <div class="mode-facts">${facts.map(([k, v]) => `<div class="fact"><span>${k}</span><b>${v}</b></div>`).join('')}</div>
+    </header>
+    <div class="lobby-home" ${titlePage === 'home' ? '' : 'hidden'}>
+      <div class="lobby-main">
+        <section class="lobby-left">
+          <div class="mode-list">${modeHtml}</div>
+          <div class="mode-desc" id="mode-desc">${desc}</div>
+          <div class="lobby-steps">
+            <div class="lstep"><b>1 买牌</b><span>商店 5 选 1 入备战席</span></div>
+            <div class="lstep"><b>2 升星</b><span>同名同星 3 合 1</span></div>
+            <div class="lstep"><b>3 羁绊</b><span>上阵 2/4/6 激活</span></div>
+            <div class="lstep"><b>4 开战</b><span>符文装备自动战斗</span></div>
+          </div>
+          <div class="mode-facts">${facts.map(([k, v]) => `<div class="fact"><span>${k}</span><b>${v}</b></div>`).join('')}</div>
+        </section>
+        <aside class="lobby-right">
+          <div class="t-title-actions lobby-actions">
+            <button class="btn primary start-btn" data-act="start" type="button"><span class="start-main">开始对局 ▶</span><span class="start-sub">${cfgSel.name} · ${cfgSel.startGold} 金开局</span></button>
+            <div class="lobby-subactions">
+              ${canResume ? '<button class="btn gold" data-act="resume" type="button">继续上局</button>' : ''}
+              <button class="btn" data-act="guide" type="button">新手引导</button>
+            </div>
+          </div>
+          <div class="lobby-card">
+            <div class="t-sec"><span>最近战绩</span><em>${L.games} 局 · 前四 ${L.top4} · 冠军 ${L.wins}</em></div>
+            <div class="t-rec">${recHtml || emptyHtml}</div>
+            <div class="t-stats-line">图鉴 ${usedCount}/${UNIT_IDS.length} 种棋子已使用 · 最佳：${bestLine}</div>
+          </div>
+        </aside>
       </div>
-      <div class="t-col">
+      <nav class="lobby-nav" aria-label="大厅入口">
+        <button class="btn" data-act="codex" type="button">图鉴</button>
+        <button class="btn" data-act="ach" type="button">成就 ${Object.keys(meta.ach).length}/${ACHIEVEMENTS.length}</button>
+        <button class="btn" data-act="pass" type="button">通行证</button>
+        <button class="btn" data-act="tpage" data-page="custom" type="button">棋手棋盘</button>
+        <button class="btn" data-act="tpage" data-page="records" type="button">战绩</button>
+        <button class="btn" data-act="settings" type="button">设置</button>
+        <button class="btn" data-act="rules" type="button">规则</button>
+      </nav>
+    </div>
+    <section class="t-subpage" data-tpage="custom" ${titlePage === 'custom' ? '' : 'hidden'}>
+      <header class="t-sub-head"><button class="btn sm" data-act="tpage" data-page="home" type="button">← 返回大厅</button><b>棋手 / 棋盘 / 表情</b><span class="t-stats-line">累计棋魂解锁 · 不重置</span></header>
+      <div class="sheet-body t-sub-body">
         <div class="t-sec"><span>棋手</span><em>累计棋魂解锁·不重置</em></div>
         <div class="t-pick-row">${tactHtml}</div>
         <div class="tac-info">${TACTICIANS[meta.selected.tactician].name}：${TACTICIANS[meta.selected.tactician].desc}</div>
@@ -4910,25 +5164,20 @@ function renderTitle() {
         <div class="t-pick-row">${boardHtml}</div>
         <div class="t-sec"><span>表情</span><em>点对局内「表情」发送</em></div>
         <div class="t-pick-row">${emoteHtml || '<span class="tac-info">完成通行证 Lv.1 解锁</span>'}</div>
-        <div class="t-title-actions">
-          <button class="btn primary start-btn" data-act="start" type="button">开始对局 ▶</button>
-          ${canResume ? '<button class="btn gold" data-act="resume" type="button">继续上局</button>' : ''}
-          <button class="btn sm" data-act="guide" type="button">新手引导</button>
-        </div>
       </div>
-      <div class="t-col">
-        <div class="t-sec"><span>最近 10 局战绩</span><em>${L.games} 局 · 前四 ${L.top4} · 冠军 ${L.wins}</em></div>
-        <div class="t-rec">${recHtml}</div>
-        <div class="t-stats-line">图鉴进度 ${usedCount}/${UNIT_IDS.length} 种棋子已使用 · 棋盘与棋手来自通行证 ${lvl}/${PASS_REWARDS.length} 级<br>最佳名次：${MODE_IDS.filter((m) => meta.best[m]).map((m) => `${MODES[m].short} #${meta.best[m].rank}`).join(' · ') || '暂无'}</div>
-        <div class="t-title-actions">
-          <button class="btn sm" data-act="codex" type="button">棋子图鉴</button>
-          <button class="btn sm" data-act="ach" type="button">成就 ${Object.keys(meta.ach).length}/${ACHIEVEMENTS.length}</button>
-          <button class="btn sm" data-act="pass" type="button">通行证</button>
-          <button class="btn sm" data-act="settings" type="button">设置</button>
-        </div>
+    </section>
+    <section class="t-subpage" data-tpage="records" ${titlePage === 'records' ? '' : 'hidden'}>
+      <header class="t-sub-head"><button class="btn sm" data-act="tpage" data-page="home" type="button">← 返回大厅</button><b>最近 10 局战绩</b><span class="t-stats-line">${L.games} 局 · 前四 ${L.top4} · 冠军 ${L.wins}</span></header>
+      <div class="sheet-body t-sub-body">
+        <div class="t-rec">${recPageHtml || emptyHtml}</div>
+        <div class="t-stats-line">图鉴进度 ${usedCount}/${UNIT_IDS.length} 种棋子已使用 · 棋盘与棋手来自通行证 ${lvl}/${PASS_REWARDS.length} 级 · 最佳名次：${bestLine}</div>
       </div>
-    </div>
-    <div class="t-foot"><span>买牌 → 3 合 1 升星 → 凑 2/4/6 羁绊 → 强化符文与装备 → 自动战斗；生命归零淘汰，活到最后即第 1 名。</span><span>localStorage 存档：设置 / 解锁 / 战绩 / 未完成对局</span></div>`;
+      <footer class="t-sub-foot">
+        <button class="btn sm" data-act="rec-page" data-dir="-1" type="button" ${recPage.hasPrev ? '' : 'disabled'}>‹ 上一页</button>
+        <span>第 ${recPage.page} / ${recPage.pages} 页 · 共 ${recPage.total} 条</span>
+        <button class="btn sm" data-act="rec-page" data-dir="1" type="button" ${recPage.hasNext ? '' : 'disabled'}>下一页 ›</button>
+      </footer>
+    </section>`;
   paintCanvases(sheetEls.title);
 }
 
@@ -4946,16 +5195,19 @@ function openGuide(andThenStart) { guideIdx = 0; guidePendingStart = !!andThenSt
 function renderGuide() {
   const s = GUIDE_STEPS[guideIdx];
   sheetEls.guide.innerHTML = `
-    <div class="guide-top"><span class="guide-step-no">引导 ${guideIdx + 1} / ${GUIDE_STEPS.length}</span><h2 style="margin:0;font-size:16px">${s.title}</h2></div>
-    <div class="guide-art">${s.art()}</div>
-    <div class="guide-body">${s.body}</div>
-    <div class="row" style="margin-top:8px">
+    <div class="guide-top sheet-head"><span class="guide-step-no">引导 ${guideIdx + 1} / ${GUIDE_STEPS.length}</span><h2 style="margin:0;font-size:16px">${s.title}</h2></div>
+    <div class="sheet-body guide-scroll">
+      <div class="guide-art">${s.art()}</div>
+      <div class="guide-body">${s.body}</div>
+    </div>
+    <div class="sheet-actions guide-actions">
       <div class="guide-dots">${GUIDE_STEPS.map((_, i) => `<i class="${i === guideIdx ? 'on' : ''}"></i>`).join('')}</div>
       ${guideIdx > 0 ? '<button class="btn" data-act="guide-prev" type="button">上一步</button>' : ''}
       ${guideIdx < GUIDE_STEPS.length - 1 ? '<button class="btn primary" data-act="guide-next" type="button">下一步 →</button>' : `<button class="btn primary" data-act="guide-close" type="button">${guidePendingStart ? '知道了，开始对局 ▶' : '完成'}</button>`}
       ${guideIdx < GUIDE_STEPS.length - 1 ? '<button class="btn ghost sm" data-act="guide-close" type="button">跳过</button>' : ''}
     </div>`;
   paintCanvases(sheetEls.guide);
+  const gs = sheetEls.guide.querySelector('.guide-scroll'); if (gs) gs.scrollTop = 0;
 }
 
 // ---------- 对局流程 ----------
@@ -4982,7 +5234,7 @@ function goTitle() {
   if (game && !game.over && game.phase === 'battle' && battleActive()) { toast('战斗中不能返回标题'); return; }
   if (game && !game.over && game.phase === 'prep') saveRun();
   if (game && game.phase === 'roundEnd' && !game.over) { /* 未推进的结算保留在存档里的上一回合备战 */ }
-  game = null; playback = null; screen = 'title'; selected = null; itemSel = -1; drag = null; resultInfo = null; roundReport = null; goldDetailOpen = false; prepLeft = 0;
+  game = null; playback = null; screen = 'title'; selected = null; itemSel = -1; drag = null; resultInfo = null; roundReport = null; goldDetailOpen = false; prepLeft = 0; titlePage = 'home'; recordPage = 1;
   hideAllModals(); renderTitle(); showModal('title'); renderAll();
 }
 function resumeRun() {
@@ -5163,11 +5415,14 @@ function showAugmentModal() {
   const odds = augmentTierOdds(me); const weights = augmentTierWeights(me);
   const hasHigh = list.map((id) => augmentTierOf(id)).filter(isHighTier).sort((a, b) => tierRank(b) - tierRank(a))[0];
   sheetEls.augment.innerHTML = `
-    <p class="eyebrow">第 ${game.round} 回合 · 强化符文三选一 <span class="enc-tierline">${TIER_IDS.map((t) => `<i class="tier-pill tier-${t}" style="color:${tierInfo(t).color}">${tierInfo(t).name}${odds[t]}%</i>`).join('')}</span></p>
-    <h2>三选一：强化你的佣兵团 <span class="aug-reroll-hint">幸运 ${Math.round((Number(me.augLuck) || 0) * 100)}%</span></h2>
-    <p class="sub">符文按等阶权重抽取（白/绿/蓝/紫/金/红/彩，金以上极稀有）；第 ${AUG_ROUNDS.join('/')} 回合出现、后期高阶权重上移，连续未出金+或连败会累积幸运；每回合可<b>重随 1 次</b>；按 1 / 2 / 3 或直接点击选择；长按/右键查看完整说明。</p>
-    <div class="aug-cards">${list.map((id, i) => { const a = AUGMENTS[id]; const tier = augmentTierOf(id); const ti = tierInfo(tier); const high = isHighTier(tier); const core = tier === 'red' || tier === 'rainbow'; return `<button class="aug-card tier-${tier} ${high ? 'high-tier' : ''}" style="border-color:${ti.color};background:${high ? ti.shade : 'var(--paper)'};box-shadow:2.5px 2.5px 0 ${high ? ti.color : 'var(--ink)'}" data-act="pick-aug" data-idx="${i}" data-tier="${tier}" data-info-kind="augment" data-info-id="${id}" type="button"><span class="aug-key">${i + 1}</span><span class="aug-tag" style="background:${a.color}">${a.tag}</span><span class="aug-tierrow">${tierBadge(tier)}<b class="aug-prob">概率 ${odds[tier]}% · 权重 ${weights[tier].toFixed(1)}</b>${core ? '<em class="core-flag">构筑核心</em>' : ''}</span><canvas data-glyph="${a.glyph}" data-color="#fff" data-bg="${a.color}" data-size="28"></canvas><b>${a.name}</b><p>${a.desc}</p></button>`; }).join('')}</div>
-    <div class="aug-foot"><button class="btn ${game.augRerollUsed ? '' : 'gold'}" data-act="reroll-aug" type="button" ${game.augRerollUsed ? 'disabled' : ''}>${game.augRerollUsed ? '本回合已重随' : '重随三选一（每回合 1 次）↻'}</button><span class="fine">当前幸运提高金/红/彩权重：金×${(weights.gold / (AUG_TIER_WEIGHTS_UI.gold || 1)).toFixed(2)}；重随也按当前概率重新抽取。</span></div>`;
+    <div class="sheet-head">
+      <button class="close-x" data-act="close-overlay" data-modal="augment" type="button" aria-label="稍后选择">×</button>
+      <p class="eyebrow">第 ${game.round} 回合 · 强化符文三选一 <span class="enc-tierline">${TIER_IDS.map((t) => `<i class="tier-pill tier-${t}" style="color:${tierInfo(t).color}">${tierInfo(t).name}${odds[t]}%</i>`).join('')}</span></p>
+      <h2>三选一：强化你的佣兵团 <span class="aug-reroll-hint">幸运 ${Math.round((Number(me.augLuck) || 0) * 100)}%</span></h2>
+      <p class="sub">符文按等阶权重抽取（白/绿/蓝/紫/金/红/彩，金以上极稀有）；第 ${AUG_ROUNDS.join('/')} 回合出现、后期高阶权重上移，连续未出金+或连败会累积幸运；每回合可<b>重随 1 次</b>；按 1 / 2 / 3 或直接点击选择；长按/右键查看完整说明。</p>
+    </div>
+    <div class="sheet-body aug-body"><div class="aug-cards">${list.map((id, i) => { const a = AUGMENTS[id]; const tier = augmentTierOf(id); const ti = tierInfo(tier); const high = isHighTier(tier); const core = tier === 'red' || tier === 'rainbow'; return `<button class="aug-card tier-${tier} ${high ? 'high-tier' : ''}" style="border-color:${ti.color};background:${high ? ti.shade : 'var(--paper)'};box-shadow:2.5px 2.5px 0 ${high ? ti.color : 'var(--ink)'}" data-act="pick-aug" data-idx="${i}" data-tier="${tier}" data-info-kind="augment" data-info-id="${id}" type="button"><span class="aug-key">${i + 1}</span><span class="aug-tag" style="background:${a.color}">${a.tag}</span><span class="aug-tierrow">${tierBadge(tier)}<b class="aug-prob">概率 ${odds[tier]}% · 权重 ${weights[tier].toFixed(1)}</b>${core ? '<em class="core-flag">构筑核心</em>' : ''}</span><canvas data-glyph="${a.glyph}" data-color="#fff" data-bg="${a.color}" data-size="28"></canvas><b>${a.name}</b><p>${a.desc}</p></button>`; }).join('')}</div></div>
+    <div class="aug-foot sheet-actions"><button class="btn ${game.augRerollUsed ? '' : 'gold'}" data-act="reroll-aug" type="button" ${game.augRerollUsed ? 'disabled' : ''}>${game.augRerollUsed ? '本回合已重随' : '重随三选一（每回合 1 次）↻'}</button><span class="fine grow">幸运提高金/红/彩权重：金×${(weights.gold / (AUG_TIER_WEIGHTS_UI.gold || 1)).toFixed(2)}；重随也按当前概率重新抽取。</span><button class="btn sm" data-act="close-overlay" data-modal="augment" type="button">稍后选择</button></div>`;
   paintCanvases(sheetEls.augment);
   showModal('augment');
   if (hasHigh) revealTierEvent('augment', list.map((id) => AUGMENTS[id].name).join(' / '), hasHigh, '高阶符文登场');
@@ -5190,10 +5445,13 @@ function showEncounterModal() {
   const opts = pe.options.map((o) => ({ ...o, tier: TIER_IDS.includes(o.tier) ? o.tier : encounterOptionTier(ev.id, o.id) }));
   const hasHigh = opts.map((o) => o.tier).filter(isHighTier).sort((a, b) => tierRank(b) - tierRank(a))[0];
   sheetEls.encounter.innerHTML = `
-    <p class="eyebrow">第 ${game.round} 回合 · 奇遇事件</p>
-    <div class="enc-head"><canvas data-glyph="${ev.glyph}" data-color="#fff" data-bg="${ev.color}" data-size="42"></canvas><div class="grow"><h2>${ev.name}</h2><p class="sub">${ev.desc}</p></div></div>
-    <div class="enc-cards ${opts.length >= 3 ? 'three' : ''}">${opts.map((o, i) => { const ti = tierInfo(o.tier); return `<button class="enc-card tier-${o.tier} ${isHighTier(o.tier) ? 'high-tier' : ''}" style="border-color:${ti.color};box-shadow:2.5px 2.5px 0 ${isHighTier(o.tier) ? ti.color : 'var(--ink)'}" data-act="pick-encounter" data-idx="${i}" data-tier="${o.tier}" data-info-kind="encounter" data-info-id="${ev.id}" type="button"><span class="aug-key">${i + 1}</span><span class="enc-tierrow">${tierBadge(o.tier)}${o.tier === 'red' || o.tier === 'rainbow' ? '<em class="core-flag">高风险 · 大回报</em>' : ''}</span><b>${o.label}</b><p>${o.desc}</p></button>`; }).join('')}</div>
-    <p class="fine">选项等阶：白/绿/蓝/紫/金/红/彩，奖励幅度与风险随等阶不同；点击选项立即结算并生效（长按 / 右键查看奇遇详情）；AI 对手同时获得等值简化随机收益。</p>`;
+    <div class="sheet-head">
+      <button class="close-x" data-act="close-overlay" data-modal="encounter" type="button" aria-label="稍后处理">×</button>
+      <p class="eyebrow">第 ${game.round} 回合 · 奇遇事件</p>
+      <div class="enc-head"><canvas data-glyph="${ev.glyph}" data-color="#fff" data-bg="${ev.color}" data-size="42"></canvas><div class="grow"><h2>${ev.name}</h2><p class="sub">${ev.desc}</p></div></div>
+    </div>
+    <div class="sheet-body enc-body"><div class="enc-cards ${opts.length >= 3 ? 'three' : ''}">${opts.map((o, i) => { const ti = tierInfo(o.tier); return `<button class="enc-card tier-${o.tier} ${isHighTier(o.tier) ? 'high-tier' : ''}" style="border-color:${ti.color};box-shadow:2.5px 2.5px 0 ${isHighTier(o.tier) ? ti.color : 'var(--ink)'}" data-act="pick-encounter" data-idx="${i}" data-tier="${o.tier}" data-info-kind="encounter" data-info-id="${ev.id}" type="button"><span class="aug-key">${i + 1}</span><span class="enc-tierrow">${tierBadge(o.tier)}${o.tier === 'red' || o.tier === 'rainbow' ? '<em class="core-flag">高风险 · 大回报</em>' : ''}</span><b>${o.label}</b><p>${o.desc}</p></button>`; }).join('')}</div></div>
+    <div class="sheet-actions enc-foot"><span class="fine grow">选项等阶：白/绿/蓝/紫/金/红/彩，奖励幅度与风险随等阶不同；点击选项立即结算并生效（长按 / 右键查看奇遇详情）；AI 对手同时获得等值简化随机收益。</span><button class="btn sm" data-act="close-overlay" data-modal="encounter" type="button">稍后处理</button></div>`;
   paintCanvases(sheetEls.encounter);
   showModal('encounter');
   if (hasHigh) revealTierEvent('encounter', ev.name, hasHigh, '高阶奇遇选项');
@@ -5213,12 +5471,15 @@ function showDraftModal(d) {
   const th = d.theme || DRAFT_THEMES[0];
   const highItem = d.items.map((it) => itemTierOf(it)).filter(isHighTier).sort((a, b) => tierRank(b) - tierRank(a))[0];
   sheetEls.draft.innerHTML = `
-    <p class="eyebrow">第 ${game.round} 回合 · 装备选秀 <span class="om-theme" style="background:${th.color}">${th.name}</span></p>
-    <h2>按血量从低到高，依次挑选 1 件装备（等阶越高词条越多越强）</h2>
-    <div class="draft-theme-line" style="border-color:${th.color}"><b style="color:${th.color}">本轮主题 · ${th.name}</b>：${th.desc}</div>
-    <div class="order-line">选秀顺序：${orderHtml}${d.prePicks.length ? ` · 你之前已被选走：${d.prePicks.map((p) => `${p.name} 拿走 ${ITEMS[p.item].name}（${tierInfo(itemTierOf(p.item)).name}阶）`).join('、')}` : ''}</div>
-    <div class="draft-cards">${d.items.map((it, i) => { const x = ITEMS[it]; const tier = itemTierOf(it); const ti = tierInfo(tier); return `<button class="draft-card tier-${tier} ${isHighTier(tier) ? 'high-tier' : ''}" style="border-color:${ti.color};box-shadow:1.5px 1.5px 0 ${isHighTier(tier) ? ti.color : 'var(--ink)'}" data-act="pick-draft" data-idx="${i}" data-tier="${tier}" data-info-kind="item" data-info-id="${it}" type="button"><span class="draft-tierrow">${tierBadge(tier)}</span><canvas data-glyph="${x.glyph}" data-color="#fff" data-bg="${x.color}" data-size="28"></canvas><b>${x.name}</b><span>${x.desc}</span></button>`; }).join('')}</div>
-    <p class="fine">你先挑 1 件，剩下依次分给血量更高的棋手；选完本轮结束。装备等阶：白/绿/蓝/紫/金/红/彩（高阶附带额外词条）。</p>`;
+    <div class="sheet-head">
+      <button class="close-x" data-act="close-overlay" data-modal="draft" type="button" aria-label="稍后选秀">×</button>
+      <p class="eyebrow">第 ${game.round} 回合 · 装备选秀 <span class="om-theme" style="background:${th.color}">${th.name}</span></p>
+      <h2>按血量从低到高，依次挑选 1 件装备（等阶越高词条越多越强）</h2>
+      <div class="draft-theme-line" style="border-color:${th.color}"><b style="color:${th.color}">本轮主题 · ${th.name}</b>：${th.desc}</div>
+      <div class="order-line">选秀顺序：${orderHtml}${d.prePicks.length ? ` · 你之前已被选走：${d.prePicks.map((p) => `${p.name} 拿走 ${ITEMS[p.item].name}（${tierInfo(itemTierOf(p.item)).name}阶）`).join('、')}` : ''}</div>
+    </div>
+    <div class="sheet-body draft-body"><div class="draft-cards">${d.items.map((it, i) => { const x = ITEMS[it]; const tier = itemTierOf(it); const ti = tierInfo(tier); return `<button class="draft-card tier-${tier} ${isHighTier(tier) ? 'high-tier' : ''}" style="border-color:${ti.color};box-shadow:1.5px 1.5px 0 ${isHighTier(tier) ? ti.color : 'var(--ink)'}" data-act="pick-draft" data-idx="${i}" data-tier="${tier}" data-info-kind="item" data-info-id="${it}" type="button"><span class="draft-tierrow">${tierBadge(tier)}</span><canvas data-glyph="${x.glyph}" data-color="#fff" data-bg="${x.color}" data-size="28"></canvas><b>${x.name}</b><span>${x.desc}</span></button>`; }).join('')}</div></div>
+    <div class="sheet-actions draft-foot"><span class="fine grow">你先挑 1 件，剩下依次分给血量更高的棋手；选完本轮结束。装备等阶：白/绿/蓝/紫/金/红/彩（高阶附带额外词条）。</span><button class="btn sm" data-act="close-overlay" data-modal="draft" type="button">稍后选秀</button></div>`;
   paintCanvases(sheetEls.draft);
   showModal('draft');
   if (highItem) revealTierEvent('draft', '高階装备登场', highItem, '选秀池按主题与等阶优先展示');
@@ -5299,13 +5560,14 @@ function showRoundModal(report) {
   const streakLine = me.streak >= 1 ? `${me.streak}连胜` : me.streak <= -1 ? `${-me.streak}连败` : '无连胜/连败';
   const incomeLine = nextBd ? `<div class="rr-income" id="rr-income"><b>下回合收入 +${nextBd.total} 金</b><span>基础 ${nextBd.base} · 利息 ${nextBd.interest} · 连胜/连败 ${nextBd.streak}（${streakLine}） · 胜利 ${nextBd.win} · 加成 ${nextBd.bonus}</span></div>` : '';
   sheetEls.round.innerHTML = `
-    <div class="rr-eyebrow eyebrow"><span class="rr-stage st-${report.stageType}">${stageLabel}</span><span>第 ${report.round} 回合</span>${stageTheme ? `<span class="rr-theme">${stageTheme}</span>` : ''}</div>
-    <div class="rr-wrap ${dmg ? 'two' : ''}">
+    <div class="rr-eyebrow eyebrow sheet-head"><span class="rr-stage st-${report.stageType}">${stageLabel}</span><span>第 ${report.round} 回合</span>${stageTheme ? `<span class="rr-theme">${stageTheme}</span>` : ''}</div>
+    <div class="sheet-body rr-body"><div class="rr-wrap ${dmg ? 'two' : ''}">
       <div class="rr-left">${head}${others}${items}${elim}${incomeLine}</div>
       ${dmg}
-    </div>
+    </div></div>
     <div class="sheet-actions"><button class="btn primary" data-act="${game.over ? 'to-result' : 'continue'}" type="button">${nextTxt}</button></div>`;
   paintCanvases(sheetEls.round);
+  const rb = sheetEls.round.querySelector('.rr-body'); if (rb) rb.scrollTop = 0;
   showModal('round');
 }
 function showResultModal() {
@@ -5332,8 +5594,8 @@ function showResultModal() {
       <div class="res-title grow"><p class="eyebrow">对局结算 · ${mode.name}</p><h2>${title}</h2><p><span class="res-ceremony ${cer.cls}">${cer.text}</span>${s.maxStreak >= 3 ? ` <span class="res-ceremony win">最高 ${s.maxStreak} 连胜</span>` : ''}<br>${sub}<br>羁绊：${s.bonds.length ? s.bonds.join(' · ') : '未成型'} · 强化符文 ${s.augments.length} 个 · 3 星棋子 ${s.threeStars} 个 · 奇遇 ${s.encounters || 0} 次</p></div>
       <div class="res-pts"><b>+${pts.total}</b><span>棋魂积分</span></div>
     </div>
-    <div class="res-cols">
-      <div class="res-box scroll">
+    <div class="sheet-body res-body"><div class="res-cols">
+      <div class="res-box">
         <h4><span>棋魂积分</span><em>累计 ${meta.points} · 通行证 Lv.${un.level}</em></h4>
         <div class="res-ptline"><span>名次与回合（${mode.name} ×${mode.ptsMul}）</span><b>+${pts.base}</b></div>
         <div class="res-ptline"><span>每日首通奖励</span><b>+${pts.dailyBonus}</b></div>
@@ -5341,7 +5603,7 @@ function showResultModal() {
         <div class="res-ptline total"><span>本局合计</span><b>+${pts.total}</b></div>
         <div class="fine">${nextUnlock ? `距离下一档奖励「${rewardLabel(nextUnlock)}」还差 ${Math.max(0, nextUnlock.pts - meta.points)} 棋魂` : '通行证已满级！'}</div>
       </div>
-      <div class="res-box scroll">
+      <div class="res-box">
         <h4><span>成就与新解锁</span><em>${newAch.length} 成就 · ${unlocks.length} 解锁</em></h4>
         ${newAch.length ? newAch.map((a) => `<div class="res-ach"><span class="badge">成就</span><b>${a.name}</b><span style="color:var(--ink2)">${a.desc}</span></div>`).join('') : ''}
         ${unlocks.length ? unlocks.map((r) => `<div class="res-unlock"><span class="new">新</span><b>${rewardLabel(r)}</b><span style="color:var(--ink2)">通行证 Lv.${r.level}</span></div>`).join('') : ''}
@@ -5349,13 +5611,14 @@ function showResultModal() {
         <h4 style="margin-top:5px"><span>最近战绩</span><em>最近 10 局已保存</em></h4>
         <div class="t-rec">${recs}</div>
       </div>
-    </div>
+    </div></div>
     <div class="sheet-actions">
       <button class="btn" data-act="codex" type="button">图鉴</button>
       <button class="btn" data-act="pass" type="button">通行证</button>
       <button class="btn" data-act="to-title" type="button">返回标题</button>
       <button class="btn primary" data-act="again" type="button">再来一局（${mode.short}）↻</button>
     </div>`;
+  const rsb = sheetEls.result.querySelector('.res-body'); if (rsb) rsb.scrollTop = 0;
   showModal('result');
   if (s.rank === 1) { revealTierEvent('chicken', '吃鸡！全场欢呼', 'rainbow', `${mode.name} · 第 ${s.round} 回合 · +${pts.total} 棋魂`); burstParticles('#f0b322', 36); }
   else if (newAch.length || unlocks.length) sfx('ach');
@@ -5445,13 +5708,20 @@ function renderCodex() {
       <li><b>存档</b>：<code>localStorage</code> 键 <code>auto-chess-save-v1</code>（设置 / 解锁 / 成就 / 战绩）与 <code>auto-chess-run-v1</code>（未完成对局，标题页可继续；兼容 1.1.x 存档）。</li>
     </ul>`;
   }
-  sheetEls.codex.innerHTML = `<div class="cx-head"><div><p class="eyebrow" style="margin:0">小小棋阵 · 佣兵团手册</p><h2>图鉴</h2></div><div class="cx-tabs">${tabs.map(([k, l]) => `<button class="cx-tab ${codexTab === k ? 'on' : ''}" data-act="codex-tab" data-tab="${k}" type="button">${l}</button>`).join('')}</div><button class="close-x" data-act="close-overlay" data-modal="codex" type="button" aria-label="关闭">×</button></div><div class="cx-body scroll">${body}</div>`;
+  const tabHint = { units: '棋子图鉴：按费用/等阶排序，点击条目查看完整详情', bonds: '羁绊图鉴：2/4/6 档与成员，点击条目查看完整详情', items: '装备图鉴：白/绿/蓝/紫/金/红/彩七阶，点击条目查看完整详情', augments: '强化符文图鉴：七阶概率/权重/构筑核心', rules: '规则手册：卡池/经济/升星/符文/奇遇/战斗/操作/存档' }[codexTab] || '';
+  sheetEls.codex.innerHTML = `<div class="cx-head sheet-head"><div><p class="eyebrow" style="margin:0">小小棋阵 · 佣兵团手册</p><h2>图鉴</h2></div><div class="cx-tabs">${tabs.map(([k, l]) => `<button class="cx-tab ${codexTab === k ? 'on' : ''}" data-act="codex-tab" data-tab="${k}" type="button">${l}</button>`).join('')}</div><button class="close-x" data-act="close-overlay" data-modal="codex" type="button" aria-label="关闭">×</button></div>
+    <div class="cx-body sheet-body" data-scroll="codex">${body}</div>
+    <div class="cx-foot sheet-actions"><span class="fine grow">${tabHint}（内容区可上下滑动，标题与按钮固定）</span><button class="btn primary" data-act="close-overlay" data-modal="codex" type="button">关闭</button></div>`;
   paintCanvases(sheetEls.codex);
+  const cb = sheetEls.codex.querySelector('.cx-body'); if (cb) cb.scrollTop = 0;
 }
 function openAch() {
   const done = ACHIEVEMENTS.filter((a) => meta.ach[a.id]).length;
-  sheetEls.ach.innerHTML = `<div class="cx-head"><div><p class="eyebrow" style="margin:0">累计棋魂 ${meta.points} · 已获得成就积分 ${ACHIEVEMENTS.filter((a) => meta.ach[a.id]).reduce((s, a) => s + a.pts, 0)}</p><h2>成就 ${done}/${ACHIEVEMENTS.length}</h2></div><button class="close-x" data-act="close-overlay" data-modal="ach" type="button" aria-label="关闭">×</button></div><div class="cx-body scroll"><div class="ach-grid">${ACHIEVEMENTS.map((a) => { const ok = !!meta.ach[a.id]; return `<div class="ach-item ${ok ? 'done' : ''}" data-act="info" data-kind="ach" data-id="${a.id}" role="button" tabindex="0"><span class="medal"><canvas data-glyph="${a.glyph}" data-color="#fff" data-bg="${a.color}" data-size="20"></canvas></span><div class="grow"><b>${a.name}</b><p>${a.desc}</p></div><span class="pts">+${a.pts}</span></div>`; }).join('')}</div><p class="fine">成就达成时自动发放棋魂积分（25 个成就各有独立图标）；积分累计不重置，解锁进度只增不减。</p></div>`;
+  sheetEls.ach.innerHTML = `<div class="cx-head sheet-head"><div><p class="eyebrow" style="margin:0">累计棋魂 ${meta.points} · 已获得成就积分 ${ACHIEVEMENTS.filter((a) => meta.ach[a.id]).reduce((s, a) => s + a.pts, 0)}</p><h2>成就 ${done}/${ACHIEVEMENTS.length}</h2></div><button class="close-x" data-act="close-overlay" data-modal="ach" type="button" aria-label="关闭">×</button></div>
+    <div class="cx-body sheet-body" data-scroll="ach"><div class="ach-grid">${ACHIEVEMENTS.map((a) => { const ok = !!meta.ach[a.id]; return `<div class="ach-item ${ok ? 'done' : ''}" data-act="info" data-kind="ach" data-id="${a.id}" role="button" tabindex="0"><span class="medal"><canvas data-glyph="${a.glyph}" data-color="#fff" data-bg="${a.color}" data-size="20"></canvas></span><div class="grow"><b>${a.name}</b><p>${a.desc}</p></div><span class="pts">+${a.pts}</span></div>`; }).join('')}</div><p class="fine">成就达成时自动发放棋魂积分（25 个成就各有独立图标）；积分累计不重置，解锁进度只增不减。</p></div>
+    <div class="cx-foot sheet-actions"><span class="fine grow">已达成 ${done}/${ACHIEVEMENTS.length} · 内容区可上下滑动，标题与按钮固定</span><button class="btn primary" data-act="close-overlay" data-modal="ach" type="button">关闭</button></div>`;
   paintCanvases(sheetEls.ach);
+  const ab = sheetEls.ach.querySelector('.cx-body'); if (ab) ab.scrollTop = 0;
   hideModal('ach'); showModal('ach');
 }
 function openPass() {
@@ -5462,8 +5732,11 @@ function openPass() {
     if (r.kind === 'emote') return `<span class="pr-emote">${EMOTES[r.id].glyph}</span>`;
     return `<canvas data-glyph="crown" data-color="#fff" data-bg="#c78a10" data-size="15"></canvas>`;
   };
-  sheetEls.pass.innerHTML = `<div class="cx-head"><div><p class="eyebrow" style="margin:0">累计棋魂 ${meta.points} · 每 ${PASS_STEP} 棋魂升 1 级 · 不重置</p><h2>佣兵通行证 Lv.${lvl} / ${PASS_REWARDS.length}</h2></div><div class="t-passbar" style="width:170px;margin-left:10px"><div class="lbl"><span>${lvl >= PASS_REWARDS.length ? '已满级' : `Lv.${lvl} → Lv.${lvl + 1}`}</span><span>${lvl >= PASS_REWARDS.length ? '' : `${meta.points - (lvl - 1) * PASS_STEP}/${PASS_STEP}`}</span></div><div class="bar"><i style="width:${lvl >= PASS_REWARDS.length ? 100 : Math.min(100, (meta.points - (lvl - 1) * PASS_STEP) / PASS_STEP * 100)}%"></i></div></div><button class="close-x" data-act="close-overlay" data-modal="pass" type="button" aria-label="关闭">×</button></div><div class="cx-body scroll"><div class="pass-grid">${PASS_REWARDS.map((r) => { const st = r.level <= lvl ? 'done' : r.level === lvl + 1 ? 'cur' : ''; return `<div class="pass-item ${st}"><span class="lv">${r.level}</span>${rewardIcon(r)}<div><b>${rewardLabel(r)}</b><span>${r.level <= lvl ? '已解锁' : `需 ${r.pts} 棋魂`}</span></div></div>`; }).join('')}</div><p class="fine">已解锁棋手 ${un.tacticians.length}/${TACTICIAN_IDS.length} · 棋盘 ${un.boards.length}/${BOARD_IDS.length} · 表情 ${un.emotes.length}/${EMOTE_IDS.length} · 称号 ${un.titles.length}/${Object.keys(TITLES).length}。棋手与棋盘在标题页切换，所有奖励累计棋魂解锁、不重置。</p></div>`;
+  sheetEls.pass.innerHTML = `<div class="cx-head sheet-head"><div><p class="eyebrow" style="margin:0">累计棋魂 ${meta.points} · 每 ${PASS_STEP} 棋魂升 1 级 · 不重置</p><h2>佣兵通行证 Lv.${lvl} / ${PASS_REWARDS.length}</h2></div><div class="t-passbar" style="width:170px;margin-left:10px"><div class="lbl"><span>${lvl >= PASS_REWARDS.length ? '已满级' : `Lv.${lvl} → Lv.${lvl + 1}`}</span><span>${lvl >= PASS_REWARDS.length ? '' : `${meta.points - (lvl - 1) * PASS_STEP}/${PASS_STEP}`}</span></div><div class="bar"><i style="width:${lvl >= PASS_REWARDS.length ? 100 : Math.min(100, (meta.points - (lvl - 1) * PASS_STEP) / PASS_STEP * 100)}%"></i></div></div><button class="close-x" data-act="close-overlay" data-modal="pass" type="button" aria-label="关闭">×</button></div>
+    <div class="cx-body sheet-body" data-scroll="pass"><div class="pass-grid">${PASS_REWARDS.map((r) => { const st = r.level <= lvl ? 'done' : r.level === lvl + 1 ? 'cur' : ''; return `<div class="pass-item ${st}"><span class="lv">${r.level}</span>${rewardIcon(r)}<div><b>${rewardLabel(r)}</b><span>${r.level <= lvl ? '已解锁' : `需 ${r.pts} 棋魂`}</span></div></div>`; }).join('')}</div><p class="fine">已解锁棋手 ${un.tacticians.length}/${TACTICIAN_IDS.length} · 棋盘 ${un.boards.length}/${BOARD_IDS.length} · 表情 ${un.emotes.length}/${EMOTE_IDS.length} · 称号 ${un.titles.length}/${Object.keys(TITLES).length}。棋手与棋盘在标题页切换，所有奖励累计棋魂解锁、不重置。</p></div>
+    <div class="cx-foot sheet-actions"><span class="fine grow">累计棋魂 ${meta.points} · 已解锁 ${lvl}/${PASS_REWARDS.length} 级 · 内容区可上下滑动，标题与按钮固定</span><button class="btn primary" data-act="close-overlay" data-modal="pass" type="button">关闭</button></div>`;
   paintCanvases(sheetEls.pass);
+  const pb = sheetEls.pass.querySelector('.cx-body'); if (pb) pb.scrollTop = 0;
   hideModal('pass'); showModal('pass');
 }
 function openSettings() {
@@ -5471,15 +5744,21 @@ function openSettings() {
   const L = meta.life;
   const pt = Number(meta.settings.prepTime) || 0;
   sheetEls.settings.innerHTML = `
-    <p class="eyebrow">设置与数据</p><h2 style="margin-bottom:6px">设置</h2>
-    <div class="set-row"><b>音效</b><span class="sub2">WebAudio 合成音效，无外部资源</span><div class="seg"><button class="${meta.settings.sound ? 'on' : ''}" data-act="set-sound" data-v="1" type="button">开</button><button class="${meta.settings.sound ? '' : 'on'}" data-act="set-sound" data-v="0" type="button">关</button></div></div>
-    <div class="set-row"><b>默认战斗速度</b><span class="sub2">对局内还可随时切换 1× / 2× / 3× 或跳过</span><div class="seg"><button class="${speedPref === 1 ? 'on' : ''}" data-act="set-speed" data-v="1" type="button">1×</button><button class="${speedPref === 2 ? 'on' : ''}" data-act="set-speed" data-v="2" type="button">2×</button><button class="${speedPref === 3 ? 'on' : ''}" data-act="set-speed" data-v="3" type="button">3×</button></div></div>
-    <div class="set-row"><b>备战倒计时</b><span class="sub2">回合等待时长：归零自动开战（选秀/符文弹窗暂停；疾风快棋可配 12 秒）</span><div class="seg">${[[0, '不限'], [30, '30s'], [20, '20s'], [12, '12s']].map(([v, l]) => `<button class="${pt === v ? 'on' : ''}" data-act="set-preptime" data-v="${v}" type="button">${l}</button>`).join('')}</div></div>
-    <div class="set-row"><b>新手引导</b><span class="sub2">首次开始对局前自动弹出；可随时重看</span><button class="btn sm" data-act="replay-guide" type="button">重新查看引导</button></div>
-    <div class="set-row"><b>本地数据</b><span class="sub2">对局 ${L.games} 局 · 冠军 ${L.wins} 次 · 棋魂 ${meta.points} · 成就 ${Object.keys(meta.ach).length}/${ACHIEVEMENTS.length} · 战绩 ${meta.records.length}/10</span><button class="btn sm" data-act="reset-save" id="btn-reset" type="button">${saveConfirm ? '再点一次确认清空' : '清空存档'}</button></div>
-    <p class="fine">存档写在 localStorage：<code>${SAVE_KEY}</code>（设置 / 解锁 / 战绩 / 成就）与 <code>${RUN_KEY}</code>（未完成对局，可中断续玩）。</p>
+    <div class="sheet-head">
+      <button class="close-x" data-act="close-overlay" data-modal="settings" type="button" aria-label="关闭">×</button>
+      <p class="eyebrow">设置与数据</p><h2 style="margin-bottom:2px">设置</h2>
+    </div>
+    <div class="sheet-body set-body">
+      <div class="set-row"><b>音效</b><span class="sub2">WebAudio 合成音效，无外部资源</span><div class="seg"><button class="${meta.settings.sound ? 'on' : ''}" data-act="set-sound" data-v="1" type="button">开</button><button class="${meta.settings.sound ? '' : 'on'}" data-act="set-sound" data-v="0" type="button">关</button></div></div>
+      <div class="set-row"><b>默认战斗速度</b><span class="sub2">对局内还可随时切换 1× / 2× / 3× 或跳过</span><div class="seg"><button class="${speedPref === 1 ? 'on' : ''}" data-act="set-speed" data-v="1" type="button">1×</button><button class="${speedPref === 2 ? 'on' : ''}" data-act="set-speed" data-v="2" type="button">2×</button><button class="${speedPref === 3 ? 'on' : ''}" data-act="set-speed" data-v="3" type="button">3×</button></div></div>
+      <div class="set-row"><b>备战倒计时</b><span class="sub2">回合等待时长：归零自动开战（选秀/符文弹窗暂停；疾风快棋可配 12 秒）</span><div class="seg">${[[0, '不限'], [30, '30s'], [20, '20s'], [12, '12s']].map(([v, l]) => `<button class="${pt === v ? 'on' : ''}" data-act="set-preptime" data-v="${v}" type="button">${l}</button>`).join('')}</div></div>
+      <div class="set-row"><b>新手引导</b><span class="sub2">首次开始对局前自动弹出；可随时重看</span><button class="btn sm" data-act="replay-guide" type="button">重新查看引导</button></div>
+      <div class="set-row"><b>本地数据</b><span class="sub2">对局 ${L.games} 局 · 冠军 ${L.wins} 次 · 棋魂 ${meta.points} · 成就 ${Object.keys(meta.ach).length}/${ACHIEVEMENTS.length} · 战绩 ${meta.records.length}/10</span><button class="btn sm" data-act="reset-save" id="btn-reset" type="button">${saveConfirm ? '再点一次确认清空' : '清空存档'}</button></div>
+      <p class="fine">存档写在 localStorage：<code>${SAVE_KEY}</code>（设置 / 解锁 / 战绩 / 成就）与 <code>${RUN_KEY}</code>（未完成对局，可中断续玩）。</p>
+    </div>
     <div class="sheet-actions"><button class="btn primary" data-act="close-overlay" data-modal="settings" type="button">完成</button></div>`;
-  hideModal('settings'); showModal('settings');
+  const sb = sheetEls.settings.querySelector('.set-body'); if (sb) sb.scrollTop = 0;
+  showModal('settings');
 }
 function openUnitDetail(id, star, items, loc) {
   const d = UNITS[id]; if (!d) return;
@@ -5498,8 +5777,8 @@ function openUnitDetail(id, star, items, loc) {
   }).join('');
   sheetEls.unit.innerHTML = `
     <button class="close-x" data-act="close-overlay" data-modal="unit" type="button" aria-label="关闭">×</button>
-    <p class="eyebrow">棋子详情</p>
-    <div class="unit-detail">
+    <div class="sheet-head"><p class="eyebrow">棋子详情 · 属性 / 技能 / 觉醒 / 羁绊</p></div>
+    <div class="sheet-body unit-body"><div class="unit-detail">
       <div class="ud-left"><canvas data-unit="${id}" data-size="68" data-star="${star || 1}" data-ind="${curInd}" data-cost-tier="${costTier}"></canvas><span class="cu-cost" style="font-size:9px;font-weight:800;padding:1px 7px;border-radius:999px;background:${tierInfo(costTier).shade};color:${tierInfo(costTier).color};border:1px solid ${tierInfo(costTier).color}">${tierInfo(costTier).name}阶 · ${d.cost} 费</span>${tierBadge(curInd)}<div class="fine">${bondNames(id)} · 个体概率 ${TIER_IDS.map((t) => `${tierInfo(t).name}${UNIT_IND_ODDS[Math.min(5, Math.max(1, d.cost))][t]}%`).join('/')}</div><div class="ud-role"><b>定位 · ${role.role}</b><br>${role.target}</div></div>
       <div class="grow">
         <h2 style="margin:0 0 2px">${d.name}${star ? ` <span style="font-size:12px;color:#c78a10">${'★'.repeat(star)}</span>` : ''} <span class="ud-tierline">${tierBadge(costTier)}${tierBadge(curInd)}</span></h2>
@@ -5524,9 +5803,10 @@ function openUnitDetail(id, star, items, loc) {
         ${items && items.length ? `<p>已装备：${items.map((it) => `${ITEMS[it].name}（${ITEMS[it].desc}）`).join('；')}</p>` : '<p class="dim">尚未装备。点右侧背包里的装备再点这个棋子即可穿戴（最多 3 件）。</p>'}
         ${me ? `<p class="dim">你的编成：1★ × ${owned1} · 2★ × ${owned2} · 3★ × ${me.stats.threeStars ? '已合成过' : '0'}（再集 2 个同名 1★ 即可升 2★）</p>` : ''}
       </div>
-    </div>
+    </div></div>
     <div class="sheet-actions"><button class="btn primary" data-act="close-overlay" data-modal="unit" type="button">关闭</button></div>`;
   paintCanvases(sheetEls.unit);
+  const ub = sheetEls.unit.querySelector('.unit-body'); if (ub) ub.scrollTop = 0;
   hideModal('unit'); showModal('unit');
 }
 
@@ -5537,11 +5817,14 @@ function handleAct(act, el) {
   switch (act) {
     case 'sound': meta.settings.sound = !meta.settings.sound; saveMeta(); renderTopbar(); if (meta.settings.sound) sfx('click'); toast(meta.settings.sound ? '音效已开启' : '音效已关闭'); break;
     case 'codex': openCodex(el && el.dataset && el.dataset.tab ? el.dataset.tab : undefined); sfx('click'); break;
+    case 'rules': openCodex('rules'); sfx('click'); break;
     case 'codex-tab': codexTab = ds.tab; renderCodex(); sfx('click'); break;
     case 'ach': openAch(); sfx('click'); break;
     case 'pass': openPass(); sfx('click'); break;
     case 'settings': openSettings(); sfx('click'); break;
-    case 'close-overlay': hideModal(ds.modal); if (ds.modal === 'settings') saveConfirm = false; sfx('click'); break;
+    case 'close-overlay': hideModal(ds.modal); if (ds.modal === 'settings') saveConfirm = false; if (['augment', 'encounter', 'draft'].includes(ds.modal)) renderAll(); sfx('click'); break;
+    case 'tpage': titlePage = ['home', 'custom', 'records'].includes(ds.page) ? ds.page : 'home'; renderTitle(); sfx('click'); break;
+    case 'rec-page': recordPage = Math.max(1, recordPage + (Number(ds.dir) || 0)); renderTitle(); sfx('click'); break;
     case 'title': goTitle(); break;
     case 'buy': tryBuy(+ds.slot); break;
     case 'refresh': tryRefresh(); break;
@@ -5693,7 +5976,17 @@ cvEl.addEventListener('contextmenu', (ev) => {
 document.addEventListener('click', (ev) => {
   if (Date.now() < suppressClickUntil) { ev.preventDefault(); ev.stopPropagation(); return; }
   const el = ev.target.closest('[data-act]');
-  if (!el || el.disabled) return;
+  if (!el || el.disabled) {
+    // 点遮罩关闭最上层浮层（overlay / 引导）；全屏标题大厅与进行中的三选一不点遮罩误关
+    const backdrop = ev.target.classList && ev.target.classList.contains('modal') ? ev.target : null;
+    if (backdrop && backdrop.id !== 'm-title') {
+      const name = Object.keys(modEls).find((k) => modEls[k] === backdrop);
+      if (name && (OVERLAYS.includes(name) || name === 'guide')) {
+        hideModal(name); if (name === 'settings') saveConfirm = false; sfx('click');
+      }
+    }
+    return;
+  }
   ev.preventDefault();
   handleAct(el.dataset.act, el);
 });
@@ -5879,7 +6172,7 @@ window.__chess = {
 // ---------- 启动 ----------
 function boot() {
   fitFrame();
-  screen = 'title';
+  screen = 'title'; titlePage = 'home'; recordPage = 1;
   renderTitle();
   hideAllModals(); showModal('title');
   renderAll();

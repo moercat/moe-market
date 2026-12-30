@@ -7,104 +7,95 @@
   <title>元素塔防 · 竖屏元素反应塔防</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f2efe6'/%3E%3Cpath d='M32 9c5 9 15 11 15 25a15 15 0 0 1-30 0c0-8 6-11 9-18 2 4 5 5 6 9 2-6 1-11 0-16Z' fill='%23e2402f'/%3E%3C/svg%3E">
   <style>
-/* 元素塔防 · 纸面 + 墨线 + 元素强调色（零外部字体/图片） */
 :root {
-  --safe-top: env(safe-area-inset-top, 0px);
-  --paper: #f2efe6;
-  --paper-2: #fbf9f3;
-  --paper-3: #e9e4d6;
-  --ink: #20242a;
-  --ink-2: #4d545e;
-  --ink-3: #7b828c;
-  --line: rgba(32, 36, 42, 0.14);
-  --fire: #e2402f;
-  --water: #1f5fc8;
-  --ice: #3aa6dc;
-  --wind: #2f9e5b;
-  --volt: #e8a417;
-  --poison: #8657c9;
-  --gold: #c9891a;
-  --bad: #d93a2b;
-  --radius: 14px;
-  --font: "Arial Rounded MT Bold", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+--safe-top: env(safe-area-inset-top, 0px);
+--paper: #f2efe6;
+--paper-2: #fbf9f3;
+--paper-3: #e9e4d6;
+--ink: #20242a;
+--ink-2: #4d545e;
+--ink-3: #7b828c;
+--line: rgba(32, 36, 42, 0.14);
+--fire: #e2402f;
+--water: #1f5fc8;
+--ice: #3aa6dc;
+--wind: #2f9e5b;
+--volt: #e8a417;
+--poison: #8657c9;
+--gold: #c9891a;
+--bad: #d93a2b;
+--radius: 14px;
+--font: "Arial Rounded MT Bold", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
 }
-
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
 html, body {
-  margin: 0;
-  padding: 0;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  background: #d8d2c2;
-  font-family: var(--font);
-  color: var(--ink);
-  font-size: 13px;
-  line-height: 1.35;
-  -webkit-font-smoothing: antialiased;
-  user-select: none;
+margin: 0;
+padding: 0;
+width: 100%;
+height: 100%;
+overflow: hidden;
+background: #d8d2c2;
+font-family: var(--font);
+color: var(--ink);
+font-size: 13px;
+line-height: 1.35;
+-webkit-font-smoothing: antialiased;
+user-select: none;
 }
-
 button { font-family: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; }
 button:focus-visible { outline: 2px solid var(--water); outline-offset: 2px; }
 [hidden] { display: none !important; }
-
 #viewport {
-  position: fixed;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
+position: fixed;
+inset: 0;
+display: flex;
+align-items: center;
+justify-content: center;
+overflow: hidden;
 }
 #app {
-  position: relative;
-  flex: none;
-  width: 390px;
-  height: 844px;
-  transform: scale(var(--scale, 1));
-  transform-origin: center center;
-  background: var(--paper);
-  overflow: hidden;
-  box-shadow: 0 18px 60px rgba(32, 36, 42, 0.28);
+position: relative;
+flex: none;
+width: 390px;
+height: 844px;
+transform: scale(var(--scale, 1));
+transform-origin: center center;
+background: var(--paper);
+overflow: hidden;
+box-shadow: 0 18px 60px rgba(32, 36, 42, 0.28);
 }
-
 .screen {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  padding-top: var(--safe-top);
-  background: var(--paper);
+position: absolute;
+inset: 0;
+display: flex;
+flex-direction: column;
+overflow: hidden;
+padding-top: var(--safe-top);
+background: var(--paper);
 }
-
-/* ---------- 通用组件 ---------- */
 .eyebrow {
-  margin: 0;
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  color: var(--ink-3);
-  font-weight: 700;
+margin: 0;
+font-size: 11px;
+letter-spacing: 0.14em;
+color: var(--ink-3);
+font-weight: 700;
 }
 h1, h2, h3, p { margin: 0; }
 h2 { font-size: 20px; letter-spacing: 0.02em; }
 .sub { font-size: 12px; color: var(--ink-2); line-height: 1.5; }
 .fine { font-size: 10.5px; color: var(--ink-3); line-height: 1.45; }
 .center { text-align: center; }
-
 .primary, .ghost {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 42px;
-  padding: 0 16px;
-  border-radius: 12px;
-  font-size: 14px;
-  font-weight: 700;
-  transition: transform 0.08s ease, background 0.12s ease, opacity 0.12s ease;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 6px;
+min-height: 42px;
+padding: 0 16px;
+border-radius: 12px;
+font-size: 14px;
+font-weight: 700;
+transition: transform 0.08s ease, background 0.12s ease, opacity 0.12s ease;
 }
 .primary { background: var(--ink); color: var(--paper); box-shadow: 0 3px 0 rgba(32, 36, 42, 0.22); }
 .primary:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(32, 36, 42, 0.22); }
@@ -114,168 +105,157 @@ h2 { font-size: 20px; letter-spacing: 0.02em; }
 .ghost:disabled { opacity: 0.4; }
 .big { width: 100%; min-height: 50px; font-size: 15.5px; border-radius: 14px; }
 .primary.accent { background: var(--fire); color: #fff; }
-
 .icon-btn {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  border: 1.6px solid var(--ink);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 19px;
-  font-weight: 700;
-  background: var(--paper-2);
-  flex: none;
+width: 40px;
+height: 40px;
+border-radius: 12px;
+border: 1.6px solid var(--ink);
+display: inline-flex;
+align-items: center;
+justify-content: center;
+font-size: 19px;
+font-weight: 700;
+background: var(--paper-2);
+flex: none;
 }
-
 .overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 30;
-  background: rgba(32, 36, 42, 0.48);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 14px;
-  backdrop-filter: blur(2px);
+position: absolute;
+inset: 0;
+z-index: 30;
+background: rgba(32, 36, 42, 0.48);
+display: flex;
+align-items: center;
+justify-content: center;
+padding: 14px;
+backdrop-filter: blur(2px);
 }
 .card {
-  width: 100%;
-  max-height: 100%;
-  overflow-y: auto;
-  background: var(--paper-2);
-  border: 2px solid var(--ink);
-  border-radius: 18px;
-  padding: 18px 16px 16px;
-  box-shadow: 0 6px 0 rgba(32, 36, 42, 0.2);
+width: 100%;
+max-height: 100%;
+overflow-y: auto;
+background: var(--paper-2);
+border: 2px solid var(--ink);
+border-radius: 18px;
+padding: 18px 16px 16px;
+box-shadow: 0 6px 0 rgba(32, 36, 42, 0.2);
 }
 .card-small { max-width: 320px; }
 .card > h2 { margin-top: 2px; margin-bottom: 4px; font-size: 22px; }
 .card > .sub { margin-bottom: 10px; }
-
 .sheet {
-  position: absolute;
-  left: 10px;
-  right: 10px;
-  bottom: 12px;
-  max-height: 88%;
-  overflow-y: auto;
-  background: var(--paper-2);
-  border: 2px solid var(--ink);
-  border-radius: 18px;
-  padding: 16px 16px 14px;
-  box-shadow: 0 6px 0 rgba(32, 36, 42, 0.25);
+position: absolute;
+left: 10px;
+right: 10px;
+bottom: 12px;
+max-height: 88%;
+overflow-y: auto;
+background: var(--paper-2);
+border: 2px solid var(--ink);
+border-radius: 18px;
+padding: 16px 16px 14px;
+box-shadow: 0 6px 0 rgba(32, 36, 42, 0.25);
 }
 .sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
 .sheet-head h2, .sheet-head h3 { font-size: 20px; margin-top: 1px; }
 .sheet-body { display: flex; flex-direction: column; gap: 8px; }
 .sheet-actions { margin-top: 12px; }
-
 .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; justify-content: center; }
 .actions .primary, .actions .ghost { flex: 1 1 auto; min-width: 96px; }
 .actions.col { flex-direction: column; }
 .actions.col button { width: 100%; }
-
 .tabs { display: flex; gap: 6px; padding: 8px 12px 4px; overflow-x: auto; flex: none; }
 .tab {
-  flex: 1 0 auto;
-  min-height: 36px;
-  padding: 0 12px;
-  border-radius: 999px;
-  border: 1.6px solid var(--ink);
-  font-size: 12.5px;
-  font-weight: 700;
-  background: transparent;
-  white-space: nowrap;
+flex: 1 0 auto;
+min-height: 36px;
+padding: 0 12px;
+border-radius: 999px;
+border: 1.6px solid var(--ink);
+font-size: 12.5px;
+font-weight: 700;
+background: transparent;
+white-space: nowrap;
 }
 .tab[aria-selected="true"] { background: var(--ink); color: var(--paper); }
 .tab:disabled { opacity: 0.4; }
-
 .bar {
-  height: 54px;
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 12px 0;
+height: 54px;
+flex: none;
+display: flex;
+align-items: center;
+gap: 10px;
+padding: 6px 12px 0;
 }
 .bar h2 { flex: 1; font-size: 19px; }
 .bar-right { font-size: 12.5px; font-weight: 700; color: var(--ink-2); white-space: nowrap; }
 .bar-right.coin { color: var(--gold); font-size: 14px; }
-
 .chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  padding: 1px 7px;
-  border-radius: 999px;
-  font-size: 10.5px;
-  font-weight: 700;
-  background: rgba(32, 36, 42, 0.08);
-  color: var(--ink-2);
-  white-space: nowrap;
+display: inline-flex;
+align-items: center;
+gap: 3px;
+padding: 1px 7px;
+border-radius: 999px;
+font-size: 10.5px;
+font-weight: 700;
+background: rgba(32, 36, 42, 0.08);
+color: var(--ink-2);
+white-space: nowrap;
 }
 .chip.accent { background: rgba(226, 64, 47, 0.13); color: #b33224; }
 .chip.gold { background: rgba(201, 137, 26, 0.16); color: #8e5f0e; }
 .chip.green { background: rgba(47, 158, 91, 0.14); color: #227544; }
 .chip.blue { background: rgba(31, 95, 200, 0.13); color: #1a4da3; }
 .chip.solid { background: var(--ink); color: var(--paper); }
-
 .dot-star { color: var(--gold); letter-spacing: 1px; }
 .dot-star .off { color: rgba(32, 36, 42, 0.2); }
-
 .toast {
-  position: absolute;
-  left: 50%;
-  bottom: 304px;
-  transform: translate(-50%, 12px);
-  z-index: 60;
-  max-width: 330px;
-  padding: 9px 16px;
-  border-radius: 999px;
-  background: var(--ink);
-  color: var(--paper);
-  font-size: 12.5px;
-  font-weight: 700;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.18s ease, transform 0.18s ease;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+position: absolute;
+left: 50%;
+bottom: 304px;
+transform: translate(-50%, 12px);
+z-index: 60;
+max-width: 330px;
+padding: 9px 16px;
+border-radius: 999px;
+background: var(--ink);
+color: var(--paper);
+font-size: 12.5px;
+font-weight: 700;
+opacity: 0;
+pointer-events: none;
+transition: opacity 0.18s ease, transform 0.18s ease;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
 }
 .toast.show { opacity: 0.96; transform: translate(-50%, 0); }
-
-/* ---------- 主页 ---------- */
 #scr-home { padding: calc(20px + var(--safe-top)) 16px 10px; gap: 10px; }
 .home-top { flex: none; }
 .logo {
-  font-size: 46px;
-  line-height: 1.04;
-  letter-spacing: 0.06em;
-  margin: 2px 0 4px;
-  font-weight: 800;
+font-size: 46px;
+line-height: 1.04;
+letter-spacing: 0.06em;
+margin: 2px 0 4px;
+font-weight: 800;
 }
 .logo em { font-style: normal; color: var(--fire); }
 .logo-sub { font-size: 12px; color: var(--ink-2); font-weight: 700; letter-spacing: 0.02em; }
 .home-art {
-  flex: none;
-  border: 2px solid var(--ink);
-  border-radius: 16px;
-  overflow: hidden;
-  background: var(--paper-2);
-  box-shadow: 0 4px 0 rgba(32, 36, 42, 0.14);
-  height: 122px;
+flex: none;
+border: 2px solid var(--ink);
+border-radius: 16px;
+overflow: hidden;
+background: var(--paper-2);
+box-shadow: 0 4px 0 rgba(32, 36, 42, 0.14);
+height: 122px;
 }
 .home-art canvas { display: block; width: 100%; height: 118px; }
 .home-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; flex: none; }
 .hstat {
-  background: var(--paper-2);
-  border: 1.6px solid var(--ink);
-  border-radius: 12px;
-  padding: 5px 4px 4px;
-  text-align: center;
+background: var(--paper-2);
+border: 1.6px solid var(--ink);
+border-radius: 12px;
+padding: 5px 4px 4px;
+text-align: center;
 }
 .hstat b { display: block; font-size: 15px; line-height: 1.2; }
 .hstat span { display: block; font-size: 10px; color: var(--ink-3); font-weight: 700; }
@@ -286,72 +266,70 @@ h2 { font-size: 20px; letter-spacing: 0.02em; }
 .daily-btn .daily-tag { font-size: 10.5px; color: var(--gold); font-weight: 700; }
 .home-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; flex: none; }
 .tile {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 2px;
-  min-height: 62px;
-  padding: 8px 12px;
-  border-radius: 14px;
-  border: 1.8px solid var(--ink);
-  background: var(--paper-2);
-  box-shadow: 0 3px 0 rgba(32, 36, 42, 0.16);
-  text-align: left;
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+justify-content: center;
+gap: 2px;
+min-height: 62px;
+padding: 8px 12px;
+border-radius: 14px;
+border: 1.8px solid var(--ink);
+background: var(--paper-2);
+box-shadow: 0 3px 0 rgba(32, 36, 42, 0.16);
+text-align: left;
 }
 .tile:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(32, 36, 42, 0.16); }
 .tile b { font-size: 15.5px; letter-spacing: 0.04em; }
 .tile span { font-size: 10.5px; color: var(--ink-3); font-weight: 700; }
 #scr-home > .fine { margin-top: auto; }
-
-/* ---------- 关卡 ---------- */
 .chapter-head {
-  flex: none;
-  padding: 4px 14px 8px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+flex: none;
+padding: 4px 14px 8px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 8px;
 }
 .chapter-head .ch-name { font-size: 15px; font-weight: 800; }
 .chapter-head .ch-sub { font-size: 10.5px; color: var(--ink-3); font-weight: 700; }
 .level-list {
-  flex: 1;
-  overflow-y: auto;
-  padding: 2px 12px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
+flex: 1;
+overflow-y: auto;
+padding: 2px 12px 14px;
+display: flex;
+flex-direction: column;
+gap: 7px;
 }
 .level-card {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  min-height: 58px;
-  padding: 7px 10px;
-  border-radius: 14px;
-  border: 1.8px solid var(--ink);
-  background: var(--paper-2);
-  text-align: left;
-  box-shadow: 0 2px 0 rgba(32, 36, 42, 0.14);
-  flex: none;
+display: flex;
+align-items: center;
+gap: 10px;
+width: 100%;
+min-height: 58px;
+padding: 7px 10px;
+border-radius: 14px;
+border: 1.8px solid var(--ink);
+background: var(--paper-2);
+text-align: left;
+box-shadow: 0 2px 0 rgba(32, 36, 42, 0.14);
+flex: none;
 }
 .level-card:active { transform: translateY(1px); }
 .level-card.locked { opacity: 0.52; border-style: dashed; box-shadow: none; }
 .level-card.done { background: #fbf7ea; }
 .lv-no {
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-  font-weight: 800;
-  background: var(--ink);
-  color: var(--paper);
+width: 42px;
+height: 42px;
+border-radius: 12px;
+flex: none;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 14px;
+font-weight: 800;
+background: var(--ink);
+color: var(--paper);
 }
 .level-card.locked .lv-no { background: var(--ink-3); }
 .level-card.boss .lv-no { background: var(--fire); }
@@ -361,58 +339,55 @@ h2 { font-size: 20px; letter-spacing: 0.02em; }
 .lv-stars { flex: none; font-size: 13px; letter-spacing: 1px; }
 .lv-stars .off { color: rgba(32, 36, 42, 0.18); }
 .lv-best { font-size: 9.5px; color: var(--ink-3); text-align: right; margin-top: 1px; font-weight: 700; }
-
 .info-row { display: flex; gap: 8px; font-size: 12px; line-height: 1.45; }
 .info-row b { flex: none; width: 60px; color: var(--ink-3); font-size: 11px; padding-top: 1px; }
 .info-row span { flex: 1; }
 .tip-box {
-  background: rgba(47, 158, 91, 0.1);
-  border-left: 3px solid var(--wind);
-  border-radius: 8px;
-  padding: 7px 9px;
-  font-size: 12px;
-  line-height: 1.45;
+background: rgba(47, 158, 91, 0.1);
+border-left: 3px solid var(--wind);
+border-radius: 8px;
+padding: 7px 9px;
+font-size: 12px;
+line-height: 1.45;
 }
 .enemy-chips { display: flex; flex-wrap: wrap; gap: 4px; }
 .reward-line { display: flex; gap: 6px; flex-wrap: wrap; }
-
-/* ---------- 战斗 ---------- */
 #scr-battle { background: var(--paper); }
 #hud {
-  height: 50px;
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 8px;
+height: 50px;
+flex: none;
+display: flex;
+align-items: center;
+gap: 6px;
+padding: 0 8px;
 }
 .hud-btn {
-  height: 36px;
-  min-width: 38px;
-  padding: 0 8px;
-  border-radius: 11px;
-  border: 1.7px solid var(--ink);
-  background: var(--paper-2);
-  font-size: 13px;
-  font-weight: 800;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
+height: 36px;
+min-width: 38px;
+padding: 0 8px;
+border-radius: 11px;
+border: 1.7px solid var(--ink);
+background: var(--paper-2);
+font-size: 13px;
+font-weight: 800;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+flex: none;
 }
 .hud-btn:active { background: rgba(32, 36, 42, 0.08); }
 .hud-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 34px;
-  padding: 0 8px;
-  border-radius: 11px;
-  border: 1.7px solid var(--ink);
-  background: var(--paper-2);
-  font-size: 13.5px;
-  font-weight: 800;
-  flex: none;
+display: inline-flex;
+align-items: center;
+gap: 4px;
+height: 34px;
+padding: 0 8px;
+border-radius: 11px;
+border: 1.7px solid var(--ink);
+background: var(--paper-2);
+font-size: 13.5px;
+font-weight: 800;
+flex: none;
 }
 .hud-pill i { font-style: normal; font-size: 12px; }
 .hud-pill.gold { color: var(--gold); }
@@ -423,62 +398,60 @@ h2 { font-size: 20px; letter-spacing: 0.02em; }
 .hud-pill.lives.low b { color: #fff; }
 .hud-pill.wave { flex: 1; justify-content: center; min-width: 0; font-size: 12.5px; white-space: nowrap; overflow: hidden; }
 @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.05); } }
-
 #stage-wrap { position: relative; width: 390px; height: 486px; flex: none; }
 #stage { display: block; width: 390px; height: 486px; touch-action: none; }
 .stage-chips {
-  position: absolute;
-  left: 8px;
-  top: 6px;
-  right: 8px;
-  display: flex;
-  gap: 4px;
-  pointer-events: none;
-  flex-wrap: wrap;
+position: absolute;
+left: 8px;
+top: 6px;
+right: 8px;
+display: flex;
+gap: 4px;
+pointer-events: none;
+flex-wrap: wrap;
 }
 .stage-chips .chip { background: rgba(251, 249, 243, 0.92); border: 1.2px solid rgba(32, 36, 42, 0.22); color: var(--ink-2); }
 .stage-chips .chip.accent { color: #b33224; border-color: rgba(226, 64, 47, 0.4); }
 .stage-chips .chip.gold { color: #8e5f0e; border-color: rgba(201, 137, 26, 0.5); }
 .wave-toast {
-  position: absolute;
-  left: 50%;
-  top: 42%;
-  transform: translate(-50%, -50%);
-  padding: 8px 16px;
-  border-radius: 14px;
-  background: rgba(32, 36, 42, 0.9);
-  color: var(--paper);
-  font-size: 14px;
-  font-weight: 800;
-  pointer-events: none;
-  white-space: nowrap;
-  z-index: 5;
+position: absolute;
+left: 50%;
+top: 42%;
+transform: translate(-50%, -50%);
+padding: 8px 16px;
+border-radius: 14px;
+background: rgba(32, 36, 42, 0.9);
+color: var(--paper);
+font-size: 14px;
+font-weight: 800;
+pointer-events: none;
+white-space: nowrap;
+z-index: 5;
 }
-
 #panel {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 5px 10px 8px;
-  min-height: 0;
-  border-top: 2px solid var(--ink);
-  background: var(--paper);
+flex: 1;
+display: flex;
+flex-direction: column;
+gap: 6px;
+padding: 5px 10px 8px;
+min-height: 0;
+border-top: 2px solid var(--ink);
+background: var(--paper);
 }
 .skill-row { display: flex; gap: 6px; flex: none; }
 .skill-btn {
-  position: relative;
-  flex: 1;
-  height: 46px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 7px;
-  border-radius: 12px;
-  border: 1.7px solid var(--ink);
-  background: var(--paper-2);
-  overflow: hidden;
-  text-align: left;
+position: relative;
+flex: 1;
+height: 46px;
+display: flex;
+align-items: center;
+gap: 6px;
+padding: 0 7px;
+border-radius: 12px;
+border: 1.7px solid var(--ink);
+background: var(--paper-2);
+overflow: hidden;
+text-align: left;
 }
 .skill-btn canvas { width: 30px; height: 30px; flex: none; }
 .skill-btn .sk-name { font-size: 12px; font-weight: 800; line-height: 1.15; }
@@ -486,44 +459,42 @@ h2 { font-size: 20px; letter-spacing: 0.02em; }
 .skill-btn:disabled { opacity: 0.55; }
 .skill-btn.cooling { background: var(--paper-3); }
 .skill-btn .sk-cd {
-  position: absolute;
-  inset: 0;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  background: rgba(32, 36, 42, 0.45);
-  color: var(--paper);
-  font-size: 16px;
-  font-weight: 800;
+position: absolute;
+inset: 0;
+display: none;
+align-items: center;
+justify-content: center;
+background: rgba(32, 36, 42, 0.45);
+color: var(--paper);
+font-size: 16px;
+font-weight: 800;
 }
 .skill-btn.cooling .sk-cd { display: flex; }
 .skill-btn.ready { box-shadow: 0 2px 0 rgba(32, 36, 42, 0.18); }
-
 #panel-main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .shop-panel { display: flex; flex-direction: column; gap: 4px; flex: 1; min-height: 0; }
 .shop-cards { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; flex: none; }
 .shop-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1px;
-  padding: 5px 1px 4px;
-  border-radius: 12px;
-  border: 1.7px solid rgba(32, 36, 42, 0.32);
-  background: var(--paper-2);
-  min-height: 86px;
+position: relative;
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 1px;
+padding: 5px 1px 4px;
+border-radius: 12px;
+border: 1.7px solid rgba(32, 36, 42, 0.32);
+background: var(--paper-2);
+min-height: 86px;
 }
 .shop-card canvas { width: 32px; height: 32px; }
 .shop-card .sc-name { font-size: 12px; font-weight: 800; }
 .shop-card .sc-cost { font-size: 11.5px; font-weight: 800; color: var(--ink-2); }
 .shop-card .sc-cost::before { content: "◆ "; color: var(--gold); font-size: 9px; }
 .shop-card .sc-tag { font-size: 8.5px; font-weight: 700; color: var(--ink-3); }
-.shop-card.selected { border-color: var(--ink); background: #fff; box-shadow: 0 0 0 2px var(--ink) inset, 0 2px 0 rgba(32, 36, 42, 0.2); transform: translateY(-1px); }
+.shop-card.selected { border-color: var(--ink); background: #fff; box-shadow: 0 0 0 2px var(--ink) inset, 0 2px 0 rgba(32, 36, 42, 0.2); transform: none; }
 .shop-card.poor { opacity: 0.5; }
 .shop-card:active { transform: translateY(1px); }
 .shop-tip { font-size: 10.5px; color: var(--ink-2); line-height: 1.35; min-height: 28px; padding: 0 2px; font-weight: 700; }
-
 .tower-panel { display: flex; flex-direction: column; gap: 3px; flex: 1; min-height: 0; }
 .tp-head { display: flex; align-items: center; gap: 6px; }
 .tp-head b { font-size: 15px; }
@@ -534,7 +505,6 @@ h2 { font-size: 20px; letter-spacing: 0.02em; }
 .tp-actions button small { font-size: 9.5px; font-weight: 700; opacity: 0.78; }
 .tp-actions .branch-btn { border-color: var(--ink); }
 .tp-actions .sell-btn { flex: 0 0 76px; border-color: rgba(32, 36, 42, 0.4); color: var(--ink-2); }
-
 .wave-row { display: flex; align-items: center; gap: 8px; flex: none; height: 58px; }
 .wave-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .wave-preview { font-size: 10.5px; font-weight: 800; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -546,22 +516,20 @@ h2 { font-size: 20px; letter-spacing: 0.02em; }
 .wave-btn.wave-running { background: var(--paper-3); color: var(--ink-2); box-shadow: none; }
 .wave-btn.ready-pulse { animation: readyPulse 0.9s infinite alternate; }
 @keyframes readyPulse { from { box-shadow: 0 3px 0 rgba(32, 36, 42, 0.22); } to { box-shadow: 0 3px 0 rgba(32, 36, 42, 0.22), 0 0 0 4px rgba(201, 137, 26, 0.35); } }
-
-/* 三选一 */
 .card-reward { max-width: 356px; }
 .reward-cards { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 8px; }
 .reward-card {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  padding: 8px 10px;
-  border-radius: 14px;
-  border: 1.8px solid var(--ink);
-  background: #fff;
-  text-align: left;
-  min-height: 62px;
-  box-shadow: 0 2px 0 rgba(32, 36, 42, 0.16);
+display: flex;
+align-items: center;
+gap: 10px;
+width: 100%;
+padding: 8px 10px;
+border-radius: 14px;
+border: 1.8px solid var(--ink);
+background: #fff;
+text-align: left;
+min-height: 62px;
+box-shadow: 0 2px 0 rgba(32, 36, 42, 0.16);
 }
 .reward-card:active { transform: translateY(2px); box-shadow: none; }
 .reward-card canvas { width: 38px; height: 38px; flex: none; }
@@ -570,19 +538,17 @@ h2 { font-size: 20px; letter-spacing: 0.02em; }
 .reward-card .rc-name { display: flex; align-items: center; gap: 6px; font-size: 14.5px; font-weight: 800; }
 .reward-card .rc-desc { font-size: 11.5px; color: var(--ink-2); font-weight: 700; margin-top: 1px; line-height: 1.35; }
 .reward-card .rc-key { flex: none; width: 22px; height: 22px; border-radius: 7px; border: 1.4px solid var(--ink); font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; color: var(--ink-2); }
-
-/* 结算 */
 .card-result { max-width: 352px; }
 .res-stars { display: flex; justify-content: center; gap: 8px; margin: 6px 0 4px; font-size: 34px; line-height: 1; }
 .res-stars .st { color: rgba(32, 36, 42, 0.16); transition: transform 0.2s ease; }
 .res-stars .st.on { color: var(--gold); text-shadow: 0 2px 0 rgba(32, 36, 42, 0.18); transform: scale(1.08); }
 .res-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0; }
 .res-grid .rg {
-  background: var(--paper);
-  border: 1.5px solid rgba(32, 36, 42, 0.25);
-  border-radius: 11px;
-  padding: 5px 4px;
-  text-align: center;
+background: var(--paper);
+border: 1.5px solid rgba(32, 36, 42, 0.25);
+border-radius: 11px;
+padding: 5px 4px;
+text-align: center;
 }
 .res-grid .rg b { display: block; font-size: 14.5px; }
 .res-grid .rg span { font-size: 9.5px; color: var(--ink-3); font-weight: 700; }
@@ -591,8 +557,6 @@ h2 { font-size: 20px; letter-spacing: 0.02em; }
 .rw-line b { color: var(--gold); white-space: nowrap; }
 .rw-new { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
 .rw-new .chip { background: rgba(47, 158, 91, 0.14); color: #227544; }
-
-/* 小抄 */
 .card-cheat { max-width: 356px; }
 .cheat-list { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
 .cheat-row { display: flex; gap: 8px; align-items: flex-start; }
@@ -600,19 +564,17 @@ h2 { font-size: 20px; letter-spacing: 0.02em; }
 .cheat-row b { font-size: 12.5px; }
 .cheat-row p { font-size: 11px; color: var(--ink-2); line-height: 1.4; font-weight: 700; }
 .cheat-row .pair { color: var(--ink-3); font-weight: 700; font-size: 10px; margin-left: 4px; }
-
-/* ---------- 图鉴 ---------- */
 #scr-codex .tabs .tab { flex: 1 0 auto; padding: 0 9px; font-size: 12px; }
 .codex-list { flex: 1; overflow-y: auto; padding: 4px 12px 14px; display: flex; flex-direction: column; gap: 7px; }
 .codex-card {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-  padding: 9px 10px;
-  border-radius: 14px;
-  border: 1.7px solid var(--ink);
-  background: var(--paper-2);
-  box-shadow: 0 2px 0 rgba(32, 36, 42, 0.12);
+display: flex;
+gap: 10px;
+align-items: flex-start;
+padding: 9px 10px;
+border-radius: 14px;
+border: 1.7px solid var(--ink);
+background: var(--paper-2);
+box-shadow: 0 2px 0 rgba(32, 36, 42, 0.12);
 }
 .codex-card.locked { border-style: dashed; border-color: rgba(32, 36, 42, 0.32); background: transparent; box-shadow: none; }
 .codex-card canvas { width: 44px; height: 44px; flex: none; border-radius: 10px; background: var(--paper); }
@@ -621,31 +583,29 @@ h2 { font-size: 20px; letter-spacing: 0.02em; }
 .cx-desc { font-size: 11.5px; color: var(--ink-2); line-height: 1.42; margin-top: 2px; font-weight: 700; }
 .cx-sub { font-size: 10.5px; color: var(--ink-3); margin-top: 2px; font-weight: 700; line-height: 1.4; }
 .codex-card.locked .cx-name, .codex-card.locked .cx-desc { color: var(--ink-3); }
-
-/* ---------- 成就 ---------- */
 .ach-list { flex: 1; overflow-y: auto; padding: 4px 12px 14px; display: flex; flex-direction: column; gap: 7px; }
 .ach-card {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
-  border-radius: 14px;
-  border: 1.7px solid var(--ink);
-  background: var(--paper-2);
-  min-height: 58px;
+display: flex;
+align-items: center;
+gap: 10px;
+padding: 8px 10px;
+border-radius: 14px;
+border: 1.7px solid var(--ink);
+background: var(--paper-2);
+min-height: 58px;
 }
 .ach-card.locked { border-style: dashed; border-color: rgba(32, 36, 42, 0.3); background: transparent; }
 .ach-icon {
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
-  background: var(--ink);
-  color: var(--paper);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 18px;
-  flex: none;
+width: 38px;
+height: 38px;
+border-radius: 12px;
+background: var(--ink);
+color: var(--paper);
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 18px;
+flex: none;
 }
 .ach-card.locked .ach-icon { background: rgba(32, 36, 42, 0.12); color: var(--ink-3); }
 .ach-card.done .ach-icon { background: var(--gold); color: #fff; }
@@ -654,22 +614,20 @@ h2 { font-size: 20px; letter-spacing: 0.02em; }
 .ach-desc { font-size: 11px; color: var(--ink-2); font-weight: 700; line-height: 1.4; }
 .ach-rew { flex: none; font-size: 11px; font-weight: 800; color: var(--gold); text-align: right; }
 .ach-card.done .ach-rew { color: var(--good, #2f9e5b); }
-
-/* ---------- 研究 ---------- */
 .research-list { flex: 1; overflow-y: auto; padding: 0 12px 16px; display: flex; flex-direction: column; gap: 10px; }
 .tier-head { display: flex; align-items: baseline; gap: 6px; margin-top: 4px; }
 .tier-head b { font-size: 14px; }
 .tier-head span { font-size: 10.5px; color: var(--ink-3); font-weight: 700; }
 .tier-head.locked b { color: var(--ink-3); }
 .talent-card {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
-  border-radius: 14px;
-  border: 1.7px solid var(--ink);
-  background: var(--paper-2);
-  margin-top: 6px;
+display: flex;
+align-items: center;
+gap: 10px;
+padding: 8px 10px;
+border-radius: 14px;
+border: 1.7px solid var(--ink);
+background: var(--paper-2);
+margin-top: 6px;
 }
 .talent-card.owned { background: #f3f8ee; border-color: var(--wind); }
 .talent-card.locked { opacity: 0.55; border-style: dashed; }
@@ -680,14 +638,14 @@ h2 { font-size: 20px; letter-spacing: 0.02em; }
 .tl-buy.owned-tag { border: 0; color: var(--wind); font-weight: 800; font-size: 12px; text-align: center; min-width: 62px; }
 .skin-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-top: 6px; }
 .skin-card {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 8px;
-  border-radius: 13px;
-  border: 1.7px solid var(--ink);
-  background: var(--paper-2);
-  text-align: left;
+display: flex;
+align-items: center;
+gap: 8px;
+padding: 7px 8px;
+border-radius: 13px;
+border: 1.7px solid var(--ink);
+background: var(--paper-2);
+text-align: left;
 }
 .skin-card.locked { opacity: 0.55; border-style: dashed; }
 .skin-card.equipped { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(201, 137, 26, 0.3); }
@@ -695,8 +653,6 @@ h2 { font-size: 20px; letter-spacing: 0.02em; }
 .skin-sw i { flex: 1; display: block; }
 .skin-card b { display: block; font-size: 13px; }
 .skin-card span { display: block; font-size: 9.5px; color: var(--ink-3); font-weight: 700; line-height: 1.3; }
-
-/* ---------- 指引 ---------- */
 .guide-art { flex: none; margin: 4px 16px 0; border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; height: 108px; background: var(--paper-2); }
 .guide-art canvas { display: block; width: 100%; height: 104px; }
 .guide-body { flex: 1; padding: 14px 18px 6px; overflow-y: auto; }
@@ -706,8 +662,6 @@ h2 { font-size: 20px; letter-spacing: 0.02em; }
 .guide-body li b { color: var(--ink); }
 .guide-actions { flex: none; display: flex; gap: 8px; padding: 8px 16px 16px; }
 .guide-actions button { flex: 1; }
-
-/* ---------- 夜光皮肤（深色纸面）适配 ---------- */
 #app[data-skin="neon"] .shop-card.selected,
 #app[data-skin="neon"] .reward-card,
 #app[data-skin="neon"] .level-card.done,
@@ -740,63 +694,59 @@ h2 { font-size: 20px; letter-spacing: 0.02em; }
 #app[data-skin="neon"] .res-grid .rg { background: var(--paper-2); }
 #app[data-skin="neon"] .primary .small,
 #app[data-skin="neon"] .stage-chips .chip { background: rgba(35, 41, 56, 0.92); color: var(--ink-2); }
-
-/* ---------- 音效 / 轻量 BGM 开关（全局浮钮；战斗时嵌入 HUD 右端） ---------- */
 .sound-btn {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  z-index: 25;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border-radius: 12px;
-  border: 1.7px solid var(--ink);
-  background: var(--paper-2);
-  color: var(--ink);
-  font-size: 16px;
-  line-height: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 2px 0 rgba(32, 36, 42, 0.14);
+position: absolute;
+top: 10px;
+right: 10px;
+z-index: 25;
+width: 36px;
+height: 36px;
+padding: 0;
+border-radius: 12px;
+border: 1.7px solid var(--ink);
+background: var(--paper-2);
+color: var(--ink);
+font-size: 16px;
+line-height: 1;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+box-shadow: 0 2px 0 rgba(32, 36, 42, 0.14);
 }
 .sound-btn:active { transform: translateY(1px); box-shadow: none; }
 .sound-btn.off { color: var(--ink-3); background: var(--paper-3); }
 .bar { padding-right: 54px; }
 #app[data-screen="home"] .sound-btn { top: 18px; right: 14px; }
 #app[data-screen="battle"] .sound-btn { top: 7px; right: 8px; }
-#app[data-screen="battle"] #hud { gap: 4px; padding: 0 48px 0 8px; }
-#app[data-screen="battle"] .hud-pill { padding: 0 7px; }
-#app[data-screen="battle"] .hud-btn { min-width: 36px; padding: 0 7px; }
-
-/* ---------- 1.1.0：每日纪录 / 新手提示 / 强化增益 / 失败建议 / 专精图鉴 ---------- */
+#app[data-screen="battle"] #hud { gap: 3px; padding: 0 54px 0 6px; }
+#app[data-screen="battle"] .hud-pill { padding: 0 5px; }
+#app[data-screen="battle"] .hud-btn { min-width: 44px; padding: 0 4px; }
 .daily-row { display: flex; gap: 6px; align-items: stretch; }
 .daily-row .daily-btn { flex: 1; min-width: 0; }
 .daily-row .daily-btn > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .daily-log-btn { flex: none; min-height: 40px; padding: 0 10px; font-size: 11.5px; border-style: dashed; white-space: nowrap; }
 .daily-sheet { max-height: 86%; }
 .daily-card {
-  background: rgba(201, 137, 26, 0.08);
-  border: 1.5px solid rgba(201, 137, 26, 0.4);
-  border-radius: 12px;
-  padding: 8px 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
+background: rgba(201, 137, 26, 0.08);
+border: 1.5px solid rgba(201, 137, 26, 0.4);
+border-radius: 12px;
+padding: 8px 10px;
+display: flex;
+flex-direction: column;
+gap: 5px;
 }
 .daily-week { display: flex; flex-direction: column; gap: 5px; }
 .daily-row-item {
-  display: grid;
-  grid-template-columns: 82px 78px 1fr;
-  gap: 6px;
-  align-items: center;
-  padding: 7px 9px;
-  border-radius: 11px;
-  border: 1.5px solid rgba(32, 36, 42, 0.2);
-  background: var(--paper-2);
-  font-size: 11px;
-  font-weight: 700;
+display: grid;
+grid-template-columns: 82px 78px 1fr;
+gap: 6px;
+align-items: center;
+padding: 7px 9px;
+border-radius: 11px;
+border: 1.5px solid rgba(32, 36, 42, 0.2);
+background: var(--paper-2);
+font-size: 11px;
+font-weight: 700;
 }
 .daily-row-item.today { border-color: var(--gold); background: rgba(201, 137, 26, 0.1); }
 .dr-date { font-weight: 800; color: var(--ink-2); white-space: nowrap; }
@@ -806,68 +756,64 @@ h2 { font-size: 20px; letter-spacing: 0.02em; }
 .dr-lose { color: #b33224; }
 .dr-none { color: var(--ink-3); font-weight: 600; }
 .dr-sub { font-size: 9.5px; color: var(--ink-3); font-weight: 600; }
-
-/* 战斗舞台：新手提示条 + 当前波/首领预告 chip */
 .stage-chips .chip { font-size: 9.5px; padding: 1px 6px; }
 .hint-bar {
-  position: absolute;
-  left: 8px;
-  right: 8px;
-  bottom: 3px;
-  z-index: 6;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 24px;
-  padding: 0 3px 0 9px;
-  border-radius: 9px;
-  border: 1.3px solid rgba(201, 137, 26, 0.75);
-  background: rgba(251, 249, 243, 0.94);
-  color: var(--ink-2);
-  pointer-events: none;
+position: absolute;
+left: 8px;
+right: 8px;
+bottom: 3px;
+z-index: 6;
+display: flex;
+align-items: center;
+gap: 6px;
+height: 24px;
+padding: 0 3px 0 9px;
+border-radius: 9px;
+border: 1.3px solid rgba(201, 137, 26, 0.75);
+background: rgba(251, 249, 243, 0.94);
+color: var(--ink-2);
+pointer-events: none;
 }
 #app[data-skin="neon"] .hint-bar { background: rgba(35, 41, 56, 0.94); }
 .hint-bar span { flex: 1; min-width: 0; font-size: 10px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hint-bar button {
-  flex: none;
-  pointer-events: auto;
-  height: 19px;
-  padding: 0 7px;
-  border-radius: 7px;
-  border: 1.2px solid var(--ink);
-  background: var(--paper-2);
-  font-size: 9.5px;
-  font-weight: 800;
-  color: var(--ink);
+flex: none;
+pointer-events: auto;
+height: 19px;
+padding: 0 7px;
+border-radius: 7px;
+border: 1.2px solid var(--ink);
+background: var(--paper-2);
+font-size: 9.5px;
+font-weight: 800;
+color: var(--ink);
 }
-
-/* 波次预告：图标 + 一句话意图 chips */
 .wave-head { display: flex; align-items: center; gap: 4px; min-width: 0; height: 20px; }
 .wave-preview {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  overflow-x: auto;
-  overflow-y: hidden;
-  white-space: nowrap;
-  text-overflow: clip;
-  padding-bottom: 1px;
+flex: 1;
+min-width: 0;
+display: flex;
+align-items: center;
+gap: 3px;
+overflow-x: auto;
+overflow-y: hidden;
+white-space: nowrap;
+text-overflow: clip;
+padding-bottom: 1px;
 }
 .wave-preview::-webkit-scrollbar, .up-chips::-webkit-scrollbar { display: none; }
 .pv-pre { font-size: 10px; font-weight: 800; color: var(--ink-2); flex: none; }
 .pv-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  flex: none;
-  padding: 1px 5px;
-  border-radius: 7px;
-  font-size: 9px;
-  font-weight: 800;
-  background: rgba(32, 36, 42, 0.08);
-  border: 1px solid transparent;
+display: inline-flex;
+align-items: center;
+gap: 2px;
+flex: none;
+padding: 1px 5px;
+border-radius: 7px;
+font-size: 9px;
+font-weight: 800;
+background: rgba(32, 36, 42, 0.08);
+border: 1px solid transparent;
 }
 .pv-chip i { font-style: normal; font-size: 9.5px; }
 .pv-normal { background: rgba(77, 84, 94, 0.14); }
@@ -881,20 +827,18 @@ h2 { font-size: 20px; letter-spacing: 0.02em; }
 .pv-support { background: rgba(47, 158, 91, 0.16); color: #227544; }
 .pv-splitter { background: rgba(178, 58, 140, 0.14); color: #8a2a6b; }
 .buff-btn {
-  flex: none;
-  height: 19px;
-  padding: 0 5px;
-  border-radius: 7px;
-  border: 1.3px solid var(--ink);
-  background: var(--paper-2);
-  font-size: 9px;
-  font-weight: 800;
-  white-space: nowrap;
+flex: none;
+height: 19px;
+padding: 0 5px;
+border-radius: 7px;
+border: 1.3px solid var(--ink);
+background: var(--paper-2);
+font-size: 9px;
+font-weight: 800;
+white-space: nowrap;
 }
 .up-chips { overflow-x: auto; overflow-y: hidden; white-space: nowrap; justify-content: flex-start; }
 .up-chips .chip { height: 18px; line-height: 16px; }
-
-/* 强化与增益浮层 */
 .card-buffs { max-width: 356px; }
 .buffs-body { display: flex; flex-direction: column; gap: 8px; }
 .buff-sec h3 { font-size: 13px; margin: 2px 0 4px; }
@@ -906,8 +850,6 @@ h2 { font-size: 20px; letter-spacing: 0.02em; }
 .buff-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
 .buff-chip { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 5px 8px; border-radius: 10px; background: rgba(201, 137, 26, 0.1); border: 1.3px solid rgba(201, 137, 26, 0.35); font-size: 10.5px; font-weight: 700; }
 .buff-chip b { color: #8e5f0e; white-space: nowrap; }
-
-/* 失败结算建议：三块不同色彩/图标的诊断 */
 .res-advice { display: flex; flex-direction: column; gap: 5px; margin: 6px 0 2px; }
 .adv-item { display: flex; gap: 7px; align-items: flex-start; padding: 6px 8px; border-radius: 10px; border-left: 3px solid; font-size: 10.5px; line-height: 1.4; }
 .adv-item b { display: block; font-size: 11px; margin-bottom: 1px; }
@@ -919,8 +861,6 @@ h2 { font-size: 20px; letter-spacing: 0.02em; }
 .adv-focus .adv-ic { background: #d99a17; }
 .adv-next { background: rgba(47, 158, 91, 0.1); border-color: #2f9e5b; }
 .adv-next .adv-ic { background: #2f9e5b; }
-
-/* 图鉴：塔专精/分支形态/反应计数/敌人目标 */
 .cx-branches { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
 .cx-branch { display: flex; gap: 6px; align-items: flex-start; padding: 5px 6px; border-radius: 9px; background: rgba(32, 36, 42, 0.045); }
 .cx-branch canvas { width: 34px; height: 34px; flex: none; border-radius: 8px; }
@@ -947,16 +887,10 @@ canvas.ach-badge, canvas.tl-badge { width: 40px; height: 40px; flex: none; borde
 #app[data-skin="neon"] .pv-flying { color: #93bbff; }
 #app[data-skin="neon"] .pv-tank { color: #c4a8f0; }
 #app[data-skin="neon"] .pv-boss, #app[data-skin="neon"] .pv-destroyer { color: #ff9a8e; }
-
-/* ============================================================
-   1.1.1：完整数值详情 / 速度提示 / 结算伤害构成 / 敌人面板 / 波次说明
-   ============================================================ */
 .pv-chip, .pv-boss { font-family: inherit; cursor: pointer; }
 .pv-chip:active, .pv-boss:active { transform: scale(0.95); }
 #chip-enemies, #chip-boss[data-detail] { pointer-events: auto; cursor: pointer; }
 .link-mini { border: 0; background: none; padding: 0; font: inherit; font-size: 10px; font-weight: 800; color: var(--water); text-decoration: underline; }
-
-/* 速度更明显：按钮变色 + 舞台描边 + 顶部速度 chip */
 #btn-speed.speed-2 { background: rgba(31, 95, 200, 0.12); border-color: var(--water); color: var(--water); }
 #btn-speed.speed-3 { background: var(--gold); border-color: #8e5f0e; color: #fff; font-size: 15px; font-weight: 900; min-width: 44px; box-shadow: 0 0 0 3px rgba(201, 137, 26, 0.32); animation: speedPulse 0.7s infinite alternate; }
 @keyframes speedPulse { from { box-shadow: 0 0 0 2px rgba(201, 137, 26, 0.28); } to { box-shadow: 0 0 0 5px rgba(201, 137, 26, 0.52); } }
@@ -964,8 +898,6 @@ canvas.ach-badge, canvas.tl-badge { width: 40px; height: 40px; flex: none; borde
 .chip.speed.fast3 { background: #ffd45a; color: #5a3a00; border-color: #8e5f0e; font-weight: 900; }
 #app[data-speed="2"] #stage-wrap { box-shadow: 0 0 0 3px rgba(31, 95, 200, 0.28); }
 #app[data-speed="3"] #stage-wrap { box-shadow: 0 0 0 4px rgba(201, 137, 26, 0.72); }
-
-/* 塔 / 敌人信息面板 */
 .tower-panel { overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .tp-mastery { font-size: 10px; color: var(--ink-3); font-weight: 700; line-height: 1.38; }
 .tp-status { font-size: 10px; color: var(--ink-2); font-weight: 800; line-height: 1.38; }
@@ -974,12 +906,8 @@ canvas.ach-badge, canvas.tl-badge { width: 40px; height: 40px; flex: none; borde
 .codex-card .cx-branch-fx { font-size: 10px; color: var(--ink-2); line-height: 1.38; font-weight: 700; margin-top: 1px; }
 .codex-card, .talent-card .tl-main, .ach-card { cursor: pointer; }
 .talent-card .tl-buy, .talent-card .owned-tag { cursor: default; }
-
-/* 失败诊断：本波主要伤害来源 */
 .adv-source { background: rgba(31, 95, 200, 0.08); border-color: #1f5fc8; }
 .adv-source .adv-ic { background: #1f5fc8; }
-
-/* 结算：伤害构成 + 反应次数 */
 .res-breakdown { margin: 6px 0 2px; padding: 7px 8px; border: 1.5px solid rgba(32, 36, 42, 0.22); border-radius: 11px; background: var(--paper); }
 .bd-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; margin-bottom: 4px; }
 .bd-head b { font-size: 11.5px; }
@@ -994,8 +922,6 @@ canvas.ach-badge, canvas.tl-badge { width: 40px; height: 40px; flex: none; borde
 .bd-rxs { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; margin-top: 5px; padding-top: 4px; border-top: 1px dashed rgba(32, 36, 42, 0.18); }
 .bd-rxs > b { font-size: 9.5px; color: var(--ink-2); margin-right: 2px; }
 .bd-rx { font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 999px; background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--c); border: 1px solid color-mix(in srgb, var(--c) 40%, transparent); }
-
-/* 波次预告详情 */
 .card-wave { max-width: 356px; }
 .wave-body { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
 .wave-enemy { display: flex; gap: 8px; align-items: flex-start; padding: 6px 7px; border-radius: 10px; border: 1.3px solid rgba(32, 36, 42, 0.18); background: #fff; cursor: pointer; }
@@ -1004,8 +930,6 @@ canvas.ach-badge, canvas.tl-badge { width: 40px; height: 40px; flex: none; borde
 .wave-enemy p { font-size: 10px; line-height: 1.42; color: var(--ink-2); font-weight: 700; margin-top: 2px; }
 .wave-boss { padding: 7px; border-radius: 10px; background: rgba(226, 64, 47, 0.08); border: 1.3px solid rgba(226, 64, 47, 0.4); font-size: 10px; line-height: 1.45; }
 .wave-boss > b { display: block; font-size: 11.5px; margin-bottom: 2px; color: #b33224; }
-
-/* 统一详情卡 */
 .detail-overlay { z-index: 60; background: rgba(32, 36, 42, 0.52); }
 .card-detail { width: 100%; max-width: 360px; max-height: 100%; overflow-y: auto; padding: 13px 14px 12px; background: var(--paper-2); border: 2px solid var(--ink); border-radius: 16px; box-shadow: 0 5px 0 rgba(32, 36, 42, 0.22); user-select: text; -webkit-user-select: text; }
 .card-detail .sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
@@ -1022,40 +946,35 @@ canvas.ach-badge, canvas.tl-badge { width: 40px; height: 40px; flex: none; borde
 .dt-list { margin: 2px 0 0; padding-left: 15px; display: grid; gap: 3px; }
 .dt-list li { font-size: 10.8px; line-height: 1.48; }
 .dt-lead { font-size: 12.5px; font-weight: 800; margin: 2px 0 4px; }
-
 @media (max-width: 360px), (max-height: 700px) {
-  .card-detail { padding: 9px 10px 10px; border-radius: 13px; }
-  .card-detail h2 { font-size: 16px; }
-  .detail-body { font-size: 10px; }
-  .dt-row { font-size: 9px; padding: 3px 5px; }
-  .dt-sec h3 { font-size: 10px; }
-  .dt-sec p, .dt-list li { font-size: 9.5px; line-height: 1.42; }
-  .dt-lead { font-size: 11px; }
-  .res-breakdown { padding: 5px 6px; }
-  .bd-head b { font-size: 10px; }
-  .bd-head span { font-size: 8px; }
-  .bd-row { grid-template-columns: 48px 28px 26px 1fr; font-size: 8.5px; }
-  .bd-val { font-size: 8.5px; }
-  .tp-mastery, .tp-status { font-size: 8.8px; }
-  .card-wave { max-width: 100%; }
-  .wave-enemy p { font-size: 9px; }
+.card-detail { padding: 9px 10px 10px; border-radius: 13px; }
+.card-detail h2 { font-size: 16px; }
+.detail-body { font-size: 10px; }
+.dt-row { font-size: 9px; padding: 3px 5px; }
+.dt-sec h3 { font-size: 10px; }
+.dt-sec p, .dt-list li { font-size: 9.5px; line-height: 1.42; }
+.dt-lead { font-size: 11px; }
+.res-breakdown { padding: 5px 6px; }
+.bd-head b { font-size: 10px; }
+.bd-head span { font-size: 8px; }
+.bd-row { grid-template-columns: 48px 28px 26px 1fr; font-size: 8.5px; }
+.bd-val { font-size: 8.5px; }
+.tp-mastery, .tp-status { font-size: 8.8px; }
+.card-wave { max-width: 100%; }
+.wave-enemy p { font-size: 9px; }
 }
 .cx-nums { margin-top: 4px; padding: 4px 6px; border-radius: 8px; background: rgba(31, 95, 200, 0.08); border: 1.2px solid rgba(31, 95, 200, 0.28); font-size: 10.5px; font-weight: 700; color: var(--ink-2); }
 .cx-nums b { color: #1a4da3; margin-right: 4px; }
-
-/* ============================================================
-   1.2.0：元素共鸣槽 / 元素风暴 / 连击 / Boss 横幅
-   ============================================================ */
 .storm-bar {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  height: 30px;
-  padding: 0 4px;
-  border-radius: 10px;
-  border: 1.5px solid rgba(32, 36, 42, 0.3);
-  background: var(--paper-2);
+flex: none;
+display: flex;
+align-items: center;
+gap: 4px;
+height: 30px;
+padding: 0 4px;
+border-radius: 10px;
+border: 1.5px solid rgba(32, 36, 42, 0.3);
+background: var(--paper-2);
 }
 .storm-head { flex: 1; min-width: 0; display: flex; align-items: center; gap: 3px; }
 .storm-label { font-size: 9px; font-weight: 900; color: var(--ink-3); flex: none; }
@@ -1073,20 +992,20 @@ canvas.ach-badge, canvas.tl-badge { width: 40px; height: 40px; flex: none; borde
 .chip.combo { background: #fff1d6; color: #8e5f0e; border-color: rgba(201, 137, 26, 0.6); font-weight: 900; }
 .chip.storm { background: rgba(232, 164, 23, 0.2); color: #7a4a00; border-color: rgba(232, 164, 23, 0.65); font-weight: 900; }
 .boss-banner {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 34%;
-  z-index: 7;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 10px 8px;
-  background: linear-gradient(90deg, rgba(32, 36, 42, 0), rgba(32, 36, 42, 0.88) 18%, rgba(32, 36, 42, 0.88) 82%, rgba(32, 36, 42, 0));
-  color: #fff;
-  pointer-events: none;
-  animation: bossBannerIn 0.35s ease-out, bossBannerFade 0.4s ease-in 1.7s forwards;
+position: absolute;
+left: 0;
+right: 0;
+top: 34%;
+z-index: 7;
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 2px;
+padding: 10px 8px;
+background: linear-gradient(90deg, rgba(32, 36, 42, 0), rgba(32, 36, 42, 0.88) 18%, rgba(32, 36, 42, 0.88) 82%, rgba(32, 36, 42, 0));
+color: #fff;
+pointer-events: none;
+animation: bossBannerIn 0.35s ease-out, bossBannerFade 0.4s ease-in 1.7s forwards;
 }
 .boss-banner b { font-size: 20px; letter-spacing: 0.12em; color: #ffd45a; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.4); }
 .boss-banner span { font-size: 10.5px; font-weight: 700; opacity: 0.92; }
@@ -1094,21 +1013,17 @@ canvas.ach-badge, canvas.tl-badge { width: 40px; height: 40px; flex: none; borde
 @keyframes bossBannerFade { to { opacity: 0; } }
 #app[data-skin="neon"] .chip.combo { background: rgba(201, 137, 26, 0.24); color: #f0c262; }
 #app[data-skin="neon"] .chip.storm { background: rgba(232, 164, 23, 0.24); color: #ffd27a; }
-
-/* ============================================================
-   1.3.0 通用七等阶：白 < 绿 < 蓝 < 紫 < 金 < 红 < 彩
-   ============================================================ */
 .rank-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  padding: 1px 7px;
-  border-radius: 999px;
-  border: 1.4px solid currentColor;
-  font-size: 9.5px;
-  font-weight: 900;
-  line-height: 1.35;
-  white-space: nowrap;
+display: inline-flex;
+align-items: center;
+gap: 3px;
+padding: 1px 7px;
+border-radius: 999px;
+border: 1.4px solid currentColor;
+font-size: 9.5px;
+font-weight: 900;
+line-height: 1.35;
+white-space: nowrap;
 }
 .rank-chip.rank-white { color: #5b626b; background: #eef0f3; }
 .rank-chip.rank-green { color: #1f6f40; background: #e7f4ec; }
@@ -1117,7 +1032,6 @@ canvas.ach-badge, canvas.tl-badge { width: 40px; height: 40px; flex: none; borde
 .rank-chip.rank-gold { color: #8e5f0e; background: #fbf2dd; }
 .rank-chip.rank-red { color: #9f241a; background: #fbe6e3; }
 .rank-chip.rank-rainbow { color: #fff; background: linear-gradient(135deg, #e2402f, #e8a417, #2f9e5b, #1f5fc8, #8657c9); border-color: #7a2d7a; }
-
 .reward-card.rank-card { border-width: 2.2px; border-color: #7b828c; }
 .reward-card.rank-white { border-color: #7b828c; background: #f7f8f9; }
 .reward-card.rank-green { border-color: #2f9e5b; background: #f1faf4; box-shadow: 0 2px 0 rgba(47, 158, 91, 0.25); }
@@ -1134,23 +1048,21 @@ canvas.ach-badge, canvas.tl-badge { width: 40px; height: 40px; flex: none; borde
 .reroll-btn { min-height: 32px; padding: 0 10px; font-size: 11.5px; border-radius: 10px; }
 .reroll-btn:disabled { opacity: 0.4; }
 .up-chips .chip.rank-chip { border-width: 1.1px; font-size: 8.5px; padding: 0 5px; }
-
-/* 金/红/彩揭示横幅（非阻塞）：横幅 + 粒子 + 专属音效 */
 .rank-banner {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 15%;
-  z-index: 70;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 11px 10px 10px;
-  pointer-events: none;
-  color: #fff;
-  overflow: visible;
-  animation: rbIn 0.32s ease-out;
+position: absolute;
+left: 0;
+right: 0;
+top: 15%;
+z-index: 70;
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 2px;
+padding: 11px 10px 10px;
+pointer-events: none;
+color: #fff;
+overflow: visible;
+animation: rbIn 0.32s ease-out;
 }
 .rank-banner.rb-gold { background: linear-gradient(90deg, rgba(32, 36, 42, 0), rgba(142, 95, 14, 0.94) 16%, rgba(201, 137, 26, 0.96) 50%, rgba(142, 95, 14, 0.94) 84%, rgba(32, 36, 42, 0)); }
 .rank-banner.rb-red { background: linear-gradient(90deg, rgba(32, 36, 42, 0), rgba(120, 22, 14, 0.95) 16%, rgba(217, 58, 43, 0.96) 50%, rgba(120, 22, 14, 0.95) 84%, rgba(32, 36, 42, 0)); }
@@ -1159,21 +1071,21 @@ canvas.ach-badge, canvas.tl-badge { width: 40px; height: 40px; flex: none; borde
 .rank-banner span { font-size: 10px; font-weight: 800; opacity: 0.95; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35); }
 .rb-particles { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
 .rb-particles i {
-  position: absolute;
-  left: 0; top: 0;
-  width: 7px; height: 7px;
-  border-radius: 50%;
-  background: var(--c, #ffd45a);
-  box-shadow: 0 0 6px var(--c, #ffd45a);
-  animation: rbParticle 0.85s ease-out forwards;
-  animation-delay: var(--dl, 0s);
-  opacity: 0;
+position: absolute;
+left: 0; top: 0;
+width: 7px; height: 7px;
+border-radius: 50%;
+background: var(--c, #ffd45a);
+box-shadow: 0 0 6px var(--c, #ffd45a);
+animation: rbParticle 0.85s ease-out forwards;
+animation-delay: var(--dl, 0s);
+opacity: 0;
 }
 @keyframes rbIn { from { transform: scaleX(0.35) scaleY(0.7); opacity: 0; } to { transform: scaleX(1) scaleY(1); opacity: 1; } }
 @keyframes rbParticle {
-  0% { transform: translate(0, 0) scale(1); opacity: 0; }
-  16% { opacity: 1; }
-  100% { transform: translate(var(--dx, 40px), var(--dy, -30px)) scale(0.3); opacity: 0; }
+0% { transform: translate(0, 0) scale(1); opacity: 0; }
+16% { opacity: 1; }
+100% { transform: translate(var(--dx, 40px), var(--dy, -30px)) scale(0.3); opacity: 0; }
 }
 .codex-card.rank-card { border-width: 2px; border-color: #7b828c; }
 .codex-card.rank-card.rank-white { border-color: #7b828c; }
@@ -1188,13 +1100,13 @@ canvas.ach-badge, canvas.tl-badge { width: 40px; height: 40px; flex: none; borde
 .rank-codex-cell b { display: block; font-size: 10px; margin-bottom: 1px; }
 .dt-rank-row { display: flex; align-items: center; gap: 6px; padding: 3px 5px; border-radius: 8px; border: 1px solid rgba(32, 36, 42, 0.14); margin-top: 3px; font-size: 10px; font-weight: 700; }
 @media (max-width: 360px), (max-height: 700px) {
-  .reward-card { min-height: 54px; padding: 6px 8px; gap: 7px; }
-  .reward-card .rc-name { font-size: 12.5px; }
-  .reward-card .rc-desc { font-size: 10px; }
-  .reward-odds { font-size: 8.5px; padding: 3px 5px; }
-  .rank-banner b { font-size: 14.5px; }
-  .rank-banner span { font-size: 9px; }
-  .rank-codex-grid { grid-template-columns: 1fr; }
+.reward-card { min-height: 54px; padding: 6px 8px; gap: 7px; }
+.reward-card .rc-name { font-size: 12.5px; }
+.reward-card .rc-desc { font-size: 10px; }
+.reward-odds { font-size: 8.5px; padding: 3px 5px; }
+.rank-banner b { font-size: 14.5px; }
+.rank-banner span { font-size: 9px; }
+.rank-codex-grid { grid-template-columns: 1fr; }
 }
 #app[data-skin="neon"] .reward-card.rank-white,
 #app[data-skin="neon"] .reward-card.rank-green,
@@ -1204,56 +1116,421 @@ canvas.ach-badge, canvas.tl-badge { width: 40px; height: 40px; flex: none; borde
 #app[data-skin="neon"] .reward-card.rank-red { background: #242a38; }
 #app[data-skin="neon"] .reward-card.rank-rainbow { background: linear-gradient(135deg, #3a2328, #2f2b20, #1f3028, #1d2740, #2d2340); }
 #app[data-skin="neon"] .reward-odds { background: rgba(238, 241, 246, 0.1); color: var(--ink-2); }
+html, body {
+height: 100%;
+overflow: hidden;
+overscroll-behavior: none;
+}
+html { position: fixed; inset: 0; }
+body { position: fixed; inset: 0; }
+#viewport { position: fixed; inset: 0; overflow: hidden; overscroll-behavior: none; }
+#app { overflow: hidden; overscroll-behavior: none; }
+.screen { overflow: hidden; }
+.screen:not([hidden]) { animation: etdFadeIn 0.18s ease-out both; }
+.overlay:not([hidden]) { animation: etdFadeIn 0.18s ease-out both; overflow: hidden; overscroll-behavior: contain; }
+.overlay:not([hidden]) > .card,
+.overlay:not([hidden]) > .sheet { animation: etdFadeIn 0.18s ease-out both; }
+@keyframes etdFadeIn { from { opacity: 0; } to { opacity: 1; } }
+.content, .scroll-area {
+flex: 1 1 auto;
+min-height: 0;
+overflow-y: auto;
+overflow-x: hidden;
+overscroll-behavior: contain;
+-webkit-overflow-scrolling: touch;
+scrollbar-width: thin;
+scrollbar-color: rgba(32, 36, 42, 0.24) transparent;
+}
+.content::-webkit-scrollbar, .scroll-area::-webkit-scrollbar { width: 4px; }
+.content::-webkit-scrollbar-thumb, .scroll-area::-webkit-scrollbar-thumb { background: rgba(32, 36, 42, 0.22); border-radius: 99px; }
+.bar {
+height: 56px;
+flex: none;
+padding: 5px 56px 0 10px;
+border-bottom: 1.5px solid var(--line);
+background: var(--paper);
+position: relative;
+z-index: 5;
+}
+.bar .icon-btn { width: 44px; height: 44px; }
+.icon-btn { width: 44px; height: 44px; }
+.fixed-tabs {
+flex: none;
+display: flex;
+gap: 6px;
+padding: 6px 10px;
+overflow-x: auto;
+overflow-y: hidden;
+scrollbar-width: none;
+border-bottom: 1px solid var(--line);
+background: var(--paper);
+position: relative;
+z-index: 4;
+}
+.fixed-tabs::-webkit-scrollbar { display: none; }
+.tab { min-height: 44px; padding: 0 12px; }
+.screen-foot {
+flex: none;
+min-height: 52px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 8px;
+padding: 4px 12px;
+border-top: 1.5px solid var(--line);
+background: var(--paper);
+font-size: 10.5px;
+color: var(--ink-3);
+font-weight: 700;
+position: relative;
+z-index: 5;
+}
+.screen-foot .foot-btn { flex: none; min-height: 44px; padding: 0 14px; font-size: 12px; border-radius: 12px; }
+.screen-foot span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#scr-home {
+padding: calc(12px + var(--safe-top)) 14px 10px;
+gap: 0;
+overflow: hidden;
+}
+#scr-home .home-top { flex: none; padding-right: 54px; }
+.logo { font-size: 40px; line-height: 1.02; margin: 2px 0 2px; }
+.logo-sub { font-size: 11px; }
+.home-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+.home-art { flex: none; height: 168px; }
+.home-art canvas { height: 164px; }
+.home-stats { flex: none; }
+.hstat { min-height: 46px; padding: 5px 4px 4px; }
+.hstat b { font-size: 15px; }
+.home-cta { flex: none; gap: 7px; }
+#btn-continue { min-height: 46px; }
+#btn-next { min-height: 56px; font-size: 16.5px; }
+.daily-btn { min-height: 46px; font-size: 12px; }
+.daily-log-btn { min-height: 46px; padding: 0 12px; font-size: 12px; }
+.home-grid { flex: none; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+.tile { min-height: 74px; padding: 9px 9px; border-radius: 13px; min-width: 0; }
+.tile b { font-size: 13.5px; letter-spacing: 0.02em; }
+.tile span { font-size: 9px; line-height: 1.25; white-space: normal; }
+.home-fine { margin-top: auto; padding-top: 1px; font-size: 9.5px; }
+#chapter-tabs .tab { flex: 1 1 0; min-width: 0; padding: 0 5px; font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; }
+.chapter-head { flex: none; padding: 6px 12px; border-bottom: 1px solid var(--line); background: var(--paper); }
+.chapter-head .ch-name { font-size: 14px; flex-wrap: wrap; display: flex; align-items: center; gap: 4px; }
+.chapter-head .ch-sub { font-size: 10px; margin-top: 2px; }
+.level-list {
+display: grid;
+grid-template-columns: repeat(2, minmax(0, 1fr));
+gap: 8px;
+padding: 8px 12px 12px;
+align-content: start;
+}
+.level-card {
+display: grid;
+grid-template-columns: 38px minmax(0, 1fr);
+grid-template-rows: auto auto auto;
+column-gap: 7px;
+row-gap: 1px;
+align-items: center;
+width: 100%;
+min-height: 88px;
+padding: 8px 8px;
+border-radius: 14px;
+}
+.level-card .lv-no { grid-column: 1; grid-row: 1 / span 3; width: 38px; height: 38px; border-radius: 11px; font-size: 12.5px; }
+.level-card .lv-main { display: contents; }
+.level-card .lv-name { grid-column: 2; grid-row: 1; font-size: 12.5px; flex-wrap: wrap; gap: 3px; line-height: 1.2; }
+.level-card .lv-name .chip { font-size: 8px; padding: 0 4px; }
+.level-card .lv-meta { grid-column: 2; grid-row: 2; margin-top: 0; font-size: 9px; line-height: 1.25; gap: 3px; }
+.level-card .lv-stars { grid-column: 2; grid-row: 3; font-size: 11.5px; text-align: left; }
+.level-card .lv-best { display: none; }
+.codex-list, .ach-list { padding: 8px 12px 16px; }
+.research-list { padding: 8px 12px 16px; gap: 8px; }
+.research-list .tier-head:first-child { margin-top: 0; }
+.talent-card .tl-buy { min-height: 44px; min-width: 86px; }
+.skin-card { min-height: 54px; }
+.codex-card .cx-desc, .codex-card .cx-sub { word-break: break-word; }
+.codex-card canvas { flex: none; }
+#codex-tabs .tab { flex: 1 1 auto; min-width: 0; padding: 0 6px; font-size: 11.5px; }
+.guide-art { flex: none; margin: 8px 14px 4px; height: 98px; }
+.guide-art canvas { height: 94px; }
+.guide-body { padding: 8px 16px 12px; overflow-y: auto; overscroll-behavior: contain; }
+.guide-body h3 { font-size: 18px; margin-bottom: 4px; }
+.guide-body p { font-size: 12px; line-height: 1.55; margin-bottom: 6px; }
+.guide-body ul { font-size: 11.6px; line-height: 1.58; padding-left: 16px; margin-bottom: 6px; }
+.guide-actions { flex: none; display: flex; gap: 8px; padding: 8px 14px 12px; border-top: 1.5px solid var(--line); background: var(--paper); }
+.guide-actions button { flex: 1; min-height: 46px; }
+.overlay { padding: 12px; }
+.card {
+display: flex;
+flex-direction: column;
+padding: 0;
+max-height: 100%;
+overflow: hidden;
+overscroll-behavior: contain;
+}
+.card > .card-head,
+.card > .sheet-head { flex: none; padding: 14px 14px 6px; margin-bottom: 0; }
+.card > .card-body {
+flex: 1 1 auto;
+min-height: 0;
+overflow-y: auto;
+overscroll-behavior: contain;
+-webkit-overflow-scrolling: touch;
+padding: 4px 14px 10px;
+scrollbar-width: thin;
+scrollbar-color: rgba(32, 36, 42, 0.24) transparent;
+}
+.card > .actions,
+.card > .reward-actions {
+flex: none;
+margin-top: 0;
+padding: 8px 14px 12px;
+border-top: 1px solid var(--line);
+background: var(--paper-2);
+}
+.card > .fixed-foot-in { flex: none; }
+.sheet {
+position: relative;
+left: auto;
+right: auto;
+bottom: auto;
+align-self: flex-end;
+width: 100%;
+max-height: 100%;
+overflow: hidden;
+overscroll-behavior: contain;
+display: flex;
+flex-direction: column;
+padding: 0;
+}
+.sheet > .sheet-head { flex: none; padding: 14px 14px 6px; margin-bottom: 0; }
+.sheet > .sheet-body {
+flex: 1 1 auto;
+min-height: 0;
+overflow-y: auto;
+overscroll-behavior: contain;
+-webkit-overflow-scrolling: touch;
+padding: 4px 14px 10px;
+gap: 6px;
+scrollbar-width: thin;
+scrollbar-color: rgba(32, 36, 42, 0.24) transparent;
+}
+.sheet > .sheet-actions {
+flex: none;
+margin-top: 0;
+padding: 8px 14px 12px;
+border-top: 1px solid var(--line);
+background: var(--paper-2);
+}
+.card-pause { max-width: 330px; }
+.card-pause .card-head { padding-bottom: 8px; }
+.pause-actions { flex: none; margin-top: 0; padding: 8px 14px 12px; border-top: 1px solid var(--line); gap: 6px; }
+.pause-actions button { min-height: 44px; }
+.card-reward { max-width: 360px; }
+.card-reward .card-head h2 { font-size: 19px; margin-top: 0; }
+.card-reward .card-head .sub { margin-bottom: 4px; font-size: 11px; }
+.reward-odds { margin-top: 3px; padding: 4px 6px; font-size: 9px; }
+.reward-body { padding-top: 4px; }
+.reward-cards { gap: 6px; margin: 2px 0 4px; }
+.reward-card { min-height: 58px; padding: 6px 8px; gap: 8px; }
+.reward-card canvas { width: 34px; height: 34px; }
+.reward-card .rc-name { font-size: 13px; }
+.reward-card .rc-desc { font-size: 10.5px; margin-top: 0; }
+.reward-card .rc-rankline { margin-top: 1px; }
+.reward-card .rc-key { width: 20px; height: 20px; }
+.reward-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.reroll-btn { min-height: 44px; min-width: 116px; padding: 0 10px; }
+.reward-actions .link-mini { min-height: 44px; display: inline-flex; align-items: center; padding: 0 4px; font-size: 10px; }
+.card-result { max-width: 360px; }
+.card-result .card-head { text-align: center; padding-bottom: 2px; }
+.card-result .card-head > h2 { font-size: 21px; }
+.res-stars { margin: 2px 0; font-size: 28px; }
+.card-result .card-head .sub { margin-bottom: 0; font-size: 11px; }
+.result-body { padding-top: 4px; }
+.res-advice { gap: 4px; margin: 0 0 4px; }
+.adv-item { padding: 4px 6px; font-size: 9.8px; line-height: 1.32; }
+.adv-item b { font-size: 10px; margin-bottom: 0; }
+.adv-ic { width: 16px; height: 16px; font-size: 10px; }
+.res-grid { margin: 5px 0; gap: 4px; }
+.res-grid .rg { padding: 4px 2px; }
+.res-grid .rg b { font-size: 13px; }
+.res-breakdown { margin: 4px 0 2px; padding: 5px 6px; }
+.result-actions { display: flex; flex-wrap: nowrap; justify-content: stretch; gap: 6px; }
+.result-actions .primary, .result-actions .ghost { min-height: 46px; padding: 0 5px; font-size: 11.5px; border-radius: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.result-actions .primary { flex: 1.5 1 0; }
+.result-actions .ghost { flex: 1 1 0; min-width: 0; }
+.card-buffs { max-width: 360px; }
+.buffs-body { gap: 7px; }
+.card-cheat { max-width: 360px; }
+.cheat-body { padding-top: 2px; }
+.card-wave { max-width: 360px; }
+.wave-scroll { padding-top: 2px; }
+.wave-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; margin: 0; }
+.wave-body > .sub, .wave-body > .fine, .wave-boss { grid-column: 1 / -1; }
+.wave-enemy { min-width: 0; }
+.wave-foot { margin: 0 !important; padding: 8px 14px 12px; border-top: 1px solid var(--line); line-height: 1.35; }
+.card-detail { max-width: 360px; padding: 0; overflow: hidden; }
+.card-detail > .sheet-head { flex: none; padding: 12px 14px 4px; margin-bottom: 0; }
+.card-detail .detail-body {
+flex: 1 1 auto;
+min-height: 0;
+overflow-y: auto;
+overscroll-behavior: contain;
+-webkit-overflow-scrolling: touch;
+padding: 2px 14px 12px;
+scrollbar-width: thin;
+}
+.detail-body::after { content: ''; display: block; height: 1px; }
+.settings-sheet { max-width: 360px; }
+.set-row {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 10px;
+width: 100%;
+min-height: 64px;
+padding: 10px 12px;
+border-radius: 13px;
+border: 1.7px solid var(--ink);
+background: var(--paper-2);
+text-align: left;
+}
+.set-row span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.set-row b { font-size: 13.5px; }
+.set-row small { font-size: 10px; color: var(--ink-3); font-weight: 700; line-height: 1.3; }
+.set-row em { font-style: normal; flex: none; font-size: 12px; font-weight: 900; padding: 4px 10px; border-radius: 999px; background: rgba(47, 158, 91, 0.14); color: #227544; }
+.set-row em.off { background: rgba(32, 36, 42, 0.1); color: var(--ink-3); }
+#hud {
+height: 52px;
+flex: none;
+gap: 3px;
+padding: 0 54px 0 6px;
+position: relative;
+z-index: 6;
+}
+.hud-btn { height: 44px; min-width: 44px; width: 44px; padding: 0 4px; border-radius: 12px; font-size: 14px; }
+.hud-pill { height: 36px; padding: 0 5px; font-size: 11.5px; gap: 2px; }
+.hud-pill.wave { font-size: 11px; }
+#stage-wrap { flex: none; width: 390px; height: 486px; }
+#panel {
+flex: 1 1 auto;
+min-height: 0;
+overflow: hidden;
+gap: 4px;
+padding: 4px 8px 6px;
+display: flex;
+flex-direction: column;
+}
+.storm-bar { flex: none; height: 48px; padding: 0 3px; gap: 4px; }
+.storm-track { min-width: 24px; }
+.storm-mode { height: 44px; min-width: 44px; padding: 0 5px; font-size: 10px; border-radius: 10px; }
+.storm-btn { height: 44px; min-width: 44px; padding: 0 7px; font-size: 10px; border-radius: 10px; }
+.skill-row { flex: none; gap: 5px; }
+.skill-btn { height: 44px; min-height: 44px; padding: 0 5px; gap: 4px; border-radius: 11px; }
+.skill-btn canvas { width: 26px; height: 26px; }
+.skill-btn .sk-name { font-size: 11px; }
+.skill-btn .sk-sub { font-size: 8.5px; margin-top: 0; }
+#panel-main { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.shop-panel { gap: 3px; min-height: 0; overflow: hidden; }
+.shop-cards { gap: 3px; }
+.shop-card { min-height: 84px; padding: 4px 1px 3px; border-radius: 11px; }
+.shop-card canvas { width: 30px; height: 30px; }
+.shop-card .sc-name { font-size: 11px; }
+.shop-card .sc-cost { font-size: 11px; }
+.shop-card .sc-tag { font-size: 8px; }
+.shop-tip { flex: none; min-height: 0; height: 26px; font-size: 9.5px; line-height: 1.25; padding: 0 1px; overflow: hidden; }
+.shop-tip .link-mini { font-size: 9px; }
+.tower-panel { overflow: hidden; gap: 2px; }
+.tp-head { min-height: 18px; }
+.tp-head b { font-size: 13.5px; }
+.tp-desc { font-size: 10px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tp-stats { font-size: 9.5px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tp-mastery { font-size: 9px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tp-status { font-size: 9px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.enemy-panel .tp-desc { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.enemy-panel .tp-mastery { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.2; }
+.tp-actions { gap: 5px; margin-top: auto; }
+.tp-actions button { min-height: 44px; height: 44px; padding: 2px 4px; font-size: 11px; gap: 0; }
+.tp-actions button small { font-size: 8px; }
+.tp-actions .sell-btn { flex: 0 0 64px; }
+.wave-row { flex: none; height: 62px; gap: 6px; align-items: center; }
+.wave-info { gap: 2px; }
+.wave-head { height: 44px; gap: 4px; }
+.wave-preview { align-items: center; padding-bottom: 0; }
+.pv-pre { font-size: 9.5px; }
+.pv-chip, .pv-boss { height: 44px; min-height: 44px; min-width: 44px; padding: 0 6px; border-radius: 10px; font-size: 9px; justify-content: center; }
+.buff-btn { height: 44px; min-height: 44px; padding: 0 6px; font-size: 9px; border-radius: 10px; }
+.up-chips { height: 14px; }
+.up-chips .chip { height: 14px; line-height: 12px; font-size: 8px; }
+.wave-btn { flex: none; width: 152px; height: 56px; min-height: 56px; padding: 0 6px; font-size: 12.5px; }
+.wave-btn small { font-size: 9px; }
+.hint-bar { height: 46px; padding: 0 1px 0 9px; }
+.hint-bar button { min-height: 44px; height: 44px; padding: 0 8px; font-size: 9.5px; }
+.hint-bar span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sound-btn { width: 44px; height: 44px; top: calc(10px + var(--safe-top)); right: 10px; font-size: 17px; z-index: 25; }
+#app[data-screen="home"] .sound-btn { top: calc(12px + var(--safe-top)); right: 12px; }
+#app[data-screen="battle"] .sound-btn { top: 4px; right: 6px; }
+.toast { top: calc(var(--safe-top) + 176px); bottom: auto; transform: translate(-50%, -8px); }
+.toast.show { transform: translate(-50%, 0); }
+#app[data-screen="home"] .toast { top: calc(var(--safe-top) + 150px); }
+#app[data-screen="battle"] .toast { top: 96px; }
+.rank-banner { top: 106px; }
+.boss-banner { top: 30%; }
 </style>
 </head>
 <body>
 <div id="viewport">
 <main id="app" data-screen="home">
 
-  <!-- ================= 主页 ================= -->
-  <section id="scr-home" class="screen">
+  <!-- ================= 主页（手游大厅：一屏放下，无滚动） ================= -->
+  <section id="scr-home" class="screen home-screen">
     <header class="home-top">
       <p class="eyebrow">竖屏塔防 · 元素反应 · 长线收集</p>
       <h1 class="logo">元素塔防</h1>
       <p class="logo-sub">六塔 · 七反应 · 三章三十关 · 无尽 · 每日挑战</p>
     </header>
-    <div class="home-art"><canvas id="home-art" width="366" height="118" aria-hidden="true"></canvas></div>
-    <div id="home-stats" class="home-stats"></div>
-    <div class="home-cta">
-      <button id="btn-continue" class="ghost big continue-btn" type="button" hidden>继续上次战斗</button>
-      <button id="btn-next" class="primary big" type="button">开始冒险</button>
-      <div class="daily-row">
-        <button id="btn-daily-home" class="ghost daily-btn" type="button"></button>
-        <button id="btn-daily-log" class="ghost daily-log-btn" type="button" aria-label="每日挑战纪录">纪录</button>
+    <div class="home-body">
+      <div class="home-art"><canvas id="home-art" width="366" height="118" aria-hidden="true"></canvas></div>
+      <div id="home-stats" class="home-stats"></div>
+      <div class="home-cta">
+        <button id="btn-continue" class="ghost big continue-btn" type="button" hidden>继续上次战斗</button>
+        <button id="btn-next" class="primary big" type="button">开始冒险</button>
+        <div class="daily-row">
+          <button id="btn-daily-home" class="ghost daily-btn" type="button"></button>
+          <button id="btn-daily-log" class="ghost daily-log-btn" type="button" aria-label="每日挑战纪录">纪录</button>
+        </div>
       </div>
+      <nav class="home-grid" aria-label="主菜单">
+        <button class="tile" data-go="levels" type="button"><b>关卡</b><span id="tile-levels">3 章 · 30 关</span></button>
+        <button class="tile" data-go="endless" type="button"><b>无尽塔</b><span id="tile-endless">最佳 0 波</span></button>
+        <button class="tile" data-go="research" type="button"><b>研究</b><span id="tile-research">20 项天赋</span></button>
+        <button class="tile" data-go="codex" type="button"><b>图鉴</b><span id="tile-codex">0/23 收录</span></button>
+        <button class="tile" data-go="ach" type="button"><b>成就</b><span id="tile-ach">0/25 达成</span></button>
+        <button class="tile" data-go="cheat" type="button"><b>元素小抄</b><span>7 反应条件+倍率</span></button>
+        <button class="tile" data-go="guide" type="button"><b>玩法指引</b><span>30 秒上手</span></button>
+        <button class="tile" data-go="settings" type="button"><b>设置</b><span id="tile-settings">音效 · 提示</span></button>
+      </nav>
+      <p class="fine center home-fine">进度自动保存在本机 · 无内购 · 无联网 · 离线可玩</p>
     </div>
-    <nav class="home-grid" aria-label="主菜单">
-      <button class="tile" data-go="levels" type="button"><b>关卡</b><span id="tile-levels">3 章 · 30 关</span></button>
-      <button class="tile" data-go="endless" type="button"><b>无尽塔</b><span id="tile-endless">最佳 0 波</span></button>
-      <button class="tile" data-go="research" type="button"><b>研究</b><span id="tile-research">18 项天赋</span></button>
-      <button class="tile" data-go="codex" type="button"><b>图鉴</b><span id="tile-codex">0/23 收录</span></button>
-      <button class="tile" data-go="ach" type="button"><b>成就</b><span id="tile-ach">0/25 达成</span></button>
-      <button class="tile" data-go="cheat" type="button"><b>元素小抄</b><span>7 反应条件+倍率</span></button>
-      <button class="tile" data-go="guide" type="button"><b>玩法指引</b><span>30 秒上手</span></button>
-    </nav>
-    <p class="fine center">进度自动保存在本机 · 无内购 · 无联网 · 离线可玩</p>
   </section>
 
-  <!-- ================= 关卡 ================= -->
+  <!-- ================= 关卡（固定标题/章签/页脚，仅关卡网格为内容区） ================= -->
   <section id="scr-levels" class="screen" hidden>
-    <header class="bar">
+    <header class="bar fixed-head">
       <button class="icon-btn back" data-back="home" type="button" aria-label="返回主页">←</button>
       <h2>关卡</h2>
       <span class="bar-right" id="levels-stars">★ 0/90</span>
     </header>
-    <div id="chapter-tabs" class="tabs" role="tablist"></div>
-    <div id="chapter-head" class="chapter-head"></div>
-    <div id="level-list" class="level-list"></div>
+    <div id="chapter-tabs" class="tabs fixed-tabs" role="tablist"></div>
+    <div id="chapter-head" class="chapter-head fixed-sub"></div>
+    <div id="level-list" class="level-list content scroll-area"></div>
+    <footer class="screen-foot fixed-foot">
+      <span id="levels-foot-text">选择章节与关卡</span>
+      <button id="levels-next" class="primary foot-btn" type="button">下一关 ▸</button>
+    </footer>
   </section>
 
   <!-- ================= 战斗 ================= -->
   <section id="scr-battle" class="screen battle" hidden>
-    <header id="hud">
+    <header id="hud" class="fixed-top">
       <button id="btn-pause" class="hud-btn" type="button" aria-label="暂停">Ⅱ</button>
       <div class="hud-pill gold"><i>◆</i><b id="hud-gold">80</b></div>
       <div class="hud-pill lives"><i>♥</i><b id="hud-lives">10</b></div>
@@ -1328,34 +1605,42 @@ canvas.ach-badge, canvas.tl-badge { width: 40px; height: 40px; flex: none; borde
       </div>
     </footer>
 
-    <!-- 三选一强化 -->
+    <!-- 三选一强化：头部/底部固定，卡片区可滚动 -->
     <div id="ov-reward" class="overlay" hidden>
       <div class="card card-reward" role="dialog" aria-labelledby="reward-title">
-        <p class="eyebrow" id="reward-eyebrow">波次奖励 · 七阶强化</p>
-        <h2 id="reward-title">三选一强化</h2>
-        <p id="reward-sub" class="sub"></p>
-        <div id="reward-odds" class="reward-odds"></div>
-        <div id="reward-cards" class="reward-cards"></div>
-        <div class="reward-actions">
+        <div class="card-head fixed-head-in">
+          <p class="eyebrow" id="reward-eyebrow">波次奖励 · 七阶强化</p>
+          <h2 id="reward-title">三选一强化</h2>
+          <p id="reward-sub" class="sub"></p>
+          <div id="reward-odds" class="reward-odds"></div>
+        </div>
+        <div class="card-body reward-body scroll-area">
+          <div id="reward-cards" class="reward-cards"></div>
+          <p class="fine center">三选一保底绿阶以上 · 金/红复合、彩质变 · 只在本次战斗生效 · 键盘 1–3</p>
+        </div>
+        <div class="reward-actions fixed-foot-in">
           <button id="btn-reroll" class="ghost reroll-btn" type="button">刷新一次</button>
           <button type="button" class="link-mini" data-detail-click="ranks:all">等阶与概率说明 ▸</button>
         </div>
-        <p class="fine center">三选一保底绿阶以上 · 金/红复合、彩质变 · 只在本次战斗生效 · 键盘 1–3</p>
       </div>
     </div>
 
-    <!-- 结算 -->
+    <!-- 结算：头部/底部按钮固定，统计区可滚动 -->
     <div id="ov-result" class="overlay" hidden>
       <div class="card card-result" role="dialog" aria-labelledby="res-title">
-        <p class="eyebrow" id="res-eyebrow">关卡结算</p>
-        <h2 id="res-title">胜利</h2>
-        <div id="res-stars" class="res-stars"></div>
-        <p id="res-sub" class="sub center"></p>
-        <div id="res-advice" class="res-advice" hidden></div>
-        <div id="res-grid" class="res-grid"></div>
-        <div id="res-breakdown" class="res-breakdown"></div>
-        <div id="res-rewards" class="res-rewards"></div>
-        <div class="actions">
+        <div class="card-head fixed-head-in">
+          <p class="eyebrow" id="res-eyebrow">关卡结算</p>
+          <h2 id="res-title">胜利</h2>
+          <div id="res-stars" class="res-stars"></div>
+          <p id="res-sub" class="sub center"></p>
+        </div>
+        <div class="card-body result-body scroll-area">
+          <div id="res-advice" class="res-advice" hidden></div>
+          <div id="res-grid" class="res-grid"></div>
+          <div id="res-breakdown" class="res-breakdown"></div>
+          <div id="res-rewards" class="res-rewards"></div>
+        </div>
+        <div class="actions result-actions fixed-foot-in">
           <button id="res-next" class="primary" type="button">下一关</button>
           <button id="res-again" class="ghost" type="button">再来一局</button>
           <button id="res-home" class="ghost" type="button">返回主页</button>
@@ -1365,11 +1650,13 @@ canvas.ach-badge, canvas.tl-badge { width: 40px; height: 40px; flex: none; borde
 
     <!-- 暂停 -->
     <div id="ov-pause" class="overlay" hidden>
-      <div class="card card-small" role="dialog" aria-labelledby="pause-title">
-        <p class="eyebrow">战斗暂停</p>
-        <h2 id="pause-title">整备一下</h2>
-        <p class="sub" id="pause-sub">整备阶段返回主页会保存进度，下次可继续。</p>
-        <div class="actions col">
+      <div class="card card-small card-pause" role="dialog" aria-labelledby="pause-title">
+        <div class="card-head">
+          <p class="eyebrow">战斗暂停</p>
+          <h2 id="pause-title">整备一下</h2>
+          <p class="sub" id="pause-sub">整备阶段返回主页会保存进度，下次可继续。</p>
+        </div>
+        <div class="actions col pause-actions">
           <button id="pause-resume" class="primary" type="button">继续战斗</button>
           <button id="pause-cheat" class="ghost" type="button">元素反应小抄</button>
           <button id="pause-hint" class="ghost" type="button">新手提示与推荐塔位：开</button>
@@ -1382,56 +1669,56 @@ canvas.ach-badge, canvas.tl-badge { width: 40px; height: 40px; flex: none; borde
     <!-- 本局强化与增益 -->
     <div id="ov-buffs" class="overlay" hidden>
       <div class="card card-buffs" role="dialog" aria-labelledby="buffs-title">
-        <div class="sheet-head">
+        <div class="sheet-head fixed-head-in">
           <div><p class="eyebrow">本局构筑</p><h2 id="buffs-title">已选强化与当前增益</h2></div>
           <button id="buffs-close" class="icon-btn" type="button" aria-label="关闭">×</button>
         </div>
-        <div id="buffs-body" class="buffs-body"></div>
+        <div id="buffs-body" class="buffs-body card-body scroll-area"></div>
       </div>
     </div>
   </section>
 
-  <!-- ================= 图鉴 ================= -->
+  <!-- ================= 图鉴（固定标题/tab/页脚，内容区滚动） ================= -->
   <section id="scr-codex" class="screen" hidden>
-    <header class="bar">
+    <header class="bar fixed-head">
       <button class="icon-btn back" data-back="home" type="button" aria-label="返回主页">←</button>
       <h2>图鉴</h2>
       <span class="bar-right" id="codex-count">0/23 收录</span>
     </header>
-    <div id="codex-tabs" class="tabs" role="tablist"></div>
-    <div id="codex-list" class="codex-list"></div>
+    <div id="codex-tabs" class="tabs fixed-tabs" role="tablist"></div>
+    <div id="codex-list" class="codex-list content scroll-area"></div>
   </section>
 
-  <!-- ================= 成就 ================= -->
+  <!-- ================= 成就（固定标题/页脚，内容区滚动） ================= -->
   <section id="scr-ach" class="screen" hidden>
-    <header class="bar">
+    <header class="bar fixed-head">
       <button class="icon-btn back" data-back="home" type="button" aria-label="返回主页">←</button>
       <h2>成就</h2>
       <span class="bar-right" id="ach-count">0/25</span>
     </header>
-    <div id="ach-list" class="ach-list"></div>
+    <div id="ach-list" class="ach-list content scroll-area"></div>
   </section>
 
-  <!-- ================= 研究（天赋 / 皮肤） ================= -->
+  <!-- ================= 研究（固定标题/页脚，内容区滚动） ================= -->
   <section id="scr-research" class="screen" hidden>
-    <header class="bar">
+    <header class="bar fixed-head">
       <button class="icon-btn back" data-back="home" type="button" aria-label="返回主页">←</button>
       <h2>研究</h2>
       <span class="bar-right coin" id="research-coins">◆ 0</span>
     </header>
-    <div id="research-list" class="research-list"></div>
+    <div id="research-list" class="research-list content scroll-area"></div>
   </section>
 
-  <!-- ================= 指引 ================= -->
+  <!-- ================= 指引（固定标题/底部按钮，内容区翻页） ================= -->
   <section id="scr-guide" class="screen" hidden>
-    <header class="bar">
+    <header class="bar fixed-head">
       <button class="icon-btn back" data-back="home" type="button" aria-label="返回主页">←</button>
       <h2>玩法指引</h2>
       <span class="bar-right" id="guide-step">1/4</span>
     </header>
     <div class="guide-art"><canvas id="guide-art" width="330" height="104" aria-hidden="true"></canvas></div>
-    <div id="guide-body" class="guide-body"></div>
-    <div class="guide-actions">
+    <div id="guide-body" class="guide-body content scroll-area"></div>
+    <div class="guide-actions fixed-foot">
       <button id="guide-prev" class="ghost" type="button">上一步</button>
       <button id="guide-next" class="primary" type="button">下一步</button>
     </div>
@@ -1440,70 +1727,89 @@ canvas.ach-badge, canvas.tl-badge { width: 40px; height: 40px; flex: none; borde
   <!-- ================= 关卡详情浮层 ================= -->
   <div id="ov-level" class="overlay" hidden>
     <div class="sheet" role="dialog" aria-labelledby="lv-title">
-      <div class="sheet-head">
+      <div class="sheet-head fixed-head-in">
         <div><p class="eyebrow" id="lv-chapter">第一章</p><h3 id="lv-title">1-1 初次布防</h3></div>
         <button class="icon-btn" id="lv-close" type="button" aria-label="关闭">×</button>
       </div>
-      <div id="lv-body" class="sheet-body"></div>
-      <div class="sheet-actions"><button id="lv-start" class="primary big" type="button">开始部署</button></div>
+      <div id="lv-body" class="sheet-body scroll-area"></div>
+      <div class="sheet-actions fixed-foot-in"><button id="lv-start" class="primary big" type="button">开始部署</button></div>
     </div>
   </div>
 
   <!-- ================= 无尽地图选择浮层 ================= -->
   <div id="ov-endless" class="overlay" hidden>
     <div class="sheet" role="dialog" aria-labelledby="en-title">
-      <div class="sheet-head">
+      <div class="sheet-head fixed-head-in">
         <div><p class="eyebrow">无尽塔</p><h3 id="en-title">选择地图</h3></div>
         <button class="icon-btn" id="en-close" type="button" aria-label="关闭">×</button>
       </div>
-      <div id="en-body" class="sheet-body"></div>
-      <div class="sheet-actions"><button id="en-start" class="primary big" type="button">开始无尽挑战</button></div>
+      <div id="en-body" class="sheet-body scroll-area"></div>
+      <div class="sheet-actions fixed-foot-in"><button id="en-start" class="primary big" type="button">开始无尽挑战</button></div>
     </div>
   </div>
 
   <!-- ================= 每日挑战纪录 ================= -->
   <div id="ov-daily" class="overlay" hidden>
     <div class="sheet daily-sheet" role="dialog" aria-labelledby="daily-log-title">
-      <div class="sheet-head">
+      <div class="sheet-head fixed-head-in">
         <div><p class="eyebrow">本地纪录 · 最近 7 天</p><h3 id="daily-log-title">每日挑战纪录</h3></div>
         <button class="icon-btn" id="daily-close" type="button" aria-label="关闭">×</button>
       </div>
-      <div id="daily-body" class="sheet-body"></div>
+      <div id="daily-body" class="sheet-body scroll-area"></div>
+      <div class="sheet-actions fixed-foot-in"><button id="daily-done" class="primary big" type="button">关闭</button></div>
+    </div>
+  </div>
+
+  <!-- ================= 设置（大厅入口） ================= -->
+  <div id="ov-settings" class="overlay" hidden>
+    <div class="sheet settings-sheet" role="dialog" aria-labelledby="settings-title">
+      <div class="sheet-head fixed-head-in">
+        <div><p class="eyebrow">本机设置</p><h3 id="settings-title">设置</h3></div>
+        <button class="icon-btn" id="settings-close" type="button" aria-label="关闭">×</button>
+      </div>
+      <div id="settings-body" class="sheet-body scroll-area">
+        <button id="set-sound" class="set-row" type="button"><span><b>音效与音乐</b><small>WebAudio 实时合成 · 状态保存在本机</small></span><em id="set-sound-val">开</em></button>
+        <button id="set-hint" class="set-row" type="button"><span><b>新手提示与推荐塔位</b><small>仅前 6 关显示提示条与金色星标高台</small></span><em id="set-hint-val">开</em></button>
+        <p class="fine">进度自动保存在本机（localStorage）；无内购、无联网、无外部资源，离线可玩。皮肤可在「研究」页底部切换。</p>
+      </div>
+      <div class="sheet-actions fixed-foot-in"><button id="settings-done" class="primary big" type="button">完成</button></div>
     </div>
   </div>
 
   <!-- ================= 元素小抄（主页与战斗都可随时打开） ================= -->
   <div id="ov-cheat" class="overlay" hidden>
     <div class="card card-cheat" role="dialog" aria-labelledby="cheat-title">
-      <div class="sheet-head">
+      <div class="sheet-head fixed-head-in">
         <div><p class="eyebrow">常驻提示</p><h2 id="cheat-title">元素反应小抄</h2></div>
         <button id="cheat-close" class="icon-btn" type="button" aria-label="关闭">×</button>
       </div>
-      <div id="cheat-list" class="cheat-list"></div>
-      <p class="fine">火焰塔 / 毒沼塔打不到飞行单位（菱形）· 首领三阶段：护盾期减伤 15% → 狂暴期加速 10% → 破防期停免疫并增伤 25%；破坏者瘫痪塔 1.4 秒，支援兵加盾治疗，窃贼漏掉只偷金币不扣命。通用等阶：白<绿<蓝<紫<金<红<彩（强化卡、清波宝箱、敌人词缀共用）。长按任意塔/敌人/反应/强化图标可看完整数值与等阶概率。</p>
+      <div class="card-body cheat-body scroll-area">
+        <div id="cheat-list" class="cheat-list"></div>
+        <p class="fine">火焰塔 / 毒沼塔打不到飞行单位（菱形）· 首领三阶段：护盾期减伤 15% → 狂暴期加速 10% → 破防期停免疫并增伤 25%；破坏者瘫痪塔 1.4 秒，支援兵加盾治疗，窃贼漏掉只偷金币不扣命。通用等阶：白<绿<蓝<紫<金<红<彩（强化卡、清波宝箱、敌人词缀共用）。长按任意塔/敌人/反应/强化图标可看完整数值与等阶概率。</p>
+      </div>
     </div>
   </div>
 
   <!-- ================= 波次预告敌人目标说明 ================= -->
   <div id="ov-wave" class="overlay" hidden>
     <div class="card card-wave" role="dialog" aria-labelledby="wave-title">
-      <div class="sheet-head">
+      <div class="sheet-head fixed-head-in">
         <div><p class="eyebrow">波次预告 · 敌人目标</p><h2 id="wave-title">本波敌情</h2></div>
         <button id="wave-close" class="icon-btn" type="button" aria-label="关闭">×</button>
       </div>
-      <div id="wave-body" class="wave-body"></div>
-      <p class="fine">点击战场上的敌人可查看其血量、状态与目标；长按敌人/塔/技能可打开统一详情卡。</p>
+      <div class="card-body wave-scroll scroll-area"><div id="wave-body" class="wave-body"></div></div>
+      <p class="fine fixed-foot-in wave-foot">点击战场上的敌人可查看其血量、状态与目标；长按敌人/塔/技能可打开统一详情卡。</p>
     </div>
   </div>
 
-  <!-- ================= 统一详情卡：长按 450ms / 右键 / 点击 ================= -->
+  <!-- ================= 统一详情卡：长按 450ms / 右键 / 点击（长文本白名单内部滚动） ================= -->
   <div id="ov-detail" class="overlay detail-overlay" hidden>
     <div class="card card-detail" role="dialog" aria-modal="true" aria-labelledby="detail-title">
-      <div class="sheet-head">
+      <div class="sheet-head fixed-head-in">
         <div><p class="eyebrow" id="detail-eyebrow">详情</p><h2 id="detail-title"></h2></div>
         <button id="detail-close" class="icon-btn" type="button" aria-label="关闭详情">×</button>
       </div>
-      <div id="detail-body" class="detail-body"></div>
+      <div id="detail-body" class="detail-body card-body scroll-area"></div>
     </div>
   </div>
 
@@ -5045,6 +5351,38 @@ function clearedCount(profile) {
   return n;
 }
 
+// 1.4.0 UI 布局/分页纯数据：大厅一屏、选关 3 章 × 10 关 2×5 网格、长列表仅内容区滚动
+const UI_LAYOUT = Object.freeze({
+  chapters: 3,
+  levelsPerChapter: 10,
+  levelCols: 2,
+  levelRows: 5,
+  researchTalents: 20,
+  upgrades: 17,
+  achievements: 25,
+  screenTransitionMs: 180,
+  scrollLang: 'content-only',
+});
+function chapterLevels(chapter) {
+  return LEVELS.filter((lv) => lv.chapter === Number(chapter));
+}
+function chunkList(items, size) {
+  const n = Math.max(1, Math.floor(Number(size) || 1));
+  const out = [];
+  for (let i = 0; i < items.length; i += n) out.push(items.slice(i, i + n));
+  return out;
+}
+function pageCount(total, size) {
+  const n = Math.max(1, Math.floor(Number(size) || 1));
+  return Math.max(1, Math.ceil(Math.max(0, Number(total) || 0) / n));
+}
+function pageItems(items, page, size) {
+  const n = Math.max(1, Math.floor(Number(size) || 1));
+  const pages = pageCount(items.length, n);
+  const p = Math.max(1, Math.min(pages, Math.floor(Number(page) || 1)));
+  return items.slice((p - 1) * n, p * n);
+}
+
 function tierUnlocked(profile, tier) {
   if (tier <= 1) return true;
   return chapterCleared(profile, tier - 1);
@@ -7933,7 +8271,7 @@ const APP = {
   fx: [], rewardShown: false, resultShown: false, lastResult: null, cheatOpen: false, buffOpen: false,
   savedRun: null, pendingLevelId: null, endlessMap: 0, acc: 0, lastT: 0, now: 0, homeArtT: 0, saveT: 0,
   cache: {}, profile: null, palette: null, stageCtx: null, toastTimer: 0, waveToastUntil: 0, lastEndlessMap: 0,
-  selectedEnemyId: null, detailOpen: false, waveOpen: false, hoverEnemyId: null,
+  selectedEnemyId: null, detailOpen: false, waveOpen: false, settingsOpen: false, hoverEnemyId: null,
   stormMode: 'burst', shakeT: 0, shakeDur: 0, shakeAmp: 0, bossBannerUntil: 0, rankBannerUntil: 0,
 };
 
@@ -8052,7 +8390,7 @@ function appApplySkin() {
 
 // ---------- 屏幕切换 ----------
 function appCloseOverlays() {
-  for (const id of ['ov-level', 'ov-endless', 'ov-reward', 'ov-result', 'ov-pause', 'ov-cheat', 'ov-buffs', 'ov-daily', 'ov-wave', 'ov-detail']) {
+  for (const id of ['ov-level', 'ov-endless', 'ov-reward', 'ov-result', 'ov-pause', 'ov-cheat', 'ov-buffs', 'ov-daily', 'ov-wave', 'ov-detail', 'ov-settings']) {
     const el = $id(id);
     if (el) el.hidden = true;
   }
@@ -8061,12 +8399,16 @@ function appCloseOverlays() {
   APP.buffOpen = false;
   APP.detailOpen = false;
   APP.waveOpen = false;
+  APP.settingsOpen = false;
 }
 
 function appShowScreen(name) {
   for (const sec of document.querySelectorAll('.screen')) sec.hidden = true;
   const el = $id('scr-' + name);
-  if (el) el.hidden = false;
+  if (el) {
+    el.hidden = false;
+    for (const c of el.querySelectorAll('.content')) c.scrollTop = 0;
+  }
   APP.screen = name;
   $id('app').dataset.screen = name;
   appCloseOverlays();
@@ -8129,6 +8471,7 @@ function appRefreshHome() {
   $id('tile-codex').textContent = `${codexDone}/${CODEX_TOTAL} 收录`;
   $id('tile-ach').textContent = `${achDone}/${ACHIEVEMENTS.length} 达成`;
   appApplySkin();
+  appRefreshSettings();
   drawHomeArt($id('home-art'), p.skin, APP.now);
 }
 
@@ -8153,8 +8496,7 @@ function appRefreshLevels() {
   $id('chapter-head').innerHTML = `<div><div class="ch-name">${ch.id}章 · ${ch.name} <span class="chip accent">${ch.tag}</span><span class="chip theme-chip" style="border-color:${ch.theme.accent};color:${ch.theme.accent}">${ch.theme.name}</span></div><div class="ch-sub">${ch.sub} · ${ch.theme.summary}${chOpen ? '' : ` · 通关第${ch.id - 1}章后解锁`}</div></div><span class="chip gold">★ ${chapterStars(p, ch.id)}/30</span>`;
   const list = $id('level-list');
   list.innerHTML = '';
-  for (const lv of LEVELS) {
-    if (lv.chapter !== APP.chapter) continue;
+  for (const lv of chapterLevels(APP.chapter)) {
     const unlocked = levelUnlocked(p, lv.id);
     const stars = p.stars[lv.id] || 0;
     const best = p.best[lv.id];
@@ -8172,6 +8514,14 @@ function appRefreshLevels() {
       <span class="lv-stars">${appStarsHtml(stars)}</span>`;
     list.appendChild(b);
   }
+  const chDone = chapterLevels(APP.chapter).filter((lv) => (p.stars[lv.id] || 0) >= 1).length;
+  $id('levels-foot-text').textContent = `${ch.id}章 ${ch.name} · 已通关 ${chDone}/10 · ★ ${chapterStars(p, ch.id)}/30`;
+  const nl = nextLevelId(p) || '3-10';
+  const nlv = getLevel(nl);
+  const lb = $id('levels-next');
+  lb.dataset.level = nl;
+  lb.textContent = `下一关 ${nlv.id} ▸`;
+  list.scrollTop = 0;
 }
 
 function appOpenLevelSheet(id) {
@@ -8208,6 +8558,8 @@ function appOpenLevelSheet(id) {
     <div class="info-row"><b>奖励</b><span class="reward-line"><span class="chip gold">首通 +${clearCoin(lv)} ◆</span><span class="chip gold">每颗新星 +${starCoin(lv)} ◆</span>${stars >= 3 ? '<span class="chip green">已三星</span>' : ''}</span></div>
     <div class="info-row"><b>最佳</b><span>${stars ? `${appStarsHtml(stars)} · 剩余生命 ${best ? best.lives : '-'}` : (p.stats.plays ? '尚未通关' : '首次挑战')}</span></div>`;
   $id('lv-start').textContent = stars ? '再次挑战' : '开始部署';
+  const lvb = $id('lv-body');
+  if (lvb) lvb.scrollTop = 0;
   $id('ov-level').hidden = false;
 }
 
@@ -8397,6 +8749,7 @@ function appOpenBuffs() {
   html += `<p class="fine" style="margin-top:8px">主动技能：${skillTxt}</p><p class="fine">共鸣槽 ${Math.floor(g.resonance || 0)}% · 风暴模式：${stormTxt} · 最高连击 ${Math.max((g.combo && g.combo.max) || 0, (g.stats && g.stats.maxCombo) || 0)}</p></div>`;
   $id('buffs-body').innerHTML = html;
   for (const cv of $id('buffs-body').querySelectorAll('canvas[data-buff-up]')) drawUpgradeBadge(cv, cv.dataset.buffUp, skin);
+  $id('buffs-body').scrollTop = 0;
   $id('ov-buffs').hidden = false;
   etdAudioPlay('ui');
 }
@@ -8435,7 +8788,34 @@ function appOpenDailyLog() {
     </div>
     <div class="daily-week">${rows}</div>
     <p class="fine">每日挑战按本地日期生成固定种子、地图与 7 种当日修正之一；失败也会记入参与纪录，断签会重置连续参与天数。</p>`;
+  $id('daily-body').scrollTop = 0;
   $id('ov-daily').hidden = false;
+}
+
+// ---------- 设置（大厅入口） ----------
+function appRefreshSettings() {
+  const p = APP.profile;
+  const snd = etdAudioState();
+  const on = !!(snd && snd.enabled);
+  const sv = $id('set-sound-val');
+  if (sv) { sv.textContent = on ? '开' : '关'; sv.classList.toggle('off', !on); }
+  const hint = !!(p && p.settings && p.settings.hintPads);
+  const hv = $id('set-hint-val');
+  if (hv) { hv.textContent = hint ? '开' : '关'; hv.classList.toggle('off', !hint); }
+  const tile = $id('tile-settings');
+  if (tile) tile.textContent = `音效${on ? '开' : '关'} · 提示${hint ? '开' : '关'}`;
+}
+function appOpenSettings() {
+  APP.settingsOpen = true;
+  appRefreshSettings();
+  const sb = $id('settings-body');
+  if (sb) sb.scrollTop = 0;
+  $id('ov-settings').hidden = false;
+}
+function appCloseSettings() {
+  APP.settingsOpen = false;
+  $id('ov-settings').hidden = true;
+  appRefreshSettings();
 }
 
 function appRetrySpec() {
@@ -8495,6 +8875,8 @@ function appShowReward() {
   }
   $id('reward-title').textContent = `第 ${wave} 波清场 · 三选一强化`;
   $id('reward-sub').textContent = `当前金币 ${g.gold} · 强化只在本次战斗生效 · 等阶：白<绿<蓝<紫<金<红<彩`;
+  const rvb = $id('reward-cards').parentElement;
+  if (rvb) rvb.scrollTop = 0;
   $id('ov-reward').hidden = false;
   etdAudioPlay('reward');
   if (rankIdx(bestRank) >= 4) {
@@ -8544,6 +8926,8 @@ function appFinishRun() {
   APP.fx = [];
   $id('ov-reward').hidden = true;
   appRenderResult(res, grant);
+  const rsb = $id('ov-result').querySelector('.result-body');
+  if (rsb) rsb.scrollTop = 0;
   $id('ov-result').hidden = false;
   etdAudioPlay(res.won ? 'victory' : 'defeat');
   if ((grant.newAchievements && grant.newAchievements.length) || (grant.newSkins && grant.newSkins.length)) {
@@ -8753,6 +9137,7 @@ function appOpenDetail(kind, id) {
   $id('detail-eyebrow').textContent = d.eyebrow;
   $id('detail-title').textContent = d.title;
   $id('detail-body').innerHTML = d.html;
+  $id('detail-body').scrollTop = 0;
   $id('ov-detail').hidden = false;
   APP.detailOpen = true;
   etdAudioPlay('ui');
@@ -8833,6 +9218,8 @@ function appOpenWaveOverlay() {
   if (info && info.hasBoss) html += `<div class="wave-boss"><b>首领三阶段</b>${DList(BOSS_PHASES.map((p) => `<b>${p.name}</b>（${p.range}）：${p.desc}`))}</div>`;
   $id('wave-body').innerHTML = html;
   $id('wave-title').textContent = `第 ${w} 波 · 敌人目标说明`;
+  const wb = $id('wave-body').parentElement;
+  if (wb) wb.scrollTop = 0;
   $id('ov-wave').hidden = false;
   APP.waveOpen = true;
   etdAudioPlay('ui');
@@ -9741,6 +10128,8 @@ function appOpenCheat(fromPause) {
   if (!$id('cheat-list').children.length) appFillCheat();
   APP.paused = false;
   APP.cheatOpen = true;
+  const cb = $id('cheat-list').parentElement;
+  if (cb) cb.scrollTop = 0;
   $id('ov-cheat').hidden = false;
   if (APP.g) appSyncBattleDom(true);
 }
@@ -10073,6 +10462,7 @@ function appRefreshCodex() {
       list.appendChild(card);
     }
   }
+  list.scrollTop = 0;
 }
 
 function appRefreshAch() {
@@ -10098,6 +10488,7 @@ function appRefreshAch() {
     list.appendChild(card);
   }
   for (const cv of list.querySelectorAll('canvas[data-ach-ic]')) drawAchBadge(cv, cv.dataset.achIc, p.skin);
+  list.scrollTop = 0;
 }
 
 function appRefreshResearch() {
@@ -10135,6 +10526,8 @@ function appRefreshResearch() {
   html += '</div><p class="fine">星币来自：首次通关、升星、每日首胜（连续 3/7 天额外奖励）、无尽新纪录与成就奖励。研究永久生效，不会重置。</p>';
   list.innerHTML = html;
   for (const cv of list.querySelectorAll('canvas[data-talent-ic]')) drawTalentBadge(cv, cv.dataset.talentIc, p.skin);
+  const rf = $id('research-foot-text');
+  if (rf) rf.textContent = `◆ ${p.coins} 星币 · 天赋 ${p.talents.length}/${TALENTS.length} · 研究永久生效`;
 }
 
 function appRenderGuide() {
@@ -10144,6 +10537,8 @@ function appRenderGuide() {
   $id('guide-prev').disabled = APP.guidePage === 0;
   $id('guide-next').textContent = APP.guidePage === GUIDE_PAGES.length - 1 ? '开始冒险' : '下一步';
   drawGuideArt($id('guide-art'), APP.guidePage, APP.profile.skin);
+  const gb = $id('guide-body');
+  if (gb) gb.scrollTop = 0;
 }
 
 function appGuideNext() {
@@ -10172,6 +10567,7 @@ function appOpenEndlessSheet() {
       }).join('') +
       `<p class="fine">开局金币 ${BALANCE.endlessStartGold} · 生命 10 · 首波从第 1 波开始 · 历史最佳：第 ${p.stats.endlessBest} 波</p>`;
   };
+  body.scrollTop = 0;
   draw();
   body.onclick = (ev) => {
     const b = ev.target.closest('[data-emap]');
@@ -10214,6 +10610,7 @@ function appBindEvents() {
       if (go === 'levels') { appShowScreen('levels'); return; }
       if (go === 'endless') { appOpenEndlessSheet(); return; }
       if (go === 'cheat') { etdAudioPlay('ui'); appOpenCheat(); return; }
+      if (go === 'settings') { etdAudioPlay('ui'); appOpenSettings(); return; }
       if (go === 'research' || go === 'codex' || go === 'ach' || go === 'guide') { appShowScreen(go); return; }
     });
   }
@@ -10233,6 +10630,27 @@ function appBindEvents() {
     const c = ev.target.closest('[data-level]');
     if (c) { etdAudioPlay('ui'); appOpenLevelSheet(c.dataset.level); }
   });
+  $id('levels-next').addEventListener('click', () => {
+    const id = $id('levels-next').dataset.level;
+    if (id) { etdAudioPlay('ui'); appOpenLevelSheet(id); }
+  });
+  $id('settings-close').addEventListener('click', () => appCloseSettings());
+  $id('settings-done').addEventListener('click', () => appCloseSettings());
+  $id('ov-settings').addEventListener('click', (ev) => { if (ev.target === $id('ov-settings')) appCloseSettings(); });
+  $id('set-sound').addEventListener('click', () => {
+    etdAudioUnlock();
+    etdAudioToggle();
+    appRefreshSettings();
+  });
+  $id('set-hint').addEventListener('click', () => {
+    APP.profile.settings.hintPads = !APP.profile.settings.hintPads;
+    appPersist();
+    appRefreshHintBar();
+    appRefreshSettings();
+    etdAudioPlay('toggle');
+    appToast(APP.profile.settings.hintPads ? '已开启新手提示与推荐塔位高亮' : '已关闭新手提示与推荐塔位高亮');
+  });
+  $id('daily-done').addEventListener('click', () => { $id('ov-daily').hidden = true; });
   $id('lv-close').addEventListener('click', () => { $id('ov-level').hidden = true; });
   $id('ov-level').addEventListener('click', (ev) => { if (ev.target === $id('ov-level')) $id('ov-level').hidden = true; });
   $id('lv-start').addEventListener('click', () => {
@@ -10497,6 +10915,7 @@ function appBindEvents() {
     } else if (APP.screen !== 'battle') {
       if (ev.key === 'Escape') {
         if (APP.detailOpen) appCloseDetail();
+        else if (APP.settingsOpen) appCloseSettings();
         else if (APP.cheatOpen) { $id('ov-cheat').hidden = true; appCloseCheat(); }
       }
     }

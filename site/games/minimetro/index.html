@@ -796,8 +796,6 @@ button.ghost:hover {
   border-radius: 12px;
   padding: 6px 10px;
   font-size: 12px;
-  max-height: 190px;
-  overflow: auto;
   background: var(--paper);
 }
 
@@ -914,8 +912,6 @@ button.ghost:hover {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
-  max-height: 232px;
-  overflow: auto;
   padding-right: 2px;
 }
 
@@ -2232,6 +2228,867 @@ button.ghost:hover {
   #upgrade .tier-odds { font-size: 8.5px; line-height: 1.2; margin: 2px 0 0; }
   .detail-row { padding: 5px 0; font-size: 11.5px; }
 }
+
+/* =====================================================================
+   1.6.0 UI 专项：手游化固定视口 / 固定标题栏与底部操作栏 / 仅内容区滚动
+   ===================================================================== */
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+/* ---------- 遮罩 / 全屏子页 / 弹窗统一结构 ---------- */
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.overlay.screen {
+  z-index: 30;
+  padding: 0;
+  background: var(--paper);
+}
+
+.overlay.modal {
+  padding: 6px;
+  background: rgba(32, 36, 42, 0.36);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.overlay.entering {
+  animation: overlay-in 160ms ease-out both;
+}
+.overlay.leaving {
+  animation: overlay-out 160ms ease-in both;
+  pointer-events: none !important;
+}
+@keyframes overlay-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes overlay-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+.overlay .card {
+  animation: none;
+  overflow: hidden;
+  max-height: 100%;
+}
+
+.overlay.entering > .card {
+  animation: panel-in 170ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+.overlay.leaving > .card {
+  animation: panel-out 160ms ease-in both;
+}
+@keyframes panel-in {
+  from { opacity: 0; transform: scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes panel-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: scale(0.99); }
+}
+
+/* 全屏子页 sheet：header(fixed) + content(flex:1 scroll) + footer(fixed) */
+.overlay.screen .card.sheet {
+  width: 100%;
+  max-width: 1040px;
+  height: 100%;
+  max-height: 100%;
+  margin: 0 auto;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: hidden;
+}
+
+.page-head {
+  flex: none;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: calc(8px + var(--safe-top)) 14px 8px;
+  background: var(--paper-card);
+  border-bottom: 1.5px solid var(--line);
+}
+
+.page-titles {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.page-titles h2,
+.page-head h2 {
+  margin: 1px 0 0;
+  font-size: 22px;
+  line-height: 1.12;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.page-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 10px 14px;
+  touch-action: pan-y;
+}
+.page-content::-webkit-scrollbar,
+.modal-content::-webkit-scrollbar {
+  width: 4px;
+}
+.page-content::-webkit-scrollbar-thumb,
+.modal-content::-webkit-scrollbar-thumb {
+  background: rgba(32, 36, 42, 0.22);
+  border-radius: 4px;
+}
+
+.page-foot {
+  flex: none;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 8px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+  background: var(--paper-card);
+  border-top: 1.5px solid var(--line);
+}
+
+/* 居中弹窗：modal-head(fixed) + modal-content(scroll) + modal-foot(fixed) */
+.overlay.modal .card.modal-card {
+  width: min(520px, 100%);
+  max-width: 100%;
+  max-height: calc(100% - 8px);
+  height: auto;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 18px;
+  box-shadow: 5px 5px 0 var(--ink);
+}
+.overlay.modal .card.card-wide {
+  width: min(820px, 100%);
+}
+.overlay.modal .card.card-small {
+  width: min(460px, 100%);
+}
+
+.modal-head {
+  flex: none;
+  padding: 10px 14px 6px;
+}
+.modal-head h2 {
+  margin: 2px 0 0;
+  font-size: 21px;
+  line-height: 1.12;
+  font-weight: 800;
+}
+.modal-head .sub {
+  margin: 3px 0 0;
+  font-size: 12px;
+  line-height: 1.38;
+}
+
+.modal-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 4px 14px 8px;
+  touch-action: pan-y;
+}
+
+.modal-foot {
+  flex: none;
+  padding: 6px 14px calc(8px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px dashed var(--line);
+}
+.modal-foot .actions,
+.page-foot .actions {
+  margin-top: 0;
+}
+
+/* 所有子页/弹窗控件命中区 ≥ 44px、文本不溢出按钮 */
+.overlay button {
+  min-height: 44px;
+  touch-action: manipulation;
+}
+.overlay button.primary,
+.overlay button.ghost {
+  min-height: 44px;
+  padding: 9px 16px;
+  font-size: 14px;
+}
+.overlay .back-btn {
+  flex: none;
+  min-width: 64px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper-card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.overlay .back-btn:hover {
+  background: #fffdf6;
+}
+
+/* ---------- 主菜单首页 ---------- */
+
+#home { z-index: 30; }
+
+.home-screen .card-home {
+  max-width: 980px;
+}
+
+.home-head {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding-top: calc(10px + var(--safe-top));
+}
+.home-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.home-logo {
+  flex: none;
+  display: block;
+  width: 54px;
+  height: 54px;
+  filter: drop-shadow(2px 2px 0 rgba(32, 36, 42, 0.25));
+}
+.home-logo svg { display: block; width: 100%; height: 100%; }
+.home-titles { min-width: 0; }
+.home-titles h1 {
+  margin: 0;
+  font-size: 32px;
+  line-height: 1.04;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.home-tagline {
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--ink-soft);
+}
+.page-head .home-tally {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.page-head .home-tally b { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+.home-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+.home-road {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+  white-space: normal;
+}
+.home-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.home-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  padding: 7px 10px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper-card);
+}
+.home-stat i {
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+}
+.home-stat b {
+  font-size: 15px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.home-foot {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding-top: 8px;
+}
+.overlay .home-start {
+  width: 100%;
+  min-height: 52px;
+  justify-content: center;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: 800;
+  padding: 10px 16px;
+  box-shadow: 3px 3px 0 rgba(32, 36, 42, 0.3);
+}
+.home-start span {
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.82;
+}
+.home-secondary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+}
+.overlay .menu-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 6px 10px;
+  border: 1.5px solid var(--ink);
+  border-radius: 12px;
+  background: var(--paper-card);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 var(--ink);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.overlay .menu-btn:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink); }
+.overlay .menu-btn b { font-size: 13px; font-weight: 800; white-space: nowrap; }
+.overlay .menu-btn small {
+  font-size: 10px;
+  line-height: 1.2;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* ---------- 城市选择子页 ---------- */
+
+#cities { z-index: 31; }
+.city-content { padding: 8px 12px 10px; display: flex; flex-direction: column; justify-content: center; }
+.city-content .city-list { width: 100%; }
+.city-content .city-list {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+.city-content .city-card { min-height: 44px; }
+.overlay .city-card { border-radius: 13px; }
+
+/* ---------- 每日挑战子页 ---------- */
+
+#daily { z-index: 32; }
+.daily-content .sub { margin: 0 0 6px; font-size: 13px; line-height: 1.45; }
+.daily-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-bottom: 8px; }
+.daily-goal { margin: 0; }
+.daily-meta { margin: 0; font-size: 12px; }
+.daily-history {
+  max-height: none;
+  overflow: visible;
+  padding: 2px 10px;
+}
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 6px 0 0;
+}
+.pager-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper-card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+.pager-btn:disabled { opacity: 0.35; cursor: default; }
+.pager-label {
+  min-width: 46px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 统计与成就子页 ---------- */
+
+#stats { z-index: 32; }
+.stats-content { padding: 8px 12px 10px; }
+.stats-content .stats-grid { margin: 0 0 8px; }
+.stats-content .stats-cities { margin-bottom: 8px; }
+.stats-content .ach-head { margin: 0 0 5px; }
+.stats-content .ach-list {
+  max-height: none;
+  overflow: visible;
+  padding-right: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.stats-content .ach-item { min-width: 0; }
+
+/* ---------- 设置子页 ---------- */
+
+#settings { z-index: 32; }
+.settings-content { padding: 10px 14px; }
+.settings-list { display: flex; flex-direction: column; gap: 8px; }
+.overlay .setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 12px;
+  border: 1.5px solid var(--ink);
+  border-radius: 12px;
+  background: var(--paper-card);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 rgba(32, 36, 42, 0.25);
+}
+.overlay .setting-row.static {
+  cursor: default;
+  border-color: var(--line);
+  background: var(--paper);
+  box-shadow: none;
+}
+.setting-row span { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.setting-row b { font-size: 14px; font-weight: 800; }
+.setting-row small { font-size: 11px; line-height: 1.3; color: var(--ink-soft); }
+.setting-row em {
+  flex: none;
+  font-style: normal;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper-card);
+  font-size: 12px;
+  font-weight: 800;
+}
+.setting-row em.off { background: var(--paper); color: var(--ink-soft); border: 1px solid var(--line); }
+
+/* ---------- 图鉴全屏子页（固定标题/标签/底部） ---------- */
+
+#help { z-index: 40; }
+.help-head {
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+.help-head .page-titles h2 { font-size: 21px; }
+.tab-bar {
+  flex: 1 0 100%;
+  display: flex;
+  gap: 6px;
+  order: 3;
+}
+.overlay .tab-btn {
+  flex: 1 1 0;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 1.5px solid var(--ink);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.overlay .tab-btn.active {
+  background: var(--ink);
+  color: var(--paper-card);
+}
+.help-content .rules {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+.help-content .rules li { margin-bottom: 6px; }
+.help-content .legend-hint { margin: 0 0 6px; font-size: 12px; }
+.help-content .metro-legend {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+}
+.overlay .legend-item { min-height: 44px; }
+
+/* ---------- 合同 / 升级弹窗 ---------- */
+
+#contracts { z-index: 36; }
+.card-contracts .modal-head { padding: 8px 12px 4px; }
+.card-contracts .modal-head h2 { font-size: 20px; }
+.card-contracts .modal-head .sub { font-size: 11.5px; margin-top: 2px; }
+.card-contracts .modal-content { padding: 4px 12px 6px; }
+.card-contracts .contract-options { margin: 2px 0; gap: 8px; }
+.card-contracts .modal-foot {
+  padding: 5px 12px calc(6px + env(safe-area-inset-bottom, 0px));
+  border-top: none;
+}
+.card-contracts .tier-odds { margin: 0 0 2px; }
+.card-contracts .contract-hint { margin: 2px 0 0; }
+
+#upgrade { z-index: 34; }
+#upgrade .modal-head { padding: 8px 12px 4px; }
+#upgrade .modal-head h2 { font-size: 20px; }
+#upgrade .modal-content { padding: 4px 12px 6px; }
+#upgrade .modal-foot {
+  padding: 4px 12px calc(6px + env(safe-area-inset-bottom, 0px));
+  border-top: none;
+}
+#upgrade .upgrade-options { gap: 8px; }
+#upgrade .upgrade-card { min-height: 44px; }
+#upgrade .tier-odds { margin: 0; }
+
+/* ---------- 暂停 / 结算 / 详情弹窗 ---------- */
+
+#paused { z-index: 22; }
+#paused .modal-head h2 { font-size: 22px; }
+#paused .modal-content .sub { margin: 0; font-size: 13px; line-height: 1.45; }
+#paused .modal-foot .actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+#paused .modal-foot .actions button { justify-content: center; }
+
+#over { z-index: 24; }
+#over .card-over { width: min(480px, 100%); }
+#over .modal-head { padding: 8px 14px 4px; }
+#over .modal-head h2 { font-size: 21px; }
+#over .modal-content { padding: 2px 14px 6px; }
+#over .result { margin: 4px 0 2px; padding-bottom: 8px; }
+#over .result-main strong { font-size: 44px; }
+#over .result dd { font-size: 21px; }
+#over #over-detail { margin: 6px 0 0; font-size: 12px; line-height: 1.4; }
+#over .over-tier { margin: 4px 0 2px; }
+#over .over-ach { margin: 5px 0 0; padding: 5px 8px; font-size: 11.5px; }
+#over .modal-foot { padding: 6px 12px calc(8px + env(safe-area-inset-bottom, 0px)); }
+#over .modal-foot .actions { gap: 7px; }
+#over .modal-foot .actions button { min-height: 44px; padding: 8px 13px; font-size: 13.5px; }
+
+.detail-modal { z-index: 60; padding: 8px; }
+.overlay .detail-card {
+  position: relative;
+  width: min(460px, calc(100vw - 16px));
+  max-width: 100%;
+  max-height: calc(100% - 8px);
+  padding: 0;
+  border-radius: 18px;
+  box-shadow: 5px 5px 0 var(--ink);
+}
+.detail-head-wrap { padding: 9px 12px 5px; padding-right: 56px; }
+.overlay .detail-close {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  z-index: 4;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.detail-card .detail-head { margin: 2px 0 0; }
+.detail-card h2 { margin: 0 0 1px; font-size: 20px; line-height: 1.15; padding-right: 0; }
+.detail-card .detail-sub { font-size: 12px; }
+.detail-content { padding: 2px 12px 6px; }
+.detail-foot-wrap { padding: 4px 12px 7px; }
+.detail-foot-wrap .detail-foot { margin: 0; }
+.detail-rows { gap: 4px; }
+.detail-row { padding: 5px 8px; font-size: 12.5px; line-height: 1.42; }
+
+/* ---------- 提示/横幅不与主按钮重叠 ---------- */
+
+.toast {
+  top: calc(58px + var(--safe-top));
+  z-index: 8;
+  max-width: calc(100vw - 24px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.reveal-banner {
+  top: calc(4px + var(--safe-top));
+  bottom: auto;
+  z-index: 70;
+  pointer-events: none;
+  max-width: min(94vw, 560px);
+}
+.toast.show { z-index: 9; }
+
+/* HUD 小按钮扩大触控命中区（视觉尺寸不变） */
+.icon-btn { position: relative; }
+.icon-btn::after {
+  content: "";
+  position: absolute;
+  inset: -7px -3px;
+}
+
+/* ---------- 响应式：矮横屏 844×390 / 667×360 ---------- */
+
+@media (max-height: 420px) {
+  .page-head { padding: calc(5px + var(--safe-top)) 10px 5px; gap: 8px; }
+  .page-titles h2,
+  .page-head h2 { font-size: 18px; }
+  .page-titles .eyebrow,
+  .page-head .eyebrow { font-size: 9px; letter-spacing: 0.12em; }
+  .page-content { padding: 6px 10px; }
+  .page-foot { padding: 5px 10px calc(6px + env(safe-area-inset-bottom, 0px)); gap: 7px; }
+
+  .home-head { padding-top: calc(5px + var(--safe-top)); flex-wrap: nowrap; }
+  .home-logo { width: 38px; height: 38px; }
+  .home-titles h1 { font-size: 24px; }
+  .home-tagline { font-size: 11px; }
+  .page-head .home-tally { font-size: 10.5px; }
+  .home-content { flex-direction: row; align-items: center; gap: 8px; padding: 5px 10px; }
+  .home-road { flex: 1 1 45%; font-size: 10px; line-height: 1.3; }
+  .home-summary { flex: 1 1 55%; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+  .home-stat { padding: 4px 6px; border-radius: 9px; }
+  .home-stat i { font-size: 8.5px; }
+  .home-stat b { font-size: 11.5px; }
+  .home-foot { flex-direction: row; align-items: center; gap: 8px; padding-top: 5px; }
+  .overlay .home-start { width: auto; flex: 0 0 30%; min-height: 44px; font-size: 14px; padding: 6px 8px; flex-direction: column; gap: 0; }
+  .home-start span { font-size: 9.5px; }
+  .home-secondary { flex: 1 1 auto; gap: 5px; }
+  .overlay .menu-btn { min-height: 44px; padding: 4px 6px; border-radius: 10px; box-shadow: 1.5px 1.5px 0 var(--ink); }
+  .overlay .menu-btn b { font-size: 11px; }
+  .overlay .menu-btn small { display: none; }
+
+  .city-content { padding: 5px 8px 6px; }
+  .city-content .city-list { gap: 5px; }
+  .city-card { padding: 5px 6px; gap: 2px; border-radius: 10px; box-shadow: 2px 2px 0 var(--ink); }
+  .city-art { height: 22px; margin: 0 0 1px; border-radius: 7px; }
+  .city-name { font-size: 12.5px; }
+  .city-tag { font-size: 8.5px; padding: 1px 5px; }
+  .city-desc { font-size: 9.2px; line-height: 1.2; -webkit-line-clamp: 2; }
+  .city-rule { font-size: 9px; line-height: 1.2; }
+  .city-foot { font-size: 9px; padding-top: 1px; }
+
+  .daily-content .sub { font-size: 11px; margin-bottom: 4px; }
+  .daily-goal { font-size: 11px; padding: 4px 8px; }
+  .daily-goal b { font-size: 14px; }
+  .daily-meta { font-size: 10px; }
+  .daily-row { padding: 3px 2px; font-size: 10.5px; }
+  .pager { margin-top: 3px; }
+
+  .stats-content { padding: 5px 8px 6px; }
+  .stats-content .stats-grid { gap: 5px; margin-bottom: 5px; }
+  .stats-content .stat-box { padding: 3px 6px 3px 28px; border-radius: 9px; }
+  .stats-content .stat-ic { left: 6px; width: 15px; height: 15px; }
+  .stats-content .stat-ic svg { width: 15px; height: 15px; }
+  .stats-content .stat-box span { font-size: 8.5px; }
+  .stats-content .stat-box b { font-size: 13px; }
+  .stats-content .stats-cities { gap: 5px; margin-bottom: 5px; }
+  .stats-content .stat-city { padding: 3px 6px; font-size: 10px; gap: 5px; }
+  .stats-content .stat-city-emblem { width: 26px; height: 15px; }
+  .stats-content .stat-city-name { font-size: 10px; }
+  .stats-content .stat-city-name em { font-size: 8.5px; }
+  .stats-content .stat-city b { font-size: 12px; }
+  .stats-content .ach-head { font-size: 10.5px; margin-bottom: 3px; }
+  .stats-content .ach-list { gap: 4px; }
+  .stats-content .ach-item { padding: 4px 6px; gap: 6px; }
+  .stats-content .ach-icon { width: 18px; height: 18px; }
+  .stats-content .ach-icon svg { width: 17px; height: 17px; }
+  .stats-content .ach-text b { font-size: 11px; }
+  .stats-content .ach-text small { font-size: 9px; line-height: 1.18; }
+
+  .settings-content { padding: 6px 10px; }
+  .settings-list { gap: 5px; }
+  .overlay .setting-row { min-height: 44px; padding: 5px 8px; border-radius: 10px; }
+  .setting-row b { font-size: 12px; }
+  .setting-row small { font-size: 9.5px; }
+  .setting-row em { font-size: 10.5px; padding: 2px 8px; }
+
+  .help-head { flex-wrap: wrap; gap: 4px 8px; }
+  .help-head .page-titles h2 { font-size: 17px; }
+  .tab-bar { gap: 4px; }
+  .overlay .tab-btn { min-height: 44px; padding: 2px 4px; font-size: 10.5px; border-radius: 8px; }
+  .help-content .rules { font-size: 10.8px; line-height: 1.4; padding-left: 15px; }
+  .help-content .rules li { margin-bottom: 4px; }
+  .help-content .legend-hint { font-size: 10px; margin-bottom: 4px; }
+  .help-content .metro-legend { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .overlay .legend-item { min-height: 44px; padding: 4px 5px; font-size: 10.5px; gap: 5px; }
+  .legend-dot { width: 18px; height: 18px; font-size: 9px; }
+  .legend-item small { font-size: 8.5px; line-height: 1.15; }
+
+  .card-contracts .modal-head { padding: 6px 10px 2px; }
+  .card-contracts .modal-head h2 { font-size: 16px; }
+  .card-contracts .modal-head .sub { font-size: 10px; margin-top: 1px; }
+  .card-contracts .modal-content { padding: 2px 10px 4px; }
+  .card-contracts .contract-options { gap: 6px; margin: 0; }
+  .card-contracts .contract-card { padding: 5px 6px; gap: 5px; }
+  .card-contracts .contract-body strong { font-size: 11.5px; }
+  .card-contracts .contract-body small { font-size: 9.2px; line-height: 1.2; }
+  .card-contracts .contract-body em { font-size: 9.2px; }
+  .card-contracts .contract-ic { width: 20px; height: 20px; font-size: 11px; }
+  .card-contracts .contract-card kbd { display: none; }
+  .card-contracts .modal-foot { padding: 3px 10px 5px; }
+  .card-contracts .tier-odds { font-size: 8.5px; line-height: 1.25; }
+
+  #upgrade .modal-head { padding: 6px 10px 2px; }
+  #upgrade .modal-head h2 { font-size: 16px; }
+  #upgrade .modal-head .sub { font-size: 10px; margin-top: 1px; }
+  #upgrade .modal-content { padding: 2px 10px 4px; }
+  #upgrade .upgrade-options { gap: 4px; }
+  #upgrade .upgrade-card { padding: 4px 7px; gap: 6px; border-radius: 9px; }
+  #upgrade .upgrade-art { width: 32px; height: 24px; }
+  #upgrade .upgrade-art svg { width: 22px; height: 14px; }
+  #upgrade .upgrade-text strong { font-size: 12px; }
+  #upgrade .upgrade-text small { font-size: 9.5px; line-height: 1.16; }
+  #upgrade .upgrade-bonus { font-size: 8.8px; }
+  #upgrade .modal-foot { padding: 2px 10px 5px; }
+  #upgrade .tier-odds { font-size: 8.5px; line-height: 1.25; }
+
+  .modal-head { padding: 7px 12px 4px; }
+  .modal-head h2 { font-size: 18px; }
+  .modal-content { padding: 2px 12px 5px; }
+  .modal-foot { padding: 5px 12px calc(6px + env(safe-area-inset-bottom, 0px)); }
+  .overlay button.primary,
+  .overlay button.ghost { padding: 7px 12px; font-size: 12.5px; min-height: 44px; }
+  kbd { min-width: 22px; height: 22px; font-size: 10px; }
+
+  #over .modal-head h2 { font-size: 17px; }
+  #over .result { margin: 2px 0 0; padding-bottom: 5px; }
+  #over .result-main strong { font-size: 34px; }
+  #over .result dt { font-size: 9px; }
+  #over .result dd { font-size: 17px; }
+  #over #over-detail { font-size: 10.5px; margin-top: 4px; }
+  #over .over-tier { gap: 4px; margin: 3px 0 0; }
+  #over .over-ach { margin-top: 3px; font-size: 10px; padding: 4px 6px; }
+  #over .modal-foot .actions { gap: 5px; }
+  #over .modal-foot .actions button { padding: 6px 10px; font-size: 12px; }
+
+  .detail-head-wrap { padding: 7px 10px 4px; padding-right: 54px; }
+  .detail-card h2 { font-size: 17px; }
+  .detail-card .detail-sub { font-size: 10.5px; }
+  .detail-content { padding: 2px 10px 4px; }
+  .detail-row { padding: 3px 6px; font-size: 10.8px; line-height: 1.32; }
+  .detail-foot-wrap { padding: 3px 10px 5px; }
+  .detail-foot { display: block; font-size: 9.5px; }
+
+  .reveal-banner { top: calc(3px + var(--safe-top)); bottom: auto; font-size: 11.5px; padding: 4px 10px; }
+}
+
+@media (max-height: 420px) and (max-width: 760px) {
+  .home-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-road { flex: 1 1 40%; }
+  .home-summary { flex: 1 1 60%; }
+}
+
+/* ---------- 响应式：窄竖屏 390×844 / 320×640 ---------- */
+
+@media (max-width: 640px) {
+  .city-content .city-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #cities .page-head { flex-wrap: wrap; }
+  #cities .page-head .home-tally { flex: 0 0 100%; padding-left: 2px; }
+  .home-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-secondary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tab-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+  .help-content .metro-legend { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 420px) {
+  .stats-content .ach-list { grid-template-columns: 1fr; }
+  .home-titles h1 { font-size: 28px; }
+  .home-logo { width: 46px; height: 46px; }
+  .home-tagline { font-size: 12px; }
+  .home-stat b { font-size: 13.5px; }
+  .overlay .menu-btn b { font-size: 12px; }
+  .overlay .menu-btn small { font-size: 9.5px; }
+  .contract-options { grid-template-columns: 1fr; }
+}
 </style>
 </head>
 <body>
@@ -2271,159 +3128,307 @@ button.ghost:hover {
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <div id="reveal-banner" class="reveal-banner" hidden aria-live="polite"><span id="reveal-icon" class="reveal-icon">★</span><span id="reveal-text" class="reveal-text"></span></div>
 
-  <!-- 城市选择（首页） -->
-  <section id="home" class="modal home-modal">
-    <div class="card card-wide card-home">
-      <p class="eyebrow">模拟地铁 1.5.0 · 等阶抽卡版 · 横屏极简调度</p>
-      <div class="home-head">
-        <h2>选择要运营的城市</h2>
+  <!-- 主菜单（真正的游戏首页）：标题/Logo + 定位 + 主按钮 + 次要入口 + 最佳摘要，一屏固定 -->
+  <section id="home" class="overlay screen home-screen" aria-labelledby="home-title">
+    <div class="card card-home sheet">
+      <div class="page-head home-head">
+        <div class="home-brand">
+          <span class="home-logo" aria-hidden="true">
+            <svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#f2efe6"/><path d="M8 46 L26 16 L40 38 L56 20" fill="none" stroke="#e2402f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="46" r="6" fill="#fbfaf5" stroke="#20242a" stroke-width="4"/><circle cx="26" cy="16" r="5" fill="#fbfaf5" stroke="#20242a" stroke-width="3.4"/><circle cx="56" cy="20" r="6" fill="#fbfaf5" stroke="#20242a" stroke-width="4"/></svg>
+          </span>
+          <div class="home-titles">
+            <p class="eyebrow">MINI METRO · 1.6.0</p>
+            <h1 id="home-title">模拟地铁</h1>
+            <p class="home-tagline">连起线路，把同形状的乘客送到目的地</p>
+          </div>
+        </div>
         <p class="home-tally">累计送达 <b id="home-total">0</b> 位 · 最佳 <b id="home-weeks">0</b> 周</p>
       </div>
-      <p class="home-road">从单城地铁出发，未来将接入轻轨、轮渡、火车与飞机，成为多式联运的模拟城市。</p>
-      <div id="city-list" class="city-list"></div>
-      <div class="actions home-actions">
-        <button id="btn-daily-home" class="primary" type="button">每日挑战 <kbd>D</kbd></button>
-        <button id="btn-stats" class="ghost" type="button">统计与成就</button>
-        <button id="btn-help-home" class="ghost" type="button">玩法图鉴</button>
+      <div class="page-content home-content">
+        <p class="home-road">从单城地铁出发，未来将接入轻轨、轮渡、火车与飞机，成为多式联运的模拟城市。</p>
+        <div class="home-summary">
+          <span class="home-stat"><i>最佳城市</i><b id="home-best-city">平原环流 · 0</b></span>
+          <span class="home-stat"><i>已解锁城市</i><b id="home-unlocked">1/4</b></span>
+          <span class="home-stat"><i>运营局数</i><b id="home-games">0</b></span>
+          <span class="home-stat"><i>每日连续</i><b id="home-streak">0 天</b></span>
+        </div>
+      </div>
+      <div class="page-foot home-foot">
+        <button id="btn-home-start" class="primary home-start" type="button">▶ 开始运营 <span>选择城市</span></button>
+        <div class="home-actions home-secondary">
+          <button id="btn-daily-home" class="menu-btn" type="button"><b>每日挑战</b><small>固定种子 · 今日变体</small></button>
+          <button id="btn-help-home" class="menu-btn" type="button"><b>玩法图鉴</b><small>规则 · 乘客 · 车站</small></button>
+          <button id="btn-stats" class="menu-btn" type="button"><b>统计与成就</b><small>纪录 · 17 枚徽章</small></button>
+          <button id="btn-settings-home" class="menu-btn" type="button"><b>设置</b><small>音效 · 引导 · 快捷键</small></button>
+        </div>
       </div>
     </div>
   </section>
 
-  <section id="daily" class="modal" hidden aria-labelledby="daily-title">
-    <div class="card card-daily">
-      <p class="eyebrow">每日挑战 · 固定日期种子 · 1.5.0</p>
-      <h2 id="daily-title">今日挑战</h2>
-      <p id="daily-desc" class="sub"></p>
-      <p class="daily-goal">今日客流目标：送达 <b id="daily-goal">100</b> 位</p>
-      <p class="daily-meta">连续 <b id="daily-streak">0</b> 天 · 种子 <b id="daily-seed">0</b> · 固定城市与变体，每日 0 点刷新</p>
-      <div id="daily-history" class="daily-history"></div>
-      <div class="actions">
+  <!-- 城市选择（全屏子页） -->
+  <section id="cities" class="overlay screen" hidden aria-labelledby="cities-title">
+    <div class="card card-wide card-cities sheet">
+      <div class="page-head">
+        <button id="btn-cities-back" class="back-btn" type="button" aria-label="返回主菜单">‹ 返回</button>
+        <div class="page-titles">
+          <p class="eyebrow">开始运营 · 选择城市</p>
+          <h2 id="cities-title">今天运营哪座城市？</h2>
+        </div>
+        <p class="home-tally">累计送达 <b id="cities-total">0</b> 位 · 最佳 <b id="cities-weeks">0</b> 周</p>
+      </div>
+      <div class="page-content city-content">
+        <div id="city-list" class="city-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 每日挑战（全屏子页） -->
+  <section id="daily" class="overlay screen" hidden aria-labelledby="daily-title">
+    <div class="card card-daily sheet">
+      <div class="page-head">
+        <button id="btn-daily-close" class="back-btn" type="button" aria-label="返回">‹ 返回</button>
+        <div class="page-titles">
+          <p class="eyebrow">每日挑战 · 固定日期种子 · 1.5.0+</p>
+          <h2 id="daily-title">今日挑战</h2>
+        </div>
+      </div>
+      <div class="page-content daily-content">
+        <p id="daily-desc" class="sub"></p>
+        <div class="daily-top">
+          <p class="daily-goal">今日客流目标：送达 <b id="daily-goal">100</b> 位</p>
+          <p class="daily-meta">连续 <b id="daily-streak">0</b> 天 · 种子 <b id="daily-seed">0</b> · 每日 0 点刷新</p>
+        </div>
+        <div id="daily-history" class="daily-history"></div>
+        <div class="pager" id="daily-pager" aria-label="每日历史分页">
+          <button id="daily-prev" class="pager-btn" type="button" aria-label="上一页">‹</button>
+          <span id="daily-page" class="pager-label">1/1</span>
+          <button id="daily-next" class="pager-btn" type="button" aria-label="下一页">›</button>
+        </div>
+      </div>
+      <div class="page-foot">
         <button id="btn-daily-start" class="primary" type="button">开始今日挑战 <kbd>D</kbd></button>
-        <button id="btn-daily-close" class="ghost" type="button">返回</button>
       </div>
     </div>
   </section>
 
-  <section id="stats" class="modal" hidden aria-labelledby="stats-title">
-    <div class="card card-wide card-stats">
-      <p class="eyebrow">运营档案</p>
-      <h2 id="stats-title">统计与成就</h2>
-      <div id="stats-summary" class="stats-grid"></div>
-      <div id="stats-cities" class="stats-cities"></div>
-      <p class="ach-head">成就 <b id="ach-count">0/17</b></p>
-      <div id="achievement-list" class="ach-list"></div>
-      <div class="actions">
-        <button id="btn-stats-close" class="primary" type="button">关闭</button>
-      </div>
-    </div>
-  </section>
-
-  <section id="contracts" class="modal contract-modal" hidden aria-labelledby="contracts-title">
-    <div class="card card-wide card-contracts">
-      <p class="eyebrow">本周运营合同 · 三选一</p>
-      <h2 id="contracts-title">第 1 周 · 选择运营合同</h2>
-      <p id="contracts-sub" class="sub">合同带等阶（白/绿/蓝/紫/金/红/彩），等阶越高目标越高、奖励越强；每逢新一周重新三选一。</p>
-      <div id="contract-options" class="contract-options"></div>
-      <p id="contract-odds" class="tier-odds"></p>
-      <p class="contract-hint">点击合同或按 1 / 2 / 3 选择 · 长按卡片看等阶概率与完整效果 · 进度显示在左上角「合同」栏</p>
-    </div>
-  </section>
-
-  <section id="upgrade" class="modal" hidden aria-labelledby="upgrade-title">
-    <div class="card">
-      <p class="eyebrow">每周升级 · 等阶三选一</p>
-      <h2 id="upgrade-title">第 2 周</h2>
-      <p id="upgrade-sub" class="sub"></p>
-      <div id="upgrade-options" class="upgrade-options"></div>
-      <p id="upgrade-odds" class="tier-odds"></p>
-    </div>
-  </section>
-
-  <section id="help" class="modal" hidden aria-labelledby="help-title">
-    <div class="card">
-      <p class="eyebrow">玩法图鉴</p>
-      <h2 id="help-title">怎么玩模拟地铁</h2>
-      <ul class="rules">
-        <li><b>连线</b>：从任意车站拖到另一座车站即新建彩色线路（初始 3 条，每周升级可加）。</li>
-        <li><b>改线</b>：拖线路<b>端点</b>到新车站＝延伸（拖拽中端点站保留可见，候选线路为 A-B-C）；拖到空白处松手＝取下端点（两站线拆完即删除）；把端点拖到线路另一端＝<b>闭合为环线</b>（列车单向循环，再拖出来即断开）。</li>
-        <li><b>插入中间站</b>：按住线路<b>中间的一段线</b>拖到某座未在该线上的车站 C＝把 C 插入两端之间（A-B → A-C-B）；按住线路上的<b>中间站</b>拖到新站＝把新站加在该站旁边。</li>
-        <li><b>撤销</b>：右上角 ↶ 或键盘 <b>Z</b> 撤销上一步改线，误删线路也能恢复。</li>
-        <li><b>乘客与目的</b>：每位乘客头顶的目的形状＝要去的目的站；新乘客出发时车站在上方弹出<b>目的形状/意图气泡</b>，候车队列按目的形状分组排列，形状越大越优先拥挤预警。只在“线路经过目的形状”的列车上车，到同形状站下车。</li>
-        <li><b>乘客类型</b>：<b style="color:#262b32">通勤客</b>（深色，耐心 34s，+1）；<b style="color:#1f74c8">游客</b>（蓝色带白点，耐心 52s，常去景点/商业，+1）；<b style="color:#d9531e">赶时间客</b>（橙红带闪电，耐心 20s，焦躁会加速拥挤，送达 +2）；<b style="color:#6b4bb8">大件客</b>（紫色大形状+行李方块，耐心 30s，上车占 2 个载客位，+1）。等待超过耐心的乘客出现红色虚线圈并加速拥挤累积（每人 +10%，上限 +120%）。</li>
-        <li><b>车站类型</b>：站体左下角徽标——<b>住宅站</b>（屋顶，发车 ×1.10，吸引 ×0.82）；<b>商业站</b>（店铺，发车 ×0.95，吸引 ×1.38）；<b>景点站</b>（星芒，发车 ×0.88，吸引 ×1.55，游客多去）；<b>枢纽站</b>（双箭头，两线以上经停发车 +15%，吸引 ×1.15）。</li>
-        <li><b>桥梁/桥隧</b>：跨河、穿山（旧城山体）或横跨港湾（河港水域）的线段各占用 1 次额度，取下端点自动退还；HUD 实时显示已用/总量，不足时连线预览变红并提示。</li>
-        <li><b>通用等阶</b>：白 &lt; 绿 &lt; 蓝 &lt; 紫 &lt; 金 &lt; 红 &lt; 彩，贯穿合同、升级、乘客个体与每周宝箱。基准概率 白 50% / 绿 28% / 蓝 14% / 紫 5.5% / 金 2% / 红 0.4% / 彩 0.1%，随周数与幸运提升并实时显示在面板；金/红/彩出现有揭示横幅、粒子与专属音效，彩阶使用渐变描边。</li>
-        <li><b>每周升级</b>（三选一，带等阶）：新线路 / 新车头 / 车厢 / 桥梁 / 站台扩容 / 列车提速 / <b>换乘枢纽</b> / <b>快车</b>。白阶为基础效果；绿/蓝小幅加成；<b>紫+ 主效果强化并附带额外加成</b>（分数、桥隧、候车上限、提速，彩阶额外加开列车）。</li>
-        <li><b>三座城市</b>：<b>平原环流</b>（草甸点阵、缓弯河，环线速度 +10%，初始 3 桥隧）；<b>河港</b>（蓝调海浪纹、斜穿大河+内陆港湾、桥隧 2/6，拥有 1 条<b>轮渡航线</b>：按 ⛴ 轮渡按钮后跨水域连线，不占桥隧、载客 8 人、速度 ×0.85，累计送达 150 解锁）；<b>旧城山城</b>（砖石纹理、S 河+两座山体，穿山与跨河耗隧道 3/8，站距 0.8×、稀有站 14 秒登场，累计送达 450 或解锁「六周奇迹」）。<b>群岛</b>（海面三岛、车站分布各岛，只有跨岛连线才耗桥隧 2/4，可开 1 条跨岛轮渡，累计送达 800 解锁）。</li>
-        <li><b>每周运营合同</b>（三选一，持续本周，带等阶）：<b>赶时间专线</b> / <b>平安运营</b>（第 1 周必含白阶平安，撑到周末下周桥隧 +1）/ <b>环线循环</b> / <b>游客服务</b>；等阶越高目标越高、奖励越强（绿/蓝奖金 ×1.3/×1.7，紫/金/红额外送桥隧）。彩阶为独有<b>奇迹庆典</b>：送达 24 位乘客 → 奖金 +120 分、下周桥隧 +2、全员提速 +10%。左上角「合同」栏实时显示进度，完成有飘字、粒子与音效。</li>
-        <li><b>乘客个体等阶与每周宝箱</b>：每位乘客生成时额外抽个体等阶——绿常客耐心 ×1.2、蓝熟客 +1 分、紫贵宾 +1 分且连送 +1、金阶贵宾 +3 分且连送 +1、红阶要客 +5 分且连送 +2、彩阶之星 +8 分且连送 +3、合同进度 ×2；紫+ 为稀有乘客，图中带等阶色环并在乘车详情/车站详情/结算显示。每周结束开启结算宝箱，按等阶掉落 +3～+70 分与幸运（提升后续等阶概率）。</li>
-        <li><b>连送 Combo / 狂热</b>：3.2 秒内连续送达不断档即可累积连送；每 10 连触发庆祝反馈，20 连（及 40/60…）触发 4.5 秒「狂热」全体提速 ×1.22，达到 30 连额外 +10 分，断档即清零。</li>
-        <li><b>今日客流目标</b>：每座城市与每日变体都有不同送达目标（平原 120 / 河港 100 / 旧城 90；每日变体 ±5～15），进度显示在分数旁，达成后提示并计入结算。</li>
-        <li><b>每日挑战</b>：每天固定日期种子、城市与变体（标准 / 通勤高峰 / 桥隧吃紧 / 稀有站潮 / 小站台 / 快车日），本地保存最近 7 天成绩与连续天数。</li>
-        <li><b>失败</b>：车站候车超过上限（默认 6 人；站台与换乘枢纽可提高）会累积醒目红圈，走满即瘫痪。</li>
-        <li><b>路线图</b>：1.5 已落地通用 7 级等阶（覆盖合同、每周升级、乘客个体与每周宝箱）和四城/合同/连送/每日/17 成就；后续规划轻轨、火车、飞机，逐步从单城地铁发展为多式联运的模拟城市。</li>
-      </ul>
-      <p class="legend-hint">长按 / 点击下方图例或游戏中的车站、乘客、轨道、HUD 图标可查看详情（电脑端也可右键 / 悬停）。</p>
-      <div id="metro-legend" class="metro-legend" aria-label="乘客与车站图例（长按或点击查看详情）"></div>
-      <div class="actions"><button id="btn-help-close" class="primary" type="button">知道了</button></div>
-    </div>
-  </section>
-
-  <section id="paused" class="modal" hidden aria-labelledby="paused-title">
-    <div class="card card-small">
-      <p class="eyebrow">暂停</p>
-      <h2 id="paused-title">列车临时停靠</h2>
-      <p class="sub">线路和乘客都停在原地，等你回来。可按 T 切换 1× / 2× 速度。</p>
-      <div class="actions">
-        <button id="btn-resume" class="primary" type="button">继续运营 <kbd>P</kbd></button>
-        <button id="btn-pause-help" class="ghost" type="button">玩法图鉴</button>
-        <button id="btn-pause-cities" class="ghost" type="button">切换城市</button>
-        <button id="btn-restart-2" class="ghost" type="button">重新开始 <kbd>R</kbd></button>
-      </div>
-    </div>
-  </section>
-
-  <section id="over" class="modal" hidden aria-labelledby="over-title">
-    <div class="card card-small">
-      <p class="eyebrow" id="over-eyebrow">线路瘫痪</p>
-      <h2 id="over-title">有车站挤爆了</h2>
-      <div class="result">
-        <div class="result-main">
-          <span>送达乘客</span>
-          <strong id="over-score">0</strong>
-          <em id="over-newbest" hidden>新纪录</em>
+  <!-- 统计与成就（全屏子页） -->
+  <section id="stats" class="overlay screen" hidden aria-labelledby="stats-title">
+    <div class="card card-wide card-stats sheet">
+      <div class="page-head">
+        <button id="btn-stats-back" class="back-btn" type="button" aria-label="返回主菜单">‹ 返回</button>
+        <div class="page-titles">
+          <p class="eyebrow">运营档案</p>
+          <h2 id="stats-title">统计与成就</h2>
         </div>
-        <dl>
-          <div><dt>本周送达</dt><dd id="over-week">0</dd></div>
-          <div><dt>本城最佳</dt><dd id="over-best">0</dd></div>
-        </dl>
       </div>
-      <p id="over-detail" class="sub"></p>
-      <div id="over-tier" class="over-tier" hidden></div>
-      <div id="over-ach" class="over-ach" hidden></div>
-      <div class="actions">
-        <button id="btn-retry" class="primary" type="button">再开一张图 <kbd>Enter</kbd></button>
-        <button id="btn-daily" class="ghost" type="button">每日挑战</button>
-        <button id="btn-over-home" class="ghost" type="button">返回城市</button>
+      <div class="page-content stats-content">
+        <div id="stats-summary" class="stats-grid"></div>
+        <div id="stats-cities" class="stats-cities"></div>
+        <p class="ach-head">成就 <b id="ach-count">0/17</b></p>
+        <div id="achievement-list" class="ach-list"></div>
+      </div>
+      <div class="page-foot">
+        <button id="btn-stats-close" class="primary" type="button">返回主菜单</button>
       </div>
     </div>
   </section>
 
-  <!-- 统一详情卡（1.3.1）：长按 / 右键 / 悬停 / 点击图例 -->
-  <section id="detail" class="modal detail-modal" hidden aria-labelledby="detail-title">
-    <div class="card detail-card" role="dialog" aria-modal="false">
+  <!-- 设置（全屏子页） -->
+  <section id="settings" class="overlay screen" hidden aria-labelledby="settings-title">
+    <div class="card card-settings sheet">
+      <div class="page-head">
+        <button id="btn-settings-back" class="back-btn" type="button" aria-label="返回主菜单">‹ 返回</button>
+        <div class="page-titles">
+          <p class="eyebrow">游戏设置</p>
+          <h2 id="settings-title">设置</h2>
+        </div>
+      </div>
+      <div class="page-content settings-content">
+        <div class="settings-list">
+          <button id="set-sound" class="setting-row" type="button"><span><b>音效</b><small>WebAudio 实时合成，无外部音频文件</small></span><em id="set-sound-state">开</em></button>
+          <button id="set-replay-help" class="setting-row" type="button"><span><b>新手图鉴引导</b><small>下次开局重新弹出玩法图鉴</small></span><em>重置</em></button>
+          <div class="setting-row static"><span><b>键盘快捷键</b><small>P 暂停 · T 变速 · Z 撤销 · F 轮渡 · 1/2/3 选卡 · D 每日 · Esc 返回</small></span></div>
+          <div class="setting-row static"><span><b>存档说明</b><small>最佳纪录、成就与每日历史保存在本机浏览器，不联网上传</small></span></div>
+        </div>
+      </div>
+      <div class="page-foot">
+        <button id="btn-settings-close" class="primary" type="button">返回主菜单</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 每周运营合同（居中弹窗，头尾固定） -->
+  <section id="contracts" class="overlay modal contract-modal" hidden aria-labelledby="contracts-title">
+    <div class="card card-wide card-contracts modal-card">
+      <div class="modal-head">
+        <p class="eyebrow">本周运营合同 · 三选一</p>
+        <h2 id="contracts-title">第 1 周 · 选择运营合同</h2>
+        <p id="contracts-sub" class="sub">合同带等阶（白/绿/蓝/紫/金/红/彩），等阶越高目标越高、奖励越强；每逢新一周重新三选一。</p>
+      </div>
+      <div class="modal-content">
+        <div id="contract-options" class="contract-options"></div>
+      </div>
+      <div class="modal-foot">
+        <p id="contract-odds" class="tier-odds"></p>
+        <p class="contract-hint">点击合同或按 1 / 2 / 3 选择 · 长按卡片看等阶概率与完整效果 · 进度显示在左上角「合同」栏</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 每周升级三选一（居中弹窗，头尾固定） -->
+  <section id="upgrade" class="overlay modal" hidden aria-labelledby="upgrade-title">
+    <div class="card modal-card">
+      <div class="modal-head">
+        <p class="eyebrow">每周升级 · 等阶三选一</p>
+        <h2 id="upgrade-title">第 2 周</h2>
+        <p id="upgrade-sub" class="sub"></p>
+      </div>
+      <div class="modal-content">
+        <div id="upgrade-options" class="upgrade-options"></div>
+      </div>
+      <div class="modal-foot">
+        <p id="upgrade-odds" class="tier-odds"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 玩法图鉴（全屏子页：固定标题栏/标签栏/底部按钮 + 可滚动内容区） -->
+  <section id="help" class="overlay screen" hidden aria-labelledby="help-title">
+    <div class="card card-help sheet">
+      <div class="page-head help-head">
+        <button id="btn-help-back" class="back-btn" type="button" aria-label="关闭图鉴">‹ 返回</button>
+        <div class="page-titles">
+          <p class="eyebrow">玩法图鉴</p>
+          <h2 id="help-title">怎么玩模拟地铁</h2>
+        </div>
+        <div id="help-tabs" class="tab-bar" role="tablist" aria-label="图鉴目录">
+          <button class="tab-btn active" type="button" data-help-tab="basics" role="tab" aria-selected="true">操作</button>
+          <button class="tab-btn" type="button" data-help-tab="rules" role="tab" aria-selected="false">目标</button>
+          <button class="tab-btn" type="button" data-help-tab="people" role="tab" aria-selected="false">乘客</button>
+          <button class="tab-btn" type="button" data-help-tab="cities" role="tab" aria-selected="false">城市</button>
+          <button class="tab-btn" type="button" data-help-tab="meta" role="tab" aria-selected="false">合同</button>
+          <button class="tab-btn" type="button" data-help-tab="tiers" role="tab" aria-selected="false">等阶</button>
+          <button class="tab-btn" type="button" data-help-tab="legend" role="tab" aria-selected="false">图例</button>
+        </div>
+      </div>
+      <div class="page-content help-content" id="help-content">
+        <ul class="rules help-page" data-help-page="basics">
+          <li><b>连线</b>：从任意车站拖到另一座车站即新建彩色线路（初始 3 条，每周升级可加）。</li>
+          <li><b>改线</b>：拖线路<b>端点</b>到新车站＝延伸（拖拽中端点站保留可见，候选线路为 A-B-C）；拖到空白处松手＝取下端点（两站线拆完即删除）；把端点拖到线路另一端＝<b>闭合为环线</b>（列车单向循环，再拖出来即断开）。</li>
+          <li><b>插入中间站</b>：按住线路<b>中间的一段线</b>拖到某座未在该线上的车站 C＝把 C 插入两端之间（A-B → A-C-B）；按住线路上的<b>中间站</b>拖到新站＝把新站加在该站旁边。</li>
+          <li><b>撤销</b>：右上角 ↶ 或键盘 <b>Z</b> 撤销上一步改线，误删线路也能恢复。</li>
+        </ul>
+        <ul class="rules help-page" data-help-page="rules" hidden>
+          <li><b>今日客流目标</b>：每座城市与每日变体都有不同送达目标（平原 120 / 河港 100 / 旧城 90；每日变体 ±5～15），进度显示在分数旁，达成后提示并计入结算。</li>
+          <li><b>每日挑战</b>：每天固定日期种子、城市与变体（标准 / 通勤高峰 / 桥隧吃紧 / 稀有站潮 / 小站台 / 快车日），本地保存最近 7 天成绩与连续天数。</li>
+          <li><b>失败</b>：车站候车超过上限（默认 6 人；站台与换乘枢纽可提高）会累积醒目红圈，走满即瘫痪。</li>
+          <li><b>路线图</b>：1.5 已落地通用 7 级等阶（覆盖合同、每周升级、乘客个体与每周宝箱）和四城/合同/连送/每日/17 成就；后续规划轻轨、火车、飞机，逐步从单城地铁发展为多式联运的模拟城市。</li>
+        </ul>
+        <ul class="rules help-page" data-help-page="people" hidden>
+          <li><b>乘客与目的</b>：每位乘客头顶的目的形状＝要去的目的站；新乘客出发时车站在上方弹出<b>目的形状/意图气泡</b>，候车队列按目的形状分组排列，形状越大越优先拥挤预警。只在“线路经过目的形状”的列车上车，到同形状站下车。</li>
+          <li><b>乘客类型</b>：<b style="color:#262b32">通勤客</b>（深色，耐心 34s，+1）；<b style="color:#1f74c8">游客</b>（蓝色带白点，耐心 52s，常去景点/商业，+1）；<b style="color:#d9531e">赶时间客</b>（橙红带闪电，耐心 20s，焦躁会加速拥挤，送达 +2）；<b style="color:#6b4bb8">大件客</b>（紫色大形状+行李方块，耐心 30s，上车占 2 个载客位，+1）。等待超过耐心的乘客出现红色虚线圈并加速拥挤累积（每人 +10%，上限 +120%）。</li>
+          <li><b>车站类型</b>：站体左下角徽标——<b>住宅站</b>（屋顶，发车 ×1.10，吸引 ×0.82）；<b>商业站</b>（店铺，发车 ×0.95，吸引 ×1.38）；<b>景点站</b>（星芒，发车 ×0.88，吸引 ×1.55，游客多去）；<b>枢纽站</b>（双箭头，两线以上经停发车 +15%，吸引 ×1.15）。</li>
+          <li><b>桥梁/桥隧</b>：跨河、穿山（旧城山体）或横跨港湾（河港水域）的线段各占用 1 次额度，取下端点自动退还；HUD 实时显示已用/总量，不足时连线预览变红并提示。</li>
+        </ul>
+        <ul class="rules help-page" data-help-page="cities" hidden>
+          <li><b>四座城市</b>：<b>平原环流</b>（草甸点阵、缓弯河，环线速度 +10%，初始 3 桥隧）；<b>河港</b>（蓝调海浪纹、斜穿大河+内陆港湾、桥隧 2/6，拥有 1 条<b>轮渡航线</b>：按 ⛴ 轮渡按钮后跨水域连线，不占桥隧、载客 8 人、速度 ×0.85，累计送达 150 解锁）；<b>旧城山城</b>（砖石纹理、S 河+两座山体，穿山与跨河耗隧道 3/8，站距 0.8×、稀有站 14 秒登场，累计送达 450 或解锁「六周奇迹」）；<b>群岛</b>（海面三岛、车站分布各岛，只有跨岛连线才耗桥隧 2/4，可开 1 条跨岛轮渡，累计送达 800 解锁）。</li>
+          <li><b>多式联运路线图</b>：轻轨（山城高架短站距）、火车（城际大运量长站距）、飞机（越障跨城）为 1.5+ 与后期规划，模型已预留交通方式字段；当前已启用地铁与轮渡。</li>
+        </ul>
+        <ul class="rules help-page" data-help-page="meta" hidden>
+          <li><b>每周升级</b>（三选一，带等阶）：新线路 / 新车头 / 车厢 / 桥梁 / 站台扩容 / 列车提速 / <b>换乘枢纽</b> / <b>快车</b>。白阶为基础效果；绿/蓝小幅加成；<b>紫+ 主效果强化并附带额外加成</b>（分数、桥隧、候车上限、提速，彩阶额外加开列车）。</li>
+          <li><b>每周运营合同</b>（三选一，持续本周，带等阶）：<b>赶时间专线</b> / <b>平安运营</b>（第 1 周必含白阶平安，撑到周末下周桥隧 +1）/ <b>环线循环</b> / <b>游客服务</b>；等阶越高目标越高、奖励越强（绿/蓝奖金 ×1.3/×1.7，紫/金/红额外送桥隧）。彩阶为独有<b>奇迹庆典</b>：送达 24 位乘客 → 奖金 +120 分、下周桥隧 +2、全员提速 +10%。左上角「合同」栏实时显示进度，完成有飘字、粒子与音效。</li>
+          <li><b>连送 Combo / 狂热</b>：3.2 秒内连续送达不断档即可累积连送；每 10 连触发庆祝反馈，20 连（及 40/60…）触发 4.5 秒「狂热」全体提速 ×1.22，达到 30 连额外 +10 分，断档即清零。</li>
+        </ul>
+        <ul class="rules help-page" data-help-page="tiers" hidden>
+          <li><b>通用等阶</b>：白 &lt; 绿 &lt; 蓝 &lt; 紫 &lt; 金 &lt; 红 &lt; 彩，贯穿合同、升级、乘客个体与每周宝箱。基准概率 白 50% / 绿 28% / 蓝 14% / 紫 5.5% / 金 2% / 红 0.4% / 彩 0.1%，随周数与幸运提升并实时显示在面板；金/红/彩出现有揭示横幅、粒子与专属音效，彩阶使用渐变描边。</li>
+          <li><b>乘客个体等阶与每周宝箱</b>：每位乘客生成时额外抽个体等阶——绿常客耐心 ×1.2、蓝熟客 +1 分、紫贵宾 +1 分且连送 +1、金阶贵宾 +3 分且连送 +1、红阶要客 +5 分且连送 +2、彩阶之星 +8 分且连送 +3、合同进度 ×2；紫+ 为稀有乘客，图中带等阶色环并在乘车详情/车站详情/结算显示。每周结束开启结算宝箱，按等阶掉落 +3～+70 分与幸运（提升后续等阶概率）。</li>
+        </ul>
+        <div class="help-page" data-help-page="legend" hidden>
+          <p class="legend-hint">长按 / 点击下方图例或游戏中的车站、乘客、轨道、HUD 图标可查看详情（电脑端也可右键 / 悬停）。</p>
+          <div id="metro-legend" class="metro-legend" aria-label="乘客与车站图例（长按或点击查看详情）"></div>
+        </div>
+      </div>
+      <div class="page-foot">
+        <button id="btn-help-close" class="primary" type="button">知道了</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 暂停弹窗 -->
+  <section id="paused" class="overlay modal" hidden aria-labelledby="paused-title">
+    <div class="card card-small modal-card">
+      <div class="modal-head">
+        <p class="eyebrow">暂停</p>
+        <h2 id="paused-title">列车临时停靠</h2>
+      </div>
+      <div class="modal-content">
+        <p class="sub">线路和乘客都停在原地，等你回来。可按 T 切换 1× / 2× 速度。</p>
+      </div>
+      <div class="modal-foot">
+        <div class="actions">
+          <button id="btn-resume" class="primary" type="button">继续运营 <kbd>P</kbd></button>
+          <button id="btn-pause-help" class="ghost" type="button">玩法图鉴</button>
+          <button id="btn-pause-cities" class="ghost" type="button">返回主菜单</button>
+          <button id="btn-restart-2" class="ghost" type="button">重新开始 <kbd>R</kbd></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 结算弹窗 -->
+  <section id="over" class="overlay modal" hidden aria-labelledby="over-title">
+    <div class="card card-small modal-card card-over">
+      <div class="modal-head">
+        <p class="eyebrow" id="over-eyebrow">线路瘫痪</p>
+        <h2 id="over-title">有车站挤爆了</h2>
+      </div>
+      <div class="modal-content over-content">
+        <div class="result">
+          <div class="result-main">
+            <span>送达乘客</span>
+            <strong id="over-score">0</strong>
+            <em id="over-newbest" hidden>新纪录</em>
+          </div>
+          <dl>
+            <div><dt>本周送达</dt><dd id="over-week">0</dd></div>
+            <div><dt>本城最佳</dt><dd id="over-best">0</dd></div>
+          </dl>
+        </div>
+        <p id="over-detail" class="sub"></p>
+        <div id="over-tier" class="over-tier" hidden></div>
+        <div id="over-ach" class="over-ach" hidden></div>
+      </div>
+      <div class="modal-foot">
+        <div class="actions">
+          <button id="btn-retry" class="primary" type="button">再开一张图 <kbd>Enter</kbd></button>
+          <button id="btn-daily" class="ghost" type="button">每日挑战</button>
+          <button id="btn-over-home" class="ghost" type="button">返回主菜单</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 统一详情卡（1.3.1）：长按 / 右键 / 悬停 / 点击图例；头部关闭固定，仅中部内容可滚动 -->
+  <section id="detail" class="overlay modal detail-modal" hidden aria-labelledby="detail-title">
+    <div class="card detail-card modal-card" role="dialog" aria-modal="false">
       <button id="detail-close" class="detail-close" type="button" aria-label="关闭详情">×</button>
-      <p class="eyebrow" id="detail-eyebrow">详情</p>
-      <div class="detail-head">
-        <span id="detail-icon" class="detail-icon" aria-hidden="true"></span>
-        <div class="detail-headings">
-          <h2 id="detail-title"></h2>
-          <p id="detail-sub" class="detail-sub"></p>
+      <div class="modal-head detail-head-wrap">
+        <p class="eyebrow" id="detail-eyebrow">详情</p>
+        <div class="detail-head">
+          <span id="detail-icon" class="detail-icon" aria-hidden="true"></span>
+          <div class="detail-headings">
+            <h2 id="detail-title"></h2>
+            <p id="detail-sub" class="detail-sub"></p>
+          </div>
         </div>
       </div>
-      <div id="detail-rows" class="detail-rows"></div>
-      <div id="detail-links" class="detail-links"></div>
-      <p class="detail-foot">点空白 / × / Esc 关闭</p>
+      <div class="modal-content detail-content">
+        <div id="detail-rows" class="detail-rows"></div>
+        <div id="detail-links" class="detail-links"></div>
+      </div>
+      <div class="modal-foot detail-foot-wrap">
+        <p class="detail-foot">点空白 / × / Esc 关闭</p>
+      </div>
     </div>
   </section>
 </main>
@@ -5887,6 +6892,32 @@ function upgradeDetail(g, opt) {
   };
 }
 
+// 1.6.0 UI 分页纯数据工具（供每日历史等长列表使用，可独立测试）
+const UI_PAGE_SIZES = {
+  dailyHistory: 4,
+};
+
+function paginateList(items, page = 1, pageSize = 6) {
+  const list = Array.isArray(items) ? items : [];
+  const size = Math.max(1, Math.floor(Number(pageSize) || 1));
+  const pages = Math.max(1, Math.ceil(list.length / size));
+  const raw = Math.floor(Number(page) || 1);
+  const current = Math.min(pages, Math.max(1, raw));
+  const start = (current - 1) * size;
+  const pageItems = list.slice(start, start + size);
+  return {
+    items: pageItems,
+    page: current,
+    pages,
+    pageSize: size,
+    total: list.length,
+    start,
+    end: start + pageItems.length,
+    hasPrev: current > 1,
+    hasNext: current < pages,
+  };
+}
+
 // ---------- src/art.js ----------
 // 模拟地铁 · 极简几何绘制（1.3.0 三城主题）
 // 所有坐标都是世界坐标（0..g.W, 0..g.H），由 main.js 负责 DPR 与缩放变换。
@@ -7272,10 +8303,26 @@ const ui = {
   home: el('home'),
   homeTotal: el('home-total'),
   homeWeeks: el('home-weeks'),
+  homeBestCity: el('home-best-city'),
+  homeUnlocked: el('home-unlocked'),
+  homeGames: el('home-games'),
+  homeStreak: el('home-streak'),
+  btnHomeStart: el('btn-home-start'),
+  cities: el('cities'),
+  citiesTotal: el('cities-total'),
+  citiesWeeks: el('cities-weeks'),
   cityList: el('city-list'),
+  btnCitiesBack: el('btn-cities-back'),
   btnDailyHome: el('btn-daily-home'),
   btnStats: el('btn-stats'),
   btnHelpHome: el('btn-help-home'),
+  btnSettingsHome: el('btn-settings-home'),
+  settings: el('settings'),
+  btnSettingsBack: el('btn-settings-back'),
+  btnSettingsClose: el('btn-settings-close'),
+  setSound: el('set-sound'),
+  setSoundState: el('set-sound-state'),
+  setReplayHelp: el('set-replay-help'),
   daily: el('daily'),
   dailyTitle: el('daily-title'),
   dailyDesc: el('daily-desc'),
@@ -7283,6 +8330,9 @@ const ui = {
   dailyStreak: el('daily-streak'),
   dailySeed: el('daily-seed'),
   dailyHistory: el('daily-history'),
+  dailyPrev: el('daily-prev'),
+  dailyNext: el('daily-next'),
+  dailyPage: el('daily-page'),
   btnDailyStart: el('btn-daily-start'),
   btnDailyClose: el('btn-daily-close'),
   stats: el('stats'),
@@ -7291,6 +8341,10 @@ const ui = {
   achCount: el('ach-count'),
   achievementList: el('achievement-list'),
   btnStatsClose: el('btn-stats-close'),
+  btnStatsBack: el('btn-stats-back'),
+  btnHelpBack: el('btn-help-back'),
+  helpContent: el('help-content'),
+  helpTabs: el('help-tabs'),
   detail: el('detail'),
   detailEyebrow: el('detail-eyebrow'),
   detailIcon: el('detail-icon'),
@@ -7310,6 +8364,44 @@ const ui = {
   contractsTitle: el('contracts-title'),
   contractOptions: el('contract-options'),
 };
+
+// ---------- 1.6.0 切屏/弹窗过渡（160ms 淡入滑动，保持离场动画后再 hidden） ----------
+const OVERLAY_MS = 160;
+const overlayTimers = new WeakMap();
+function showOverlay(node) {
+  if (!node) return;
+  const t = overlayTimers.get(node);
+  if (t) {
+    clearTimeout(t);
+    overlayTimers.delete(node);
+  }
+  const wasVisible = !node.hidden && !node.classList.contains('leaving');
+  node.classList.remove('leaving', 'entering');
+  node.hidden = false;
+  if (wasVisible) return;
+  void node.offsetWidth;
+  node.classList.add('entering');
+  const content = node.querySelector('.page-content, .modal-content');
+  if (content) content.scrollTop = 0;
+}
+function hideOverlay(node) {
+  if (!node) return;
+  if (node.hidden) return;
+  if (node.classList.contains('leaving')) return;
+  node.classList.remove('entering');
+  node.classList.add('leaving');
+  const t = setTimeout(() => {
+    node.hidden = true;
+    node.classList.remove('leaving');
+    overlayTimers.delete(node);
+  }, OVERLAY_MS);
+  overlayTimers.set(node, t);
+}
+function setOverlayHidden(node, hidden) {
+  if (!node) return;
+  if (hidden) hideOverlay(node);
+  else showOverlay(node);
+}
 
 const sfx = createSfx({
   storageKey: 'mini-metro-sound-v1',
@@ -7372,6 +8464,10 @@ function syncSoundBtn() {
   ui.btnSound.setAttribute('aria-label', muted ? '开启音效' : '静音');
   ui.btnSound.title = muted ? '开启音效' : '静音';
   ui.btnSound.classList.toggle('muted', muted);
+  if (ui.setSoundState) {
+    ui.setSoundState.textContent = muted ? '关' : '开';
+    ui.setSoundState.classList.toggle('off', muted);
+  }
 }
 syncSoundBtn();
 
@@ -7593,7 +8689,7 @@ function newGame(opts = {}) {
   floats.length = 0;
   particles.length = 0;
   contractOpen = false;
-  if (ui.contracts) ui.contracts.hidden = true;
+  if (ui.contracts) hideOverlay(ui.contracts);
   crowdWarn.clear();
   runRecorded = false;
   lastUnlocks = [];
@@ -7616,6 +8712,23 @@ function maybeShowFirstHelp() {
   }
 }
 
+let helpTab = 'basics';
+function applyHelpTab(tab) {
+  if (!ui.help) return;
+  const pages = [...ui.help.querySelectorAll('[data-help-page]')];
+  const valid = pages.some((p) => p.dataset.helpPage === tab);
+  helpTab = valid ? tab : 'basics';
+  for (const p of pages) p.hidden = p.dataset.helpPage !== helpTab;
+  if (ui.helpTabs) {
+    ui.helpTabs.querySelectorAll('[data-help-tab]').forEach((b) => {
+      const on = b.dataset.helpTab === helpTab;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+  }
+  if (ui.helpContent) ui.helpContent.scrollTop = 0;
+}
+
 function openHelp() {
   if (game && game.phase === 'playing' && !homeOpen) {
     helpWasPlaying = true;
@@ -7623,22 +8736,41 @@ function openHelp() {
   } else {
     helpWasPlaying = false;
   }
-  ui.help.hidden = false;
+  applyHelpTab(helpTab);
+  showOverlay(ui.help);
 }
 function closeHelp() {
-  ui.help.hidden = true;
-  if (helpWasPlaying && game.phase === 'paused' && !homeOpen) resume(game);
+  hideOverlay(ui.help);
+  if (helpWasPlaying && game && game.phase === 'paused' && !homeOpen) resume(game);
   helpWasPlaying = false;
   render();
   syncUI();
 }
 
-// ---------- 城市选择 / 每日 / 统计 ----------
+// ---------- 主菜单 / 城市选择 / 每日 / 统计 / 设置 ----------
+
+function renderHomeSummary() {
+  const total = profile.totalDelivered || 0;
+  const weeks = profile.bestWeeks || 0;
+  if (ui.homeTotal) ui.homeTotal.textContent = String(total);
+  if (ui.homeWeeks) ui.homeWeeks.textContent = String(weeks);
+  if (ui.citiesTotal) ui.citiesTotal.textContent = String(total);
+  if (ui.citiesWeeks) ui.citiesWeeks.textContent = String(weeks);
+  let best = { id: CITY_ORDER[0], best: 0 };
+  for (const id of CITY_ORDER) {
+    const rec = profile.cities[id] || { best: 0, weeks: 0 };
+    if ((rec.best || 0) > best.best) best = { id, best: rec.best || 0 };
+  }
+  if (ui.homeBestCity) ui.homeBestCity.textContent = `${CITIES[best.id].name} · ${best.best}`;
+  const unlocked = CITY_ORDER.filter((id) => cityUnlockState(id, profile).unlocked).length;
+  if (ui.homeUnlocked) ui.homeUnlocked.textContent = `${unlocked}/${CITY_ORDER.length}`;
+  if (ui.homeGames) ui.homeGames.textContent = String(profile.gamesPlayed || 0);
+  if (ui.homeStreak) ui.homeStreak.textContent = `${(profile.daily && profile.daily.streak) || 0} 天`;
+}
 
 function renderCityList() {
+  renderHomeSummary();
   if (!ui.cityList) return;
-  ui.homeTotal.textContent = String(profile.totalDelivered);
-  ui.homeWeeks.textContent = String(profile.bestWeeks);
   ui.cityList.innerHTML = '';
   for (const id of CITY_ORDER) {
     const c = CITIES[id];
@@ -7663,17 +8795,35 @@ function renderCityList() {
   }
 }
 
+function openCities() {
+  if (game && game.phase === 'playing' && !homeOpen) pause(game);
+  homeOpen = true;
+  contractOpen = false;
+  hideOverlay(ui.contracts);
+  app.dataset.city = 'home';
+  renderCityList();
+  showOverlay(ui.home);
+  showOverlay(ui.cities);
+  render();
+  syncUI();
+}
+function closeCities() {
+  hideOverlay(ui.cities);
+}
+
 function openHome() {
   if (game && game.phase === 'playing') pause(game);
   homeOpen = true;
   contractOpen = false;
-  if (ui.contracts) ui.contracts.hidden = true;
+  hideOverlay(ui.contracts);
+  hideOverlay(ui.cities);
+  hideOverlay(ui.daily);
+  hideOverlay(ui.stats);
+  hideOverlay(ui.settings);
+  hideOverlay(ui.help);
   app.dataset.city = 'home';
-  ui.home.hidden = false;
-  ui.help.hidden = true;
-  ui.daily.hidden = true;
-  ui.stats.hidden = true;
   renderCityList();
+  showOverlay(ui.home);
   render();
   syncUI();
 }
@@ -7681,10 +8831,12 @@ function openHome() {
 function chooseCity(cityId) {
   if (!CITIES[cityId] || !cityUnlockState(cityId, profile).unlocked) return false;
   homeOpen = false;
-  ui.home.hidden = true;
-  ui.daily.hidden = true;
-  ui.stats.hidden = true;
-  ui.help.hidden = true;
+  hideOverlay(ui.cities);
+  hideOverlay(ui.home);
+  hideOverlay(ui.daily);
+  hideOverlay(ui.stats);
+  hideOverlay(ui.settings);
+  hideOverlay(ui.help);
   newGame({ city: cityId });
   maybeShowFirstHelp();
   render();
@@ -7692,6 +8844,7 @@ function chooseCity(cityId) {
   return true;
 }
 
+let dailyPageIndex = 1;
 function buildDaily() {
   const info = dailyChallenge();
   ui.dailyTitle.textContent = `${info.cityName} · ${info.variantName}`;
@@ -7702,21 +8855,29 @@ function buildDaily() {
   const hist = (profile.daily.history || []).slice().sort((a, b) => b.date.localeCompare(a.date));
   if (!hist.length) {
     ui.dailyHistory.innerHTML = '<p class="daily-empty">还没有每日成绩，今天开始第一天。</p>';
+    if (ui.dailyPage) ui.dailyPage.textContent = '1/1';
+    if (ui.dailyPrev) ui.dailyPrev.disabled = true;
+    if (ui.dailyNext) ui.dailyNext.disabled = true;
     return;
   }
+  const pg = paginateList(hist, dailyPageIndex, UI_PAGE_SIZES.dailyHistory);
+  dailyPageIndex = pg.page;
+  const pageRows = pg.items
+    .map((h) => {
+      const c = CITIES[h.city] || CITIES.plains;
+      const v = DAILY_VARIANTS[h.variant] || DAILY_VARIANTS.standard;
+      const today = h.date === info.dateKey ? ' today' : '';
+      return (
+        `<div class="daily-row${today}"><span>${h.date.slice(5)}${today ? ' 今天' : ''}</span>` +
+        `<span>${c.name}·${v.name}</span><span><b>${h.delivered}</b></span><span>${h.week}</span></div>`
+      );
+    })
+    .join('');
   ui.dailyHistory.innerHTML =
-    '<div class="daily-row daily-head"><span>日期</span><span>城市 / 变体</span><span>送达</span><span>周</span></div>' +
-    hist
-      .map((h) => {
-        const c = CITIES[h.city] || CITIES.plains;
-        const v = DAILY_VARIANTS[h.variant] || DAILY_VARIANTS.standard;
-        const today = h.date === info.dateKey ? ' today' : '';
-        return (
-          `<div class="daily-row${today}"><span>${h.date.slice(5)}${today ? ' 今天' : ''}</span>` +
-          `<span>${c.name}·${v.name}</span><span><b>${h.delivered}</b></span><span>${h.week}</span></div>`
-        );
-      })
-      .join('');
+    '<div class="daily-row daily-head"><span>日期</span><span>城市 / 变体</span><span>送达</span><span>周</span></div>' + pageRows;
+  if (ui.dailyPage) ui.dailyPage.textContent = `${pg.page}/${pg.pages}`;
+  if (ui.dailyPrev) ui.dailyPrev.disabled = !pg.hasPrev;
+  if (ui.dailyNext) ui.dailyNext.disabled = !pg.hasNext;
 }
 
 function openDaily() {
@@ -7726,14 +8887,15 @@ function openDaily() {
   } else {
     dailyWasPlaying = false;
   }
-  ui.daily.hidden = false;
+  dailyPageIndex = 1;
   buildDaily();
+  showOverlay(ui.daily);
   render();
   syncUI();
 }
 function closeDaily() {
-  ui.daily.hidden = true;
-  if (dailyWasPlaying && game.phase === 'paused' && !homeOpen && ui.help.hidden && ui.stats.hidden) resume(game);
+  hideOverlay(ui.daily);
+  if (dailyWasPlaying && game && game.phase === 'paused' && !homeOpen && ui.help.hidden && ui.stats.hidden) resume(game);
   dailyWasPlaying = false;
   render();
   syncUI();
@@ -7742,10 +8904,12 @@ function startDaily() {
   const info = dailyChallenge();
   homeOpen = false;
   dailyWasPlaying = false;
-  ui.home.hidden = true;
-  ui.daily.hidden = true;
-  ui.stats.hidden = true;
-  ui.help.hidden = true;
+  hideOverlay(ui.home);
+  hideOverlay(ui.cities);
+  hideOverlay(ui.daily);
+  hideOverlay(ui.stats);
+  hideOverlay(ui.settings);
+  hideOverlay(ui.help);
   newGame({ city: info.city, daily: true, dateKey: info.dateKey, seed: info.seed });
   maybeShowFirstHelp();
   render();
@@ -7792,7 +8956,7 @@ function openContractOffer() {
   contractOpen = true;
   pointerCancel(game);
   buildContractOptions();
-  ui.contracts.hidden = false;
+  showOverlay(ui.contracts);
   const top = game.contractOffer.options.reduce((best, o) => (tierRank(o.tier) > tierRank(best.tier) ? o : best), game.contractOffer.options[0] || { tier: 'white' });
   const key = `${game.week}|${top.tier}|${top.id}`;
   if (tierRank(top.tier) >= 5 && key !== lastContractReveal) {
@@ -7806,7 +8970,7 @@ function openContractOffer() {
 
 function closeContractOffer() {
   contractOpen = false;
-  if (ui.contracts) ui.contracts.hidden = true;
+  if (ui.contracts) hideOverlay(ui.contracts);
 }
 
 function ensureContractModal() {
@@ -7819,6 +8983,7 @@ function ensureContractModal() {
     ui.help.hidden &&
     ui.daily.hidden &&
     ui.stats.hidden &&
+    ui.settings.hidden &&
     ui.upgrade.hidden &&
     ui.over.hidden &&
     (!ui.detail || ui.detail.hidden);
@@ -7863,6 +9028,7 @@ function spawnBurst(x, y, color, count = 10, power = 1) {
 }
 
 function buildStats() {
+  renderHomeSummary();
   const unlockedCount = ACHIEVEMENTS.filter((a) => profile.achievements[a.id]).length;
   const cards = [
     ['delivered', '累计送达', profile.totalDelivered],
@@ -7902,15 +9068,32 @@ function openStats() {
   } else {
     statsWasPlaying = false;
   }
-  ui.stats.hidden = false;
   buildStats();
+  showOverlay(ui.stats);
   render();
   syncUI();
 }
 function closeStats() {
-  ui.stats.hidden = true;
-  if (statsWasPlaying && game.phase === 'paused' && !homeOpen && ui.help.hidden && ui.daily.hidden) resume(game);
+  hideOverlay(ui.stats);
+  if (statsWasPlaying && game && game.phase === 'paused' && !homeOpen && ui.help.hidden && ui.daily.hidden) resume(game);
   statsWasPlaying = false;
+  render();
+  syncUI();
+}
+
+function openSettings() {
+  if (game && game.phase === 'playing' && !homeOpen) pause(game);
+  syncSoundBtn();
+  if (ui.setReplayHelp) {
+    const em = ui.setReplayHelp.querySelector('em');
+    if (em) em.textContent = '重置';
+  }
+  showOverlay(ui.settings);
+  render();
+  syncUI();
+}
+function closeSettings() {
+  hideOverlay(ui.settings);
   render();
   syncUI();
 }
@@ -8048,7 +9231,7 @@ function openDetail(d) {
     detailWasPlaying = false;
   }
   renderDetail(d);
-  ui.detail.hidden = false;
+  showOverlay(ui.detail);
   detailOpen = true;
   syncUI();
   render();
@@ -8057,7 +9240,7 @@ function openDetail(d) {
 
 function closeDetail() {
   if (!ui.detail || ui.detail.hidden) return false;
-  ui.detail.hidden = true;
+  hideOverlay(ui.detail);
   detailOpen = false;
   currentDetail = null;
   if (detailWasPlaying && game && game.phase === 'paused' && !homeOpen && ui.help.hidden && ui.daily.hidden && ui.stats.hidden) resume(game);
@@ -8187,6 +9370,20 @@ function buildLegend() {
   });
 }
 
+if (ui.paused) {
+  ui.paused.addEventListener('click', (e) => {
+    if (e.target !== ui.paused) return;
+    resume(game);
+    render();
+    syncUI();
+  });
+}
+if (ui.over) {
+  ui.over.addEventListener('click', (e) => {
+    if (e.target !== ui.over) return;
+    openHome();
+  });
+}
 if (ui.detail) {
   ui.detailClose.addEventListener('click', () => closeDetail());
   ui.detail.addEventListener('click', (e) => {
@@ -8207,6 +9404,20 @@ window.addEventListener('keydown', (e) => {
   if (ui.detail && !ui.detail.hidden) {
     if (e.code === 'Escape' || e.code === 'Enter') {
       closeDetail();
+      e.preventDefault();
+    }
+    return;
+  }
+  if (!ui.settings.hidden) {
+    if (e.code === 'Escape' || e.code === 'Enter') {
+      closeSettings();
+      e.preventDefault();
+    }
+    return;
+  }
+  if (!ui.cities.hidden) {
+    if (e.code === 'Escape' || e.code === 'Enter') {
+      closeCities();
       e.preventDefault();
     }
     return;
@@ -8345,11 +9556,59 @@ ui.btnOverHome.addEventListener('click', () => openHome());
 ui.btnHelp.addEventListener('click', () => openHelp());
 ui.btnHelpClose.addEventListener('click', () => closeHelp());
 ui.btnHelpHome.addEventListener('click', () => openHelp());
+if (ui.btnHelpBack) ui.btnHelpBack.addEventListener('click', () => closeHelp());
+if (ui.btnHomeStart) ui.btnHomeStart.addEventListener('click', () => openCities());
+if (ui.btnCitiesBack) ui.btnCitiesBack.addEventListener('click', () => closeCities());
+if (ui.btnSettingsHome) ui.btnSettingsHome.addEventListener('click', () => openSettings());
+if (ui.btnSettingsBack) ui.btnSettingsBack.addEventListener('click', () => closeSettings());
+if (ui.btnSettingsClose) ui.btnSettingsClose.addEventListener('click', () => closeSettings());
+if (ui.setSound) {
+  ui.setSound.addEventListener('click', () => {
+    const muted = sfx.toggle();
+    syncSoundBtn();
+    if (!muted) sfx.play('drag');
+  });
+}
+if (ui.setReplayHelp) {
+  ui.setReplayHelp.addEventListener('click', () => {
+    try {
+      localStorage.removeItem(HELP_KEY);
+      const em = ui.setReplayHelp.querySelector('em');
+      if (em) em.textContent = '已重置';
+      sfx.play('contract');
+    } catch {
+      /* 忽略隐私模式 */
+    }
+  });
+}
+if (ui.helpTabs) {
+  ui.helpTabs.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-help-tab]');
+    if (!btn) return;
+    applyHelpTab(btn.dataset.helpTab);
+  });
+}
+if (ui.dailyPrev) {
+  ui.dailyPrev.addEventListener('click', () => {
+    dailyPageIndex = Math.max(1, dailyPageIndex - 1);
+    buildDaily();
+    if (ui.dailyHistory) ui.dailyHistory.scrollTop = 0;
+    if (ui.daily) { const c = ui.daily.querySelector('.page-content'); if (c) c.scrollTop = 0; }
+  });
+}
+if (ui.dailyNext) {
+  ui.dailyNext.addEventListener('click', () => {
+    dailyPageIndex += 1;
+    buildDaily();
+    if (ui.daily) { const c = ui.daily.querySelector('.page-content'); if (c) c.scrollTop = 0; }
+  });
+}
 ui.btnDailyHome.addEventListener('click', () => openDaily());
 ui.btnDailyStart.addEventListener('click', () => startDaily());
 ui.btnDailyClose.addEventListener('click', () => closeDaily());
 ui.btnStats.addEventListener('click', () => openStats());
 ui.btnStatsClose.addEventListener('click', () => closeStats());
+if (ui.btnStatsBack) ui.btnStatsBack.addEventListener('click', () => closeStats());
 ui.btnSpeed.addEventListener('click', () => {
   if (!game) return;
   toggleRate(game);
@@ -8554,7 +9813,7 @@ function syncUI() {
     }
   }
   for (const id of [...crowdWarn.keys()]) if (!crowdedNow.has(id)) crowdWarn.delete(id);
-  ui.upgrade.hidden = phase !== 'upgrade';
+  setOverlayHidden(ui.upgrade, phase !== 'upgrade');
   if (phase === 'upgrade') {
     const key = `${g.week}|${g.pendingUpgrades.map((o) => `${o.key}:${o.tier || 'white'}`).join(',')}`;
     if (key !== upgradeKey) {
@@ -8563,8 +9822,11 @@ function syncUI() {
       sfx.play('week');
     }
   }
-  ui.paused.hidden = phase !== 'paused' || !ui.help.hidden || homeOpen || !ui.daily.hidden || !ui.stats.hidden || (ui.detail && !ui.detail.hidden);
-  ui.over.hidden = phase !== 'over' || homeOpen;
+  setOverlayHidden(
+    ui.paused,
+    phase !== 'paused' || !ui.help.hidden || homeOpen || !ui.daily.hidden || !ui.stats.hidden || !ui.settings.hidden || !ui.cities.hidden || (ui.detail && !ui.detail.hidden),
+  );
+  setOverlayHidden(ui.over, phase !== 'over' || homeOpen);
   if (phase === 'over') {
     ui.overScore.textContent = String(g.delivered);
     ui.overBest.textContent = String(g.best);
@@ -8758,12 +10020,20 @@ window.__metro = {
   chooseCity,
   startDaily,
   openHome,
+  openCities,
+  closeCities,
   openDaily,
   closeDaily,
   openStats,
   closeStats,
+  openSettings,
+  closeSettings,
+  applyHelpTab,
   openHelp,
   closeHelp,
+  get helpTab() {
+    return helpTab;
+  },
   toggleFerry() {
     if (!game) return false;
     const ok = setBuildMode(game, game.buildMode === 'ferry' ? 'metro' : 'ferry');

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
   <meta name="theme-color" content="#f2efe6">
-  <title>佣兵地牢 2.0 · 兵团三选一</title>
+  <title>佣兵地牢 2.1 · 兵团三选一</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f2efe6'/%3E%3Cpath d='M32 8 50 18v18c0 11-8 17-18 20-10-3-18-9-18-20V18Z' fill='none' stroke='%2320242a' stroke-width='5' stroke-linejoin='round'/%3E%3Cpath d='M32 18v26M21 30h22' stroke='%23e2402f' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
   <style>
 :root {
@@ -26,18 +26,25 @@
   --orange: #e8701f;
   --teal: #1b8a8a;
   --font: "Avenir Next", "Helvetica Neue", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
-  --top-h: 32px;
-  --tab-h: 34px;
+  --top-h: 58px;
+  --tab-h: 58px;
+  --tap: 52px;
+  --cta: 58px;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html, body { margin: 0; height: 100%; overflow: hidden; background: #e4e0d4; color: var(--ink); font-family: var(--font); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; width: 100%; height: 100%; position: fixed; inset: 0;
+  overflow: hidden; overscroll-behavior: none; background: #dcd7c8;
+  color: var(--ink); font-family: var(--font); -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
 button { font-family: inherit; color: inherit; cursor: pointer; }
-button:disabled { cursor: not-allowed; opacity: 0.55; }
-*::-webkit-scrollbar { width: 5px; height: 5px; }
-*::-webkit-scrollbar-thumb { background: rgba(32, 36, 42, 0.25); border-radius: 999px; }
+button:disabled { cursor: not-allowed; opacity: 0.5; }
 #app { position: fixed; inset: 0; overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
-#stage { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+/* 844×390 固定设计区，等比缩放适配 667×360 等横屏视口 */
+#frame { position: absolute; left: 0; top: 0; width: 844px; height: 390px; overflow: hidden; background: var(--paper); transform-origin: 0 0; }
+#stage { position: absolute; inset: 0; display: block; width: 844px; height: 390px; }
 
 /* ---------- 等阶色 ---------- */
 .t-white { --tc: #7d858f; --ts: #e8e6e0; }
@@ -48,217 +55,268 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
 .t-red { --tc: #e2402f; --ts: #f8ddd9; }
 .t-rainbow { --tc: #e055b8; --ts: #f7e0f2; }
 .tier-badge { display: inline-flex; align-items: center; justify-content: center; height: 16px; padding: 0 5px; border-radius: 4px; font-size: 9.5px; font-weight: 800; color: #fff; background: var(--tc); white-space: nowrap; flex: 0 0 auto; letter-spacing: 0.02em; }
-.tier-badge.big { height: 20px; font-size: 11px; padding: 0 7px; }
+.tier-badge.big { height: 22px; font-size: 11.5px; padding: 0 8px; }
 .t-rainbow .tier-badge, .tier-badge.t-rainbow { background: linear-gradient(100deg, #e2402f, #f0b322, #2f9e5b, #1f74c8, #8657c9, #e055b8); background-size: 250% 100%; animation: rbShift 3s linear infinite; }
 @keyframes rbShift { to { background-position: 250% 0; } }
-.chip { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 999px; border: 1.5px solid var(--ink); background: var(--card); font-size: 10.5px; font-weight: 700; white-space: nowrap; flex: 0 0 auto; }
-.chip.subtle { border-color: var(--line); background: rgba(251, 250, 245, 0.7); color: var(--soft); }
+.chip { display: inline-flex; align-items: center; height: 30px; padding: 0 9px; border-radius: 999px; border: 1.5px solid var(--ink); background: var(--card); font-size: 10.5px; font-weight: 700; white-space: nowrap; flex: 0 0 auto; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.chip.subtle { border-color: var(--line); background: rgba(251, 250, 245, 0.75); color: var(--soft); }
 .chip.tier-chip { border-color: var(--tc); background: var(--ts); }
 
-/* ---------- 按钮 ---------- */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 26px; padding: 0 10px; border-radius: 8px; border: 1.5px solid var(--ink); background: var(--card); font-size: 11.5px; font-weight: 700; white-space: nowrap; box-shadow: 1px 2px 0 rgba(32, 36, 42, 0.18); transition: transform 0.06s, box-shadow 0.06s; }
+/* ---------- 按钮（触控命中区 ≥52 设计 px，667×360 缩放后 ≥41px；主按钮 ≥56 → ≥44px） ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: var(--tap); min-width: var(--tap); padding: 0 14px; border-radius: 11px; border: 1.5px solid var(--ink); background: var(--card); font-size: 12px; font-weight: 800; white-space: nowrap; box-shadow: 1px 2px 0 rgba(32, 36, 42, 0.18); transition: transform 0.06s, box-shadow 0.06s; overflow: hidden; text-overflow: ellipsis; flex: 0 0 auto; }
 .btn:active { transform: translateY(1px); box-shadow: 0 0 0 rgba(32, 36, 42, 0.18); }
 .btn.primary { background: var(--ink); color: var(--paper); }
 .btn.gold { background: var(--gold); border-color: var(--ink); }
 .btn.danger { background: var(--red); color: #fff; }
 .btn.ghost { background: transparent; }
-.btn.small { height: 22px; padding: 0 7px; font-size: 10.5px; border-radius: 6px; }
-.btn.big { height: 32px; padding: 0 18px; font-size: 13px; border-radius: 10px; }
+.btn.small { height: var(--tap); padding: 0 10px; font-size: 11px; border-radius: 10px; }
+.btn.big { height: 56px; padding: 0 22px; font-size: 14.5px; border-radius: 13px; }
+.btn.cta { height: var(--cta); padding: 0 26px; font-size: 17px; border-radius: 15px; }
 .btn.tc { border-color: var(--tc); background: var(--ts); }
-.mini-btn { height: 22px; padding: 0 8px; border-radius: 6px; border: 1.5px solid var(--ink); background: var(--card); font-size: 10.5px; font-weight: 700; }
-.hud-chip { display: inline-flex; align-items: center; justify-content: center; height: 24px; padding: 0 8px; border-radius: 7px; border: 1.5px solid var(--ink); background: var(--card); font-size: 10.5px; font-weight: 700; white-space: nowrap; flex: 0 0 auto; }
+.btn.pick { height: 56px; padding: 0 12px; font-size: 11.5px; border-radius: 11px; }
+.mini-btn { height: var(--tap); padding: 0 10px; border-radius: 10px; border: 1.5px solid var(--ink); background: var(--card); font-size: 11px; font-weight: 800; }
+.hud-chip { display: inline-flex; align-items: center; justify-content: center; height: var(--tap); min-width: var(--tap); padding: 0 10px; border-radius: 11px; border: 1.5px solid var(--ink); background: var(--card); font-size: 11px; font-weight: 800; white-space: nowrap; flex: 0 0 auto; box-shadow: 1px 2px 0 rgba(32, 36, 42, 0.14); }
 .hud-chip.danger { background: var(--red); color: #fff; }
 .hud-chip.auto-chip { background: var(--gold); }
-.sound-chip { padding: 0 6px; }
+.sound-chip { width: var(--tap); padding: 0; font-size: 16px; }
 
-/* ---------- 顶栏 / 页签 ---------- */
-.topbar, .run-top, .battle-top { position: absolute; top: 0; left: 0; right: 0; height: calc(var(--top-h) + var(--safe-top)); padding: var(--safe-top) 8px 0; display: flex; align-items: center; justify-content: space-between; gap: 6px; background: rgba(242, 239, 230, 0.94); border-bottom: 1.5px solid var(--ink); z-index: 30; }
+/* ---------- 固定顶栏 / 底部导航 ---------- */
+.topbar, .run-top, .battle-top { position: absolute; top: 0; left: 0; right: 0; height: var(--top-h); padding: 0 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px; background: rgba(242, 239, 230, 0.98); border-bottom: 1.5px solid var(--ink); z-index: 30; }
 .tb-left, .tb-right { display: flex; align-items: center; gap: 5px; min-width: 0; }
 .tb-left { flex: 1 1 auto; overflow: hidden; }
 .tb-right { flex: 0 0 auto; }
-.brand-mark { width: 16px; height: 18px; flex: 0 0 auto; background: var(--ink); clip-path: polygon(50% 0, 100% 20%, 100% 62%, 50% 100%, 0 62%, 0 20%); position: relative; }
-.brand-mark::after { content: ''; position: absolute; left: 7px; top: 4px; width: 2px; height: 10px; background: var(--red); box-shadow: -3px 3px 0 0 var(--red); box-shadow: none; }
-.brand-name { font-weight: 800; font-size: 13.5px; white-space: nowrap; }
-.ver-chip { font-size: 9px; font-weight: 800; padding: 1px 4px; border-radius: 4px; background: var(--ink); color: var(--paper); }
-.tb-sub { font-size: 10.5px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand-mark { width: 18px; height: 20px; flex: 0 0 auto; background: var(--ink); clip-path: polygon(50% 0, 100% 20%, 100% 62%, 50% 100%, 0 62%, 0 20%); position: relative; }
+.brand-mark.big { width: 34px; height: 38px; }
+.brand-mark::after { content: ''; position: absolute; left: 8px; top: 4px; width: 2px; height: 11px; background: var(--red); box-shadow: none; }
+.brand-name { font-weight: 900; font-size: 15px; white-space: nowrap; }
+.ver-chip { font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 5px; background: var(--ink); color: var(--paper); white-space: nowrap; }
+.tb-sub { font-size: 10px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tb-res { display: flex; align-items: center; gap: 5px; flex: 0 0 auto; }
-.res-pill { display: inline-flex; align-items: center; gap: 3px; height: 22px; padding: 0 7px; border-radius: 999px; border: 1.5px solid var(--ink); background: var(--card); font-size: 10.5px; font-weight: 800; white-space: nowrap; }
+.res-pill { display: inline-flex; align-items: center; gap: 3px; height: 32px; padding: 0 9px; border-radius: 999px; border: 1.5px solid var(--ink); background: var(--card); font-size: 10.5px; font-weight: 800; white-space: nowrap; }
 .res-pill.gold { background: #fbefcf; }
 .res-pill.rep { background: #ebe2f7; }
-.rt-title { font-weight: 800; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tabs { position: absolute; top: calc(var(--top-h) + var(--safe-top)); left: 0; right: 0; height: var(--tab-h); padding: 3px 8px; display: flex; align-items: center; gap: 4px; background: rgba(242, 239, 230, 0.9); border-bottom: 1.5px solid var(--ink); z-index: 29; }
-.tab-btn { flex: 0 0 auto; height: 26px; padding: 0 10px; border-radius: 8px; border: 1.5px solid transparent; background: transparent; font-size: 11.5px; font-weight: 700; color: var(--soft); white-space: nowrap; }
+.rt-title { font-weight: 800; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rt-title + .chip, .rt-title + .tier-chip { margin-left: 2px; }
+.tabbar { position: absolute; left: 0; right: 0; bottom: 0; height: var(--tab-h); padding: 3px 8px 3px; display: flex; align-items: center; gap: 5px; background: rgba(251, 250, 245, 0.98); border-top: 1.5px solid var(--ink); z-index: 29; }
+.tab-btn { flex: 1 1 0; height: var(--tap); padding: 0 6px; border-radius: 12px; border: 1.5px solid transparent; background: transparent; font-size: 12px; font-weight: 800; color: var(--soft); white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+.tab-btn .tab-ic { font-size: 15px; }
 .tab-btn.active { border-color: var(--ink); background: var(--card); color: var(--ink); box-shadow: 1px 2px 0 rgba(32, 36, 42, 0.16); }
-.tabs-grow { flex: 1 1 auto; }
-.btn-depart { height: 26px; padding: 0 12px; border-radius: 8px; border: 1.5px solid var(--ink); background: var(--red); color: #fff; font-weight: 800; font-size: 11.5px; white-space: nowrap; box-shadow: 1px 2px 0 rgba(32, 36, 42, 0.2); }
 
-/* ---------- 营地主区 ---------- */
-.camp-main { position: absolute; top: calc(var(--top-h) + var(--tab-h) + var(--safe-top)); left: 0; right: 0; bottom: 0; padding: 8px 10px; overflow-y: auto; overflow-x: hidden; z-index: 6; }
-.camp-main::-webkit-scrollbar { width: 0; }
-.panel { background: rgba(251, 250, 245, 0.95); border: 1.5px solid var(--ink); border-radius: 11px; padding: 8px 10px; box-shadow: 2px 3px 0 rgba(32, 36, 42, 0.12); min-width: 0; }
+/* ---------- 通用页面骨架：固定 head + .content 滚动 + 固定 foot ---------- */
+.camp-main { position: absolute; top: var(--top-h); left: 0; right: 0; bottom: var(--tab-h); padding: 7px 9px; overflow: hidden; z-index: 6; }
+.tab-page.compact { padding: 3px 7px; gap: 4px; }
+.panel-head.compact { min-height: 28px; }
+.tab-page { height: 100%; min-height: 0; display: flex; flex-direction: column; gap: 6px; background: rgba(251, 250, 245, 0.96); border: 1.5px solid var(--ink); border-radius: 13px; padding: 7px 9px; box-shadow: 2px 3px 0 rgba(32, 36, 42, 0.12); overflow: hidden; animation: pageIn 0.18s ease-out; }
+@keyframes pageIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+.panel-head { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 34px; }
+.panel-title { font-size: 13.5px; font-weight: 900; margin: 0; white-space: nowrap; }
+.panel-sub { font-size: 10px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.panel-foot { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: var(--tap); }
+.content { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.content::-webkit-scrollbar { width: 6px; height: 0; }
+.content::-webkit-scrollbar-thumb { background: rgba(32, 36, 42, 0.24); border-radius: 999px; }
+.content::-webkit-scrollbar-track { background: transparent; }
+.panel { background: var(--card); border: 1.5px solid var(--ink); border-radius: 11px; padding: 8px 10px; box-shadow: 2px 3px 0 rgba(32, 36, 42, 0.12); min-width: 0; }
 .panel + .panel { margin-top: 7px; }
-.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 5px; }
-.panel-title { font-size: 13px; font-weight: 800; margin: 0; }
-.panel-sub { font-size: 10.5px; color: var(--soft); }
 .muted { color: var(--soft); }
 .tiny { font-size: 10px; }
 .small { font-size: 11px; }
-.camp-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 8px; align-items: start; }
-.camp-col > .panel + .panel { margin-top: 7px; }
-.stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
-.stat-box { background: var(--dim); border-radius: 7px; padding: 4px 6px; min-width: 0; }
-.stat-box b { display: block; font-size: 14px; line-height: 1.15; }
-.stat-box span { font-size: 9.5px; color: var(--soft); white-space: nowrap; }
-.hero-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.hero-title { font-size: 15px; font-weight: 800; margin: 0; }
-.bullet-list { margin: 4px 0 0; padding-left: 15px; font-size: 11px; line-height: 1.45; }
-.bullet-list li { margin-bottom: 2px; }
-.start-army { display: flex; gap: 6px; flex-wrap: wrap; }
-.start-unit { display: flex; align-items: center; gap: 5px; border: 1.5px solid var(--tc); background: var(--ts); border-radius: 8px; padding: 3px 7px 3px 4px; font-size: 11px; font-weight: 700; }
-.start-unit canvas { width: 30px; height: 30px; }
-.legacy-box { background: #f3ead8; border-left: 3px solid var(--gold-d); padding: 5px 8px; border-radius: 5px; font-size: 10.5px; margin-top: 6px; line-height: 1.4; }
-.rank-bar { height: 7px; border-radius: 999px; background: var(--dim); border: 1px solid var(--line); overflow: hidden; margin: 3px 0; }
+.pager { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; }
+.pager-btn { height: 56px; min-width: 56px; padding: 0 10px; border-radius: 10px; border: 1.5px solid var(--ink); background: var(--card); font-size: 11px; font-weight: 800; white-space: nowrap; }
+.pager-info { font-size: 11px; font-weight: 800; color: var(--soft); white-space: nowrap; min-width: 48px; text-align: center; }
+
+/* ---------- 大厅 ---------- */
+.lobby { height: 100%; min-height: 0; display: grid; grid-template-columns: 1.04fr 0.96fr; gap: 7px; animation: pageIn 0.18s ease-out; }
+.lobby-hero { display: flex; flex-direction: column; justify-content: space-between; gap: 5px; padding: 9px 12px; min-height: 0; overflow: hidden; }
+.lobby-title-row { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.hero-title { font-size: 25px; font-weight: 900; margin: 0; line-height: 1.05; letter-spacing: 0.02em; }
+.hero-sub { font-size: 10px; color: var(--soft); margin-top: 2px; white-space: nowrap; }
+.lobby-progress { background: var(--dim); border-radius: 9px; padding: 5px 8px; }
+.lobby-progress-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+.lobby-rank { font-size: 12px; font-weight: 900; white-space: nowrap; }
+.rank-bar { height: 7px; border-radius: 999px; background: #fff; border: 1px solid var(--line); overflow: hidden; margin-top: 3px; }
 .rank-bar > i { display: block; height: 100%; background: linear-gradient(90deg, #8657c9, #e055b8); }
+.stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.stat-box { background: var(--dim); border-radius: 8px; padding: 4px 6px; min-width: 0; overflow: hidden; }
+.stat-box b { display: block; font-size: 14px; line-height: 1.15; white-space: nowrap; }
+.stat-box span { font-size: 9px; color: var(--soft); white-space: nowrap; }
+.lobby-start { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.start-army { display: flex; gap: 5px; flex: 1 1 auto; min-width: 0; overflow: hidden; }
+.start-unit { display: inline-flex; align-items: center; gap: 3px; border: 1.5px solid var(--tc); background: var(--ts); border-radius: 9px; padding: 2px 6px 2px 3px; font-size: 10.5px; font-weight: 800; white-space: nowrap; }
+.start-unit canvas { width: 30px; height: 30px; }
+.legacy-line { font-size: 9px; color: var(--gold-d); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lobby-side { display: flex; flex-direction: column; gap: 5px; min-height: 0; overflow: hidden; }
+.lobby-menu { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr); gap: 5px; }
+.menu-tile { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px; padding: 6px 9px; min-height: 56px; border-radius: 11px; border: 1.5px solid var(--ink); background: var(--card); text-align: left; box-shadow: 1px 2px 0 rgba(32, 36, 42, 0.14); overflow: hidden; }
+.menu-tile b { font-size: 12.5px; font-weight: 900; white-space: nowrap; }
+.menu-tile span { font-size: 9px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.menu-tile.gold-tile { background: #fbefcf; }
+.menu-tile:hover { background: #fffdf8; }
+.last-run-strip { flex: 0 0 auto; background: var(--dim); border-radius: 9px; padding: 4px 8px; font-size: 9.5px; line-height: 1.35; min-height: 44px; max-height: 54px; overflow: hidden; }
+.last-run-strip b { font-size: 11px; }
 
-/* ---------- 建设 ---------- */
-.fac-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: 6px; }
-.fac-card { --tc: #7d858f; position: relative; border: 1.5px solid var(--tc); border-radius: 9px; background: var(--card); padding: 5px 7px; cursor: pointer; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.fac-head { display: flex; align-items: center; gap: 4px; min-width: 0; }
-.fac-icon { width: 22px; height: 22px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; background: var(--ts); font-size: 13px; }
-.fac-name { font-weight: 800; font-size: 12.5px; white-space: nowrap; }
-.fac-lv { margin-left: auto; font-size: 9px; color: var(--soft); white-space: nowrap; }
-.fac-desc { font-size: 10px; color: var(--soft); line-height: 1.3; }
-.fac-val { font-size: 10.5px; font-weight: 700; color: var(--ink); line-height: 1.3; }
-.fac-foot { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-top: 2px; }
-.lv-dots { display: inline-flex; gap: 2px; }
-.lv-dots i { width: 8px; height: 8px; border-radius: 2px; border: 1px solid var(--tc); background: transparent; }
-.lv-dots i.on { background: var(--tc); }
+/* ---------- 建设 4×4 一屏 ---------- */
+.fac-grid { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 1fr); gap: 5px; height: 100%; min-height: 0; overflow: hidden; }
+.fac-card { --tc: #7d858f; position: relative; border: 1.5px solid var(--tc); border-radius: 9px; background: var(--card); padding: 3px 5px; cursor: pointer; min-width: 0; min-height: 0; display: grid; grid-template-columns: 30px 1fr; align-items: center; gap: 5px; overflow: hidden; }
+.fac-card:active { background: #fffdf8; }
+.fac-icon { width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; border-radius: 7px; background: var(--ts); font-size: 16px; }
+.fac-main { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.fac-head { display: flex; align-items: center; gap: 3px; min-width: 0; }
+.fac-name { font-weight: 900; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fac-head .tier-badge { height: 14px; font-size: 8px; padding: 0 3px; }
+.fac-lv { margin-left: auto; font-size: 8.5px; font-weight: 800; color: var(--soft); white-space: nowrap; }
+.fac-val { font-size: 9px; color: var(--soft); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fac-cost { align-self: flex-end; margin-top: auto; font-size: 8.5px; font-weight: 900; color: var(--ink); background: var(--dim); border-radius: 4px; padding: 0 4px; white-space: nowrap; line-height: 1.35; }
+.fac-cost.can { background: #fbefcf; color: #8a5a00; }
+.fac-cost.max { background: #dff1e5; color: #1c6b3a; }
 
-/* ---------- 图鉴 ---------- */
-.subtabs { display: flex; gap: 4px; margin-bottom: 6px; flex-wrap: wrap; }
-.subtab { height: 24px; padding: 0 9px; border-radius: 7px; border: 1.5px solid var(--line); background: var(--dim); font-size: 11px; font-weight: 700; }
-.subtab.active { border-color: var(--ink); background: var(--card); }
-.unit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 5px; }
-.unit-card { --tc: #7d858f; display: flex; align-items: center; gap: 5px; border: 1.5px solid var(--tc); border-radius: 9px; background: var(--card); padding: 4px 5px; cursor: pointer; min-width: 0; position: relative; }
-.unit-card canvas { width: 36px; height: 36px; flex: 0 0 auto; }
+/* ---------- 图鉴 / 成就 ---------- */
+.subtabs { display: flex; gap: 4px; flex: 1 1 auto; min-width: 0; }
+.subtab { flex: 1 1 0; min-width: 0; height: var(--tap); padding: 0 4px; border-radius: 11px; border: 1.5px solid var(--line); background: var(--dim); font-size: 11px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.subtab.active { border-color: var(--ink); background: var(--card); box-shadow: 1px 2px 0 rgba(32, 36, 42, 0.14); }
+.unit-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.unit-card { --tc: #7d858f; display: flex; align-items: center; gap: 5px; border: 1.5px solid var(--tc); border-radius: 9px; background: var(--card); padding: 4px 5px; cursor: pointer; min-width: 0; position: relative; min-height: 62px; overflow: hidden; }
+.unit-card canvas { width: 38px; height: 38px; flex: 0 0 auto; }
 .unit-card .uc-body { min-width: 0; flex: 1 1 auto; }
-.unit-card .uc-name { font-size: 11.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.unit-card .uc-meta { font-size: 9.5px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.unit-card .uc-lv { position: absolute; right: 3px; bottom: 2px; font-size: 8.5px; font-weight: 800; color: var(--gold-d); }
+.unit-card .uc-name { font-size: 11px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.unit-card .uc-meta { font-size: 9px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.unit-card .uc-lv { position: absolute; right: 3px; bottom: 2px; font-size: 8px; font-weight: 800; color: var(--gold-d); }
 .unit-card.unseen { opacity: 0.62; filter: saturate(0.6); }
-.stage-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 5px; }
-.stage-card { --tc: #7d858f; border: 1.5px solid var(--tc); border-radius: 9px; background: var(--card); padding: 5px 7px; cursor: pointer; min-width: 0; }
-.stage-card .sc-head { display: flex; align-items: center; gap: 4px; }
-.stage-card .sc-name { font-weight: 800; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.stage-card .sc-meta { font-size: 9.5px; color: var(--soft); line-height: 1.35; }
-.prob-panel { background: var(--dim); border-radius: 8px; padding: 5px 7px; margin-bottom: 6px; }
+.stage-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+.stage-card { --tc: #7d858f; border: 1.5px solid var(--tc); border-radius: 9px; background: var(--card); padding: 5px 7px; cursor: pointer; min-width: 0; min-height: 58px; overflow: hidden; }
+.stage-card .sc-head { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.stage-card .sc-name { font-weight: 800; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stage-card .sc-meta { font-size: 9px; color: var(--soft); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.prob-panel { background: var(--dim); border-radius: 8px; padding: 5px 7px; margin-bottom: 5px; }
 .prob-chips { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 3px; }
-.prob-chip { --tc: #7d858f; display: inline-flex; align-items: center; gap: 3px; font-size: 9.5px; font-weight: 700; padding: 1px 5px; border-radius: 4px; background: var(--ts); border: 1px solid var(--tc); color: var(--ink); white-space: nowrap; }
+.prob-chip { --tc: #7d858f; display: inline-flex; align-items: center; gap: 3px; font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: 4px; background: var(--ts); border: 1px solid var(--tc); color: var(--ink); white-space: nowrap; }
 .prob-bar { display: flex; height: 7px; border-radius: 999px; overflow: hidden; border: 1px solid var(--line); background: #fff; }
 .prob-bar > i { display: block; height: 100%; min-width: 1px; }
-
-/* ---------- 成就 ---------- */
-.ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 5px; }
-.ach-card { --tc: #7d858f; border: 1.5px solid var(--tc); border-radius: 9px; padding: 5px 7px; background: var(--card); cursor: pointer; min-width: 0; }
-.ach-card.locked { background: #f1eee5; opacity: 0.62; }
+.ach-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.ach-card { --tc: #7d858f; border: 1.5px solid var(--tc); border-radius: 9px; padding: 4px 6px; background: var(--card); cursor: pointer; min-width: 0; min-height: 58px; overflow: hidden; }
+.ach-card.locked { background: #f1eee5; opacity: 0.66; }
 .ach-card.done { background: var(--ts); }
-.ach-head { display: flex; align-items: center; gap: 4px; }
-.ach-name { font-weight: 800; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ach-desc { font-size: 10px; color: var(--soft); line-height: 1.35; margin-top: 2px; }
+.ach-head { display: flex; align-items: center; gap: 3px; min-width: 0; }
+.ach-name { font-weight: 800; font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ach-desc { font-size: 9px; color: var(--soft); line-height: 1.3; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .ach-mark { margin-left: auto; font-size: 11px; font-weight: 800; color: var(--tc); }
 
-/* ---------- 挑战 ---------- */
-.chal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; }
-.daily-rule { border-left: 4px solid var(--tc); background: var(--ts); border-radius: 5px; padding: 5px 8px; margin: 5px 0; }
+/* ---------- 每日 / 挑战 ---------- */
+.daily-rule { border-left: 4px solid var(--tc); background: var(--ts); border-radius: 6px; padding: 4px 8px; margin: 4px 0; }
 .daily-rule b { font-size: 13px; }
 .seed-code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 10px; background: var(--dim); padding: 1px 4px; border-radius: 4px; }
+.chal-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; align-items: start; }
+.rule-row { --tc: #7d858f; display: flex; align-items: center; gap: 6px; border: 1.5px solid var(--tc); border-radius: 8px; background: var(--card); padding: 4px 7px; margin-bottom: 4px; }
+.rule-row.today { box-shadow: 0 0 0 2px var(--tc); background: var(--ts); }
+.rule-row .rr-main { min-width: 0; flex: 1 1 auto; }
+.rule-row b { font-size: 11px; }
+.rule-row .tiny { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* ---------- 冒险（关卡预览 / 三选一） ---------- */
+/* ---------- 冒险：关卡预览 / 三选一 ---------- */
 .run-top { z-index: 30; }
 .run-top .tb-right { gap: 4px; }
-.run-main { position: absolute; top: calc(var(--top-h) + var(--safe-top)); left: 0; right: 0; bottom: 0; padding: 7px 8px 8px; display: flex; gap: 7px; z-index: 6; pointer-events: none; }
-.run-main > * { pointer-events: auto; }
-.run-panel { flex: 1 1 auto; min-width: 0; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 7px; }
+.run-main { position: absolute; top: var(--top-h); left: 0; right: 0; bottom: 0; padding: 6px; display: flex; gap: 6px; z-index: 6; overflow: hidden; }
+.run-panel { flex: 1 1 auto; min-width: 0; min-height: 0; background: rgba(251, 250, 245, 0.97); border: 1.5px solid var(--ink); border-radius: 12px; padding: 7px 9px; box-shadow: 2px 3px 0 rgba(32, 36, 42, 0.12); display: flex; flex-direction: column; gap: 5px; overflow: hidden; }
 .run-panel > * { flex: 0 0 auto; }
-.army-panel { flex: 0 0 192px; width: 192px; overflow-y: auto; overflow-x: hidden; background: rgba(251, 250, 245, 0.95); border: 1.5px solid var(--ink); border-radius: 11px; padding: 6px 6px; box-shadow: 2px 3px 0 rgba(32, 36, 42, 0.12); }
-.army-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-bottom: 4px; }
+.run-panel > .content, .run-panel > .run-view { flex: 1 1 auto; min-height: 0; min-width: 0; }
+.run-view { display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
+.run-view > .content { flex: 1 1 auto; min-height: 0; }
+.run-foot { flex: 0 0 auto; display: flex; align-items: center; gap: 7px; min-height: var(--tap); }
+.army-panel { flex: 0 0 228px; width: 228px; min-height: 0; background: rgba(251, 250, 245, 0.97); border: 1.5px solid var(--ink); border-radius: 12px; padding: 6px 7px; box-shadow: 2px 3px 0 rgba(32, 36, 42, 0.12); display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
+.army-head { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 4px; }
 .army-head b { font-size: 12px; }
-.army-sum { font-size: 10px; color: var(--soft); margin-bottom: 5px; line-height: 1.35; }
-.army-item { --tc: #7d858f; border: 1.5px solid var(--tc); border-radius: 8px; background: #fffdf8; padding: 4px 5px; margin-bottom: 5px; cursor: pointer; position: relative; }
+.army-sum { flex: 0 0 auto; font-size: 9.5px; color: var(--soft); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.army-list { flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 4px; }
+.army-item { --tc: #7d858f; border: 1.5px solid var(--tc); border-radius: 8px; background: #fffdf8; padding: 1px 4px; cursor: pointer; position: relative; flex: 1 1 0; min-height: 0; overflow: hidden; }
 .army-item.row-front { box-shadow: inset 3px 0 0 var(--red); }
 .army-item.row-back { box-shadow: inset 3px 0 0 var(--blue); }
 .army-item.row-fly { box-shadow: inset 3px 0 0 var(--teal); }
-.army-top { display: flex; align-items: center; gap: 4px; }
-.army-top canvas { width: 32px; height: 32px; flex: 0 0 auto; }
-.army-info { flex: 1 1 auto; min-width: 0; }
-.army-name { font-size: 11.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.army-name small { color: var(--gold-d); font-size: 9.5px; }
-.army-num { font-size: 10.5px; font-weight: 800; color: var(--tc); white-space: nowrap; }
-.army-sub { font-size: 9px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.army-hp { height: 4px; background: #e2ded2; border-radius: 999px; overflow: hidden; margin-top: 3px; }
+.army-top { display: flex; align-items: center; gap: 4px; height: 100%; }
+.army-top canvas { width: 34px; height: 34px; flex: 0 0 auto; }
+.army-info { flex: 1 1 auto; min-width: 0; padding-right: 2px; }
+.army-name { font-size: 11px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.army-name small { color: var(--gold-d); font-size: 9px; }
+.army-num { position: absolute; top: 2px; right: 3px; font-size: 10px; font-weight: 900; color: var(--tc); white-space: nowrap; line-height: 1.1; }
+.army-sub { font-size: 8.5px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.army-hp { height: 4px; background: #e2ded2; border-radius: 999px; overflow: hidden; margin-top: 2px; }
 .army-hp > i { display: block; height: 100%; background: var(--green); }
-.army-row-btn { height: 18px; padding: 0 5px; font-size: 9px; border-radius: 5px; border: 1px solid var(--ink); background: var(--card); font-weight: 700; }
-.army-empty { font-size: 10px; color: var(--soft); }
+.army-side { position: relative; display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-end; gap: 1px; flex: 0 0 auto; align-self: stretch; }
+.army-row-btn { height: var(--tap); min-width: var(--tap); padding: 0 4px; font-size: 9.5px; border-radius: 8px; border: 1.5px solid var(--ink); background: var(--card); font-weight: 800; white-space: nowrap; }
+.army-empty { font-size: 10px; color: var(--soft); padding: 8px 2px; }
 
-.stage-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.stage-name { font-size: 15.5px; font-weight: 800; margin: 0; line-height: 1.2; }
-.stage-desc { font-size: 11px; color: var(--soft); line-height: 1.4; margin: 3px 0; }
-.mech { background: #fbefcf; border-left: 3px solid var(--gold-d); padding: 4px 7px; border-radius: 4px; font-size: 10.5px; line-height: 1.35; margin: 4px 0; }
+.stage-head { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.stage-name { font-size: 16px; font-weight: 900; margin: 0; line-height: 1.15; cursor: pointer; }
+.stage-desc { font-size: 10.5px; color: var(--soft); line-height: 1.35; margin: 2px 0; }
+.mech { background: #fbefcf; border-left: 3px solid var(--gold-d); padding: 3px 7px; border-radius: 4px; font-size: 10px; line-height: 1.3; margin: 3px 0; }
 .mech.daily { background: #f7e0f2; border-left-color: var(--purple); }
-.enemy-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 5px; margin: 4px 0; }
-.enemy-item { --tc: #7d858f; display: flex; align-items: center; gap: 5px; border: 1.5px solid var(--tc); border-radius: 8px; background: var(--card); padding: 3px 5px; cursor: pointer; min-width: 0; }
-.enemy-item canvas { width: 36px; height: 36px; flex: 0 0 auto; }
+.enemy-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin: 3px 0; }
+.enemy-item { --tc: #7d858f; display: flex; align-items: center; gap: 4px; border: 1.5px solid var(--tc); border-radius: 8px; background: var(--card); padding: 3px 4px; cursor: pointer; min-width: 0; min-height: 58px; overflow: hidden; }
+.enemy-item canvas { width: 34px; height: 34px; flex: 0 0 auto; }
 .enemy-body { min-width: 0; flex: 1 1 auto; }
-.enemy-name-line { display: flex; align-items: center; gap: 4px; min-width: 0; }
-.enemy-name { font-size: 11.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.enemy-meta { font-size: 9.5px; color: var(--soft); line-height: 1.3; }
-.enemy-traits { font-size: 9px; color: var(--ink); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.stage-reward { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 10.5px; margin: 4px 0; }
-.stage-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-top: 5px; }
+.enemy-name-line { display: flex; align-items: center; gap: 3px; min-width: 0; }
+.enemy-name { font-size: 10.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.enemy-name-line .tier-badge { height: 14px; font-size: 8px; padding: 0 3px; }
+.enemy-meta { font-size: 9px; color: var(--soft); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.enemy-traits { font-size: 8.5px; color: var(--ink); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stage-reward { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; font-size: 10px; margin: 3px 0; }
+.stage-actions { display: flex; align-items: center; gap: 7px; }
 
-.choice-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
-.choice-title { font-size: 14px; font-weight: 800; margin: 0; }
-.choice-mvp { font-size: 10.5px; color: var(--ink); background: var(--dim); border-radius: 6px; padding: 3px 6px; margin: 4px 0; line-height: 1.35; }
-.choice-next { font-size: 10.5px; color: var(--soft); margin: 3px 0; line-height: 1.35; }
-.choice-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 6px; margin-top: 5px; align-items: stretch; }
-.choice-card { --tc: #7d858f; position: relative; border: 2px solid var(--tc); border-radius: 10px; background: var(--card); padding: 6px 6px 5px; display: flex; flex-direction: column; gap: 3px; min-width: 0; cursor: pointer; box-shadow: 2px 3px 0 rgba(32, 36, 42, 0.14); }
+.choice-wrap { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 3px; overflow: hidden; }
+.choice-top { flex: 0 0 auto; }
+.choice-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 24px; }
+.choice-title { font-size: 14px; font-weight: 900; margin: 0; white-space: nowrap; }
+.choice-mvp { font-size: 9px; color: var(--ink); background: var(--dim); border-radius: 6px; padding: 1px 6px; margin: 1px 0; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.choice-next { font-size: 8.5px; color: var(--soft); margin: 0 0 1px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.prob-strip { flex: 0 0 auto; display: flex; flex-direction: column; gap: 2px; background: var(--dim); border-radius: 7px; padding: 2px 6px; overflow: hidden; }
+.prob-topline { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 8.5px; line-height: 1.2; white-space: nowrap; overflow: hidden; }
+.prob-topline .muted { overflow: hidden; text-overflow: ellipsis; }
+.prob-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.prob-strip .prob-bar { flex: 0 0 110px; height: 7px; }
+.prob-strip .prob-chips { margin: 0; flex: 1 1 auto; min-width: 0; gap: 2px; flex-wrap: nowrap; overflow: hidden; height: 16px; align-items: center; }
+.prob-strip .prob-chip { padding: 0 4px; font-size: 8px; line-height: 14px; }
+.choice-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); grid-auto-rows: minmax(148px, auto); gap: 6px; align-items: stretch; padding: 0 2px 2px 0; }
+.choice-cards > .choice-card { min-height: 148px; }
+.choice-card { --tc: #7d858f; position: relative; border: 2px solid var(--tc); border-radius: 10px; background: var(--card); padding: 2px 6px; display: flex; flex-direction: column; gap: 2px; min-width: 0; cursor: pointer; box-shadow: 2px 3px 0 rgba(32, 36, 42, 0.14); overflow: hidden; }
 .choice-card.t-rainbow { border: 2px solid transparent; background: linear-gradient(var(--card), var(--card)) padding-box, linear-gradient(100deg, #e2402f, #f0b322, #2f9e5b, #1f74c8, #8657c9, #e055b8, #e2402f) border-box; background-size: auto, 300% 100%; animation: rbShift 4s linear infinite; }
 .choice-card.high { box-shadow: 0 0 0 1px var(--tc), 0 0 12px var(--tc), 2px 3px 0 rgba(32, 36, 42, 0.14); }
 .choice-card.t-red { background: linear-gradient(160deg, #fff5f2, #fde3de); }
 .choice-card.t-gold { background: linear-gradient(160deg, #fffaf0, #fbefcf); }
-.choice-card.t-rainbow { background: linear-gradient(var(--card), var(--card)) padding-box, linear-gradient(100deg, #e2402f, #f0b322, #2f9e5b, #1f74c8, #8657c9, #e055b8, #e2402f) border-box; }
-.cc-head { display: flex; align-items: center; gap: 4px; }
-.cc-head canvas { width: 46px; height: 46px; flex: 0 0 auto; }
+.cc-head { display: flex; align-items: center; gap: 4px; min-width: 0; min-height: 28px; }
+.cc-head canvas { display: block; width: 28px; height: 28px; flex: 0 0 auto; }
+.cc-line { display: flex; align-items: baseline; gap: 4px; min-width: 0; line-height: 1.1; }
 .cc-title { min-width: 0; flex: 1 1 auto; }
-.cc-name { font-size: 12.5px; font-weight: 800; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cc-count { font-size: 14px; font-weight: 900; color: var(--tc); line-height: 1.15; white-space: nowrap; }
-.cc-role { font-size: 9px; color: var(--soft); white-space: nowrap; }
-.cc-traits { display: flex; flex-wrap: wrap; gap: 2px; }
-.trait-chip { font-size: 9px; font-weight: 700; padding: 1px 4px; border-radius: 4px; border: 1px solid var(--line); background: var(--dim); white-space: nowrap; }
-.cc-desc { font-size: 9.5px; color: var(--soft); line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.cc-hint { font-size: 9.5px; line-height: 1.3; color: var(--ink); background: rgba(32, 36, 42, 0.05); border-radius: 4px; padding: 2px 4px; min-height: 24px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.cc-foot { display: flex; align-items: center; justify-content: space-between; gap: 3px; margin-top: auto; padding-top: 2px; }
-.cc-power { font-size: 10px; font-weight: 800; color: var(--green); white-space: nowrap; }
-.cc-elite { font-size: 9px; font-weight: 800; color: var(--gold-d); white-space: nowrap; }
-.btn.pick { height: 24px; padding: 0 8px; font-size: 10.5px; border-radius: 6px; }
-.choice-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-top: 6px; }
+.cc-name { font-size: 12.5px; font-weight: 900; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cc-title > div { line-height: 16px; height: 16px; display: flex; align-items: center; gap: 3px; overflow: hidden; }
+.cc-count { font-size: 13px; font-weight: 900; color: var(--tc); line-height: 1.05; white-space: nowrap; }
+.cc-role { font-size: 8px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cc-traits { display: flex; flex-wrap: nowrap; gap: 2px; max-height: 16px; overflow: hidden; }
+.trait-chip { font-size: 8.5px; font-weight: 700; padding: 0 4px; border-radius: 4px; border: 1px solid var(--line); background: var(--dim); white-space: nowrap; }
+.cc-desc { font-size: 9px; color: var(--soft); line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cc-hint { font-size: 8.5px; line-height: 1.15; color: var(--ink); background: rgba(32, 36, 42, 0.05); border-radius: 4px; padding: 0 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 19px; }
+.cc-foot { display: flex; align-items: center; justify-content: space-between; gap: 3px; margin-top: auto; padding-top: 0; }
+.cc-power { font-size: 9.5px; font-weight: 900; color: var(--green); white-space: nowrap; }
+.cc-elite { font-size: 8.5px; font-weight: 800; color: var(--gold-d); white-space: nowrap; }
+.choice-actions { display: flex; align-items: center; gap: 7px; }
 
 /* ---------- 战斗 ---------- */
 .battle-top { z-index: 30; }
-.battle-bar { position: absolute; left: 0; right: 0; bottom: 0; height: calc(42px + var(--safe-bot)); padding: 0 8px var(--safe-bot); display: flex; align-items: center; gap: 6px; background: rgba(251, 250, 245, 0.93); border-top: 1.5px solid var(--ink); z-index: 24; }
-.bb-left { display: flex; gap: 4px; flex: 0 0 auto; }
-.battle-log { flex: 1 1 auto; min-width: 0; overflow: hidden; font-size: 9.5px; line-height: 1.3; color: var(--ink); display: flex; flex-direction: column; justify-content: center; max-height: 36px; }
+.battle-top .tb-right { gap: 4px; }
+.battle-top .hud-chip { height: 56px; min-width: 56px; padding: 0 8px; }
+.battle-top .sound-chip { width: 56px; padding: 0; }
+.battle-bar { position: absolute; left: 0; right: 0; bottom: 0; height: var(--tab-h); padding: 2px 8px; display: flex; align-items: center; gap: 6px; background: rgba(251, 250, 245, 0.97); border-top: 1.5px solid var(--ink); z-index: 24; }
+.bb-left { display: flex; gap: 5px; flex: 0 0 auto; }
+.battle-log { flex: 1 1 auto; min-width: 0; overflow: hidden; font-size: 9.5px; line-height: 1.3; color: var(--ink); display: flex; flex-direction: column; justify-content: center; max-height: 40px; }
 .battle-log div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .battle-log div:last-child { font-weight: 700; }
-.battle-callout { position: absolute; top: calc(var(--top-h) + var(--safe-top) + 8px); left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 4px 16px; border-radius: 999px; font-weight: 800; font-size: 13.5px; z-index: 26; pointer-events: none; white-space: nowrap; max-width: 86vw; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2); animation: calloutPop 0.28s cubic-bezier(0.2, 1.3, 0.4, 1); }
+.battle-callout { position: absolute; top: 108px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 5px 16px; border-radius: 999px; font-weight: 800; font-size: 13.5px; z-index: 26; pointer-events: none; white-space: nowrap; max-width: 78%; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2); animation: calloutPop 0.28s cubic-bezier(0.2, 1.3, 0.4, 1); }
 .battle-callout.crit { background: var(--red); color: #fff; }
 .battle-callout.enrage { background: #5b1a1a; color: #ffe3d6; }
 .battle-callout.revive { background: linear-gradient(90deg, #d99a0b, #e055b8); color: #fff; }
 @keyframes calloutPop { from { transform: translateX(-50%) scale(0.8); opacity: 0; } to { transform: translateX(-50%) scale(1); opacity: 1; } }
 
 /* ---------- 揭示层 ---------- */
-.reveal { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; background: rgba(18, 20, 24, 0.74); overflow: hidden; padding: 12px; }
-.reveal-box { --tc: #d99a0b; position: relative; text-align: center; color: #fbfaf5; padding: 14px 30px 16px; border-radius: 18px; border: 3px solid var(--tc); background: radial-gradient(circle at 50% 20%, rgba(255, 255, 255, 0.16), rgba(20, 22, 28, 0.94)); box-shadow: 0 0 42px var(--tc), inset 0 0 24px rgba(255, 255, 255, 0.08); max-width: 90vw; animation: revealPop 0.55s cubic-bezier(0.18, 1.45, 0.4, 1); z-index: 2; }
+.reveal { position: absolute; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; background: rgba(18, 20, 24, 0.74); overflow: hidden; padding: 12px; }
+.reveal-box { --tc: #d99a0b; position: relative; text-align: center; color: #fbfaf5; padding: 14px 30px 16px; border-radius: 18px; border: 3px solid var(--tc); background: radial-gradient(circle at 50% 20%, rgba(255, 255, 255, 0.16), rgba(20, 22, 28, 0.94)); box-shadow: 0 0 42px var(--tc), inset 0 0 24px rgba(255, 255, 255, 0.08); max-width: 90%; animation: revealPop 0.55s cubic-bezier(0.18, 1.45, 0.4, 1); z-index: 2; }
 .reveal-box.rv-rainbow { border-color: transparent; background: linear-gradient(#1c1820, #1c1820) padding-box, linear-gradient(100deg, #e2402f, #f0b322, #2f9e5b, #1f74c8, #8657c9, #e055b8, #e2402f) border-box; animation: revealPop 0.55s cubic-bezier(0.18, 1.45, 0.4, 1), rbShift 3s linear infinite; box-shadow: 0 0 48px #e055b8; }
 .reveal-kicker { font-size: 11px; letter-spacing: 0.25em; color: #f0b322; font-weight: 800; }
 .reveal-tier { font-size: 32px; font-weight: 900; line-height: 1.1; color: var(--tc); text-shadow: 0 0 16px var(--tc); margin: 2px 0; }
@@ -270,237 +328,229 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
 .rv-part { position: absolute; display: block; border-radius: 2px; pointer-events: none; animation: rvFloat 1.3s ease-out forwards; z-index: 1; }
 @keyframes rvFloat { 0% { transform: translate(0, 0) scale(1) rotate(0); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(0.4) rotate(var(--rot)); opacity: 0; } }
 
-/* ---------- 弹窗 / 详情 ---------- */
-.modal { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 8px; background: rgba(18, 20, 24, 0.46); }
+/* ---------- 弹窗：固定 header + 内容滚动 + 固定 footer ---------- */
+.modal { position: absolute; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 10px; background: rgba(18, 20, 24, 0.5); }
+.modal:not([hidden]) { animation: modalFadeIn 0.16s ease-out; }
+.modal:not([hidden]) .sheet { animation: sheetIn 0.18s cubic-bezier(0.2, 0.9, 0.3, 1); }
+.modal.closing { animation: modalFadeOut 0.16s ease-in forwards; pointer-events: none; }
+.modal.closing .sheet { animation: sheetOut 0.16s ease-in forwards; }
+@keyframes modalFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes modalFadeOut { from { opacity: 1; } to { opacity: 0; } }
+@keyframes sheetIn { from { opacity: 0; transform: translateY(14px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes sheetOut { from { opacity: 1; transform: translateY(0) scale(1); } to { opacity: 0; transform: translateY(12px) scale(0.98); } }
 .modal-top { z-index: 70; }
-.sheet { background: var(--card); border: 2px solid var(--ink); border-radius: 12px; box-shadow: 4px 5px 0 rgba(32, 36, 42, 0.28); padding: 9px 11px; max-width: min(640px, 94vw); max-height: 92vh; overflow-y: auto; overflow-x: hidden; width: 100%; position: relative; }
-.sheet-result { max-width: min(600px, 94vw); }
-.sheet-help { max-width: min(560px, 94vw); }
-.sheet-info { max-width: min(520px, 94vw); }
-.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; position: sticky; top: -9px; background: var(--card); padding: 2px 0; z-index: 2; }
-.sheet-head h3 { margin: 0; font-size: 14px; line-height: 1.3; }
-.info-close { width: 26px; height: 26px; border-radius: 8px; border: 1.5px solid var(--ink); background: var(--card); font-size: 14px; font-weight: 800; flex: 0 0 auto; }
-.info-title-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.info-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 5px 0; }
-.info-stat { background: var(--dim); border-radius: 6px; padding: 3px 5px; text-align: center; }
-.info-stat b { display: block; font-size: 12.5px; }
-.info-stat span { font-size: 9px; color: var(--soft); }
+.sheet { background: var(--card); border: 2px solid var(--ink); border-radius: 14px; box-shadow: 4px 5px 0 rgba(32, 36, 42, 0.28); width: min(700px, 97%); max-height: 100%; padding: 0; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+.sheet-result { width: min(740px, 97%); }
+.sheet-help { width: min(740px, 97%); }
+.sheet-info { width: min(660px, 97%); }
+.sheet-head { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 3px 6px 2px 12px; border-bottom: 1px solid var(--line); background: var(--card); min-height: 60px; z-index: 2; }
+.sheet-head h3 { margin: 0; font-size: 14.5px; line-height: 1.25; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sheet-head .info-title-row { min-width: 0; flex: 1 1 auto; display: flex; align-items: center; gap: 5px; overflow: hidden; }
+.sheet > .content { padding: 5px 12px 4px; }
+.sheet-foot { flex: 0 0 auto; display: flex; align-items: center; gap: 7px; padding: 4px 10px 4px 12px; border-top: 1px solid var(--line); background: var(--card); min-height: 64px; flex-wrap: nowrap; overflow: hidden; }
+.sheet-foot .btn { height: 56px; min-height: 56px; }
+.sheet-head .info-close { width: 56px; height: 56px; }
+.sheet-foot .grow { flex: 1 1 auto; min-width: 0; }
+.info-close { width: 56px; height: 56px; border-radius: 11px; border: 1.5px solid var(--ink); background: var(--card); font-size: 20px; font-weight: 800; flex: 0 0 auto; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
+.info-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 4px 0; }
+.info-stat { background: var(--dim); border-radius: 6px; padding: 3px 5px; text-align: center; min-width: 0; }
+.info-stat b { display: block; font-size: 12.5px; white-space: nowrap; }
+.info-stat span { font-size: 9px; color: var(--soft); white-space: nowrap; }
 .info-row { font-size: 10.5px; line-height: 1.45; margin: 3px 0; color: var(--ink); }
 .trait-line { background: var(--dim); border-radius: 6px; padding: 4px 6px; margin: 3px 0; font-size: 10.5px; line-height: 1.4; }
 .trait-line b { color: var(--ink); }
-.tier-table { width: 100%; border-collapse: collapse; font-size: 10.5px; margin: 4px 0; }
-.tier-table th, .tier-table td { border: 1px solid var(--line); padding: 2px 5px; text-align: right; }
+.tier-table { width: 100%; border-collapse: collapse; font-size: 10px; margin: 4px 0; }
+.tier-table th, .tier-table td { border: 1px solid var(--line); padding: 2px 4px; text-align: right; white-space: nowrap; }
 .tier-table th:first-child, .tier-table td:first-child { text-align: left; }
 .tier-table th { background: var(--dim); }
+.tier-table td:last-child { white-space: normal; text-align: left !important; line-height: 1.25; }
 .info-up { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; background: var(--dim); border-radius: 7px; padding: 5px 6px; margin-top: 5px; font-size: 10.5px; }
 .text-rainbow { background: linear-gradient(90deg, #e2402f, #d99a0b, #2f9e5b, #1f74c8, #8657c9, #e055b8); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 900; }
-
-/* 结算 */
-.result-title { font-size: 18px; font-weight: 900; margin: 0; }
-.result-sub { font-size: 11px; color: var(--soft); margin: 2px 0 6px; }
-.result-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin: 5px 0; }
-.result-army { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; }
-.mini-unit { --tc: #7d858f; display: inline-flex; align-items: center; gap: 3px; border: 1.5px solid var(--tc); border-radius: 6px; background: var(--card); padding: 1px 5px 1px 2px; font-size: 10px; font-weight: 700; }
+.info-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; }
+.info-unit-head { display: flex; gap: 8px; align-items: center; margin-bottom: 3px; }
+.info-unit-head canvas { width: 58px; height: 58px; flex: 0 0 auto; }
+.help-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; }
+.help-sec { font-size: 10.5px; line-height: 1.45; }
+.help-sec b { font-size: 11px; }
+.result-title { font-size: 17px; font-weight: 900; margin: 0; }
+.result-sub { font-size: 10.5px; color: var(--soft); margin: 2px 0 4px; }
+.result-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 4px 0; }
+.result-army { display: flex; flex-wrap: wrap; gap: 4px; margin: 3px 0; }
+.mini-unit { --tc: #7d858f; display: inline-flex; align-items: center; gap: 3px; border: 1.5px solid var(--tc); border-radius: 6px; background: var(--card); padding: 1px 5px 1px 2px; font-size: 10px; font-weight: 700; white-space: nowrap; }
 .mini-unit canvas { width: 22px; height: 22px; }
-.result-actions { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 7px; }
-.result-sect { margin-top: 6px; }
-.result-sect h4 { margin: 0 0 3px; font-size: 11.5px; }
+.result-sect { margin-top: 5px; }
+.result-sect h4 { margin: 0 0 2px; font-size: 11px; }
+.result-actions { display: flex; align-items: center; gap: 7px; }
 .battle-side-row { display: flex; align-items: center; gap: 5px; border: 1px solid var(--line); border-radius: 7px; padding: 3px 5px; margin: 3px 0; font-size: 10px; }
-.battle-side-row canvas { width: 28px; height: 28px; flex: 0 0 auto; }
+.battle-side-row canvas { width: 30px; height: 30px; flex: 0 0 auto; }
 .battle-side-row .bs-main { flex: 1 1 auto; min-width: 0; }
 .battle-side-row b { font-size: 11px; }
-.battle-side-row .bs-stats { font-size: 9.5px; color: var(--soft); white-space: nowrap; }
+.battle-side-row .bs-stats { font-size: 9.5px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .battle-side-row.dead { opacity: 0.45; }
 
-/* toast */
-.toast { position: fixed; left: 50%; bottom: calc(52px + var(--safe-bot)); transform: translate(-50%, 8px); background: var(--ink); color: var(--paper); padding: 5px 13px; border-radius: 999px; font-size: 11.5px; font-weight: 700; z-index: 95; opacity: 0; pointer-events: none; transition: opacity 0.18s, transform 0.18s; max-width: 86vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* toast：位于顶栏下方专用层，不遮挡主要按钮/底栏 */
+.toast { position: absolute; left: 50%; top: 62px; transform: translate(-50%, -6px); background: var(--ink); color: var(--paper); padding: 6px 14px; border-radius: 999px; font-size: 11.5px; font-weight: 800; z-index: 95; opacity: 0; pointer-events: none; transition: opacity 0.18s, transform 0.18s; max-width: 76%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
-
-/* ---------- 小横屏 667×360 ---------- */
-@media (max-width: 720px), (max-height: 370px) {
-  :root { --top-h: 30px; --tab-h: 30px; }
-  .brand-name { font-size: 12px; }
-  .ver-chip { display: none; }
-  .tb-sub { font-size: 9.5px; }
-  .hud-chip { height: 22px; padding: 0 6px; font-size: 9.5px; }
-  .tab-btn { padding: 0 6px; font-size: 10.5px; height: 24px; }
-  .btn-depart { height: 24px; padding: 0 8px; font-size: 10.5px; }
-  .tabs { padding: 2px 6px; gap: 2px; }
-  .camp-main { padding: 6px 7px; }
-  .panel { padding: 6px 7px; border-radius: 9px; }
-  .panel-title { font-size: 12px; }
-  .stat-grid { gap: 4px; }
-  .stat-box b { font-size: 12.5px; }
-  .stat-box span { font-size: 8.5px; }
-  .camp-grid { grid-template-columns: 1fr 1fr; gap: 6px; }
-  .fac-grid { grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 4px; }
-  .fac-desc { font-size: 9px; }
-  .unit-grid { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 4px; }
-  .unit-card canvas { width: 30px; height: 30px; }
-  .ach-grid { grid-template-columns: repeat(auto-fill, minmax(126px, 1fr)); gap: 4px; }
-  .run-main { padding: 5px 6px 6px; gap: 5px; }
-  .army-panel { flex: 0 0 156px; width: 156px; padding: 5px 4px; }
-  .army-top canvas { width: 26px; height: 26px; }
-  .army-name { font-size: 10.5px; }
-  .army-num { font-size: 9.5px; }
-  .army-sub { font-size: 8px; }
-  .stage-name { font-size: 13.5px; }
-  .stage-desc { font-size: 10px; }
-  .mech { font-size: 9.5px; padding: 3px 5px; }
-  .enemy-list { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 4px; }
-  .enemy-item { padding: 2px 4px; }
-  .enemy-item canvas { width: 28px; height: 28px; }
-  .enemy-name { font-size: 10.5px; }
-  .enemy-meta { font-size: 8.5px; }
-  .enemy-traits { font-size: 8px; }
-  .choice-title { font-size: 12.5px; }
-  .choice-cards { grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 4px; }
-  .choice-card { padding: 4px 4px 4px; }
-  .cc-head canvas { width: 34px; height: 34px; }
-  .cc-name { font-size: 11px; }
-  .cc-count { font-size: 12px; }
-  .cc-desc { display: none; }
-  .cc-hint { font-size: 8.5px; min-height: 22px; }
-  .tier-badge { height: 14px; font-size: 8.5px; padding: 0 4px; }
-  .battle-bar { height: calc(38px + var(--safe-bot)); padding: 0 5px; gap: 4px; }
-  .battle-log { font-size: 8.5px; }
-  .battle-callout { font-size: 11.5px; padding: 3px 10px; }
-  .sheet { padding: 7px 8px; max-height: 94vh; }
-  .info-stats, .result-grid { grid-template-columns: repeat(4, 1fr); gap: 3px; }
-  .tier-table { font-size: 9.5px; }
-  .chal-grid { grid-template-columns: 1fr 1fr; gap: 6px; }
-  .reveal-tier { font-size: 26px; }
-  .reveal-name { font-size: 16px; }
-}
-
-/* ---------- 超窄竖屏 320×640：详情/弹窗不溢出 ---------- */
-@media (max-width: 380px) {
-  .brand-name { font-size: 11px; }
-  .tb-sub { display: none; }
-  .tb-left { gap: 3px; }
-  .tb-res { gap: 3px; }
-  .res-pill { padding: 0 4px; font-size: 9.5px; }
-  .hud-chip { padding: 0 5px; }
-  .tabs { gap: 1px; padding: 2px 4px; }
-  .tab-btn { padding: 0 4px; font-size: 10px; }
-  .btn-depart { padding: 0 6px; font-size: 10px; }
-  .camp-grid, .chal-grid { grid-template-columns: 1fr; }
-  .stat-grid { grid-template-columns: repeat(2, 1fr); }
-  .fac-grid { grid-template-columns: 1fr; }
-  .unit-grid { grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); }
-  .ach-grid { grid-template-columns: 1fr 1fr; }
-  .run-main { flex-direction: column; }
-  .army-panel { flex: 0 0 auto; width: 100%; max-height: 34%; order: 2; }
-  .run-panel { order: 1; }
-  .choice-cards { grid-template-columns: 1fr 1fr; }
-  .info-stats, .result-grid { grid-template-columns: 1fr 1fr; }
-  .battle-log { display: none; }
-  .sheet { max-height: 94vh; }
-}
 </style>
 </head>
 <body>
 <main id="app" data-screen="camp">
-  <canvas id="stage" aria-label="佣兵地牢画面"></canvas>
+  <div id="frame">
+    <canvas id="stage" aria-label="佣兵地牢画面"></canvas>
 
-  <!-- 大厅顶栏 -->
-  <header id="topbar" class="topbar" hidden>
-    <div class="tb-left">
-      <span class="brand-mark" aria-hidden="true"></span>
-      <span class="brand-name">佣兵地牢</span>
-      <span class="ver-chip">2.0</span>
-      <span id="tb-rank" class="tb-sub"></span>
-    </div>
-    <div id="tb-res" class="tb-res"></div>
-    <div class="tb-right">
-      <button class="hud-chip sound-chip" type="button" data-sound-toggle aria-label="静音（音效开）" title="音效开/关">🔊</button>
-      <button class="hud-chip" type="button" data-act="open-help">帮助</button>
-    </div>
-  </header>
+    <!-- 大厅固定顶栏 -->
+    <header id="topbar" class="topbar" hidden>
+      <div class="tb-left">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">佣兵地牢</span>
+        <span class="ver-chip">2.1</span>
+        <span id="tb-rank" class="tb-sub"></span>
+      </div>
+      <div id="tb-res" class="tb-res"></div>
+      <div class="tb-right">
+        <button class="hud-chip sound-chip" type="button" data-sound-toggle aria-label="静音（音效开）" title="音效开/关">🔊</button>
+        <button class="hud-chip" type="button" data-act="open-help">帮助</button>
+      </div>
+    </header>
 
-  <!-- 大厅页签 -->
-  <nav id="tabs" class="tabs" hidden aria-label="营地大厅">
-    <button type="button" class="tab-btn" data-act="tab" data-tab="camp">营地</button>
-    <button type="button" class="tab-btn" data-act="tab" data-tab="build">建设</button>
-    <button type="button" class="tab-btn" data-act="tab" data-tab="codex">图鉴</button>
-    <button type="button" class="tab-btn" data-act="tab" data-tab="ach">成就</button>
-    <button type="button" class="tab-btn" data-act="tab" data-tab="challenge">挑战</button>
-    <span class="tabs-grow"></span>
-    <button id="btn-new-run" class="btn-depart" type="button" data-act="new-run">新冒险</button>
-  </nav>
+    <!-- 大厅内容区（每个页签自带固定 head / 内容滚动 / 固定 footer） -->
+    <section id="camp-main" class="camp-main" hidden aria-live="polite"></section>
 
-  <section id="camp-main" class="camp-main" hidden aria-live="polite"></section>
+    <!-- 底部固定导航栏 -->
+    <nav id="tabs" class="tabbar" hidden aria-label="营地大厅">
+      <button type="button" class="tab-btn" data-act="tab" data-tab="camp" data-testid="tab-camp"><span class="tab-ic">🏰</span>大厅</button>
+      <button type="button" class="tab-btn" data-act="tab" data-tab="build" data-testid="tab-build"><span class="tab-ic">🔨</span>建设</button>
+      <button type="button" class="tab-btn" data-act="tab" data-tab="codex" data-testid="tab-codex"><span class="tab-ic">📖</span>图鉴</button>
+      <button type="button" class="tab-btn" data-act="tab" data-tab="ach" data-testid="tab-ach"><span class="tab-ic">🏆</span>成就</button>
+      <button type="button" class="tab-btn" data-act="tab" data-tab="challenge" data-testid="tab-challenge"><span class="tab-ic">📅</span>每日</button>
+    </nav>
 
-  <!-- 冒险顶栏：关卡预览 / 三选一 -->
-  <header id="run-top" class="run-top" hidden>
-    <div class="tb-left">
-      <span class="brand-mark" aria-hidden="true"></span>
-      <span id="rt-title" class="rt-title"></span>
-      <span id="rt-stage" class="chip"></span>
-      <span id="rt-army" class="chip subtle"></span>
-    </div>
-    <div class="tb-right">
-      <span id="rt-res" class="chip subtle"></span>
-      <button class="hud-chip sound-chip" type="button" data-sound-toggle aria-label="静音（音效开）" title="音效开/关">🔊</button>
-      <button class="hud-chip danger" type="button" data-act="retreat-run" data-testid="retreat-run">撤退结算</button>
-    </div>
-  </header>
+    <!-- 冒险顶栏：关卡预览 / 三选一 -->
+    <header id="run-top" class="run-top" hidden>
+      <div class="tb-left">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span id="rt-title" class="rt-title"></span>
+        <span id="rt-stage" class="chip"></span>
+        <span id="rt-army" class="chip subtle"></span>
+      </div>
+      <div class="tb-right">
+        <span id="rt-res" class="chip subtle"></span>
+        <button class="hud-chip sound-chip" type="button" data-sound-toggle aria-label="静音（音效开）" title="音效开/关">🔊</button>
+        <button class="hud-chip danger" type="button" data-act="retreat-run" data-testid="retreat-run">撤退结算</button>
+      </div>
+    </header>
 
-  <section id="run-main" class="run-main" hidden>
-    <div id="run-panel" class="run-panel"></div>
-    <aside id="army-panel" class="army-panel" aria-label="我方兵团"></aside>
-  </section>
+    <section id="run-main" class="run-main" hidden>
+      <div id="run-panel" class="run-panel"></div>
+      <aside id="army-panel" class="army-panel" aria-label="我方兵团"></aside>
+    </section>
 
-  <!-- 战斗顶栏 / 底栏 -->
-  <header id="battle-top" class="battle-top" hidden>
-    <div class="tb-left">
-      <span id="bt-title" class="rt-title"></span>
-      <span id="bt-stage" class="chip"></span>
-      <span id="bt-round" class="chip subtle"></span>
-    </div>
-    <div class="tb-right">
-      <button id="btn-speed" class="hud-chip" type="button" data-act="cycle-speed" data-testid="cycle-speed">速度 2×</button>
-      <button id="btn-skip" class="hud-chip" type="button" data-act="skip-battle" data-testid="skip-battle">跳过 ⏩</button>
-      <button class="hud-chip sound-chip" type="button" data-sound-toggle aria-label="静音（音效开）" title="音效开/关">🔊</button>
-      <button id="btn-retreat-battle" class="hud-chip danger" type="button" data-act="retreat-run">认输</button>
-    </div>
-  </header>
-  <div id="battle-callout" class="battle-callout" hidden role="status" aria-live="assertive"></div>
-  <footer id="battle-bar" class="battle-bar" hidden>
-    <div class="bb-left">
-      <button class="hud-chip" type="button" data-act="battle-side" data-side="ally">我方战报</button>
-      <button class="hud-chip" type="button" data-act="battle-side" data-side="enemy">敌方兵团</button>
-    </div>
-    <div id="battle-log" class="battle-log"></div>
-  </footer>
+    <!-- 战斗固定顶栏 / 底栏 -->
+    <header id="battle-top" class="battle-top" hidden>
+      <div class="tb-left">
+        <span id="bt-title" class="rt-title"></span>
+        <span id="bt-stage" class="chip"></span>
+        <span id="bt-round" class="chip subtle"></span>
+      </div>
+      <div class="tb-right">
+        <button id="btn-pause" class="hud-chip" type="button" data-act="toggle-pause" data-testid="pause-battle">暂停 ⏸</button>
+        <button id="btn-speed" class="hud-chip" type="button" data-act="cycle-speed" data-testid="cycle-speed">速度 2×</button>
+        <button id="btn-skip" class="hud-chip" type="button" data-act="skip-battle" data-testid="skip-battle">跳过 ⏩</button>
+        <button class="hud-chip sound-chip" type="button" data-sound-toggle aria-label="静音（音效开）" title="音效开/关">🔊</button>
+        <button id="btn-retreat-battle" class="hud-chip danger" type="button" data-act="retreat-run">认输</button>
+      </div>
+    </header>
+    <div id="battle-callout" class="battle-callout" hidden role="status" aria-live="assertive"></div>
+    <footer id="battle-bar" class="battle-bar" hidden>
+      <div class="bb-left">
+        <button class="hud-chip" type="button" data-act="battle-side" data-side="ally" data-testid="battle-report-ally">我方战报</button>
+        <button class="hud-chip" type="button" data-act="battle-side" data-side="enemy" data-testid="battle-report-enemy">敌方兵团</button>
+      </div>
+      <div id="battle-log" class="battle-log"></div>
+    </footer>
 
-  <!-- 高阶揭示层 -->
-  <div id="reveal" class="reveal" hidden aria-live="assertive"></div>
+    <!-- 高阶揭示层 -->
+    <div id="reveal" class="reveal" hidden aria-live="assertive"></div>
 
-  <!-- 弹窗 -->
-  <section id="result" class="modal" hidden aria-label="结算">
-    <div class="sheet sheet-result" id="result-sheet"></div>
-  </section>
-  <section id="help" class="modal modal-top" hidden aria-label="帮助">
-    <div class="sheet sheet-help" id="help-sheet"></div>
-  </section>
-  <section id="info" class="modal modal-top" hidden aria-label="详情">
-    <div class="sheet sheet-info" id="info-sheet"></div>
-  </section>
+    <!-- 弹窗：固定 header + 内容滚动 + 固定 footer -->
+    <section id="result" class="modal" hidden aria-label="结算">
+      <div class="sheet sheet-result" id="result-sheet"></div>
+    </section>
+    <section id="help" class="modal modal-top" hidden aria-label="帮助">
+      <div class="sheet sheet-help" id="help-sheet"></div>
+    </section>
+    <section id="info" class="modal modal-top" hidden aria-label="详情">
+      <div class="sheet sheet-info" id="info-sheet"></div>
+    </section>
 
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
 </main>
 <script>
 (function () {
 'use strict';
 // ---------- src/model.js ----------
-// 佣兵地牢 2.0.0 · 兵团制 roguelike 规则模型（纯规则，无 DOM，可在 Node 中直接测试）
+// 佣兵地牢 2.1.0 · 兵团制 roguelike 规则模型（纯规则，无 DOM，可在 Node 中直接测试）
 // 核心：兵种堆栈兵团（同兵种可复数叠加）× 每关三选一新兵种 × 15 关 + 无尽 × 自动回合战斗 × 营地建设
 // 所有兵种特性均为正面/中性机制，不存在强制负面特质。
 
 const SAVE_KEY = 'mercenary-dungeon-save-v1';
 const SAVE_VERSION = 2;
-const GAME_VERSION = '2.0.0';
+const GAME_VERSION = '2.1.0';
+
+// ============================================================
+// 界面/布局纯数据（供 UI 与 node 测试共用，不依赖 DOM）
+// 横屏 844×390 固定设计区等比适配 667×360；内容区滚动、固定头尾
+// ============================================================
+const DESIGN_VIEWPORT = { w: 844, h: 390 };
+const UI_PAGE_SIZE = { army: 3, codexUnits: 8, codexEnemies: 8, codexStages: 6, achievements: 8, rules: 4 };
+function fitScale(viewW, viewH, design = DESIGN_VIEWPORT) {
+  const s = Math.min((Number(viewW) || 0) / design.w, (Number(viewH) || 0) / design.h);
+  return s > 0 ? s : 0.01;
+}
+function fitFrameRect(viewW, viewH, design = DESIGN_VIEWPORT) {
+  const scale = fitScale(viewW, viewH, design);
+  const width = design.w * scale;
+  const height = design.h * scale;
+  return { scale, width, height, left: ((Number(viewW) || 0) - width) / 2, top: ((Number(viewH) || 0) - height) / 2 };
+}
+function paginate(list, page, size) {
+  const total = Array.isArray(list) ? list.length : 0;
+  const per = Math.max(1, Math.floor(Number(size) || 1));
+  const pages = Math.max(1, Math.ceil(total / per));
+  const p = Math.max(0, Math.min(pages - 1, Math.floor(Number(page) || 0)));
+  const start = p * per;
+  return { items: (list || []).slice(start, start + per), total, page: p, pages, size: per, start, end: Math.min(total, start + per), hasPrev: p > 0, hasNext: p < pages - 1 };
+}
+const CODEX_CATEGORIES = [
+  { id: 'units', label: '兵种', size: UI_PAGE_SIZE.codexUnits },
+  { id: 'enemies', label: '敌军', size: UI_PAGE_SIZE.codexEnemies },
+  { id: 'stages', label: '关卡', size: UI_PAGE_SIZE.codexStages },
+  { id: 'tiers', label: '概率', size: 7 },
+];
+function codexCounts(g) {
+  const cx = (g && g.meta && g.meta.codex) || { units: [], enemies: [], stages: [] };
+  return {
+    units: { seen: cx.units.length, total: UNIT_IDS.length },
+    enemies: { seen: cx.enemies.length, total: ENEMY_IDS.length },
+    stages: { seen: cx.stages.length, total: STAGES.length },
+    achievements: { seen: g.meta.achievements.length, total: ACHIEVEMENTS.length },
+  };
+}
+function lobbyEntries(g) {
+  const st = g.meta.stats;
+  const daily = dailyState(g, todayStr());
+  const rk = rankInfo(g);
+  const total = facilityTotal(g);
+  return [
+    { id: 'daily', label: '每日挑战', sub: `剩 ${daily.left}/3 · 七阶规则`, act: 'tab', tab: 'challenge' },
+    { id: 'endless', label: '无尽模式', sub: st.clears >= 1 ? `最高 ${st.bestEndless} 层` : '通关 15 关解锁', act: 'open-endless' },
+    { id: 'codex', label: '图鉴', sub: `${g.meta.codex.units.length}/${UNIT_IDS.length} 兵种`, act: 'tab', tab: 'codex' },
+    { id: 'ach', label: '成就', sub: `${g.meta.achievements.length}/${ACHIEVEMENTS.length} 已解锁`, act: 'tab', tab: 'ach' },
+    { id: 'camp', label: '营地', sub: `设施 ${total}/63 级`, act: 'tab', tab: 'build' },
+    { id: 'settings', label: '设置', sub: `音效/帮助 · 名册 Lv.${rk.rank}`, act: 'open-settings' },
+  ];
+}
 
 const START_GOLD = 140;
 const MAX_STAGE = 15;
@@ -3547,13 +3597,14 @@ function artDrawBattle(ctx, W, H, t, game, fx = {}) {
 }
 
 // ---------- src/main.js ----------
-// 佣兵地牢 2.0.0 · 兵团制 roguelike：界面渲染、交互、自动战斗播放、详情卡、揭示特效
-const M = { SAVE_KEY, SAVE_VERSION, GAME_VERSION, START_GOLD, MAX_STAGE, DAILY_ATTEMPTS, MAX_BATTLE_ROUNDS, CRIT_MULT, PITY_BASE, MAX_ELITE, ELITE_BONUS, STAGE_GREEN_GUARANTEE, STAGE_BLUE_GUARANTEE, TIERS, TIER_IDS, TIER_BY_ID, TIER_RANK, tierById, tierRank, tierColor, TRAITS, TRAIT_IDS, SKILL_TRAITS, traitById, UNITS, UNIT_IDS, UNIT_LIST, UNITS_BY_TIER, unitById, unitPower, ENEMIES, ENEMY_IDS, ENEMY_LIST, enemyById, STAGES, STAGE_IDS, baseStage, stageTier, FACILITIES, FACILITY_IDS, ROSTER_RANKS, MAX_RANK, rankOf, rankInfo, ACHIEVEMENTS, ACHIEVEMENT_IDS, achievementById, DAILY_RULES, todayStr, hashStr, dailyRule, chance, randInt, pickOne, createGame, facLevel, facilityTotal, facilityCost, facilityValueText, facilityList, buyFacility, campBonuses, unitUpgradeMax, unitUpgradeCost, upgradeUnit, checkAchievements, eliteMult, stackMaxHp, stackUnitAtk, initialArmy, armySummary, armyPowerPreview, tierWeights, weightsPct, rollChoices, refreshChoices, chooseCard, setArmyRow, enemyScale, stagePreview, enemyStatsFor, dailyState, startRun, retreatRun, aliveCountOf, stackAtkNow, stackSpdNow, makeBattle, startBattle, battleRound, resolveBattle, battleSnapshot, battleMvp, finishBattle, finishRun, serializeGame, restoreGame, DEBUG, debugAddUnit, debugForceChoices, debugWinBattle, debugLoseBattle };
+// 佣兵地牢 2.1.0 · 兵团制 roguelike：手游大厅、固定头尾+内容区滚动、交互、自动战斗播放、详情卡、揭示特效
+const M = { SAVE_KEY, SAVE_VERSION, GAME_VERSION, DESIGN_VIEWPORT, UI_PAGE_SIZE, fitScale, fitFrameRect, paginate, CODEX_CATEGORIES, codexCounts, lobbyEntries, START_GOLD, MAX_STAGE, DAILY_ATTEMPTS, MAX_BATTLE_ROUNDS, CRIT_MULT, PITY_BASE, MAX_ELITE, ELITE_BONUS, STAGE_GREEN_GUARANTEE, STAGE_BLUE_GUARANTEE, TIERS, TIER_IDS, TIER_BY_ID, TIER_RANK, tierById, tierRank, tierColor, TRAITS, TRAIT_IDS, SKILL_TRAITS, traitById, UNITS, UNIT_IDS, UNIT_LIST, UNITS_BY_TIER, unitById, unitPower, ENEMIES, ENEMY_IDS, ENEMY_LIST, enemyById, STAGES, STAGE_IDS, baseStage, stageTier, FACILITIES, FACILITY_IDS, ROSTER_RANKS, MAX_RANK, rankOf, rankInfo, ACHIEVEMENTS, ACHIEVEMENT_IDS, achievementById, DAILY_RULES, todayStr, hashStr, dailyRule, chance, randInt, pickOne, createGame, facLevel, facilityTotal, facilityCost, facilityValueText, facilityList, buyFacility, campBonuses, unitUpgradeMax, unitUpgradeCost, upgradeUnit, checkAchievements, eliteMult, stackMaxHp, stackUnitAtk, initialArmy, armySummary, armyPowerPreview, tierWeights, weightsPct, rollChoices, refreshChoices, chooseCard, setArmyRow, enemyScale, stagePreview, enemyStatsFor, dailyState, startRun, retreatRun, aliveCountOf, stackAtkNow, stackSpdNow, makeBattle, startBattle, battleRound, resolveBattle, battleSnapshot, battleMvp, finishBattle, finishRun, serializeGame, restoreGame, DEBUG, debugAddUnit, debugForceChoices, debugWinBattle, debugLoseBattle };
 
 
 
 const mdEl = (id) => document.getElementById(id);
 const mdApp = mdEl('app');
+const mdFrameEl = mdEl('frame');
 const mdCanvas = mdEl('stage');
 const mdCtx = mdCanvas.getContext('2d');
 const mdParams = new URLSearchParams(location.search);
@@ -3563,17 +3614,22 @@ let mdGame = null;
 let mdLastTs = 0;
 let mdTime = 0;
 let mdDpr = 1;
-const mdSize = { w: 844, h: 390 };
+// 固定设计区 844×390，等比缩放适配 667×360 等横屏视口
+const mdSize = { w: M.DESIGN_VIEWPORT.w, h: M.DESIGN_VIEWPORT.h };
 
 const mdUI = {
   tab: 'camp',
+  campKey: '',
+  campScroll: 0,
   codexSub: 'units',
   speed: 2,
   playing: false,
+  paused: false,
   busy: false,
   showResult: false,
   overlay: null,
   info: null,
+  pages: { army: 0 },
   fx: { texts: [], parts: [], flash: {}, shake: 0 },
   fxCtr: 0,
   roundTimer: null,
@@ -3581,6 +3637,7 @@ const mdUI = {
   revealTimer: null,
   calloutTimer: null,
   toastTimer: null,
+  closeTimers: {},
   suppressClick: false,
 };
 
@@ -3645,6 +3702,19 @@ function mdProbHtml(weights, title = '等阶权重', extra = '') {
   const chips = M.TIER_IDS.map((tid) => `<span class="prob-chip t-${tid}">${M.tierById(tid).name}阶 ${(pct[tid] * 100).toFixed(pct[tid] < 0.09 ? 2 : 1)}%</span>`).join('');
   return `<div class="prob-panel"><div class="tiny" style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap"><b>${mdEsc(title)}</b><span class="muted">${extra}</span></div><div class="prob-bar">${bar}</div><div class="prob-chips">${chips}</div></div>`;
 }
+function mdTiersTableHtml(g) {
+  const cur = g.run ? g.run.stage : null;
+  const rows = M.TIER_IDS.map((t) => {
+    const pcts = [1, 5, 10, 15].map((s) => (M.weightsPct(M.tierWeights(s, g.meta))[t] * 100).toFixed(2));
+    return `<tr><td><span class="prob-chip t-${t}">${M.tierById(t).name}阶</span></td><td>${pcts[0]}%</td><td>${pcts[1]}%</td><td>${pcts[2]}%</td><td>${pcts[3]}%</td><td style="text-align:left">${mdEsc(M.tierById(t).desc)}</td></tr>`;
+  }).join('');
+  return `<div class="small" style="line-height:1.4">通用等阶：<b>白 &lt; 绿 &lt; 蓝 &lt; 紫 &lt; 金 &lt; 红 &lt; 彩</b>。三选一、兵种、敌军、关卡、设施、成就与每日规则统一使用等阶色；彩阶专属「虹彩核心·万国军团」：全队每有 1 种不同兵种攻击 +3%、受伤 -2%（最多 +30% / -20%）。</div>
+    ${cur != null ? mdProbHtml(M.tierWeights(cur, g.meta, { dailyRule: g.run.daily ? g.run.ruleRef : null }), `当前三选一权重（第 ${cur} 关${g.run.endless ? ' · 无尽' : ''}）`, '含设施与每日规则修正') : ''}
+    <table class="tier-table" data-testid="tier-table"><thead><tr><th>等阶</th><th>第1关</th><th>第5关</th><th>第10关</th><th>第15关</th><th style="text-align:left">特点</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="trait-line"><b>保底机制：</b>金+保底 ${M.PITY_BASE - M.facLevel(g, 'fate')} 次一轮（连续未选到金/红/彩时下一关必出金+，基数 10、命运祭坛每级 -1，最低 7）；第 4 关起必出绿+，第 8 关起必出蓝+。</div>
+    <div class="trait-line"><b>同兵种重复选取：</b>数量叠加并升阶为精锐★（每星 +8% 生命/攻击，最多 ★3），即同兵种多阶精英个体。</div>
+    <div class="trait-line"><b>刷新：</b>每关三选一可刷新 1 次（征兵处每级 +1，最多 4 次），刷新不消耗关卡保底。</div>`;
+}
 function mdArmyMinis(army) {
   if (!army || !army.length) return '<span class="tiny muted">暂无</span>';
   return army.map((e) => {
@@ -3663,8 +3733,6 @@ function mdRenderTop() {
   mdEl('tb-rank').textContent = `名册 Lv.${rk.rank} ${rk.name}`;
   mdEl('tb-res').innerHTML = `<span class="res-pill gold">🪙 ${g.meta.gold}</span><span class="res-pill rep">🏅 声望 ${g.meta.rep}</span>`;
   for (const b of document.querySelectorAll('#tabs .tab-btn')) b.classList.toggle('active', b.dataset.tab === mdUI.tab);
-  mdEl('btn-new-run').textContent = g.run ? '冒险中' : '新冒险';
-  mdEl('btn-new-run').disabled = !!g.run;
   mdAudioSyncUI();
 }
 function mdTabHome() {
@@ -3675,57 +3743,41 @@ function mdTabHome() {
   const cx = g.meta.codex;
   const lr = g.lastRun;
   const legacy = g.meta.legacy;
-  const daily = M.dailyState(g, M.todayStr());
-  return `
-  <div class="camp-grid">
-    <div class="camp-col">
-      <div class="panel" data-testid="camp-home">
-        <div class="panel-head"><div><h2 class="hero-title">兵团远征 · 第 2 时代</h2><div class="tiny muted">每关三选一新兵种 · 兵团越滚越大 · 自动回合战斗</div></div>
-          <button class="btn primary" data-act="new-run" ${g.run ? 'disabled' : ''}>开始新冒险</button></div>
-        <div class="stat-grid" style="margin:6px 0">
-          <div class="stat-box"><b>${st.clears}</b><span>通关 15 关</span></div>
-          <div class="stat-box"><b>${st.bestStage}/15</b><span>最高通关</span></div>
-          <div class="stat-box"><b>${st.bestEndless}</b><span>无尽最高层</span></div>
-          <div class="stat-box"><b>${st.maxArmy}</b><span>单局峰值人数</span></div>
-        </div>
-        <div class="tiny muted">名册 Lv.${rk.rank} ${rk.name}（声望 ${rk.rep}${rk.next ? ` / 下一级 ${rk.next}` : ' · 满级'}，全兵种属性 +${rk.bonusPct}%）</div>
+  const entries = M.lobbyEntries(g);
+  const menu = entries.map((e) => `<button class="menu-tile${e.id === 'daily' ? ' gold-tile' : ''}" type="button" data-act="${e.act}"${e.tab ? ` data-tab="${e.tab}"` : ''} data-testid="menu-${e.id}"><b>${mdEsc(e.label)}</b><span>${mdEsc(e.sub)}</span></button>`).join('');
+  const lrHtml = lr
+    ? `<div class="last-run-strip" data-testid="last-run"><b>上一局战报</b> · ${lr.outcome === 'defeat' ? '败北' : '撤退'} · ${lr.cleared15 ? '已通关 15 关' : `通关至第 ${lr.maxStageCleared} 关`}${lr.endless ? ` · 无尽 ${lr.endlessCleared} 层` : ''} · 🪙+${lr.goldEarned} 🏅+${lr.repEarned}${lr.mvp ? ` · MVP ${mdEsc(lr.mvp.name)}` : ''}</div>`
+    : `<div class="last-run-strip" data-testid="last-run"><b>新兵提示</b> · 每关胜利三选一新兵种，同兵种叠加升精锐★；战败不丢营地成长。</div>`;
+  return `<div class="lobby">
+    <section class="panel lobby-hero" data-testid="camp-home">
+      <div class="lobby-title-row">
+        <span class="brand-mark big" aria-hidden="true"></span>
+        <div style="min-width:0;flex:1 1 auto"><h1 class="hero-title">佣兵地牢</h1><div class="hero-sub">兵团三选一 · 15 关远征 · 自动回合战斗</div></div>
+        <span class="chip subtle">v2.1</span>
+      </div>
+      <div class="lobby-progress">
+        <div class="lobby-progress-top"><span class="lobby-rank">名册 Lv.${rk.rank} ${rk.name}</span><span class="tiny muted">声望 ${rk.rep}${rk.next ? ` / ${rk.next}` : ' · 满级'} · 全兵种 +${rk.bonusPct}%</span></div>
         <div class="rank-bar"><i style="width:${Math.round(rk.progress * 100)}%"></i></div>
-        <div class="tiny" style="margin-top:6px"><b>初始兵团</b>（营地加成已计入）：</div>
-        <div class="start-army" style="margin-top:3px">${mdArmyMinis(startArmy.map((e) => ({ ...e, elite: 0 })))}</div>
-        <div class="stage-actions" style="margin-top:7px">
-          <button class="btn" data-act="new-run" ${g.run ? 'disabled' : ''} data-testid="new-run">新冒险</button>
-          <button class="btn gold" data-act="start-daily" ${daily.left <= 0 || !!g.run ? 'disabled' : ''}>每日挑战（剩 ${daily.left}/3）</button>
-          <button class="btn" data-act="open-help">玩法帮助</button>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-box"><b>🪙 ${g.meta.gold}</b><span>金币</span></div>
+        <div class="stat-box"><b>🏅 ${g.meta.rep}</b><span>声望</span></div>
+        <div class="stat-box"><b>Lv.${rk.rank}</b><span>名册等级</span></div>
+        <div class="stat-box"><b>${st.bestStage}/15</b><span>最高通关</span></div>
+      </div>
+      <div class="lobby-start">
+        <button class="btn primary cta" type="button" data-act="new-run" ${g.run ? 'disabled' : ''} data-testid="new-run">${g.run ? '继续冒险' : '开始冒险'}</button>
+        <div style="min-width:0;flex:1 1 auto">
+          <div class="tiny muted">初始兵团（营地加成已计入）</div>
+          <div class="start-army">${mdArmyMinis(startArmy.map((e) => ({ ...e, elite: 0 })))}</div>
         </div>
-        ${legacy ? `<div class="legacy-box"><b>1.3.0 遗产已迁移</b>：保留金币 ${legacy.gold}、声望 ${legacy.rep}、旧设施总等级 ${legacy.facilityLevels}（已折算为新设施等级）、旧成就 ${legacy.achievements.length} 项记录；旧局内冒险（小队/地牢/装备）已安全重置。</div>` : ''}
       </div>
-      ${lr ? `<div class="panel" data-testid="last-run">
-        <div class="panel-head"><h3 class="panel-title">上一局战报</h3><span class="chip subtle">${lr.outcome === 'defeat' ? '败北' : '撤退结算'}</span></div>
-        <div class="small">${lr.cleared15 ? '已通关 15 关！' : `通关至第 ${lr.maxStageCleared} 关`}${lr.endless ? ` · 无尽第 ${lr.endlessCleared} 层` : ''} · 金币 +${lr.goldEarned} · 声望 +${lr.repEarned} · 击败 Boss ${lr.bossesKilled}</div>
-        ${lr.mvp ? `<div class="choice-mvp">本局最终 MVP：<b>${mdEsc(lr.mvp.name)}${lr.mvp.elite ? ' ★' + lr.mvp.elite : ''}</b> · 伤害 ${lr.mvp.dealt} · 击杀 ${lr.mvp.kills} · 治疗 ${lr.mvp.healed}</div>` : ''}
-        <div class="result-army">${mdArmyMinis(lr.army)}</div>
-        ${lr.daily && lr.dailyRule ? `<div class="tiny muted">每日挑战 · ${mdEsc(lr.dailyRule.name)}</div>` : ''}
-      </div>` : ''}
-    </div>
-    <div class="camp-col">
-      <div class="panel">
-        <div class="panel-head"><h3 class="panel-title">2.0 玩法要点</h3><span class="chip subtle">${cx.units.length}/25 兵种图鉴</span></div>
-        <ul class="bullet-list">
-          <li><b>兵团制</b>：同兵种可复数堆叠（哥布林×10、民兵×8…），数量 × 单兵属性 = 战力；重复选同兵种会叠加并升阶为<b>精锐★</b>（每星 +8%，最多 ★3）。</li>
-          <li><b>每关三选一</b>：胜利后从 3~5 张兵种卡中选 1 加入兵团，卡面标明等阶、数量、特性与对本关敌军的克制提示；可刷新、有保底（第 4 关起必出绿+，第 8 关起必出蓝+，金+保底随关卡计数）。</li>
-          <li><b>七阶稀有度</b>：白 &lt; 绿 &lt; 蓝 &lt; 紫 &lt; 金 &lt; 红 &lt; 彩；越高阶越稀有、数量/能力/特性数越强，金/红/彩有揭示横幅、粒子与专属音效；彩阶带「虹彩核心·万国军团」独有机制。</li>
-          <li><b>15 关 + 无尽</b>：每关敌军编成与机制不同，每 5 关 Boss（兽人酋长 / 骨龙 / 深渊魔王），半血狂暴 +25% 攻击；通关 15 关后自动进入无尽层数。</li>
-          <li><b>自动回合战斗</b>：各兵团按速度行动，普攻/技能自动释放；支持 1×/2×/3× 与跳过、战报、MVP 统计；前排承伤、后排输出、飞行/精准越过前排；战间可手动调整前排/后排。</li>
-          <li><b>永久营地</b>：16 项设施（初始兵团、额外刷新/选项、高阶权重、战斗金币、兵种强化、减伤、首回合增伤…）、26+ 成就、图鉴、每日固定种子挑战；失败不丢局外成长。</li>
-        </ul>
-        <div class="tiny muted" style="margin-top:4px">旧的「佣兵各自 1 正面 + 1 负面特质」「酒馆招募 / 装备 / 风险门 / 临时强化」已在 2.0 移除，由兵团、三选一与营地设施替代（详见 README）。</div>
-      </div>
-      <div class="panel">
-        <div class="panel-head"><h3 class="panel-title">等阶与概率速览</h3><button class="btn small" data-act="open-tiers">完整概率表</button></div>
-        ${mdProbHtml(M.tierWeights(1, g.meta), '开局第 1 关权重', `金+保底 ${M.PITY_BASE - M.facLevel(g, 'fate')} 次`)}
-        <div class="tiny muted">保底：第 4 关起必出绿+、第 8 关起必出蓝+；连续未选到金+ 时触发金+保底；设施「招募大厅 / 命运祭坛 / 战术室 / 征兵处」可提升高阶权重、减少保底次数、增加选项与刷新。</div>
-      </div>
-    </div>
+      ${legacy ? `<div class="legacy-line">1.3.0 遗产已迁移：保留金币 ${legacy.gold} · 声望 ${legacy.rep} · 旧设施总等级 ${legacy.facilityLevels} · 成就记录 ${legacy.achievements.length} 项</div>` : `<div class="tiny muted">图鉴 ${cx.units.length}/${M.UNIT_IDS.length} 兵种 · 通关 ${st.clears} 次 · 单局峰值 ${st.maxArmy} 人</div>`}
+    </section>
+    <section class="panel lobby-side">
+      <div class="lobby-menu">${menu}</div>
+      ${lrHtml}
+    </section>
   </div>`;
 }
 function mdTabBuild() {
@@ -3733,21 +3785,25 @@ function mdTabBuild() {
   const list = M.facilityList(g);
   const total = M.facilityTotal(g);
   const cards = list.map((f) => {
-    const dots = Array.from({ length: f.max }, (_, i) => `<i class="${i < f.level ? 'on' : ''}"></i>`).join('');
-    const btn = f.maxed
-      ? `<button class="btn small ghost" disabled>已满级</button>`
-      : `<button class="btn small tc" data-act="buy-facility" data-id="${f.id}" ${f.canBuy ? '' : 'disabled'} data-testid="buy-${f.id}">升级 ${f.cost} 金</button>`;
+    const costText = f.maxed ? '已满级' : `${f.cost} 金`;
+    const costCls = f.maxed ? 'max' : f.canBuy ? 'can' : '';
     return `<div class="fac-card t-${f.tier}" data-info-kind="facility" data-id="${f.id}" data-testid="fac-${f.id}">
-      <div class="fac-head"><span class="fac-icon">${MD_FAC_ICON[f.id] || '🏛️'}</span><span class="fac-name">${mdEsc(f.name)}</span>${mdTierBadge(f.tier)}<span class="fac-lv">Lv.${f.level}/${f.max}</span></div>
-      <div class="fac-desc">${mdEsc(f.desc)}</div>
-      <div class="fac-val">当前：${mdEsc(f.value)}${f.nextValue ? ` → 下级：${mdEsc(f.nextValue)}` : ''}</div>
-      <div class="fac-foot"><span class="lv-dots">${dots}</span>${btn}</div>
+      <span class="fac-icon">${MD_FAC_ICON[f.id] || '🏛️'}</span>
+      <div class="fac-main">
+        <div class="fac-head"><span class="fac-name">${mdEsc(f.name)}</span>${mdTierBadge(f.tier)}<span class="fac-lv">Lv.${f.level}/${f.max}</span></div>
+        <div class="fac-val">${mdEsc(f.value)}</div>
+        <span class="fac-cost ${costCls}">${f.maxed ? costText : `升级 ${costText}`}</span>
+      </div>
     </div>`;
   }).join('');
-  return `<div class="panel" data-testid="build-panel">
-    <div class="panel-head"><div><h3 class="panel-title">营地建设 · 16 项设施</h3><div class="tiny muted">永久成长，不随冒险失败重置 · 当前总等级 ${total}/63 · 金币 ${g.meta.gold}</div></div><span class="chip">左上角等阶色 = 设施强度</span></div>
-    <div class="fac-grid">${cards}</div>
-    <div class="tiny muted" style="margin-top:5px">点击卡片查看完整说明；点「升级」消费金币。设施效果立即作用于下一局/下一关：初始兵团加成、三选一额外刷新与选项、高阶权重与保底、战斗金币、兵种强化上限与费用等。</div>
+  return `<div class="tab-page compact" data-testid="build-panel">
+    <div class="panel-head compact">
+      <div style="min-width:0"><h3 class="panel-title">营地建设 · 16 项设施 <span class="panel-sub">总等级 ${total}/63 · 金币 ${g.meta.gold}</span></h3></div>
+      <span class="chip subtle">4×4 一屏 · 点击查看/升级</span>
+    </div>
+    <div class="content fac-scroll">
+      <div class="fac-grid">${cards}</div>
+    </div>
   </div>`;
 }
 function mdTabCodex() {
@@ -3757,10 +3813,11 @@ function mdTabCodex() {
   const tabs = `<div class="subtabs">
     <button class="subtab ${sub === 'units' ? 'active' : ''}" data-act="codex-sub" data-sub="units" data-testid="codex-units">兵种 ${cx.units.length}/${M.UNIT_IDS.length}</button>
     <button class="subtab ${sub === 'enemies' ? 'active' : ''}" data-act="codex-sub" data-sub="enemies" data-testid="codex-enemies">敌军 ${cx.enemies.length}/${M.ENEMY_IDS.length}</button>
-    <button class="subtab ${sub === 'stages' ? 'active' : ''}" data-act="codex-sub" data-sub="stages" data-testid="codex-stages">关卡 ${M.STAGE_IDS.length} 关 + 无尽</button>
-    <button class="subtab" data-act="open-tiers">等阶与概率</button>
+    <button class="subtab ${sub === 'stages' ? 'active' : ''}" data-act="codex-sub" data-sub="stages" data-testid="codex-stages">关卡 ${M.STAGE_IDS.length}</button>
+    <button class="subtab ${sub === 'tiers' ? 'active' : ''}" data-act="open-tiers" data-testid="codex-tiers">概率表</button>
   </div>`;
   let body = '';
+  let foot = '';
   if (sub === 'units') {
     const list = M.UNIT_LIST.map((u) => {
       const seen = cx.units.includes(u.id);
@@ -3773,20 +3830,23 @@ function mdTabCodex() {
         ${lv ? `<span class="uc-lv">+${lv}</span>` : ''}
       </div>`;
     }).join('');
-    body = `${mdProbHtml(M.tierWeights(1, g.meta), '图鉴：开局第 1 关等阶概率（随关卡上移）', `金+保底 ${M.PITY_BASE - M.facLevel(g, 'fate')} 次`)}
+    body = `${mdProbHtml(M.tierWeights(1, g.meta), '开局第 1 关等阶概率（随关卡上移）', `金+保底 ${M.PITY_BASE - M.facLevel(g, 'fate')} 次`)}
       <div class="tiny muted" style="margin-bottom:4px">点击兵种查看完整能力、单兵/合计数值与永久强化（铁匠铺提高强化上限）。未发现兵种半透明显示，也可直接查看图鉴。</div>
       <div class="unit-grid">${list}</div>`;
+    foot = `<span class="tiny muted">共 25 兵种 · 点击/长按查看完整能力与永久强化</span><button class="btn" data-act="open-tiers">概率表</button>`;
   } else if (sub === 'enemies') {
     const list = M.ENEMY_LIST.map((e) => {
       const seen = cx.enemies.includes(e.id);
       return `<div class="unit-card t-${e.tier} ${seen ? '' : 'unseen'}" data-info-kind="enemy" data-id="${e.id}" data-testid="codex-enemy-${e.id}">
         ${mdIconCanvas('enemy', e.id)}
         <div class="uc-body"><div class="uc-name">${mdEsc(e.name)} ${e.boss ? '<span class="tier-badge" style="background:#20242a;color:#fff">BOSS</span>' : ''}</div>
-          <div class="uc-meta">${mdTierBadge(e.tier)} ${MD_ROLE_NAME[e.role]} · ×${e.count} · ${e.traits.map((t) => M.TRAITS[t].name).join('/')}</div></div>
+          <div class="uc-meta">${mdTierBadge(e.tier)} ${MD_ROLE_NAME[e.role]} · ×${e.count}</div>
+          <div class="uc-meta">${e.traits.map((t) => M.TRAITS[t].name).join('/')}</div></div>
       </div>`;
     }).join('');
     body = `<div class="tiny muted" style="margin-bottom:4px">共 38 种敌军（含 3 个阶段 Boss）；每关编成、等阶与机制不同。点击查看目标/特性/出现关卡。</div><div class="unit-grid">${list}</div>`;
-  } else {
+    foot = `<span class="tiny muted">共 38 种敌军 · 内容区可滚动</span><button class="btn" data-act="open-tiers">概率表</button>`;
+  } else if (sub === 'stages') {
     const list = M.STAGES.map((s) => {
       const counts = s.enemies.map((c) => `${M.ENEMIES[c.id].name}×${c.count}`).join('、');
       return `<div class="stage-card t-${M.stageTier(s.id)}" data-info-kind="stage" data-id="${s.id}" data-testid="codex-stage-${s.id}">
@@ -3796,8 +3856,16 @@ function mdTabCodex() {
       </div>`;
     }).join('');
     body = `<div class="tiny muted" style="margin-bottom:4px">15 关主线（每 5 关 Boss）+ 通关后自动进入无尽模式；点击查看敌方编成、机制与掉落。</div><div class="stage-grid">${list}</div>`;
+    foot = `<span class="tiny muted">15 关 + 无尽 · 每 5 关 Boss</span><button class="btn" data-act="open-tiers">概率表</button>`;
+  } else {
+    body = mdTiersTableHtml(g);
+    foot = `<span class="tiny muted">七阶概率 / 保底 / 刷新规则 · 内容区可滚动</span>`;
   }
-  return `<div class="panel" data-testid="codex-panel"><div class="panel-head"><h3 class="panel-title">兵种图鉴</h3><span class="chip subtle">图鉴随开局/遭遇自动记录</span></div>${tabs}${body}</div>`;
+  return `<div class="tab-page" data-testid="codex-panel">
+    <div class="panel-head"><span class="panel-title">图鉴</span>${tabs}</div>
+    <div class="content">${body}</div>
+    <div class="panel-foot">${foot}</div>
+  </div>`;
 }
 function mdTabAch() {
   const g = mdGame;
@@ -3809,7 +3877,11 @@ function mdTabAch() {
       <div class="ach-desc">${mdEsc(a.desc)}</div>
     </div>`;
   }).join('');
-  return `<div class="panel" data-testid="ach-panel"><div class="panel-head"><h3 class="panel-title">成就 ${done.length}/${M.ACHIEVEMENTS.length}</h3><span class="chip subtle">解锁成就额外奖励金币</span></div><div class="ach-grid">${cards}</div></div>`;
+  return `<div class="tab-page" data-testid="ach-panel">
+    <div class="panel-head"><h3 class="panel-title">成就 ${done.length}/${M.ACHIEVEMENTS.length}</h3><span class="chip subtle">解锁额外奖励金币</span></div>
+    <div class="content"><div class="ach-grid">${cards}</div></div>
+    <div class="panel-foot"><span class="tiny muted">已解锁 ${done.length} / ${M.ACHIEVEMENTS.length} · 内容区可滚动 · 点击/长按看说明</span></div>
+  </div>`;
 }
 function mdTabChallenge() {
   const g = mdGame;
@@ -3817,26 +3889,34 @@ function mdTabChallenge() {
   const r = d.rule;
   const st = g.meta.stats;
   const rk = M.rankInfo(g);
-  return `<div class="chal-grid">
-    <div class="panel" data-testid="daily-panel">
-      <div class="panel-head"><h3 class="panel-title">每日挑战</h3><span class="chip subtle">${d.date}</span></div>
-      <div class="daily-rule t-${r.tier}"><div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap"><b>${mdEsc(r.name)}</b>${mdTierBadge(r.tier)}<span class="tiny muted">固定种子 <span class="seed-code">${r.seed}</span></span></div>
-        <div class="small" style="margin-top:2px">${mdEsc(r.desc)}</div></div>
-      <div class="small">今日次数：<b>${d.attempts}/${M.DAILY_ATTEMPTS}</b>（剩余 ${d.left}） · 今日最佳通关：第 ${d.bestStage} 关 · 每日首胜奖励：${d.firstWin ? '已领取 ✓' : '+80 金 +20 声望'}</div>
-      <div class="tiny muted" style="margin:3px 0 6px">规则与种子由日期决定，所有玩家当天相同；3 次机会，旧 1.3.0 每日记录不影响新 15 关挑战。</div>
-      <button class="btn primary" data-act="start-daily" ${d.left <= 0 || g.run ? 'disabled' : ''} data-testid="start-daily">开始每日挑战</button>
+  const rules = M.DAILY_RULES.map((rr) => `<div class="rule-row t-${rr.tier} ${rr.id === r.id ? 'today' : ''}"><span class="rr-main"><b>${mdEsc(rr.name)}</b> ${mdTierBadge(rr.tier)}${rr.id === r.id ? ' <span class="tiny" style="color:var(--tc)">今日</span>' : ''}<div class="tiny muted">${mdEsc(rr.desc)}</div></span></div>`).join('');
+  return `<div class="tab-page" data-testid="challenge-panel">
+    <div class="panel-head"><h3 class="panel-title">每日挑战 & 七阶规则</h3><span class="chip subtle">${d.date}</span></div>
+    <div class="content">
+      <div class="panel" style="box-shadow:none" data-testid="daily-panel">
+        <div class="daily-rule t-${r.tier}"><div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap"><b>${mdEsc(r.name)}</b>${mdTierBadge(r.tier)}<span class="tiny muted">固定种子 <span class="seed-code">${r.seed}</span></span></div>
+          <div class="small" style="margin-top:2px">${mdEsc(r.desc)}</div></div>
+        <div class="small">今日次数：<b>${d.attempts}/${M.DAILY_ATTEMPTS}</b>（剩余 ${d.left}） · 今日最佳通关：第 ${d.bestStage} 关 · 每日首胜奖励：${d.firstWin ? '已领取 ✓' : '+80 金 +20 声望'}</div>
+        <div class="tiny muted" style="margin-top:2px">规则与种子由日期决定，所有玩家当天相同；每天 3 次机会，首胜 +80 金 +20 声望。</div>
+      </div>
+      <div class="chal-cols">
+        <div class="panel" style="box-shadow:none">
+          <div class="panel-head" style="min-height:24px"><h3 class="panel-title" style="font-size:12px">七阶每日规则</h3><span class="chip subtle">7 种</span></div>
+          ${rules}
+        </div>
+        <div class="panel" style="box-shadow:none" data-testid="endless-panel">
+          <div class="panel-head" style="min-height:24px"><h3 class="panel-title" style="font-size:12px">无尽模式</h3><span class="chip ${st.clears >= 1 ? '' : 'subtle'}">${st.clears >= 1 ? '已解锁' : '未解锁'}</span></div>
+          <div class="small">${st.clears >= 1 ? `已通关 15 关 ${st.clears} 次 · 无尽最高到达第 <b>${st.bestEndless}</b> 层。` : '通关第 15 关（深渊魔王）后自动进入无尽模式：继续关卡与三选一，层数无限提升，每 5 层遭遇一次 Boss。'}</div>
+          <div class="tiny muted" style="margin:4px 0">无尽敌人数值逐层攀升（生命 ×1.2 / 攻击 ×1.18），奖励也随层数提高；撤退/战败后记录最高层数并回到营地。</div>
+          <div class="small"><b>营地统计</b>：总冒险 ${st.runs} 次 · 胜场 ${st.battlesWon} · 累计金币 ${st.totalGold} · 每日胜场 ${st.dailyWins}</div>
+          <div class="tiny muted" style="margin-top:3px">名册 Lv.${rk.rank} ${rk.name} · 声望 ${rk.rep} · 全兵种属性 +${rk.bonusPct}%</div>
+          <div class="tiny muted" style="margin-top:3px">· 通关 15 关解锁无尽并累积成就；营地 16 项设施与强化永久生效。</div>
+        </div>
+      </div>
     </div>
-    <div class="panel" data-testid="endless-panel">
-      <div class="panel-head"><h3 class="panel-title">无尽模式</h3><span class="chip ${st.clears >= 1 ? '' : 'subtle'}">${st.clears >= 1 ? '已解锁' : '未解锁'}</span></div>
-      <div class="small">${st.clears >= 1 ? `已通关 15 关 ${st.clears} 次 · 无尽最高到达第 <b>${st.bestEndless}</b> 层。` : '通关第 15 关（深渊魔王）后自动进入无尽模式：继续关卡与三选一，层数无限提升，每 5 层遭遇一次 Boss。'}</div>
-      <div class="tiny muted" style="margin:4px 0">无尽敌人数值逐层攀升（生命 ×1.2 / 攻击 ×1.18），奖励也随层数提高；撤退/战败后记录最高层数并回到营地。</div>
-      <div class="small" style="margin-top:5px"><b>营地统计</b>：总冒险 ${st.runs} 次 · 胜场 ${st.battlesWon} · 累计金币 ${st.totalGold} · 每日胜场 ${st.dailyWins}</div>
-      <div class="tiny muted" style="margin-top:4px">名册 Lv.${rk.rank} ${rk.name} · 声望 ${rk.rep} · 全兵种属性 +${rk.bonusPct}%</div>
-      <button class="btn" style="margin-top:6px" data-act="open-tiers">等阶与概率</button>
-    </div>
-    <div class="panel" style="grid-column:1/-1">
-      <div class="panel-head"><h3 class="panel-title">长线目标</h3><span class="chip subtle">${g.meta.achievements.length}/${M.ACHIEVEMENTS.length} 成就</span></div>
-      <div class="small" style="line-height:1.5">· 通关 15 关解锁无尽并累积「通关次数」成就；每次冒险都会留下金币、声望、图鉴与成就。<br>· 营地 16 项设施与兵种永久强化让后续冒险起点更强；重复选同兵种可升精锐★。<br>· 收集 25 种兵种、击败 38 种敌军、体验 15 个不同主题关卡。</div>
+    <div class="panel-foot">
+      <span class="tiny muted">每日首胜：+80 金 +20 声望 · 剩余 ${d.left}/3 次</span>
+      <button class="btn primary big" data-act="start-daily" ${d.left <= 0 || g.run ? 'disabled' : ''} data-testid="start-daily">开始每日挑战</button>
     </div>
   </div>`;
 }
@@ -3845,6 +3925,9 @@ function mdRenderCamp() {
   mdRenderTop();
   const host = mdEl('camp-main');
   if (!host) return;
+  const oldContent = host.querySelector('.content');
+  const prevKey = mdUI.campKey;
+  const prevScroll = oldContent ? oldContent.scrollTop : 0;
   let html = '';
   if (mdUI.tab === 'camp') html = mdTabHome();
   else if (mdUI.tab === 'build') html = mdTabBuild();
@@ -3852,6 +3935,10 @@ function mdRenderCamp() {
   else if (mdUI.tab === 'ach') html = mdTabAch();
   else if (mdUI.tab === 'challenge') html = mdTabChallenge();
   host.innerHTML = html;
+  const nextKey = mdUI.tab + ':' + mdUI.codexSub;
+  const newContent = host.querySelector('.content');
+  if (newContent) newContent.scrollTop = prevKey === nextKey ? Math.min(prevScroll, Math.max(0, newContent.scrollHeight - newContent.clientHeight)) : 0;
+  mdUI.campKey = nextKey;
   mdPaintIcons(host);
 }
 
@@ -3872,35 +3959,37 @@ function mdEnemyItemHtml(e, ds = '') {
 function mdStagePanelHtml(g) {
   const pv = g.run.preview || M.stagePreview(g, g.run.stage);
   const est = mdCampEstimate(pv, g);
-  return `<div class="panel stage-panel t-${pv.tier}" data-testid="stage-panel">
-    <div class="stage-head">
-      <h2 class="stage-name" data-info-kind="stage" data-id="${pv.stage}" data-testid="stage-name">${mdEsc(pv.name)}</h2>
-      ${mdTierBadge(pv.tier, true)}
-      <span class="chip">${pv.endless ? `无尽 · 第 ${pv.layer} 层` : `第 ${pv.stage} 关`}</span>
-      ${pv.isBoss ? `<span class="chip" style="background:#f8ddd9;border-color:#e2402f">BOSS · ${mdEsc(pv.bossName)}</span>` : ''}
-      <span class="chip subtle">主题：${mdEsc(MD_THEME_NAME[pv.theme] || pv.theme)}</span>
+  return `<div class="run-view" data-testid="stage-panel">
+    <div class="content">
+      <div class="stage-head">
+        <h2 class="stage-name" data-info-kind="stage" data-id="${pv.stage}" data-testid="stage-name">${mdEsc(pv.name)}</h2>
+        ${mdTierBadge(pv.tier, true)}
+        <span class="chip">${pv.endless ? `无尽 · 第 ${pv.layer} 层` : `第 ${pv.stage} 关`}</span>
+        ${pv.isBoss ? `<span class="chip" style="background:#f8ddd9;border-color:#e2402f">BOSS · ${mdEsc(pv.bossName)}</span>` : ''}
+        <span class="chip subtle">主题：${mdEsc(MD_THEME_NAME[pv.theme] || pv.theme)}</span>
+      </div>
+      <div class="stage-desc">${mdEsc(pv.desc)}</div>
+      <div class="mech" data-testid="stage-mechanic"><b>关卡机制：</b>${mdEsc(pv.mechanic)}</div>
+      ${pv.ruleHint ? `<div class="mech daily"><b>每日规则：</b>${mdEsc(pv.ruleHint)}</div>` : ''}
+      <div class="tiny muted" style="margin-top:2px">敌方兵团编成（点击/长按查看敌军详情）：</div>
+      <div class="enemy-list" data-testid="enemy-list">${pv.enemies.map((e) => mdEnemyItemHtml(e, 'preview')).join('')}</div>
+      <div class="stage-reward">
+        <span class="chip" style="background:#fbefcf">预计金币 +${est.gold}</span>
+        <span class="chip" style="background:#ebe2f7">预计声望 +${est.rep}</span>
+        <span class="chip subtle">胜利后三选一新兵种</span>
+        ${pv.isBoss ? '<span class="chip subtle">Boss 半血狂暴：攻击 +25%</span>' : ''}
+        ${pv.endless ? '<span class="chip subtle">无尽层数 +1</span>' : ''}
+      </div>
+      <div class="tiny muted">${mdEsc(pv.rewardHint || '')}</div>
     </div>
-    <div class="stage-desc">${mdEsc(pv.desc)}</div>
-    <div class="mech" data-testid="stage-mechanic"><b>关卡机制：</b>${mdEsc(pv.mechanic)}</div>
-    ${pv.ruleHint ? `<div class="mech daily"><b>每日规则：</b>${mdEsc(pv.ruleHint)}</div>` : ''}
-    <div class="tiny muted" style="margin-top:3px">敌方兵团编成（点击/长按查看敌军详情）：</div>
-    <div class="enemy-list" data-testid="enemy-list">${pv.enemies.map((e) => mdEnemyItemHtml(e, 'preview')).join('')}</div>
-    <div class="stage-reward">
-      <span class="chip t-${M.tierById(pv.tier).id}" style="background:var(--ts);border-color:var(--tc)">预计金币 +${est.gold}</span>
-      <span class="chip" style="background:#ebe2f7">预计声望 +${est.rep}</span>
-      <span class="chip subtle">胜利后三选一新兵种</span>
-      ${pv.isBoss ? '<span class="chip subtle">Boss 半血狂暴：攻击 +25%</span>' : ''}
-      ${pv.endless ? '<span class="chip subtle">无尽层数 +1</span>' : ''}
-    </div>
-    <div class="stage-actions">
+    <div class="run-foot">
       <button class="btn primary big" data-act="start-battle" data-testid="start-battle">开战 ⚔</button>
       <button class="btn" data-act="view-army-info">兵团详情</button>
-      <span class="tiny muted">${mdEsc(pv.rewardHint || '')}</span>
+      <span class="tiny muted">战间可点右侧兵种切换前排/后排</span>
     </div>
   </div>`;
 }
 function mdChoiceCardHtml(c, i) {
-  const u = M.UNITS[c.unitId];
   const high = M.tierRank(c.tier) >= 4;
   const role = MD_ROLE_NAME[c.role] || c.role;
   const traits = c.traits.map((t) => `<span class="trait-chip">${mdEsc(M.TRAITS[t].name)}</span>`).join('');
@@ -3910,10 +3999,8 @@ function mdChoiceCardHtml(c, i) {
       ${mdIconCanvas('unit', c.unitId)}
       <div class="cc-title"><div class="cc-name">${mdEsc(c.name)}</div><div>${mdTierBadge(c.tier)}${high ? '<span class="chip" style="height:16px;font-size:8.5px;padding:0 4px;margin-left:3px;background:var(--ts);border-color:var(--tc)">高阶</span>' : ''}</div></div>
     </div>
-    <div class="cc-count">×${c.count}</div>
-    <div class="cc-role">${role} · 单兵 ${c.hp}血/${c.atk}攻${c.eliteAfter ? ` · 升阶精锐★${c.eliteAfter}` : c.isNew ? ' · 新兵种' : ''}</div>
+    <div class="cc-line"><span class="cc-count">×${c.count}</span><span class="cc-role">${role} · ${c.hp}血/${c.atk}攻${c.eliteAfter ? ` · 精锐★${c.eliteAfter}` : c.isNew ? ' · 新兵种' : ''}</span></div>
     <div class="cc-traits">${traits}</div>
-    <div class="cc-desc">${mdEsc(u.desc)}</div>
     <div class="cc-hint">${mdEsc(hint)}</div>
     <div class="cc-foot"><span class="cc-power">战力 +${c.powerDelta}</span><button class="btn primary pick" data-act="pick-card" data-idx="${i}" data-testid="pick-card-${i}">加入兵团</button></div>
   </div>`;
@@ -3928,23 +4015,56 @@ function mdChoicePanelHtml(g) {
   const mvp = lb && lb.mvp ? `本关 MVP：<b>${mdEsc(lb.mvp.name)}${lb.mvp.elite ? ' ★' + lb.mvp.elite : ''}</b> · 伤害 ${lb.mvp.dealt} · 承伤 ${lb.mvp.taken} · 治疗 ${lb.mvp.healed} · 击杀 ${lb.mvp.kills}` : '';
   const bonusLine = ch.guaranteed ? '<span class="prob-chip t-gold" style="background:#fbefcf">本次触发金+保底！必出金/红/彩阶</span>' : '';
   const minLine = ch.minTierGuarantee === 'blue' ? '<span class="prob-chip t-blue">关卡保底：第 8 关起必出蓝+</span>' : ch.minTierGuarantee === 'green' ? '<span class="prob-chip t-green">关卡保底：第 4 关起必出绿+</span>' : '';
-  const extra = `紫+权重随关卡上移 · 金+保底 ${ch.pity}/${ch.pityMax} · 第 4 关起必出绿+ / 第 8 关起必出蓝+`;
-  return `<div class="panel choice-wrap" data-testid="choice-panel">
-    <div class="choice-head">
-      <h2 class="choice-title">第 ${run.stage} 关胜利！三选一新兵种 <span class="tiny muted">（${ch.cards.length} 选 1）</span></h2>
-      <div style="display:flex;gap:4px;flex-wrap:wrap"><span class="chip" style="background:#fbefcf">金币 +${lb ? lb.gold : 0}</span><span class="chip" style="background:#ebe2f7">声望 +${lb ? lb.rep : 0}</span>${dv}</div>
+  const extra = `${ch.guaranteed ? '本次触发金+保底！必出金/红/彩 · ' : ''}${ch.minTierGuarantee === 'blue' ? '本次关卡保底蓝+ · ' : ch.minTierGuarantee === 'green' ? '本次关卡保底绿+ · ' : ''}金+保底 ${ch.pity}/${ch.pityMax} · 第 4 关起必出绿+ / 第 8 关起必出蓝+`;
+  return `<div class="run-view choice-wrap" data-testid="choice-panel">
+    <div class="choice-top">
+      <div class="choice-head">
+        <h2 class="choice-title">第 ${run.stage} 关胜利！三选一新兵种 <span class="tiny muted">（${ch.cards.length} 选 1）</span></h2>
+        <div style="display:flex;gap:4px;flex-wrap:wrap"><span class="chip" style="background:#fbefcf">金币 +${lb ? lb.gold : 0}</span><span class="chip" style="background:#ebe2f7">声望 +${lb ? lb.rep : 0}</span>${dv}</div>
+      </div>
+      ${mvp ? `<div class="choice-mvp" data-testid="battle-mvp">${mvp}</div>` : ''}
+      <div class="choice-next" data-testid="next-stage-preview">下一关：<b>${mdEsc(pvNext.name)}</b>（${M.tierById(pvNext.tier).name}阶${pvNext.isBoss ? ` · BOSS ${mdEsc(pvNext.bossName)}` : ''}） · 敌军：${pvNext.enemies.map((e) => `${mdEsc(e.name)}×${e.count}`).join('、')} · ${mdEsc(pvNext.mechanic)}</div>
     </div>
-    ${mvp ? `<div class="choice-mvp" data-testid="battle-mvp">${mvp}</div>` : ''}
-    <div class="choice-next" data-testid="next-stage-preview">下一关：<b>${mdEsc(pvNext.name)}</b>（${M.tierById(pvNext.tier).name}阶${pvNext.isBoss ? ` · BOSS ${mdEsc(pvNext.bossName)}` : ''}） · 敌军：${pvNext.enemies.map((e) => `${mdEsc(e.name)}×${e.count}`).join('、')} · ${mdEsc(pvNext.mechanic)}</div>
-    <div class="prob-panel" data-testid="tier-prob">
-      <div class="tiny" style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap"><b>等阶抽取权重（随关卡上移）</b><span class="muted">${mdEsc(extra)}</span></div>
-      <div class="prob-bar">${M.TIER_IDS.map((tid) => `<i style="width:${Math.max(0.5, ch.pct[tid] * 100).toFixed(2)}%;background:${M.tierById(tid).color}"></i>`).join('')}</div>
-      <div class="prob-chips">${M.TIER_IDS.map((tid) => `<span class="prob-chip t-${tid}">${M.tierById(tid).name}阶 ${(ch.pct[tid] * 100).toFixed(ch.pct[tid] < 0.09 ? 2 : 1)}%</span>`).join('')}${bonusLine}${minLine}</div>
+    <div class="prob-strip" data-testid="tier-prob">
+      <div class="prob-topline"><b>等阶抽取权重</b><span class="muted">${mdEsc(extra)}</span></div>
+      <div class="prob-row">
+        <div class="prob-bar">${M.TIER_IDS.map((tid) => `<i style="width:${Math.max(0.5, ch.pct[tid] * 100).toFixed(2)}%;background:${M.tierById(tid).color}"></i>`).join('')}</div>
+        <div class="prob-chips">${M.TIER_IDS.map((tid) => `<span class="prob-chip t-${tid}">${M.tierById(tid).name}阶 ${(ch.pct[tid] * 100).toFixed(ch.pct[tid] < 0.09 ? 2 : 1)}%</span>`).join('')}</div>
+      </div>
     </div>
-    <div class="choice-cards" data-testid="choice-cards">${ch.cards.map((c, i) => mdChoiceCardHtml(c, i)).join('')}</div>
-    <div class="choice-actions">
+    <div class="content">
+      <div class="choice-cards" data-testid="choice-cards">${ch.cards.map((c, i) => mdChoiceCardHtml(c, i)).join('')}</div>
+    </div>
+    <div class="run-foot choice-actions">
       <button class="btn" data-act="refresh-choice" ${ch.rerollsLeft <= 0 ? 'disabled' : ''} data-testid="refresh-choice">🔄 刷新三选一（剩余 ${ch.rerollsLeft} 次）</button>
-      <span class="tiny muted">点击卡面/长按查看详情 · 点「加入兵团」确认，选择后立刻进入下一关</span>
+      <span class="tiny muted">点击卡面/长按看详情 · 点「加入兵团」确认并进入下一关</span>
+    </div>
+  </div>`;
+}
+function mdArmyItemHtml(e) {
+  const g = mdGame;
+  const u = M.UNITS[e.unitId];
+  if (!u) return '';
+  const max = M.stackMaxHp(g, e.unitId, e.count, { elite: e.elite || 0 });
+  const hp = e.hp == null ? max : Math.min(max, e.hp);
+  const pct = Math.max(4, Math.round((hp / max) * 100));
+  const row = e.row || u.role;
+  const rowCls = row === 'front' ? 'row-front' : row === 'fly' ? 'row-fly' : 'row-back';
+  const rowLabel = MD_ROLE_NAME[row];
+  const canSwap = u.role !== 'fly' && g.screen === 'stage';
+  const eliteTxt = e.elite ? ` <small>${'★'.repeat(e.elite)}</small>` : '';
+  return `<div class="army-item t-${u.tier} ${rowCls}" data-info-kind="unit" data-id="${e.unitId}" data-army="1" data-testid="army-${e.unitId}">
+    <div class="army-top">
+      ${mdIconCanvas('unit', e.unitId)}
+      <div class="army-info">
+        <div class="army-name">${mdEsc(u.name)}${eliteTxt}</div>
+        <div class="army-sub">${rowLabel} ${mdTierBadge(u.tier)} 血 ${Math.round(hp)}/${max}</div>
+        <div class="army-hp"><i style="width:${pct}%"></i></div>
+      </div>
+      <div class="army-side">
+        <span class="army-num">×${e.count}</span>
+        ${canSwap ? `<button class="army-row-btn" data-act="toggle-row" data-id="${e.unitId}" title="切换前排/后排">${row === 'front' ? '→后' : '→前'}</button>` : ''}
+      </div>
     </div>
   </div>`;
 }
@@ -3953,34 +4073,17 @@ function mdRenderArmyPanel() {
   const host = mdEl('army-panel');
   if (!host) return;
   const s = M.armySummary(g);
-  const rows = g.run.army.map((e) => {
-    const u = M.UNITS[e.unitId];
-    const max = M.stackMaxHp(g, e.unitId, e.count, { elite: e.elite || 0 });
-    const hp = e.hp == null ? max : Math.min(max, e.hp);
-    const pct = Math.max(4, Math.round((hp / max) * 100));
-    const row = e.row || u.role;
-    const rowCls = row === 'front' ? 'row-front' : row === 'fly' ? 'row-fly' : 'row-back';
-    const rowLabel = MD_ROLE_NAME[row];
-    const canSwap = u.role !== 'fly' && g.screen === 'stage';
-    const eliteTxt = e.elite ? ` <small>${'★'.repeat(e.elite)}</small>` : '';
-    return `<div class="army-item t-${u.tier} ${rowCls}" data-info-kind="unit" data-id="${e.unitId}" data-army="1" data-testid="army-${e.unitId}">
-      <div class="army-top">
-        ${mdIconCanvas('unit', e.unitId)}
-        <div class="army-info">
-          <div class="army-name">${mdEsc(u.name)}${eliteTxt}</div>
-          <div class="army-sub">${rowLabel} · ${mdTierBadge(u.tier)} 血 ${Math.round(hp)}/${max}</div>
-        </div>
-        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px">
-          <span class="army-num">×${e.count}</span>
-          ${canSwap ? `<button class="army-row-btn" data-act="toggle-row" data-id="${e.unitId}" title="切换前排/后排">${row === 'front' ? '→后' : '→前'}</button>` : ''}
-        </div>
-      </div>
-      <div class="army-hp"><i style="width:${pct}%"></i></div>
-    </div>`;
-  }).join('');
+  const pg = M.paginate(g.run.army, mdUI.pages.army, M.UI_PAGE_SIZE.army);
+  mdUI.pages.army = pg.page;
+  const rows = pg.items.map((e) => mdArmyItemHtml(e)).join('');
   host.innerHTML = `<div class="army-head"><b>我方兵团</b><span class="chip subtle">${s.total} 人 · ${s.kinds} 兵种</span></div>
-    <div class="army-sum">战力 <b>${s.power}</b> · 堆叠 ${s.stacks} 支${g.screen === 'stage' ? ' · 点击兵种可切前排/后排' : ''}</div>
-    ${rows || '<div class="army-empty">兵团为空</div>'}`;
+    <div class="army-sum">战力 <b>${s.power}</b> · 堆叠 ${s.stacks} 支${g.screen === 'stage' ? ' · 可切前后排' : ''}</div>
+    <div class="army-list">${rows || '<div class="army-empty">兵团为空</div>'}</div>
+    <div class="pager">
+      <button class="pager-btn" type="button" data-act="page" data-target="army" data-dir="-1" data-testid="army-prev" ${pg.hasPrev ? '' : 'disabled'}>‹ 上一页</button>
+      <span class="pager-info" data-testid="army-page">${pg.page + 1} / ${pg.pages}</span>
+      <button class="pager-btn" type="button" data-act="page" data-target="army" data-dir="1" data-testid="army-next" ${pg.hasNext ? '' : 'disabled'}>下一页 ›</button>
+    </div>`;
   mdPaintIcons(host);
 }
 function mdRenderRun() {
@@ -3995,7 +4098,6 @@ function mdRenderRun() {
   mdEl('rt-army').textContent = `兵团 ${s.total} 人 · ${s.kinds} 兵种 · 战力 ${s.power}`;
   mdEl('rt-res').textContent = `🪙 ${g.meta.gold}`;
   const panel = mdEl('run-panel');
-  if (mdUI.tab === 'camp' || mdUI.tab === 'build') { /* noop */ }
   panel.innerHTML = g.screen === 'choice' && run.choice ? mdChoicePanelHtml(g) : mdStagePanelHtml(g);
   mdPaintIcons(panel);
   mdRenderArmyPanel();
@@ -4016,6 +4118,7 @@ function mdClearPlaybackTimers() {
 function mdStopPlayback() {
   mdClearPlaybackTimers();
   mdUI.playing = false;
+  mdUI.paused = false;
 }
 function mdRenderBattleHud() {
   const g = mdGame;
@@ -4029,6 +4132,8 @@ function mdRenderBattleHud() {
   mdEl('bt-round').textContent = `第 ${Math.max(1, b.round)}/${b.maxRounds} 回合`;
   mdEl('bt-round').dataset.round = String(b.round);
   mdEl('btn-speed').textContent = `速度 ${mdUI.speed}×`;
+  const pauseBtn = mdEl('btn-pause');
+  if (pauseBtn) pauseBtn.textContent = mdUI.paused ? '继续 ▶' : '暂停 ⏸';
   const logBox = mdEl('battle-log');
   const lines = b.log.slice(-3);
   logBox.innerHTML = lines.map((l, i) => `<div style="${i === lines.length - 1 ? '' : 'opacity:.62'}">${mdEsc(l)}</div>`).join('');
@@ -4166,7 +4271,7 @@ function mdPlayEvents(events, done) {
   step();
 }
 function mdNextRoundPlayback() {
-  if (!mdUI.playing || !mdGame || mdGame.screen !== 'battle') return;
+  if (!mdUI.playing || mdUI.paused || !mdGame || mdGame.screen !== 'battle') return;
   const run = mdGame.run;
   if (!run || !run.battle) return;
   const b = run.battle;
@@ -4174,7 +4279,7 @@ function mdNextRoundPlayback() {
   const events = M.battleRound(mdGame);
   mdPersist();
   mdPlayEvents(events, () => {
-    if (!mdUI.playing || !mdGame || mdGame.screen !== 'battle') return;
+    if (!mdUI.playing || mdUI.paused || !mdGame || mdGame.screen !== 'battle') return;
     if (b.finished) {
       mdUI.roundTimer = setTimeout(mdFinishPlayback, 620 / mdUI.speed);
     } else {
@@ -4203,13 +4308,31 @@ function mdFinishPlayback() {
 function mdBeginBattlePlayback() {
   mdStopPlayback();
   mdFxReset();
+  mdUI.paused = false;
   mdUI.playing = true;
   mdRenderAll();
   mdUI.roundTimer = setTimeout(mdNextRoundPlayback, 380 / mdUI.speed);
 }
+function mdTogglePause() {
+  const g = mdGame;
+  if (!g || g.screen !== 'battle' || !g.run || !g.run.battle) return;
+  if (g.run.battle.finished) return;
+  mdUI.paused = !mdUI.paused;
+  const pb = mdEl('btn-pause');
+  if (pb) pb.textContent = mdUI.paused ? '继续 ▶' : '暂停 ⏸';
+  if (mdUI.paused) {
+    clearTimeout(mdUI.roundTimer); mdUI.roundTimer = null;
+  } else {
+    mdUI.playing = true;
+    clearTimeout(mdUI.roundTimer);
+    mdUI.roundTimer = setTimeout(mdNextRoundPlayback, 140);
+  }
+  mdAudioPlay('ui');
+}
 function mdSkipBattle() {
   const g = mdGame;
   if (!g || g.screen !== 'battle' || !g.run || !g.run.battle) return;
+  const tt = mdEl('toast'); if (tt) tt.className = 'toast';
   mdStopPlayback();
   const res = M.resolveBattle(g);
   mdPersist();
@@ -4261,6 +4384,24 @@ function mdHideReveal() {
   if (overlay) { overlay.hidden = true; overlay.innerHTML = ''; }
   if (mdUI.overlay === 'reveal') mdUI.overlay = null;
 }
+function mdShowModal(id) {
+  const el = mdEl(id);
+  if (!el) return;
+  clearTimeout(mdUI.closeTimers[id]);
+  el.classList.remove('closing');
+  el.hidden = false;
+}
+function mdHideModal(id) {
+  const el = mdEl(id);
+  if (!el) return;
+  if (el.hidden) return;
+  el.classList.add('closing');
+  clearTimeout(mdUI.closeTimers[id]);
+  mdUI.closeTimers[id] = setTimeout(() => {
+    el.classList.remove('closing');
+    el.hidden = true;
+  }, 160);
+}
 function mdResultHtml(lr) {
   if (!lr) return '';
   const win = lr.outcome !== 'defeat';
@@ -4268,24 +4409,27 @@ function mdResultHtml(lr) {
   const ach = lr.unlocked || [];
   const tierCounts = Object.keys(lr.tierCounts || {}).filter((k) => lr.tierCounts[k] > 0);
   return `<div class="sheet-head"><h3 class="result-title ${win ? '' : 'text-rainbow'}">${title}</h3><button class="btn small" data-act="close-result" data-testid="close-result">返回营地</button></div>
-    <div class="result-sub">${lr.endless ? `无尽模式 · 已通过第 ${lr.endlessCleared} 层 · ` : ''}${lr.cleared15 ? '15 关主线已通关，已解锁无尽' : `通关至第 ${lr.maxStageCleared} 关`} · 选择兵种 ${lr.choicesPicked} 次</div>
-    <div class="result-grid">
-      <div class="stat-box"><b>+${lr.goldEarned}</b><span>金币</span></div>
-      <div class="stat-box"><b>+${lr.repEarned}</b><span>声望</span></div>
-      <div class="stat-box"><b>${lr.maxStageCleared}/15</b><span>主线通关</span></div>
-      <div class="stat-box"><b>${lr.endlessCleared}</b><span>无尽层数</span></div>
-      <div class="stat-box"><b>${lr.armyTotal}</b><span>终局人数</span></div>
-      <div class="stat-box"><b>${lr.armyKinds}</b><span>兵种数</span></div>
-      <div class="stat-box"><b>${lr.armyPower}</b><span>兵团战力</span></div>
-      <div class="stat-box"><b>${lr.bossesKilled}</b><span>击败 Boss</span></div>
+    <div class="content">
+      <div class="result-sub">${lr.endless ? `无尽模式 · 已通过第 ${lr.endlessCleared} 层 · ` : ''}${lr.cleared15 ? '15 关主线已通关，已解锁无尽' : `通关至第 ${lr.maxStageCleared} 关`} · 选择兵种 ${lr.choicesPicked} 次</div>
+      <div class="result-grid">
+        <div class="stat-box"><b>+${lr.goldEarned}</b><span>金币</span></div>
+        <div class="stat-box"><b>+${lr.repEarned}</b><span>声望</span></div>
+        <div class="stat-box"><b>${lr.maxStageCleared}/15</b><span>主线通关</span></div>
+        <div class="stat-box"><b>${lr.endlessCleared}</b><span>无尽层数</span></div>
+        <div class="stat-box"><b>${lr.armyTotal}</b><span>终局人数</span></div>
+        <div class="stat-box"><b>${lr.armyKinds}</b><span>兵种数</span></div>
+        <div class="stat-box"><b>${lr.armyPower}</b><span>兵团战力</span></div>
+        <div class="stat-box"><b>${lr.bossesKilled}</b><span>击败 Boss</span></div>
+      </div>
+      ${lr.mvp ? `<div class="choice-mvp">本局 MVP：<b>${mdEsc(lr.mvp.name)}${lr.mvp.elite ? ' ★' + lr.mvp.elite : ''}</b> · 总伤害 ${lr.mvp.dealt} · 击杀 ${lr.mvp.kills} · 治疗 ${lr.mvp.healed}</div>` : ''}
+      <div class="result-sect"><h4>终局兵团</h4><div class="result-army">${mdArmyMinis(lr.army)}</div></div>
+      ${tierCounts.length ? `<div class="result-sect"><h4>本局三选一获得等阶</h4><div class="prob-chips">${tierCounts.map((t) => `<span class="prob-chip t-${t}">${M.tierById(t).name}阶 ×${lr.tierCounts[t]}</span>`).join('')}</div></div>` : ''}
+      ${lr.daily && lr.dailyRule ? `<div class="result-sect"><h4>每日挑战 · ${mdEsc(lr.dailyRule.name)}</h4><div class="tiny muted">${mdEsc(lr.dailyRule.desc)}</div></div>` : ''}
+      ${ach.length ? `<div class="result-sect"><h4>新解锁成就 ${ach.length} 项</h4><div class="prob-chips">${ach.map((a) => `<span class="prob-chip t-${a.tier}">${mdEsc(a.name)} +${a.reward}金</span>`).join('')}</div></div>` : ''}
+      ${lr.history && lr.history.length ? `<div class="result-sect"><h4>本局战报（最近 ${Math.min(4, lr.history.length)} 关）</h4>${lr.history.slice(-4).map((h) => `<div class="tiny muted">第 ${h.stage} 关 · ${h.rounds} 回合 · ${h.mvp ? `MVP ${mdEsc(h.mvp.name)} (伤害 ${h.mvp.dealt})` : ''} · +${h.gold}金 +${h.rep}声望</div>`).join('')}</div>` : ''}
     </div>
-    ${lr.mvp ? `<div class="choice-mvp">本局 MVP：<b>${mdEsc(lr.mvp.name)}${lr.mvp.elite ? ' ★' + lr.mvp.elite : ''}</b> · 总伤害 ${lr.mvp.dealt} · 击杀 ${lr.mvp.kills} · 治疗 ${lr.mvp.healed}</div>` : ''}
-    <div class="result-sect"><h4>终局兵团</h4><div class="result-army">${mdArmyMinis(lr.army)}</div></div>
-    ${tierCounts.length ? `<div class="result-sect"><h4>本局三选一获得等阶</h4><div class="prob-chips">${tierCounts.map((t) => `<span class="prob-chip t-${t}">${M.tierById(t).name}阶 ×${lr.tierCounts[t]}</span>`).join('')}</div></div>` : ''}
-    ${lr.daily && lr.dailyRule ? `<div class="result-sect"><h4>每日挑战 · ${mdEsc(lr.dailyRule.name)}</h4><div class="tiny muted">${mdEsc(lr.dailyRule.desc)}</div></div>` : ''}
-    ${ach.length ? `<div class="result-sect"><h4>新解锁成就 ${ach.length} 项</h4><div class="prob-chips">${ach.map((a) => `<span class="prob-chip t-${a.tier}">${mdEsc(a.name)} +${a.reward}金</span>`).join('')}</div></div>` : ''}
-    ${lr.history && lr.history.length ? `<div class="result-sect"><h4>本局战报（最近 ${Math.min(4, lr.history.length)} 关）</h4>${lr.history.slice(-4).map((h) => `<div class="tiny muted">第 ${h.stage} 关 · ${h.rounds} 回合 · ${h.mvp ? `MVP ${mdEsc(h.mvp.name)} (伤害 ${h.mvp.dealt})` : ''} · +${h.gold}金 +${h.rep}声望</div>`).join('')}</div>` : ''}
-    <div class="result-actions">
+    <div class="sheet-foot">
+      <span class="tiny muted grow">结算已保存 · 局外金币/声望/图鉴永久保留</span>
       <button class="btn primary" data-act="new-run" ${mdGame.run ? 'disabled' : ''}>再来一局</button>
       <button class="btn" data-act="close-result">返回营地</button>
     </div>`;
@@ -4299,44 +4443,43 @@ function mdOpenResult() {
   if (sheet) sheet.innerHTML = mdResultHtml(g.lastRun);
   mdPaintIcons(sheet);
   mdUI.showResult = true;
-  const modal = mdEl('result');
-  if (modal) modal.hidden = false;
+  mdShowModal('result');
 }
 function mdCloseResult() {
   mdUI.showResult = false;
-  const modal = mdEl('result');
-  if (modal) modal.hidden = true;
+  mdHideModal('result');
   mdRenderAll();
 }
 function mdHelpHtml() {
-  return `<div class="sheet-head"><h3>佣兵地牢 2.0 · 玩法帮助</h3><button class="btn small" data-act="close-help">关闭</button></div>
-    <div class="panel" style="box-shadow:none;padding:6px 8px">
-      <div class="small" style="line-height:1.55">
-        <b>1. 目标：</b>以初始兵团（哥布林×10 + 民兵×8，兵营设施可再加民兵）连闯 15 关，每 5 关一位 Boss；通关第 15 关后自动进入无尽模式，层数越高奖励越多，可随时撤退结算。<br>
-        <b>2. 三选一：</b>每场胜利后从 3~5 张兵种卡中选 1 张加入兵团。重复选择同兵种会让其数量叠加，并升阶为精锐★（每星 +8% 生命/攻击，最多 ★3）。选牌权重随关卡上移：白 &lt; 绿 &lt; 蓝 &lt; 紫 &lt; 金 &lt; 红 &lt; 彩，彩阶极稀有。每关可免费刷新（基础 1 次，征兵处 +1/级）；第 4 关起必出绿+、第 8 关起必出蓝+；连续未拿金+ 会触发金+保底（命运祭坛可缩短）。<br>
-        <b>3. 兵团战斗（自动回合）：</b>每个兵种是一个堆栈，按存活数量计算总攻击，按速度排序行动。前排默认吸收伤害；飞行与精准射击可越过前排攻击后排/飞行；圣光/盾墙/法术风暴/龙息/旋风/召唤/涅槃等技能自动释放。Boss 生命 ≤50% 狂暴，攻击 +25%。支持速度 1×/2×/3× 与「跳过」，战后显示 MVP 与战报。<br>
-        <b>4. 阵型：</b>关卡预览（战间）可在我方兵团面板点击「→前/→后」调整非飞行兵种的前后排；飞行兵种固定在飞行位。<br>
-        <b>5. 营地：</b>金币/声望永久保留。16 项设施提供初始兵团、额外刷新/选项、高阶权重/保底、战斗金币、兵种强化、减伤、首回合增伤、战后回复等；在建设页升级，在图鉴里强化任意兵种（铁匠铺提高上限）。<br>
-        <b>6. 每日挑战：</b>每天固定日期种子与规则（7 种规则对应七阶），3 次机会，今日首胜 +80 金 +20 声望。<br>
-        <b>7. 详情：</b>点击 / 长按 450ms / 右键任意兵种、敌军、关卡、特性、设施、成就、三选一卡、战报堆栈均可打开完整详情卡。<br>
-        <b>8. 存档：</b>自动保存到本地；1.3.0 旧档会保留金币/声望/设施等级/旧成就记录并安全重置旧局内冒险。
+  return `<div class="sheet-head"><h3>佣兵地牢 2.1 · 玩法帮助</h3><button class="info-close" data-act="close-help" aria-label="关闭帮助">×</button></div>
+    <div class="content">
+      <div class="help-grid">
+        <div class="help-sec"><b>1. 目标：</b>以初始兵团（哥布林×10 + 民兵×8，兵营设施可再加民兵）连闯 15 关，每 5 关一位 Boss；通关第 15 关后自动进入无尽模式，层数越高奖励越多，可随时撤退结算。</div>
+        <div class="help-sec"><b>2. 三选一：</b>每场胜利后从 3~5 张兵种卡中选 1 张加入兵团。重复选择同兵种会叠加数量并升阶为精锐★（每星 +8% 生命/攻击，最多 ★3）。选牌权重随关卡上移：白 &lt; 绿 &lt; 蓝 &lt; 紫 &lt; 金 &lt; 红 &lt; 彩。每关可免费刷新（基础 1 次，征兵处 +1/级）；第 4 关起必出绿+、第 8 关起必出蓝+；连续未拿金+ 会触发金+保底（命运祭坛可缩短）。</div>
+        <div class="help-sec"><b>3. 兵团战斗（自动回合）：</b>每个兵种是一个堆栈，按存活数量计算总攻击，按速度排序行动。前排默认吸收伤害；飞行与精准射击可越过前排攻击后排/飞行；圣光/盾墙/法术风暴/龙息/旋风/召唤/涅槃等技能自动释放。Boss 生命 ≤50% 狂暴，攻击 +25%。支持暂停、速度 1×/2×/3× 与「跳过」，战后显示 MVP 与战报。</div>
+        <div class="help-sec"><b>4. 阵型：</b>关卡预览（战间）可在我方兵团面板点击「→前/→后」调整非飞行兵种的前后排；飞行兵种固定在飞行位。兵团兵种多时用右侧面板分页查看。</div>
+        <div class="help-sec"><b>5. 营地：</b>金币/声望永久保留。16 项设施提供初始兵团、额外刷新/选项、高阶权重/保底、战斗金币、兵种强化、减伤、首回合增伤、战后回复等；在建设页点击设施升级，在图鉴里强化任意兵种（铁匠铺提高上限）。</div>
+        <div class="help-sec"><b>6. 每日挑战：</b>每天固定日期种子与规则（7 种规则对应七阶），3 次机会，今日首胜 +80 金 +20 声望。</div>
+        <div class="help-sec"><b>7. 详情：</b>点击 / 长按 450ms / 右键任意兵种、敌军、关卡、特性、设施、成就、三选一卡、战报堆栈均可打开完整详情卡；弹窗头部关闭与底部按钮固定，内容在中间滚动。</div>
+        <div class="help-sec"><b>8. 存档：</b>自动保存到本地；1.3.0 旧档会保留金币/声望/设施等级/旧成就记录并安全重置旧局内冒险。</div>
       </div>
     </div>
-    <div class="result-actions"><button class="btn primary" data-act="close-help">知道了</button></div>`;
+    <div class="sheet-foot"><span class="tiny muted grow">顶部/底部固定 · 仅中间内容区滚动 · Esc 可关闭</span><button class="btn primary" data-act="close-help">知道了</button></div>`;
 }
 function mdShowHelp() {
+  if (mdUI.info) { mdUI.info = null; const im = mdEl('info'); if (im) { clearTimeout(mdUI.closeTimers.info); im.classList.remove('closing'); im.hidden = true; } }
   const sheet = mdEl('help-sheet');
   sheet.innerHTML = mdHelpHtml();
-  mdEl('help').hidden = false;
+  mdShowModal('help');
   mdUI.overlay = 'help';
 }
 function mdHideHelp() {
-  mdEl('help').hidden = true;
+  mdHideModal('help');
   if (mdUI.overlay === 'help') mdUI.overlay = null;
 }
 
 // ============================================================
-// 详情卡（统一：兵种/敌军/关卡/设施/成就/等阶/战报）
+// 详情卡（统一：兵种/敌军/关卡/设施/成就/等阶/战报/无尽/设置）
 // ============================================================
 function mdTraitsHtml(traits) {
   return traits.map((t) => {
@@ -4344,6 +4487,11 @@ function mdTraitsHtml(traits) {
     if (!tr) return '';
     return `<div class="trait-line"><b>${mdEsc(tr.name)}</b>${tr.skill ? ' <span class="tier-badge" style="background:#20242a;color:#fff">主动技能</span>' : ''}：${mdEsc(tr.desc)}</div>`;
   }).join('');
+}
+function mdInfoShell(titleHtml, bodyHtml, footHtml) {
+  return `<div class="sheet-head"><div class="info-title-row">${titleHtml}</div><button class="info-close" data-act="close-info" data-testid="close-info" aria-label="关闭">×</button></div>
+    <div class="content">${bodyHtml}</div>
+    <div class="sheet-foot">${footHtml || '<span class="tiny muted grow">内容区可滚动 · 点击 × 或按 Esc 关闭</span>'}</div>`;
 }
 function mdInfoHtml(kind, id, ds = {}) {
   const g = mdGame;
@@ -4359,82 +4507,88 @@ function mdInfoHtml(kind, id, ds = {}) {
     const totalHp = stack ? Math.round(armyMax) : Math.round(u.hp * u.count * (1 + 0.06 * lv) * M.campBonuses(g).hpMult);
     const canUpgrade = !g.run || g.screen !== 'battle';
     const eliteNote = stack && stack.elite ? ` · 精锐★${stack.elite}（属性 +${Math.round(M.ELITE_BONUS * stack.elite * 100)}%）` : '';
-    return `<div class="sheet-head"><div class="info-title-row"><h3>${mdEsc(u.name)}</h3>${mdTierBadge(u.tier, true)}<span class="chip">${MD_ROLE_NAME[u.role]}</span></div><button class="info-close" data-act="close-info" data-testid="close-info">×</button></div>
-      <div style="display:flex;gap:7px;align-items:center;margin:3px 0">
-        ${mdIconCanvas('unit', id)}
-        <div class="small" style="line-height:1.45"><b>等阶：</b>${M.tierById(u.tier).name}阶（${mdEsc(M.tierById(u.tier).desc)}）<br><b>加入数量：</b>×${u.count}（单兵 ${u.hp} 血 / ${u.atk} 攻 / 速度 ${u.spd}）<br><b>一次编队总战力：</b>${totalPower}${stack ? ` · 当前兵团 ×${stack.count}${eliteNote}` : ''}</div>
+    const title = `<h3>${mdEsc(u.name)}</h3>${mdTierBadge(u.tier, true)}<span class="chip">${MD_ROLE_NAME[u.role]}</span>`;
+    const body = `<div class="info-two-col">
+      <div>
+        <div class="info-unit-head">${mdIconCanvas('unit', id)}
+          <div class="small" style="line-height:1.45"><b>等阶：</b>${M.tierById(u.tier).name}阶（${mdEsc(M.tierById(u.tier).desc)}）<br><b>加入数量：</b>×${u.count}（单兵 ${u.hp} 血 / ${u.atk} 攻 / 速度 ${u.spd}）<br><b>一次编队总战力：</b>${totalPower}${stack ? ` · 当前兵团 ×${stack.count}${eliteNote}` : ''}</div>
+        </div>
+        ${stack ? `<div class="info-row"><b>当前兵团状态：</b>×${stack.count} · ${MD_ROLE_NAME[stack.row || u.role]} · 生命 ${Math.round(stack.hp == null ? armyMax : Math.min(armyMax, stack.hp))}/${armyMax}${eliteNote}</div>` : `<div class="info-row"><b>编队合计：</b>单次加入 ×${u.count} 合计生命 ${totalHp} · 合计攻击 ${Math.round(u.atk * u.count * (1 + 0.06 * lv))}（营地加成前）</div>`}
+        <div class="info-row"><b>定位：</b>${u.role === 'front' ? '前排（默认吸收近战伤害）' : u.role === 'back' ? '后排（可被飞行/精准越过前排攻击）' : '飞行（可越过敌方前排攻击后排，也可被飞行/精准攻击）'}</div>
+        <div class="small" style="margin:4px 0">${mdEsc(u.desc)}</div>
+        <div class="tiny muted">同兵种在后续三选一再次选取会叠加数量并升阶为精锐★（最多 ★3）。</div>
       </div>
-      ${stack ? `<div class="info-row"><b>当前兵团状态：</b>×${stack.count} · ${MD_ROLE_NAME[stack.row || u.role]} · 生命 ${Math.round(stack.hp == null ? armyMax : Math.min(armyMax, stack.hp))}/${armyMax}${eliteNote}</div>` : `<div class="info-row"><b>编队合计：</b>单次加入 ×${u.count} 合计生命 ${totalHp} · 合计攻击 ${Math.round(u.atk * u.count * (1 + 0.06 * lv))}（营地加成前）</div>`}
-      <div class="info-row"><b>定位：</b>${u.role === 'front' ? '前排（默认吸收近战伤害）' : u.role === 'back' ? '后排（可被飞行/精准越过前排攻击）' : '飞行（可越过敌方前排攻击后排，也可被飞行/精准攻击）'}</div>
-      <div class="small" style="margin:4px 0">${mdEsc(u.desc)}</div>
-      <h4 class="small" style="margin:4px 0 2px">兵种特性（全部正面/中性，无负面特质）</h4>
-      ${mdTraitsHtml(u.traits)}
-      ${ds.hint ? `<div class="mech"><b>选牌提示：</b>${mdEsc(ds.hint)}</div>` : ''}
-      <div class="info-up">
-        <span>永久强化 <b>+${lv}</b> / 上限 +${maxUp}（每级全属性 +6%，铁匠铺提高上限）</span>
-        ${lv < maxUp ? `<button class="btn small primary" data-act="upgrade-unit" data-id="${id}" ${g.meta.gold < cost || !canUpgrade ? 'disabled' : ''} data-testid="upgrade-unit">强化到 +${lv + 1}（${cost} 金）</button>` : '<span class="tier-badge" style="background:#2f9e5b">已满级</span>'}
-        ${g.meta.gold < cost && lv < maxUp ? `<span class="tiny muted">金币不足（现有 ${g.meta.gold}）</span>` : ''}
+      <div>
+        <h4 class="small" style="margin:0 0 2px">兵种特性（全部正面/中性，无负面特质）</h4>
+        ${mdTraitsHtml(u.traits)}
+        ${ds.hint ? `<div class="mech"><b>选牌提示：</b>${mdEsc(ds.hint)}</div>` : ''}
       </div>
-      <div class="tiny muted" style="margin-top:4px">同兵种在后续三选一再次选取会叠加数量并升阶为精锐★（最多 ★3），重复选取是兵团核心滚雪球方式之一。</div>`;
+    </div>`;
+    const foot = `<div class="info-up grow" style="margin:0"><span>永久强化 <b>+${lv}</b> / 上限 +${maxUp}（每级全属性 +6%，铁匠铺提高上限）</span>${g.meta.gold < cost && lv < maxUp ? `<span class="tiny muted">金币不足（现有 ${g.meta.gold}）</span>` : ''}</div>
+      ${lv < maxUp ? `<button class="btn primary" data-act="upgrade-unit" data-id="${id}" ${g.meta.gold < cost || !canUpgrade ? 'disabled' : ''} data-testid="upgrade-unit">强化到 +${lv + 1}（${cost} 金）</button>` : '<span class="tier-badge big" style="background:#2f9e5b">已满级</span>'}`;
+    return mdInfoShell(title, body, foot);
   }
   if (kind === 'enemy') {
     const e = M.ENEMIES[id];
     if (!e) return '';
     const stages = M.STAGES.filter((s) => s.enemies.some((c) => c.id === id)).map((s) => `第 ${s.id} 关 ${s.name}`);
-    return `<div class="sheet-head"><div class="info-title-row"><h3>${mdEsc(e.name)}</h3>${mdTierBadge(e.tier, true)}${e.boss ? '<span class="tier-badge" style="background:#20242a">BOSS</span>' : ''}<span class="chip">${MD_ROLE_NAME[e.role]}</span></div><button class="info-close" data-act="close-info">×</button></div>
-      <div style="display:flex;gap:7px;align-items:center;margin:3px 0">${mdIconCanvas('enemy', id)}<div class="small" style="line-height:1.45"><b>基础编成：</b>×${e.count} · 单兵 ${e.hp} 血 / ${e.atk} 攻 / 速度 ${e.spd}<br><b>出现关卡：</b>${mdEsc(stages.join('、') || '无尽模式')}<br><b>Boss 机制：</b>${e.boss ? '生命 ≤50% 进入狂暴，攻击 +25%' : '无（普通敌军）'}</div></div>
-      <div class="small" style="margin:4px 0">${mdEsc(e.desc)}</div>
-      <h4 class="small" style="margin:4px 0 2px">敌军特性</h4>${mdTraitsHtml(e.traits)}
-      <div class="tiny muted" style="margin-top:4px">实际数值随关卡/无尽层数放大（每关生命 +15%、攻击 +11.5%，基础），并受每日规则修正；关卡预览显示当前实际总血/总攻。</div>`;
+    const title = `<h3>${mdEsc(e.name)}</h3>${mdTierBadge(e.tier, true)}${e.boss ? '<span class="tier-badge" style="background:#20242a">BOSS</span>' : ''}<span class="chip">${MD_ROLE_NAME[e.role]}</span>`;
+    const body = `<div class="info-two-col">
+      <div>
+        <div class="info-unit-head">${mdIconCanvas('enemy', id)}<div class="small" style="line-height:1.45"><b>基础编成：</b>×${e.count} · 单兵 ${e.hp} 血 / ${e.atk} 攻 / 速度 ${e.spd}<br><b>出现关卡：</b>${mdEsc(stages.join('、') || '无尽模式')}<br><b>Boss 机制：</b>${e.boss ? '生命 ≤50% 进入狂暴，攻击 +25%' : '无（普通敌军）'}</div></div>
+        <div class="small" style="margin:4px 0">${mdEsc(e.desc)}</div>
+      </div>
+      <div>
+        <h4 class="small" style="margin:0 0 2px">敌军特性</h4>${mdTraitsHtml(e.traits)}
+        <div class="tiny muted" style="margin-top:4px">实际数值随关卡/无尽层数放大，并受每日规则修正；关卡预览显示当前实际总血/总攻。</div>
+      </div>
+    </div>`;
+    return mdInfoShell(title, body, '');
   }
   if (kind === 'stage') {
     const pv = M.stagePreview(g, Number(id));
     const est = mdCampEstimate(pv, g);
-    return `<div class="sheet-head"><div class="info-title-row"><h3>${mdEsc(pv.name)}</h3>${mdTierBadge(pv.tier, true)}<span class="chip">${pv.endless ? `无尽第 ${pv.layer} 层` : `第 ${pv.stage} 关`}</span>${pv.isBoss ? '<span class="tier-badge" style="background:#20242a">BOSS</span>' : ''}</div><button class="info-close" data-act="close-info">×</button></div>
-      <div class="small" style="line-height:1.5"><b>主题：</b>${mdEsc(MD_THEME_NAME[pv.theme] || pv.theme)} · <b>说明：</b>${mdEsc(pv.desc)}</div>
+    const title = `<h3>${mdEsc(pv.name)}</h3>${mdTierBadge(pv.tier, true)}<span class="chip">${pv.endless ? `无尽第 ${pv.layer} 层` : `第 ${pv.stage} 关`}</span>${pv.isBoss ? '<span class="tier-badge" style="background:#20242a">BOSS</span>' : ''}`;
+    const body = `<div class="small" style="line-height:1.45"><b>主题：</b>${mdEsc(MD_THEME_NAME[pv.theme] || pv.theme)} · <b>说明：</b>${mdEsc(pv.desc)}</div>
       <div class="mech"><b>机制：</b>${mdEsc(pv.mechanic)}</div>
-      <div class="small"><b>敌方编成（当前数值）：</b></div>
-      ${pv.enemies.map((e) => `<div class="enemy-item t-${e.tier}" style="cursor:default;margin:3px 0">${mdIconCanvas('enemy', e.enemyId)}<div class="enemy-body"><div class="enemy-name-line"><span class="enemy-name">${mdEsc(e.name)}</span>${mdTierBadge(e.tier)}${e.boss ? '<span class="tier-badge" style="background:#20242a">BOSS</span>' : ''}</div><div class="enemy-meta">×${e.count} · ${MD_ROLE_NAME[e.role]} · 总血 ${e.hp} · 总攻 ${e.atk} · 速度 ${e.spd}</div><div class="enemy-traits">${e.traits.map((t) => mdEsc(M.TRAITS[t].name)).join(' / ')}</div></div></div>`).join('')}
+      <div class="small" style="margin-bottom:2px"><b>敌方编成（当前数值）：</b></div>
+      <div class="enemy-list" style="grid-template-columns:repeat(${Math.min(3, pv.enemies.length)},minmax(0,1fr))">${pv.enemies.map((e) => `<div class="enemy-item t-${e.tier}" style="cursor:default">${mdIconCanvas('enemy', e.enemyId)}<div class="enemy-body"><div class="enemy-name-line"><span class="enemy-name">${mdEsc(e.name)}</span>${mdTierBadge(e.tier)}${e.boss ? '<span class="tier-badge" style="background:#20242a">BOSS</span>' : ''}</div><div class="enemy-meta">×${e.count} · ${MD_ROLE_NAME[e.role]} · 血 ${e.hp} · 攻 ${e.atk} · 速 ${e.spd}</div><div class="enemy-traits">${e.traits.map((t) => mdEsc(M.TRAITS[t].name)).join(' / ')}</div></div></div>`).join('')}</div>
       <div class="info-row"><b>奖励：</b>预计金币 +${est.gold} · 预计声望 +${est.rep} · 胜利后三选一新兵种。</div>
       <div class="info-row"><b>三选一保底：</b>第 4 关起必出绿+、第 8 关起必出蓝+；金+保底 ${M.PITY_BASE - M.facLevel(g, 'fate')} 次一轮（命运祭坛可缩短），金/红/彩为高稀有等阶。</div>
-      <div class="tiny muted" style="margin-top:4px">${mdEsc(pv.rewardHint || '')}</div>`;
+      <div class="tiny muted" style="margin-top:3px">${mdEsc(pv.rewardHint || '')}</div>`;
+    return mdInfoShell(title, body, '');
   }
   if (kind === 'facility') {
     const f = M.facilityList(g).find((x) => x.id === id);
     if (!f) return '';
-    return `<div class="sheet-head"><div class="info-title-row"><h3>${MD_FAC_ICON[f.id] || ''} ${mdEsc(f.name)}</h3>${mdTierBadge(f.tier, true)}<span class="chip">Lv.${f.level}/${f.max}</span></div><button class="info-close" data-act="close-info">×</button></div>
-      <div class="small" style="margin:4px 0;line-height:1.5">${mdEsc(f.desc)}</div>
+    const title = `<h3>${MD_FAC_ICON[f.id] || ''} ${mdEsc(f.name)}</h3>${mdTierBadge(f.tier, true)}<span class="chip">Lv.${f.level}/${f.max}</span>`;
+    const body = `<div class="small" style="margin:4px 0;line-height:1.5">${mdEsc(f.desc)}</div>
       <div class="trait-line"><b>当前效果：</b>${mdEsc(f.value)}</div>
       ${f.nextValue ? `<div class="trait-line"><b>下一级效果：</b>${mdEsc(f.nextValue)}</div>` : '<div class="tier-badge" style="background:#2f9e5b">已满级</div>'}
       <div class="info-row"><b>升级费用：</b>${f.maxed ? '已满级' : `${f.cost} 金币`} · <b>当前金币：</b>${g.meta.gold}</div>
-      <div class="info-up"><span>设施等阶仅表示强度档位（${M.tierById(f.tier).name}阶），所有设施永久生效、不随失败重置。</span>${f.maxed ? '' : `<button class="btn small primary" data-act="buy-facility" data-id="${f.id}" ${f.canBuy ? '' : 'disabled'}>升级 ${f.cost} 金</button>`}</div>`;
+      <div class="info-row"><b>等阶说明：</b>设施等阶仅表示强度档位（${M.tierById(f.tier).name}阶），所有设施永久生效、不随失败重置。</div>`;
+    const foot = f.maxed
+      ? '<span class="tier-badge big" style="background:#2f9e5b">已满级</span><span class="tiny muted grow">该设施已达到最高等级</span>'
+      : `<span class="tiny muted grow">设施效果立即生效于下一局 / 下一关</span><button class="btn primary" data-act="buy-facility" data-id="${f.id}" ${f.canBuy ? '' : 'disabled'} data-testid="buy-${f.id}">升级到 Lv.${f.level + 1}（${f.cost} 金）</button>`;
+    return mdInfoShell(title, body, foot);
   }
   if (kind === 'achievement') {
     const a = M.achievementById(id);
     if (!a) return '';
     const done = g.meta.achievements.includes(a.id);
-    return `<div class="sheet-head"><div class="info-title-row"><h3>${mdEsc(a.name)}</h3>${mdTierBadge(a.tier, true)}${done ? '<span class="tier-badge" style="background:#2f9e5b">已解锁</span>' : '<span class="chip subtle">未解锁</span>'}</div><button class="info-close" data-act="close-info">×</button></div>
-      <div class="small" style="margin:4px 0">${mdEsc(a.desc)}</div>
+    const title = `<h3>${mdEsc(a.name)}</h3>${mdTierBadge(a.tier, true)}${done ? '<span class="tier-badge" style="background:#2f9e5b">已解锁</span>' : '<span class="chip subtle">未解锁</span>'}`;
+    const body = `<div class="small" style="margin:4px 0">${mdEsc(a.desc)}</div>
       <div class="info-row">成就等阶决定解锁时的额外金币奖励（白 10 / 绿 18 / 蓝 26 / 紫 34 / 金 42 / 红 50 / 彩 58）。</div>`;
+    return mdInfoShell(title, body, '');
   }
   if (kind === 'trait') {
     const tr = M.TRAITS[id];
     if (!tr) return '';
-    return `<div class="sheet-head"><h3>${mdEsc(tr.name)}</h3><button class="info-close" data-act="close-info">×</button></div><div class="small">${mdEsc(tr.desc)}</div>`;
+    return mdInfoShell(`<h3>${mdEsc(tr.name)}</h3>`, `<div class="small">${mdEsc(tr.desc)}</div>`, '');
   }
   if (kind === 'tiers') {
-    const cur = g.run ? g.run.stage : null;
-    const rows = M.TIER_IDS.map((t) => {
-      const pcts = [1, 5, 10, 15].map((s) => (M.weightsPct(M.tierWeights(s, g.meta))[t] * 100).toFixed(2));
-      return `<tr><td><span class="prob-chip t-${t}">${M.tierById(t).name}阶</span></td><td>${pcts[0]}%</td><td>${pcts[1]}%</td><td>${pcts[2]}%</td><td>${pcts[3]}%</td><td style="text-align:left">${mdEsc(M.tierById(t).desc)}</td></tr>`;
-    }).join('');
-    return `<div class="sheet-head"><h3>等阶体系与概率</h3><button class="info-close" data-act="close-info">×</button></div>
-      <div class="small" style="line-height:1.45">通用等阶：<b>白 &lt; 绿 &lt; 蓝 &lt; 紫 &lt; 金 &lt; 红 &lt; 彩</b>。三选一、兵种、敌军、关卡、设施、成就与每日规则统一使用等阶色与标签。越高的等阶越稀有、数量/能力/特性数量越强：白/绿通常 1~2 个特性，金/红/彩为 2~3 个强力机制（彩阶专属「虹彩核心·万国军团」：全队每有 1 种不同兵种攻击 +3%、受伤 -2%，最多 +30% / -20%）。</div>
-      ${cur != null ? mdProbHtml(M.tierWeights(cur, g.meta, { dailyRule: g.run.daily ? g.run.ruleRef : null }), `当前三选一权重（第 ${cur} 关${g.run.endless ? ' · 无尽' : ''}）`, '含设施与每日规则修正') : ''}
-      <table class="tier-table" data-testid="tier-table"><thead><tr><th>等阶</th><th>第1关</th><th>第5关</th><th>第10关</th><th>第15关</th><th style="text-align:left">特点</th></tr></thead><tbody>${rows}</tbody></table>
-      <div class="trait-line"><b>保底机制：</b>金+保底 ${M.PITY_BASE - M.facLevel(g, 'fate')} 次一轮（连续未选到金/红/彩时下一关必出金+，基数 10、命运祭坛每级 -1，最低 7）；第 4 关起必出绿+，第 8 关起必出蓝+。</div>
-      <div class="trait-line"><b>同兵种重复选取：</b>数量叠加并升阶为精锐★（每星 +8% 生命/攻击，最多 ★3），即同兵种多阶精英个体。</div>
-      <div class="trait-line"><b>刷新：</b>每关三选一可刷新 1 次（征兵处每级 +1，最多 4 次），刷新不消耗关卡保底。</div>`;
+    const title = `<h3>等阶体系与概率</h3>`;
+    return mdInfoShell(title, mdTiersTableHtml(g), '');
   }
   if (kind === 'battle-side') {
     const b = g.run && g.run.battle;
@@ -4442,7 +4596,8 @@ function mdInfoHtml(kind, id, ds = {}) {
     const side = ds.side === 'enemy' ? 'enemy' : 'ally';
     const list = side === 'ally' ? b.allies : b.enemies;
     const rows = list.map((s) => {
-      const spec = M.UNITS[s.unitId] || M.ENEMIES[s.unitId] || { look: s.look, color: s.color, tier: s.tier, size: s.size || 0.7 };
+      const spec = M.UNITS[s.unitId] || M.ENEMIES[s.unitId] || null;
+      void spec;
       const kind = M.UNITS[s.unitId] ? 'unit' : M.ENEMIES[s.unitId] ? 'enemy' : 'stack';
       return `<div class="battle-side-row ${s.alive ? '' : 'dead'} t-${s.tier}">
         ${mdIconCanvas(kind, s.unitId === 'skeleton_summon' ? 'skeleton' : s.unitId)}
@@ -4452,28 +4607,53 @@ function mdInfoHtml(kind, id, ds = {}) {
       </div>`;
     }).join('');
     const mvp = M.battleMvp(b);
-    return `<div class="sheet-head"><h3>${side === 'ally' ? '我方兵团战报' : '敌方兵团战报'}</h3><button class="info-close" data-act="close-info">×</button></div>
-      ${mvp && side === 'ally' ? `<div class="choice-mvp">当前 MVP：<b>${mdEsc(mvp.name)}${mvp.elite ? ' ★' + mvp.elite : ''}</b> · 伤害 ${mvp.dealt} · 治疗 ${mvp.healed} · 击杀 ${mvp.kills}</div>` : ''}
-      ${rows || '<div class="tiny muted">暂无</div>'}`;
+    const body = `${mvp && side === 'ally' ? `<div class="choice-mvp">当前 MVP：<b>${mdEsc(mvp.name)}${mvp.elite ? ' ★' + mvp.elite : ''}</b> · 伤害 ${mvp.dealt} · 治疗 ${mvp.healed} · 击杀 ${mvp.kills}</div>` : ''}${rows || '<div class="tiny muted">暂无</div>'}`;
+    const title = `<h3>${side === 'ally' ? '我方兵团战报' : '敌方兵团战报'}</h3>`;
+    return mdInfoShell(title, body, `<span class="tiny muted grow">共 ${list.length} 支兵团 · 内容区可滚动</span>`);
   }
   if (kind === 'army') {
     const run = g.run;
     if (!run) return '';
     const s = M.armySummary(g);
-    return `<div class="sheet-head"><h3>我方兵团详情</h3><button class="info-close" data-act="close-info">×</button></div>
-      <div class="info-row"><b>总人数 ${s.total}</b> · <b>兵种数 ${s.kinds}</b> · <b>战力 ${s.power}</b> · 堆叠 ${s.stacks} 支</div>
-      ${mdProbHtml(Object.fromEntries(M.TIER_IDS.map((t) => [t, s.tiers[t] || 1])), '兵团人数等阶构成（示意）', '按人数统计').replace('等阶权重', '等阶构成')}
+    const body = `<div class="info-row"><b>总人数 ${s.total}</b> · <b>兵种数 ${s.kinds}</b> · <b>战力 ${s.power}</b> · 堆叠 ${s.stacks} 支</div>
+      ${mdProbHtml(Object.fromEntries(M.TIER_IDS.map((t) => [t, s.tiers[t] || 1])), '兵团人数等阶构成（示意）', '按人数统计')}
       ${run.army.map((e) => { const u = M.UNITS[e.unitId]; const max = M.stackMaxHp(g, e.unitId, e.count, { elite: e.elite || 0 }); const hp = e.hp == null ? max : Math.min(max, e.hp); return `<div class="battle-side-row t-${u.tier}" data-info-kind="unit" data-id="${e.unitId}" data-army="1">${mdIconCanvas('unit', e.unitId)}<div class="bs-main"><b>${mdEsc(u.name)}</b> ${mdTierBadge(u.tier)} ×${e.count}${e.elite ? ` ★${e.elite}` : ''}<div class="tiny muted">${MD_ROLE_NAME[e.row || u.role]} · 生命 ${Math.round(hp)}/${max} · 攻击 ${Math.round(M.stackUnitAtk(g, e.unitId, { elite: e.elite || 0 }) * e.count)} · ${u.traits.map((t) => M.TRAITS[t].name).join('/')}</div></div></div>`; }).join('')}`;
+    return mdInfoShell('<h3>我方兵团详情</h3>', body, `<span class="tiny muted grow">共 ${run.army.length} 支兵团 · 内容区可滚动</span>`);
+  }
+  if (kind === 'endless') {
+    const st = g.meta.stats;
+    const unlocked = st.clears >= 1;
+    const title = `<h3>无尽模式</h3><span class="chip ${unlocked ? '' : 'subtle'}">${unlocked ? '已解锁' : '未解锁'}</span>`;
+    const body = `<div class="small" style="line-height:1.5">${unlocked ? `已通关 15 关 ${st.clears} 次 · 无尽最高到达第 <b>${st.bestEndless}</b> 层。` : '通关第 15 关（深渊魔王）后自动进入无尽模式：继续关卡与三选一，层数无限提升。'}</div>
+      <div class="trait-line"><b>规则：</b>第 16 关起为无尽第 1 层，循环 15 个关卡主题；每 5 层一次 Boss（兽人酋长 / 骨龙 / 深渊魔王…）。</div>
+      <div class="trait-line"><b>成长：</b>敌人数值逐层攀升（生命 ×1.2 / 攻击 ×1.18），金币/声望随层数提高；可随时撤退结算。</div>
+      <div class="info-row"><b>最高纪录：</b>无尽第 ${st.bestEndless} 层 · 成就进度 ${g.meta.achievements.length}/${M.ACHIEVEMENTS.length}</div>`;
+    const foot = `<span class="tiny muted grow">${g.run ? '冒险进行中' : '新冒险会从第 1 关开始'}</span><button class="btn primary" data-act="new-run" ${g.run ? 'disabled' : ''} data-testid="endless-start">开始冒险</button>`;
+    return mdInfoShell(title, body, foot);
+  }
+  if (kind === 'settings') {
+    const enabled = (() => { try { return !mdAudioState() || mdAudioState().enabled; } catch (e) { return true; } })();
+    const title = `<h3>设置</h3><span class="chip subtle">v2.1.0</span>`;
+    const body = `<div class="info-row"><b>音效：</b>WebAudio 实时合成，无外部音频；状态自动保存。</div>
+      <div class="info-row" style="display:flex;align-items:center;gap:8px"><button class="btn" type="button" data-sound-toggle data-testid="settings-sound">${enabled ? '🔊' : '🔇'}</button><span class="small">点击切换音效开 / 关</span></div>
+      <div class="info-row" style="margin-top:8px"><b>操作：</b>点击 / 长按 450ms / 右键查看详情；Esc 或点击遮罩关闭弹窗；弹窗头部关闭与底部主按钮固定。</div>
+      <div class="info-row"><b>画面：</b>横屏 844×390 固定设计区等比适配 667×360；内容区可滚动，顶部标题与底部操作栏固定。</div>
+      <div class="info-row"><b>存档：</b>每步自动保存到本地；1.3.0 旧档自动迁移。</div>`;
+    const foot = `<span class="tiny muted grow">更多规则见玩法帮助</span><button class="btn primary" data-act="open-help">玩法帮助</button>`;
+    return mdInfoShell(title, body, foot);
   }
   return '';
 }
 function mdRenderInfo() {
   const modal = mdEl('info');
   const sheet = mdEl('info-sheet');
-  if (!mdUI.info) { modal.hidden = true; return; }
+  if (!mdUI.info) { if (!modal.classList.contains('closing')) modal.hidden = true; return; }
   sheet.innerHTML = mdInfoHtml(mdUI.info.kind, mdUI.info.id, mdUI.info.ds || {});
-  modal.hidden = false;
+  mdShowModal('info');
   mdPaintIcons(sheet);
+  try { mdAudioBindUI(); } catch (e) { /* 忽略 */ }
+  const content = sheet.querySelector('.content');
+  if (content) content.scrollTop = 0;
 }
 function mdOpenInfo(kind, id, ds = {}) {
   mdUI.info = { kind, id, ds };
@@ -4485,26 +4665,47 @@ function mdOpenInfoFromEl(el) {
 }
 function mdCloseInfo() {
   mdUI.info = null;
-  mdEl('info').hidden = true;
+  mdHideModal('info');
 }
 
 // ============================================================
 // 交互动作
 // ============================================================
+function mdCloseAllOverlays() {
+  mdUI.info = null; mdUI.showResult = false; mdUI.overlay = null;
+  mdHideReveal();
+  for (const id of ['info', 'result', 'help']) {
+    const el = mdEl(id); if (!el) continue;
+    clearTimeout(mdUI.closeTimers[id]);
+    el.classList.remove('closing');
+    el.hidden = true;
+  }
+}
 function mdHandleAct(act, el) {
   const g = mdGame;
   if (!g) return;
-  if (act === 'tab') { mdUI.tab = el.dataset.tab; mdAudioPlay('tab'); mdRenderCamp(); return; }
-  if (act === 'codex-sub') { mdUI.codexSub = el.dataset.sub; mdAudioPlay('tab'); mdRenderCamp(); return; }
+  if (act === 'tab') { mdUI.tab = el.dataset.tab; mdUI.campKey = ''; mdAudioPlay('tab'); mdRenderCamp(); return; }
+  if (act === 'codex-sub') { mdUI.codexSub = el.dataset.sub; mdUI.campKey = ''; mdAudioPlay('tab'); mdRenderCamp(); return; }
+  if (act === 'page') {
+    const target = el.dataset.target;
+    const dir = Number(el.dataset.dir) || 1;
+    if (target === 'army') { mdUI.pages.army = Math.max(0, (mdUI.pages.army || 0) + dir); mdRenderArmyPanel(); mdAudioPlay('ui'); }
+    return;
+  }
   if (act === 'open-tiers') { mdOpenInfo('tiers', ''); return; }
   if (act === 'open-help') { mdShowHelp(); return; }
+  if (act === 'open-settings') { mdOpenInfo('settings', ''); return; }
+  if (act === 'open-endless') { mdOpenInfo('endless', ''); return; }
   if (act === 'close-help') { mdHideHelp(); mdAudioPlay('ui'); return; }
   if (act === 'close-info') { mdCloseInfo(); mdAudioPlay('ui'); return; }
+  if (act === 'toggle-pause') { mdTogglePause(); return; }
   if (act === 'new-run') {
     if (g.run) { mdToast('已有进行中的冒险，请先完成或撤退'); return; }
     const r = M.startRun(g, {});
     if (!r.ok) { mdToast(r.msg || '无法开始'); mdAudioPlay('deny'); return; }
-    mdUI.tab = 'camp';
+    mdCloseAllOverlays();
+    mdUI.tab = 'camp'; mdUI.campKey = '';
+    mdUI.pages.army = 0;
     mdAudioPlay('door');
     mdPersist();
     mdRenderAll();
@@ -4514,6 +4715,8 @@ function mdHandleAct(act, el) {
     if (g.run) { mdToast('已有进行中的冒险'); return; }
     const r = M.startRun(g, { daily: true, dateStr: M.todayStr() });
     if (!r.ok) { mdToast(r.msg || '无法开始每日挑战'); mdAudioPlay('deny'); return; }
+    mdCloseAllOverlays();
+    mdUI.pages.army = 0;
     mdAudioPlay('door');
     mdPersist();
     mdRenderAll();
@@ -4639,7 +4842,9 @@ function mdSyncScreens() {
   mdEl('battle-top').hidden = !inBattle;
   mdEl('battle-bar').hidden = !inBattle;
   if (!inBattle) { const c = mdEl('battle-callout'); if (c) c.hidden = true; }
-  mdEl('result').hidden = !(mdUI.showResult && g.lastRun);
+  const resEl = mdEl('result');
+  if (mdUI.showResult && g.lastRun) mdShowModal('result');
+  else if (!resEl.classList.contains('closing')) resEl.hidden = true;
 }
 function mdRenderAll() {
   const g = mdGame;
@@ -4660,7 +4865,12 @@ function mdRenderAll() {
 // ============================================================
 function mdResize() {
   mdDpr = Math.min(2, window.devicePixelRatio || 1);
-  mdSize.w = window.innerWidth; mdSize.h = window.innerHeight;
+  const r = M.fitFrameRect(window.innerWidth, window.innerHeight, mdSize);
+  if (mdFrameEl) {
+    mdFrameEl.style.left = `${r.left}px`;
+    mdFrameEl.style.top = `${r.top}px`;
+    mdFrameEl.style.transform = `scale(${r.scale})`;
+  }
   mdCanvas.width = Math.round(mdSize.w * mdDpr);
   mdCanvas.height = Math.round(mdSize.h * mdDpr);
   mdCanvas.style.width = mdSize.w + 'px';
@@ -4817,7 +5027,7 @@ function mdExposeDebug() {
     },
     hideReveal() { mdHideReveal(); },
     setSpeed(n) { mdUI.speed = [1, 2, 3].includes(Number(n)) ? Number(n) : 2; const b = mdEl('btn-speed'); if (b) b.textContent = `速度 ${mdUI.speed}×`; return mdUI.speed; },
-    setState(g) { mdGame = g; mdPersist(); mdRenderAll(); },
+    setState(g) { mdStopPlayback(); mdGame = g; mdUI.pages.army = 0; mdPersist(); mdRenderAll(); },
     jumpStage(n) {
       if (!mdGame.run) return false;
       mdStopPlayback();
@@ -4839,10 +5049,9 @@ function mdExposeDebug() {
     sync() { mdRenderAll(); },
     setSpeed(n) { return dbg.setSpeed(n); },
     newGame(seed) {
-      mdStopPlayback(); mdHideReveal();
+      mdStopPlayback(); mdCloseAllOverlays();
       mdGame = M.createGame(seed != null ? seed : mdRandomSeed());
-      mdUI.showResult = false; mdUI.tab = 'camp'; mdUI.info = null;
-      mdEl('info').hidden = true; mdEl('help').hidden = true;
+      mdUI.showResult = false; mdUI.tab = 'camp'; mdUI.info = null; mdUI.pages.army = 0; mdUI.campKey = '';
       mdPersist(); mdRenderAll();
       return mdGame;
     },

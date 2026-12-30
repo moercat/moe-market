@@ -39,13 +39,24 @@
 html,
 body {
   margin: 0;
+  padding: 0;
+  width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #e4e0d4;
+  overscroll-behavior: none;
+  background: #1d2229;
   color: var(--ink);
   font-family: var(--font);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
+}
+
+#viewport {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: radial-gradient(circle at 50% 35%, #2b323c 0%, #1d2229 70%);
 }
 
 button {
@@ -54,12 +65,19 @@ button {
 }
 
 #app {
-  position: fixed;
-  inset: 0;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 844px;
+  height: 390px;
+  transform: translate(-50%, -50%) scale(var(--ui-scale, 1));
+  transform-origin: center center;
   overflow: hidden;
+  background: var(--paper);
   user-select: none;
   -webkit-user-select: none;
   touch-action: none;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.45);
 }
 
 #stage {
@@ -2389,6 +2407,7 @@ button.tb-pile:hover {
 }
 
 .dt-close {
+  position: relative;
   flex: none;
   width: 28px;
   height: 28px;
@@ -3070,9 +3089,9 @@ button.tb-pile:hover {
 .reward-odds-line b { color: var(--ink); }
 .reward-options { margin: 8px 0 6px; gap: 10px; }
 .reward-slot { display: flex; flex-direction: column; align-items: center; gap: 5px; }
-.reward-card { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.reward-card { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 126px; }
 .reward-card canvas { display: block; }
-.reward-tier-row { display: inline-flex; align-items: center; gap: 4px; }
+.reward-tier-row { display: inline-flex; align-items: center; justify-content: center; gap: 3px; white-space: nowrap; }
 .reward-prob { font-style: normal; font-size: 9px; font-weight: 800; color: var(--ink-soft); white-space: nowrap; }
 .reward-slot .reward-info { top: -2px; right: -3px; }
 .reward-slot.tier-gold .reward-card canvas,
@@ -3256,9 +3275,1062 @@ button.tb-pile:hover {
   .reveal-body strong { font-size: 17px; }
   .reveal-banner { padding: 8px 16px 9px; }
 }
+
+
+/* ============================================================
+   1.4.0 UI 专项：固定设计区 + 固定头尾 + 仅内容区滚动 + 主菜单大厅
+   ============================================================ */
+:root {
+  --top-h: 44px;
+}
+
+.modal {
+  padding: 8px;
+}
+
+.modal .sheet {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  max-height: 100%;
+  animation: sheet-in 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.05);
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes sub-in {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes sub-back-in {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.sheet-top,
+.sheet-tabs,
+.sheet-foot {
+  flex: none;
+  min-width: 0;
+}
+
+.sheet-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  padding: 1px 4px 2px 0;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(32, 36, 42, 0.35) transparent;
+}
+
+.sheet-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.sheet-scroll::-webkit-scrollbar-thumb {
+  background: rgba(32, 36, 42, 0.32);
+  border-radius: 999px;
+}
+
+.sheet-foot {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1.5px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.sheet-top.row-head,
+.sheet-top.sheet-head {
+  margin-bottom: 6px;
+}
+
+.sheet .row-head h2,
+.sheet .dt-head h2 {
+  font-size: 19px;
+}
+
+.sheet .sub {
+  margin-top: 0;
+}
+
+.sheet-top .row-head .head-actions,
+.head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* 统一触控尺寸 */
+button.primary,
+button.ghost {
+  min-height: 42px;
+  padding: 7px 15px;
+}
+
+.sheet-foot button.primary,
+.sheet-foot button.ghost,
+.sub-foot button.ghost,
+.home-start {
+  min-height: 44px;
+}
+
+.tab-btn {
+  min-height: 42px;
+  padding: 5px 12px;
+  font-size: 11px;
+}
+
+.mini-btn {
+  width: 40px;
+  height: 40px;
+  font-size: 12px;
+}
+
+.hud-chip {
+  min-height: 36px;
+  padding: 6px 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sound-chip {
+  min-width: 40px;
+}
+
+.topbar {
+  height: calc(var(--top-h) + var(--safe-top));
+  padding: var(--safe-top) 8px 0;
+  gap: 6px;
+}
+
+.tb-left,
+.tb-mid,
+.tb-right {
+  gap: 6px;
+}
+
+.potion {
+  width: 28px;
+  height: 28px;
+  font-size: 12px;
+}
+
+button.tb-pile {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 4px;
+}
+
+.class-info,
+.reward-info,
+.blessing-info,
+.trial-info,
+.shop-info {
+  width: 26px;
+  height: 26px;
+  font-size: 11px;
+}
+
+.class-info::before,
+.reward-info::before,
+.blessing-info::before,
+.trial-info::before,
+.shop-info::before,
+.hand-info::before,
+.dt-close::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+}
+
+.hand-info {
+  width: 24px;
+  height: 24px;
+  font-size: 9px;
+}
+
+.blessing-info,
+.trial-info {
+  top: 4px;
+  right: 4px;
+}
+
+.blessing-card .kbd,
+.trial-card .kbd {
+  right: 36px;
+}
+
+.shop-row .shop-info {
+  position: relative;
+  width: 26px;
+  height: 26px;
+}
+
+.reward-info {
+  left: -6px;
+  top: -6px;
+}
+
+.pile-chip {
+  min-height: 34px;
+  padding: 2px 9px;
+}
+
+.link-btn {
+  min-height: 36px;
+  padding: 6px 8px;
+}
+
+.bonus-toggle {
+  display: inline-flex;
+  align-items: center;
+  font-size: 10.5px;
+  min-height: 40px;
+  padding: 4px 2px;
+}
+
+.bonus-toggle input {
+  width: 18px;
+  height: 18px;
+}
+
+/* 主菜单大厅 */
+.sheet-select {
+  width: 100%;
+  height: 100%;
+  padding: 10px 14px;
+  background: linear-gradient(160deg, #fbfaf5 0%, #f4f0e4 100%);
+}
+
+.subpage {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  animation: sub-in 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.05);
+}
+
+.home-page {
+  flex-direction: row;
+  align-items: stretch;
+  gap: 14px;
+  animation: sub-back-in 0.18s ease-out;
+}
+
+.home-left {
+  flex: 1.22;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 2px 4px 2px 2px;
+}
+
+.home-logo {
+  margin: 0;
+  font-size: 38px;
+  line-height: 1.02;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-mark.big {
+  width: 30px;
+  height: 34px;
+  flex: none;
+  background: var(--ink);
+}
+
+.home-tag {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+  max-width: 430px;
+}
+
+.home-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.home-start {
+  margin-top: 2px;
+  width: min(380px, 100%);
+  min-height: 66px !important;
+  border-radius: 18px;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 18px !important;
+  box-shadow: 4px 4px 0 rgba(32, 36, 42, 0.3);
+}
+
+.home-start span {
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+}
+
+.home-start small {
+  font-size: 10px;
+  font-weight: 700;
+  opacity: 0.72;
+  letter-spacing: 0.02em;
+}
+
+.home-right {
+  flex: 0.95;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.home-secondary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: 1fr;
+  gap: 7px;
+  height: 100%;
+  max-height: 292px;
+}
+
+.home-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1px;
+  min-height: 56px;
+  padding: 7px 11px;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--paper);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 2.5px 2.5px 0 var(--ink);
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.1s ease;
+  position: relative;
+}
+
+.home-tile:last-child {
+  grid-column: 1 / -1;
+}
+
+.home-tile:hover,
+.home-tile:focus-visible {
+  background: #fffdf6;
+  transform: translate(-1.5px, -1.5px);
+  box-shadow: 4px 4px 0 var(--ink);
+  outline: none;
+}
+
+.home-tile:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1.5px 1.5px 0 var(--ink);
+}
+
+.home-tile b {
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.home-tile small {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.home-tile em {
+  position: absolute;
+  right: 8px;
+  top: 6px;
+  font-style: normal;
+  font-size: 8.5px;
+  font-weight: 800;
+  color: #8a5c00;
+  background: #fdf3d8;
+  border: 1px solid var(--gold-dark);
+  border-radius: 999px;
+  padding: 1px 6px;
+  white-space: nowrap;
+}
+
+.home-tile.daily {
+  background: #fdf8e8;
+  border-color: var(--gold-dark);
+  box-shadow: 2.5px 2.5px 0 var(--gold-dark);
+}
+
+/* 子页固定头尾 */
+.sub-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-bottom: 6px;
+  border-bottom: 1.5px solid var(--line);
+}
+
+.sub-back {
+  flex: none;
+  padding: 6px 14px !important;
+}
+
+.sub-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.sub-title h2 {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.15;
+}
+
+.sub-title .eyebrow {
+  margin-bottom: 1px;
+}
+
+.sub-extra {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.sub-body {
+  padding: 7px 4px 4px 0;
+}
+
+.sub-foot {
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1.5px solid var(--line);
+  min-height: 46px;
+}
+
+.sub-foot .fine {
+  margin: 0;
+  flex: 1;
+}
+
+.select-controls {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 7px;
+  margin-bottom: 7px;
+  align-items: stretch;
+}
+
+.asc-box,
+.bonus-box {
+  border: 1.5px solid var(--ink);
+  border-radius: 10px;
+  background: var(--paper);
+  padding: 4px 8px 5px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 6px;
+  font-size: 10px;
+  line-height: 1.3;
+  min-width: 0;
+}
+
+.asc-val {
+  font-size: 14px;
+  min-width: 28px;
+}
+
+.asc-desc {
+  font-size: 9.5px;
+}
+
+.bonus-box {
+  align-content: center;
+}
+
+.bonus-hint {
+  flex: 1 1 100%;
+  font-size: 9px;
+  color: var(--ink-soft);
+  font-weight: 700;
+}
+
+.class-options {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.class-card {
+  padding: 8px 9px 24px;
+  min-height: 148px;
+}
+
+.class-info {
+  top: 2px;
+  right: 2px;
+}
+
+.class-go {
+  right: 7px;
+  bottom: 6px;
+  font-size: 9.5px;
+  padding: 2px 8px;
+}
+
+.class-slot {
+  min-width: 0;
+}
+
+/* 每日挑战子页 */
+.daily-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 10px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--paper);
+  box-shadow: 2.5px 2.5px 0 var(--ink);
+}
+
+.daily-box .ctl-label {
+  width: 100%;
+}
+
+.daily-box > b {
+  font-size: 15px;
+}
+
+.daily-box .daily-desc {
+  flex: 1 1 100%;
+  font-size: 11px;
+}
+
+.daily-box .daily-rec {
+  flex: 1;
+  font-size: 10.5px;
+}
+
+.daily-box .primary {
+  margin-left: auto;
+  min-height: 44px;
+}
+
+.daily-rules {
+  margin-top: 9px;
+}
+
+.daily-rule-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.daily-rule {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 6px 9px;
+  border-radius: 10px;
+  border: 1.3px solid var(--line);
+  background: var(--paper);
+}
+
+.daily-rule.active {
+  border-color: var(--gold-dark);
+  background: #fdf8e8;
+}
+
+.daily-rule b {
+  font-size: 11px;
+}
+
+.daily-rule small {
+  font-size: 9.5px;
+  color: var(--ink-soft);
+  line-height: 1.35;
+}
+
+/* 帮助 / 设置 / 统计 */
+.help-body {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.help-sec {
+  padding: 7px 10px;
+  border: 1.3px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+}
+
+.help-sec h3 {
+  margin: 0 0 2px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.help-sec p {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.help-sec p b {
+  color: var(--ink);
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  margin-bottom: 6px;
+  border: 1.4px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+}
+
+.settings-row > div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.settings-row b {
+  font-size: 12px;
+}
+
+.settings-row small {
+  font-size: 9.8px;
+  color: var(--ink-soft);
+  line-height: 1.35;
+}
+
+.settings-row .primary {
+  flex: none;
+  min-height: 42px;
+  font-size: 11px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 9px;
+  border-radius: 10px;
+  background: var(--paper);
+  border: 1.3px solid var(--line);
+}
+
+.stat-card span {
+  font-size: 9px;
+  font-weight: 800;
+  color: var(--ink-soft);
+  letter-spacing: 0.04em;
+}
+
+.stat-card b {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.stats-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stat-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 9px;
+  border-radius: 9px;
+  background: var(--paper);
+  border: 1.2px solid var(--line);
+  font-size: 11px;
+}
+
+.stat-line b {
+  flex: none;
+  min-width: 64px;
+}
+
+.stat-line span {
+  flex: 1;
+  color: var(--ink-soft);
+  font-weight: 700;
+}
+
+.stat-line em {
+  font-style: normal;
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #8a5c00;
+}
+
+/* 弹窗固定头尾细节 */
+.sheet-blessing .sub,
+.sheet-trial .sub {
+  margin-bottom: 6px;
+}
+
+.sheet-reward {
+  width: min(640px, 100%);
+}
+
+.sheet-reward .sheet-foot.actions {
+  justify-content: center;
+  margin-top: 6px;
+}
+
+.sheet-reward .sheet-foot.actions .ghost {
+  min-height: 44px;
+  padding: 7px 14px;
+  font-size: 11px;
+}
+
+.sheet-reward .sheet-foot .link-btn {
+  min-height: 40px;
+}
+
+.sheet-reward .reward-options {
+  margin: 6px 0 4px;
+}
+
+.sheet-foot.event-foot {
+  justify-content: center;
+}
+
+.sheet-foot.event-foot .fine {
+  margin: 0;
+  text-align: center;
+}
+
+.sheet-foot .pager,
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.pager-btn {
+  min-height: 40px !important;
+  padding: 5px 13px !important;
+  font-size: 11px;
+}
+
+.pager-info {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  text-align: center;
+}
+
+/* 去除所有嵌套滚动 / 横向滚动条 */
+.sheet .comp-list,
+.sheet .deck-list,
+.sheet .pick-grid,
+.sheet .sheet-scroll,
+.sheet-detail {
+  max-height: none;
+}
+
+.sheet .comp-list,
+.sheet .deck-list {
+  overflow: visible;
+  padding-right: 0;
+}
+
+.pick-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  overflow: visible;
+  padding: 4px 2px 6px;
+  touch-action: pan-y;
+}
+
+.pick-card[disabled] {
+  opacity: 0.42;
+}
+
+.sheet-deck .sheet-scroll,
+.sheet-piles .sheet-scroll,
+.sheet-compendium .sheet-scroll {
+  padding-top: 4px;
+}
+
+.sheet-tabs .tab-bar {
+  flex-wrap: nowrap;
+  gap: 5px;
+  margin: 0 0 5px;
+  overflow: hidden;
+}
+
+.sheet-tabs .tab-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 5px 6px;
+  font-size: 10.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.comp-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 2px 0 4px;
+}
+
+.comp-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.comp-row,
+.deck-list .li {
+  flex: none;
+  min-height: 40px;
+}
+
+.tier-table {
+  margin-bottom: 8px;
+}
+
+/* 卡牌详情 / 意图 / 帮助 overlay 固定头尾 */
+.sheet-carddetail,
+.sheet-intent,
+.sheet-piles,
+.sheet-deck,
+.sheet-compendium,
+.sheet-help {
+  width: min(820px, 100%);
+}
+
+.sheet-help {
+  width: min(720px, 100%);
+}
+
+.sheet-carddetail {
+  width: min(640px, 100%);
+}
+
+/* 统一详情卡：头部与底部固定，仅中间正文可滚动（长文本白名单） */
+.sheet-detail {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  max-height: 100%;
+  padding: 9px 12px 8px;
+}
+
+.sheet-detail .dt-head {
+  flex: none;
+}
+
+.sheet-detail .dt-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 4px;
+}
+
+.sheet-detail .dt-foot {
+  flex: none;
+  border-top: 1.4px solid var(--line);
+  padding-top: 4px;
+  margin-top: 4px;
+}
+
+.sheet-detail .dt-hint {
+  margin: 0;
+}
+
+/* 结算：标题与主按钮固定 */
+.sheet-result {
+  width: min(560px, 100%);
+}
+
+.result-head {
+  text-align: center;
+  margin-bottom: 4px !important;
+}
+
+.result-head h2 {
+  font-size: 26px;
+  margin: 1px 0 2px;
+}
+
+.result-head .result-score {
+  margin-top: 0;
+}
+
+.result-head .result-score strong {
+  font-size: 36px;
+}
+
+.result-body {
+  text-align: center;
+}
+
+.result-body .sub {
+  margin-bottom: 6px;
+}
+
+.result-body .result-stats {
+  margin: 6px 0 5px;
+}
+
+.result-foot.actions {
+  justify-content: center;
+  margin-top: 6px;
+  padding-top: 6px;
+}
+
+.result-foot .primary,
+.result-foot .ghost {
+  min-height: 44px;
+}
+
+/* 暂停菜单 */
+.sheet-menu {
+  width: min(460px, 100%);
+}
+
+.menu-body {
+  text-align: left;
+}
+
+.menu-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 6px 0;
+}
+
+.menu-help {
+  margin: 6px 0 0;
+  font-size: 10.5px;
+  line-height: 1.5;
+  padding: 7px 9px;
+}
+
+.menu-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.menu-actions button {
+  min-height: 40px;
+  font-size: 11px;
+  padding: 6px 10px;
+}
+
+.menu-actions .primary {
+  grid-column: 1 / -1;
+}
+
+.menu-actions .danger {
+  color: #a02318;
+  border-color: #b2281a;
+  box-shadow: 2px 2px 0 #b2281a;
+}
+
+/* 揭示横幅：避开底部主按钮 */
+.reveal-banner {
+  top: 27%;
+}
+
+/* 遮罩点击关闭提示 */
+.modal-top {
+  cursor: pointer;
+}
+
+.modal-top .sheet {
+  cursor: default;
+}
+
+/* 667×360 等比缩放由 #app transform 完成，设计区保持 844×390；这里仅隐藏滚动条占位 */
+@media (max-height: 370px) {
+  .sheet .reward-options {
+    gap: 10px;
+  }
+}
+
+.reward-card .kbd { right: 4px; top: 4px; }
 </style>
 </head>
 <body>
+<div id="viewport">
 <main id="app" data-screen="select">
   <canvas id="stage" aria-label="灰烬尖塔游戏画面"></canvas>
 
@@ -3345,6 +4417,9 @@ button.tb-pile:hover {
   <section id="compendium" class="modal modal-top" hidden aria-label="图鉴与成就">
     <div class="sheet sheet-compendium" id="compendium-sheet"></div>
   </section>
+  <section id="help" class="modal modal-top" hidden aria-label="帮助">
+    <div class="sheet sheet-help" id="help-sheet"></div>
+  </section>
   <section id="intent" class="modal modal-top" hidden aria-label="敌人意图详情">
     <div class="sheet sheet-intent" id="intent-sheet"></div>
   </section>
@@ -3358,6 +4433,7 @@ button.tb-pile:hover {
   <div id="hover-tip" class="hover-tip" hidden></div>
   <div id="reveal-banner" class="reveal-banner" hidden aria-live="polite"></div>
 </main>
+</div>
 <script>
 (function () {
 'use strict';
@@ -3367,8 +4443,27 @@ button.tb-pile:hover {
 // 战斗：能量 3/回合、抽 5 张、手牌上限 8、弃牌堆洗回；格挡 / 力量 / 易伤 / 毒；敌人意图预告循环。
 // 所有随机性来自 g.rng（同种子可完全复现）；所有状态都是可 JSON 序列化的纯数据。
 
-const APP_VERSION = '1.3.0';
-const APP_VERSION_CODE = 6;
+const APP_VERSION = '1.4.0';
+const APP_VERSION_CODE = 7;
+
+// ---------- 1.4 UI 分页纯函数（无 DOM，可单测） ----------
+// 将列表按固定每页条数切页，返回规范化的页码、总页数与当前页切片范围。
+function paginate(total, page = 1, pageSize = 12) {
+  const size = Math.max(1, Math.floor(Number(pageSize) || 1));
+  const n = Math.max(0, Math.floor(Number(total) || 0));
+  const pages = Math.max(1, Math.ceil(n / size));
+  const p = Math.min(pages, Math.max(1, Math.floor(Number(page) || 1)));
+  const start = (p - 1) * size;
+  const end = Math.min(n, start + size);
+  return { page: p, pages, pageSize: size, total: n, start, end, hasPrev: p > 1, hasNext: p < pages };
+}
+
+// 按页取出数组切片（不修改原数组）
+function pageSlice(items, page = 1, pageSize = 12) {
+  const list = Array.isArray(items) ? items : [];
+  const info = paginate(list.length, page, pageSize);
+  return { ...info, items: list.slice(info.start, info.end) };
+}
 const SAVE_KEY = 'ember-spire-save-v1';
 const BEST_KEY = 'ember-spire-best-v1';
 const META_KEY = 'ember-spire-meta-v1';
@@ -9001,7 +10096,7 @@ function paintGlyph(canvas, glyph, color, size, bg) {
 // ---------- 布局 ----------
 
 function battleLayout(W, H, g) {
-  const top = 30;
+  const top = 44;
   const handH = Math.min(178, Math.max(142, H * 0.38));
   const arenaBot = H - handH;
   const ah = Math.max(120, arenaBot - top);
@@ -9691,12 +10786,12 @@ function drawMap(ctx, g, fx, W, H) {
   ctx.textAlign = 'left';
   ctx.fillStyle = PAL.ink;
   ctx.font = `800 16px ${FONT}`;
-  ctx.fillText(`第 ${g.act} 层 · ${act.name}`, headX, 48);
+  ctx.fillText(`第 ${g.act} 层 · ${act.name}`, headX, 64);
   const visitedInAct = path.filter((id) => id.startsWith(`a${g.act}c`)).length;
   ctx.textAlign = 'right';
   ctx.font = `700 10.5px ${FONT}`;
   ctx.fillStyle = PAL.inkSoft;
-  ctx.fillText(`本层已走 ${visitedInAct} / ${map.depth} 步 · 两侧分支任选其一`, W - headX, 49);
+  ctx.fillText(`本层已走 ${visitedInAct} / ${map.depth} 步 · 两侧分支任选其一`, W - headX, 65);
   ctx.restore();
 
   // 连线
@@ -11410,7 +12505,13 @@ const cctx = canvas.getContext('2d');
 const params = new URLSearchParams(location.search);
 const fixedSeed = params.has('seed') ? (Number(params.get('seed')) >>> 0) || 1 : null;
 const MODAL_IDS = ['select', 'blessing', 'trial', 'reward', 'event', 'shop', 'camp', 'treasure', 'pick', 'won', 'over'];
-const OVERLAY_IDS = ['deck', 'piles', 'compendium', 'carddetail', 'intent', 'menu'];
+const OVERLAY_IDS = ['deck', 'piles', 'compendium', 'help', 'carddetail', 'intent', 'menu'];
+const COMP_PAGE_SIZE = 24;
+const PILE_PAGE_SIZE = 8;
+const DECK_PAGE_SIZE = 8;
+const PICK_PAGE_SIZE = 8;
+const FRAME_W = 844;
+const FRAME_H = 390;
 
 let best = loadBest();
 let meta = loadMeta();
@@ -11418,8 +12519,14 @@ let dailyStore = loadDaily();
 let selectedAsc = 0;
 let bonusOn = false;
 let pendingDaily = null;
+let resumeGame = null;
+let selectPage = 'home';
 let compTab = 'cards';
+let compPage = 1;
 let pileTab = 'draw';
+let pilePage = 1;
+let deckPage = 1;
+let pickPage = 1;
 let overlayBack = null;
 let overlayCardId = null;
 let game = null;
@@ -11688,7 +12795,12 @@ function freshGame(seedOverride) {
   potionKey = '';
   overlay = null;
   pendingDaily = null;
+  resumeGame = null;
   revealSig = '';
+  compPage = 1;
+  pilePage = 1;
+  deckPage = 1;
+  pickPage = 1;
 }
 
 function recordRun() {
@@ -12019,9 +13131,18 @@ function apply(fn) {
 
 // ---------- 画布 ----------
 
+function fitFrame() {
+  // 固定 844×390 设计区，等比缩放居中适配任意视口（667×360 不溢出、无整页滚动）
+  const s = Math.min(window.innerWidth / FRAME_W, window.innerHeight / FRAME_H);
+  app.style.setProperty('--ui-scale', String(Math.max(0.1, s)));
+  app.style.setProperty('--frame-w', `${FRAME_W}px`);
+  app.style.setProperty('--frame-h', `${FRAME_H}px`);
+}
+
 function render() {
-  const cw = app.clientWidth || window.innerWidth;
-  const ch = app.clientHeight || window.innerHeight;
+  fitFrame();
+  const cw = FRAME_W;
+  const ch = FRAME_H;
   const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
   const pw = Math.round(cw * dpr);
   const ph = Math.round(ch * dpr);
@@ -12170,15 +13291,20 @@ function countSeen() {
   };
 }
 
-function buildSelect() {
-  const today = todayStr();
-  const cfg = dailyConfig(today);
-  const day = dailyStore.days[today];
+function selectSubHead(title, eyebrow, extra) {
+  return (
+    `<div class="sheet-top sub-head">` +
+    `<button class="ghost sub-back" type="button" data-act="select-page" data-page="home" aria-label="返回主菜单">‹ 返回</button>` +
+    `<div class="sub-title"><p class="eyebrow">${eyebrow}</p><h2>${title}</h2></div>` +
+    `<span class="sub-extra">${extra || ''}</span>` +
+    `</div>`
+  );
+}
+
+function buildClassPage() {
   const ascInfo = selectedAsc > 0 ? ASCENSIONS[selectedAsc - 1] : null;
   const ascMax = meta.ascUnlocked ? ASCENSION_MAX : 0;
   const locked = !meta.ascUnlocked;
-  const sc = countSeen();
-  const achCount = Object.keys(meta.ach || {}).length;
   const canBonus = bonusUnlocked(meta);
   const opts = CLASS_IDS.map((id, i) => {
     const c = CLASSES[id];
@@ -12192,7 +13318,7 @@ function buildSelect() {
     return (
       `<div class="class-slot">` +
       `<button class="class-card" type="button" data-act="class" data-cls="${id}" data-detail="class:${id}" data-longdetail="class:${id}" aria-label="选择${c.name}（长按查看职业详情）">` +
-      `<canvas data-sigil="${c.sigil}" data-color="${c.color}" data-size="40"></canvas>` +
+      `<canvas data-sigil="${c.sigil}" data-color="${c.color}" data-size="36"></canvas>` +
       `<span class="class-body"><strong>${c.name} <small>${c.tag}</small></strong><p>${c.desc}</p><span class="class-deck">起始牌组：${deckText}</span>${relicText}${record}</span>` +
       `<span class="class-go">开始 ${i + 1}</span></button>` +
       `<button class="class-info" type="button" data-act="detail" data-detail="class:${id}" data-longdetail="class:${id}" aria-label="查看${c.name}详情" title="查看${c.name}的牌组、起始遗物与说明">i</button>` +
@@ -12200,28 +13326,157 @@ function buildSelect() {
     );
   }).join('');
   return (
-    `<div class="sheet-head"><div><p class="eyebrow">横屏卡牌肉鸽 · 1.3.0 等阶版</p><h1>灰烬尖塔</h1></div>` +
-    `<p class="sub">四职业 · 71 牌 · 七阶等阶（白<绿<蓝<紫<金<红<彩）· 26 遗物 · 25 事件 · 精英词缀/Boss 变体 · 奖励三选一可重随 · 飞升 · 每日 · 图鉴与成就。</p></div>` +
-    `<div class="select-controls">` +
-      `<div class="asc-box"><span class="ctl-label">飞升难度</span>` +
-        `<button class="mini-btn" type="button" data-act="asc-prev" ${selectedAsc <= 0 ? 'disabled' : ''} aria-label="降低飞升">◀</button>` +
-        `<b class="asc-val">A${selectedAsc}</b>` +
-        `<button class="mini-btn" type="button" data-act="asc-next" ${selectedAsc >= ascMax ? 'disabled' : ''} aria-label="提高飞升">▶</button>` +
-        `<span class="asc-desc">${locked ? '通关一次解锁飞升（A1–A10）' : ascInfo ? `A${ascInfo.level} ${ascInfo.name}：${ascInfo.desc}` : 'A0 · 首版平衡（无修正）'}</span></div>` +
-      `<div class="daily-box"><span class="ctl-label">今日挑战 ${cfg.date}</span>` +
+    `<div class="subpage sub-class" data-page="class" ${selectPage === 'class' ? '' : 'hidden'}>` +
+    selectSubHead('开始爬塔', '选择职业 · 飞升难度', `<span class="chip gold">${CLASSES[CLASS_IDS[0]] ? 'A' + selectedAsc : ''}</span>`) +
+    `<div class="sheet-scroll sub-body">` +
+      `<div class="select-controls">` +
+        `<div class="asc-box"><span class="ctl-label">飞升难度</span>` +
+          `<button class="mini-btn" type="button" data-act="asc-prev" ${selectedAsc <= 0 ? 'disabled' : ''} aria-label="降低飞升">◀</button>` +
+          `<b class="asc-val">A${selectedAsc}</b>` +
+          `<button class="mini-btn" type="button" data-act="asc-next" ${selectedAsc >= ascMax ? 'disabled' : ''} aria-label="提高飞升">▶</button>` +
+          `<span class="asc-desc">${locked ? '通关一次解锁飞升（A1–A10）' : ascInfo ? `A${ascInfo.level} ${ascInfo.name}：${ascInfo.desc}` : 'A0 · 首版平衡（无修正）'}</span></div>` +
+        `<div class="bonus-box"><span class="ctl-label">开局加成</span>` +
+          `<label class="bonus-toggle${canBonus ? '' : ' locked'}" title="${canBonus ? '成就解锁的开局小加成（仅 A0 可用）' : `再解锁 ${Math.max(0, BONUS_UNLOCK_COUNT - Object.keys(meta.ach || {}).length)} 个成就解锁`}">` +
+          `<input type="checkbox" id="bonus-toggle" ${bonusOn && canBonus ? 'checked' : ''} ${canBonus ? '' : 'disabled'}> 星尘祝福 +5 生命（仅 A0）</label>` +
+          `<small class="bonus-hint">${canBonus ? '已解锁：开局最大生命 +5，飞升局不生效' : `解锁 ${Math.min(BONUS_UNLOCK_COUNT, Object.keys(meta.ach || {}).length)}/${BONUS_UNLOCK_COUNT} 个成就后可用`}</small></div>` +
+      `</div>` +
+      `<div class="class-options">${opts}</div>` +
+    `</div>` +
+    `<div class="sheet-foot sub-foot"><span class="fine">点击职业立即开局 · 长按职业或点 i 看牌组 / 起始遗物 · 键盘 1–4 快速选择</span>` +
+    `<button class="ghost" type="button" data-act="select-page" data-page="help">玩法帮助</button></div>` +
+    `</div>`
+  );
+}
+
+function buildDailyPage() {
+  const today = todayStr();
+  const cfg = dailyConfig(today);
+  const day = dailyStore.days[today];
+  const rules = DAILY_RULES
+    ? Object.entries(DAILY_RULES).map(([k, r]) => `<span class="daily-rule ${k === cfg.rule ? 'active' : ''}"><b>${r.name || k}</b><small>${r.desc || ''}</small></span>`).join('')
+    : '';
+  return (
+    `<div class="subpage sub-daily" data-page="daily" ${selectPage === 'daily' ? '' : 'hidden'}>` +
+    selectSubHead('今日挑战', `每日挑战 · ${today}`, `<span class="chip gold">连胜 ${dailyStore.streak} 天</span>`) +
+    `<div class="sheet-scroll sub-body">` +
+      `<div class="daily-box">` +
+        `<span class="ctl-label">今日挑战 ${cfg.date}</span>` +
         `<b>${CLASSES[cfg.cls].name} · ${cfg.name}</b>` +
         `<span class="daily-desc">${cfg.desc}</span>` +
         `<span class="daily-rec">最佳 ${day ? day.bestScore : '—'} · 连胜 ${dailyStore.streak} 天${day ? ` · 已打 ${day.attempts} 次` : ''}</span>` +
-        `<button class="primary mini-primary" type="button" data-act="daily-start">开始今日挑战</button></div>` +
-      `<div class="select-side">` +
-        `<button class="hud-chip" type="button" data-act="open-compendium" data-tab="cards">图鉴 ${sc.got}/${sc.total}</button>` +
-        `<button class="hud-chip" type="button" data-act="open-compendium" data-tab="ach">成就 ${achCount}/${ACHIEVEMENTS.length}</button>` +
-        `<label class="bonus-toggle${canBonus ? '' : ' locked'}" title="${canBonus ? '成就解锁的开局小加成（仅 A0 可用）' : `再解锁 ${Math.max(0, BONUS_UNLOCK_COUNT - achCount)} 个成就解锁`}">` +
-        `<input type="checkbox" id="bonus-toggle" ${bonusOn && canBonus ? 'checked' : ''} ${canBonus ? '' : 'disabled'}> 星尘祝福 +${5} 生命</label>` +
+        `<button class="primary" type="button" data-act="daily-start">开始今日挑战</button>` +
       `</div>` +
+      `<div class="daily-rules"><span class="ctl-label">每日规则（固定职业 / 固定种子 / 固定规则）</span><div class="daily-rule-grid">${rules}</div></div>` +
+      `<p class="fine">每日挑战可无限重打，只记录今日首次得分与最佳得分；开局同样三选一启程祝福，不消耗飞升进度。</p>` +
     `</div>` +
-    `<div class="class-options">${opts}</div>` +
-    `<p class="fine">每回合 3 能量抽 5 张 · 看敌人意图决定攻防 · 键盘 1/2/3/4 选职业 · 战斗中数字键出牌、空格结束回合 · 飞升与每日规则会改变整局目标</p>`
+    `<div class="sheet-foot sub-foot"><span class="fine">每日挑战不参与飞升与星尘祝福</span><button class="ghost" type="button" data-act="select-page" data-page="home">返回主菜单</button></div>` +
+    `</div>`
+  );
+}
+
+function buildHelpPage() {
+  return (
+    `<div class="subpage sub-help" data-page="help" ${selectPage === 'help' ? '' : 'hidden'}>` +
+    selectSubHead('玩法帮助', '规则速查 · 可上下滑动内容区', `<span class="chip">每回合 3 能量 · 抽 5 张</span>`) +
+    `<div class="sheet-scroll sub-body help-body">` +
+      `<section class="help-sec"><h3>目标与路线</h3><p>三层分支地图，每层末尾击败 Boss。节点包括战斗 / 精英 / 事件 / 商店 / 营地 / 宝箱 / Boss；精英必掉遗物，营地可回血或升级 1 张牌，商店可买卡 / 遗物或付费删牌。</p></section>` +
+      `<section class="help-sec"><h3>回合与战斗</h3><p>每回合 3 点能量、抽 5 张牌。点手牌打出，点「结束回合」后敌人按头顶<b>意图</b>行动（点意图气泡看完整循环）。格挡抵挡伤害；易伤让受到的伤害 ×1.5；虚弱让造成的伤害 ×0.75；毒在各自回合结束时扣血并减 1 层；「消耗」牌打出后进入消耗堆，本场不再洗回；「保留」牌回合结束不弃掉；机匠用<b>蓄能</b>驱动泄压 / 屏障。</p></section>` +
+      `<section class="help-sec"><h3>七阶等阶</h3><p>白 &lt; 绿 &lt; 蓝 &lt; 紫 &lt; 金 &lt; 红 &lt; 彩。普通战卡牌奖励保底绿+，精英 / Boss 保底蓝+；金 / 红 / 彩揭示时触发大横幅 + 粒子 + 专属音效；奖励三选一每场可免费重随 1 次，也可跳过；精英约 70% 带词缀，第 2/3 层 Boss 有变体。</p></section>` +
+      `<section class="help-sec"><h3>详情与手势</h3><p>手牌、遗物、药水、敌人头像、意图、状态、能量、地图节点、图例、图鉴与成就徽章都可<b>长按约 450ms</b>（移动超过 8px 取消）或<b>点击 / 右键</b>查看统一详情卡；长按手牌、商店、奖励不会误出牌或误购买。点击空白、× 或 Esc 关闭详情。牌堆 / 图鉴长列表可点分页按钮翻页。</p></section>` +
+      `<section class="help-sec"><h3>存档与模式</h3><p>进度在每次行动后自动保存（localStorage），刷新页面可继续这一局。飞升 A1–A10 通关一次后解锁；每日挑战固定职业 / 种子 / 规则，记录首次与最佳；星尘祝福解锁后仅 A0 可选。</p></section>` +
+      `<section class="help-sec"><h3>快捷键（桌面）</h3><p>1–4 选择职业 / 选项；手牌数字键出牌，空格或 E 结束回合；奖励 1–3 选牌、0 或 Backspace 跳过、R 重随一次；Esc 关闭详情 / 菜单 / 返回上一层。</p></section>` +
+    `</div>` +
+    `<div class="sheet-foot sub-foot"><span class="fine">长按 450ms / 点击 / 右键均可查看详情</span><button class="ghost" type="button" data-act="select-page" data-page="home">返回主菜单</button></div>` +
+    `</div>`
+  );
+}
+
+function buildSettingsPage() {
+  const muted = audio.muted;
+  return (
+    `<div class="subpage sub-settings" data-page="settings" ${selectPage === 'settings' ? '' : 'hidden'}>` +
+    selectSubHead('设置', '音效与本地存档', `<span class="chip">v1.4.0</span>`) +
+    `<div class="sheet-scroll sub-body">` +
+      `<div class="settings-row"><div><b>音效与 BGM</b><small>WebAudio 实时合成，静音状态保存在本地（ember-spire-sound-v1）</small></div>` +
+      `<button class="primary" type="button" data-act="toggle-sound">${muted ? '🔇 已静音 · 点击开启' : '🔊 声音开启 · 点击静音'}</button></div>` +
+      `<div class="settings-row"><div><b>自动存档</b><small>每次行动后写入 localStorage（ember-spire-save-v1），刷新页面可继续当前局</small></div><span class="chip green">已开启</span></div>` +
+      `<div class="settings-row"><div><b>长按查看详情</b><small>长按 450ms；移动超过 8px 取消；长按手牌 / 奖励 / 商店不误触</small></div><span class="chip">固定开启</span></div>` +
+      `<div class="settings-row"><div><b>屏幕适配</b><small>固定 844×390 设计区等比缩放居中，安全区保留；内容区可滚动但标题与底部操作栏固定</small></div><span class="chip">自动</span></div>` +
+    `</div>` +
+    `<div class="sheet-foot sub-foot"><span class="fine">本地存档不会上传网络</span><button class="ghost" type="button" data-act="select-page" data-page="home">返回主菜单</button></div>` +
+    `</div>`
+  );
+}
+
+function buildStatsPage() {
+  const sc = countSeen();
+  const achCount = Object.keys(meta.ach || {}).length;
+  const rows = CLASS_IDS.map((id) => `<div class="stat-line"><b>${CLASSES[id].name}</b><span>通关 ${meta.winsByClass[id] || 0} 次</span><em>${meta.bestAsc[id] ? `最高 A${meta.bestAsc[id]}` : '—'}</em></div>`).join('');
+  return (
+    `<div class="subpage sub-stats" data-page="stats" ${selectPage === 'stats' ? '' : 'hidden'}>` +
+    selectSubHead('统计', '最佳成绩 · 收集 · 每日挑战', `<span class="chip gold">最佳 ${best.score} 分</span>`) +
+    `<div class="sheet-scroll sub-body">` +
+      `<div class="stats-grid">` +
+        `<div class="stat-card"><span>历史最佳</span><b>${best.score}</b></div>` +
+        `<div class="stat-card"><span>通关 / 总局数</span><b>${best.wins} / ${best.runs}</b></div>` +
+        `<div class="stat-card"><span>最远层数</span><b>${best.bestAct || 0}</b></div>` +
+        `<div class="stat-card"><span>每日连胜</span><b>${dailyStore.streak} 天</b></div>` +
+        `<div class="stat-card"><span>图鉴收集</span><b>${sc.got}/${sc.total}</b></div>` +
+        `<div class="stat-card"><span>成就</span><b>${achCount}/${ACHIEVEMENTS.length}</b></div>` +
+      `</div>` +
+      `<h3 class="deck-sec-title">职业记录</h3><div class="stats-list">${rows}</div>` +
+      `<p class="fine">已见：卡牌 ${sc.cards} / 遗物 ${sc.relics} / 敌人 ${sc.enemies} / 事件 ${sc.events}；飞升 ${meta.ascUnlocked ? `已解锁（最高 A${ASCENSION_MAX}）` : '通关一次后解锁'}。</p>` +
+    `</div>` +
+    `<div class="sheet-foot sub-foot"><span class="fine">长线收集保存在本地且不清零</span><button class="ghost" type="button" data-act="select-page" data-page="home">返回主菜单</button></div>` +
+    `</div>`
+  );
+}
+
+function buildHomePage() {
+  const today = todayStr();
+  const cfg = dailyConfig(today);
+  const sc = countSeen();
+  const achCount = Object.keys(meta.ach || {}).length;
+  const canResume = !!resumeGame;
+  const startBtn = canResume
+    ? `<button class="primary home-start" type="button" data-act="resume-run"><span>继续爬塔</span><small>回到上次进度 · 第 ${resumeGame.act || 1} 层 ${resumeGame.cls && CLASSES[resumeGame.cls] ? CLASSES[resumeGame.cls].name : ''}</small></button>`
+    : `<button class="primary home-start" type="button" data-act="select-page" data-page="class"><span>开始爬塔</span><small>选择职业 · 飞升难度 · 立即开局</small></button>`;
+  return (
+    `<div class="subpage home-page" data-page="home" ${selectPage === 'home' ? '' : 'hidden'}>` +
+      `<div class="home-left">` +
+        `<p class="eyebrow">横屏卡牌肉鸽 · 1.4.0 等阶版</p>` +
+        `<h1 class="home-logo"><span class="brand-mark big" aria-hidden="true"></span>灰烬尖塔</h1>` +
+        `<p class="sub home-tag">七阶卡牌肉鸽：四职业 · 71 张牌 · 26 遗物 · 25 事件 · 三层分支地图 · 每日挑战</p>` +
+        `<div class="home-chips">` +
+          `<span class="chip gold">最佳 ${best.score} 分</span>` +
+          `<span class="chip">通关 ${best.wins} / ${best.runs} 局</span>` +
+          `<span class="chip">图鉴 ${sc.got}/${sc.total}</span>` +
+          `<span class="chip">成就 ${achCount}/${ACHIEVEMENTS.length}</span>` +
+        `</div>` +
+        startBtn +
+      `</div>` +
+      `<div class="home-right">` +
+        `<div class="home-secondary">` +
+          `<button class="home-tile daily" type="button" data-act="select-page" data-page="daily"><b>每日挑战</b><small>${CLASSES[cfg.cls].name} · ${cfg.name}</small><em>连胜 ${dailyStore.streak} 天</em></button>` +
+          `<button class="home-tile" type="button" data-act="open-compendium" data-tab="cards"><b>图鉴</b><small>卡牌 / 遗物 / 敌人 / 事件 / 等阶表</small><em>${sc.got}/${sc.total}</em></button>` +
+          `<button class="home-tile" type="button" data-act="open-compendium" data-tab="ach"><b>成就</b><small>22 项长线目标与星尘祝福</small><em>${achCount}/${ACHIEVEMENTS.length}</em></button>` +
+          `<button class="home-tile" type="button" data-act="select-page" data-page="stats"><b>统计</b><small>最佳成绩 / 职业记录 / 收集</small><em>${best.score} 分</em></button>` +
+          `<button class="home-tile" type="button" data-act="select-page" data-page="settings"><b>设置</b><small>音效 / 存档 / 屏幕适配</small><em>${audio.muted ? '静音' : '声音开'}</em></button>` +
+          `<button class="home-tile" type="button" data-act="select-page" data-page="help"><b>帮助</b><small>玩法规则 / 手势 / 快捷键</small><em>?</em></button>` +
+        `</div>` +
+      `</div>` +
+    `</div>`
+  );
+}
+
+function buildSelect() {
+  return (
+    buildHomePage() +
+    buildClassPage() +
+    buildDailyPage() +
+    buildHelpPage() +
+    buildSettingsPage() +
+    buildStatsPage()
   );
 }
 
@@ -12250,14 +13505,17 @@ function buildBlessing() {
     })
     .join('');
   return (
-    `<div class="row-head"><div class="head-left">${iconBadge('star', '#8657c9', '#f1e9fb', 22)}` +
+    `<div class="sheet-top row-head"><div class="head-left">${iconBadge('star', '#8657c9', '#f1e9fb', 22)}` +
     `<div><p class="eyebrow">开局 · 启程祝福三选一（等阶加权 · 绿+保底）</p><h2>选择你的启程祝福</h2></div></div>` +
     `<span class="chip gold">${cls.name} · 第 1 层</span></div>` +
+    `<div class="sheet-scroll sheet-body">` +
     `<p class="sub">按等阶权重随机三选一（白<绿<蓝<紫<金，括号内为单选项出现概率），至少 1 个绿阶+；金阶「淬炼 / 领悟」效果更强。选定后立即生效并进入第 1 层地图。</p>` +
     `<div class="blessing-options">${opts}</div>` +
-    `<p class="fine">飞升、每日挑战与星尘祝福均兼容；事件「誓约石碑」还能获得额外启程祝福。</p>`
+    `</div>` +
+    `<div class="sheet-foot"><span class="fine">飞升、每日挑战与星尘祝福均兼容；事件「誓约石碑」还能获得额外启程祝福。</span></div>`
   );
 }
+
 
 function buildTrial() {
   const g = game;
@@ -12290,14 +13548,17 @@ function buildTrial() {
     })
     .join('');
   return (
-    `<div class="row-head"><div class="head-left">${iconBadge('trialflag', '#e2402f', '#fdebe7', 22)}` +
+    `<div class="sheet-top row-head"><div class="head-left">${iconBadge('trialflag', '#e2402f', '#fdebe7', 22)}` +
     `<div><p class="eyebrow">${kindLabel}战前 · 试炼契约（白<绿<蓝<紫<金）</p><h2>选择试炼契约</h2></div></div>` +
     `<span class="chip red">${enemy ? enemy.name : kindLabel} · ${enemy ? enemy.hp : '?'} HP</span></div>` +
+    `<div class="sheet-scroll sheet-body">` +
     `<p class="sub">${enemy ? enemy.name : '敌人'}（${kindLabel}）：${tr.kind === 'boss' ? '试炼会让 Boss 阶段变异' : '试炼会强化精英'}，契约等阶越高奖励倍率越高（金阶狂怒金币 ×2 并额外掉 1 件遗物），也提高金/红/彩卡牌奖励权重；也可「稳妥前行」跳过试炼领小奖励。长按契约可查看完整预告与奖励。</p>` +
     `<div class="trial-options">${opts}</div>` +
-    `<p class="fine">共 ${tr.options.length} 份契约：稳妥前行 + 4 种试炼（狂怒 / 铁壁 / 血战 / 诅咒），每场精英或 Boss 战前均可选择。</p>`
+    `</div>` +
+    `<div class="sheet-foot"><p class="fine">共 ${tr.options.length} 份契约：稳妥前行 + 4 种试炼（狂怒 / 铁壁 / 血战 / 诅咒），每场精英或 Boss 战前均可选择。</p></div>`
   );
 }
+
 
 function buildReward() {
   const g = game;
@@ -12338,15 +13599,18 @@ function buildReward() {
     ? '<button class="ghost" type="button" disabled>已重随</button>'
     : '<button class="ghost" type="button" data-act="reroll-reward" title="每场战斗奖励可免费重随一次（不改变金币 / 遗物 / 药水）">重随奖励（1 次 · R）</button>';
   return (
-    `<div class="row-head"><div class="head-left">${iconBadge('chest', '#c78a10', '#fdf3d8', 24)}` +
+    `<div class="sheet-top row-head"><div class="head-left">${iconBadge('chest', '#c78a10', '#fdf3d8', 24)}` +
     `<div><p class="eyebrow">${kindLabel} · 等阶奖励三选一</p><h2>选择一张牌加入牌组</h2></div></div>` +
     `<span class="chip gold">牌组 ${g.player.deck.length} 张</span></div>` +
+    `<div class="sheet-scroll sheet-body">` +
     `<p class="loot-line">${loot.join(' · ')}</p>` +
     (tierProbs ? `<p class="reward-odds-line"><b>等阶概率</b>（${floorTxt}保底）：${tierProbs}</p>` : '') +
     `<div class="reward-options">${cards}</div>` +
-    `<div class="actions"><button class="link-btn" type="button" data-act="skip-reward">跳过卡牌，直接前进（0 键）</button>${rerollBtn}</div>`
+    `</div>` +
+    `<div class="sheet-foot actions"><button class="ghost" type="button" data-act="skip-reward">跳过卡牌（0 键）</button>${rerollBtn}</div>`
   );
 }
+
 
 function buildEvent() {
   const g = game;
@@ -12354,11 +13618,12 @@ function buildEvent() {
   if (!ev) return '';
   const def = EVENTS[ev.id];
   let body;
+  let foot = '<span class="fine">长按选项查看完整说明 · 后果标签按当前生命 / 金币实时计算</span>';
   if (ev.resolved) {
     const res = ev.result || { lines: [] };
     body =
-      `<div class="event-result">${res.lines.map((l) => `<p>${l}</p>`).join('')}</div>` +
-      `<div class="actions"><button class="primary" type="button" data-act="event-continue">继续前进 ↵</button></div>`;
+      `<div class="event-result">${res.lines.map((l) => `<p>${l}</p>`).join('')}</div>`;
+    foot = `<button class="primary" type="button" data-act="event-continue">继续前进 ↵</button>`;
   } else {
     const opts = def.options
       .map((o, i) => {
@@ -12378,16 +13643,18 @@ function buildEvent() {
         );
       })
       .join('');
-    body = `<p class="event-text">${def.text}</p><div class="event-options">${opts}</div>` +
-      `<p class="event-tip">长按选项可查看事件完整说明 · 后果标签按当前生命 / 金币实时计算 · 选项与事件均带等阶</p>`;
+    body = `<p class="event-text">${def.text}</p><div class="event-options">${opts}</div>`;
   }
   const et = tierInfo(def.tier || 'white');
   return (
-    `<div class="row-head"><div class="head-left">${iconBadge(def.glyph, et.color || def.color, null, 22, `event:${ev.id}`)}` +
+    `<div class="sheet-top row-head"><div class="head-left">${iconBadge(def.glyph, et.color || def.color, null, 22, `event:${ev.id}`)}` +
     `<div><p class="eyebrow">事件 · 第 ${g.act} 层 · ${et.label}</p><h2>${def.name} ${tierChip(et.id)}</h2></div></div>` +
-    `<span class="chip gold">${g.player.gold} 金</span></div>${body}`
+    `<span class="chip gold">${g.player.gold} 金</span></div>` +
+    `<div class="sheet-scroll sheet-body">${body}</div>` +
+    `<div class="sheet-foot event-foot">${foot}</div>`
   );
 }
+
 
 function buildShop() {
   const g = game;
@@ -12434,14 +13701,15 @@ function buildShop() {
     `<button class="shop-info" type="button" data-act="detail" data-detail="service:remove" data-longdetail="service:remove" aria-label="查看删牌服务详情" title="查看删牌服务规则与价格（不购买）">i</button>` +
     `</div>`;
   return (
-    `<div class="row-head"><div class="head-left">${iconBadge('coin', '#c78a10', '#fdf3d8', 22, 'node:shop')}` +
+    `<div class="sheet-top row-head"><div class="head-left">${iconBadge('coin', '#c78a10', '#fdf3d8', 22, 'node:shop')}` +
     `<div><p class="eyebrow">第 ${g.act} 层 · 流浪商店</p><h2>商店</h2></div></div>` +
-    `<div style="display:flex;align-items:center;gap:8px"><span class="chip gold">${gold} 金</span>` +
+    `<div class="head-actions"><span class="chip gold">${gold} 金</span>` +
     `<button class="ghost" type="button" data-act="shop-leave">离开商店</button></div></div>` +
-    `<div class="shop-body"><div class="shop-cards">${cards}</div>` +
-    `<div class="shop-side"><h3>卡牌 · 三选一购买</h3><div class="shop-side-relics">${relics}</div>${removeBtn}</div></div>`
+    `<div class="sheet-scroll sheet-body"><div class="shop-body"><div class="shop-cards">${cards}</div>` +
+    `<div class="shop-side"><h3>卡牌 · 三选一购买</h3><div class="shop-side-relics">${relics}</div>${removeBtn}</div></div></div>`
   );
 }
+
 
 function buildCamp() {
   const g = game;
@@ -12449,18 +13717,21 @@ function buildCamp() {
   const canUp = g.player.deck.some((c) => canUpgradeCard(c));
   const campNote = (g.ascension || 0) >= 3 ? '（飞升 A3：营火回复 −30%）' : '';
   return (
-    `<div class="row-head"><div class="head-left">${iconBadge('flame', '#ee7d1f', '#fdeede', 22, 'node:camp')}` +
+    `<div class="sheet-top row-head"><div class="head-left">${iconBadge('flame', '#ee7d1f', '#fdeede', 22, 'node:camp')}` +
     `<div><p class="eyebrow">营地 · 第 ${g.act} 层</p><h2>篝火旁休整</h2></div></div>` +
     `<span class="chip red">生命 ${g.player.hp}/${g.player.maxHp}</span></div>` +
+    `<div class="sheet-scroll sheet-body">` +
     `<p class="sub">在篝火旁做一件事：好好睡一觉，或把一张牌锻造得更强。</p>` +
     `<div class="camp-options">` +
     `<button class="camp-opt" type="button" data-act="camp-rest" data-detail="node:camp" data-longdetail="node:camp"><canvas data-glyph="heart" data-color="#2f9e5b" data-size="24"></canvas>` +
     `<strong>休息</strong><small>回复 ${heal} 点生命${campNote}</small><i class="kbd">1</i></button>` +
     `<button class="camp-opt" type="button" data-act="camp-upgrade" data-detail="node:camp" data-longdetail="node:camp" ${canUp ? '' : 'disabled'}><canvas data-glyph="fist" data-color="#ee7d1f" data-size="24"></canvas>` +
     `<strong>锻造</strong><small>升级 1 张牌：数值 +30%，2 费牌费用 -1</small><i class="kbd">2</i></button>` +
+    `</div>` +
     `</div>`
   );
 }
+
 
 function buildTreasure() {
   const g = game;
@@ -12486,18 +13757,24 @@ function buildTreasure() {
       `<button class="primary" type="button" data-act="treasure-leave">继续前进 ↵</button></div>`;
   }
   return (
-    `<div class="row-head"><div class="head-left">${iconBadge('chest', '#c78a10', '#fdf3d8', 24, 'node:treasure')}` +
+    `<div class="sheet-top row-head"><div class="head-left">${iconBadge('chest', '#c78a10', '#fdf3d8', 24, 'node:treasure')}` +
     `<div><p class="eyebrow">宝箱 · 第 ${g.act} 层</p><h2>${tr.opened ? '宝箱已开启' : '蒙尘的宝箱'}</h2></div></div>` +
-    `<span class="chip">${g.player.deck.length} 张牌组</span></div>${body}`
+    `<span class="chip">${g.player.deck.length} 张牌组</span></div>` +
+    `<div class="sheet-scroll sheet-body">${body}</div>`
   );
 }
+
 
 function buildPick() {
   const g = game;
   const pk = g.pick;
   if (!pk) return '';
+  const info = paginate(g.player.deck.length, pickPage, PICK_PAGE_SIZE);
+  pickPage = info.page;
   const cards = g.player.deck
-    .map((id, i) => {
+    .slice(info.start, info.end)
+    .map((id, j) => {
+      const i = info.start + j;
       const dis = pk.mode === 'upgrade' && !canUpgradeCard(id);
       const diff = pk.mode === 'upgrade' && !dis ? upgradeDiff(id) : '';
       return (
@@ -12510,12 +13787,17 @@ function buildPick() {
   const eyebrow = pk.source === 'camp' ? '营地' : pk.source === 'shop' ? '商店' : '事件';
   const cancel =
     pk.source === 'camp' ? '<button class="ghost" type="button" data-act="pick-cancel">返回营地</button>' : '';
+  const pager = info.pages > 1
+    ? `<div class="pager"><button class="ghost pager-btn" type="button" data-act="pick-page" data-page="${info.page - 1}" ${info.hasPrev ? '' : 'disabled'}>‹ 上一页</button><span class="pager-info">${info.page} / ${info.pages} · 共 ${info.total} 张</span><button class="ghost pager-btn" type="button" data-act="pick-page" data-page="${info.page + 1}" ${info.hasNext ? '' : 'disabled'}>下一页 ›</button></div>`
+    : `<span class="pager-info">共 ${info.total} 张</span>`;
   return (
-    `<div class="row-head"><div class="head-left"><div><p class="eyebrow">${eyebrow}</p><h2>${pk.title}</h2></div></div>` +
-    `<div style="display:flex;align-items:center;gap:8px"><span class="chip">${pk.hint}</span>${cancel}</div></div>` +
-    `<div class="pick-grid">${cards}</div>`
+    `<div class="sheet-top row-head"><div class="head-left"><div><p class="eyebrow">${eyebrow} · 选择一张牌</p><h2>${pk.title}</h2></div></div>` +
+    `<div class="head-actions"><span class="chip">${pk.hint}</span>${cancel}</div></div>` +
+    `<div class="sheet-scroll sheet-body"><div class="pick-grid">${cards}</div></div>` +
+    `<div class="sheet-foot">${pager}</div>`
   );
 }
+
 
 function buildResult(won) {
   const g = game;
@@ -12538,8 +13820,9 @@ function buildResult(won) {
     foot = `历史最佳 <b id="${won ? 'won' : 'over'}-best">${best.score || 0}</b> 分 · 通关 ${best.wins || 0} 次 · 共 ${best.runs || 0} 局`;
   }
   return (
-    `<p class="eyebrow">${eyebrow}</p><h2>${title}</h2>` +
-    `<div class="result-score"><span>得分</span><strong id="${won ? 'won' : 'over'}-score">${g.score}</strong>${g.newBest ? '<em>新纪录</em>' : ''}</div>` +
+    `<div class="sheet-top result-head"><p class="eyebrow">${eyebrow}</p><h2>${title}</h2>` +
+    `<div class="result-score"><span>得分</span><strong id="${won ? 'won' : 'over'}-score">${g.score}</strong>${g.newBest ? '<em>新纪录</em>' : ''}</div></div>` +
+    `<div class="sheet-scroll sheet-body">` +
     `<p class="sub">${sub}</p>` +
     `<div class="result-stats">` +
     `<div><b>${won ? 3 : Math.max(0, g.act - 1)}</b><span>击败层数</span></div>` +
@@ -12549,17 +13832,19 @@ function buildResult(won) {
     `</div>` +
     (ach.length ? `<p class="new-ach">解锁成就：${ach.map((n) => `<b>${n}</b>`).join('、')}</p>` : '') +
     `<p class="fine">${foot}</p>` +
-    `<div class="actions"><button class="primary" type="button" data-act="again">${g.daily ? `再战今日挑战 · ${CLASSES[g.cls].name}` : `再来一局 · ${CLASSES[g.cls].name}`}</button>` +
+    `</div>` +
+    `<div class="sheet-foot result-foot actions"><button class="primary" type="button" data-act="again">${g.daily ? `再战今日挑战 · ${CLASSES[g.cls].name}` : `再来一局 · ${CLASSES[g.cls].name}`}</button>` +
     `<button class="ghost" type="button" data-act="change-class">更换职业</button></div>`
   );
 }
+
 
 function modalKey() {
   const g = game;
   const day = dailyStore.days[todayStr()];
   switch (g.screen) {
     case 'select':
-      return `select|${selectedAsc}|${bonusOn ? 1 : 0}|${meta.ascUnlocked ? 1 : 0}|${Object.keys(meta.ach || {}).length}|${meta.runs}|${dailyStore.streak}|${day ? day.bestScore + ':' + day.attempts : '0'}|${countSeen().got}`;
+      return `select|${selectPage}|${resumeGame ? (resumeGame.act || 1) + ':' + (resumeGame.cls || '') : '-'}|${selectedAsc}|${bonusOn ? 1 : 0}|${meta.ascUnlocked ? 1 : 0}|${Object.keys(meta.ach || {}).length}|${meta.runs}|${dailyStore.streak}|${day ? day.bestScore + ':' + day.attempts : '0'}|${countSeen().got}|${audio.muted ? 1 : 0}`;
     case 'blessing':
       return g.blessing ? `blessing|${g.cls}|${g.blessing.options.join(',')}|${g.blessing.chosen || ''}` : 'blessing|none';
     case 'trial':
@@ -12575,7 +13860,7 @@ function modalKey() {
     case 'treasure':
       return g.treasure ? `treasure|${g.treasure.opened ? 1 : 0}|${g.treasure.kind || ''}|${g.treasure.id || ''}|${g.treasure.amount || 0}|${g.player.gold}` : 'treasure|none';
     case 'pick':
-      return g.pick ? `pick|${g.pick.mode}|${g.pick.source}|${g.pick.title}|${g.player.deck.join(',')}` : 'pick|none';
+      return g.pick ? `pick|${pickPage}|${g.pick.mode}|${g.pick.source}|${g.pick.title}|${g.player.deck.join(',')}` : 'pick|none';
     case 'won':
       return `won|${g.score}|${g.newBest ? 1 : 0}|${g.cls}|${g.won}|${g.stats.battlesWon}|${g.player.deck.length}|${g.relics.length}|${g.ascension}|${g.daily ? g.daily.rule : ''}|${(g.newAch || []).join(',')}`;
     case 'over':
@@ -12605,9 +13890,10 @@ function cardDetailHtml(id) {
     .map((r) => `<tr><td>${r.label}</td><td>${r.from}</td><td><b class="up-new">${r.to}</b></td></tr>`)
     .join('');
   return (
-    `<div class="row-head"><div class="head-left"><div><p class="eyebrow">卡牌详情 · ${ti.label}</p><h2>${def.name} ${tierChip(ti.id)}</h2></div></div>` +
-    `<div style="display:flex;gap:6px;align-items:center"><button class="ghost" type="button" data-act="card-back">返回</button>` +
+    `<div class="sheet-top row-head"><div class="head-left"><div><p class="eyebrow">卡牌详情 · ${ti.label}</p><h2>${def.name} ${tierChip(ti.id)}</h2></div></div>` +
+    `<div class="head-actions"><button class="ghost" type="button" data-act="card-back">返回</button>` +
     `<button class="ghost" type="button" data-act="close-overlay">关闭</button></div></div>` +
+    `<div class="sheet-scroll sheet-body">` +
     `<p class="cd-tier-desc">${ti.desc}</p>` +
     `<div class="cd-wrap"><canvas data-card="${id}" data-w="150" data-h="208" data-flat="1"></canvas>` +
     `<div class="cd-info"><div class="cd-chips">${tierChip(ti.id)}<span class="chip">${clsName}</span><span class="chip">${def.type === 'attack' ? '攻击' : '技能'}</span>` +
@@ -12617,7 +13903,8 @@ function cardDetailHtml(id) {
     (canUp
       ? `<table class="up-table"><thead><tr><th>升级变化</th><th>原版</th><th>升级后</th></tr></thead><tbody>${rows || '<tr><td colspan="3">升级后费用 -1</td></tr>'}</tbody></table>`
       : `<p class="cd-kw">${def.cls === 'special' ? '特殊牌（诅咒 / 状态）：不可升级。' : '该牌已升级。'}</p>`) +
-    `</div></div>`
+    `</div></div>` +
+    `</div>`
   );
 }
 
@@ -12631,7 +13918,12 @@ function cardButton(id, w, h, extra) {
 
 function buildDeckOverlay() {
   const g = game;
-  const cards = g.player.deck.map((id) => cardButton(id, 80, 110)).join('');
+  const info = paginate(g.player.deck.length, deckPage, DECK_PAGE_SIZE);
+  deckPage = info.page;
+  const cards = g.player.deck
+    .slice(info.start, info.end)
+    .map((id) => cardButton(id, 80, 110))
+    .join('');
   const relics =
     g.relics
       .map((id) => {
@@ -12650,15 +13942,22 @@ function buildDeckOverlay() {
   const bless = g.blessing && g.blessing.chosen && BLESSINGS[g.blessing.chosen]
     ? `<p class="deck-blessing">启程祝福：<button class="link-btn" type="button" data-act="detail" data-detail="blessing:${g.blessing.chosen}" data-longdetail="blessing:${g.blessing.chosen}">${BLESSINGS[g.blessing.chosen].name}（${BLESSINGS[g.blessing.chosen].category}系）</button> · ${BLESSINGS[g.blessing.chosen].desc}</p>`
     : '';
+  const pager = info.pages > 1
+    ? `<div class="pager"><button class="ghost pager-btn" type="button" data-act="deck-page" data-page="${info.page - 1}" ${info.hasPrev ? '' : 'disabled'}>‹ 上一页</button><span class="pager-info">第 ${info.page} / ${info.pages} 页 · 共 ${info.total} 张</span><button class="ghost pager-btn" type="button" data-act="deck-page" data-page="${info.page + 1}" ${info.hasNext ? '' : 'disabled'}>下一页 ›</button></div>`
+    : `<span class="pager-info">共 ${info.total} 张牌</span>`;
   return (
-    `<div class="row-head"><div class="head-left"><div><p class="eyebrow">牌组预览 · 点击卡牌看详情与升级差异</p><h2>牌组 ${g.player.deck.length} 张 · 遗物 ${g.relics.length}</h2></div></div>` +
+    `<div class="sheet-top row-head"><div class="head-left"><div><p class="eyebrow">牌组预览 · 点击卡牌看详情与升级差异</p><h2>牌组 ${g.player.deck.length} 张 · 遗物 ${g.relics.length}</h2></div></div>` +
     `<button class="ghost" type="button" data-act="close-overlay">关闭</button></div>` +
+    `<div class="sheet-scroll sheet-body">` +
     bless +
     `<div class="deck-grid">${cards}</div>` +
-    `<div class="deck-cols"><div><h3 class="deck-sec-title">遗物</h3><div class="deck-list">${relics}</div></div>` +
-    `<div><h3 class="deck-sec-title">药水 ${g.potions.filter(Boolean).length}/${g.potions.length}</h3><div class="deck-list">${potions}</div></div></div>`
+    `<div class="deck-cols"><div><h3 class="deck-sec-title">遗物 ${g.relics.length}</h3><div class="deck-list">${relics}</div></div>` +
+    `<div><h3 class="deck-sec-title">药水 ${g.potions.filter(Boolean).length}/${g.potions.length}</h3><div class="deck-list">${potions}</div></div></div>` +
+    `</div>` +
+    `<div class="sheet-foot">${pager}</div>`
   );
 }
+
 
 function buildPilesOverlay() {
   const g = game;
@@ -12675,20 +13974,29 @@ function buildPilesOverlay() {
     .map((k) => `<button class="tab-btn${pileTab === k ? ' active' : ''}" type="button" data-act="pile-tab" data-tab="${k}" data-detail="pile:${k}" data-longdetail="pile:${k}">${piles[k].label} ${piles[k].list.length}</button>`)
     .join('');
   const cur = piles[pileTab];
+  const info = paginate(cur.list.length, pilePage, PILE_PAGE_SIZE);
+  pilePage = info.page;
   const body = cur.list.length
-    ? `<div class="comp-grid">${cur.list.map((id) => cardButton(id, 72, 100)).join('')}</div>`
+    ? `<div class="comp-grid">${cur.list.slice(info.start, info.end).map((id) => cardButton(id, 72, 100)).join('')}</div>`
     : `<p class="sub empty-note">${pileTab === 'exhaust' ? '消耗堆为空：打出带「消耗」的牌会进入这里，本场战斗不再洗回。' : pileTab === 'draw' ? '抽牌堆为空。' : pileTab === 'discard' ? '弃牌堆为空。' : '牌组为空。'}</p>`;
+  const pager = info.pages > 1
+    ? `<div class="pager"><button class="ghost pager-btn" type="button" data-act="pile-page" data-page="${info.page - 1}" ${info.hasPrev ? '' : 'disabled'}>‹ 上一页</button><span class="pager-info">第 ${info.page} / ${info.pages} 页 · ${cur.label} ${info.total} 张</span><button class="ghost pager-btn" type="button" data-act="pile-page" data-page="${info.page + 1}" ${info.hasNext ? '' : 'disabled'}>下一页 ›</button></div>`
+    : `<span class="pager-info">${cur.label}共 ${info.total} 张</span>`;
   return (
-    `<div class="row-head"><div class="head-left"><div><p class="eyebrow">牌堆查看 · 点击卡牌看详情</p><h2>牌堆 / 弃牌 / 消耗堆 / 牌组</h2></div></div>` +
+    `<div class="sheet-top row-head"><div class="head-left"><div><p class="eyebrow">牌堆查看 · 点击卡牌看详情</p><h2>牌堆 / 弃牌 / 消耗堆 / 牌组</h2></div></div>` +
     `<button class="ghost" type="button" data-act="close-overlay">关闭</button></div>` +
-    `<div class="tab-bar">${tabs}</div>` +
+    `<div class="sheet-tabs"><div class="tab-bar">${tabs}</div></div>` +
+    `<div class="sheet-scroll sheet-body">` +
     `<div class="pile-hint">抽牌堆 ${p.drawPile.length} 张 · 弃牌堆 ${p.discard.length} 张 · 消耗堆 ${(p.exhaustPile || []).length} 张（洗回时只洗弃牌堆）` +
     `<span class="pile-info-chips">` +
     ['draw', 'discard', 'exhaust', 'deck'].map((k) => `<button class="pile-chip" type="button" data-act="detail" data-detail="pile:${k}" data-longdetail="pile:${k}">ⓘ ${piles[k].label}规则</button>`).join('') +
     `</span></div>` +
-    body
+    body +
+    `</div>` +
+    `<div class="sheet-foot">${pager}</div>`
   );
 }
+
 
 function buildCompendium() {
   const seen = meta.seen || { cards: [], relics: [], enemies: [], events: [] };
@@ -12703,9 +14011,13 @@ function buildCompendium() {
     .map(([k, label]) => `<button class="tab-btn${compTab === k ? ' active' : ''}" type="button" data-act="comp-tab" data-tab="${k}">${label}</button>`)
     .join('');
   let body = '';
+  let pager = '';
   if (compTab === 'cards') {
+    const allIds = Object.keys(CARDS);
+    const info = pageSlice(allIds, compPage, COMP_PAGE_SIZE);
+    compPage = info.page;
     body = `<p class="comp-note">白 &lt; 绿 &lt; 蓝 &lt; 紫 &lt; 金 &lt; 红 &lt; 彩 · 卡面右上角为等阶色标，点击或长按已见卡牌查看完整牌面、等阶机制、出现概率与升级差异（未见以 ? 占位）</p>` +
-      `<div class="comp-grid">${Object.keys(CARDS)
+      `<div class="comp-grid">${info.items
       .map((id) => {
         if (!seen.cards.includes(id)) return `<span class="comp-unknown" title="尚未见过的卡牌"><b>?</b><small>未发现</small></span>`;
         const def = cardDef(id);
@@ -12713,6 +14025,7 @@ function buildCompendium() {
         return `<button class="mini-card ${tierClass(ti.id)}" type="button" data-act="detail" data-detail="card:${id}" data-longdetail="card:${id}" data-card-id="${id}" data-tier="${ti.id}" aria-label="${def.name}（${ti.label}，查看详情）"><canvas data-card="${id}" data-w="64" data-h="88" data-flat="1"></canvas><span class="comp-card-tier ${tierClass(ti.id)}">${ti.name}</span></button>`;
       })
       .join('')}</div>`;
+    pager = `<div class="pager"><button class="ghost pager-btn" type="button" data-act="comp-page" data-page="${info.page - 1}" ${info.hasPrev ? '' : 'disabled'}>‹ 上一页</button><span class="pager-info">第 ${info.page} / ${info.pages} 页 · 共 ${info.total} 张</span><button class="ghost pager-btn" type="button" data-act="comp-page" data-page="${info.page + 1}" ${info.hasNext ? '' : 'disabled'}>下一页 ›</button></div>`;
   } else if (compTab === 'relics') {
     body = `<p class="comp-note">点击或长按已见遗物查看效果、等阶（白/绿/蓝/紫/金/红/彩）与来源</p>` +
       `<div class="comp-list">${Object.keys(RELICS)
@@ -12722,6 +14035,7 @@ function buildCompendium() {
         return `<button class="comp-row comp-btn" type="button" data-act="detail" data-detail="relic:${id}" data-longdetail="relic:${id}"><span class="comp-ico" style="border-color:${tierInfo(r.tier).color}"><canvas data-glyph="${r.glyph}" data-color="${GLYPH_COLOR[r.glyph] || PAL.ink}" data-size="20"></canvas></span><span class="cr-name">${tierChip(r.tier || 'white')} ${r.name}</span><span class="cr-desc">${r.desc}</span></button>`;
       })
       .join('')}</div>`;
+    pager = `<span class="pager-info">遗物 ${seen.relics.length}/${Object.keys(RELICS).length} · 内容区可上下滑动</span>`;
   } else if (compTab === 'enemies') {
     body = `<p class="comp-note">点击或长按已见敌人查看生命、意图循环与 Boss / 精英特性；战斗前可看到个体词缀等阶（绿/蓝/紫/金精英，紫/金/红 Boss 变体）</p>` +
       `<div class="comp-list">${Object.keys(ENEMIES)
@@ -12732,6 +14046,7 @@ function buildCompendium() {
         return `<button class="comp-row comp-btn" type="button" data-act="detail" data-detail="enemy:${id}" data-longdetail="enemy:${id}"><span class="comp-ico"><canvas data-sigil="${e.sigil}" data-color="${e.color}" data-size="30"></canvas></span><span class="cr-name">${e.name} <small>${kind} · ${e.tag}</small></span><span class="cr-desc">生命 ${e.hp} · 意图循环 ${e.intents.map((it) => INTENT_HINT[it.type] || it.type).join(' → ')}</span></button>`;
       })
       .join('')}</div>`;
+    pager = `<span class="pager-info">敌人 ${seen.enemies.length}/${Object.keys(ENEMIES).length} · 内容区可上下滑动</span>`;
   } else if (compTab === 'events') {
     body = `<p class="comp-note">点击或长按已见事件查看完整文本、事件/选项等阶与每个选项的后果</p>` +
       `<div class="comp-list">${Object.keys(EVENTS)
@@ -12741,6 +14056,7 @@ function buildCompendium() {
         return `<button class="comp-row comp-btn" type="button" data-act="detail" data-detail="event:${id}" data-longdetail="event:${id}"><span class="comp-ico" style="border-color:${tierInfo(e.tier).color}"><canvas data-glyph="${e.glyph}" data-color="${e.color}" data-size="20"></canvas></span><span class="cr-name">${tierChip(e.tier || 'white')} ${e.name}</span><span class="cr-desc">${e.text}</span></button>`;
       })
       .join('')}</div>`;
+    pager = `<span class="pager-info">事件 ${seen.events.length}/${Object.keys(EVENTS).length} · 内容区可上下滑动</span>`;
   } else if (compTab === 'tiers') {
     const tierRows = TIER_ORDER.map((t) => {
       const ti = TIERS[t];
@@ -12755,6 +14071,7 @@ function buildCompendium() {
       `<div class="tier-table">${tierRows}</div>` +
       `<h3 class="deck-sec-title">精英词缀 / Boss 变体（个体性）</h3>` +
       `<div class="comp-list">${affixRows}</div>`;
+    pager = `<span class="pager-info">7 阶等阶 + ${AFFIX_IDS.length + BOSS_VARIANT_IDS.length} 条词缀/变体 · 内容区可上下滑动</span>`;
   } else {
     const achCount = Object.keys(meta.ach || {}).length;
     const okBonus = bonusUnlocked(meta);
@@ -12764,13 +14081,17 @@ function buildCompendium() {
         const ok = !!meta.ach[a.id];
         return `<button class="comp-row ach comp-btn${ok ? ' unlocked' : ' locked'}" type="button" data-act="detail" data-detail="ach:${a.id}" data-longdetail="ach:${a.id}"><span class="comp-ico">${ok ? '<canvas data-glyph="' + a.glyph + '" data-color="#c78a10" data-size="20"></canvas>' : '?'}</span><span class="cr-name">${a.name}${ok ? ' <em>已解锁</em>' : ''}</span><span class="cr-desc">${a.desc}</span></button>`;
       }).join('')}</div>`;
+    pager = `<span class="pager-info">成就 ${achCount}/${ACHIEVEMENTS.length} · 内容区可上下滑动</span>`;
   }
   return (
-    `<div class="row-head"><div class="head-left"><div><p class="eyebrow">长线收集 · 图鉴与成就（本地存档，不清零）</p><h2>图鉴 / 成就</h2></div></div>` +
+    `<div class="sheet-top row-head"><div class="head-left"><div><p class="eyebrow">长线收集 · 图鉴与成就（本地存档，不清零）</p><h2>图鉴 / 成就</h2></div></div>` +
     `<button class="ghost" type="button" data-act="close-overlay">关闭</button></div>` +
-    `<div class="tab-bar">${tabs}</div>` + body
+    `<div class="sheet-tabs"><div class="tab-bar">${tabs}</div></div>` +
+    `<div class="sheet-scroll sheet-body">${body}</div>` +
+    `<div class="sheet-foot">${pager}</div>`
   );
 }
+
 
 function buildIntentOverlay() {
   const g = game;
@@ -12793,24 +14114,55 @@ function buildIntentOverlay() {
   if (e.minions && e.minions.length) stats.push(`援军 ${e.minions.length}（${e.minions.map((m) => `${m.atk}攻/${m.ttl}回合`).join(', ')}）`);
   if (e.stolenGold) stats.push(`赃款 ${e.stolenGold} 金`);
   return (
-    `<div class="row-head"><div class="head-left"><canvas data-sigil="${e.sigil}" data-color="${e.color}" data-size="44"></canvas>` +
+    `<div class="sheet-top row-head"><div class="head-left"><canvas data-sigil="${e.sigil}" data-color="${e.color}" data-size="44"></canvas>` +
     `<div><p class="eyebrow">敌人意图详情</p><h2>${e.name} <small class="intent-tag">${e.tag}</small></h2></div></div>` +
-    `<div style="display:flex;gap:6px;align-items:center"><span class="chip red">♥ ${e.hp}/${e.maxHp}</span><button class="ghost" type="button" data-act="close-overlay">关闭</button></div></div>` +
+    `<div class="head-actions"><span class="chip red">♥ ${e.hp}/${e.maxHp}</span><button class="ghost" type="button" data-act="close-overlay">关闭</button></div></div>` +
+    `<div class="sheet-scroll sheet-body">` +
     (stats.length ? `<p class="intent-stats">${stats.join(' · ')}</p>` : '') +
     `<div class="intent-list">${rows}</div>` +
-    `<p class="intent-note">敌人按循环依次执行头顶预告的意图：红色「攻击」造成伤害；蓝色「防御」获得格挡；橙色「强化」永久增加力量；紫色「减益」施加易伤/毒/虚弱；青色「召唤援军」获得格挡与力量并召出会攻击的援军；金色「偷取」抢走金币与药水（击败可夺回）；紫色「吸取」扣你下回合能量；深红「塞入」把状态牌塞进你的弃牌堆；橙红「蓄力」让下一次攻击大幅增伤。</p>`
+    `<p class="intent-note">敌人按循环依次执行头顶预告的意图：红色「攻击」造成伤害；蓝色「防御」获得格挡；橙色「强化」永久增加力量；紫色「减益」施加易伤/毒/虚弱；青色「召唤援军」获得格挡与力量并召出会攻击的援军；金色「偷取」抢走金币与药水（击败可夺回）；紫色「吸取」扣你下回合能量；深红「塞入」把状态牌塞进你的弃牌堆；橙红「蓄力」让下一次攻击大幅增伤。</p>` +
+    `</div>`
   );
 }
 
+
 function buildMenu() {
+  const canResume = !!resumeGame;
   return (
-    `<p class="eyebrow">暂停</p><h2>灰烬尖塔</h2>` +
-    `<p class="sub">进度在每次行动后自动保存，刷新页面可以继续这一局。</p>` +
-    `<div class="menu-actions"><button class="primary" type="button" data-act="close-overlay">继续游戏</button>` +
+    `<div class="sheet-top row-head"><div class="head-left"><div><p class="eyebrow">暂停</p><h2>灰烬尖塔</h2></div></div>` +
+    `<button class="ghost" type="button" data-act="close-overlay">继续游戏</button></div>` +
+    `<div class="sheet-scroll sheet-body menu-body">` +
+    `<p class="sub">进度在每次行动后自动保存，刷新页面可以继续这一局。暂停时画面已冻结，可查看图鉴、帮助或返回主菜单保留进度。</p>` +
+    `<div class="menu-summary">` +
+    (game && game.player ? `<span class="chip gold">第 ${game.act} 层</span><span class="chip red">♥ ${game.player.hp}/${game.player.maxHp}</span><span class="chip">牌组 ${game.player.deck.length}</span><span class="chip">遗物 ${game.relics.length}</span>` : '') +
+    `</div>` +
+    `<p class="menu-help"><b>快速提示：</b>每回合 3 点能量抽 5 张；点手牌打出，点「结束回合」后敌人按头顶意图行动。长按约 450ms 或点击 / 右键可看统一详情卡；详细规则见「帮助」。</p>` +
+    `</div>` +
+    `<div class="sheet-foot menu-actions">` +
+    `<button class="primary" type="button" data-act="close-overlay">继续游戏</button>` +
     `<button class="ghost" type="button" data-act="open-compendium" data-tab="cards">图鉴</button>` +
     `<button class="ghost" type="button" data-act="open-compendium" data-tab="ach">成就</button>` +
-    `<button class="ghost" type="button" data-act="abandon">放弃本局 · 回到职业选择</button></div>` +
-    `<p class="menu-help"><b>玩法：</b>每回合 3 点能量、抽 5 张牌；点手牌打出，点「结束回合」后敌人按头顶<b>意图</b>行动（点意图气泡看完整循环）。格挡抵挡伤害；易伤让受到的伤害 ×1.5；虚弱让造成的伤害 ×0.75；毒在各自回合结束时扣血并减 1 层；「消耗」牌打出后进入消耗堆，本场不再洗回；「保留」牌回合结束不弃掉；机匠用<b>蓄能</b>驱动泄压/屏障。<br><b>详情：</b>手牌、遗物、药水、敌人头像、意图、状态、能量、地图节点、图例、图鉴与成就徽章都可<b>长按约 450ms</b>（移动超过 8px 取消）或<b>点击 / 右键</b>查看统一详情卡；长按手牌、商店、奖励不会误出牌或误购买。点击空白、× 或 Esc 关闭。<br><b>路线：</b>三层分支地图，每层末尾击败 Boss；精英必掉遗物，营地可回血或升级卡牌，商店可买卡 / 遗物或删牌。顶栏「牌堆」可随时查看抽牌堆 / 弃牌堆 / 消耗堆 / 牌组，点卡牌看升级差异。</p>`
+    `<button class="ghost" type="button" data-act="open-help">帮助</button>` +
+    `<button class="ghost" type="button" data-act="save-to-menu">${canResume ? '留在主菜单' : '回到主菜单（保留进度）'}</button>` +
+    `<button class="ghost danger" type="button" data-act="abandon">放弃本局 · 回到主菜单</button>` +
+    `</div>`
+  );
+}
+
+
+function buildHelpOverlay() {
+  return (
+    `<div class="sheet-top row-head"><div class="head-left"><div><p class="eyebrow">规则速查 · 可上下滑动内容区</p><h2>玩法帮助</h2></div></div>` +
+    `<button class="ghost" type="button" data-act="close-overlay">关闭</button></div>` +
+    `<div class="sheet-scroll sheet-body help-body">` +
+      `<section class="help-sec"><h3>目标与路线</h3><p>三层分支地图，每层末尾击败 Boss。节点包括战斗 / 精英 / 事件 / 商店 / 营地 / 宝箱 / Boss；精英必掉遗物，营地可回血或升级 1 张牌，商店可买卡 / 遗物或付费删牌。</p></section>` +
+      `<section class="help-sec"><h3>回合与战斗</h3><p>每回合 3 点能量、抽 5 张牌。点手牌打出，点「结束回合」后敌人按头顶<b>意图</b>行动（点意图气泡看完整循环）。格挡抵挡伤害；易伤让受到的伤害 ×1.5；虚弱让造成的伤害 ×0.75；毒在各自回合结束时扣血并减 1 层；「消耗」牌打出后进入消耗堆，本场不再洗回；「保留」牌回合结束不弃掉；机匠用<b>蓄能</b>驱动泄压 / 屏障。</p></section>` +
+      `<section class="help-sec"><h3>七阶等阶</h3><p>白 &lt; 绿 &lt; 蓝 &lt; 紫 &lt; 金 &lt; 红 &lt; 彩。普通战卡牌奖励保底绿+，精英 / Boss 保底蓝+；金 / 红 / 彩揭示时触发大横幅 + 粒子 + 专属音效；奖励三选一每场可免费重随 1 次，也可跳过；精英约 70% 带词缀，第 2/3 层 Boss 有变体。</p></section>` +
+      `<section class="help-sec"><h3>详情与手势</h3><p>手牌、遗物、药水、敌人头像、意图、状态、能量、地图节点、图例、图鉴与成就徽章都可<b>长按约 450ms</b>（移动超过 8px 取消）或<b>点击 / 右键</b>查看统一详情卡；长按手牌、商店、奖励不会误出牌或误购买。点击空白、× 或 Esc 关闭详情。牌堆 / 图鉴长列表可点分页按钮翻页。</p></section>` +
+      `<section class="help-sec"><h3>存档与模式</h3><p>进度在每次行动后自动保存（localStorage），刷新页面可继续这一局。飞升 A1–A10 通关一次后解锁；每日挑战固定职业 / 种子 / 规则，记录首次与最佳；星尘祝福解锁后仅 A0 可选。</p></section>` +
+      `<section class="help-sec"><h3>快捷键（桌面）</h3><p>1–4 选择职业 / 选项；手牌数字键出牌，空格或 E 结束回合；奖励 1–3 选牌、0 或 Backspace 跳过、R 重随一次；Esc 关闭详情 / 菜单 / 返回上一层。</p></section>` +
+    `</div>` +
+    `<div class="sheet-foot"><span class="pager-info">Esc / 点击遮罩关闭 · 内容区可上下滑动</span></div>`
   );
 }
 
@@ -12834,6 +14186,8 @@ function buildOverlay() {
     hydrate($('intent-sheet'));
   } else if (overlay === 'menu') {
     $('menu-sheet').innerHTML = buildMenu();
+  } else if (overlay === 'help') {
+    $('help-sheet').innerHTML = buildHelpOverlay();
   }
 }
 
@@ -12943,9 +14297,11 @@ function renderDetailHtml(d) {
     `<div><p class="eyebrow">${d.typeLabel || '详情'}${d.subtitle ? ' · ' + d.subtitle : ''}</p><h2>${d.title} ${tierHtml}</h2></div></div>` +
     `<button class="dt-close" type="button" data-act="close-detail" aria-label="关闭详情" title="关闭（Esc / 点击空白）">×</button>` +
     `</div>` +
+    `<div class="sheet-scroll dt-body">` +
     cardBlock +
     `<p class="dt-source"><b>来源 / 获取：</b>${d.source || '—'}</p>` +
-    `<p class="dt-hint">点击空白处、× 或按 Esc 关闭 · 长按 450ms / 移动 ≤8px 触发 · 鼠标右键或悬停也可查看</p>`
+    `</div>` +
+    `<div class="dt-foot"><p class="dt-hint">点击空白处、× 或按 Esc 关闭 · 内容区可上下滑动 · 长按 450ms / 移动 ≤8px 触发</p></div>`
   );
 }
 
@@ -13110,9 +14466,23 @@ function startDaily() {
 
 function goSelect() {
   freshGame();
+  selectPage = 'home';
+  overlay = null;
   drainEvents();
   syncUI(true);
   persist();
+}
+
+function goHomeKeepRun() {
+  if (!game || game.screen === 'select') return;
+  const keep = game;
+  resumeGame = keep;
+  overlay = null;
+  freshGame();
+  resumeGame = keep;
+  selectPage = 'home';
+  drainEvents();
+  syncUI(true);
 }
 
 function quickRestart(cls) {
@@ -13271,10 +14641,65 @@ app.addEventListener('click', (e) => {
     case 'pick-cancel': cancelPickAt(); break;
     case 'again': quickRestart(game.cls); break;
     case 'change-class': goSelect(); break;
+    case 'select-page':
+      selectPage = t.dataset.page || 'home';
+      audio.sfx('ui');
+      syncUI(true);
+      break;
+    case 'resume-run':
+      if (resumeGame) {
+        const keep = resumeGame;
+        resumeGame = null;
+        game = keep;
+        fx = makeFx();
+        overlay = null;
+        uiKey = '';
+        selectPage = 'home';
+        drainEvents();
+        syncUI(true);
+        persist();
+      }
+      break;
+    case 'toggle-sound':
+      audio.toggle();
+      syncSoundButton();
+      syncUI(true);
+      break;
+    case 'open-help':
+      audio.sfx('ui');
+      openOverlay('help');
+      break;
+    case 'save-to-menu':
+      audio.sfx('ui');
+      goHomeKeepRun();
+      break;
+    case 'comp-page':
+      compPage = Number(t.dataset.page) || 1;
+      audio.sfx('ui');
+      buildOverlay();
+      hydrate($('compendium-sheet'));
+      break;
+    case 'pile-page':
+      pilePage = Number(t.dataset.page) || 1;
+      audio.sfx('ui');
+      buildOverlay();
+      hydrate($('piles-sheet'));
+      break;
+    case 'deck-page':
+      deckPage = Number(t.dataset.page) || 1;
+      audio.sfx('ui');
+      buildOverlay();
+      hydrate($('deck-sheet'));
+      break;
+    case 'pick-page':
+      pickPage = Number(t.dataset.page) || 1;
+      audio.sfx('ui');
+      syncUI(true);
+      break;
     case 'open-deck': audio.sfx('ui'); openOverlay('deck'); break;
     case 'open-menu': audio.sfx('ui'); openOverlay('menu'); break;
     case 'close-overlay': audio.sfx('ui'); closeOverlay(); break;
-    case 'abandon': audio.sfx('ui'); overlay = null; goSelect(); break;
+    case 'abandon': audio.sfx('ui'); overlay = null; selectPage = 'home'; goSelect(); break;
     case 'end-turn': onEndTurn(); break;
     case 'potion': {
       const slot = Number(t.dataset.slot);
@@ -13302,6 +14727,7 @@ app.addEventListener('click', (e) => {
       break;
     case 'open-compendium':
       compTab = t.dataset.tab || 'cards';
+      compPage = 1;
       audio.sfx('ui');
       if (!game || game.screen === 'select') {
         // 职业选择界面也能打开图鉴 / 成就
@@ -13313,10 +14739,12 @@ app.addEventListener('click', (e) => {
       }
       break;
     case 'comp-tab':
+      compPage = 1;
       changeCompTab(t.dataset.tab);
       break;
     case 'pile-tab':
       pileTab = t.dataset.tab || 'draw';
+      pilePage = 1;
       buildOverlay();
       hydrate($('piles-sheet'));
       break;
@@ -13372,7 +14800,8 @@ function buyRelicAt(i) {
 
 function canvasPoint(e) {
   const rect = canvas.getBoundingClientRect();
-  return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  const s = rect.width ? rect.width / FRAME_W : 1;
+  return { x: (e.clientX - rect.left) / s, y: (e.clientY - rect.top) / s };
 }
 
 function dist2(x, y, px, py) {
@@ -13711,6 +15140,35 @@ if (detailModal) {
   });
 }
 
+// 遮罩点击关闭最上层 overlay（详情卡单独处理）
+for (const id of OVERLAY_IDS) {
+  const modalEl = $(id);
+  if (!modalEl) continue;
+  let downOnBackdrop = false;
+  modalEl.addEventListener('pointerdown', (e) => {
+    downOnBackdrop = e.target === modalEl;
+  });
+  modalEl.addEventListener('click', (e) => {
+    if (e.target === modalEl && downOnBackdrop) {
+      downOnBackdrop = false;
+      if (overlay) {
+        audio.sfx('ui');
+        closeOverlay();
+      }
+    }
+  });
+}
+
+// 等比缩放留白区域（设计区之外）也视为遮罩：点击关闭详情 / overlay
+const viewportEl = $('viewport');
+if (viewportEl) {
+  viewportEl.addEventListener('click', (e) => {
+    if (e.target !== viewportEl) return;
+    if (detailOpen) { closeDetail(); return; }
+    if (overlay) { audio.sfx('ui'); closeOverlay(); }
+  });
+}
+
 $('hand').addEventListener(
   'wheel',
   (e) => {
@@ -13742,8 +15200,14 @@ window.addEventListener('keydown', (e) => {
     return;
   }
   if (g.screen === 'select') {
+    if (e.key === 'Escape' && selectPage !== 'home') {
+      selectPage = 'home';
+      syncUI(true);
+      e.preventDefault();
+      return;
+    }
     const n = Number(e.key);
-    if (n >= 1 && n <= CLASS_IDS.length) {
+    if (selectPage === 'class' && n >= 1 && n <= CLASS_IDS.length) {
       startClass(CLASS_IDS[n - 1]);
       e.preventDefault();
     }
@@ -13945,10 +15409,15 @@ window.__spire = {
   },
   openCompendium: (tab) => {
     compTab = tab || 'cards';
+    compPage = 1;
     overlay = 'compendium';
     buildOverlay();
     syncOverlay();
   },
+  openHelp: () => openOverlay('help'),
+  get selectPage() { return selectPage; },
+  setSelectPage: (p) => { selectPage = p || 'home'; syncUI(true); return selectPage; },
+  openRewardDebug: () => { if (game && game.player) { game.screen = 'reward'; } },
   openCardDetail: (id) => openCardDetail(id, overlay || 'deck'),
   openIntent: () => openOverlay('intent'),
   intentRect: () => intentBubbleRect(cctx, game, view.W, view.H),
@@ -13958,7 +15427,11 @@ window.__spire = {
   cardClient(i) {
     const el = document.querySelectorAll('#hand .hand-card')[i];
     if (!el) return null;
-    el.scrollIntoView({ block: 'nearest', inline: 'center' });
+    const handEl = $('hand');
+    const er = el.getBoundingClientRect();
+    const hr = handEl.getBoundingClientRect();
+    if (er.left < hr.left) handEl.scrollLeft -= (hr.left - er.left) / (hr.width / handEl.clientWidth || 1) + 4;
+    else if (er.right > hr.right) handEl.scrollLeft += (er.right - hr.right) / (hr.width / handEl.clientWidth || 1) + 4;
     const r = el.getBoundingClientRect();
     return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height };
   },
@@ -13983,25 +15456,29 @@ window.__spire = {
     const it = list[idx || 0];
     if (!it) return null;
     const rect = canvas.getBoundingClientRect();
-    return { x: rect.left + it.cx, y: rect.top + it.cy, id: it.id, w: 24, h: 24 };
+    const sc = rect.width / FRAME_W;
+    return { x: rect.left + it.cx * sc, y: rect.top + it.cy * sc, id: it.id, w: 24, h: 24 };
   },
   enemyClient() {
     if (!game || game.screen !== 'battle' || !game.battle) return null;
     const L = battleLayout(view.W, view.H, game);
     const rect = canvas.getBoundingClientRect();
-    return { x: rect.left + L.enemy.x, y: rect.top + L.enemy.y, r: L.enemy.r };
+    const sc = rect.width / FRAME_W;
+    return { x: rect.left + L.enemy.x * sc, y: rect.top + L.enemy.y * sc, r: L.enemy.r * sc };
   },
   playerClient() {
     if (!game || game.screen !== 'battle' || !game.battle) return null;
     const L = battleLayout(view.W, view.H, game);
     const rect = canvas.getBoundingClientRect();
-    return { x: rect.left + L.player.x, y: rect.top + L.player.y, r: L.player.r };
+    const sc = rect.width / FRAME_W;
+    return { x: rect.left + L.player.x * sc, y: rect.top + L.player.y * sc, r: L.player.r * sc };
   },
   energyClient() {
     if (!game || game.screen !== 'battle' || !game.battle) return null;
     const L = battleLayout(view.W, view.H, game);
     const rect = canvas.getBoundingClientRect();
-    return { x: rect.left + L.orb.x, y: rect.top + L.orb.y, r: L.orb.r };
+    const sc = rect.width / FRAME_W;
+    return { x: rect.left + L.orb.x * sc, y: rect.top + L.orb.y * sc, r: L.orb.r * sc };
   },
   statusClient(who, key) {
     if (!game || game.screen !== 'battle' || !game.battle) return null;
@@ -14011,7 +15488,8 @@ window.__spire = {
     const it = statusChipRects(cctx, fighter, L.statusY, align, view.W).find((x) => x.key === key);
     if (!it) return null;
     const rect = canvas.getBoundingClientRect();
-    return { x: rect.left + it.x + it.w / 2, y: rect.top + it.y + it.h / 2, w: it.w, h: it.h };
+    const sc = rect.width / FRAME_W;
+    return { x: rect.left + (it.x + it.w / 2) * sc, y: rect.top + (it.y + it.h / 2) * sc, w: it.w * sc, h: it.h * sc };
   },
   handInfoClient(i) {
     const el = document.querySelectorAll('#hand .hand-slot .hand-info')[i];
@@ -14026,7 +15504,8 @@ window.__spire = {
     const pos = mapLayout(game, view.W, view.H)[id];
     if (!pos) return null;
     const rect = canvas.getBoundingClientRect();
-    return { x: rect.left + pos.x, y: rect.top + pos.y, r: pos.r, id };
+    const sc = rect.width / FRAME_W;
+    return { x: rect.left + pos.x * sc, y: rect.top + pos.y * sc, r: pos.r * sc, id };
   },
   intent: () => previewIntent(game),
   testJumpToBoss(act) {
