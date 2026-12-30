@@ -752,8 +752,8 @@ button:disabled { cursor: not-allowed; }
 
 /* 帮助 */
 .help-cols { display: flex; gap: 10px; min-height: 0; }
-.rules { flex: 1.5; margin: 0; padding-left: 15px; font-size: 10.5px; line-height: 1.5; color: var(--ink); overflow-y: auto; max-height: 250px; }
-.rules li { margin-bottom: 3px; }
+.rules { flex: 1.5; margin: 0; padding-left: 15px; font-size: 9.8px; line-height: 1.4; color: var(--ink); overflow-y: auto; max-height: 262px; }
+.rules li { margin-bottom: 2px; }
 .rules b { color: var(--red); }
 .help-side { flex: 1; background: rgba(251, 250, 245, 0.8); border: 1.3px solid var(--line); border-radius: 10px; padding: 6px 8px; display: flex; flex-direction: column; gap: 3px; }
 .help-side h4 { margin: 2px 0 0; font-size: 11px; }
@@ -917,7 +917,7 @@ button:disabled { cursor: not-allowed; }
   .ch-stats { font-size: 9.4px; gap: 2px 8px; }
   .ch-top h3 { font-size: 13px; }
   .ch-top em { font-size: 9px; }
-  .rules { font-size: 9.8px; max-height: 225px; }
+  .rules { font-size: 9.2px; line-height: 1.34; max-height: 228px; }
 }
 
 @media (max-height: 372px) {
@@ -1217,6 +1217,35 @@ button:disabled { cursor: not-allowed; }
   .risk-wrap > .risk-compare { display: none; }
 }
 .battle-legend .bl-st { width: 11px; height: 11px; border-radius: 3px; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-style: normal; font-size: 6.6px; font-weight: 900; }
+
+/* ---------- 1.3.0 自动战斗 / 处决连杀 / 扫荡 ---------- */
+.bt-streak {
+  font-size: 9.6px; font-weight: 900; color: var(--gold-d); background: #fbe9bf;
+  border: 1px solid var(--gold-d); border-radius: 999px; padding: 1px 6px; white-space: nowrap; flex: 0 0 auto;
+}
+.bt-streak.hot { background: #f8d9d3; border-color: var(--red); color: #8f2418; }
+.hud-chip.auto-chip.on { background: var(--gold); border-color: var(--ink); color: var(--ink); box-shadow: inset 0 -2px 0 rgba(32, 36, 42, 0.18); }
+.hud-chip.auto-chip.layer-on { background: var(--red); border-color: var(--ink); color: #fff; }
+.battle-callout {
+  position: absolute; left: 50%; top: calc(90px + var(--safe-top)); transform: translateX(-50%); z-index: 26; pointer-events: none;
+  background: rgba(32, 36, 42, 0.93); color: var(--gold); border: 2px solid var(--gold); border-radius: 999px;
+  padding: 3px 14px; font-size: 12px; font-weight: 900; letter-spacing: 0.02em; white-space: nowrap;
+  max-width: 92vw; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 3px 0 rgba(32, 36, 42, 0.22);
+}
+.battle-callout.bad { color: #fff; background: rgba(160, 32, 22, 0.94); border-color: #ffd2c8; }
+.battle-callout.good { color: #fff; background: rgba(28, 107, 60, 0.94); border-color: #c8f2d6; }
+.dc-actions { margin-top: auto; display: flex; gap: 4px; align-items: stretch; }
+.dc-actions .dc-go { margin-top: 0; flex: 1 1 auto; min-width: 0; padding: 0 6px; }
+.dc-sweep { flex: 0 0 auto; height: 28px; font-size: 10px; padding: 0 7px; white-space: nowrap; border-radius: 8px; }
+@media (max-width: 720px) {
+  .bt-left { gap: 4px; }
+  .bt-place { flex: 0 1 auto; max-width: 92px; }
+  .bt-streak { font-size: 8px; padding: 0 4px; }
+  .bt-right { gap: 3px; }
+  .hud-chip.auto-chip { font-size: 8.6px; padding: 0 5px; }
+  .battle-callout { top: calc(90px + var(--safe-top)); font-size: 10px; padding: 2px 10px; }
+  .dc-sweep { height: 26px; font-size: 9px; padding: 0 5px; }
+}
 </style>
 </head>
 <body>
@@ -1287,9 +1316,12 @@ button:disabled { cursor: not-allowed; }
       <span id="bt-place" class="bt-place"></span>
       <span id="bt-kind" class="bt-kind"></span>
       <span id="bt-round" class="bt-round"></span>
+      <span id="bt-streak" class="bt-streak" data-testid="bt-streak" title="连杀：连续有击杀的回合叠加（最多 5 层，断一回合重置）；处决：主动技斩杀残血敌人并回血">连杀 ×0 · 处决 0</span>
     </div>
     <div class="bt-right">
       <span id="bt-run" class="bt-run"></span>
+      <button id="btn-auto" class="hud-chip auto-chip" type="button" data-act="auto-toggle" title="自动战斗开关（默认关）：开启后每回合按可读规则自动选技/选目标；点击技能或关闭开关可随时手动接管">自动：关</button>
+      <button id="btn-auto-layer" class="hud-chip auto-chip" type="button" data-act="auto-layer" title="连续自动战斗直到层结束：自动完成战斗/奖励/房间/门，到层出口、有人倒地或战斗失败时停止">连战：关</button>
       <button id="btn-speed" class="hud-chip" type="button" data-act="speed" title="切换战斗速度（默认 2×，3× 为快速结算）">速度 2×</button>
       <button class="hud-chip sound-chip" type="button" data-sound-toggle aria-label="静音（音效开）" title="音效开/关">🔊</button>
       <button id="btn-retreat-battle" class="hud-chip danger" type="button" data-act="retreat-battle">撤退</button>
@@ -1297,6 +1329,7 @@ button:disabled { cursor: not-allowed; }
   </header>
   <div id="battle-order" class="battle-order" hidden></div>
   <div id="battle-legend" class="battle-legend" hidden></div>
+  <div id="battle-callout" class="battle-callout" hidden role="status" aria-live="assertive"></div>
   <footer id="battle-bar" class="battle-bar" hidden>
     <div id="battle-actions" class="battle-actions"></div>
   </footer>
@@ -1338,14 +1371,270 @@ button:disabled { cursor: not-allowed; }
 
 const SAVE_KEY = 'mercenary-dungeon-save-v1';
 const VERSION = 1;
-const GAME_VERSION = '1.2.1';
+const GAME_VERSION = '1.3.0';
 
 // 战斗节奏配置（1.2.0：默认 2× 更顺，3× 为快速结算；动画基础等待整体压缩）
 const PACING = {
   defaultSpeed: 2,
   speeds: [1, 2, 3],
   animBase: { round: 220, cast: 200, hit: 135, act: 75, die: 35, other: 85 },
+  // 1.3.0 特写：暴击 / 处决 / 大招的慢一帧与镜头推近（毫秒 / 倍率）
+  cutinSlowMs: 120,
 };
+
+// 1.3.0 处决 / 连杀：主动技命中残血敌人触发处决（直接斩杀 + 行动者回血），连杀提升伤害与金币
+const EXECUTE = {
+  threshold: 0.18, // 基础处决线：敌人生命 <18%
+  perBonus: 0.1, // 每 +100% 处决加成提高 10 个百分点（+25% → +2.5%）
+  maxThreshold: 0.3, // 处决线上限 30%
+  healPct: 0.06, // 处决回复行动者最大生命 6%（受处决加成小幅提高）
+  streakMax: 5, // 连杀层数上限
+  streakDmg: 0.03, // 每层连杀全队伤害 +3%（最多 +15%）
+  streakGold: 0.02, // 每层连杀战斗金币 +2%（按本场最高连杀，最多 +10%）
+};
+function executeThreshold(ally) {
+  const ex = (ally && ally.eff && ally.eff.execute) || 0;
+  return Math.min(EXECUTE.maxThreshold, Math.round((EXECUTE.threshold + ex * EXECUTE.perBonus) * 1000) / 1000);
+}
+function executeHealAmount(ally) {
+  if (!ally) return 0;
+  const ex = Math.min(0.6, (ally.eff && ally.eff.execute) || 0);
+  return Math.max(1, Math.round(ally.maxHp * EXECUTE.healPct * (1 + ex * 0.5)));
+}
+function executeInfo(ally) {
+  return {
+    threshold: executeThreshold(ally), thresholdPct: Math.round(executeThreshold(ally) * 100),
+    heal: executeHealAmount(ally), healPct: Math.round(EXECUTE.healPct * 100),
+    baseThresholdPct: Math.round(EXECUTE.threshold * 100),
+    bonus: Math.round(((ally && ally.eff && ally.eff.execute) || 0) * 100),
+    desc: `主动技命中生命低于 ${Math.round(executeThreshold(ally) * 100)}% 的敌人会直接处决斩杀，并回复 ${executeHealAmount(ally)} 生命（最大生命 ${Math.round(EXECUTE.healPct * 100)}%）；处决 / 击杀触发连杀，每层全队伤害 +${Math.round(EXECUTE.streakDmg * 100)}%、金币 +${Math.round(EXECUTE.streakGold * 100)}%（最多 ${EXECUTE.streakMax} 层，空一回合中断）。`,
+  };
+}
+function streakBonusOf(streak) {
+  const s = Math.max(0, Math.min(EXECUTE.streakMax, Math.floor(streak || 0)));
+  return { stacks: s, dmg: Math.round(s * EXECUTE.streakDmg * 100) / 100, gold: Math.round(s * EXECUTE.streakGold * 100) / 100 };
+}
+
+// 1.3.0 Boss 狂暴阶段：生命 ≤50% 进入狂暴，攻击 +25% 且攻击模式变化（偶数回合横扫 / 奇数回合狂暴连击）
+const ENRAGE = {
+  hpRatio: 0.5, hpPct: 50, rageRatio: 0.4, atkMul: 1.25, comboMult: 0.2, comboHits: 2,
+  desc: '生命 ≤50% 进入狂暴阶段：偶数回合「狂暴横扫」全体，奇数回合改为「狂暴连击」（对最残友军 2 次 20% 攻击）；生命 ≤40% 时攻击 +25%',
+};
+
+// 1.3.0 自动战斗规则（按顺序评估，全部只读当前战况，便于测试与说明）
+const AUTO_RULES = [
+  { id: 'heal', name: '保命 / 治疗优先', desc: '预判本回合伤害会团灭时先全体防御；友军生命 <50% 时优先牧师治疗，危急时盾卫开盾墙嘲讽' },
+  { id: 'execute', name: '处决收割', desc: '敌人进入处决线（基础 <18%，受处决装备/祝福加成提高）时优先用可用技能直接斩杀并回血' },
+  { id: 'aoe', name: 'AOE 清残血', desc: '2 名以上敌人存活时优先法师烈焰风暴 / 炼金腐蚀药剂，快速清场' },
+  { id: 'boss', name: '集火 Boss / 精英', desc: 'Boss 与精英存活时提高对其技能的优先级' },
+  { id: 'value', name: '留存冷却', desc: '按期望伤害 / 治疗 / 护盾估值选最高价值技能；收益不足（如残局收割、满血治疗）时改普通迎击，留存技能冷却给下一回合 / 下一战' },
+];
+
+// 1.3.0 已通关地牢扫荡：固定奖励、每座每日次数上限，避免刷爆
+const SWEEP_LIMIT = 2;
+
+// 1.3.0 自动战斗策略评估（纯函数，不改变游戏状态）：
+// 返回 { choice, rule, reason }，choice 可直接传给 battleTurn。
+// 可读规则顺序：全体防御保命 → 牧师治疗 → 处决 → AOE → Boss/精英 → 综合价值（留存冷却）。
+function autoBattlePlan(g, state = {}) {
+  const b = g && g.run && g.run.battle;
+  if (!b || g.screen !== 'battle') return { choice: 'basic', rule: 'basic', reason: '当前不在战斗中' };
+  const allies = b.allies.filter((a) => a.alive);
+  const enemies = b.enemies.filter((e) => e.alive);
+  if (!allies.length || !enemies.length) return { choice: 'basic', rule: 'basic', reason: '无可行动单位' };
+  const enDef = (a, e) => {
+    let d = e.def;
+    if (e.defDown > 0) d *= 0.7;
+    if (a.cls === 'mage') d *= 0.65;
+    const pierce = (a.eff && a.eff.pierce) || 0;
+    if (pierce > 0) d = d * Math.max(0, 1 - pierce);
+    return d;
+  };
+  const dmgOf = (a, e, mult) => {
+    let raw = attackPower(a, b) * mult;
+    if (b.round === 1 && (a.eff && a.eff.firstStrike)) raw *= 1 + a.eff.firstStrike;
+    if (e.boss && (a.eff && a.eff.bossDmg)) raw *= 1 + a.eff.bossDmg;
+    if ((a.eff && a.eff.execute) && e.hp / e.maxHp < 0.4) raw *= 1 + a.eff.execute;
+    return Math.max(1, Math.round(raw - enDef(a, e) * DEF_FACTOR));
+  };
+  const allyHp = allies.reduce((s, a) => s + a.hp, 0);
+  const inc = estimateIncoming(b);
+  const mostHurt = allies.reduce((w, a) => (w == null || a.hp / a.maxHp < w.hp / w.maxHp ? a : w), null);
+  const hurtRatio = mostHurt ? mostHurt.hp / mostHurt.maxHp : 1;
+  const ready = allies.filter((a) => a.cd === 0);
+  const autoSum = allies.reduce((s, a) => s + Math.min(22, a.atk * (1 + Math.min(EXECUTE.streakMax, b.streak || 0) * EXECUTE.streakDmg)), 0);
+  // 1) 保命：预判本回合会被团灭 / 重创 → 全体防御（避免连续防御僵持）
+  if (!(state.defends >= 1) && inc > 0 && inc >= allyHp * 0.5 && inc > autoSum * 0.9) {
+    return { choice: 'defend', rule: 'heal', reason: `预判来袭 ${Math.round(inc)} ≥ 队伍生命 50%，全体防御减伤并加盾` };
+  }
+  // 2) 治疗优先：牧师就绪且有人 <50% → 圣光
+  const cleric = ready.find((a) => a.cls === 'cleric');
+  if (cleric && hurtRatio < 0.5) {
+    return { choice: { type: 'skill', uid: cleric.uid }, rule: 'heal', reason: `友军最低生命 ${(hurtRatio * 100).toFixed(0)}%，优先圣光治疗并附护盾` };
+  }
+  // 3) 盾卫：友军危急（<35%）或来袭伤害高且盾卫就绪 → 盾墙 + 嘲讽
+  const guardian = ready.find((a) => a.cls === 'guardian');
+  if (guardian && (hurtRatio < 0.35 || (inc >= allyHp * 0.32 && state.defends < 1))) {
+    return { choice: { type: 'skill', uid: guardian.uid }, rule: 'heal', reason: `友军危急 / 来袭 ${Math.round(inc)} 偏高，盾墙嘲讽保护残血` };
+  }
+  // 4) 各就绪技能估值（含处决 / AOE / Boss 标签）
+  let best = null;
+  for (const a of ready) {
+    if (a.cls === 'cleric' || a.cls === 'guardian') {
+      // 治疗 / 盾牌已在上面提前判断；满血时治疗收益低 → 不使用，留存冷却
+      if (a.cls === 'cleric') {
+        const heal = Math.min(mostHurt ? mostHurt.maxHp - mostHurt.hp : 0, Math.round(a.atk * 2.2 + a.level * 4));
+        const val = heal * 1.1;
+        if (val >= 14 && (!best || val > best.val)) best = { val, uid: a.uid, rule: 'heal', reason: `治疗最残友军 ${heal}` };
+      } else {
+        const sh = Math.round(a.def * 1.5 + 8 + a.level * 2);
+        const val = sh * 0.45 + (hurtRatio < 0.6 ? 8 : 0);
+        if (val >= 14 && (!best || val > best.val)) best = { val, uid: a.uid, rule: 'value', reason: `护盾 ${sh} + 嘲讽` };
+      }
+      continue;
+    }
+    let val = 0; let rule = 'value'; let reason = ''; let target = null;
+    if (a.cls === 'warrior') {
+      const front = enemies.filter((e) => e.row === 'front');
+      const pool = front.length ? front : enemies;
+      target = pool.reduce((t, e) => (e.hp > t.hp ? e : t), pool[0]);
+      const ex = target.hp / target.maxHp < executeThreshold(a);
+      const d = Math.min(target.hp, dmgOf(a, target, 1.9));
+      val = d + 6 + (target.boss || target.elite ? 8 : 0);
+      reason = `破甲斩命中 ${target.name}`;
+      if (ex) { val += 45 + target.hp; rule = 'execute'; reason = `处决线：破甲斩处决 ${target.name}`; }
+      else if (target.boss || target.elite) rule = 'boss';
+    } else if (a.cls === 'berserker') {
+      const front = enemies.filter((e) => e.row === 'front');
+      const pool = front.length ? front : enemies;
+      target = pool.reduce((t, e) => (e.hp > t.hp ? e : t), pool[0]);
+      const ex = target.hp / target.maxHp < executeThreshold(a);
+      const d = Math.min(target.hp, dmgOf(a, target, 2.7));
+      const cost = Math.round(a.hp * 0.08);
+      val = d - cost * 3.2;
+      reason = `狂怒斩爆破 ${target.name}`;
+      if (ex) { val += 50 + target.hp; rule = 'execute'; reason = `处决线：狂怒斩处决 ${target.name}`; }
+      else { if (target.boss || target.elite) { val += 8; rule = 'boss'; } if (a.hp / a.maxHp < 0.4) val -= 25; }
+    } else if (a.cls === 'mage') {
+      const mul = 1 + ((a.eff && a.eff.skillPower) || 0);
+      let sum = 0; let exN = 0; let bossHit = false;
+      for (const e of enemies) {
+        const ex = e.hp / e.maxHp < executeThreshold(a);
+        if (ex) exN++;
+        if (e.boss) bossHit = true;
+        sum += Math.min(e.hp, dmgOf(a, e, 1.1 * mul)) + (ex ? 35 : 0);
+      }
+      val = sum + (enemies.length >= 2 ? 8 : 0);
+      reason = `烈焰风暴覆盖 ${enemies.length} 名敌人`;
+      if (exN > 0) { rule = 'execute'; reason = `烈焰风暴可处决 ${exN} 名残血敌人`; }
+      else if (enemies.length >= 2) rule = 'aoe';
+      else if (bossHit) rule = 'boss';
+    } else if (a.cls === 'ranger') {
+      const backList = enemies.filter((e) => e.row === 'back');
+      const list = backList.length ? backList : enemies.slice();
+      const hpLeft = list.map((e) => e.hp);
+      let sum = 0; let exAny = false; let bossHit = false;
+      for (let i = 0; i < 3; i++) {
+        let bi = -1;
+        for (let k = 0; k < hpLeft.length; k++) if (hpLeft[k] > 0 && (bi < 0 || hpLeft[k] < hpLeft[bi])) bi = k;
+        if (bi < 0) break;
+        const e = list[bi];
+        if (e.boss) bossHit = true;
+        if (e.hp / e.maxHp < executeThreshold(a)) exAny = true;
+        const d = dmgOf(a, e, 0.7);
+        sum += Math.min(hpLeft[bi], d);
+        hpLeft[bi] -= d;
+      }
+      val = sum + (backList.length ? 4 : 0);
+      reason = `三连射点杀后排 ${list.map((e) => e.name).join('/')}`;
+      if (exAny && enemies.some((e) => e.hp / e.maxHp < executeThreshold(a))) { val += 40; rule = 'execute'; }
+      else if (bossHit) { val += 10; rule = 'boss'; }
+    } else if (a.cls === 'rogue') {
+      const back = enemies.filter((e) => e.row === 'back');
+      const pool = back.length ? back : enemies;
+      target = pool.reduce((t, e) => (e.hp < t.hp ? e : t), pool[0]);
+      const ex = target.hp / target.maxHp < executeThreshold(a);
+      const d = Math.min(target.hp, Math.round(attackPower(a, b) * 2.0 * CRIT_MULT - enDef(a, target) * DEF_FACTOR));
+      val = d + (target.heal || target.strikeBack ? 10 : 0) + (target.boss ? 10 : 0);
+      reason = `背刺必暴击 ${target.name}`;
+      if (ex) { val += 45 + target.hp; rule = 'execute'; reason = `处决线：背刺处决 ${target.name}`; }
+      else if (target.boss) rule = 'boss';
+    } else if (a.cls === 'assassin') {
+      const back = enemies.filter((e) => e.row === 'back');
+      const pool = back.length ? back : enemies;
+      target = pool.reduce((t, e) => (e.hp / e.maxHp < t.hp / t.maxHp ? e : t), pool[0]);
+      const low = target.hp / target.maxHp < 0.4;
+      const ex = target.hp / target.maxHp < executeThreshold(a);
+      const d = Math.min(target.hp, Math.round(attackPower(a, b) * (low ? 2.4 * CRIT_MULT : 1.5) - enDef(a, target) * DEF_FACTOR));
+      val = d + (back.length ? 5 : 0) + (low ? 6 : 0) + (target.boss ? 10 : 0);
+      reason = `影袭切入后排 ${target.name}`;
+      if (ex) { val += 45 + target.hp; rule = 'execute'; reason = `处决线：影袭处决 ${target.name}`; }
+      else if (target.boss) rule = 'boss';
+    } else if (a.cls === 'bard') {
+      const buffed = allies.some((x) => (x.atkUp || 0) > 0);
+      const lowCount = allies.filter((x) => x.hp / x.maxHp < 0.75).length;
+      val = (buffed ? 4 : 18 + allies.length * 3 + lowCount * 5) - (b.round >= 8 ? 8 : 0);
+      rule = 'value'; reason = buffed ? '战歌已生效，留存冷却' : '战歌全队攻 +25% 速 +4';
+    } else if (a.cls === 'alchemist') {
+      const mul = 1 + ((a.eff && a.eff.skillPower) || 0);
+      let sum = 0; let exN = 0; let bossHit = false;
+      for (const e of enemies) {
+        const ex = e.hp / e.maxHp < executeThreshold(a);
+        if (ex) exN++;
+        if (e.boss) bossHit = true;
+        sum += Math.min(e.hp, dmgOf(a, e, 0.85 * mul)) + (ex ? 35 : 0);
+        if (e.defDown <= 0) sum += 5;
+      }
+      if (mostHurt) sum += Math.min(mostHurt.maxHp - mostHurt.hp, Math.round(a.atk * 0.8)) * 0.8;
+      val = sum;
+      reason = `腐蚀药剂破防 ${enemies.length} 名敌人并副治疗`;
+      if (exN > 0) { rule = 'execute'; reason = `腐蚀药剂可处决 ${exN} 名残血敌人`; }
+      else if (enemies.length >= 2) rule = 'aoe';
+      else if (bossHit) rule = 'boss';
+    }
+    if (best == null || val > best.val) best = { val, uid: a.uid, rule, reason, target };
+  }
+  // 5) 留存冷却：技能价值不足则普通迎击
+  if (best && best.val >= 14) return { choice: { type: 'skill', uid: best.uid }, rule: best.rule, reason: best.reason };
+  return { choice: 'basic', rule: 'value', reason: '技能收益不足或冷却中：普通迎击，把技能留给下一回合' };
+}
+function autoBattleChoice(g, state = {}) {
+  return autoBattlePlan(g, state).choice;
+}
+// 估算本回合敌人将造成的总伤害（自动战斗用，只读）
+function estimateIncoming(b) {
+  const allies = b.allies.filter((a) => a.alive);
+  if (!allies.length) return 0;
+  let inc = 0;
+  for (const e of b.enemies) {
+    if (!e.alive) continue;
+    const atkNow = e.atk * (e.enraged ? ENRAGE.atkMul : 1) * (e.trap && b.round === 1 ? 1.25 : 1);
+    const frenzied = !!e.enraged || e.phase === 'enraged' || (e.boss && e.hp / e.maxHp <= ENRAGE.hpRatio);
+    if (e.boss && e.aoe && b.round % 2 === 0) {
+      for (const a of allies) inc += Math.max(1, Math.round(atkNow * BOSS_AOE_MULT - a.def * DEF_FACTOR));
+    } else if (e.boss && e.aoe && frenzied && b.round % 2 === 1) {
+      const t = lowestRatio(allies);
+      if (t) for (let i = 0; i < ENRAGE.comboHits; i++) inc += Math.max(1, Math.round(atkNow * ENRAGE.comboMult - t.def * DEF_FACTOR));
+    } else if (e.heal && b.round % 2 === 1) {
+      continue;
+    } else {
+      let pool = allies.filter((a) => a.row === 'front');
+      if (!pool.length) pool = allies;
+      if (e.guard) pool = allies.filter((a) => a.row === 'front').length ? allies.filter((a) => a.row === 'front') : allies;
+      else if (e.hunter) { const weak = lowestRatio(allies); pool = weak ? [weak] : allies; }
+      else if (e.strikeBack) { const back = allies.filter((a) => a.row === 'back'); if (back.length) pool = back; }
+      const avgDef = pool.reduce((s, a) => s + a.def, 0) / pool.length;
+      inc += Math.max(1, Math.round(atkNow - avgDef * DEF_FACTOR));
+    }
+  }
+  return inc;
+}
+function setAutoBattle(g, on) {
+  if (!g || !g.meta) return fail('没有存档');
+  g.meta.autoBattle = !!on;
+  return ok({ autoBattle: g.meta.autoBattle });
+}
+function autoBattleEnabled(g) { return !!(g && g.meta && g.meta.autoBattle); }
 
 // 战斗状态与飘字图例（1.2.1：血条状态图标 + 分色飘字 + 详情卡）
 const STATUS_INFO = {
@@ -1364,6 +1653,7 @@ const DAMAGE_LEGEND = [
   { id: 'reflect', name: '反伤', color: '#e8701f', sample: '反伤 -9' },
   { id: 'shield', name: '护盾吸收', color: '#1f74c8', sample: '盾挡 15' },
   { id: 'heal', name: '治疗', color: '#2f9e5b', sample: '+28' },
+  { id: 'execute', name: '处决', color: '#c9850f', sample: '处决 -40' },
 ];
 const SOURCE_LABELS = { basic: '普攻', skill: '技能', passive: '被动', equip: '装备/反伤', other: '其他' };
 const RISK_COMPARE = [
@@ -1700,7 +1990,7 @@ const FX_TEXT = {
   regen: (v) => `每回合回复 ${Math.round(v * 100)}% 生命`,
   damageReduce: (v) => `受伤 -${Math.round(v * 100)}%`,
   skillPower: (v) => `技能伤害 +${Math.round(v * 100)}%`,
-  execute: (v) => `对残血(<40%)目标伤害 +${Math.round(v * 100)}%`,
+  execute: (v) => `处决：技能命中 <${Math.round((EXECUTE.threshold + v * EXECUTE.perBonus) * 100)}% 生命敌人直接斩杀并回血；对残血伤害 +${Math.round(v * 100)}%`,
   firstStrike: (v) => `先手：首回合伤害 +${Math.round(v * 100)}%`,
   bossDmg: (v) => `对 Boss 伤害 +${Math.round(v * 100)}%`,
   pierce: (v) => `无视目标 ${Math.round(v * 100)}% 防御`,
@@ -1781,15 +2071,15 @@ function activeSets(g, merc) {
 
 const DUNGEONS = [
   { id: 'mine', name: '废弃矿坑', floors: [1, 2, 3], power: 0.99, atkMul: 0.99, hpMul: 0.98, tag: '新手', desc: '哥布林与史莱姆盘踞的旧矿道。', requires: null, lootBonus: 0.1, output: { key: '装备', desc: '出产装备：普通战斗掉装备 +10%，精良/史诗更常见' } },
-  { id: 'crypt', name: '幽暗墓穴', floors: [3, 4, 5, 6], power: 1.27, atkMul: 1.16, hpMul: 0.95, tag: '进阶', desc: '亡者不眠的墓窟，祭司会拖长战斗。', requires: 'mine', badgeBonus: 0.15, output: { key: '徽记', desc: '出产徽记：精英掉徽记几率 +15%，层 Boss 稳定供徽记' } },
-  { id: 'dragon', name: '龙裔地牢', floors: [6, 7, 8, 9, 10], power: 1.05, atkMul: 1.48, hpMul: 0.95, tag: '终局', desc: '龙裔与石像鬼的巢穴，步步致命。', requires: 'crypt', material: 'dragonbone', tierShift: 1, output: { key: '稀有材料', desc: '出产稀有材料：每战掉落「龙晶」，装备品质整体提升一档' } },
+  { id: 'crypt', name: '幽暗墓穴', floors: [3, 4, 5, 6], power: 1.32, atkMul: 1.16, hpMul: 0.95, tag: '进阶', desc: '亡者不眠的墓窟，祭司会拖长战斗。', requires: 'mine', badgeBonus: 0.15, output: { key: '徽记', desc: '出产徽记：精英掉徽记几率 +15%，层 Boss 稳定供徽记' } },
+  { id: 'dragon', name: '龙裔地牢', floors: [6, 7, 8, 9, 10], power: 1.07, atkMul: 1.48, hpMul: 0.95, tag: '终局', desc: '龙裔与石像鬼的巢穴，步步致命。', requires: 'crypt', material: 'dragonbone', tierShift: 1, output: { key: '稀有材料', desc: '出产稀有材料：每战掉落「龙晶」，装备品质整体提升一档' } },
   {
-    id: 'abyss', name: '深渊回廊', floors: [10, 11, 12, 13], power: 0.968, atkMul: 1.0, hpMul: 0.873, tag: '深渊', desc: '虚空吞噬光线的深层回廊，遍布独立魔物与深渊词缀。', requires: 'dragon',
+    id: 'abyss', name: '深渊回廊', floors: [10, 11, 12, 13], power: 1.0, atkMul: 1.0, hpMul: 0.873, tag: '深渊', desc: '虚空吞噬光线的深层回廊，遍布独立魔物与深渊词缀。', requires: 'dragon',
     affix: { id: 'abyss_erosion', name: '深渊侵蚀', desc: '本层敌人攻击 +10%，战斗金币 +25%', atkMul: 1.1, goldMul: 1.25 },
     tierFloor: 2, epicChance: 0.35, output: { key: '传说', desc: '出产传说：装备三选一至少精良，35% 必出史诗' },
   },
   { id: 'endless', name: '无尽回廊', floors: [3, 4, 5, 6, 7, 8, 9], power: 1.03, tag: '无尽', desc: '没有尽头的回廊：层数越深，敌人越强，奖励越丰厚。', requires: 'mine', special: 'endless' },
-  { id: 'daily', name: '每日悬赏', floors: [1, 2, 3, 4], power: 1.05, tag: '每日', desc: '每日固定种子的悬赏地牢，全服同一条路线。', requires: null, special: 'daily' },
+  { id: 'daily', name: '每日悬赏', floors: [1, 2, 3, 4], power: 0.88, tag: '每日', desc: '每日固定种子的悬赏地牢，全服同一条路线。', requires: null, special: 'daily' },
 ];
 const MAIN_DUNGEONS = ['mine', 'crypt', 'dragon', 'abyss'];
 function dungeonById(id) {
@@ -1820,33 +2110,33 @@ const ENEMIES = {
   slime: { name: '史莱姆', look: 'blob', hpMul: 1.35, atkMul: 0.72, defAdd: 3, spd: 6, row: 'front', gold: 4, xp: 1.0, guard: true, goal: '守宝守卫：守着矿洞财宝，只打前排不追远' },
   mimic: { name: '宝箱怪', look: 'mimic', hpMul: 1.0, atkMul: 1.05, defAdd: 1, spd: 13, row: 'front', gold: 12, xp: 1.3, trap: true, goal: '陷阱怪：伪装成宝箱，首回合伏击伤害 +25%' },
   foreman: { name: '矿坑监工', look: 'brute', hpMul: 2.1, atkMul: 1.2, defAdd: 2, spd: 9, row: 'front', gold: 14, xp: 2.0, elite: true, hunter: true, goal: '精英猎手：专挑血量最低的友军与治疗下手' },
-  troll: { name: '矿坑巨魔 · 格罗姆', look: 'troll', hpMul: 3.1, atkMul: 1.05, defAdd: 2, spd: 8, row: 'front', gold: 22, xp: 2.6, boss: true, aoe: true, goal: '层 Boss：偶数回合蓄力横扫，40% 血量狂暴（攻击 +25%）' },
+  troll: { name: '矿坑巨魔 · 格罗姆', look: 'troll', hpMul: 3.1, atkMul: 1.05, defAdd: 2, spd: 8, row: 'front', gold: 22, xp: 2.6, boss: true, aoe: true, goal: '层 Boss：偶数回合蓄力横扫；≤50% 进入半血狂暴阶段（偶数狂暴横扫 / 奇数狂暴连击），≤40% 攻击 +25%；残血可被处决' },
   // 幽暗墓穴
   skull: { name: '骷髅兵', look: 'skull', hpMul: 1.05, atkMul: 1.04, defAdd: 1, spd: 9, row: 'front', gold: 5, xp: 1.0, goal: '前排炮灰：成群结队' },
   ghoul: { name: '食尸鬼', look: 'ghoul', hpMul: 1.3, atkMul: 1.06, defAdd: 2, spd: 10, row: 'front', gold: 6, xp: 1.05, goal: '前排肉盾：血厚耐打' },
   ghost: { name: '怨灵', look: 'ghost', hpMul: 0.8, atkMul: 1.16, defAdd: 0, spd: 13, row: 'back', gold: 6, xp: 1.05, strikeBack: true, goal: '追击者：穿透前排直击后排' },
   acolyte: { name: '墓穴祭司', look: 'cultist', hpMul: 0.88, atkMul: 0.92, defAdd: 1, spd: 9, row: 'back', gold: 6, xp: 1.15, heal: true, goal: '后排治疗：优先给残血敌人回血，需要优先击杀' },
   boneguard: { name: '骸骨卫士', look: 'golem', hpMul: 2.45, atkMul: 1.16, defAdd: 5, spd: 7, row: 'front', gold: 15, xp: 2.1, elite: true, guard: true, goal: '守宝精英：死守阵线，只打前排不追远' },
-  lich: { name: '亡灵领主 · 莫尔甘', look: 'lich', hpMul: 3.15, atkMul: 1.16, defAdd: 3, spd: 10, row: 'back', gold: 26, xp: 2.6, boss: true, aoe: true, goal: '层 Boss：后排施法，偶数回合蓄力横扫，40% 血量狂暴' },
+  lich: { name: '亡灵领主 · 莫尔甘', look: 'lich', hpMul: 3.15, atkMul: 1.16, defAdd: 3, spd: 10, row: 'back', gold: 26, xp: 2.6, boss: true, aoe: true, goal: '层 Boss：后排施法，偶数回合蓄力横扫；≤50% 半血狂暴阶段（偶数狂暴横扫 / 奇数狂暴连击），≤40% 攻击 +25%' },
   // 龙裔地牢
   drake: { name: '幼龙', look: 'drake', hpMul: 1.1, atkMul: 1.02, defAdd: 2, spd: 11, row: 'front', gold: 7, xp: 1.1, goal: '前排龙裔：均衡近战' },
   wyvern: { name: '火翼龙裔', look: 'wing', hpMul: 0.82, atkMul: 1.1, defAdd: 0, spd: 14, row: 'back', gold: 7, xp: 1.1, strikeBack: true, goal: '追击者：高速俯冲后排' },
   drakeguard: { name: '龙裔卫士', look: 'horned', hpMul: 1.25, atkMul: 1.02, defAdd: 3, spd: 9, row: 'front', gold: 7, xp: 1.1, goal: '前排守卫：高防御护住后排' },
   seer: { name: '龙裔祭司', look: 'cultist', hpMul: 0.85, atkMul: 0.95, defAdd: 1, spd: 10, row: 'back', gold: 8, xp: 1.15, heal: true, goal: '后排治疗：持续为龙裔回血' },
   gargoyle: { name: '石像鬼', look: 'gargoyle', hpMul: 2.4, atkMul: 1.15, defAdd: 5, spd: 12, row: 'front', gold: 18, xp: 2.2, elite: true, hunter: true, goal: '精英猎手：专挑低血量与治疗单位' },
-  dragon: { name: '远古龙裔 · 卡兹莫', look: 'dragon', hpMul: 3.3, atkMul: 1.1, defAdd: 3, spd: 11, row: 'front', gold: 32, xp: 2.8, boss: true, aoe: true, goal: '层 Boss：前排龙息横扫蓄力，40% 血量狂暴' },
+  dragon: { name: '远古龙裔 · 卡兹莫', look: 'dragon', hpMul: 3.3, atkMul: 1.1, defAdd: 3, spd: 11, row: 'front', gold: 32, xp: 2.8, boss: true, aoe: true, goal: '层 Boss：前排龙息横扫蓄力；≤50% 半血狂暴阶段（偶数狂暴横扫 / 奇数狂暴连击），≤40% 攻击 +25%' },
   // 深层 Boss（第 2 层起登场，无尽回廊轮换）
-  troll_king: { name: '巨魔王 · 格鲁克', look: 'troll', hpMul: 3.35, atkMul: 1.09, defAdd: 3, spd: 9, row: 'front', gold: 28, xp: 2.8, boss: true, aoe: true, goal: '深层 Boss：带小怪压阵，横扫 + 40% 狂暴' },
-  bone_emperor: { name: '骸骨皇帝 · 阿撒兹', look: 'lich', hpMul: 3.4, atkMul: 1.14, defAdd: 4, spd: 11, row: 'back', gold: 32, xp: 2.9, boss: true, aoe: true, goal: '深层 Boss：后排统御，横扫 + 40% 狂暴' },
-  flame_dragon: { name: '烈焰龙后 · 摩尔冈', look: 'dragon', hpMul: 3.45, atkMul: 1.1, defAdd: 4, spd: 12, row: 'front', gold: 36, xp: 3.0, boss: true, aoe: true, goal: '深层 Boss：高攻横扫，40% 狂暴后更危险' },
+  troll_king: { name: '巨魔王 · 格鲁克', look: 'troll', hpMul: 3.35, atkMul: 1.09, defAdd: 3, spd: 9, row: 'front', gold: 28, xp: 2.8, boss: true, aoe: true, goal: '深层 Boss：带小怪压阵，横扫；≤50% 半血狂暴阶段（偶数狂暴横扫 / 奇数狂暴连击），≤40% 攻击 +25%' },
+  bone_emperor: { name: '骸骨皇帝 · 阿撒兹', look: 'lich', hpMul: 3.4, atkMul: 1.14, defAdd: 4, spd: 11, row: 'back', gold: 32, xp: 2.9, boss: true, aoe: true, goal: '深层 Boss：后排统御，横扫；≤50% 半血狂暴阶段（偶数狂暴横扫 / 奇数狂暴连击），≤40% 攻击 +25%' },
+  flame_dragon: { name: '烈焰龙后 · 摩尔冈', look: 'dragon', hpMul: 3.45, atkMul: 1.1, defAdd: 4, spd: 12, row: 'front', gold: 36, xp: 3.0, boss: true, aoe: true, goal: '深层 Boss：高攻横扫；≤50% 半血狂暴阶段（偶数狂暴横扫 / 奇数狂暴连击），≤40% 攻击 +25% 后更危险' },
   // 深渊回廊（1.2.0 新地牢独立魔物池，全部独立外形）
   abyss_knight: { name: '深渊骑士', look: 'voidknight', hpMul: 1.28, atkMul: 1.06, defAdd: 4, spd: 10, row: 'front', gold: 9, xp: 1.2, goal: '前排重甲：护住深渊后排' },
   abyss_hound: { name: '深渊猎犬', look: 'hound', hpMul: 0.85, atkMul: 1.12, defAdd: 0, spd: 15, row: 'back', gold: 9, xp: 1.15, strikeBack: true, goal: '追击者：高速撕咬后排' },
   void_priest: { name: '虚空祭司', look: 'voidpriest', hpMul: 0.9, atkMul: 0.95, defAdd: 1, spd: 10, row: 'back', gold: 9, xp: 1.2, heal: true, goal: '后排治疗：虚空回血核心' },
   void_stalker: { name: '虚空行者', look: 'stalker', hpMul: 1.05, atkMul: 1.08, defAdd: 2, spd: 12, row: 'front', gold: 9, xp: 1.15, goal: '前排突袭：均衡输出' },
   void_titan: { name: '虚空泰坦', look: 'titan', hpMul: 2.55, atkMul: 1.2, defAdd: 6, spd: 8, row: 'front', gold: 24, xp: 2.4, elite: true, guard: true, goal: '守宝精英：高防高血，只打前排不追远' },
-  abyss_lord: { name: '深渊之主 · 扎尔戈', look: 'abysslord', hpMul: 3.5, atkMul: 1.12, defAdd: 4, spd: 12, row: 'front', gold: 40, xp: 3.1, boss: true, aoe: true, goal: '深渊 Boss：横扫蓄力 + 40% 血量狂暴' },
-  void_devourer: { name: '深渊吞噬者 · 涅赫', look: 'devourer', hpMul: 3.6, atkMul: 1.18, defAdd: 5, spd: 13, row: 'back', gold: 46, xp: 3.2, boss: true, aoe: true, goal: '深渊深层 Boss：多眼巨口，横扫 + 40% 血量狂暴' },
+  abyss_lord: { name: '深渊之主 · 扎尔戈', look: 'abysslord', hpMul: 3.5, atkMul: 1.12, defAdd: 4, spd: 12, row: 'front', gold: 40, xp: 3.1, boss: true, aoe: true, goal: '深渊 Boss：横扫蓄力；≤50% 半血狂暴阶段（偶数狂暴横扫 / 奇数狂暴连击），≤40% 攻击 +25%' },
+  void_devourer: { name: '深渊吞噬者 · 涅赫', look: 'devourer', hpMul: 3.6, atkMul: 1.18, defAdd: 5, spd: 13, row: 'back', gold: 46, xp: 3.2, boss: true, aoe: true, goal: '深渊深层 Boss：多眼巨口，横扫；≤50% 半血狂暴阶段（偶数狂暴横扫 / 奇数狂暴连击），≤40% 攻击 +25%' },
 };
 
 const DUNGEON_POOLS = {
@@ -2587,7 +2877,7 @@ const BOONS = [
   { id: 'bulwark', name: '坚壁祝福', icon: 'boon_bulwark', color: '#1f74c8', desc: '本局全队防御 +25%、受伤 -6%', cost: '无负面效果；只在本局生效，撤退后消失', fx: { def: 0.25, damageReduce: 0.06 } },
   { id: 'bloodpact', name: '血契祝福', icon: 'boon_bloodpact', color: '#c0392b', desc: '本局全队吸血 +10%、治疗量 +15%', cost: '无负面效果；只在本局生效，撤退后消失', fx: { lifesteal: 0.1, healBonus: 0.15 } },
   { id: 'gale', name: '疾风祝福', icon: 'boon_gale', color: '#1b9aaa', desc: '本局全队速度 +4、首回合伤害 +20%', cost: '无负面效果；只在本局生效，撤退后消失', fx: { spd: 4, firstStrike: 0.2 } },
-  { id: 'hunter', name: '猎首祝福', icon: 'boon_hunter', color: '#c9850f', desc: '本局对 Boss 伤害 +25%、对残血目标 +15%', cost: '无负面效果；只对本局 Boss / 残血目标生效', fx: { bossDmg: 0.25, execute: 0.15 } },
+  { id: 'hunter', name: '猎首祝福', icon: 'boon_hunter', color: '#c9850f', desc: '本局对 Boss 伤害 +25%；处决线 +1.5%（18%→19.5%）、处决回血提高；对残血目标伤害 +15%', cost: '无负面效果；只对本局 Boss / 残血处决目标生效', fx: { bossDmg: 0.25, execute: 0.15 } },
   { id: 'thorn', name: '荆棘祝福', icon: 'boon_thorn', color: '#2f9e5b', desc: '本局全队反伤 +20%、受伤 -5%', cost: '无负面效果；只在本局生效，撤退后消失', fx: { thorns: 0.2, damageReduce: 0.05 } },
   { id: 'arcane', name: '秘能祝福', icon: 'boon_arcane', color: '#8657c9', desc: '本局技能伤害 +25%', cost: '无负面效果；只在本局生效，撤退后消失', fx: { skillPower: 0.25 } },
   { id: 'greed', name: '战利祝福', icon: 'boon_greed', color: '#d39a12', desc: '本局战斗金币 +20%，并立即获得 20+8×深度 金币', cost: '无负面效果；立即金币 20+8×深度 与本局战斗金币 +20%', fx: { goldBonus: 0.2 }, instantGold: true },
@@ -2708,7 +2998,8 @@ function beginRun(g, d, extra) {
     floorPlan: null, doors: null, atLayerExit: false, allies: [], gold: 0, badges: 0, loot: [],
     atkBuff: 0, history: [], room: null, battle: null, reward: null, seenEvents: [],
     endless, bossKills: 0, daily: null, boons: [], boonOffer: null, boonChosen: null,
-    risk: null, riskPending: true, riskLog: [], totalStats: { allies: {}, enemies: {} }, lastBattle: null, ...(extra || {}),
+    risk: null, riskPending: true, riskLog: [], totalStats: { allies: {}, enemies: {} }, lastBattle: null,
+    totalExecutes: 0, bestStreak: 0, autoStats: { turns: 0, skill: 0, basic: 0, defend: 0, rules: {} }, ...(extra || {}),
   };
   g.run.allies = squad.map((m, i) => createAlly(g, m, i < FRONT_SLOTS));
   newLayer(g);
@@ -2888,7 +3179,8 @@ function makeBattle(g, kind, depth) {
     a.gambleAtk = hasTrait(findMerc(g, a.uid), 'gambler') ? (nextRand(g) < 0.5 ? 0.1 : -0.1) : 0;
   }
   const stats = makeBattleStats(run.allies, enemies);
-  return { kind, depth, round: 1, allies: run.allies, enemies, tauntUid: null, events: [], stats };
+  // 1.3.0：连杀（连续有击杀的回合，空一回合重置）/ 本场处决次数 / Boss 狂暴阶段
+  return { kind, depth, round: 1, allies: run.allies, enemies, tauntUid: null, events: [], stats, streak: 0, roundKills: 0, bestStreak: 0, executes: 0 };
 }
 // 战斗统计结构：每名佣兵 / 敌人 造成、承受、治疗、护盾吸收 与伤害来源（普攻/技能/被动/装备）
 function emptyUnitStats(uid, side, label) {
@@ -3060,8 +3352,10 @@ function pickAllyForEnemy(g, b, enemy) {
   return pool[randInt(g, 0, pool.length - 1)];
 }
 
-function attackPower(ally) {
+function attackPower(ally, b) {
   let atk = ally.atk * (1 + (ally.atkUp || 0));
+  // 1.3.0 连杀：连续有击杀的回合叠层，小幅提升全队伤害（断一回合重置）
+  if (b && (b.streak || 0) > 0) atk *= 1 + Math.min(EXECUTE.streakMax, b.streak) * EXECUTE.streakDmg;
   if (ally.cls === 'berserker') {
     const lost = Math.max(0, 1 - ally.hp / ally.maxHp);
     const stacks = Math.min(9, Math.floor(lost * 10 + 1e-9));
@@ -3077,12 +3371,84 @@ function unitSpeed(u) {
   return u.spd + (u.spdUp || 0);
 }
 
-// 我方对敌方的一次伤害结算（统一处理暴击 / 先手 / 对 Boss 增伤 / 残血处决）
+// 敌方死亡登记：累计本回合击杀 / 连杀层数（只在首次出现击杀时 +1 层，空一回合在 endOfRound 重置）
+function registerKill(g, ev, unit) {
+  if (!unit || unit.side !== 'enemy') return;
+  const b = g && g.run && g.run.battle;
+  if (!b) return;
+  const run = g.run;
+  b.roundKills = (b.roundKills || 0) + 1;
+  if (b.roundKills === 1 && (b.streak || 0) < EXECUTE.streakMax) {
+    b.streak = (b.streak || 0) + 1;
+    b.bestStreak = Math.max(b.bestStreak || 0, b.streak);
+    run.bestStreak = Math.max(run.bestStreak || 0, b.streak);
+    ev.push({ t: 'streak', side: 'ally', streak: b.streak, best: b.bestStreak, dmgBonus: streakBonusOf(b.streak).dmg, goldBonus: streakBonusOf(b.bestStreak).gold });
+  }
+}
+
+// 处决：主动技命中残血敌人（低于处决线且普通伤害不足以击杀）→ 直接斩杀，行动者回复少量生命，叠加连杀
+function executeEnemy(g, ev, b, ally, target, opts) {
+  const prevHp = Math.max(0, target.hp);
+  const dmg = Math.max(1, Math.round(prevHp + (target.shield || 0)));
+  target.shield = 0;
+  target.hp = 0;
+  const wasAlive = target.alive;
+  if (target.alive) target.alive = false;
+  ev.push({
+    t: 'hit', srcSide: ally ? ally.side : null, srcUid: ally ? ally.uid : null, dstSide: target.side, dstUid: target.uid,
+    dmg, absorbed: 0, hp: 0, crit: false, killed: true, skill: opts.skill || null, kind: 'execute', source: 'skill', execute: true,
+  });
+  const bStat = g && g.run && g.run.battle ? ensureBattleStats(g.run.battle) : null;
+  if (bStat) {
+    const ds = bStat.enemies[target.uid];
+    if (ds) ds.taken += dmg;
+    if (ally) {
+      const ss = bStat.allies[ally.uid];
+      if (ss) { ss.dealt += dmg; ss.sources.skill = (ss.sources.skill || 0) + dmg; }
+    }
+  }
+  if (wasAlive) ev.push({ t: 'die', side: target.side, uid: target.uid });
+  registerKill(g, ev, target);
+  b.executes = (b.executes || 0) + 1;
+  if (g.run) g.run.totalExecutes = (g.run.totalExecutes || 0) + 1;
+  const heal = executeHealAmount(ally);
+  ev.push({
+    t: 'execute', side: ally ? ally.side : 'ally', uid: ally ? ally.uid : null, targetUid: target.uid, targetName: target.name || '敌人',
+    dmg, skill: opts.skill || null, streak: b.streak || 0, heal, kind: 'execute',
+  });
+  if (ally && ally.alive && heal > 0) healUnit(g, ev, ally, heal, ally, { raw: true });
+  return dmg;
+}
+
+// 我方对敌方的一次伤害结算（统一处理暴击 / 先手 / 对 Boss 增伤 / 技能处决）
 function allyStrike(g, ev, b, ally, target, mult, opts = {}) {
   const eff = ally.eff || {};
-  let crit = !!opts.crit;
-  if (!crit && !opts.noCrit && (eff.crit || 0) > 0) crit = nextRand(g) < eff.crit;
-  let raw = attackPower(ally) * mult * (crit ? CRIT_MULT : 1);
+  // 1.3.0 处决：仅主动技可触发；若普通伤害已足够击杀则走普通击杀（不改变原伤害数值）
+  if (opts.skill && !opts.noExecute && target && target.alive) {
+    const th = executeThreshold(ally);
+    if (target.hp / target.maxHp < th) {
+      let crit0 = !!opts.crit;
+      if (!crit0 && !opts.noCrit && (eff.crit || 0) > 0) crit0 = nextRand(g) < eff.crit;
+      let raw0 = attackPower(ally, b) * mult * (crit0 ? CRIT_MULT : 1);
+      if (b && b.round === 1 && (eff.firstStrike || 0) > 0) raw0 *= 1 + eff.firstStrike;
+      if (target.boss && (eff.bossDmg || 0) > 0) raw0 *= 1 + eff.bossDmg;
+      if (opts.exec !== false && (eff.execute || 0) > 0 && target.hp / target.maxHp < 0.4) raw0 *= 1 + eff.execute;
+      let est = Math.max(1, Math.round(raw0 - enemyDefFor(ally, target) * DEF_FACTOR));
+      if (target.defending) est = Math.max(1, Math.round(est * (1 - DEFEND_REDUCE)));
+      const dr = (target.eff && target.eff.damageReduce) || 0;
+      if (dr > 0) est = Math.max(1, Math.round(est * (1 - dr)));
+      if (est < target.hp + (target.shield || 0)) return executeEnemy(g, ev, b, ally, target, opts);
+      // 普通伤害足够击杀时继续走普通结算（保留原始暴击/伤害数字）
+      return allyStrikeNormal(g, ev, b, ally, target, mult, opts, crit0);
+    }
+  }
+  return allyStrikeNormal(g, ev, b, ally, target, mult, opts, null);
+}
+function allyStrikeNormal(g, ev, b, ally, target, mult, opts, critFixed) {
+  const eff = ally.eff || {};
+  let crit = critFixed != null ? critFixed : !!opts.crit;
+  if (critFixed == null && !crit && !opts.noCrit && (eff.crit || 0) > 0) crit = nextRand(g) < eff.crit;
+  let raw = attackPower(ally, b) * mult * (crit ? CRIT_MULT : 1);
   if (b && b.round === 1 && (eff.firstStrike || 0) > 0) raw *= 1 + eff.firstStrike;
   if (target.boss && (eff.bossDmg || 0) > 0) raw *= 1 + eff.bossDmg;
   if (opts.exec !== false && (eff.execute || 0) > 0 && target.hp / target.maxHp < 0.4) raw *= 1 + eff.execute;
@@ -3137,7 +3503,10 @@ function hitUnit(g, ev, src, dst, dmg, opts = {}) {
       }
     }
   }
-  if (killed) ev.push({ t: 'die', side: dst.side, uid: dst.uid });
+  if (killed) {
+    ev.push({ t: 'die', side: dst.side, uid: dst.uid });
+    if (dst.side === 'enemy') registerKill(g, ev, dst);
+  }
   // 荆棘反伤（按实际造成的伤害反弹）
   const th = (dst.eff && dst.eff.thorns) || 0;
   if (src && th > 0 && real > 0 && src.alive && !opts.noThorns) {
@@ -3155,6 +3524,7 @@ function hitUnit(g, ev, src, dst, dmg, opts = {}) {
     if (src.hp <= 0 && src.alive) {
       src.alive = false;
       ev.push({ t: 'die', side: src.side, uid: src.uid });
+      if (src.side === 'enemy') registerKill(g, ev, src);
     }
   }
   // 吸血（仅我方，按造成的总伤害）
@@ -3307,13 +3677,21 @@ function execAllyAction(g, b, ev, ally, kind) {
 }
 
 function execEnemyAction(g, b, ev, enemy, kind) {
-  // Boss 阶段目标：生命 ≤40% 时狂暴（攻击 +25%，并提示玩家集火/防御）
-  if (enemy.boss && !enemy.enraged && enemy.hp / enemy.maxHp <= 0.4) {
+  // 1.3.0 Boss 阶段：
+  // 	a) 生命 ≤50% → 进入「狂暴阶段」（横幅 + 攻击模式变化：偶数回合狂暴横扫 / 奇数回合狂暴连击）
+  // 	b) 生命 ≤40% → 狂暴加深：攻击 +25%（沿用原 1.2.0 数值）
+  const hpRatioNow = enemy.hp / enemy.maxHp;
+  if (enemy.boss && !enemy.phase && hpRatioNow <= ENRAGE.hpRatio) {
+    enemy.phase = 'enraged';
+    ev.push({ t: 'enrage', side: 'enemy', uid: enemy.uid, name: enemy.name, stage: 1, hpRatio: ENRAGE.hpRatio, text: `${enemy.name} 进入狂暴阶段（半血）！攻击模式变化：狂暴横扫 / 狂暴连击` });
+    if (hpRatioNow <= ENRAGE.rageRatio) enemy.enraged = true;
+  } else if (enemy.boss && enemy.phase && !enemy.enraged && hpRatioNow <= ENRAGE.rageRatio) {
     enemy.enraged = true;
-    ev.push({ t: 'enrage', side: 'enemy', uid: enemy.uid, name: enemy.name });
+    ev.push({ t: 'rage', side: 'enemy', uid: enemy.uid, name: enemy.name, stage: 2, text: `${enemy.name} 狂暴加深：攻击 +25%` });
   }
   const enraged = !!enemy.enraged;
-  const atkNow = enemy.atk * (enraged ? 1.25 : 1);
+  const frenzied = enraged || enemy.phase === 'enraged';
+  const atkNow = enemy.atk * (enraged ? ENRAGE.atkMul : 1);
   const ambush = enemy.trap && b.round === 1 ? 1.25 : 1; // 陷阱怪：首回合伏击
   if (kind === 'heal') {
     const t = lowestRatio(b.enemies);
@@ -3325,10 +3703,26 @@ function execEnemyAction(g, b, ev, enemy, kind) {
     kind = 'auto';
   }
   if (kind === 'aoe') {
-    ev.push({ t: 'cast', side: 'enemy', uid: enemy.uid, skill: '横扫' });
+    // 狂暴阶段：横扫升级为「狂暴横扫」（仍为全体 75% 伤害，保持可读的偶数回合预警）
+    const aoeName = frenzied ? '狂暴横扫' : '横扫';
+    ev.push({ t: 'cast', side: 'enemy', uid: enemy.uid, skill: aoeName });
     for (const a of b.allies.filter((x) => x.alive)) {
       const dmg = Math.max(1, Math.round(atkNow * BOSS_AOE_MULT - a.def * DEF_FACTOR));
       hitUnit(g, ev, enemy, a, dmg, { skill: 'aoe' });
+    }
+    return;
+  }
+  // 狂暴阶段：奇数回合由普通攻击改为「狂暴连击」（对生命比例最低友军连续 2 次攻击）
+  if (kind === 'auto' && enemy.boss && enemy.aoe && frenzied && b.round % 2 === 1) {
+    ev.push({ t: 'cast', side: 'enemy', uid: enemy.uid, skill: '狂暴连击' });
+    for (let i = 0; i < ENRAGE.comboHits; i++) {
+      const pool = b.allies.filter((x) => x.alive);
+      if (!pool.length) break;
+      const t = lowestRatio(pool);
+      if (!t) break;
+      const dmg = Math.max(1, Math.round(atkNow * ENRAGE.comboMult - t.def * DEF_FACTOR));
+      ev.push({ t: 'act', side: 'enemy', uid: enemy.uid, kind: 'frenzy', targetUid: t.uid });
+      hitUnit(g, ev, enemy, t, dmg, { skill: '狂暴连击' });
     }
     return;
   }
@@ -3371,6 +3765,13 @@ function endOfRound(g, b) {
     }
   }
   for (const e of b.enemies) if (e.defDown > 0) e.defDown -= 1;
+  // 1.3.0 连杀：本回合没有任何击杀 → 连杀中断重置（空一回合重置）
+  if ((b.roundKills || 0) === 0 && (b.streak || 0) > 0) {
+    const prev = b.streak;
+    b.streak = 0;
+    ev.push({ t: 'streak', side: 'ally', streak: 0, reset: true, prev });
+  }
+  b.roundKills = 0;
   b.tauntUid = null;
   b.round += 1;
 }
@@ -3480,7 +3881,12 @@ function captureBattleStats(g) {
   run.totalStats = run.totalStats && run.totalStats.allies ? run.totalStats : { allies: {}, enemies: {} };
   mergeStatsInto(run.totalStats, stats);
   const list = Object.values(stats.allies).map((x) => ({ ...x, mainSource: mainSourceOf(x) }));
-  run.lastBattle = { kind: b.kind, depth: b.depth, round: b.round, stats: list };
+  // 1.3.0：本场处决次数 / 最高连杀 / 连杀金币加成写入战斗记录
+  run.lastBattle = {
+    kind: b.kind, depth: b.depth, round: b.round, stats: list,
+    executes: b.executes || 0, bestStreak: b.bestStreak || 0, streakGold: streakBonusOf(b.bestStreak || 0).gold,
+    bossEnraged: !!(b.enemies || []).some((e) => e.enraged),
+  };
   b._statsMerged = true;
 }
 function onBattleWin(g) {
@@ -3514,6 +3920,10 @@ function onBattleWin(g) {
   const bfx = boonFx(run);
   if (bfx.goldBonus) gold = Math.round(gold * (1 + bfx.goldBonus));
   gold = Math.round(gold * rosterGoldMult(g));
+  // 1.3.0 连杀：本场最高连杀小幅提高战斗金币（每层 +2%，最多 +10%）
+  const goldBeforeStreak = gold;
+  const streakGoldBonus = streakBonusOf(b.bestStreak || 0).gold;
+  if (streakGoldBonus > 0) gold = Math.round(gold * (1 + streakGoldBonus));
   run.gold += gold;
 
   let badges = 0;
@@ -3543,7 +3953,8 @@ function onBattleWin(g) {
 
   run.reward = {
     kind, title: kind === 'boss' ? '击败层 Boss' : kind === 'elite' ? '击败精英' : '战斗胜利',
-    gold, xp, badges, levelUps: ups, itemChoices, picked: -1,
+    gold, goldBeforeStreak, xp, badges, levelUps: ups, itemChoices, picked: -1,
+    executes: b.executes || 0, bestStreak: b.bestStreak || 0, streakGoldBonus,
   };
   b.events = b.events; // 保留最后一回合事件供动画
   g.screen = 'reward';
@@ -4459,6 +4870,15 @@ function restoreGame(raw) {
   for (const m of MILESTONES) meta.milestones[m.id] = !!meta.milestones[m.id];
   meta.stats = meta.stats || {};
   for (const k of ['runs', 'clears', 'bestGold', 'bestDepth', 'flawlessClears', 'goldEarned']) if (typeof meta.stats[k] !== 'number') meta.stats[k] = 0;
+  // 1.3.0：自动战斗开关（默认关）/ 扫荡记录（旧存档自动补齐并清洗）
+  meta.autoBattle = !!meta.autoBattle;
+  const swRaw = meta.sweeps && typeof meta.sweeps === 'object' ? meta.sweeps : null;
+  const swUsed = {};
+  for (const id of MAIN_DUNGEONS) {
+    const v = swRaw && swRaw.used && Number.isFinite(Number(swRaw.used[id])) ? Math.floor(Number(swRaw.used[id])) : 0;
+    swUsed[id] = Math.max(0, Math.min(SWEEP_LIMIT, v));
+  }
+  meta.sweeps = { date: swRaw && typeof swRaw.date === 'string' ? swRaw.date : null, used: swUsed };
   meta.materials = meta.materials && typeof meta.materials === 'object' ? meta.materials : {};
   if (typeof meta.materials.dragonbone !== 'number') meta.materials.dragonbone = 0;
   for (const m of meta.mercs) {
@@ -4500,7 +4920,19 @@ function restoreGame(raw) {
       if (!run.totalStats || typeof run.totalStats !== 'object' || !run.totalStats.allies) run.totalStats = { allies: {}, enemies: {} };
       if (!run.totalStats.enemies) run.totalStats.enemies = {};
       if (run.lastBattle === undefined) run.lastBattle = null;
-      if (run.battle) ensureBattleStats(run.battle);
+      // 1.3.0 处决 / 连杀 / 自动战斗统计兼容（旧档补齐）
+      run.totalExecutes = typeof run.totalExecutes === 'number' && run.totalExecutes >= 0 ? Math.floor(run.totalExecutes) : 0;
+      run.bestStreak = typeof run.bestStreak === 'number' && run.bestStreak >= 0 ? Math.min(EXECUTE.streakMax, Math.floor(run.bestStreak)) : 0;
+      if (!run.autoStats || typeof run.autoStats !== 'object') run.autoStats = { turns: 0, skill: 0, basic: 0, defend: 0, rules: {} };
+      for (const k of ['turns', 'skill', 'basic', 'defend']) run.autoStats[k] = typeof run.autoStats[k] === 'number' && run.autoStats[k] >= 0 ? Math.floor(run.autoStats[k]) : 0;
+      run.autoStats.rules = run.autoStats.rules && typeof run.autoStats.rules === 'object' ? run.autoStats.rules : {};
+      if (run.battle) {
+        ensureBattleStats(run.battle);
+        if (typeof run.battle.streak !== 'number') run.battle.streak = 0;
+        if (typeof run.battle.roundKills !== 'number') run.battle.roundKills = 0;
+        if (typeof run.battle.bestStreak !== 'number') run.battle.bestStreak = 0;
+        if (typeof run.battle.executes !== 'number') run.battle.executes = 0;
+      }
       for (const a of run.allies) {
         a.atkUp = typeof a.atkUp === 'number' ? a.atkUp : 0;
         a.spdUp = typeof a.spdUp === 'number' ? a.spdUp : 0;
@@ -4514,6 +4946,7 @@ function restoreGame(raw) {
           e.eff = { ...emptyFx(), ...(e.eff || {}) };
           if (typeof e.defDown !== 'number') e.defDown = 0;
           if (typeof e.shield !== 'number') e.shield = 0;
+          e.enraged = !!e.enraged;
         }
       }
       if (g.screen === 'battle' && !run.battle) g.screen = 'dungeon';
@@ -4551,6 +4984,9 @@ function emptyMeta() {
     daily: null, endlessBest: 0, tutorial: 0, introSeen: false,
     counters: { dailyClears: 0, dangerousDoors: 0, bestBoons: 0 }, campShop: null,
     rep: 0, skins: [], milestones, materials: { dragonbone: 0 },
+    // 1.3.0：自动战斗开关（默认关）与已通关地牢每日扫荡计数
+    autoBattle: false,
+    sweeps: { date: null, used: { mine: 0, crypt: 0, dragon: 0, abyss: 0 } },
   };
 }
 
@@ -4890,6 +5326,247 @@ function nextStepInfo(g) {
 }
 
 // ============================================================
+// 1.3.0 连续自动战斗（加速刷图）与已通关地牢扫荡
+// ============================================================
+
+function autoItemScore(it) {
+  const d = itemDef(it);
+  let s = (d.tier || 1) * 100;
+  for (const k of Object.keys(d.pct || {})) s += d.pct[k] * 100;
+  if (d.flatDef) s += d.flatDef * 8;
+  if (d.spd) s += d.spd * 2.5;
+  for (const k of Object.keys(d.fx || {})) {
+    const w = { lifesteal: 40, crit: 32, healBonus: 24, thorns: 20, skillPower: 26, execute: 28, regen: 22, damageReduce: 30, firstStrike: 34, bossDmg: 30, pierce: 28 }[k] || 15;
+    s += d.fx[k] * w;
+  }
+  return s;
+}
+function autoRewardIndex(g) {
+  const rw = g && g.run && g.run.reward;
+  if (!rw || !rw.itemChoices || !rw.itemChoices.length) return -1;
+  let bi = 0; let bs = -1;
+  rw.itemChoices.forEach((ch, i) => { const s = autoItemScore(ch); if (s > bs) { bs = s; bi = i; } });
+  return bi;
+}
+function autoAvgHp(g) {
+  const alive = g.run.allies.filter((a) => a.alive);
+  return alive.length ? alive.reduce((s, a) => s + a.hp / a.maxHp, 0) / alive.length : 0;
+}
+function autoEventOption(g, ev) {
+  if (!ev || !ev.options) return 0;
+  const avg = autoAvgHp(g);
+  const has = (cls) => g.run.allies.some((a) => a.alive && a.cls === cls);
+  const valid = (i) => ev.options[i] && (!ev.options[i].can || ev.options[i].can(g));
+  let pick = ev.options.length - 1;
+  switch (ev.id) {
+    case 'cursed_chest': pick = has('cleric') ? 1 : avg > 0.78 ? 0 : 2; break;
+    case 'lost_merc': pick = 0; break;
+    case 'trap_corridor': pick = has('rogue') ? 0 : avg > 0.62 ? 1 : 2; break;
+    case 'wounded_adventurer': pick = g.meta.gold >= 48 ? 0 : avg < 0.72 ? 1 : 2; break;
+    case 'black_market': pick = g.meta.gold >= 48 ? 0 : 2; break;
+    case 'spring': pick = avg < 0.72 ? 0 : 1; break;
+    case 'gambler': pick = 2; break;
+    case 'dragon_stele': pick = 0; break;
+    case 'forgotten_vault': pick = has('rogue') ? 0 : avg > 0.72 ? 1 : 0; break;
+    case 'old_altar': pick = avg < 0.66 && g.meta.gold >= 20 ? 0 : g.meta.gold >= 64 ? 1 : 2; break;
+    case 'merchant_cart': pick = g.meta.gold >= 70 ? 1 : avg < 0.62 && g.meta.gold >= 40 ? 0 : 2; break;
+    case 'arena': pick = avg >= 0.82 ? 0 : g.meta.gold >= 95 ? 1 : 2; break;
+    case 'wandering_bard': pick = avg < 0.78 ? 0 : g.meta.gold >= 55 ? 1 : 2; break;
+    case 'mimic_chest': pick = has('rogue') || has('assassin') ? 0 : avg > 0.7 ? 1 : 2; break;
+    case 'poison_mist': pick = has('alchemist') ? 0 : avg > 0.68 ? 1 : 2; break;
+    case 'echoing_song': pick = has('bard') ? 0 : 1; break;
+    case 'shadow_contract': pick = has('assassin') ? 0 : avg > 0.72 ? 1 : 2; break;
+    case 'abandoned_forge': pick = g.meta.gold >= 48 ? 0 : 1; break;
+    case 'mercenary_oath': pick = g.meta.mercs.length < rosterMax(g) ? 1 : avg > 0.75 ? 0 : 2; break;
+    case 'abyss_rift': pick = g.meta.gold >= 45 ? 1 : 2; break;
+    default: pick = ev.options.length - 1;
+  }
+  if (!valid(pick)) {
+    for (let i = ev.options.length - 1; i >= 0; i--) if (valid(i)) return i;
+    return 0;
+  }
+  return pick;
+}
+function autoCampOption(g) { return autoAvgHp(g) < 0.72 ? 0 : 1; }
+function autoRiskKind(g) {
+  const alive = g.run.allies.filter((a) => a.alive);
+  const total = g.run.allies.length;
+  const avg = autoAvgHp(g);
+  if (avg >= 0.8 && alive.length >= Math.min(4, total)) return 'danger';
+  if (avg >= 0.68 && alive.length >= Math.min(3, total) && g.run.depth <= 5) return 'danger';
+  return 'safe';
+}
+function autoDoorIndex(g) {
+  const doors = g.run.doors;
+  if (!doors || doors.length <= 1) return 0;
+  const alive = g.run.allies.filter((a) => a.alive);
+  const total = g.run.allies.length;
+  const avg = autoAvgHp(g);
+  const depth = g.run.depth;
+  let bestI = 0; let bestS = -1e9;
+  for (let i = 0; i < doors.length; i++) {
+    const t = doors[i].type;
+    let s = 0;
+    if (t === 'chest') s = 92;
+    else if (t === 'camp') s = avg < 0.62 ? 96 : 46;
+    else if (t === 'shop') s = g.meta.gold >= 60 && avg < 0.8 ? 82 : 38;
+    else if (t === 'event') s = avg < 0.45 ? 40 : 60;
+    else if (t === 'battle') s = avg > 0.6 ? 62 : avg > 0.4 ? 46 : 20;
+    else if (t === 'elite') s = avg > 0.78 && alive.length >= Math.min(4, total) ? 84 : avg > 0.65 ? 40 : 6;
+    if (avg < 0.5 && (t === 'elite' || t === 'battle')) s -= 20;
+    if (depth >= 6 && t === 'elite' && avg < 0.85) s -= 25;
+    if (s > bestS) { bestS = s; bestI = i; }
+  }
+  return bestI;
+}
+function autoBoonIndex(g) {
+  const run = g.run;
+  const avg = autoAvgHp(g);
+  const dead = run.allies.some((a) => !a.alive);
+  const score = {
+    blade: 30, bulwark: 16 + (1 - avg) * 24, bloodpact: 20 + (1 - avg) * 18,
+    gale: 24, hunter: 26 + run.depth, thorn: 16 + (1 - avg) * 12, arcane: 24,
+    greed: 15 + run.depth * 0.6, mending: (1 - avg) * 46, revive: dead ? 52 : 6,
+  };
+  let best = 0; let bs = -1e9;
+  (run.boonOffer || []).forEach((id, i) => { const s = score[id] == null ? 15 : score[id]; if (s > bs) { bs = s; best = i; } });
+  return best;
+}
+
+function recordAutoPlan(run, plan) {
+  if (!run || !plan) return;
+  if (!run.autoStats || typeof run.autoStats !== 'object') run.autoStats = { turns: 0, skill: 0, basic: 0, defend: 0, rules: {} };
+  if (!run.autoStats.rules) run.autoStats.rules = {};
+  const at = run.autoStats;
+  at.turns = (at.turns || 0) + 1;
+  const kind = plan.choice && plan.choice.type === 'skill' ? 'skill' : plan.choice === 'defend' ? 'defend' : 'basic';
+  at[kind] = (at[kind] || 0) + 1;
+  at.rules[plan.rule] = (at.rules[plan.rule] || 0) + 1;
+}
+// 连续自动：自动完成当前界面的下一步（战斗一回合 / 奖励选择 / 房间 / 风险门 / 门）
+function autoPlayStep(g, opts = {}) {
+  if (!g || g.screen === 'camp' || g.screen === 'result' || !g.run) return fail('当前无法自动行动');
+  const run = g.run;
+  if (g.screen === 'battle') {
+    const plan = autoBattlePlan(g, { defends: opts.defends || 0 });
+    const r = battleTurn(g, plan.choice);
+    if (r.ok) {
+      recordAutoPlan(run, plan);
+      r.auto = plan;
+    }
+    return r;
+  }
+  if (g.screen === 'reward' && run.reward) {
+    const rw = run.reward;
+    if (rw.itemChoices && rw.picked < 0) chooseReward(g, autoRewardIndex(g));
+    const r = advance(g);
+    return r.ok ? { ...r, auto: 'reward' } : r;
+  }
+  if (g.screen === 'room' && run.room) {
+    const room = run.room;
+    if (room.type === 'event' && !room.result) roomAction(g, autoEventOption(g, eventById(room.id)));
+    else if (room.type === 'camp' && room.done == null) roomAction(g, autoCampOption(g));
+    const r = advance(g);
+    return r.ok ? { ...r, auto: 'room' } : r;
+  }
+  if (g.screen === 'dungeon') {
+    if (run.atLayerExit) return ok({ done: true, stopped: 'layerExit', auto: 'stop' });
+    if (run.riskPending) {
+      const r = chooseRisk(g, autoRiskKind(g));
+      return r.ok ? { ...r, auto: 'risk' } : r;
+    }
+    if (run.doors && run.doors.length) {
+      const isBoss = run.doors.length === 1 && run.doors[0].type === 'boss';
+      const r = chooseDoor(g, isBoss ? 0 : autoDoorIndex(g));
+      return r.ok ? { ...r, auto: 'door' } : r;
+    }
+    const r = advance(g);
+    return r.ok ? { ...r, auto: 'advance' } : r;
+  }
+  return fail('当前无法自动行动');
+}
+
+// 连续自动战斗直到层结束 / 条件：
+// 停止条件：层出口（atLayerExit）、结算（result）、有人倒地（stopOnAllyDown，默认开启）、或 opts.stopCheck 返回自定义原因。
+function autoPlay(g, opts = {}) {
+  const maxSteps = opts.maxSteps || 500;
+  const stopOnAllyDown = opts.stopOnAllyDown !== false;
+  let steps = 0; let defends = 0; let stopped = null;
+  const checkpoint = () => {
+    if (!g.run || g.screen === 'result') return 'result';
+    if (g.screen === 'dungeon' && g.run.atLayerExit) return 'layerExit';
+    if (stopOnAllyDown && g.screen !== 'battle' && g.run.allies.some((a) => !a.alive)) return 'allyDown';
+    if (typeof opts.stopCheck === 'function') { const s = opts.stopCheck(g); if (s) return s; }
+    return null;
+  };
+  stopped = checkpoint();
+  while (!stopped && steps < maxSteps) {
+    if (g.screen === 'battle') {
+      const r = autoPlayStep(g, { defends });
+      if (!r.ok) { stopped = 'error'; break; }
+      defends = r.auto && r.auto.choice === 'defend' ? defends + 1 : 0;
+      steps++;
+      if (g.screen === 'battle') continue;
+    } else {
+      const r = autoPlayStep(g);
+      if (!r.ok) { stopped = r.done ? (r.stopped || 'layerExit') : 'error'; break; }
+      steps++;
+    }
+    stopped = checkpoint();
+  }
+  return ok({
+    steps, stopped: stopped || 'maxSteps',
+    autoStats: g.run && g.run.autoStats ? { ...g.run.autoStats, rules: { ...(g.run.autoStats.rules || {}) } } : null,
+    executes: g.run ? g.run.totalExecutes || 0 : 0, bestStreak: g.run ? g.run.bestStreak || 0 : 0,
+  });
+}
+
+function ensureSweeps(g, dateStr) {
+  const date = dateStr || dateKey();
+  if (!g.meta.sweeps || typeof g.meta.sweeps !== 'object') g.meta.sweeps = { date, used: {} };
+  const sw = g.meta.sweeps;
+  if (sw.date !== date) { sw.date = date; sw.used = {}; }
+  if (!sw.used || typeof sw.used !== 'object') sw.used = {};
+  for (const id of MAIN_DUNGEONS) sw.used[id] = Math.max(0, Math.min(SWEEP_LIMIT, Math.floor(Number(sw.used[id]) || 0)));
+  return sw;
+}
+function sweepReward(g, id) {
+  const d = dungeonById(id);
+  if (!d || !MAIN_DUNGEONS.includes(id)) return { gold: 0, badges: 0 };
+  const layers = d.floors.length;
+  const depth = d.floors[d.floors.length - 1];
+  const gold = Math.round((45 + 28 * layers + 6 * depth) * (1 + facBonus(g, 'gold')) * rosterGoldMult(g));
+  const badges = id === 'mine' ? 0 : id === 'crypt' ? 1 : id === 'dragon' ? 1 : 2;
+  return { gold, badges };
+}
+function sweepInfo(g, id, dateStr) {
+  const date = dateStr || dateKey();
+  const d = dungeonById(id);
+  const main = !!(d && MAIN_DUNGEONS.includes(id));
+  const cleared = !!(main && (g.meta.clears[id] || 0) > 0);
+  const cur = !!(g.meta.sweeps && g.meta.sweeps.date === date);
+  const used = cur && g.meta.sweeps.used ? Math.max(0, Math.min(SWEEP_LIMIT, Math.floor(Number(g.meta.sweeps.used[id]) || 0))) : 0;
+  const reward = main ? sweepReward(g, id) : { gold: 0, badges: 0 };
+  return { id, date, main, cleared, unlocked: cleared, used, limit: SWEEP_LIMIT, left: Math.max(0, SWEEP_LIMIT - used), reward, canSweep: cleared && used < SWEEP_LIMIT };
+}
+function sweepDungeon(g, id, dateStr) {
+  if (g.screen !== 'camp') return fail('只能在据点扫荡已通关地牢');
+  if (!MAIN_DUNGEONS.includes(id)) return fail('只有主地牢可以扫荡');
+  if (!(g.meta.clears[id] > 0)) return fail('通关该地牢后才能扫荡');
+  const date = dateStr || dateKey();
+  const info = sweepInfo(g, id, date);
+  if (!info.canSweep) return fail(`今日扫荡次数已用完（每座地牢每日 ${SWEEP_LIMIT} 次）`);
+  const sw = ensureSweeps(g, date);
+  sw.used[id] = (sw.used[id] || 0) + 1;
+  const reward = sweepReward(g, id);
+  g.meta.gold += reward.gold;
+  g.meta.badges += reward.badges;
+  g.meta.stats.goldEarned = (g.meta.stats.goldEarned || 0) + reward.gold;
+  g.meta.stats.sweeps = (g.meta.stats.sweeps || 0) + 1;
+  return ok({ gold: reward.gold, badges: reward.badges, used: sw.used[id], left: Math.max(0, SWEEP_LIMIT - sw.used[id]), date });
+}
+
+// ============================================================
 // 调试 / 演示辅助（测试与浏览器验收脚本使用；不影响正常规则）
 // ============================================================
 
@@ -5011,6 +5688,9 @@ const MD_AUDIO_GAPS = {
   heal: 0.12,
   shield: 0.11,
   taunt: 0.2,
+  execute: 0.18,
+  streak: 0.14,
+  enrage: 0.9,
   cast_enemy: 0.2,
   skill_warrior: 0.16,
   skill_guardian: 0.16,
@@ -5429,6 +6109,21 @@ function mdAudioSynth(name) {
     case 'cast_enemy':
       mdAudioTone({ type: 'sawtooth', freq: 98, to: 65.4, dur: 0.38, vol: 0.1, attack: 0.02, lp: 420 });
       mdAudioNoise({ freq: 300, dur: 0.2, vol: 0.045, type: 'lowpass' });
+      break;
+    // ----- 1.3.0 处决 / 连杀 / Boss 半血狂暴 -----
+    case 'execute':
+      mdAudioNoise({ freq: 4200, toFreq: 500, dur: 0.16, vol: 0.1, type: 'bandpass', q: 1.3 });
+      mdAudioTone({ type: 'sawtooth', freq: 392, to: 73.42, dur: 0.24, vol: 0.11, attack: 0.005, lp: 1500 });
+      mdAudioArp([783.99, 1046.5, 1318.5], 'triangle', 0.075, 0.12, 0.055, 0.05);
+      break;
+    case 'streak':
+      mdAudioArp([659.25, 880, 1174.66], 'triangle', 0.065, 0.11, 0.06);
+      mdAudioTone({ type: 'sine', freq: 1318.5, dur: 0.22, vol: 0.04, delay: 0.12, attack: 0.01 });
+      break;
+    case 'enrage':
+      mdAudioTone({ type: 'sawtooth', freq: 55, to: 41.2, dur: 0.9, vol: 0.14, attack: 0.03, lp: 240 });
+      mdAudioNoise({ freq: 180, toFreq: 520, dur: 0.55, vol: 0.085, type: 'bandpass', q: 0.7 });
+      mdAudioTone({ type: 'sawtooth', freq: 146.83, to: 110, dur: 0.7, vol: 0.075, delay: 0.1, attack: 0.02, lp: 520 });
       break;
 
     // ----- 奖励 / 宝箱 / Boss / 结算 -----
@@ -6730,19 +7425,40 @@ function artDrawBattle(ctx, W, H, t, game, fx) {
     return { hp: unit.hp, maxHp: unit.maxHp, shield: unit.shield || 0, alive: unit.alive };
   };
 
-  // 危险预警（Boss 偶数回合横扫）
-  const liveBossAoe = b.enemies.some((e) => e.alive && e.boss && e.aoe) && b.round % 2 === 0 && game.screen === 'battle';
-  const liveBossEnrage = b.enemies.some((e) => e.alive && e.boss && e.enraged) && game.screen === 'battle';
-  if (liveBossAoe || liveBossEnrage) {
+  // 危险预警（Boss 偶数回合狂暴横扫 / 半血狂暴阶段奇数回合狂暴连击 / 狂暴加深）
+  const liveBoss = b.enemies.find((e) => e.alive && e.boss && e.aoe);
+  const liveBossFrenzied = !!(liveBoss && (liveBoss.enraged || liveBoss.phase === 'enraged' || liveBoss.hp / Math.max(1, liveBoss.maxHp) <= 0.5));
+  const liveBossAoe = !!liveBoss && b.round % 2 === 0 && game.screen === 'battle';
+  const liveBossFrenzy = !!liveBoss && liveBossFrenzied && b.round % 2 === 1 && game.screen === 'battle';
+  const liveBossEnrage = !!(liveBoss && (liveBoss.enraged || liveBoss.phase === 'enraged')) && game.screen === 'battle';
+  if (liveBossAoe || liveBossFrenzy || liveBossEnrage) {
     const pulse = 0.72 + Math.sin(t * 6) * 0.2;
     ctx.globalAlpha = pulse;
-    ctx.fillStyle = liveBossAoe ? ART_PAL.red : '#7a1f16'; ctx.strokeStyle = ART_PAL.ink; ctx.lineWidth = 1.6;
-    const txt = liveBossAoe ? '本回合 Boss 将释放横扫（全体伤害）' : 'Boss 已狂暴：攻击 +25%，注意防御！';
+    ctx.fillStyle = liveBossAoe ? ART_PAL.red : liveBossFrenzy ? ART_PAL.orange : '#7a1f16'; ctx.strokeStyle = ART_PAL.ink; ctx.lineWidth = 1.6;
+    let txt;
+    if (liveBossAoe) txt = liveBossFrenzied ? '本回合 Boss 将释放「狂暴横扫」（全体伤害）' : '本回合 Boss 将释放横扫（全体伤害）';
+    else if (liveBossFrenzy) txt = 'Boss 狂暴阶段：本回合将释放「狂暴连击」（单体 2 连击）';
+    else txt = liveBoss.enraged ? 'Boss 狂暴加深：攻击 +25%，注意防御！' : 'Boss 半血狂暴阶段：攻击模式变化（偶数横扫 / 奇数连击）';
     ctx.font = `800 11px ${ART_FONT}`;
-    const tw = ctx.measureText(txt).width + 26;
+    const tw = Math.min(W - 16, ctx.measureText(txt).width + 26);
     artRR(ctx, W / 2 - tw / 2, L.top + 3, tw, 20, 10); ctx.fill(); ctx.stroke();
     ctx.globalAlpha = 1;
-    artTxt(ctx, txt, W / 2, L.top + 13.5, 11, ART_PAL.card, '800');
+    artTxt(ctx, txt, W / 2, L.top + 13.5, 11, ART_PAL.card, '800', 'center', 'middle');
+  }
+
+  // 1.3.0 镜头特写（暴击 / 处决 / 大招 / Boss 狂暴）：围绕焦点短促拉近再回弹
+  let camApplied = false;
+  if (fx && fx.cam) {
+    const pr = (t - fx.cam.t0) / fx.cam.dur;
+    if (pr >= 0 && pr < 1) {
+      const ease = Math.sin(Math.PI * Math.min(1, Math.max(0, pr)));
+      const z = 1 + (fx.cam.zoom - 1) * ease;
+      ctx.save();
+      ctx.translate(fx.cam.x, fx.cam.y);
+      ctx.scale(z, z);
+      ctx.translate(-fx.cam.x, -fx.cam.y);
+      camApplied = true;
+    }
   }
 
   const drawOrder = [];
@@ -6816,15 +7532,37 @@ function artDrawBattle(ctx, W, H, t, game, fx) {
     }
   }
 
-  // 浮动文字
+  // 死亡碎裂粒子（1.3.0）：受击 / 爆裂飞散的碎片，带重力与旋转
+  if (fx && fx.parts) {
+    for (const p of fx.parts) {
+      const pr = (t - p.t0) / p.dur;
+      if (pr < 0 || pr >= 1) continue;
+      const sec = Math.max(0, t - p.t0);
+      const x = p.x + p.vx * sec;
+      const y = p.y + p.vy * sec + 170 * sec * sec;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(p.rot + p.vr * sec);
+      ctx.globalAlpha = pr > 0.65 ? Math.max(0, (1 - pr) / 0.35) : 1;
+      ctx.fillStyle = p.color; ctx.strokeStyle = ART_PAL.ink; ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(p.size, 0); ctx.lineTo(0, p.size * 0.7); ctx.lineTo(-p.size, 0); ctx.lineTo(0, -p.size * 0.7);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // 浮动文字（1.3.0：弹跳放大 + 回弹）
   if (fx && fx.floats) {
     for (const f of fx.floats) {
       const pr = Math.max(0, Math.min(1, (t - f.t0) / f.dur));
       if (pr >= 1) continue;
       const y = f.y - pr * (f.rise || 34);
       ctx.globalAlpha = pr > 0.72 ? (1 - pr) / 0.28 : 1;
-      const pop = pr < 0.16 ? 1 + (0.16 - pr) * 3.2 : 1;
-      ctx.font = `900 ${Math.round(f.size * pop)}px ${ART_FONT}`;
+      const pop = pr < 0.2 ? 1 + Math.sin((pr / 0.2) * Math.PI) * 0.42 : 1;
+      const bounce = pr >= 0.2 && pr < 0.42 ? 1 + Math.sin(((pr - 0.2) / 0.22) * Math.PI) * 0.12 : 1;
+      ctx.font = `900 ${Math.round(f.size * pop * bounce)}px ${ART_FONT}`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.lineJoin = 'round'; ctx.lineWidth = 4.5; ctx.strokeStyle = ART_PAL.paper;
       ctx.strokeText(f.text, f.x, y);
@@ -6832,24 +7570,42 @@ function artDrawBattle(ctx, W, H, t, game, fx) {
       ctx.globalAlpha = 1;
     }
   }
+  if (camApplied) ctx.restore();
 
-  // 横幅（回合 / 技能）
+  // 横幅（回合 / 技能 / 处决特写 / Boss 狂暴阶段）
   if (fx && fx.banner) {
     const bn = fx.banner;
     const pr = (t - bn.t0) / bn.dur;
     if (pr >= 0 && pr < 1) {
-      const a = pr < 0.15 ? pr / 0.15 : pr > 0.8 ? (1 - pr) / 0.2 : 1;
+      const a = pr < 0.12 ? pr / 0.12 : pr > 0.82 ? (1 - pr) / 0.18 : 1;
       ctx.globalAlpha = Math.max(0, Math.min(1, a));
-      const by = L.floorTop + (L.floorBot - L.floorTop) * 0.42;
-      const w = Math.max(210, ctx.measureText(bn.text).width + 80);
-      ctx.fillStyle = 'rgba(32,36,42,0.92)'; ctx.strokeStyle = bn.color || ART_PAL.gold; ctx.lineWidth = 2.4;
-      artRR(ctx, W / 2 - w / 2, by - 24, w, 48, 12); ctx.fill(); ctx.stroke();
-      artTxt(ctx, bn.text, W / 2, by - (bn.sub ? 6 : 0), 19, ART_PAL.card, '900');
-      if (bn.sub) artTxt(ctx, bn.sub, W / 2, by + 13, 11, ART_PAL.gold, '700');
+      const by = L.floorTop + (L.floorBot - L.floorTop) * (bn.big ? 0.36 : 0.42);
+      const big = !!bn.big;
+      const titleSize = big ? Math.min(23, Math.max(17, W / 38)) : 19;
+      const subSize = big ? 11.5 : 11;
+      ctx.font = `900 ${titleSize}px ${ART_FONT}`;
+      const tw = ctx.measureText(bn.text).width;
+      ctx.font = `700 ${subSize}px ${ART_FONT}`;
+      const sw = bn.sub ? ctx.measureText(bn.sub).width : 0;
+      const w = Math.min(W - 20, Math.max(big ? 250 : 210, Math.max(tw + 64, sw + 44)));
+      const h = big ? (bn.sub ? 66 : 52) : 48;
+      const cy = by - h / 2;
+      if (big) {
+        ctx.fillStyle = 'rgba(32,36,42,0.35)';
+        artRR(ctx, W / 2 - w / 2 + 3, cy + 4, w, h, 14); ctx.fill();
+      }
+      ctx.fillStyle = 'rgba(32,36,42,0.94)'; ctx.strokeStyle = bn.color || ART_PAL.gold; ctx.lineWidth = big ? 3 : 2.4;
+      artRR(ctx, W / 2 - w / 2, cy, w, h, 12); ctx.fill(); ctx.stroke();
+      if (big) {
+        ctx.strokeStyle = artTint(bn.color || ART_PAL.gold, 0.55); ctx.lineWidth = 1.2;
+        artRR(ctx, W / 2 - w / 2 + 4, cy + 4, w - 8, h - 8, 9); ctx.stroke();
+      }
+      artTxt(ctx, bn.text, W / 2, by - (bn.sub ? (big ? 10 : 6) : 0), titleSize, ART_PAL.card, '900');
+      if (bn.sub) artTxt(ctx, bn.sub, W / 2, by + (big ? 17 : 13), subSize, bn.color || ART_PAL.gold, '700');
       ctx.globalAlpha = 1;
     }
   }
-  // 画面震屏
+  // 画面震屏 / 特写
   ctx.restore();
 }
 
@@ -6947,6 +7703,14 @@ function artDrawUnit(ctx, W, unit, p, st, t, fx, flash, extra) {
       ctx.globalAlpha = 1;
       return;
     }
+    // 1.3.0 狂暴阶段光环（≤50% 半血狂暴阶段常驻，≤40% 更深）
+    if (unit.phase === 'enraged' || unit.enraged) {
+      const pulse = 0.22 + Math.sin(t * 7) * 0.08 + (unit.enraged ? 0.08 : 0);
+      ctx.globalAlpha = pulse;
+      ctx.fillStyle = unit.enraged ? '#7a1f16' : ART_PAL.red;
+      artCircle(ctx, x, y, r + (unit.enraged ? 13 : 10)); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
     // 外环
     if (boss) {
       ctx.strokeStyle = ART_PAL.red; ctx.lineWidth = 3;
@@ -7014,7 +7778,7 @@ function artTextWidth(ctx, txt, size = 12, weight = 700) {
 
 // ---------- src/main.js ----------
 // 佣兵地牢 · 页面胶水层：DOM 面板 + 弹窗 + Canvas 循环 + 输入
-const M = { SAVE_KEY, VERSION, GAME_VERSION, PACING, STATUS_INFO, STATUS_IDS, DAMAGE_LEGEND, SOURCE_LABELS, RISK_COMPARE, START_GOLD, ROSTER_MAX, MAX_LEVEL, MAX_ASCEND, LEVEL_GROWTH, ASCEND_GROWTH, SQUAD_LIMITS, FRONT_SLOTS, REFRESH_COST, HEAL_RATE, HEAL_MIN, INJURED_MULT, TPK_KEEP, CRIT_MULT, DEF_FACTOR, DEFEND_REDUCE, DEFEND_SHIELD_DEF, DEFEND_SHIELD_BASE, DEFEND_SHIELD_LV, DEFEND_SKILL_DEF, BOSS_AOE_MULT, POST_BATTLE_HEAL, BOSS_CLEAR_HEAL, CLERIC_PASSIVE_PCT, MAX_BATTLE_ROUNDS, ENEMY_HP_BASE, ENEMY_ATK_BASE, HP_STEP, ATK_STEP, ENEMY_DEF_BASE, ENEMY_DEF_STEP, BATTLE_ITEM_CHANCE, ELITE_BADGE_CHANCE, SLOTS, SLOT_NAMES, RARITIES, RARITY_IDS, TRAITS, TRAIT_POS_IDS, TRAIT_NEG_IDS, traitById, mercTraits, hasTrait, AFFIXES, AFFIX_IDS, AFFIX_CHANCE, affixById, rollAffix, CLASSES, CLASS_IDS, STARTER_UNLOCKED, UNLOCK_COSTS, UNLOCK_ORDER, STARTER_MERCS, ASCEND_COSTS, FACILITIES, FACILITY_IDS, TIERS, EQUIPMENT, EQUIPMENT_IDS, EQUIP_SETS, EQUIP_SET_IDS, FX_TEXT, FX_KEYS, emptyFx, itemDef, activeSets, DUNGEONS, MAIN_DUNGEONS, dungeonById, ROOM_WEIGHTS, ROOMS, ENEMIES, DUNGEON_POOLS, enemyStats, randInt, chance, pickOne, shuffle, findMerc, mercById, itemByUid, xpNeed, ROSTER_RANKS, MAX_RANK, rankOf, repInfo, rosterHpMult, rosterGoldMult, SKINS, MILESTONES, milestoneById, milestoneClaimed, facilityUnlocked, facilityLockText, grantSkin, checkMilestones, milestoneList, normalizeUpgrades, facLevel, facBonus, rosterMax, facilityList, buyFacility, squadLimit, unlockedClasses, mercStats, addItem, rollItem, markSeen, rollRarity, recruitCost, rollOffer, refreshTavern, recruit, deploy, dismiss, toggleSquad, reorder, squadPositions, formation, healCost, healMerc, healAllCost, healAll, unlockClass, ascendInfo, upgrade, equipItem, unequipItem, equipOptions, dungeonUnlocked, rollRoomType, genFloorPlan, rollTier, rollItemChoices, BOONS, BOON_IDS, boonById, boonFx, boonList, chooseBoon, RISK_INFO, recalcAlly, poolFor, startDungeon, aliveAllies, chooseRisk, chooseDoor, makeBattle, emptyUnitStats, makeBattleStats, mergeStatsInto, mainSourceOf, battleStatsList, usableSkills, skillEffectText, battleOrder, battleTurn, chooseReward, advance, retreat, roomAction, eventById, eventThemeFor, eventsForRun, EVENTS, finishRun, returnToCamp, serializeGame, restoreGame, emptyMeta, createGame, CAMP_SHOP_SIZE, CAMP_SHOP_REFRESH, CAMP_BADGE_PRICE, rollCampShop, ensureCampShop, campShopView, buyCampItem, buyCampBadge, refreshCampShop, ACHIEVEMENTS, checkAchievements, achievementList, DAILY_ATTEMPTS, DAILY_BONUS, dateKey, dailySeed, ensureDaily, dailyInfo, startDaily, endlessInfo, enemyWhere, codexData, TUTORIAL_TIPS, tutorialInfo, bumpTutorial, advanceTutorial, skipTutorial, markIntroSeen, nextStepInfo, debugGold, debugBadges, debugForceDoors, debugRep, debugEnterRoom, debugWinBattle, debugLoseBattle, debugSetMercHp, debugAddMerc, debugAddItem };
+const M = { SAVE_KEY, VERSION, GAME_VERSION, PACING, EXECUTE, executeThreshold, executeHealAmount, executeInfo, streakBonusOf, ENRAGE, AUTO_RULES, SWEEP_LIMIT, autoBattlePlan, autoBattleChoice, estimateIncoming, setAutoBattle, autoBattleEnabled, STATUS_INFO, STATUS_IDS, DAMAGE_LEGEND, SOURCE_LABELS, RISK_COMPARE, START_GOLD, ROSTER_MAX, MAX_LEVEL, MAX_ASCEND, LEVEL_GROWTH, ASCEND_GROWTH, SQUAD_LIMITS, FRONT_SLOTS, REFRESH_COST, HEAL_RATE, HEAL_MIN, INJURED_MULT, TPK_KEEP, CRIT_MULT, DEF_FACTOR, DEFEND_REDUCE, DEFEND_SHIELD_DEF, DEFEND_SHIELD_BASE, DEFEND_SHIELD_LV, DEFEND_SKILL_DEF, BOSS_AOE_MULT, POST_BATTLE_HEAL, BOSS_CLEAR_HEAL, CLERIC_PASSIVE_PCT, MAX_BATTLE_ROUNDS, ENEMY_HP_BASE, ENEMY_ATK_BASE, HP_STEP, ATK_STEP, ENEMY_DEF_BASE, ENEMY_DEF_STEP, BATTLE_ITEM_CHANCE, ELITE_BADGE_CHANCE, SLOTS, SLOT_NAMES, RARITIES, RARITY_IDS, TRAITS, TRAIT_POS_IDS, TRAIT_NEG_IDS, traitById, mercTraits, hasTrait, AFFIXES, AFFIX_IDS, AFFIX_CHANCE, affixById, rollAffix, CLASSES, CLASS_IDS, STARTER_UNLOCKED, UNLOCK_COSTS, UNLOCK_ORDER, STARTER_MERCS, ASCEND_COSTS, FACILITIES, FACILITY_IDS, TIERS, EQUIPMENT, EQUIPMENT_IDS, EQUIP_SETS, EQUIP_SET_IDS, FX_TEXT, FX_KEYS, emptyFx, itemDef, activeSets, DUNGEONS, MAIN_DUNGEONS, dungeonById, ROOM_WEIGHTS, ROOMS, ENEMIES, DUNGEON_POOLS, enemyStats, randInt, chance, pickOne, shuffle, findMerc, mercById, itemByUid, xpNeed, ROSTER_RANKS, MAX_RANK, rankOf, repInfo, rosterHpMult, rosterGoldMult, SKINS, MILESTONES, milestoneById, milestoneClaimed, facilityUnlocked, facilityLockText, grantSkin, checkMilestones, milestoneList, normalizeUpgrades, facLevel, facBonus, rosterMax, facilityList, buyFacility, squadLimit, unlockedClasses, mercStats, addItem, rollItem, markSeen, rollRarity, recruitCost, rollOffer, refreshTavern, recruit, deploy, dismiss, toggleSquad, reorder, squadPositions, formation, healCost, healMerc, healAllCost, healAll, unlockClass, ascendInfo, upgrade, equipItem, unequipItem, equipOptions, dungeonUnlocked, rollRoomType, genFloorPlan, rollTier, rollItemChoices, BOONS, BOON_IDS, boonById, boonFx, boonList, chooseBoon, RISK_INFO, recalcAlly, poolFor, startDungeon, aliveAllies, chooseRisk, chooseDoor, makeBattle, emptyUnitStats, makeBattleStats, mergeStatsInto, mainSourceOf, battleStatsList, usableSkills, skillEffectText, battleOrder, battleTurn, chooseReward, advance, retreat, roomAction, eventById, eventThemeFor, eventsForRun, EVENTS, finishRun, returnToCamp, serializeGame, restoreGame, emptyMeta, createGame, CAMP_SHOP_SIZE, CAMP_SHOP_REFRESH, CAMP_BADGE_PRICE, rollCampShop, ensureCampShop, campShopView, buyCampItem, buyCampBadge, refreshCampShop, ACHIEVEMENTS, checkAchievements, achievementList, DAILY_ATTEMPTS, DAILY_BONUS, dateKey, dailySeed, ensureDaily, dailyInfo, startDaily, endlessInfo, enemyWhere, codexData, TUTORIAL_TIPS, tutorialInfo, bumpTutorial, advanceTutorial, skipTutorial, markIntroSeen, nextStepInfo, autoRewardIndex, autoEventOption, autoCampOption, autoRiskKind, autoDoorIndex, autoBoonIndex, recordAutoPlan, autoPlayStep, autoPlay, sweepReward, sweepInfo, sweepDungeon, debugGold, debugBadges, debugForceDoors, debugRep, debugEnterRoom, debugWinBattle, debugLoseBattle, debugSetMercHp, debugAddMerc, debugAddItem };
 const MD_PAL = ART_PAL;
 const mdDrawCamp = artDrawCamp;
 const mdDrawDungeon = artDrawDungeon;
@@ -7061,6 +7825,7 @@ const ui = {
   equipMerc: null, speed: M.PACING.defaultSpeed, busy: false, anim: null, fx: mdNewFx(),
   toastTimer: 0, helpConfirm: false, audioScreen: null,
   info: null,
+  autoLayer: false, autoTimer: 0, autoDefends: 0, calloutTimer: 0,
 };
 
 // ============================================================
@@ -7085,8 +7850,8 @@ function mdPaintIcons(root) {
 }
 function mdNewFx() {
   return {
-    time: 0, floats: [], shots: [], rings: [], banner: null,
-    lunge: {}, hit: {}, taunt: {}, view: null, shake: null,
+    time: 0, floats: [], shots: [], rings: [], banner: null, parts: [],
+    lunge: {}, hit: {}, taunt: {}, view: null, shake: null, cam: null,
   };
 }
 function mdToast(msg, kind = '') {
@@ -7160,8 +7925,10 @@ function mdInfoFor(kind, id, ds = {}) {
     if (kind === 'skill') {
       const ally = game && game.run && game.run.battle ? game.run.battle.allies.find((a) => a.uid === Number(ds.uid)) : null;
       const cdMax = c.skill.cd + (ally && ally.impatient ? 1 : 0);
+      const exInfo = M.executeInfo(ally || { maxHp: 100, eff: M.emptyFx() });
       extra = ally ? `<div class="info-block"><b>当前状态</b><p>${ally.alive ? (ally.cd > 0 ? `冷却中：还需 ${ally.cd} 回合（上限 ${cdMax} 回合）` : `就绪 · 本回合可释放（冷却 ${cdMax} 回合）`) : '已倒地'} · 当前计算：${mdEsc(M.skillEffectText(ally))}</p></div>` : `<p class="fine">冷却上限 ${cdMax} 回合（急躁特质 +1）；效果数值会随攻击 / 防御 / 等级变化。</p>`;
-      return { title: `${c.name} · ${c.skill.name}`, sub: `主动技 · 冷却 ${c.skill.cd} 回合${ally ? ` · 当前攻击 ${Math.round(ally.atk)} / 防御 ${Math.round(ally.def)} / 等级 ${ally.level}` : ''}`, html: `${mdIcon('class', id, 44, 'data-size="44"')}<div class="info-block"><b>技能效果</b><p>${mdEsc(c.skill.desc)}</p></div>${extra}<div class="info-block"><b>被动 · ${mdEsc(c.passive.name)}</b><p>${mdEsc(c.passive.desc)}</p></div>` };
+      const exBlock = `<div class="info-block"><b>处决 / 连杀</b><p>${mdEsc(exInfo.desc)}</p></div>`;
+      return { title: `${c.name} · ${c.skill.name}`, sub: `主动技 · 冷却 ${c.skill.cd} 回合${ally ? ` · 当前攻击 ${Math.round(ally.atk)} / 防御 ${Math.round(ally.def)} / 等级 ${ally.level}` : ''}`, html: `${mdIcon('class', id, 44, 'data-size="44"')}<div class="info-block"><b>技能效果</b><p>${mdEsc(c.skill.desc)}</p></div>${extra}${exBlock}<div class="info-block"><b>被动 · ${mdEsc(c.passive.name)}</b><p>${mdEsc(c.passive.desc)}</p></div>` };
     }
     const unlocked = game ? M.unlockedClasses(game).includes(id) : true;
     return { title: `${c.name} · ${c.roleName}`, sub: `${c.role === 'melee' ? '近战 · 前排' : '远程 · 后排'} · 招募底价 ${c.cost} 金${unlocked ? '' : ` · 未解锁（${M.UNLOCK_COSTS[id]} 金解锁）`}`, html: `${mdIcon('class', id, 44, 'data-size="44"')}<div class="info-block"><b>定位 / 目标</b><p>${mdEsc(c.goal)}</p></div>${mdInfoTable([['生命', c.hp], ['攻击', c.atk], ['防御', c.def], ['速度', c.spd], ['主动技', `${c.skill.name}（冷却 ${c.skill.cd} 回合）`], ['被动', c.passive.name]])}<div class="info-block"><b>主动技 · ${mdEsc(c.skill.name)}</b><p>${mdEsc(c.skill.desc)}</p></div><div class="info-block"><b>被动 · ${mdEsc(c.passive.name)}</b><p>${mdEsc(c.passive.desc)}</p></div>` };
@@ -7209,10 +7976,11 @@ function mdInfoFor(kind, id, ds = {}) {
     const statusHtml = chips.length ? chips.map((c) => `<span class="st-chip" style="background:${c.s.color}">${c.s.icon} ${c.s.name}${c.extra ? ` ${c.extra}` : ''}</span>`).join(' ') : '<span class="fine">当前无状态</span>';
     if (ally) {
       const c = M.CLASSES[ally.cls]; const st = M.mercStats(game, M.findMerc(game, ally.uid) || { cls: ally.cls, rarity: ally.rarity, level: ally.level, equip: {}, traits: [] });
-      return { title: `${c.name} · ${c.roleName}`, sub: `我方 · Lv.${ally.level} · 生命 ${Math.max(0, Math.round(st.hp))}/${st.maxHp} · 攻击 ${st.atk} 防御 ${st.def} 速度 ${st.spd}`, html: `${mdIcon('class', ally.cls, 44, 'data-size="44"')}<div class="info-block"><b>当前生命 / 护盾</b><p>生命 ${Math.round(u.hp)}/${u.maxHp} · 护盾 ${Math.round(u.shield || 0)} · 技能冷却 ${u.cd || 0}/${c.skill.cd + (u.impatient ? 1 : 0)} 回合</p></div><div class="info-block"><b>状态（图标 + 剩余回合）</b><p>${statusHtml}</p></div><div class="info-block"><b>主动技 · ${mdEsc(c.skill.name)}（冷却 ${c.skill.cd} 回合）</b><p>${mdEsc(c.skill.desc)}</p><p><b>当前数值</b>：${mdEsc(M.skillEffectText(ally))}</p></div><div class="info-block"><b>被动 · ${mdEsc(c.passive.name)}</b><p>${mdEsc(c.passive.desc)}</p></div>` };
+      const exInfo = M.executeInfo(ally);
+      return { title: `${c.name} · ${c.roleName}`, sub: `我方 · Lv.${ally.level} · 生命 ${Math.max(0, Math.round(st.hp))}/${st.maxHp} · 攻击 ${st.atk} 防御 ${st.def} 速度 ${st.spd}`, html: `${mdIcon('class', ally.cls, 44, 'data-size="44"')}<div class="info-block"><b>当前生命 / 护盾</b><p>生命 ${Math.round(u.hp)}/${u.maxHp} · 护盾 ${Math.round(u.shield || 0)} · 技能冷却 ${u.cd || 0}/${c.skill.cd + (u.impatient ? 1 : 0)} 回合</p></div><div class="info-block"><b>状态（图标 + 剩余回合）</b><p>${statusHtml}</p></div><div class="info-block"><b>主动技 · ${mdEsc(c.skill.name)}（冷却 ${c.skill.cd} 回合）</b><p>${mdEsc(c.skill.desc)}</p><p><b>当前数值</b>：${mdEsc(M.skillEffectText(ally))}</p></div><div class="info-block"><b>处决线 / 连杀</b><p>处决线 ${exInfo.thresholdPct}%（回复 ${exInfo.heal} 生命）· 当前连杀 ×${b.streak || 0}（伤害 +${Math.round(M.streakBonusOf(b.streak || 0).dmg * 100)}%，金币 +${Math.round(M.streakBonusOf(b.bestStreak || 0).gold * 100)}%）</p><p>${mdEsc(exInfo.desc)}</p></div><div class="info-block"><b>被动 · ${mdEsc(c.passive.name)}</b><p>${mdEsc(c.passive.desc)}</p></div>` };
     }
     const e = M.ENEMIES[enemy.eid] || {};
-    return { title: `${enemy.name} · ${enemy.boss ? 'Boss' : enemy.elite ? '精英' : '怪物'}`, sub: `${enemy.row === 'front' ? '前排' : '后排'} · 生命 ${Math.round(enemy.hp)}/${enemy.maxHp} · 攻击 ${enemy.atk} 防御 ${enemy.def} 速度 ${enemy.spd}`, html: `${mdIcon('enemy', enemy.look, 44, 'data-size="44"')}<div class="info-block"><b>目标 / 行为</b><p>${mdEsc(e.goal || '普通怪物')}</p></div><div class="info-block"><b>状态（图标 + 剩余回合）</b><p>${statusHtml}</p></div>${enemy.boss ? `<div class="info-block"><b>Boss 机制</b><p>偶数回合释放横扫（全体伤害）；生命 ≤40% 狂暴：攻击 +25%${enemy.enraged ? '（已狂暴）' : ''}</p></div>` : ''}` };
+    return { title: `${enemy.name} · ${enemy.boss ? 'Boss' : enemy.elite ? '精英' : '怪物'}`, sub: `${enemy.row === 'front' ? '前排' : '后排'} · 生命 ${Math.round(enemy.hp)}/${enemy.maxHp} · 攻击 ${enemy.atk} 防御 ${enemy.def} 速度 ${enemy.spd}`, html: `${mdIcon('enemy', enemy.look, 44, 'data-size="44"')}<div class="info-block"><b>目标 / 行为</b><p>${mdEsc(e.goal || '普通怪物')}</p></div><div class="info-block"><b>状态（图标 + 剩余回合）</b><p>${statusHtml}</p></div>${enemy.boss ? `<div class="info-block"><b>Boss 机制</b><p>${mdEsc(M.ENRAGE.desc)}（当前：${enemy.phase ? (enemy.enraged ? '狂暴加深 · 攻击 +25%' : '半血狂暴阶段 · 攻击模式变化') : `生命 ${Math.round(enemy.hp / Math.max(1, enemy.maxHp) * 100)}%`}）</p><p>处决线低于 ${Math.round(M.EXECUTE.threshold * 100)}% 时可被主动技处决斩杀。</p></div>` : ''}` };
   }
   return null;
 }
@@ -7301,6 +8069,7 @@ function mdStartNewGame(seed) {
   game = M.createGame(seed != null ? seed : mdRandomSeed());
   ui.tab = 'tavern'; ui.overlay = null; ui.introOpen = true; ui.equipMerc = game.meta.selected;
   ui.fx = mdNewFx(); ui.speed = M.PACING.defaultSpeed; ui.busy = false; ui.anim = null; ui.helpConfirm = false; ui.codexTab = 'classes';
+  ui.autoLayer = false; ui.autoDefends = 0; mdClearAutoTimer(); mdHideCallout();
   ui.audioScreen = 'camp';
   mdSync();
 }
@@ -7317,8 +8086,8 @@ function mdRenderIntro() {
         <div class="intro-steps">
           <div class="istep"><b>① 酒馆招募</b><span>凡 / 精 / 稀 / 传 四档稀有度，10 大兵种各有定位，每人还带 1 正面 + 1 负面特质。</span></div>
           <div class="istep"><b>② 风险选门</b><span>每层先选稳妥门或危险门；3 步三选一扇门，尽头是层 Boss，胜后二选一临时强化。</span></div>
-          <div class="istep"><b>③ 回合战斗</b><span>每回合点 1 个技能或全体防御，其余佣兵自动普攻；默认 2× 速度，可切 1× / 快速结算。</span></div>
-          <div class="istep"><b>④ 永久成长</b><span>24 件带词条装备、兵种升阶、16 项营地设施、营地声望、图鉴与成就，全程不清零。</span></div>
+          <div class="istep"><b>③ 回合战斗</b><span>点技能或防御，可开「自动战斗 / 连战」按规则代打；主动技处决残血敌人叠连杀，Boss 半血狂暴。</span></div>
+          <div class="istep"><b>④ 永久成长</b><span>24 件带词条装备、兵种升阶、16 项营地设施、营地声望、图鉴与成就；已通关地牢可每日扫荡。</span></div>
         </div>
         <div class="intro-actions">
           <button class="btn primary big" type="button" data-act="intro-start">举起旗帜 · 开始冒险</button>
@@ -7330,7 +8099,7 @@ function mdRenderIntro() {
         <div class="intro-squad">${starters.map((m) => `<span class="intro-merc"><canvas class="ico" data-icon="class" data-id="${m.cls}" data-size="26"></canvas>${mdEsc(M.CLASSES[m.cls].name)}</span>`).join('')}</div>
         <ul class="intro-tips">
           <li>每层入口选<b>稳妥门 / 危险门</b>，再走 <b>3 步三选一</b> 到 <b>层 Boss</b>。</li>
-          <li>Boss 偶数回合<b>横扫全体</b>，40% 血量<b>狂暴</b>，记得防御或开盾。</li>
+          <li>Boss 偶数回合<b>横扫全体</b>，<b>半血狂暴</b>（≤40% 攻击 +25%），记得防御或开盾。</li>
           <li>4 座地牢出产不同：矿坑<b>装备</b>、墓穴<b>徽记</b>、龙裔<b>龙晶</b>、深渊<b>史诗装备</b>。</li>
           <li>营地建设、声望与成就<b>永久生效</b>，不会重置。</li>
         </ul>
@@ -7345,11 +8114,12 @@ function mdRenderHelp() {
     <div class="sheet-head"><div><p class="eyebrow">佣兵团手册</p><h2>怎么玩《佣兵地牢》</h2></div><button class="btn primary" type="button" data-act="close-overlay">知道了</button></div>
     <div class="help-cols">
       <ul class="rules">
-        <li><b>大厅（7 页签）</b>：酒馆招募（10 兵种 + 每人 1 正面 / 1 负面特质）、编队（前 2 格前排承伤，查看定位）、装备（3 栏位 + 词条 / 套装）、商店、建设（16 项永久设施 + 营地名册等级）、图鉴·成就、挑战（每日 / 无尽 + 里程碑）。顶部「下一步指引」条可点击直达。</li>
-        <li><b>地牢</b>：每层入口先选<b>稳妥门</b>或<b>危险门</b>（危险门：敌人更强、首门变精英，但金币 +45%、徽记更多），再走 3 步三选一扇门；层 Boss 后可在层间<b>临时强化二选一</b>（只在本局生效）。4 座地牢出产不同：矿坑装备 / 墓穴徽记 / 龙裔龙晶+高品质装备 / 深渊史诗装备。</li>
-        <li><b>战斗</b>：每回合只做一个选择：<b>1 个主动技</b>、<b>普通迎击</b>或<b>全体防御</b>；其余佣兵自动普攻；速度决定行动顺序。Boss 偶数回合横扫，40% 血量狂暴；敌人有守宝守卫 / 精英猎手 / 追击者 / 陷阱怪等不同目标。</li>
+        <li><b>大厅（7 页签）</b>：酒馆招募（10 兵种 + 各 1 正 1 负特质）、编队、装备（词条/套装）、商店、建设（16 项永久设施 + 名册等级）、图鉴·成就、挑战（每日/无尽 + 里程碑）；顶部「下一步指引」可点击直达。</li>
+        <li><b>地牢</b>：每层入口先选<b>稳妥门</b>或<b>危险门</b>（危险门：敌人更强、首门精英，但金币 +45%、徽记更多），再走 3 步三选一扇门；层 Boss 后<b>临时强化二选一</b>（仅本局）。4 座地牢出产不同：矿坑装备 / 墓穴徽记 / 龙裔龙晶 / 深渊史诗装备。</li>
+        <li><b>战斗</b>：每回合选 <b>1 个主动技</b>、<b>普通迎击</b>或<b>全体防御</b>，其余佣兵自动普攻；速度决定顺序。Boss 半血进入<b>狂暴阶段</b>（偶数<b>狂暴横扫</b> / 奇数<b>狂暴连击</b>），≤40% 攻击 +25%；敌人有守宝守卫 / 精英猎手 / 追击者 / 陷阱怪等目标。</li>
+        <li><b>自动 / 处决 / 扫荡</b>：顶栏可开<b>自动战斗</b>（默认关；按保命治疗、处决、AOE、Boss、留存冷却规则出招，点技能立即手动接管）与<b>连战</b>（自动打到层出口 / 有人倒地停止）。主动技命中 18% 以下残血敌人触发<b>处决</b>斩杀并回血；<b>连杀</b>叠层提升伤害与金币，空一回合重置。已通关地牢可<b>扫荡</b>（每座每日 2 次）。</li>
         <li><b>结算</b>：主动撤退保留 100% 战利品；全灭只带回 50% 金币与徽记，且全队重伤（治疗费翻倍）。结算累积<b>营地声望</b>（不重置），提升名册等级获得永久小加成。</li>
-        <li><b>速度与快捷键</b>：战斗默认 <b>2× 速度</b>，可切 1× / 2× / 快速结算；大厅 <b>1–7</b> 切页签、<b>G</b> 选地牢；战斗 <b>Q</b> 技能、<b>W</b> 普攻、<b>E</b> 防御、<b>空格</b> 切速度。</li>
+        <li><b>速度与快捷键</b>：默认 <b>2× 速度</b>，可切 1× / 2× / 快速结算；大厅 <b>1–7</b> 切页签、<b>G</b> 选地牢；战斗 <b>Q</b> 技能、<b>W</b> 普攻、<b>E</b> 防御、<b>A</b> 自动战斗、<b>空格</b> 切速度。</li>
       </ul>
       <div class="help-side">
         <h4>存档</h4>
@@ -7506,7 +8276,7 @@ function mdTabEquip() {
     if (st.eff.healBonus) fxList.push(`治疗 +${Math.round(st.eff.healBonus * 100)}%`);
     if (st.eff.skillPower) fxList.push(`技能伤害 +${Math.round(st.eff.skillPower * 100)}%`);
     if (st.eff.damageReduce) fxList.push(`受伤 -${Math.round(st.eff.damageReduce * 100)}%`);
-    if (st.eff.execute) fxList.push(`处决 +${Math.round(st.eff.execute * 100)}%`);
+    if (st.eff.execute) fxList.push(`处决 +${Math.round(st.eff.execute * 100)}%（斩杀线 ${Math.round(M.executeThreshold({ eff: st.eff }) * 100)}%）`);
     if (st.eff.regen) fxList.push(`每回合回复 ${Math.round(st.eff.regen * 100)}%`);
     if (st.eff.firstStrike) fxList.push(`先手 +${Math.round(st.eff.firstStrike * 100)}%`);
     if (st.eff.bossDmg) fxList.push(`对 Boss +${Math.round(st.eff.bossDmg * 100)}%`);
@@ -7720,6 +8490,8 @@ function mdRenderDungeons() {
     const sealed = pool.normals.map((id) => M.ENEMIES[id].name).join(' · ');
     const elite = M.ENEMIES[pool.elite].name;
     const affix = d.affix ? `<div class="dc-line dc-affix"><b>词缀</b>${d.affix.name}：${d.affix.desc}</div>` : '';
+    const sw = cleared ? M.sweepInfo(g, d.id) : null;
+    const sweepBtn = sw && sw.canSweep ? `<button class="btn dc-sweep" type="button" data-act="sweep" data-id="${d.id}" title="扫荡（每日每座 ${sw.limit} 次）：立即获得 ${sw.reward.gold} 金${sw.reward.badges ? ` + ${sw.reward.badges} 徽记` : ''}；今日剩余 ${sw.left}/${sw.limit} 次（不消耗队伍状态，不计通关次数）">扫荡 ${sw.reward.gold}金${sw.reward.badges ? `+${sw.reward.badges}徽` : ''}</button>` : (cleared ? `<button class="btn dc-sweep" type="button" data-act="sweep" data-id="${d.id}" disabled title="今日扫荡次数已用完（每日每座 ${sw.limit} 次，次日重置）">扫荡 ${sw.left}/${sw.limit}</button>` : '');
     return `<article class="dungeon-card dg-${d.id} ${un.ok ? '' : 'locked'}">
       <div class="dc-top">${mdIcon('dungeon', d.id, 36, `data-size="36" data-color="${color}"`)}<div class="dc-title"><h3>${d.name}</h3><span class="tag tag-${d.id}">${d.tag}</span></div>${cleared ? `<span class="dc-clears">通关 ×${cleared}</span>` : ''}</div>
       <p class="dc-desc">${d.desc}</p>
@@ -7728,7 +8500,7 @@ function mdRenderDungeons() {
       ${affix}
       <div class="dc-line"><b>魔物</b>${sealed}<br>精英：${elite}</div>
       <div class="dc-line"><b>首领</b>${boss.name}${late ? ` → ${late.name}` : ''}</div>
-      ${un.ok ? `<button class="btn primary dc-go" type="button" data-act="start-dungeon" data-id="${d.id}">出发 · ${d.name}</button>` : `<div class="dc-lock">未解锁：${un.msg}</div>`}
+      ${un.ok ? `<div class="dc-actions"><button class="btn primary dc-go" type="button" data-act="start-dungeon" data-id="${d.id}">出发 · ${d.name}</button>${sweepBtn}</div>` : `<div class="dc-lock">未解锁：${un.msg}</div>`}
     </article>`;
   }).join('');
   $('dungeons-sheet').innerHTML = `
@@ -7738,7 +8510,7 @@ function mdRenderDungeons() {
       <button class="btn ghost" type="button" data-act="close-overlay">返回大厅</button>
     </div>
     <div class="dungeon-grid">${cards}</div>
-    <p class="fine">每层入口选「稳妥门 / 危险门」→ 3 步三选一扇门 → 层 Boss → 层间临时强化二选一 · 每日悬赏与无尽回廊在「挑战」页签</p>`;
+    <p class="fine">每层入口选「稳妥门 / 危险门」→ 3 步三选一扇门 → 层 Boss → 层间临时强化二选一 · 已通关地牢可扫荡（每座每日 2 次）· 每日悬赏与无尽回廊在「挑战」页签</p>`;
   mdPaintIcons($('dungeons-sheet'));
 }
 
@@ -7830,7 +8602,7 @@ function mdRenderDungeon() {
         ${mdIcon('room', 'boss', 52, 'data-size="52"')}
         <span class="boss-eyebrow">第 ${run.layer} 层 · 层 Boss${run.risk === 'danger' ? ' · 危险门 +1 徽记' : ''}</span>
         <b class="door-name">${boss.name}</b>
-        <span class="door-tag">${boss.aoe ? '偶数回合释放横扫（全体伤害）；生命 ≤40% 狂暴（攻击 +25%）。' : '镇守本层的首领。'}击败必掉 <b>佣兵徽记</b> 与 <b>装备三选一</b>。</span>
+        <span class="door-tag">${boss.aoe ? '偶数回合横扫（全体伤害）；生命 ≤50% 进入狂暴阶段（偶数回合狂暴横扫 / 奇数回合狂暴连击），≤40% 攻击 +25%。残血 <18% 可被主动技处决。' : '镇守本层的首领。'}击败必掉 <b>佣兵徽记</b> 与 <b>装备三选一</b>。</span>
         <span class="door-go">挑战层 Boss</span>
       </button>
     </div>`;
@@ -7957,6 +8729,7 @@ function mdRenderReward() {
   if (!rw) return;
   const kindLabel = { battle: '遭遇战胜利', elite: '精英战胜利', boss: '层 Boss 击破', chest: '发现宝箱' }[rw.kind] || '战利品';
   const ups = rw.levelUps && rw.levelUps.length ? `<span class="rw-chip up">升级！${rw.levelUps.map((u) => `${M.CLASSES[u.cls].name} Lv.${u.level}`).join('、')}</span>` : '';
+  const streakChip = rw.bestStreak > 0 ? `<span class="rw-chip" data-testid="reward-streak" title="连杀提升本场金币 ${Math.round((rw.streakGoldBonus || 0) * 100)}%">连杀 ×${rw.bestStreak}${rw.executes ? ` · 处决 ${rw.executes}` : ''}${rw.streakGoldBonus ? ` · 金币 +${Math.round(rw.streakGoldBonus * 100)}%` : ''}</span>` : '';
   const choices = rw.itemChoices ? `<div class="reward-grid">${rw.itemChoices.map((ch, i) => {
     const d = M.itemDef({ base: ch.base, tier: ch.tier, uid: null });
     const picked = rw.picked === i;
@@ -7979,6 +8752,7 @@ function mdRenderReward() {
         <span class="rw-chip gold">+${rw.gold} 金</span>
         <span class="rw-chip">+${rw.xp} 经验</span>
         ${rw.badges ? `<span class="rw-chip badge">+${rw.badges} 徽记</span>` : ''}
+        ${streakChip}
         ${ups}
       </div>
     </div>
@@ -8062,6 +8836,20 @@ function mdRenderBattle() {
   $('bt-kind').dataset.kind = b.kind;
   $('bt-round').textContent = `第 ${b.round} / ${M.MAX_BATTLE_ROUNDS} 回合`;
   $('bt-run').innerHTML = `本局 <b>${run.gold}</b> 金 · <b>${run.badges}</b> 徽记`;
+  const sb = M.streakBonusOf(b.streak || 0);
+  const streakEl = $('bt-streak');
+  streakEl.textContent = `连杀 ×${sb.stacks}${sb.dmg ? ` 伤害+${Math.round(sb.dmg * 100)}%` : ''} · 处决 ${b.executes || 0}`;
+  streakEl.classList.toggle('hot', sb.stacks > 0 || (b.executes || 0) > 0);
+  const autoOn = M.autoBattleEnabled(game);
+  const autoBtn = $('btn-auto');
+  autoBtn.textContent = autoOn ? '自动：开' : '自动：关';
+  autoBtn.classList.toggle('on', autoOn);
+  autoBtn.setAttribute('aria-pressed', autoOn ? 'true' : 'false');
+  const layerBtn = $('btn-auto-layer');
+  layerBtn.textContent = ui.autoLayer ? '连战：开' : '连战：关';
+  layerBtn.classList.toggle('on', ui.autoLayer);
+  layerBtn.classList.toggle('layer-on', ui.autoLayer);
+  layerBtn.setAttribute('aria-pressed', ui.autoLayer ? 'true' : 'false');
   $('btn-speed').textContent = mdSpeedLabel();
   // 行动顺序（按当前速度降序，同速我方优先；每回合开始按当前存活/增益刷新）
   const order = M.battleOrder(game);
@@ -8111,6 +8899,37 @@ function mdSnapshotView(b) {
   return view;
 }
 
+// 1.3.0 战斗爽感辅助：DOM 招式提示条 / 镜头特写 / 死亡碎裂粒子
+function mdCallout(text, kind = '') {
+  const el = $('battle-callout');
+  if (!el) return;
+  el.hidden = false;
+  el.textContent = text;
+  el.className = `battle-callout ${kind}`.trim();
+  clearTimeout(ui.calloutTimer);
+  ui.calloutTimer = setTimeout(() => { el.hidden = true; }, 1700);
+}
+function mdHideCallout() {
+  const el = $('battle-callout');
+  if (el) el.hidden = true;
+  clearTimeout(ui.calloutTimer);
+  ui.calloutTimer = 0;
+}
+function mdSpawnShards(p, color, t0, n = 10) {
+  const fx = ui.fx;
+  if (!fx.parts) fx.parts = [];
+  const cols = [color || MD_PAL.red, MD_PAL.ink, MD_PAL.gold, MD_PAL.card, MD_PAL.orange];
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2 + (i % 3) * 0.35;
+    const sp = 55 + (i % 4) * 28;
+    fx.parts.push({
+      x: p.x + Math.cos(a) * p.r * 0.35, y: p.y + Math.sin(a) * p.r * 0.35,
+      vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 46, size: 2.6 + (i % 3) * 1.8,
+      rot: a, vr: (i % 2 ? 1 : -1) * 5.5, color: cols[i % cols.length], t0, dur: 0.52 + (i % 3) * 0.1,
+    });
+  }
+}
+
 function mdApplyEvent(ev, view, b) {
   const fx = ui.fx;
   const t0 = fx.time;
@@ -8131,7 +8950,9 @@ function mdApplyEvent(ev, view, b) {
     let who = ev.side === 'ally' ? '我方' : '敌方';
     if (ev.side === 'ally') { const a = b.allies.find((x) => x.uid === ev.uid); if (a && M.CLASSES[a.cls]) who = `我方 · ${M.CLASSES[a.cls].name}`; }
     else { const e = b.enemies.find((x) => x.uid === ev.uid); if (e) who = `敌方 · ${e.name}`; }
-    fx.banner = { text: `${ev.skill || '技能'}`, sub: who, color: ev.side === 'ally' ? col : MD_PAL.red, t0, dur: 0.88 };
+    // 狂暴阶段 / 处决特写横幅优先显示，不被普通施法横幅覆盖
+    const keepBig = fx.banner && fx.banner.big && t0 - fx.banner.t0 < fx.banner.dur;
+    if (!keepBig) fx.banner = { text: `${ev.skill || '技能'}`, sub: who, color: ev.side === 'ally' ? col : MD_PAL.red, t0, dur: 0.88 };
     fx.rings.push({ x: p.x, y: p.y, r0: p.r + 4, r1: p.r + 28, color: col, t0, dur: 0.45, width: 3.4 });
     pushFloat(p.x, p.y - p.r - 16, ev.skill || '技能', ev.side === 'ally' ? MD_PAL.ink : MD_PAL.red, 12.5, 1.0, 16);
     if (ev.side === 'ally') {
@@ -8145,9 +8966,44 @@ function mdApplyEvent(ev, view, b) {
     fx.rings.push({ x: p.x, y: p.y, r0: p.r, r1: p.r + 24, color: MD_PAL.gold, t0, dur: 0.46, width: 3.2 });
   } else if (ev.t === 'enrage') {
     const p = at(ev.side, ev.uid);
-    pushFloat(p.x, p.y - p.r - 26, '狂暴! 攻击 +25%', MD_PAL.red, 14, 1.2, 24);
-    fx.rings.push({ x: p.x, y: p.y, r0: p.r + 6, r1: p.r + 34, color: MD_PAL.red, t0, dur: 0.5, width: 3.6 });
-    mdAudioPlay('boss');
+    fx.banner = { text: `${ev.name || 'Boss'} · 狂暴阶段`, sub: '半血狂暴：偶数回合狂暴横扫 / 奇数回合狂暴连击', color: MD_PAL.red, t0, dur: 1.7, big: true };
+    mdCallout(`${ev.name || 'Boss'} 进入狂暴阶段（半血）！攻击模式变化`, 'bad');
+    pushFloat(p.x, p.y - p.r - 30, '狂暴阶段!', MD_PAL.red, 16, 1.3, 22);
+    fx.rings.push({ x: p.x, y: p.y, r0: p.r + 6, r1: p.r + 42, color: MD_PAL.red, t0, dur: 0.55, width: 4 });
+    fx.shake = { t0, dur: 0.45, mag: 8 };
+    fx.cam = { x: p.x, y: p.y, t0, dur: 0.55, zoom: 1.16 };
+    mdAudioPlay('enrage');
+  } else if (ev.t === 'rage') {
+    const p = at(ev.side, ev.uid);
+    fx.banner = { text: '狂暴加深 · 攻击 +25%', sub: ev.name || 'Boss', color: MD_PAL.red, t0, dur: 1.4, big: true };
+    mdCallout(`${ev.name || 'Boss'} 狂暴加深：攻击 +25%！`, 'bad');
+    pushFloat(p.x, p.y - p.r - 26, '狂暴加深! 攻击 +25%', MD_PAL.red, 14.5, 1.2, 24);
+    fx.rings.push({ x: p.x, y: p.y, r0: p.r + 6, r1: p.r + 38, color: MD_PAL.red, t0, dur: 0.5, width: 3.8 });
+    fx.shake = { t0, dur: 0.36, mag: 7 };
+    fx.cam = { x: p.x, y: p.y, t0, dur: 0.45, zoom: 1.12 };
+    mdAudioPlay('enrage');
+  } else if (ev.t === 'execute') {
+    const p = at(ev.side, ev.uid);
+    const tp = at('enemy', ev.targetUid);
+    let who = '我方';
+    const a = b.allies.find((x) => x.uid === ev.uid);
+    if (a && M.CLASSES[a.cls]) who = M.CLASSES[a.cls].name;
+    fx.banner = { text: '处决！', sub: `${who} 斩杀 ${ev.targetName || '敌人'}${ev.streak > 1 ? ` · 连杀 ×${ev.streak}` : ''}`, color: MD_PAL.gold, t0, dur: 1.15, big: true };
+    mdCallout(`处决！${who} 斩杀 ${ev.targetName || '敌人'}${ev.streak > 1 ? ` · 连杀 ×${ev.streak}` : ''}${ev.heal ? ` · 回复 ${ev.heal}` : ''}`, '');
+    pushFloat(tp.x + 4, tp.y - tp.r - 14, `处决! +${ev.heal}`, MD_PAL.green, 13.5, 1.05, 28);
+    fx.rings.push({ x: tp.x, y: tp.y, r0: tp.r + 10, r1: tp.r + 46, color: MD_PAL.gold, t0, dur: 0.42, width: 4 });
+    fx.cam = { x: tp.x, y: tp.y, t0, dur: 0.5, zoom: 1.2 };
+    fx.shake = { t0, dur: 0.32, mag: 10 };
+    mdAudioPlay('execute');
+  } else if (ev.t === 'streak') {
+    if (ev.reset) {
+      pushFloat(ui.W * 0.27, ui.H * 0.42, '连杀中断', MD_PAL.mute, 12, 0.9, 18);
+    } else {
+      const sx = ui.W * 0.27, sy = ui.H * 0.38;
+      pushFloat(sx, sy, `连杀 ×${ev.streak}！伤害 +${Math.round((ev.dmgBonus || 0) * 100)}%`, MD_PAL.gold, ev.streak >= 3 ? 16.5 : 14.5, 1.15, 22);
+      fx.rings.push({ x: sx, y: sy + 16, r0: 10, r1: 46 + ev.streak * 8, color: MD_PAL.gold, t0, dur: 0.42, width: 3 });
+      mdAudioPlay('streak');
+    }
   } else if (ev.t === 'act') {
     fx.lunge[ev.uid] = { t0, dur: 0.3 };
     const src = at(ev.side, ev.uid);
@@ -8168,30 +9024,40 @@ function mdApplyEvent(ev, view, b) {
     const absorbed = ev.absorbed || 0;
     const real = Math.max(0, ev.dmg - absorbed);
     const allyDst = ev.dstSide === 'ally';
-    if (ev.skill === 'thorns') mdAudioPlay('thorns');
+    const kind = ev.kind || (ev.skill === 'thorns' ? 'reflect' : 'phys');
+    const isExec = ev.execute === true || kind === 'execute';
+    if (isExec) { /* 处决音效由 execute 事件播放 */ }
+    else if (ev.skill === 'thorns') mdAudioPlay('thorns');
     else if (absorbed > 0 && real <= 0) mdAudioPlay('block');
     else if (ev.crit) mdAudioPlay('crit');
     else if (allyDst) mdAudioPlay('allyHit');
     else mdAudioPlay('hit');
     if (ev.killed) mdAudioPlay(allyDst ? 'allyDown' : 'enemyDie');
-    const kind = ev.kind || (ev.skill === 'thorns' ? 'reflect' : 'phys');
     if (ev.skill === 'thorns' || kind === 'reflect') {
       pushFloat(p.x + 12, p.y - p.r - 8, `反伤 -${ev.dmg}`, MD_PAL.orange, 13, 0.9, 24);
+    } else if (isExec) {
+      pushFloat(p.x, p.y - p.r - 4, `处决 -${ev.dmg}`, MD_PAL.gold, 25, 1.05, 40);
+      fx.rings.push({ x: p.x, y: p.y, r0: p.r * 0.3, r1: p.r + 30, color: MD_PAL.gold, t0, dur: 0.36, width: 4.2 });
     } else {
       const col = ev.crit ? MD_PAL.red : kind === 'magic' ? MD_PAL.purple : kind === 'poison' ? MD_PAL.green : MD_PAL.ink;
       if (real > 0) {
-        const label = ev.crit ? `暴击 -${real}` : kind === 'magic' ? `法 -${real}` : kind === 'poison' ? `毒 -${real}` : `${real}`;
-        pushFloat(p.x, p.y - p.r - 2, label, col, ev.crit ? 22 : 18.5, 0.98, ev.crit ? 42 : 34);
+        let label = ev.crit ? `暴击 -${real}` : kind === 'magic' ? `法 -${real}` : kind === 'poison' ? `毒 -${real}` : `${real}`;
+        if (ev.skill === '狂暴连击') label = `连击 -${real}`;
+        pushFloat(p.x, p.y - p.r - 2, label, ev.skill === '狂暴连击' ? MD_PAL.red : col, ev.crit ? 22 : 18.5, 0.98, ev.crit ? 42 : 34);
       }
       if (absorbed > 0) pushFloat(p.x - 14, p.y - p.r + 14, `盾挡 ${absorbed}`, MD_PAL.blue, 12.5, 0.9, 22);
     }
-    if (ev.crit || real >= 20 || kind === 'magic') fx.shake = { t0, dur: ev.crit ? 0.28 : 0.2, mag: ev.crit ? 7 : 4 };
+    if (ev.crit || real >= 20 || kind === 'magic' || ev.skill === '狂暴连击') fx.shake = { t0, dur: ev.crit ? 0.28 : 0.2, mag: ev.crit ? 7 : 4 };
+    if (ev.crit && !allyDst) fx.cam = { x: p.x, y: p.y, t0, dur: 0.32, zoom: 1.09 };
     if (st) st.hp = ev.hp;
-    fx.hit[ev.dstUid] = { t0, dur: ev.crit ? 0.42 : 0.36 };
-    fx.rings.push({ x: p.x, y: p.y, r0: p.r * 0.4, r1: p.r + 13, color: ev.crit ? MD_PAL.gold : MD_PAL.red, t0, dur: 0.28, width: ev.crit ? 3.6 : 2.2 });
+    fx.hit[ev.dstUid] = { t0, dur: ev.crit || isExec ? 0.42 : 0.36 };
+    fx.rings.push({ x: p.x, y: p.y, r0: p.r * 0.4, r1: p.r + 13, color: ev.crit || isExec ? MD_PAL.gold : MD_PAL.red, t0, dur: 0.28, width: ev.crit || isExec ? 3.6 : 2.2 });
     if (ev.killed && st) {
       st.alive = false;
       fx.rings.push({ x: p.x, y: p.y, r0: 8, r1: p.r + 26, color: MD_PAL.ink, t0: t0 + 0.04, dur: 0.42, width: 2.4 });
+      // 敌人死亡碎裂粒子（Boss 更多碎片）
+      const unit = (b.enemies || []).find((x) => x.uid === ev.dstUid);
+      mdSpawnShards(p, allyDst ? MD_PAL.mute : MD_PAL.red, t0, unit && unit.boss ? 20 : allyDst ? 6 : 12);
     }
   } else if (ev.t === 'heal') {
     const p = at(ev.side, ev.uid);
@@ -8227,19 +9093,32 @@ function mdApplyEvent(ev, view, b) {
   }
 }
 
-function mdPlayTurn(choice) {
+// 处决 / 大招 / 狂暴的「慢一帧」特写：在事件步进时额外停顿一小段（2× 下仍可感知；快速结算直接跳过）
+function mdCutinSlow(ev) {
+  if (ui.speed === 3 || !ev) return 0;
+  if (ev.t === 'execute') return M.PACING.cutinSlowMs / (ui.speed === 2 ? 1.5 : 1);
+  if (ev.t === 'enrage' || ev.t === 'rage') return (M.PACING.cutinSlowMs * 1.15) / (ui.speed === 2 ? 1.5 : 1);
+  if (ev.t === 'hit' && (ev.execute || ev.crit)) return (M.PACING.cutinSlowMs * 0.6) / (ui.speed === 2 ? 1.5 : 1);
+  return 0;
+}
+
+function mdPlayTurn(choice, opts = {}) {
   if (game.screen !== 'battle' || ui.busy || !game.run || !game.run.battle) return;
   const b = game.run.battle;
   const dungeonId = game.run.dungeon;
   const view = mdSnapshotView(b);
   const r = M.battleTurn(game, choice);
-  if (!r.ok) { mdAudioPlay('deny'); mdToast(r.msg || '无法行动'); return; }
+  if (!r.ok) {
+    if (!opts.auto) { mdAudioPlay('deny'); mdToast(r.msg || '无法行动'); }
+    return;
+  }
   ui.fx.view = null;
   ui.fx.banner = null;
   if (ui.speed >= 3) {
     for (const ev of r.events || []) mdApplyEvent(ev, view, b);
     void dungeonId;
     mdSync();
+    mdAutoKick();
     return;
   }
   ui.busy = true;
@@ -8257,7 +9136,7 @@ function mdStepAnim() {
   mdApplyEvent(ev, an.view, an.b);
   const ab = M.PACING.animBase;
   const base = ab[ev.t] || ab.other;
-  const d = Math.max(22, base / (ui.speed === 2 ? 2 : 1));
+  const d = Math.max(22, base / (ui.speed === 2 ? 2 : 1)) + mdCutinSlow(ev);
   an.timer = setTimeout(mdStepAnim, d);
 }
 
@@ -8268,6 +9147,7 @@ function mdEndAnim() {
   ui.busy = false;
   ui.fx.view = null;
   mdSync();
+  mdAutoKick();
 }
 
 function mdFlushAnim() {
@@ -8276,6 +9156,78 @@ function mdFlushAnim() {
   if (an.timer) clearTimeout(an.timer);
   while (an.idx < an.queue.length) mdApplyEvent(an.queue[an.idx++], an.view, an.b);
   mdEndAnim();
+}
+
+// 1.3.0 自动战斗调度：每回合按模型 autoBattlePlan 自动出招；连战模式自动推进奖励/房间/门，到层出口或条件停止
+function mdClearAutoTimer() {
+  clearTimeout(ui.autoTimer);
+  ui.autoTimer = 0;
+}
+function mdStopAutoLayer(stopToast) {
+  if (!ui.autoLayer) return;
+  ui.autoLayer = false;
+  mdClearAutoTimer();
+  if (stopToast && game && game.screen !== 'result' && game.screen !== 'camp') mdToast(stopToast, 'ok');
+}
+function mdAutoKick() {
+  mdClearAutoTimer();
+  if (!game || !game.run) return;
+  const autoOn = M.autoBattleEnabled(game);
+  if (!autoOn && !ui.autoLayer) return;
+  if (game.screen === 'result' || game.screen === 'camp') { ui.autoLayer = false; return; }
+  if (game.screen === 'dungeon' && game.run.atLayerExit) {
+    if (ui.autoLayer) { ui.autoLayer = false; mdToast('连续自动战斗已到层出口：请选择临时强化并决定继续深入或撤退', 'ok'); mdSync(); }
+    return;
+  }
+  if (ui.autoLayer && game.screen !== 'battle' && game.run.allies.some((a) => !a.alive)) {
+    ui.autoLayer = false;
+    mdToast('有佣兵倒地：连续自动战斗已停止，请手动接管', 'bad');
+    mdSync();
+    return;
+  }
+  if (game.screen === 'battle') {
+    if (ui.busy) return;
+    ui.autoTimer = setTimeout(() => {
+      ui.autoTimer = 0;
+      if (!game || game.screen !== 'battle' || ui.busy || !M.autoBattleEnabled(game)) { if (ui.autoLayer) mdAutoKick(); return; }
+      const plan = M.autoBattlePlan(game, { defends: ui.autoDefends });
+      ui.autoDefends = plan.choice === 'defend' ? ui.autoDefends + 1 : 0;
+      M.recordAutoPlan(game.run, plan);
+      mdPlayTurn(plan.choice, { auto: true });
+    }, ui.speed === 3 ? (ui.autoLayer ? 120 : 220) : 300);
+    return;
+  }
+  if (ui.autoLayer && (game.screen === 'reward' || game.screen === 'room' || game.screen === 'dungeon')) {
+    ui.autoTimer = setTimeout(() => {
+      ui.autoTimer = 0;
+      if (!game || !ui.autoLayer) return;
+      if (game.screen === 'battle') { mdAutoKick(); return; }
+      if (game.screen === 'result' || game.screen === 'camp') { ui.autoLayer = false; mdSync(); return; }
+      if (game.run && game.screen === 'dungeon' && game.run.atLayerExit) { mdAutoKick(); return; }
+      if (game.run && game.run.allies.some((a) => !a.alive)) { mdAutoKick(); return; }
+      const r = M.autoPlayStep(game);
+      if (!r.ok) { ui.autoLayer = false; mdSync(); return; }
+      if (r.auto === 'door' || r.auto === 'risk') mdAudioPlay('door');
+      else if (r.auto === 'room') mdAudioPlay('event');
+      else mdAudioPlay('ui');
+      ui.autoDefends = 0;
+      mdSync();
+      mdAutoKick();
+    }, ui.speed === 3 ? 110 : 150);
+  }
+}
+// 手动接管：点击任意战斗技能 / 防御 / 普攻时立即取消自动计时并关闭自动战斗（即时切换）
+function mdManualBattleTakeover() {
+  const wasAuto = M.autoBattleEnabled(game) || ui.autoLayer;
+  mdClearAutoTimer();
+  ui.autoLayer = false;
+  ui.autoDefends = 0;
+  if (M.autoBattleEnabled(game)) M.setAutoBattle(game, false);
+  const ab = $('btn-auto');
+  if (ab) { ab.textContent = '自动：关'; ab.classList.remove('on'); ab.setAttribute('aria-pressed', 'false'); }
+  const lb = $('btn-auto-layer');
+  if (lb) { lb.textContent = '连战：关'; lb.classList.remove('on', 'layer-on'); lb.setAttribute('aria-pressed', 'false'); }
+  if (wasAuto) mdToast('已手动接管：自动战斗已关闭', 'ok');
 }
 
 // ============================================================
@@ -8321,6 +9273,7 @@ function mdSync() {
   app.classList.toggle('has-guide', guideOn);
   app.classList.toggle('in-dungeon', showDungeon);
   if (showBattle) mdRenderBattle();
+  else mdHideCallout();
   if (showDungeon) mdRenderDungeon();
   if (inRoom) mdRenderRoom();
   if (inReward) mdRenderReward();
@@ -8361,6 +9314,10 @@ function mdResetRunView() {
   ui.busy = false;
   ui.anim = null;
   ui.overlay = null;
+  ui.autoLayer = false;
+  ui.autoDefends = 0;
+  mdClearAutoTimer();
+  mdHideCallout();
 }
 
 function mdEnterRun(r) {
@@ -8368,11 +9325,25 @@ function mdEnterRun(r) {
   mdResetRunView();
   mdSync();
   mdAudioPlay('door');
-  mdToast('进入地牢：每步三选一扇门，第 4 扇门是层 Boss', 'ok');
+  const autoOn = M.autoBattleEnabled(game);
+  mdToast(autoOn ? '进入地牢：自动战斗已开启（每回合自动出招，点击技能可随时接管）' : '进入地牢：每步三选一扇门，第 4 扇门是层 Boss', 'ok');
+}
+
+function mdForceStopAuto() {
+  mdClearAutoTimer();
+  ui.autoLayer = false;
+  ui.autoDefends = 0;
+  mdHideCallout();
 }
 
 function mdHandle(act, el) {
   const g = game;
+  // 连战 / 自动计时中一旦玩家手动操作，立即取消待执行的自动动作（手动随时接管）
+  if (!['info', 'close-info', 'speed', 'auto-toggle', 'auto-layer', 'open-help'].includes(act)) {
+    mdClearAutoTimer();
+    ui.autoDefends = 0;
+    ui.autoLayer = false;
+  }
   switch (act) {
     case 'info': { mdOpenInfoFromEl(el); break; }
     case 'close-info': { ui.info = null; mdAudioPlay('ui'); mdSync(); break; }
@@ -8548,7 +9519,8 @@ function mdHandle(act, el) {
       mdSync();
       if (g.screen === 'battle') {
         const b = g.run.battle;
-        mdToast(`${MD_BATTLE_KIND[b.kind] || '战斗'}：${b.enemies.map((e) => e.name).join('、')}`, b.kind === 'boss' ? 'bad' : 'ok');
+        mdToast(`${MD_BATTLE_KIND[b.kind] || '战斗'}：${b.enemies.map((e) => e.name).join('、')}${M.autoBattleEnabled(g) ? ' · 自动战斗已开启' : ''}`, b.kind === 'boss' ? 'bad' : 'ok');
+        mdAutoKick();
       }
       break;
     }
@@ -8560,8 +9532,49 @@ function mdHandle(act, el) {
     case 'retreat-run': {
       const r = M.retreat(g);
       if (!r.ok) { mdToast(r.msg); return; }
-      ui.fx = mdNewFx(); ui.busy = false; ui.anim = null;
+      ui.fx = mdNewFx(); ui.busy = false; ui.anim = null; ui.autoLayer = false; ui.autoDefends = 0; mdHideCallout();
       mdSync();
+      break;
+    }
+    case 'sweep': {
+      const id = el.dataset.id;
+      const r = M.sweepDungeon(g, id);
+      if (!r.ok) { mdAudioPlay('deny'); mdToast(r.msg); break; }
+      mdAudioPlay('pick');
+      mdSync();
+      const dg = M.dungeonById(id);
+      mdToast(`${dg ? dg.name : '地牢'} 扫荡完成：+${r.gold} 金${r.badges ? ` +${r.badges} 徽记` : ''}（今日剩余 ${r.left}/${M.SWEEP_LIMIT} 次）`, 'ok');
+      break;
+    }
+    case 'auto-toggle': {
+      if (g.screen !== 'battle') { mdToast('只有战斗中才能开关自动战斗'); break; }
+      const on = !M.autoBattleEnabled(g);
+      M.setAutoBattle(g, on);
+      if (!on) { ui.autoLayer = false; mdClearAutoTimer(); }
+      ui.autoDefends = 0;
+      mdAudioPlay('toggle');
+      mdSync();
+      mdToast(on ? '自动战斗：开启（每回合按规则自动选技/选目标；点击任意技能立即手动接管）' : '自动战斗：关闭（恢复手动指挥）', on ? 'ok' : '');
+      if (on) mdAutoKick();
+      break;
+    }
+    case 'auto-layer': {
+      if (g.screen !== 'battle') { mdToast('只有战斗中才能开启连续自动战斗'); break; }
+      if (!ui.autoLayer) {
+        M.setAutoBattle(g, true);
+        ui.autoLayer = true;
+        ui.autoDefends = 0;
+        mdAudioPlay('toggle');
+        mdSync();
+        mdToast('连续自动战斗：开启（自动打完本层，到层出口 / 有人倒地 / 战斗失败时停止；任意手动操作可接管）', 'ok');
+        mdAutoKick();
+      } else {
+        ui.autoLayer = false;
+        mdClearAutoTimer();
+        mdAudioPlay('toggle');
+        mdSync();
+        mdToast('连续自动战斗：关闭（自动战斗开关保持原状）');
+      }
       break;
     }
     case 'room-option':
@@ -8595,9 +9608,9 @@ function mdHandle(act, el) {
       mdToast(`获得装备：${r.item.fullName}`, 'ok');
       break;
     }
-    case 'turn-defend': mdPlayTurn({ type: 'defend' }); break;
-    case 'turn-basic': mdPlayTurn({ type: 'basic' }); break;
-    case 'turn-skill': mdPlayTurn({ type: 'skill', uid: Number(el.dataset.uid) }); break;
+    case 'turn-defend': mdManualBattleTakeover(); mdPlayTurn({ type: 'defend' }); break;
+    case 'turn-basic': mdManualBattleTakeover(); mdPlayTurn({ type: 'basic' }); break;
+    case 'turn-skill': mdManualBattleTakeover(); mdPlayTurn({ type: 'skill', uid: Number(el.dataset.uid) }); break;
     case 'speed': {
       ui.speed = ui.speed === 1 ? 2 : ui.speed === 2 ? 3 : 1;
       mdAudioPlay('ui');
@@ -8634,6 +9647,7 @@ function mdHandle(act, el) {
       break;
     }
     case 'retreat-battle': {
+      mdForceStopAuto();
       if (ui.busy) mdFlushAnim();
       if (g.screen !== 'battle' || !g.run) return;
       const r = M.retreat(g);
@@ -8645,6 +9659,7 @@ function mdHandle(act, el) {
     case 'return-camp': {
       const r = M.returnToCamp(g);
       if (!r.ok) { mdToast(r.msg); return; }
+      mdForceStopAuto();
       ui.overlay = null; ui.fx = mdNewFx(); ui.busy = false; ui.anim = null; ui.speed = M.PACING.defaultSpeed;
       mdAudioPlay('ui');
       mdSync();
@@ -8654,6 +9669,7 @@ function mdHandle(act, el) {
     case 'result-again': {
       const r = M.returnToCamp(g);
       if (!r.ok) { mdToast(r.msg); return; }
+      mdForceStopAuto();
       ui.overlay = 'dungeons'; ui.fx = mdNewFx(); ui.busy = false; ui.anim = null; ui.speed = M.PACING.defaultSpeed;
       mdAudioPlay('ui');
       mdSync();
@@ -8662,6 +9678,7 @@ function mdHandle(act, el) {
     case 'result-challenge': {
       const r = M.returnToCamp(g);
       if (!r.ok) { mdToast(r.msg); return; }
+      mdForceStopAuto();
       ui.overlay = null; ui.tab = 'challenge'; ui.fx = mdNewFx(); ui.busy = false; ui.anim = null; ui.speed = M.PACING.defaultSpeed;
       mdAudioPlay('ui');
       mdSync();
@@ -8779,10 +9796,12 @@ window.addEventListener('keydown', (e) => {
     const idx = ['1', '2', '3', '4', '5', '6', '7'].indexOf(k);
     if (idx >= 0) { ui.tab = MD_TABS[idx][0]; mdSync(); return; }
     if (k === 'g') { ui.overlay = 'dungeons'; mdSync(); }
+  } else if (game.screen === 'battle' && k === 'a') {
+    mdHandle('auto-toggle', null);
   } else if (game.screen === 'battle' && !ui.busy) {
-    if (k === 'q') { const ready = game.run.battle.allies.find((a) => a.alive && a.cd === 0); if (ready) mdPlayTurn({ type: 'skill', uid: ready.uid }); }
-    else if (k === 'w') mdPlayTurn({ type: 'basic' });
-    else if (k === 'e') mdPlayTurn({ type: 'defend' });
+    if (k === 'q') { mdManualBattleTakeover(); const ready = game.run.battle.allies.find((a) => a.alive && a.cd === 0); if (ready) mdPlayTurn({ type: 'skill', uid: ready.uid }); }
+    else if (k === 'w') { mdManualBattleTakeover(); mdPlayTurn({ type: 'basic' }); }
+    else if (k === 'e') { mdManualBattleTakeover(); mdPlayTurn({ type: 'defend' }); }
     else if (k === ' ') { e.preventDefault(); mdHandle('speed', null); }
   } else if (k === 'escape' && ui.overlay) {
     ui.overlay = null; ui.helpConfirm = false; mdSync();
@@ -8813,6 +9832,8 @@ function mdDraw(dt) {
   if (fx.floats.length) fx.floats = fx.floats.filter((f) => time - f.t0 < f.dur);
   if (fx.shots.length) fx.shots = fx.shots.filter((s) => time - s.t0 < s.dur);
   if (fx.rings.length) fx.rings = fx.rings.filter((r) => time - r.t0 < r.dur);
+  if (fx.parts && fx.parts.length) fx.parts = fx.parts.filter((p) => time - p.t0 < p.dur);
+  if (fx.cam && time - fx.cam.t0 > fx.cam.dur) fx.cam = null;
   if (fx.banner && time - fx.banner.t0 > fx.banner.dur) fx.banner = null;
   if (ui.mode === 'battle') {
     const an = ui.anim;
@@ -8865,6 +9886,7 @@ function mdBoot() {
   ui.audioScreen = null;
   mdSync();
   requestAnimationFrame(mdFrame);
+  if (game.screen === 'battle' && M.autoBattleEnabled(game)) mdAutoKick();
 }
 
 // 调试 / 验收 API（关键交互仍走真实点击）
@@ -8883,6 +9905,7 @@ window.__mercenary = {
   newGame: (seed) => mdStartNewGame(seed),
   save: () => mdPersist(),
   debug: {
+    setAuto: (on) => { M.setAutoBattle(game, !!on); if (!on) { ui.autoLayer = false; mdClearAutoTimer(); } mdSync(); if (on && game.screen === 'battle') mdAutoKick(); return M.autoBattleEnabled(game); },
     win: () => { const r = M.debugWinBattle(game); ui.fx = mdNewFx(); ui.busy = false; ui.anim = null; mdSync(); return r; },
     lose: () => { const r = M.debugLoseBattle(game); ui.fx = mdNewFx(); ui.busy = false; ui.anim = null; mdSync(); return r; },
     doors: (types) => { const r = M.debugForceDoors(game, types); mdSync(); return r; },

@@ -1731,6 +1731,333 @@ button.ghost:hover {
     grid-template-columns: 72px 1fr;
   }
 }
+
+/* ---------- 1.4.0 运营合同 / 连送 Combo / 群岛主题 ---------- */
+
+#app[data-city="archipelago"] {
+  --accent: #1c7d93;
+  --paper: #e6f1f3;
+  --paper-card: #f7fbfb;
+  --ink: #15303a;
+  --ink-soft: #4a6c78;
+}
+
+.score-extra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-top: 3px;
+}
+
+.mini-chip {
+  pointer-events: auto;
+  cursor: help;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: rgba(251, 250, 245, 0.88);
+  color: var(--ink);
+  font-size: 11px;
+  line-height: 1.35;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 1.5px 1.5px 0 rgba(32, 36, 42, 0.55);
+}
+
+.mini-chip i {
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.mini-chip b {
+  font-weight: 800;
+}
+
+.combo-chip.hot {
+  border-color: #c9861a;
+  color: #9a5f08;
+}
+
+.combo-chip.frenzy {
+  border-color: #d23b2f;
+  color: #d23b2f;
+  animation: frenzy-pulse 0.55s ease-in-out infinite alternate;
+}
+
+@keyframes frenzy-pulse {
+  from {
+    box-shadow: 0 0 0 0 rgba(226, 64, 47, 0.1);
+  }
+  to {
+    box-shadow: 0 0 0 4px rgba(226, 64, 47, 0.28);
+  }
+}
+
+.combo-bar {
+  display: inline-block;
+  width: 30px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(32, 36, 42, 0.14);
+  overflow: hidden;
+}
+
+.combo-bar em {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: #f0b322;
+  border-radius: 2px;
+}
+
+.contract-chip.offer {
+  border-color: #1f74c8;
+  color: #1f74c8;
+}
+
+.contract-chip.done {
+  border-color: var(--good);
+  color: #1e6e3e;
+  background: rgba(47, 158, 91, 0.16);
+}
+
+.contract-chip.failed {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+/* 合同选择面板 */
+#contracts {
+  z-index: 36;
+}
+
+.card-contracts {
+  border-top-width: 6px;
+  border-top-color: #f0b322;
+}
+
+.contract-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 10px 0 6px;
+}
+
+.contract-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 11px 11px;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 var(--ink);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+}
+
+.contract-card:hover,
+.contract-card:focus-visible {
+  background: #fffdf6;
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0 var(--ink);
+  outline: none;
+}
+
+.contract-card:active {
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.contract-ic {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--c, #20242a);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.contract-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.contract-body strong {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.contract-body small {
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--ink-soft);
+}
+
+.contract-body em {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--good);
+}
+
+.contract-card kbd {
+  flex: none;
+}
+
+.contract-hint {
+  margin: 6px 0 0;
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+
+/* 4 城选择与统计 */
+.city-list {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.city-desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.stats-cities {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 620px) {
+  .contract-options {
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+  .contract-card {
+    padding: 8px 9px;
+  }
+  .stats-cities {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .city-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-height: 420px) {
+  .contract-options {
+    gap: 7px;
+    margin: 5px 0 3px;
+  }
+  .contract-card {
+    padding: 7px 8px;
+    gap: 6px;
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+  .contract-ic {
+    width: 22px;
+    height: 22px;
+    font-size: 12px;
+  }
+  .contract-body strong {
+    font-size: 12.5px;
+  }
+  .contract-body small,
+  .contract-body em {
+    font-size: 10px;
+    line-height: 1.25;
+  }
+  .contract-hint {
+    display: none;
+  }
+  .city-desc {
+    -webkit-line-clamp: 2;
+  }
+  .score-extra {
+    margin-top: 1px;
+  }
+  .mini-chip {
+    font-size: 10px;
+    padding: 1px 6px;
+  }
+  .combo-bar {
+    width: 22px;
+  }
+}
+
+@media (max-width: 380px) {
+  .city-desc {
+    display: none;
+  }
+}
+
+/* 1.4.0：320 竖屏首页 4 城卡 + 操作按钮一屏适配 */
+@media (max-width: 380px) {
+  .card-home {
+    padding: 10px 12px 9px;
+  }
+  .card-home h2 {
+    font-size: 19px;
+  }
+  .card-home .home-road {
+    display: none;
+  }
+  .card-home .city-list {
+    gap: 5px;
+    margin: 4px 0 2px;
+  }
+  .card-home .city-card {
+    padding: 4px 8px;
+    gap: 1px;
+  }
+  .card-home .city-art {
+    height: 19px;
+    margin: 0 0 1px;
+  }
+  .card-home .city-name {
+    font-size: 13px;
+  }
+  .card-home .city-rule {
+    font-size: 9.4px;
+    line-height: 1.22;
+  }
+  .card-home .city-foot {
+    font-size: 9.4px;
+    padding-top: 1px;
+  }
+  .card-home .home-actions {
+    margin-top: 4px;
+    gap: 4px;
+  }
+  .card-home .home-actions button {
+    padding: 5px 7px;
+    font-size: 11px;
+  }
+  .card-home .home-actions kbd {
+    min-width: 17px;
+    height: 17px;
+    font-size: 9px;
+  }
+}
 </style>
 </head>
 <body>
@@ -1745,6 +2072,10 @@ button.ghost:hover {
         <strong id="stat-delivered" class="bump-target">0</strong>
         <span id="stat-week" class="week">第 1 周</span>
         <span id="stat-goal" class="goal-inline">目标 0/120</span>
+      </div>
+      <div class="score-extra">
+        <span id="combo-chip" class="mini-chip combo-chip" title="连送 Combo：6.5 秒内连续送达不断档"><i id="combo-label">连送</i><b id="combo-count">×0</b><span class="combo-bar" aria-hidden="true"><em id="combo-fill"></em></span></span>
+        <span id="contract-chip" class="mini-chip contract-chip" title="本周运营合同"><i>合同</i><b id="contract-text">待选择</b></span>
       </div>
     </section>
     <section class="chips" aria-label="线路与资源">
@@ -1768,7 +2099,7 @@ button.ghost:hover {
   <!-- 城市选择（首页） -->
   <section id="home" class="modal home-modal">
     <div class="card card-wide card-home">
-      <p class="eyebrow">模拟地铁 1.3.1 · 横屏极简调度</p>
+      <p class="eyebrow">模拟地铁 1.4.0 · 更好玩版 · 横屏极简调度</p>
       <div class="home-head">
         <h2>选择要运营的城市</h2>
         <p class="home-tally">累计送达 <b id="home-total">0</b> 位 · 最佳 <b id="home-weeks">0</b> 周</p>
@@ -1785,7 +2116,7 @@ button.ghost:hover {
 
   <section id="daily" class="modal" hidden aria-labelledby="daily-title">
     <div class="card card-daily">
-      <p class="eyebrow">每日挑战 · 固定日期种子</p>
+      <p class="eyebrow">每日挑战 · 固定日期种子 · 1.4.0</p>
       <h2 id="daily-title">今日挑战</h2>
       <p id="daily-desc" class="sub"></p>
       <p class="daily-goal">今日客流目标：送达 <b id="daily-goal">100</b> 位</p>
@@ -1812,6 +2143,16 @@ button.ghost:hover {
     </div>
   </section>
 
+  <section id="contracts" class="modal contract-modal" hidden aria-labelledby="contracts-title">
+    <div class="card card-wide card-contracts">
+      <p class="eyebrow">本周运营合同 · 三选一</p>
+      <h2 id="contracts-title">第 1 周 · 选择运营合同</h2>
+      <p id="contracts-sub" class="sub">合同持续本周，完成立即获得奖励；每逢新一周重新三选一。</p>
+      <div id="contract-options" class="contract-options"></div>
+      <p class="contract-hint">点击合同或按 1 / 2 / 3 选择 · 进度与奖励显示在左上角「合同」栏</p>
+    </div>
+  </section>
+
   <section id="upgrade" class="modal" hidden aria-labelledby="upgrade-title">
     <div class="card">
       <p class="eyebrow">每周升级</p>
@@ -1835,11 +2176,13 @@ button.ghost:hover {
         <li><b>车站类型</b>：站体左下角徽标——<b>住宅站</b>（屋顶，发车 ×1.10，吸引 ×0.82）；<b>商业站</b>（店铺，发车 ×0.95，吸引 ×1.38）；<b>景点站</b>（星芒，发车 ×0.88，吸引 ×1.55，游客多去）；<b>枢纽站</b>（双箭头，两线以上经停发车 +15%，吸引 ×1.15）。</li>
         <li><b>桥梁/桥隧</b>：跨河、穿山（旧城山体）或横跨港湾（河港水域）的线段各占用 1 次额度，取下端点自动退还；HUD 实时显示已用/总量，不足时连线预览变红并提示。</li>
         <li><b>每周升级</b>（三选一）：新线路 / 新车头 / 车厢 / 桥梁 / 站台扩容 / 列车提速 / <b>换乘枢纽</b>（单站候车上限 +3）/ <b>快车</b>（单线速度 +20%）。</li>
-        <li><b>三座城市</b>：<b>平原环流</b>（草甸点阵、缓弯河，环线速度 +10%，初始 3 桥隧）；<b>河港</b>（蓝调海浪纹、斜穿大河+内陆港湾、桥隧 2/6，拥有 1 条<b>轮渡航线</b>：按 ⛴ 轮渡按钮后跨水域连线，不占桥隧、载客 8 人、速度 ×0.85，累计送达 150 解锁）；<b>旧城山城</b>（砖石纹理、S 河+两座山体，穿山与跨河耗隧道 3/8，站距 0.8×、稀有站 14 秒登场，累计送达 450 或解锁「六周奇迹」）。</li>
+        <li><b>三座城市</b>：<b>平原环流</b>（草甸点阵、缓弯河，环线速度 +10%，初始 3 桥隧）；<b>河港</b>（蓝调海浪纹、斜穿大河+内陆港湾、桥隧 2/6，拥有 1 条<b>轮渡航线</b>：按 ⛴ 轮渡按钮后跨水域连线，不占桥隧、载客 8 人、速度 ×0.85，累计送达 150 解锁）；<b>旧城山城</b>（砖石纹理、S 河+两座山体，穿山与跨河耗隧道 3/8，站距 0.8×、稀有站 14 秒登场，累计送达 450 或解锁「六周奇迹」）。<b>群岛</b>（海面三岛、车站分布各岛，只有跨岛连线才耗桥隧 2/4，可开 1 条跨岛轮渡，累计送达 800 解锁）。</li>
+        <li><b>每周运营合同</b>（三选一，持续本周）：<b>赶时间专线</b>（送达 10 位赶时间客 → 奖金 +30 分）、<b>平安运营</b>（本周无车站超上限撑到周末 → 下周桥隧/桥梁 +1）、<b>环线循环</b>（列车绕环线 1 圈 → 奖金 +20 分）、<b>游客服务</b>（送达 8 位游客 → 奖金 +25 分）。左上角「合同」栏实时显示进度，完成有飘字、粒子与音效。</li>
+        <li><b>连送 Combo / 狂热</b>：3.2 秒内连续送达不断档即可累积连送；每 10 连触发庆祝反馈，20 连（及 40/60…）触发 4.5 秒「狂热」全体提速 ×1.22，达到 30 连额外 +10 分，断档即清零。</li>
         <li><b>今日客流目标</b>：每座城市与每日变体都有不同送达目标（平原 120 / 河港 100 / 旧城 90；每日变体 ±5～15），进度显示在分数旁，达成后提示并计入结算。</li>
         <li><b>每日挑战</b>：每天固定日期种子、城市与变体（标准 / 通勤高峰 / 桥隧吃紧 / 稀有站潮 / 小站台 / 快车日），本地保存最近 7 天成绩与连续天数。</li>
         <li><b>失败</b>：车站候车超过上限（默认 6 人；站台与换乘枢纽可提高）会累积醒目红圈，走满即瘫痪。</li>
-        <li><b>路线图</b>：1.3 已预留线路交通工具字段（地铁/轮渡已启用，河港有轮渡特色）；后续 1.4+ 规划轻轨、火车、飞机，逐步从单城地铁发展为多式联运的模拟城市。</li>
+        <li><b>路线图</b>：1.4 已落地第 4 城群岛、运营合同与连送狂热（地铁/轮渡已启用，河港与群岛各有 1 条轮渡）；后续 1.5+ 规划轻轨、火车、飞机，逐步从单城地铁发展为多式联运的模拟城市。</li>
       </ul>
       <p class="legend-hint">长按 / 点击下方图例或游戏中的车站、乘客、轨道、HUD 图标可查看详情（电脑端也可右键 / 悬停）。</p>
       <div id="metro-legend" class="metro-legend" aria-label="乘客与车站图例（长按或点击查看详情）"></div>
@@ -1953,7 +2296,7 @@ function ferryUsed(g) {
 function setBuildMode(g, mode) {
   if (mode === 'ferry') {
     if (!g.ferryLimit) {
-      toast(g, '只有河港可以开行轮渡');
+      toast(g, '只有河港/群岛可以开行轮渡');
       return false;
     }
     if (ferryUsed(g) >= g.ferryLimit) {
@@ -2024,6 +2367,71 @@ const RULES = {
   maxSpeedMult: 1.5,
 };
 
+// 1.4.0 连送 Combo / 狂热：连续送达不断档累计（6.5 秒窗口），
+// 每 10 连触发小庆祝，20 连触发临时加速（狂热），30 连触发额外分数（后续每 10 连循环）。
+const COMBO = {
+  window: 3.2,
+  step: 10,
+  frenzyDuration: 4.5,
+  frenzySpeed: 1.22,
+  bonusEvery: 30,
+  bonusScore: 10,
+};
+
+// 1.4.0 每周「运营合同」：每周开始三选一，持续本周，完成立即发放奖励。
+const CONTRACTS = {
+  rush: {
+    id: 'rush',
+    title: '赶时间专线',
+    short: '赶时间',
+    desc: '本周送达 10 位赶时间客',
+    goal: 10,
+    kind: 'deliver',
+    passengerType: 'rush',
+    rewardType: 'score',
+    rewardAmount: 30,
+    rewardText: '奖金 +30 分',
+    color: '#d9531e',
+  },
+  safe: {
+    id: 'safe',
+    title: '平安运营',
+    short: '平安',
+    desc: '本周没有车站超上限，撑到周末',
+    goal: 1,
+    kind: 'safe',
+    rewardType: 'bridge',
+    rewardAmount: 1,
+    rewardText: '下周桥隧/桥梁 +1',
+    color: '#2f9e5b',
+  },
+  loop: {
+    id: 'loop',
+    title: '环线循环',
+    short: '环线',
+    desc: '本周让列车完成 1 圈环线循环',
+    goal: 1,
+    kind: 'loop',
+    rewardType: 'score',
+    rewardAmount: 20,
+    rewardText: '奖金 +20 分',
+    color: '#1f74c8',
+  },
+  tourist: {
+    id: 'tourist',
+    title: '游客服务',
+    short: '游客',
+    desc: '本周送达 8 位游客',
+    goal: 8,
+    kind: 'deliver',
+    passengerType: 'tourist',
+    rewardType: 'score',
+    rewardAmount: 25,
+    rewardText: '奖金 +25 分',
+    color: '#1f74c8',
+  },
+};
+
 const UPGRADE_INFO = {
   line: { key: 'line', title: '新线路', copy: '可以再画一条新线路' },
   locomotive: { key: 'locomotive', title: '新车头', copy: '为最繁忙的线路加开一列车' },
@@ -2037,7 +2445,7 @@ const UPGRADE_INFO = {
 
 // ---------- 城市、每日挑战与成就 ----------
 
-const CITY_ORDER = ['plains', 'harbor', 'oldtown'];
+const CITY_ORDER = ['plains', 'harbor', 'oldtown', 'archipelago'];
 
 const CITIES = {
   plains: {
@@ -2143,6 +2551,45 @@ const CITIES = {
     kindWeights: { residential: 0.44, commercial: 0.2, attraction: 0.14, hub: 0.22 },
     passengerBias: { commuter: 1.25, rush: 1.1, tourist: 0.7 },
   },
+  archipelago: {
+    id: 'archipelago',
+    name: '群岛',
+    tag: '跨海',
+    desc: '高水位群岛地图：车站散布在三座岛屿上，跨岛连线才耗桥隧，可用 1 条轮渡。',
+    rule: '桥隧 2/4 · 跨岛耗桥隧 · 轮渡 1 条 · 岛屿分布',
+    unlock: { delivered: 800 },
+    unlockText: '累计送达 800 位解锁',
+    river: { kind: 'none', width: 0, curve: 0, base: 0.5, amp: 0 },
+    initialBridges: 2,
+    maxBridges: 4,
+    initialLineCap: 3,
+    stationSpacing: 0.86,
+    stationIntervalScale: 0.88,
+    specialFrom: 18,
+    specialCap: 0.3,
+    shapePool: [
+      ['circle', 27],
+      ['triangle', 21],
+      ['square', 23],
+      ['pentagon', 10],
+      ['diamond', 8],
+      ['star', 6],
+      ['cross', 5],
+    ],
+    passengerRate: 1.22,
+    overcrowdTime: 18,
+    queueLimit: 6,
+    initSpread: 0.95,
+    loopSpeedBonus: 0,
+    lakes: 0,
+    mountains: 0,
+    ferryLimit: 1,
+    islandMode: true,
+    islandCount: 3,
+    goal: 80,
+    kindWeights: { residential: 0.3, commercial: 0.24, attraction: 0.24, hub: 0.22 },
+    passengerBias: { tourist: 1.3, bulky: 1.08 },
+  },
 };
 
 const DAILY_VARIANTS = {
@@ -2183,6 +2630,7 @@ const ACHIEVEMENTS = [
   { id: 'daily_3', name: '三日连乘', desc: '每日挑战连续 3 天', icon: '🔥', test: (p) => p.daily.streak >= 3 },
   { id: 'harbor_100', name: '河港舵手', desc: '河港单局送达 100 位乘客', icon: '⛴️', test: (p) => p.cities.harbor.best >= 100 },
   { id: 'oldtown_100', name: '旧城向导', desc: '旧城单局送达 100 位乘客', icon: '🏘️', test: (p) => p.cities.oldtown.best >= 100 },
+  { id: 'archipelago_100', name: '群岛领航', desc: '群岛单局送达 100 位乘客', icon: '🏝️', test: (p) => p.cities.archipelago.best >= 100 },
 ];
 
 function defaultProfile() {
@@ -2191,10 +2639,12 @@ function defaultProfile() {
     totalDelivered: 0,
     gamesPlayed: 0,
     bestWeeks: 0,
+    contractsDone: 0,
     cities: {
       plains: { best: 0, weeks: 0, runs: 0 },
       harbor: { best: 0, weeks: 0, runs: 0 },
       oldtown: { best: 0, weeks: 0, runs: 0 },
+      archipelago: { best: 0, weeks: 0, runs: 0 },
     },
     achievements: {},
     daily: { lastKey: '', streak: 0, totalRuns: 0, history: [] },
@@ -2218,7 +2668,7 @@ function dailyChallenge(date = new Date()) {
   const dateKey = typeof date === 'string' ? date : dateKeyOf(date);
   const seed = Number(dateKey.replace(/-/g, '')) || 1;
   const dn = dayNumberOf(dateKey);
-  const city = CITY_ORDER[((dn % 3) + 3) % 3];
+  const city = CITY_ORDER[((dn % CITY_ORDER.length) + CITY_ORDER.length) % CITY_ORDER.length];
   const vkeys = Object.keys(DAILY_VARIANTS);
   const variant = vkeys[(((Math.floor(dn / 3) + dn) % vkeys.length) + vkeys.length) % vkeys.length];
   const c = CITIES[city];
@@ -2247,6 +2697,7 @@ function normalizeProfile(data, legacyBest = 0) {
   p.totalDelivered = num(src.totalDelivered);
   p.gamesPlayed = num(src.gamesPlayed);
   p.bestWeeks = num(src.bestWeeks);
+  p.contractsDone = num(src.contractsDone);
   const cities = src.cities && typeof src.cities === 'object' ? src.cities : {};
   for (const id of CITY_ORDER) {
     const c = cities[id] && typeof cities[id] === 'object' ? cities[id] : {};
@@ -2330,6 +2781,7 @@ function recordRun(profile, run) {
   p.totalDelivered = num(p.totalDelivered) + delivered;
   p.gamesPlayed = num(p.gamesPlayed) + 1;
   p.bestWeeks = Math.max(num(p.bestWeeks), week);
+  p.contractsDone = num(p.contractsDone) + num(run.contractsDone);
   city.runs = num(city.runs) + 1;
   city.best = Math.max(prevCityBest, delivered);
   city.weeks = Math.max(num(city.weeks), week);
@@ -2430,8 +2882,23 @@ function segmentsCross(ax, ay, bx, by, cx, cy, dx, dy) {
   return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0));
 }
 
-// 线段 a-b 穿过河道中心线的次数
+function islandAt(g, x, y) {
+  const list = g.islands || [];
+  for (let i = 0; i < list.length; i++) {
+    const is = list[i];
+    if (Math.hypot(x - is.x, y - is.y) <= is.r + 0.5) return i;
+  }
+  return -1;
+}
+
+// 线段 a-b 穿过河道中心线的次数；群岛地图改为跨岛计数（不同岛之间 1 次，同岛 0 次）
 function segmentCrossings(g, ax, ay, bx, by) {
+  if (g.islands && g.islands.length) {
+    const ia = islandAt(g, ax, ay);
+    const ib = islandAt(g, bx, by);
+    if (ia >= 0 && ia === ib) return 0;
+    return 1;
+  }
   let n = 0;
   const r = g.river;
   for (let i = 0; i < r.length - 1; i++) {
@@ -2445,6 +2912,11 @@ function segmentCrossings(g, ax, ay, bx, by) {
 function makeRiver(g) {
   const { W, H } = g;
   const cfg = (g.cityCfg && g.cityCfg.river) || { kind: 'horiz', width: 1, curve: 1, base: 0.55, amp: 1 };
+  if ((g.cityCfg && g.cityCfg.islandMode) || cfg.kind === 'none') {
+    g.river = [];
+    g.riverWidth = 0;
+    return;
+  }
   const pts = [];
   const n = 16;
   if (cfg.kind === 'diag') {
@@ -2493,6 +2965,36 @@ function makeTerrain(g) {
   const minDim = Math.min(g.W, g.H);
   const clearOfRiver = (x, y, r) => distToRiver(g, x, y) > r + g.riverWidth / 2 + 14;
   const clearOf = (list, x, y, r, pad) => list.every((o) => Math.hypot(o.x - x, o.y - y) > o.r + r + pad);
+  if (cfg.islandMode) {
+    // 群岛：三座圆形岛屿分布在海面上（西/东/南），确定性随机轻微抖动
+    const count = cfg.islandCount || 3;
+    const r = Math.max(58, Math.min(150, minDim * 0.185));
+    const cy = g.H * 0.52;
+    const spreadX = Math.min(g.W * 0.32, Math.max(0, g.W / 2 - r - 10));
+    const spreadY = Math.min(g.H * 0.27, Math.max(0, g.H / 2 - r - 30));
+    const slots =
+      count >= 3
+        ? [
+            { dx: -0.86, dy: -0.35 },
+            { dx: 0.86, dy: -0.35 },
+            { dx: 0, dy: 0.72 },
+          ]
+        : [
+            { dx: -0.6, dy: 0 },
+            { dx: 0.6, dy: 0 },
+          ];
+    for (let i = 0; i < count; i++) {
+      const s = slots[i % slots.length];
+      const jx = (rnd(g) - 0.5) * Math.min(22, r * 0.16);
+      const jy = (rnd(g) - 0.5) * Math.min(18, r * 0.12);
+      let x = g.W / 2 + s.dx * spreadX + jx;
+      let y = cy + s.dy * spreadY + jy;
+      x = Math.max(r + 8, Math.min(g.W - r - 8, x));
+      y = Math.max(r + 8, Math.min(g.H - r - 8, y));
+      g.islands.push({ id: i, x, y, r });
+    }
+    return;
+  }
   if (cfg.lakes) {
     const r = Math.max(30, minDim * (cfg.lakeRadius || 0.1));
     for (let k = 0; k < 120; k++) {
@@ -2547,7 +3049,50 @@ function minDistToStations(g, x, y) {
   return best;
 }
 
+function placeIslandStation(g, opts = {}) {
+  const islands = g.islands;
+  if (!islands || !islands.length) return null;
+  const spacing = g.stationSpacing || 1;
+  const base = (opts.minDist ?? Math.max(76, Math.min(112, Math.min(g.W, g.H) * 0.15))) * spacing;
+  // 候选岛屿：初始三站分别落在 0/1/2 号岛；后续按“岛上已有车站更少”优先并随机打破平局
+  let order = islands.map((is) => is.id);
+  if (opts.island != null && islands[opts.island]) {
+    order = [islands[opts.island].id];
+  } else {
+    const counts = (id) => g.stations.filter((s) => s.island === id).length;
+    order = order
+      .map((id) => ({ id, key: counts(id) + rnd(g) * 0.6 }))
+      .sort((a, b) => a.key - b.key)
+      .map((o) => o.id);
+  }
+  let best = null;
+  let bestScore = -Infinity;
+  for (let pass = 0; pass < 3; pass++) {
+    const md = pass === 0 ? base : pass === 1 ? base * 0.72 : base * 0.5;
+    for (const id of order) {
+      const is = islands[id];
+      const inner = Math.max(8, is.r - 26);
+      for (let k = 0; k < 90; k++) {
+        const ang = rnd(g) * Math.PI * 2;
+        const rr = Math.sqrt(rnd(g)) * inner;
+        const x = is.x + Math.cos(ang) * rr;
+        const y = is.y + Math.sin(ang) * rr;
+        if (x < 12 || x > g.W - 12 || y < 40 || y > g.H - 12) continue;
+        const dMin = minDistToStations(g, x, y);
+        if (dMin >= md) return { x, y, island: id };
+        const score = Math.min(dMin, md * 1.4) + (3 - pass) * 20;
+        if (score > bestScore) {
+          bestScore = score;
+          best = { x, y, island: id };
+        }
+      }
+    }
+  }
+  return best;
+}
+
 function placeStation(g, opts = {}) {
+  if (g.islands && g.islands.length) return placeIslandStation(g, opts);
   const M = stationMargins(g);
   const spacing = g.stationSpacing || 1;
   const base = (opts.minDist ?? Math.max(84, Math.min(118, Math.min(g.W, g.H) * 0.16))) * spacing;
@@ -2600,6 +3145,7 @@ function addStation(g, shape, opts = {}) {
     born: g.time,
     nextPassenger: g.time + 2.4 + rnd(g) * 3.2,
   };
+  if (pos.island != null) s.island = pos.island;
   g.stations.push(s);
   return s;
 }
@@ -2705,6 +3251,7 @@ function createGame(seed = 1, W = 1000, H = 640, best = 0, opts = {}) {
     riverWidth: 28,
     lakes: [],
     mountains: [],
+    islands: [],
     goalTarget: Math.max(40, (city.goal || 100) + ((DAILY_VARIANTS[mods.variantId] && DAILY_VARIANTS[mods.variantId].goalDelta) || 0)),
     goalDone: false,
     ferryLimit: city.ferryLimit || 0,
@@ -2731,6 +3278,14 @@ function createGame(seed = 1, W = 1000, H = 640, best = 0, opts = {}) {
     stationIntervalScale: mods.stationIntervalScale,
     passengerRate: mods.passengerRate,
     stationSpacing: city.stationSpacing,
+    combo: { count: 0, timer: 0, best: 0 },
+    frenzy: { t: 0, level: 0 },
+    contract: null,
+    contractOffer: null,
+    weekOverloaded: false,
+    nextWeekBridgeBonus: 0,
+    bonusScore: 0,
+    contractsDone: 0,
     runFlags: {
       loopTransfer: false,
       everOverLimit: false,
@@ -2741,6 +3296,12 @@ function createGame(seed = 1, W = 1000, H = 640, best = 0, opts = {}) {
       maxQueue: 0,
       goalReached: false,
       rewardBonus: 0,
+      comboBest: 0,
+      comboTriggers: 0,
+      frenzyCount: 0,
+      contractsDone: 0,
+      bonusScore: 0,
+      loopLaps: 0,
     },
   };
   // 列车速度随地图尺寸缩放，保证不同屏幕上的“站间耗时”一致
@@ -2749,11 +3310,237 @@ function createGame(seed = 1, W = 1000, H = 640, best = 0, opts = {}) {
   makeRiver(g);
   makeTerrain(g);
   const initMd = Math.max(104, Math.min(g.W, g.H) * 0.2) * (city.initSpread || 1);
-  addStation(g, 'circle', { minDist: initMd, kind: 'residential' });
-  addStation(g, 'triangle', { minDist: initMd, kind: 'commercial' });
-  addStation(g, 'square', { minDist: initMd, kind: 'attraction' });
+  if (city.islandMode) {
+    addStation(g, 'circle', { minDist: initMd, kind: 'residential', island: 0 });
+    addStation(g, 'triangle', { minDist: initMd, kind: 'commercial', island: 1 });
+    addStation(g, 'square', { minDist: initMd, kind: 'attraction', island: 2 });
+  } else {
+    addStation(g, 'circle', { minDist: initMd, kind: 'residential' });
+    addStation(g, 'triangle', { minDist: initMd, kind: 'commercial' });
+    addStation(g, 'square', { minDist: initMd, kind: 'attraction' });
+  }
   g.nextStationAt = 6 + rnd(g) * 2.5;
+  g.contractOffer = rollContracts(g, 1);
   return g;
+}
+
+// ---------- 1.4.0 每周运营合同 ----------
+
+function contractHash(seed, week, salt) {
+  let h = ((seed >>> 0) ^ Math.imul(week + 1, 0x9e3779b1) ^ Math.imul(salt + 7, 0x85ebca6b)) >>> 0;
+  h ^= h >>> 16;
+  h = Math.imul(h, 0x7feb352d);
+  h ^= h >>> 15;
+  h = Math.imul(h, 0x846ca68b);
+  h ^= h >>> 16;
+  return h >>> 0;
+}
+
+// 每周 3 选 1；第 1 周固定包含「平安运营」+ 另外两份随机合同，方便新手理解。
+function rollContracts(g, week) {
+  const all = Object.keys(CONTRACTS);
+  const rest = all.filter((id) => id !== 'safe');
+  for (let i = rest.length - 1; i > 0; i--) {
+    const j = contractHash(g.seed, week, i) % (i + 1);
+    const t = rest[i];
+    rest[i] = rest[j];
+    rest[j] = t;
+  }
+  const picks = ['safe', ...rest.slice(0, 2)].map((id) => ({ ...CONTRACTS[id] }));
+  return { week, options: picks };
+}
+
+function chooseContract(g, index) {
+  if (!g || !g.contractOffer) return false;
+  const opt = g.contractOffer.options[index];
+  if (!opt) return false;
+  const def = CONTRACTS[opt.id];
+  if (!def) return false;
+  g.contract = {
+    id: def.id,
+    week: g.week,
+    progress: 0,
+    goal: def.goal,
+    done: false,
+    failed: false,
+  };
+  g.contractOffer = null;
+  toast(g, `本周合同：${def.title} — ${def.desc}`);
+  return true;
+}
+
+function contractStatus(g) {
+  if (g.contract) {
+    const c = g.contract;
+    const def = CONTRACTS[c.id];
+    let progressText;
+    if (c.done) progressText = '✓ 完成';
+    else if (c.failed) progressText = '✗ 失败';
+    else if (def.kind === 'safe') progressText = '0/1 平安中';
+    else progressText = `${c.progress}/${c.goal}`;
+    return {
+      active: true,
+      id: def.id,
+      title: def.title,
+      short: def.short,
+      desc: def.desc,
+      progress: c.progress,
+      goal: c.goal,
+      progressText,
+      done: c.done,
+      failed: c.failed,
+      rewardText: def.rewardText,
+      pct: c.done ? 1 : Math.max(0, Math.min(1, c.progress / c.goal)),
+      color: def.color,
+    };
+  }
+  if (g.contractOffer) {
+    return {
+      active: false,
+      offer: true,
+      week: g.contractOffer.week,
+      options: g.contractOffer.options.map((o) => ({ ...o })),
+      title: '待选择',
+      short: '待选',
+      progressText: `${g.contractOffer.options.length} 选 1`,
+      pct: 0,
+    };
+  }
+  return { active: false, offer: false, title: '—', short: '—', progressText: '—', pct: 0 };
+}
+
+function addBonusScore(g, amount) {
+  if (!amount) return;
+  g.delivered += amount;
+  g.weekDelivered += amount;
+  g.bonusScore = (g.bonusScore || 0) + amount;
+  g.runFlags.bonusScore = (g.runFlags.bonusScore || 0) + amount;
+}
+
+function completeContract(g, x, y, opts = {}) {
+  const c = g.contract;
+  if (!c || c.done) return false;
+  const def = CONTRACTS[c.id];
+  if (!def) return false;
+  c.done = true;
+  c.progress = c.goal;
+  g.contractsDone = (g.contractsDone || 0) + 1;
+  g.runFlags.contractsDone = (g.runFlags.contractsDone || 0) + 1;
+  let score = 0;
+  if (def.rewardType === 'score') {
+    score = def.rewardAmount || 0;
+    addBonusScore(g, score);
+  } else if (def.rewardType === 'bridge') {
+    g.nextWeekBridgeBonus = (g.nextWeekBridgeBonus || 0) + (def.rewardAmount || 1);
+  }
+  const px = x != null ? x : g.W / 2;
+  const py = y != null ? y : g.H / 2;
+  g.events.push({
+    type: 'contractDone',
+    contractId: def.id,
+    title: def.title,
+    rewardText: def.rewardText,
+    score,
+    x: px,
+    y: py,
+    pendingWeek: !!opts.atWeekEnd,
+  });
+  ring(g, px, py, def.color || '#2f9e5b', 18, 64, 0.7);
+  toast(g, `合同完成：${def.title} · ${def.rewardText}`);
+  return true;
+}
+
+function progressContract(g, c, amount, x, y) {
+  if (!c || c.done || c.failed) return;
+  const def = CONTRACTS[c.id];
+  if (!def) return;
+  c.progress = Math.min(c.goal, c.progress + amount);
+  if (c.progress >= c.goal) completeContract(g, x, y);
+}
+
+function resolveWeekEndContract(g) {
+  const c = g.contract;
+  if (!c || c.done) return;
+  const def = CONTRACTS[c.id];
+  if (!def) return;
+  if (def.kind === 'safe') {
+    if (!c.failed && !g.weekOverloaded) completeContract(g, null, null, { atWeekEnd: true });
+    else c.failed = true;
+  } else if (c.progress < c.goal) {
+    c.failed = true;
+  }
+}
+
+function applyNextWeekBridgeBonus(g) {
+  if (!g.nextWeekBridgeBonus) return;
+  let n = g.nextWeekBridgeBonus;
+  g.nextWeekBridgeBonus = 0;
+  const max = g.maxBridges || RULES.maxBridges;
+  while (n > 0) {
+    if (g.bridgesTotal < max) {
+      g.bridgesTotal += 1;
+      toast(g, `平安运营奖励：下周桥隧/桥梁 +1（${g.bridgesTotal}/${max}）`);
+    } else {
+      addBonusScore(g, 15);
+      toast(g, '桥隧已满：平安运营奖励折算 +15 分');
+    }
+    n -= 1;
+  }
+}
+
+function frenzyMult(g) {
+  return g && g.frenzy && g.frenzy.t > 0 ? COMBO.frenzySpeed : 1;
+}
+
+function handleDeliveryCombo(g, st, pType) {
+  const c = g.combo || (g.combo = { count: 0, timer: 0, best: 0 });
+  c.count += 1;
+  c.timer = COMBO.window;
+  if (c.count > c.best) c.best = c.count;
+  if (c.best > g.runFlags.comboBest) g.runFlags.comboBest = c.best;
+  const contract = g.contract;
+  if (contract && !contract.done && !contract.failed) {
+    const def = CONTRACTS[contract.id];
+    if (def && def.kind === 'deliver' && def.passengerType === pType) {
+      progressContract(g, contract, 1, st.x, st.y);
+    }
+  }
+  if (c.count % COMBO.step === 0) {
+    const level = Math.floor(c.count / COMBO.step);
+    let frenzy = false;
+    let bonus = 0;
+    if (c.count % 20 === 0) {
+      g.frenzy.t = COMBO.frenzyDuration;
+      g.frenzy.level = Math.max(g.frenzy.level || 0, level);
+      g.runFlags.frenzyCount = (g.runFlags.frenzyCount || 0) + 1;
+      frenzy = true;
+    }
+    if (c.count === COMBO.bonusEvery) {
+      bonus = COMBO.bonusScore;
+      addBonusScore(g, bonus);
+    }
+    g.runFlags.comboTriggers = (g.runFlags.comboTriggers || 0) + 1;
+    g.events.push({ type: 'combo', count: c.count, level, frenzy, score: bonus, x: st.x, y: st.y });
+    ring(g, st.x, st.y, frenzy ? '#e2402f' : '#f0b322', 16, 58, 0.62);
+  }
+}
+
+function breakCombo(g) {
+  const c = g.combo;
+  if (!c || c.count <= 0) return;
+  const had = c.count;
+  c.count = 0;
+  c.timer = 0;
+  c.level = 0;
+  if (had >= 5) g.events.push({ type: 'comboBreak', count: had });
+}
+
+function onLoopLap(g, line, st) {
+  g.runFlags.loopLaps = (g.runFlags.loopLaps || 0) + 1;
+  const c = g.contract;
+  if (!c || c.done || c.failed) return;
+  const def = CONTRACTS[c.id];
+  if (def && def.kind === 'loop') progressContract(g, c, 1, st.x, st.y);
 }
 
 function setRate(g, rate) {
@@ -2778,6 +3565,9 @@ function summarizeRun(g) {
     stations: g.stations.length,
     lines: g.lines.length,
     failShape: g.failStation != null ? g.stations[g.failStation].shape : null,
+    contractsDone: g.contractsDone || 0,
+    comboBest: (g.combo && g.combo.best) || 0,
+    bonusScore: g.bonusScore || 0,
     flags: { ...g.runFlags },
     linesPeak: Math.max(g.runFlags.linesPeak || 0, g.lines.length),
   };
@@ -2823,15 +3613,31 @@ function step(g, dt) {
     g.effects = g.effects.filter((e) => e.t < e.dur);
   }
 
-  // 新的一周：暂停并给出升级选项
+  // 连送窗口与狂热倒计时
+  if (g.combo && g.combo.timer > 0) {
+    g.combo.timer = Math.max(0, g.combo.timer - dt);
+    if (g.combo.timer <= 0) breakCombo(g);
+  }
+  if (g.frenzy && g.frenzy.t > 0) {
+    g.frenzy.t = Math.max(0, g.frenzy.t - dt);
+    if (g.frenzy.t <= 0) g.frenzy.level = 0;
+  }
+
+  // 新的一周：结算周合同 -> 暂停并给出升级选项 -> 生成下周合同
   if (g.time >= g.nextWeekAt) {
+    resolveWeekEndContract(g);
     g.phase = 'upgrade';
     g.week += 1;
     g.lastWeekDelivered = g.weekDelivered;
     g.weekDelivered = 0;
+    g.weekOverloaded = false;
+    g.contract = null;
+    applyNextWeekBridgeBonus(g);
+    g.contractOffer = rollContracts(g, g.week);
     g.pendingUpgrades = rollUpgrades(g);
     g.nextWeekAt += RULES.weekSeconds;
     g.drag = null;
+    g.events.push({ type: 'week', week: g.week, x: g.W / 2, y: g.H / 2 });
     return;
   }
 
@@ -2877,6 +3683,8 @@ function step(g, dt) {
       const pressure = 1 + Math.min(1.2, impatient * 0.1);
       s.overcrowd += (dt / (g.overcrowdTime || RULES.overcrowdTime)) * pressure;
       g.runFlags.everOverLimit = true;
+      g.weekOverloaded = true;
+      if (g.contract && !g.contract.done && g.contract.id === 'safe') g.contract.failed = true;
     } else {
       s.overcrowd = Math.max(0, s.overcrowd - dt / RULES.recoverTime);
     }
@@ -2967,13 +3775,15 @@ function exchange(g, line, tr, st) {
     if (tr.passengers[i].dest === st.shape) {
       const p = tr.passengers[i];
       const reward = p.reward || 1;
+      const pType = p.type || 'commuter';
       tr.passengers.splice(i, 1);
       g.delivered += reward;
       g.weekDelivered += reward;
       if (reward > 1) g.runFlags.rewardBonus = (g.runFlags.rewardBonus || 0) + (reward - 1);
       changed = true;
       ring(g, st.x, st.y, '#2f9e5b', st.r + 2, st.r + 20, 0.4);
-      g.events.push({ type: 'delivered', x: st.x, y: st.y, reward });
+      g.events.push({ type: 'delivered', x: st.x, y: st.y, reward, ptype: pType });
+      handleDeliveryCombo(g, st, pType);
     }
   }
   // 候车乘客上车：只上“本线路能到达其目的形状”的列车；大件客占 2 个载客位
@@ -3006,7 +3816,7 @@ function updateTrain(g, line, tr, dt) {
     return;
   }
   const eps = 1e-7;
-  let budget = g.trainSpeed * g.speedMult * cityLineSpeed(g, line) * dt;
+  let budget = g.trainSpeed * g.speedMult * cityLineSpeed(g, line) * frenzyMult(g) * dt;
   let guard = 0;
   if (line.loop) {
     // 环线：单向循环，p ∈ [0, n)，p=整数时停靠站点 (p mod n)
@@ -3030,7 +3840,10 @@ function updateTrain(g, line, tr, dt) {
         tr.lastStopId = st.id;
         tr.dwell = RULES.dwell;
         exchange(g, line, tr, st);
-        if (tr.p >= n) tr.p -= n;
+        if (tr.p >= n) {
+          tr.p -= n;
+          onLoopLap(g, line, st);
+        }
         break;
       }
     }
@@ -3458,7 +4271,7 @@ function evaluateDrag(g, drag) {
       let reason = '';
       if (!g.ferryLimit) {
         ok = false;
-        reason = '只有河港可以开行轮渡';
+        reason = '只有河港/群岛可以开行轮渡';
       } else if (ferryUsed(g) >= g.ferryLimit) {
         ok = false;
         reason = '本局轮渡航线已用完';
@@ -3742,7 +4555,7 @@ function removeLine(g, line) {
   for (const tr of line.trains) {
     for (const p of tr.passengers) {
       const st = nearestStationOnLine(g, line, tr);
-      if (st) st.queue.push({ id: g.nextPassengerId++, dest: p.dest, born: g.time });
+      if (st) st.queue.push({ ...p, id: g.nextPassengerId++, born: g.time });
     }
   }
   g.lines = g.lines.filter((l) => l !== line);
@@ -3757,23 +4570,29 @@ function pointerDown(g, x, y) {
   const s = stationAt(g, x, y, 14);
   if (s) {
     drag.fromSid = s.id;
-    const ends = endpointLinesAt(g, s.id);
-    if (ends.length) {
-      const line = mostTouched(ends);
-      drag.mode = 'extend';
-      drag.lineId = line.id;
-      drag.end = line.stations[0] === s.id ? 'first' : 'last';
+    // 轮渡模式：无论车站是否已有地铁线路，都从该站新建一条轮渡航线（不误改既有线路）
+    if (g.buildMode === 'ferry') {
+      drag.mode = 'new';
     } else {
-      const through = linesAt(g, s.id);
-      if (through.length) {
-        // 中间站也能拖：把新站插到该站旁边（或拖到空白取消）
-        const line = mostTouched(through);
-        drag.mode = 'mid';
+      const ends = endpointLinesAt(g, s.id);
+      if (ends.length) {
+        const line = mostTouched(ends);
+        drag.mode = 'extend';
         drag.lineId = line.id;
-        drag.atSid = s.id;
+        drag.end = line.stations[0] === s.id ? 'first' : 'last';
+      } else {
+        const through = linesAt(g, s.id);
+        if (through.length) {
+          // 中间站也能拖：把新站插到该站旁边（或拖到空白取消）
+          const line = mostTouched(through);
+          drag.mode = 'mid';
+          drag.lineId = line.id;
+          drag.atSid = s.id;
+        }
       }
     }
   } else {
+    if (g.buildMode === 'ferry') return false;
     // 按在线路中段：可把这段拖到某个车站，把它插进两个端点之间
     const seg = lineSegmentAt(g, x, y, 16);
     if (!seg) return false;
@@ -3817,7 +4636,7 @@ function pointerUp(g, x, y) {
     const mode = ev.mode === 'ferry' || g.buildMode === 'ferry' ? 'ferry' : 'metro';
     if (mode === 'ferry') {
       if (!g.ferryLimit) {
-        toast(g, '只有河港可以开行轮渡');
+        toast(g, '只有河港/群岛可以开行轮渡');
         return false;
       }
       if (ferryUsed(g) >= g.ferryLimit) {
@@ -4137,7 +4956,7 @@ function hudDetail(g, key) {
   if (!g) return null;
   const totalTrains = g.lines.reduce((n, l) => n + l.trains.length, 0);
   const totalCarriages = g.lines.reduce((n, l) => n + l.carriages, 0);
-  const bridgeLabel = g.city === 'harbor' ? '桥隧' : '桥梁';
+  const bridgeLabel = g.city === 'harbor' || g.city === 'archipelago' ? '桥隧' : '桥梁';
   if (key === 'lines') {
     return {
       kind: 'hud', eyebrow: '资源说明', title: `线路 ${g.lines.length}/${g.lineCap}`, sub: '已开通线路 / 线路额度',
@@ -4184,15 +5003,15 @@ function hudDetail(g, key) {
       rows: [
         row('已用 / 总额度', `${g.bridgesUsed} / ${g.bridgesTotal}（本城上限 ${g.maxBridges}）`),
         row('剩余额度', `${left} 次${left <= 0 ? ' · 已用尽，跨河/穿山连线会变红被拒绝' : ''}`),
-        row('消耗规则', `跨河、穿越山体（旧城）或横跨港湾（河港）的线段各占 1 次${bridgeLabel}额度`),
+        row('消耗规则', g.city === 'archipelago' ? '跨岛（两站分属不同岛屿）的线段各占 1 次桥隧额度；同岛内连线免费' : `跨河、穿越山体（旧城）或横跨港湾（河港）的线段各占 1 次${bridgeLabel}额度`),
         row('退还规则', '取下端点、删除线段或改线后会自动重新计算并退还额度'),
-        row('如何增加', '每周升级选择「桥梁」额度 +1'),
+        row('如何增加', '每周升级选择「桥梁」额度 +1；完成「平安运营」合同下周再 +1'),
       ],
     };
   }
   if (key === 'ferry') {
     return {
-      kind: 'hud', eyebrow: '资源说明', title: `轮渡 ${ferryUsed(g)}/${g.ferryLimit || 0}`, sub: '河港特色航线模式（快捷键 F）',
+      kind: 'hud', eyebrow: '资源说明', title: `轮渡 ${ferryUsed(g)}/${g.ferryLimit || 0}`, sub: '河港 / 群岛特色航线模式（快捷键 F）',
       icon: { text: '渡', color: '#1f74c8' },
       rows: [
         row('已开通', `${ferryUsed(g)} / ${g.ferryLimit || 0} 条（单局 1 条）`),
@@ -4212,6 +5031,47 @@ function hudDetail(g, key) {
         row('当前送达', `${g.delivered} 位${g.goalDone ? ' · 已达成' : ''}`),
         row('城市', `${(CITIES[g.city] && CITIES[g.city].name) || g.city}${g.variant && DAILY_VARIANTS[g.variant] ? ` · ${DAILY_VARIANTS[g.variant].name}` : ''}`),
         row('说明', '达成后结算显示“客流目标达成”，并计入每日/成就记录'),
+      ],
+    };
+  }
+  if (key === 'contract') {
+    const cs = contractStatus(g);
+    if (cs.active) {
+      return {
+        kind: 'hud', eyebrow: '本周运营合同', title: cs.title, sub: cs.desc,
+        icon: { text: '同', color: cs.color || '#20242a' },
+        rows: [
+          row('合同内容', cs.desc),
+          row('当前进度', `${cs.progressText}${cs.done ? ' · 已完成' : cs.failed ? ' · 本周未完成' : ''}`),
+          row('完成奖励', cs.rewardText),
+          row('持续时间', `第 ${g.week} 周内有效；每周开始可重新三选一`),
+          row('说明', '完成即触发奖励与庆祝反馈；合同不占用线路/升级额度'),
+        ],
+      };
+    }
+    const opts = (g.contractOffer && g.contractOffer.options) || [];
+    return {
+      kind: 'hud', eyebrow: '本周运营合同', title: '待选择运营合同', sub: '每周开始三选一，持续本周',
+      icon: { text: '同', color: '#20242a' },
+      rows: [
+        row('可选合同', opts.length ? opts.map((o) => `${o.title}（${o.desc}）`).join(' / ') : '—'),
+        row('奖励', '赶时间/环线/游客为分数奖金，平安运营为下周桥隧 +1'),
+        row('说明', '开局或新一周弹出合同面板，点击卡片或按 1/2/3 选择'),
+      ],
+    };
+  }
+  if (key === 'combo') {
+    const c = g.combo || { count: 0, timer: 0, best: 0 };
+    const fr = g.frenzy && g.frenzy.t > 0;
+    return {
+      kind: 'hud', eyebrow: '连送 Combo', title: `连送 ×${c.count}`, sub: fr ? `狂热加速中 ${g.frenzy.t.toFixed(1)}s` : `窗口 ${COMBO.window}s 内继续送达不断档`,
+      icon: { text: '连', color: fr ? '#e2402f' : '#f0b322' },
+      rows: [
+        row('当前连送', `${c.count} 连（本局最佳 ${c.best || 0} 连）`),
+        row('剩余窗口', `${c.timer.toFixed(1)}s / ${COMBO.window}s（断档清零）`),
+        row('每 10 连', '触发庆祝粒子、飘字与音效'),
+        row('每 20 连', `触发「狂热」：全体列车速度 ×${COMBO.frenzySpeed}，持续 ${COMBO.frenzyDuration}s`),
+        row('达到 30 连', `额外 +${COMBO.bonusScore} 分（单次连送链奖励一次）`),
       ],
     };
   }
@@ -4336,6 +5196,27 @@ const THEMES = {
     mountainDark: '#94795f',
     mountainLight: '#dfceb9',
     texture: 'bricks',
+  },
+  archipelago: {
+    bg: '#d6eaf0',
+    dot: 'rgba(42, 112, 146, 0.16)',
+    river: '#b4d9e4',
+    riverEdge: 'rgba(54, 112, 138, 0.34)',
+    riverLight: 'rgba(255, 255, 255, 0.5)',
+    water: '#a8d4e2',
+    waterLight: 'rgba(255, 255, 255, 0.55)',
+    ink: '#15303a',
+    inkSoft: '#4a6c78',
+    stationFill: '#fcf9ef',
+    passenger: '#1b333c',
+    danger: '#d23b2f',
+    good: '#1f8a6b',
+    white: '#ffffff',
+    land: '#efe5c9',
+    landLight: '#f8f1dc',
+    landEdge: '#b59a68',
+    sand: '#e3d2a4',
+    texture: 'sea',
   },
 };
 
@@ -4473,6 +5354,37 @@ function drawBackground(ctx, g) {
         }
       }
     }
+  } else if (th.texture === 'sea') {
+    // 群岛：开阔海面——横向波峰短线 + 浅色流纹 + 水深等高虚线
+    ctx.strokeStyle = th.dot;
+    ctx.lineWidth = 1.25;
+    ctx.lineCap = 'round';
+    const stepX = 52;
+    const stepY = 30;
+    let row = 0;
+    for (let y = 16; y < g.H + 16; y += stepY, row++) {
+      for (let x = (row % 2) * (stepX / 2) - 12; x < g.W + 24; x += stepX) {
+        ctx.beginPath();
+        ctx.moveTo(x - 10, y);
+        ctx.quadraticCurveTo(x - 4, y - 3.4, x + 2, y);
+        ctx.quadraticCurveTo(x + 7, y + 3.2, x + 13, y);
+        ctx.stroke();
+      }
+    }
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.38)';
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([12, 22]);
+    for (let k = 0; k < 4; k++) {
+      ctx.beginPath();
+      const yy = g.H * (0.12 + k * 0.26);
+      for (let x = 0; x <= g.W; x += 30) {
+        const y = yy + Math.sin((x / g.W) * Math.PI * 2.1 + k * 1.4) * g.H * 0.03;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
   } else if (th.texture === 'waves') {
     // 河港：交错的海浪短纹
     ctx.strokeStyle = th.dot;
@@ -4528,6 +5440,58 @@ function drawBackground(ctx, g) {
 
 function drawTerrain(ctx, g) {
   const th = themeOf(g);
+  // 群岛：三座圆形岛屿 + 浅滩/沙岸/草地层次
+  for (const is of g.islands || []) {
+    ctx.save();
+    // 浅水光晕
+    ctx.beginPath();
+    ctx.arc(is.x, is.y, is.r + 14, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(is.x, is.y, is.r + 6, 0, Math.PI * 2);
+    ctx.fillStyle = th.sand || '#e3d2a4';
+    ctx.fill();
+    ctx.strokeStyle = th.landEdge || '#b59a68';
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+    // 岛体
+    ctx.beginPath();
+    ctx.arc(is.x, is.y, Math.max(10, is.r - 5), 0, Math.PI * 2);
+    ctx.fillStyle = th.landLight || '#f8f1dc';
+    ctx.fill();
+    // 内圈草地纹理
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(is.x, is.y, Math.max(8, is.r - 9), 0, Math.PI * 2);
+    ctx.fillStyle = th.land || '#efe5c9';
+    ctx.fill();
+    ctx.clip();
+    ctx.strokeStyle = 'rgba(120, 104, 64, 0.2)';
+    ctx.lineWidth = 1.2;
+    ctx.lineCap = 'round';
+    for (let k = 0; k < 9; k++) {
+      const ang = k * 2.1 + is.id * 0.9;
+      const rr = is.r * (0.28 + ((k * 37) % 10) * 0.055);
+      const tx = is.x + Math.cos(ang) * rr;
+      const ty = is.y + Math.sin(ang) * rr;
+      ctx.beginPath();
+      ctx.moveTo(tx - 3.2, ty + 2);
+      ctx.lineTo(tx, ty - 2.6);
+      ctx.lineTo(tx + 3.2, ty + 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+    // 沙滩小点
+    ctx.fillStyle = 'rgba(181, 154, 104, 0.6)';
+    for (let k = 0; k < 10; k++) {
+      const ang = (k / 10) * Math.PI * 2 + is.id;
+      ctx.beginPath();
+      ctx.arc(is.x + Math.cos(ang) * (is.r - 1.5), is.y + Math.sin(ang) * (is.r - 1.5), 1.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
   // 河港内陆港湾 / 水域
   for (const l of g.lakes || []) {
     ctx.save();
@@ -5139,6 +6103,35 @@ function drawEffects(ctx, g, t) {
   }
 }
 
+// 1.4.0 狂热 / 高连送时的屏幕边缘反馈
+function drawEdgeFeedback(ctx, g, t) {
+  const th = themeOf(g);
+  if (g.frenzy && g.frenzy.t > 0) {
+    const pulse = 0.55 + 0.45 * Math.sin((g.time + t) * 9);
+    const a = 0.16 + pulse * 0.16 * Math.min(1, g.frenzy.t / 0.8);
+    ctx.save();
+    ctx.lineJoin = 'round';
+    const bands = [
+      [22, a * 0.35],
+      [12, a * 0.6],
+      [5, a],
+    ];
+    for (const [w, alpha] of bands) {
+      ctx.strokeStyle = `rgba(226, 64, 47, ${alpha.toFixed(3)})`;
+      ctx.lineWidth = w;
+      ctx.strokeRect(w / 2, w / 2, g.W - w, g.H - w);
+    }
+    ctx.restore();
+  } else if (g.combo && g.combo.count >= 5) {
+    const a = Math.min(0.12, 0.025 + g.combo.count * 0.003);
+    ctx.save();
+    ctx.strokeStyle = `rgba(240, 179, 34, ${a.toFixed(3)})`;
+    ctx.lineWidth = 4;
+    ctx.strokeRect(2, 2, g.W - 4, g.H - 4);
+    ctx.restore();
+  }
+}
+
 // 主绘制入口。t 为渲染插值/动画用的时间偏移（暂停时为 0）。
 function draw(ctx, g, options = {}) {
   const t = options.timeOffset || 0;
@@ -5155,6 +6148,19 @@ function draw(ctx, g, options = {}) {
     for (const tr of line.trains) drawTrain(ctx, g, line, tr);
   }
   drawEffects(ctx, g, t);
+  // 漂浮粒子（送达火花 / 连击 / 合同完成 / 新一周）
+  const particles = options.particles || [];
+  for (const p of particles) {
+    const k = Math.min(1, p.t / p.life);
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, 1 - k * k);
+    ctx.fillStyle = p.color || th.good;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, Math.max(0.6, p.size * (1 - k * 0.5)), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  drawEdgeFeedback(ctx, g, t);
   // 送达飘字
   const floats = options.floats || [];
   for (const f of floats) {
@@ -5300,6 +6306,24 @@ function createSfx(opts) {
     over: (t) => {
       [392, 311, 233].forEach((f, i) => tone(t + i * 0.16, f, 0.22, 'sine', 0.32));
       tone(t + 0.32, 155, 0.3, 'triangle', 0.16);
+    },
+    combo: (t, o) => {
+      const lv = o && o.level ? o.level : 1;
+      const base = 523 * (1 + Math.min(2, lv - 1) * 0.12);
+      [1, 1.25, 1.5, 2].forEach((m, i) => tone(t + i * 0.065, base * m, 0.11, 'triangle', 0.26));
+    },
+    frenzy: (t) => {
+      tone(t, 440, 0.12, 'sawtooth', 0.16, 880);
+      tone(t + 0.1, 660, 0.16, 'triangle', 0.26, 1320);
+      tone(t + 0.2, 990, 0.18, 'sine', 0.24);
+    },
+    contract: (t) => {
+      tone(t, 587, 0.07, 'triangle', 0.24);
+      tone(t + 0.07, 880, 0.12, 'sine', 0.26);
+    },
+    contractDone: (t) => {
+      [659, 784, 988, 1319].forEach((f, i) => tone(t + i * 0.075, f, 0.13, 'sine', 0.28));
+      tone(t + 0.3, 1568, 0.2, 'triangle', 0.18);
     },
   };
 
@@ -5461,6 +6485,15 @@ const ui = {
   detailLinks: el('detail-links'),
   detailClose: el('detail-close'),
   metroLegend: el('metro-legend'),
+  comboChip: el('combo-chip'),
+  comboLabel: el('combo-label'),
+  comboCount: el('combo-count'),
+  comboFill: el('combo-fill'),
+  contractChip: el('contract-chip'),
+  contractText: el('contract-text'),
+  contracts: el('contracts'),
+  contractsTitle: el('contracts-title'),
+  contractOptions: el('contract-options'),
 };
 
 const sfx = createSfx({
@@ -5476,6 +6509,10 @@ const sfx = createSfx({
     upgrade: 150,
     crowd: 900,
     over: 600,
+    combo: 140,
+    frenzy: 300,
+    contract: 200,
+    contractDone: 400,
   },
 });
 
@@ -5551,6 +6588,28 @@ const CITY_EMBLEMS = {
     '<path d="M96 38 q6 -4 12 0" stroke="#6d5b4d" stroke-width="1.2" fill="none" stroke-linecap="round"/>' +
     '<path d="M16 40 q5 -5 10 0" stroke="#6d5b4d" stroke-width="1.2" fill="none" stroke-linecap="round"/>' +
     '</svg>',
+  archipelago:
+    '<svg viewBox="0 0 160 48" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+    '<rect width="160" height="48" fill="#d6eaf0"/>' +
+    '<path d="M0 12 H160 M0 26 H160 M0 42 H160" stroke="#ffffff" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="8 10" fill="none"/>' +
+    '<circle cx="136" cy="11" r="7" fill="#f6c453"/>' +
+    '<ellipse cx="36" cy="34" rx="28" ry="15" fill="#e3d2a4" stroke="#b59a68" stroke-width="1.4"/>' +
+    '<ellipse cx="36" cy="34" rx="21" ry="10" fill="#efe5c9"/>' +
+    '<ellipse cx="118" cy="31" rx="24" ry="13" fill="#e3d2a4" stroke="#b59a68" stroke-width="1.4"/>' +
+    '<ellipse cx="118" cy="31" rx="18" ry="8.5" fill="#efe5c9"/>' +
+    '<ellipse cx="78" cy="41" rx="18" ry="9" fill="#e3d2a4" stroke="#b59a68" stroke-width="1.4"/>' +
+    '<ellipse cx="78" cy="41" rx="13" ry="5.5" fill="#efe5c9"/>' +
+    '<path d="M36 30 L36 22 M36 25 q5 -4 8 -1 q-5 1 -8 3" stroke="#5c7d52" stroke-width="1.6" fill="none" stroke-linecap="round"/>' +
+    '<path d="M114 28 l4 -6 l4 6 Z" fill="#fbf5ea" stroke="#15303a" stroke-width="1.2"/>' +
+    '<path d="M36 34 C36 26 60 22 78 41" fill="none" stroke="#e2402f" stroke-width="3" stroke-linecap="round"/>' +
+    '<path d="M118 31 C100 38 90 41 78 41" fill="none" stroke="#f0b322" stroke-width="3" stroke-linecap="round"/>' +
+    '<circle cx="36" cy="34" r="3.4" fill="#fbf5ea" stroke="#15303a" stroke-width="1.8"/>' +
+    '<polygon points="118,25 122,31 114,31" fill="#fbf5ea" stroke="#15303a" stroke-width="1.8"/>' +
+    '<rect x="74.5" y="37.5" width="7" height="7" fill="#fbf5ea" stroke="#15303a" stroke-width="1.8"/>' +
+    '<path d="M60 17 H78 L74 22 H64 Z" fill="#fbfaf5" stroke="#15303a" stroke-width="1.3"/>' +
+    '<path d="M69 17 V11 L76 14 H69" fill="#fbfaf5" stroke="#15303a" stroke-width="1.2"/>' +
+    '<path d="M6 20 q3 -3 6 0 M146 20 q3 -3 6 0" stroke="#6b98a8" stroke-width="1.2" fill="none" stroke-linecap="round"/>' +
+    '</svg>',
 };
 
 // 16 枚成就独立几何徽章（非重复 emoji；每个 id 单独构图）
@@ -5587,8 +6646,11 @@ const ACH_ICONS = {
     '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6" r="2.4"/><path d="M12 4v15M5 12H4a8 8 0 0 0 16 0h-1M8 21h8M12 19v2"/><path d="M3 15c2 0 2-1.5 4-1.5S9 15 11 15s2-1.5 4-1.5 2 1.5 4 1.5"/></svg>',
   oldtown_100:
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21L9 7l4 7 3-4 6 11H2Z"/><path d="M9 7l2 5H7l2-5ZM6 21v-4h4v4"/><path d="M15 21v-5h3v5"/></svg>',
+  archipelago_100:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19c2 0 2-1.5 4-1.5S8 19 10 19s2-1.5 4-1.5S16 19 18 19s2-1.5 4-1.5" fill="none"/><path d="M6 14c0-3 2.5-5 5-5s5 2 5 5H6Z"/><path d="M12 9V5M12 6c2-1.6 4-1 5 0-2 .2-3.4.8-5 2"/><path d="M16 21h4l-1-3h-2l-1 3Z"/></svg>',
 };
-const ACH_HUES = [8, 22, 38, 48, 74, 96, 120, 150, 174, 196, 214, 232, 258, 282, 310, 338];
+const ACH_HUES = [8, 22, 38, 48, 74, 96, 120, 150, 174, 196, 214, 232, 258, 282, 310, 338, 186];
+const CONTRACT_ICONS = { rush: '急', safe: '安', loop: '环', tourist: '游' };
 
 const STAT_ICONS = {
   delivered: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="12" r="4.2"/><path d="M14 9h7M14 13h5M14 17h7"/></svg>',
@@ -5634,6 +6696,8 @@ let upgradeKey = '';
 let lastDelivered = 0;
 let activePointer = null;
 const floats = [];
+const particles = [];
+let contractOpen = false;
 let helpWasPlaying = false;
 let homeOpen = true;
 let dailyWasPlaying = false;
@@ -5679,6 +6743,9 @@ function newGame(opts = {}) {
   lastDelivered = 0;
   activePointer = null;
   floats.length = 0;
+  particles.length = 0;
+  contractOpen = false;
+  if (ui.contracts) ui.contracts.hidden = true;
   crowdWarn.clear();
   runRecorded = false;
   lastUnlocks = [];
@@ -5751,6 +6818,8 @@ function renderCityList() {
 function openHome() {
   if (game && game.phase === 'playing') pause(game);
   homeOpen = true;
+  contractOpen = false;
+  if (ui.contracts) ui.contracts.hidden = true;
   app.dataset.city = 'home';
   ui.home.hidden = false;
   ui.help.hidden = true;
@@ -5836,6 +6905,96 @@ function startDaily() {
   return true;
 }
 
+// ---------- 1.4.0 每周运营合同面板 ----------
+
+function buildContractOptions() {
+  if (!ui.contractOptions || !game || !game.contractOffer) return;
+  const offer = game.contractOffer;
+  ui.contractsTitle.textContent = `第 ${game.week} 周 · 选择运营合同`;
+  ui.contractOptions.innerHTML = '';
+  offer.options.forEach((opt, i) => {
+    const def = CONTRACTS[opt.id] || opt;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'contract-card';
+    btn.dataset.contract = def.id;
+    btn.dataset.choice = String(i);
+    btn.style.setProperty('--c', def.color || '#20242a');
+    btn.innerHTML =
+      `<span class="contract-ic">${CONTRACT_ICONS[def.id] || '同'}</span>` +
+      `<span class="contract-body"><strong>${def.title}</strong><small>${def.desc}</small><em>奖励：${def.rewardText}</em></span>` +
+      `<kbd>${i + 1}</kbd>`;
+    btn.addEventListener('click', () => {
+      if (performance.now() < suppressClickUntil) return;
+      chooseContractWithSfx(game, i);
+    });
+    ui.contractOptions.appendChild(btn);
+  });
+}
+
+function openContractOffer() {
+  if (!game || !game.contractOffer || !ui.contracts) return false;
+  contractOpen = true;
+  pointerCancel(game);
+  buildContractOptions();
+  ui.contracts.hidden = false;
+  return true;
+}
+
+function closeContractOffer() {
+  contractOpen = false;
+  if (ui.contracts) ui.contracts.hidden = true;
+}
+
+function ensureContractModal() {
+  if (!ui.contracts || !game) return;
+  const showable =
+    game.phase === 'playing' &&
+    !homeOpen &&
+    !!game.contractOffer &&
+    !game.contract &&
+    ui.help.hidden &&
+    ui.daily.hidden &&
+    ui.stats.hidden &&
+    ui.upgrade.hidden &&
+    ui.over.hidden &&
+    (!ui.detail || ui.detail.hidden);
+  if (showable && !contractOpen) openContractOffer();
+  else if (!showable && contractOpen) closeContractOffer();
+}
+
+function chooseContractWithSfx(g, index) {
+  if (!g || !chooseContract(g, index)) return false;
+  sfx.play('contract');
+  closeContractOffer();
+  if (g.contract) {
+    const def = CONTRACTS[g.contract.id];
+    floats.push({ x: g.W / 2, y: g.H * 0.34, text: `本周合同：${def.title}`, t: 0, life: 1.25, color: def.color || '#20242a', size: 18 });
+    spawnBurst(g.W / 2, g.H * 0.34, def.color || '#f0b322', 14, 0.9);
+  }
+  render();
+  syncUI();
+  return true;
+}
+
+function spawnBurst(x, y, color, count = 10, power = 1) {
+  for (let i = 0; i < count; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const sp = (38 + Math.random() * 115) * power;
+    particles.push({
+      x,
+      y,
+      vx: Math.cos(a) * sp,
+      vy: Math.sin(a) * sp - 26,
+      t: 0,
+      life: 0.42 + Math.random() * 0.38,
+      color,
+      size: 1.7 + Math.random() * 2.4,
+    });
+  }
+  if (particles.length > 240) particles.splice(0, particles.length - 240);
+}
+
 function buildStats() {
   const unlockedCount = ACHIEVEMENTS.filter((a) => profile.achievements[a.id]).length;
   const cards = [
@@ -5911,7 +7070,7 @@ function render() {
   ctx.fillStyle = '#e3dfd2';
   ctx.fillRect(0, 0, pw, ph);
   ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * view.offX, dpr * view.offY);
-  draw(ctx, game, { timeOffset: 0, floats });
+  draw(ctx, game, { timeOffset: 0, floats, particles });
 }
 
 function toWorld(clientX, clientY) {
@@ -5927,7 +7086,7 @@ function toClient(x, y) {
 // ---------- 指针输入（鼠标 / 触屏统一用 Pointer Events） ----------
 
 canvas.addEventListener('pointerdown', (e) => {
-  if (homeOpen || game.phase !== 'playing' || activePointer !== null) return;
+  if (homeOpen || contractOpen || game.phase !== 'playing' || activePointer !== null) return;
   activePointer = e.pointerId;
   try {
     canvas.setPointerCapture(e.pointerId);
@@ -5973,7 +7132,7 @@ canvas.addEventListener('pointerup', endPointer);
 canvas.addEventListener('pointercancel', endPointer);
 canvas.addEventListener('contextmenu', (e) => {
   e.preventDefault();
-  if (homeOpen || !game || game.phase === 'over') return;
+  if (homeOpen || contractOpen || !game || game.phase === 'over') return;
   const p = toWorld(e.clientX, e.clientY);
   const d = detailPayloadAt(game, p.x, p.y);
   if (d) openDetail(d);
@@ -6216,6 +7375,17 @@ window.addEventListener('keydown', (e) => {
     }
     return;
   }
+  if (contractOpen) {
+    if (e.code === 'Digit1' || e.code === 'Numpad1') {
+      chooseContractWithSfx(game, 0);
+    } else if (e.code === 'Digit2' || e.code === 'Numpad2') {
+      chooseContractWithSfx(game, 1);
+    } else if (e.code === 'Digit3' || e.code === 'Numpad3') {
+      chooseContractWithSfx(game, 2);
+    }
+    e.preventDefault();
+    return;
+  }
   if (game.phase === 'upgrade') {
     if (e.code === 'Digit1' || e.code === 'Numpad1') {
       chooseUpgradeWithSfx(game, 0);
@@ -6350,7 +7520,11 @@ if (ui.btnSound) {
 
 function chooseUpgradeWithSfx(g, index) {
   const ok = chooseUpgrade(g, index);
-  if (ok) sfx.play('upgrade');
+  if (ok) {
+    sfx.play('upgrade');
+    render();
+    syncUI();
+  }
   return ok;
 }
 
@@ -6418,7 +7592,28 @@ function syncUI() {
   ui.chipTrains.textContent = String(trains);
   ui.chipCarriages.textContent = String(carriages);
   ui.chipBridges.textContent = `${g.bridgesUsed}/${g.bridgesTotal}`;
-  ui.chipBridgesLabel.textContent = g.city === 'harbor' ? '桥隧' : '桥梁';
+  ui.chipBridgesLabel.textContent = g.city === 'harbor' || g.city === 'archipelago' ? '桥隧' : '桥梁';
+  // 1.4.0 连送 / 合同 HUD
+  const combo = g.combo || { count: 0, timer: 0, best: 0 };
+  const frenzyOn = !!(g.frenzy && g.frenzy.t > 0);
+  if (ui.comboCount) ui.comboCount.textContent = `×${combo.count}`;
+  if (ui.comboLabel) ui.comboLabel.textContent = frenzyOn ? '狂热' : '连送';
+  if (ui.comboFill) ui.comboFill.style.width = `${Math.min(100, (combo.timer / COMBO.window) * 100).toFixed(1)}%`;
+  if (ui.comboChip) {
+    ui.comboChip.classList.toggle('hot', combo.count >= 5);
+    ui.comboChip.classList.toggle('frenzy', frenzyOn);
+    ui.comboChip.title = frenzyOn
+      ? `狂热加速中 ${g.frenzy.t.toFixed(1)}s · 当前 ${combo.count} 连（最佳 ${combo.best || 0}）`
+      : `连送 ×${combo.count}（最佳 ${combo.best || 0}）· ${COMBO.window}s 内继续送达不断档`;
+  }
+  if (ui.contractText && ui.contractChip) {
+    const cs = contractStatus(g);
+    ui.contractText.textContent = cs.active ? `${cs.short} ${cs.progressText}` : cs.offer ? `${cs.short} ${cs.progressText}` : '—';
+    ui.contractChip.classList.toggle('done', !!cs.done);
+    ui.contractChip.classList.toggle('failed', !!cs.failed);
+    ui.contractChip.classList.toggle('offer', !!cs.offer);
+    ui.contractChip.title = cs.active ? `${cs.title}：${cs.desc} · ${cs.progressText} · 奖励 ${cs.rewardText}` : cs.offer ? '待选择本周运营合同' : '本周运营合同';
+  }
   ui.chipBridges.parentElement.classList.toggle('warn', g.bridgesTotal - g.bridgesUsed <= 0);
   if (ui.btnSpeed) ui.btnSpeed.textContent = g.rate === 2 ? '2×' : '1×';
   if (ui.btnFerry) {
@@ -6476,7 +7671,12 @@ function syncUI() {
     ui.overWeek.textContent = String(g.weekDelivered);
     ui.overEyebrow.textContent = (g.daily ? '每日挑战' : CITIES[g.city].name) + (g.newBest ? ' · 新纪录' : ' · 线路瘫痪');
     const st = g.failStation != null ? g.stations[g.failStation] : null;
-    ui.overDetail.textContent = `撑到第 ${g.week} 周 · 本周送达 ${g.weekDelivered} 位` + (st ? ` · ${SHAPE_NAMES[st.shape]}站拥挤瘫痪` : '') + (g.goalDone ? ' · 客流目标达成' : '');
+    ui.overDetail.textContent =
+      `撑到第 ${g.week} 周 · 本周送达 ${g.weekDelivered} 位` +
+      (st ? ` · ${SHAPE_NAMES[st.shape]}站拥挤瘫痪` : '') +
+      (g.goalDone ? ' · 客流目标达成' : '') +
+      (g.combo && g.combo.best >= 10 ? ` · 最高连送 ×${g.combo.best}` : '') +
+      (g.contractsDone ? ` · 合同完成 ${g.contractsDone}` : '');
     ui.overNew.hidden = !g.newBest;
     if (lastUnlocks.length) {
       const names = lastUnlocks.map((id) => {
@@ -6491,18 +7691,62 @@ function syncUI() {
   }
   ui.btnPause.textContent = phase === 'paused' ? '继续' : '暂停';
   ui.btnPause.disabled = !(phase === 'playing' || phase === 'paused') || homeOpen;
+  ensureContractModal();
 }
 
 // ---------- 主循环 ----------
 
+function handleComboEvent(e) {
+  const hot = e.frenzy ? '#e2402f' : '#f0b322';
+  floats.push({ x: e.x, y: e.y - 26, text: `连送 ×${e.count}!`, t: 0, life: 1.05, color: hot, size: 19 });
+  spawnBurst(e.x, e.y, '#f0b322', 16, 1);
+  if (e.frenzy) {
+    spawnBurst(e.x, e.y, '#e2402f', 20, 1.3);
+    floats.push({ x: e.x, y: e.y - 48, text: `狂热加速 ×${COMBO.frenzySpeed}`, t: 0, life: 1.25, color: '#e2402f', size: 17 });
+    game.toast = { text: `连送 ×${e.count} · 狂热加速 ${COMBO.frenzyDuration}s！`, t: 1.9 };
+    sfx.play('frenzy');
+  }
+  if (e.score > 0) {
+    floats.push({ x: e.x, y: e.y - (e.frenzy ? 68 : 46), text: `+${e.score} 连送奖励`, t: 0, life: 1.15, color: '#2f9e5b', size: 16 });
+  }
+  sfx.play('combo', { level: e.level });
+}
+
+function handleContractDoneEvent(e) {
+  floats.push({ x: e.x, y: e.y - 32, text: `合同完成 · ${e.title}`, t: 0, life: 1.35, color: '#2f9e5b', size: 18 });
+  floats.push({ x: e.x, y: e.y - 56, text: e.score > 0 ? `+${e.score} 分` : e.rewardText, t: 0.08, life: 1.45, color: '#f0b322', size: 16 });
+  spawnBurst(e.x, e.y, '#f0b322', 26, 1.2);
+  spawnBurst(e.x, e.y, '#2f9e5b', 18, 1);
+  sfx.play('contractDone');
+}
+
 function pumpEvents(dt) {
-  // 送达 +1 飘字
+  // 送达飘字 / 连击 / 合同完成 / 新一周的粒子与飘字
   if (game.events.length) {
     let delivered = 0;
     for (const e of game.events) {
       if (e.type === 'delivered') {
         delivered += 1;
-        floats.push({ x: e.x, y: e.y - 12, text: '+1', t: 0, life: 0.8, color: '#2f9e5b' });
+        floats.push({
+          x: e.x,
+          y: e.y - 12,
+          text: `+${e.reward || 1}`,
+          t: 0,
+          life: 0.8,
+          color: (e.reward || 1) > 1 ? '#d9531e' : '#2f9e5b',
+          size: (e.reward || 1) > 1 ? 17 : 15,
+        });
+        spawnBurst(e.x, e.y, (e.reward || 1) > 1 ? '#d9531e' : '#2f9e5b', 3, 0.55);
+      } else if (e.type === 'combo') {
+        handleComboEvent(e);
+      } else if (e.type === 'comboBreak') {
+        if (e.count >= 10) floats.push({ x: game.W / 2, y: game.H / 2 - 44, text: `连送中断 ×${e.count}`, t: 0, life: 0.9, color: '#5a636e', size: 14 });
+      } else if (e.type === 'contractDone') {
+        handleContractDoneEvent(e);
+      } else if (e.type === 'week') {
+        floats.push({ x: e.x, y: e.y - 34, text: `第 ${e.week} 周`, t: 0, life: 1.1, color: '#20242a', size: 22 });
+        spawnBurst(e.x, e.y, '#f0b322', 22, 1.1);
+        spawnBurst(e.x, e.y, '#1f74c8', 12, 0.9);
       }
     }
     if (delivered > 0) sfx.play('delivered', { count: delivered });
@@ -6510,6 +7754,14 @@ function pumpEvents(dt) {
   }
   for (const f of floats) f.t += dt;
   for (let i = floats.length - 1; i >= 0; i--) if (floats[i].t >= floats[i].life) floats.splice(i, 1);
+  for (const p of particles) {
+    p.t += dt;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.vy += 150 * dt;
+    p.vx *= 0.985;
+  }
+  for (let i = particles.length - 1; i >= 0; i--) if (particles[i].t >= particles[i].life) particles.splice(i, 1);
 }
 
 function frame(ts) {
@@ -6517,7 +7769,7 @@ function frame(ts) {
   let dt = (ts - lastTs) / 1000;
   lastTs = ts;
   if (dt > 0.1) dt = 0.1;
-  if (game.phase === 'playing' && !homeOpen) {
+  if (game.phase === 'playing' && !homeOpen && !contractOpen) {
     accumulator += dt * (game.rate === 2 ? 2 : 1);
     let guard = 0;
     while (accumulator >= FIXED && guard++ < 60) {
@@ -6623,6 +7875,21 @@ window.__metro = {
     return openDetail(d);
   },
   closeDetail,
+  chooseContract(index) {
+    return chooseContractWithSfx(game, index);
+  },
+  contractStatus() {
+    return contractStatus(game);
+  },
+  get contractOpen() {
+    return contractOpen;
+  },
+  get particles() {
+    return particles.length;
+  },
+  get floats() {
+    return floats.length;
+  },
   stationDetail(id) {
     return stationDetail(game, id);
   },
@@ -6656,6 +7923,20 @@ if (ui.metroLegend) buildLegend();
   bindTrigger(chip('chip-bridges'), () => hudDetail(game, 'bridges'), { hover: true });
   bindTrigger(document.getElementById('stat-goal'), () => hudDetail(game, 'goal'), { hover: true });
   bindTrigger(ui.btnFerry, () => hudDetail(game, 'ferry'), { hover: true });
+  // 1.4.0：合同 / 连送 HUD 也支持长按 / 右键 / 悬停 / 点击看详情
+  bindTrigger(ui.contractChip, () => hudDetail(game, 'contract'), { hover: true });
+  bindTrigger(ui.comboChip, () => hudDetail(game, 'combo'), { hover: true });
+  for (const [node, key] of [
+    [ui.contractChip, 'contract'],
+    [ui.comboChip, 'combo'],
+  ]) {
+    if (!node) continue;
+    node.addEventListener('click', () => {
+      if (performance.now() < suppressClickUntil) return;
+      const d = hudDetail(game, key);
+      if (d) openDetail(d);
+    });
+  }
 }
 
 // 初始：首页城市选择（背景停靠一张默认地图）

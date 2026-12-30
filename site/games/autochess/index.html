@@ -573,6 +573,57 @@ b, strong { font-weight: 800; }
 .cu-values { font-size: 8px; color: var(--ink2); line-height: 1.35; margin-top: 1px; }
 .cx-unit[data-act], .cx-item[data-act], .cx-row[data-act], .ach-item[data-act] { cursor: pointer; }
 .ach-item[data-act]:hover, .cx-item[data-act]:hover, .cx-unit[data-act]:hover, .cx-row[data-act]:hover { background: #fff6dd; }
+
+/* ---------- 1.3.0 更好玩版：三星觉醒 / 奇遇事件 / 战斗爽感 / 结算仪式 ---------- */
+.cu-awake { margin-top: 2px; font-size: 8px; line-height: 1.35; color: #7a4a00; background: #fff6dd; border: 1px solid var(--gold2); border-radius: 5px; padding: 1px 4px; }
+.cu-awake b { color: #a36a00; font-size: 8.2px; }
+.ud-awake { margin: 3px 0; padding: 4px 6px; border: 1.3px solid var(--gold2); border-radius: 7px; background: #fff6dd; font-size: 8.5px; line-height: 1.45; }
+.ud-awake b { color: #8a5d00; }
+.ud-awake.on { border-color: var(--gold); background: #ffefb8; box-shadow: 0 0 0 1.5px var(--gold) inset; }
+.sel-awake { margin: 2px 0 3px; padding: 2px 4px; border: 1px solid var(--gold2); border-radius: 5px; background: #fff6dd; color: #7a4a00; font-size: 8.2px; line-height: 1.35; }
+.sel-awake b { color: #a36a00; }
+.info-awake { border-color: var(--gold2); background: #fff6dd; }
+.info-awake > b { color: #8a5d00; }
+
+/* 奇遇事件弹窗 */
+.enc-head { display: flex; align-items: center; gap: 9px; margin: 3px 0 7px; padding: 6px 8px; border: 1.4px solid var(--ink); border-radius: 10px; background: var(--paper); }
+.enc-head canvas { flex: none; }
+.enc-head h2 { margin: 0 0 1px; font-size: 18px; }
+.enc-head .sub { margin: 0; }
+.enc-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-top: 2px; }
+.enc-cards.three { grid-template-columns: repeat(3, 1fr); }
+.enc-card { position: relative; text-align: left; border: 1.8px solid var(--ink); border-radius: 12px; background: var(--paper); padding: 9px 10px 9px; min-height: 92px; display: flex; flex-direction: column; gap: 5px; box-shadow: 2.5px 2.5px 0 var(--ink); }
+.enc-card:hover { background: #fff6dd; }
+.enc-card:active { transform: translate(1.5px, 1.5px); box-shadow: 0.5px 0.5px 0 var(--ink); }
+.enc-card .aug-key { position: absolute; right: 8px; top: 7px; font-size: 8.5px; color: var(--ink2); font-weight: 800; }
+.enc-card b { font-size: 14px; color: var(--ink); }
+.enc-card p { margin: 0; font-size: 9.8px; line-height: 1.5; color: var(--ink); }
+
+/* 结算/回合仪式感（CSS 动画不阻塞操作） */
+.rr-main.win { animation: rrWin 0.55s cubic-bezier(.2,.9,.3,1.1) both; }
+.rr-main.lose { animation: rrLose 0.45s ease-out both; }
+@keyframes rrWin { 0% { transform: scale(0.94); box-shadow: 0 0 0 0 rgba(47,158,91,0.5); } 60% { transform: scale(1.02); box-shadow: 0 0 0 7px rgba(47,158,91,0.16); } 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(47,158,91,0); } }
+@keyframes rrLose { 0% { transform: translateX(-4px); } 35% { transform: translateX(4px); } 70% { transform: translateX(-2px); } 100% { transform: translateX(0); } }
+.rr-streak { display: inline-flex; align-items: center; margin-left: 5px; padding: 1px 7px; border-radius: 999px; border: 1.3px solid var(--ink); font-size: 8px; font-weight: 800; vertical-align: 2px; }
+.rr-streak.w { background: var(--gold); color: var(--ink); }
+.rr-streak.l { background: var(--ink); color: #fff; }
+.rr-elim-line { font-size: 9px; font-weight: 800; color: var(--red); margin: 0 0 4px; }
+.sheet-result { overflow: hidden; }
+.res-burst { position: absolute; left: 50%; top: 34px; width: 300px; height: 300px; margin-left: -150px; pointer-events: none; z-index: 0; opacity: 0; }
+.res-champion .res-burst { opacity: 0.55; background: repeating-conic-gradient(from 0deg, rgba(240,179,34,0.55) 0deg 7deg, transparent 7deg 22deg); border-radius: 50%; animation: resSpin 14s linear infinite; }
+.res-champion .res-head { position: relative; z-index: 1; }
+.res-champion .res-title h2 { color: #8a5d00; text-shadow: 0 1px 0 #fff3b0; }
+.res-champion .res-rank.r1 { animation: champPop 0.65s cubic-bezier(.2,.9,.3,1.35) both; box-shadow: 0 0 0 4px #fff3b0, 4px 4px 0 var(--ink); }
+.res-ceremony { display: inline-block; margin-top: 2px; padding: 1px 7px; border-radius: 999px; border: 1.3px solid var(--ink); font-size: 8.5px; font-weight: 800; }
+.res-ceremony.champ { background: var(--gold); color: var(--ink); }
+.res-ceremony.top { background: #dff3e6; color: #1e6b3c; }
+.res-ceremony.out { background: var(--paper); color: var(--ink2); }
+.res-ceremony.win { background: #fff1cf; color: #8a5d00; }
+.res-ceremony.lose { background: #fbe3df; color: #a33a2a; }
+@keyframes resSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes champPop { 0% { transform: scale(0.5) rotate(-10deg); opacity: 0; } 70% { transform: scale(1.12) rotate(3deg); opacity: 1; } 100% { transform: scale(1) rotate(0); } }
+.topbar-elim-flash { animation: chipElim 0.6s ease-out; }
+@keyframes chipElim { 0% { background: #e2402f; color: #fff; transform: scale(1.15); } 100% { background: var(--paper); transform: scale(1); } }
 </style>
 </head>
 <body>
@@ -654,6 +705,7 @@ b, strong { font-weight: 800; }
       <section id="m-title" class="modal" aria-label="标题与模式选择"><div class="sheet" id="title-sheet"></div></section>
       <section id="m-guide" class="modal" hidden aria-label="新手引导"><div class="sheet sheet-guide" id="guide-sheet"></div></section>
       <section id="m-augment" class="modal" hidden aria-label="强化符文三选一"><div class="sheet sheet-mid" id="augment-sheet"></div></section>
+      <section id="m-encounter" class="modal" hidden aria-label="奇遇事件"><div class="sheet sheet-mid" id="encounter-sheet"></div></section>
       <section id="m-draft" class="modal" hidden aria-label="装备选秀"><div class="sheet sheet-mid" id="draft-sheet"></div></section>
       <section id="m-round" class="modal" hidden aria-label="回合结算"><div class="sheet sheet-mid" id="round-sheet"></div></section>
       <section id="m-result" class="modal" hidden aria-label="对局结算"><div class="sheet sheet-result" id="result-sheet"></div></section>
@@ -678,8 +730,8 @@ b, strong { font-weight: 800; }
 //      → 羁绊与属性 → 自动战斗 simulateBattle（0.1s 步进，返回事件序列）→ 回合流转（PVE / PVP / 选秀 / 强化符文）
 //      → 对局总结 → 局外成长（累计棋魂积分、通行证解锁、成就、战绩、每日/每周变体）→ 存档
 
-const VERSION = 3;
-const ACCEPT_VERSIONS = [2, 3]; // 1.2.0 兼容读取 1.1.x 的未完成对局存档
+const VERSION = 4;
+const ACCEPT_VERSIONS = [2, 3, 4]; // 1.3.0 兼容读取 1.1.x(v2) / 1.2.x(v3) 的未完成对局存档
 const COLS = 6;
 const ROWS = 4;
 const BOARD_N = COLS * ROWS; // 24 格/方（6×8 双方各 4 行）
@@ -825,6 +877,42 @@ const UNIT_ROLES = {
   starlord: { role: '辅助坦克', target: '为全体友军加盾并治疗' },
 };
 
+// ============================================================ 3 星觉醒（任意棋子升到 3 星自动解锁：每个棋子 1 条独立强化 + 金色描边/光效）
+const AWAKENINGS = {
+  shield: { name: '不动壁垒', desc: '坚壁护盾由 25% 提升至 40% 最大生命，嘲讽范围扩大到 2.6 格并持续 3 秒' },
+  archer: { name: '穿云连珠', desc: '穿云箭伤害提升至 320%，并弹射最近的另一名敌人造成 130% 物理伤害' },
+  apprentice: { name: '奥术回响', desc: '奥术飞弹伤害提升至 330%，并弹射 1 个额外敌人造成 120% 法术伤害' },
+  sprout: { name: '回春绽放', desc: '回春主治疗提升至 400%，并额外治疗第二残血友军 200% 攻击生命' },
+  brute: { name: '旋风觉醒', desc: '旋风斩范围扩大到 2.2 格，伤害由 125% 提升至 165% 攻击' },
+  sparrow: { name: '星羽双生', desc: '星羽伤害提升至 280%，治疗提升至 160% 并为最残友军附加 8% 最大生命护盾' },
+  berserker: { name: '血怒狂潮', desc: '血怒持续 6 秒，攻速 +80%（半血 +120%）、吸血 +45%，施放时回复 10% 最大生命' },
+  assassin: { name: '暗影处决', desc: '暗影突袭伤害提升至 340%，对生命低于 35% 的目标额外造成 80% 处决伤害' },
+  druid: { name: '藤蔓疯长', desc: '召唤藤蔓继承 60% 生命 / 75% 攻击，上限由 2 个提升到 3 个' },
+  scout: { name: '疾风连射', desc: '速射改为 5 箭（每箭 130% 攻击），随后 3.5 秒攻速 +35%' },
+  pyromancer: { name: '烈焰爆裂', desc: '爆裂火球主目标 260%，溅射范围扩大到 1.8 格并造成 150% 法术伤害' },
+  starguard: { name: '星盾壁垒', desc: '星盾护盾由 20% 提升至 32% 最大生命，嘲讽范围 2 格并持续 2.2 秒' },
+  knight: { name: '铁骑冲锋', desc: '冲锋伤害提升至 250%，眩晕延长到 2 秒，自身护盾由 18% 提升至 28%' },
+  ranger: { name: '万箭齐发', desc: '箭雨同时覆盖最多 5 个敌人，每箭伤害提升至 170% 攻击' },
+  wizard: { name: '陨石天降', desc: '陨石范围扩大到 2 格，伤害由 250% 提升至 320% 法术伤害' },
+  paladin: { name: '圣光普照', desc: '圣光庇护治疗 3 名友军各 260% 攻击，护盾由 14% 提升至 20% 最大生命' },
+  lancer: { name: '破甲贯穿', desc: '破甲标枪主目标 280% 并无视 30% 护甲，1.2 格溅射提升至 160%' },
+  oracle: { name: '星落连珠', desc: '星落范围扩大到 1.8 格、伤害 240%，并为自己回复 20 法力' },
+  archmage: { name: '洪流喷涌', desc: '奥术洪流范围扩大到 1.9 格、伤害 270%，并为自己回复 28 法力' },
+  treant: { name: '古木缠绕', desc: '根须缠绕范围扩大到 2.2 格、伤害 170%，定身延长到 2.2 秒，自愈提升至 22% 生命' },
+  necromancer: { name: '亡灵大军', desc: '亡者召唤的骷髅继承 55% 生命 / 65% 攻击，上限由 3 个提升到 4 个' },
+  nightblade: { name: '月影猎杀', desc: '影袭伤害提升至 280%，目标生命低于 60% 时额外造成 270% 处决伤害（共 400%）' },
+  colossus: { name: '山崩地裂', desc: '震地范围扩大到 2.2 格、伤害 200%，眩晕延长到 1.7 秒，自身护盾提升至 28%' },
+  templar: { name: '星辉裁决', desc: '星辉冲锋伤害提升至 260%、眩晕 1.6 秒，友军护盾 22%，并对目标 1.4 格内敌人造成 100% 溅射' },
+  fairy: { name: '花语盛放', desc: '花语治疗提升至 240% 攻击，全队攻速 +18% 持续 4 秒' },
+  shaman: { name: '雷霆万钧', desc: '闪电链跳跃目标由 4 个提升到 6 个，每跳伤害提升至 210% 法术' },
+  shadowhunter: { name: '一箭穿心', desc: '穿刺之箭主目标 340% 并无视 40% 护甲，溅射提升至 180% 法术' },
+  beastking: { name: '兽群狂潮', desc: '兽群呼唤的狼灵继承 65% 生命 / 80% 攻击、上限 3 只，自身攻速 +55% 持续 4 秒' },
+  stardrake: { name: '星界吐息·极', desc: '星界吐息范围扩大到 2.1 格、伤害 220%，自愈提升至 18% 最大生命' },
+  starlord: { name: '星穹永固', desc: '星穹结界治疗提升至 190% 攻击，全体友军护盾提升至 18% 最大生命' },
+};
+function awakeningOf(id) { return AWAKENINGS[id] || null; }
+function isAwakened(unit) { return !!(unit && unit.star >= 3 && UNITS[unit.id]); }
+
 // 技能完整说明：包含法力/冷却、目标与定位、效果文本与数值估算（不截断）
 function skillDetail(id, opts = {}) {
   const d = UNITS[id] || SUMMONS[id] || MONSTERS[id];
@@ -880,7 +968,9 @@ function skillDetail(id, opts = {}) {
   const targetText = role ? `定位：${role.role} · 目标：${role.target}` : '';
   const numeric = values || desc;
   const full = `${d.skillName || '普通攻击'}（${castText}）｜${targetText}｜效果：${desc}｜数值：${numeric}`;
-  return { id, name: d.skillName || '普通攻击', mana, cd: 0, castText, role: role ? role.role : '', target: role ? role.target : '', desc, values: numeric, full };
+  const awake = AWAKENINGS[id] || null;
+  const fullText = awake && opts.star >= 3 ? `${full}｜★3 觉醒「${awake.name}」：${awake.desc}` : full;
+  return { id, name: d.skillName || '普通攻击', mana, cd: 0, castText, role: role ? role.role : '', target: role ? role.target : '', desc, values: numeric, full: fullText, awakening: awake };
 }
 function skillFullText(id, opts = {}) { const s = skillDetail(id, opts); return s ? s.full : ''; }
 // 无法购买时给出明确原因（金币不足 / 卡池已空 / 备战席已满 / 人口已满）
@@ -1061,6 +1151,99 @@ const VARIANTS = {
 };
 const VARIANT_IDS = Object.keys(VARIANTS);
 
+// ============================================================ 奇遇事件（每若干回合触发：玩家二选一/三选一；AI 同时获得等值简化随机收益）
+const ENCOUNTER_ROUNDS = [5, 10, 14, 20, 26, 33, 40, 47, 54, 59];
+function isEncounterRound(round) { return ENCOUNTER_ROUNDS.includes(round); }
+const ENCOUNTERS = {
+  gold_gamble: {
+    id: 'gold_gamble', name: '金币赌局', glyph: 'coin', color: '#c78a10', desc: '蒙面商人摆下赌桌：稳拿一笔，还是押注搏一把？', ai: { gold: 7 },
+    options: [
+      { id: 'safe', label: '稳拿 6 金', desc: '立刻获得 6 金', fx: { gold: 6 } },
+      { id: 'gamble', label: '押一把（50%）', desc: '50% 赢得 18 金，否则只拿 2 金', fx: { gamble: { win: 18, lose: 2, p: 0.5 } } },
+    ],
+  },
+  free_rolls: {
+    id: 'free_rolls', name: '免费刷新', glyph: 'rain', color: '#1f74c8', desc: '商队大促销：要几次免费重掷，还是折现？', ai: { gold: 4 },
+    options: [
+      { id: 'rolls', label: '3 次免费刷新', desc: '接下来 3 次刷新商店不花金币', fx: { freeRefresh: 3 } },
+      { id: 'cash', label: '折现 5 金', desc: '立刻获得 5 金', fx: { gold: 5 } },
+    ],
+  },
+  blind_box: {
+    id: 'blind_box', name: '装备盲盒', glyph: 'chest', color: '#c2568f', desc: '一个封着封条的神秘箱子：开出装备，还是换现？', ai: { gold: 5, itemChance: 0.35 },
+    options: [
+      { id: 'box', label: '开启盲盒', desc: '随机获得 1 件装备（14 件等概率）', fx: { item: 1 } },
+      { id: 'sell', label: '换 8 金', desc: '把盲盒折现，立刻获得 8 金', fx: { gold: 8 } },
+    ],
+  },
+  blood_pact: {
+    id: 'blood_pact', name: '献血契约', glyph: 'heart', color: '#b93222', desc: '幽影祭司递来一份契约：以生命换金币，或者稳妥拿钱。', ai: { gold: 6 },
+    options: [
+      { id: 'pact', label: '献祭 8 生命', desc: '失去 8 点生命（最低保留 1 点），立刻获得 14 金', fx: { hpCost: 8, gold: 14 } },
+      { id: 'decline', label: '婉拒 +5 金', desc: '不伤身体，立刻获得 5 金', fx: { gold: 5 } },
+    ],
+  },
+  war_drum: {
+    id: 'war_drum', name: '战鼓助威', glyph: 'rage', color: '#e2402f', desc: '战鼓在营地响起：下一场战斗全队获得临时增益。', ai: { buffRandom: true },
+    options: [
+      { id: 'atk', label: '激进攻势', desc: '下一场战斗全队攻击力 +18%', fx: { buff: { atk: 0.18 } } },
+      { id: 'armor', label: '坚固防线', desc: '下一场战斗全队护甲 +25', fx: { buff: { armor: 25 } } },
+    ],
+  },
+  rich_heist: {
+    id: 'rich_heist', name: '顺手牵羊', glyph: 'dagger', color: '#4b3f72', desc: '幽影盗贼盯上了其他棋手的钱袋：一起干一票？', ai: { gold: 4 },
+    options: [
+      { id: 'steal', label: '偷对手金币', desc: '从随机一名存活对手处偷取最多 6 金（对方金币减少）', fx: { steal: 6 } },
+      { id: 'honest', label: '安分拿 4 金', desc: '不惹麻烦，立刻获得 4 金', fx: { gold: 4 } },
+    ],
+  },
+  scholar_gift: {
+    id: 'scholar_gift', name: '学者赠礼', glyph: 'book', color: '#1b9aaa', desc: '路过的学者愿意分享心得，或者直接塞给你一笔路费。', ai: { xp: 6 },
+    options: [
+      { id: 'xp', label: '听讲 +10 经验', desc: '立刻获得 10 经验', fx: { xp: 10 } },
+      { id: 'gold', label: '路费 +6 金', desc: '立刻获得 6 金', fx: { gold: 6 } },
+    ],
+  },
+  healing_spring: {
+    id: 'healing_spring', name: '生命之泉', glyph: 'pulse', color: '#2f9e5b', desc: '林间有一眼清泉：饮下回复生命，或装瓶换钱。', ai: { hp: 10 },
+    options: [
+      { id: 'drink', label: '饮泉回复生命', desc: '回复 10 点生命（不超过 60 上限）', fx: { hp: 10 } },
+      { id: 'bottle', label: '装瓶换 5 金', desc: '立刻获得 5 金', fx: { gold: 5 } },
+    ],
+  },
+  mana_fountain: {
+    id: 'mana_fountain', name: '奥术喷泉', glyph: 'spiral', color: '#8657c9', desc: '喷泉里涌动着奥术能量：下一场战斗让全队抢占先机。', ai: { gold: 5 },
+    options: [
+      { id: 'mana', label: '汲取法力', desc: '下一场战斗全队开局 +25 法力', fx: { buff: { manaStart: 25 } } },
+      { id: 'gold', label: '装瓶换 6 金', desc: '立刻获得 6 金', fx: { gold: 6 } },
+    ],
+  },
+  lucky_star: {
+    id: 'lucky_star', name: '星界馈赠', glyph: 'star', color: '#4152a8', desc: '一颗流星坠落在棋盘旁，留下三选一的馈赠。', ai: { gold: 6 },
+    options: [
+      { id: 'gold', label: '星界金币 +10 金', desc: '立刻获得 10 金', fx: { gold: 10 } },
+      { id: 'xp', label: '星界秘典 +12 经验', desc: '立刻获得 12 经验', fx: { xp: 12 } },
+      { id: 'item', label: '星界宝箱', desc: '随机获得 1 件装备', fx: { item: 1 } },
+    ],
+  },
+};
+const ENCOUNTER_IDS = Object.keys(ENCOUNTERS);
+// 奇遇选项估值（供可读展示/测试/AI 参考；单位≈金币）
+function encounterValue(fx) {
+  if (!fx) return 0;
+  let v = 0;
+  if (fx.gold) v += fx.gold;
+  if (fx.gamble) v += fx.gamble.win * fx.gamble.p + fx.gamble.lose * (1 - fx.gamble.p);
+  if (fx.hp) v += fx.hp * 0.9;
+  if (fx.hpCost) v -= fx.hpCost * 1.1;
+  if (fx.xp) v += fx.xp * 0.7;
+  if (fx.item) v += fx.item * 8;
+  if (fx.freeRefresh) v += fx.freeRefresh * 2;
+  if (fx.steal) v += fx.steal * 0.8;
+  if (fx.buff) v += (fx.buff.atk ? fx.buff.atk * 50 : 0) + (fx.buff.armor ? fx.buff.armor * 0.35 : 0) + (fx.buff.manaStart ? fx.buff.manaStart * 0.35 : 0);
+  return v;
+}
+
 // 成就（25 个，完成后奖励棋魂积分，不重复发放）
 const ACHIEVEMENTS = [
   { id: 'first_game', name: '初出茅庐', desc: '完成 1 局对局', pts: 10, glyph: 'flag', color: '#2f9e5b' },
@@ -1203,7 +1386,7 @@ function sellValue(unit) { return UNITS[unit.id].cost * STAR_SELL[unit.star]; }
 function unitPower(unit) { return UNITS[unit.id].cost * STAR_MUL[unit.star] * (1 + 0.12 * (unit.items ? unit.items.length : 0)); }
 function hasAug(p, id) { return p.augments.includes(id); }
 function buyCost(g, p, def) { return Math.max(1, def.cost - (p.augments.includes('discount') ? 1 : 0)); }
-function refreshCost(p) { return Math.max(1, REFRESH_COST - (p.augments.includes('bargain') ? 1 : 0)); }
+function refreshCost(p) { if ((p.freeRefresh || 0) > 0) return 0; return Math.max(1, REFRESH_COST - (p.augments.includes('bargain') ? 1 : 0)); }
 function interestOf(gold, cap = 5) { return Math.min(cap, Math.floor(gold / 10)); }
 function interestCap(g, p) { return 5 + (p.augments.includes('interest2') ? 2 : 0) + (p.augments.includes('nestegg') ? 1 : 0) + (g.variant === 'treasure' ? 2 : 0); }
 
@@ -1290,6 +1473,11 @@ function unitStats(g, p, unit, bonds) {
     if (a.includes('vampire')) lsAdd += 0.12;
     if (a.includes('insight')) { skillDmgAdd += 0.15; manaStart += 10; }
   }
+  if (p && p.buff) {
+    if (p.buff.atk) atkMul += p.buff.atk;
+    if (p.buff.armor) armorAdd += p.buff.armor;
+    if (p.buff.manaStart) manaStart += p.buff.manaStart;
+  }
   if (g && g.variant === 'wild_fury') atkMul += 0.15;
   if (g && g.variant === 'giant_war') hpMul += 0.20;
   const maxHp = Math.round(def.hp * mul * hpMul);
@@ -1301,6 +1489,7 @@ function unitStats(g, p, unit, bonds) {
     sp: spMul, skillDmg: 1 + skillDmgAdd, crit: Math.min(0.9, 0.05 + critAdd), critDmg: 1.5 + critDmgAdd, ls: lsAdd, regen: regenPct,
     healMul: 1 + healAdd, dmgReduce: Math.min(0.5, dmgReduce), shieldStart: Math.round(maxHp * shieldStartPct),
     skill: def.skill, jump: !!def.jump, items: (unit.items || []).slice(), bondTiers,
+    awakened: unit.star >= 3, awakening: unit.star >= 3 ? (AWAKENINGS[unit.id] || null) : null,
   };
 }
 
@@ -1310,7 +1499,7 @@ function newPlayer(g, id, name, isHuman, tactician) {
   return {
     id, name, isHuman, tactician, hp: START_HP, gold: cfg.startGold, level: 2, xp: 0, streak: 0, alive: true,
     board: new Array(BOARD_N).fill(null), bench: new Array(BENCH_N).fill(null), items: [], augments: [],
-    lastResult: null, wins: 0, losses: 0, eliminatedRound: 0, rank: 0, profile: null, shop: [],
+    lastResult: null, wins: 0, losses: 0, eliminatedRound: 0, rank: 0, profile: null, shop: [], freeRefresh: 0, buff: null,
     stats: { maxGold: 0, maxStreak: 0, maxTraits: 0, maxBoard: 0, maxItems: 0, maxAug: 0, threeStars: 0, maxInterest: 0, maxAstral: 0, maxWarden: 0, maxBondTier: 0, refreshes: 0 },
   };
 }
@@ -1339,6 +1528,7 @@ function startGame(opts = {}) {
     v: VERSION, seed, rng: seed, mode, variant, dailyDate, round: 0, phase: 'prep', stageType: 'pvp', pve: null, pveK: 0,
     pool: makePool(), players: [], shop: [], shopLocked: false, pairings: [], pendingAugments: null, draft: null,
     battle: null, lastReport: null, over: false, usedIds: {}, shopRefreshes: 0,
+    pendingEncounter: null, encounterLog: [], encounterEvent: null,
   };
   const tact = TACTICIANS[opts.tactician] ? opts.tactician : 'banner';
   g.players.push(newPlayer(g, 0, '你', true, tact));
@@ -1385,13 +1575,15 @@ function refreshShopFor(g, p, force = false) {
   return p.shop;
 }
 function refreshShop(g, pid) {
-  const p = g.players[pid]; const cost = refreshCost(p);
+  const p = g.players[pid];
   if (g.phase !== 'prep') return { ok: false, msg: '现在不能刷新' };
-  if (p.gold < cost) return { ok: false, msg: '金币不足' };
-  p.gold -= cost;
+  const free = (p.freeRefresh || 0) > 0;
+  const cost = refreshCost(p);
+  if (!free && p.gold < cost) return { ok: false, msg: '金币不足' };
+  if (free) p.freeRefresh = Math.max(0, (p.freeRefresh || 0) - 1); else p.gold -= cost;
   if (p.isHuman && g.shopLocked) g.shopLocked = false; // 手动刷新解除锁定
   refreshShopFor(g, p, true); p.stats.refreshes = (p.stats.refreshes || 0) + 1; if (p.isHuman) g.shopRefreshes++;
-  return { ok: true, cost, shop: p.shop };
+  return { ok: true, cost, free, shop: p.shop };
 }
 function setShopLock(g, locked) {
   if (g.phase !== 'prep') return { ok: false, msg: '现在不能锁定商店' };
@@ -1437,7 +1629,7 @@ function combineCheck(g, p, id, fromStar, events) {
     if (tu.items.length > MAX_ITEMS) p.items.push(...tu.items.splice(MAX_ITEMS));
     tu.star = star + 1;
     if (tu.star === 3) p.stats.threeStars += 1;
-    events.push({ type: 'combine', id, star: tu.star, loc: { zone: target.zone, idx: target.idx } });
+    events.push({ type: 'combine', id, star: tu.star, loc: { zone: target.zone, idx: target.idx }, awaken: tu.star === 3 });
     if (g && g.usedIds) g.usedIds[id] = true;
     star += 1;
   }
@@ -1647,6 +1839,76 @@ function chooseAugment(g, pid, idx) {
   return { ok: false, msg: 'AI 自动选择' };
 }
 
+// ============================================================ 奇遇事件：生成 / 选择 / 结算 / AI 等值收益
+const BUFF_LABEL = { atk: (v) => `下一场全队攻击 +${Math.round(v * 100)}%`, armor: (v) => `下一场全队护甲 +${v}`, manaStart: (v) => `下一场全队开局 +${v} 法力` };
+function buffText(buff) { if (!buff) return ''; return Object.keys(buff).filter((k) => BUFF_LABEL[k]).map((k) => BUFF_LABEL[k](buff[k])).join('；'); }
+function applyEncounterFx(g, p, fx) {
+  const parts = [];
+  if (fx.gamble) {
+    const win = rnd(g) < fx.gamble.p;
+    const gain = win ? fx.gamble.win : fx.gamble.lose;
+    p.gold += gain;
+    parts.push(win ? `赌赢了！+${gain} 金` : `赌输了…只拿 +${gain} 金`);
+  }
+  if (fx.gold) { p.gold += fx.gold; parts.push(`+${fx.gold} 金`); }
+  if (fx.hpCost) { const before = p.hp; p.hp = Math.max(1, p.hp - fx.hpCost); parts.push(`生命 -${before - p.hp}`); }
+  if (fx.hp) { const before = p.hp; p.hp = Math.min(START_HP, p.hp + fx.hp); const real = p.hp - before; parts.push(real > 0 ? `生命 +${real}` : '生命已满'); }
+  if (fx.xp) { const lv0 = p.level; addXp(p, fx.xp); parts.push(`经验 +${fx.xp}${p.level > lv0 ? `（升到 Lv.${p.level}）` : ''}`); }
+  if (fx.item) {
+    for (let i = 0; i < fx.item; i++) { const it = pick(g, ITEM_IDS); p.items.push(it); parts.push(`获得装备：${ITEMS[it].name}`); }
+  }
+  if (fx.freeRefresh) { p.freeRefresh = (p.freeRefresh || 0) + fx.freeRefresh; parts.push(`${fx.freeRefresh} 次免费刷新`); }
+  if (fx.steal) {
+    const cands = g.players.filter((q) => q !== p && q.alive && q.gold > 0);
+    if (cands.length) {
+      const victim = cands[Math.floor(rnd(g) * cands.length)];
+      const got = Math.min(fx.steal, victim.gold);
+      victim.gold -= got; p.gold += got;
+      parts.push(`从 ${victim.name} 偷到 ${got} 金`);
+    } else { p.gold += 4; parts.push('对手都没钱了，顺手 +4 金'); }
+  }
+  if (fx.buff) { p.buff = { ...fx.buff }; parts.push(buffText(p.buff)); }
+  return parts.join(' · ');
+}
+function applyAiEncounter(g, ai, ev) {
+  const aiFx = ev.ai || {};
+  let text = '';
+  if (aiFx.gold) { ai.gold += aiFx.gold; text = `AI 收益 +${aiFx.gold} 金`; }
+  if (aiFx.xp) { addXp(ai, aiFx.xp); text = `AI 收益 +${aiFx.xp} 经验`; }
+  if (aiFx.hp) { const b = ai.hp; ai.hp = Math.min(START_HP, ai.hp + aiFx.hp); text = `AI 回复 ${ai.hp - b} 生命`; }
+  if (aiFx.itemChance && rnd(g) < aiFx.itemChance) { const it = pick(g, ITEM_IDS); ai.items.push(it); text += ` · 获得装备 ${ITEMS[it].name}`; }
+  if (aiFx.buffRandom) {
+    const which = Math.floor(rnd(g) * 3);
+    ai.buff = which === 0 ? { atk: 0.15 } : which === 1 ? { armor: 22 } : { manaStart: 20 };
+    text = `AI 临时增益：${buffText(ai.buff)}`;
+  }
+  return text;
+}
+function encounterOptions(g) { return g.pendingEncounter ? g.pendingEncounter.options : []; }
+function chooseEncounter(g, pid, idx) {
+  if (pid !== 0) return { ok: false, msg: 'AI 自动结算奇遇' };
+  if (!g.pendingEncounter) return { ok: false, msg: '现在没有奇遇事件' };
+  const pe = g.pendingEncounter; const ev = ENCOUNTERS[pe.id]; const opt = pe.options[idx];
+  if (!ev || !opt) return { ok: false, msg: '无效选择' };
+  const p = g.players[0];
+  const fx = ev.options.find((o) => o.id === opt.id).fx;
+  const result = applyEncounterFx(g, p, fx);
+  g.encounterLog.push({ round: g.round, pid: 0, eventId: ev.id, eventName: ev.name, optionId: opt.id, label: opt.label, result });
+  updateStats(g, p);
+  g.pendingEncounter = null;
+  return { ok: true, eventId: ev.id, name: ev.name, color: ev.color, glyph: ev.glyph, optionId: opt.id, label: opt.label, result };
+}
+function bestEncounterIndex(pe) {
+  const ev = pe && ENCOUNTERS[pe.id]; if (!ev) return 0;
+  let best = 0, bs = -1e9;
+  (pe.options || []).forEach((o, i) => {
+    const full = ev.options.find((x) => x.id === o.id) || ev.options[0];
+    const v = encounterValue(full.fx);
+    if (v > bs) { bs = v; best = i; }
+  });
+  return best;
+}
+
 // ============================================================ 战斗模拟
 const SKILL_MANA = null;
 // 生成参战名单
@@ -1697,6 +1959,13 @@ function simulateBattle(rosterA, rosterB, seed = 1, record = true) {
   };
   for (const sp of rosterA) units.push(mk(sp, 'a'));
   for (const sp of rosterB) units.push(mk(sp, 'b'));
+  const bondListOf = (roster) => {
+    const seen = {};
+    for (const sp of roster) { const bt = sp.bondTiers || {}; for (const id of BOND_IDS) if (bt[id] > 0 && seen[id] == null) seen[id] = bt[id]; }
+    return BOND_IDS.filter((id) => seen[id] > 0).map((id) => ({ id, tier: seen[id] })).sort((x, y) => y.tier - x.tier || BOND_IDS.indexOf(x.id) - BOND_IDS.indexOf(y.id));
+  };
+  const teamBonds = { a: bondListOf(rosterA), b: bondListOf(rosterB) };
+  const killSeq = { a: [], b: [] };
   const findUnit = (uid) => units.find((u) => u.uid === uid);
   const dist = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
   const pub = (u) => ({ uid: u.uid, side: u.side, id: u.id, star: u.star, x: u.x, y: u.y, maxHp: u.maxHp, hp: u.hp, shield: u.shield, mana: u.mana, manaMax: u.manaMax, range: u.range, isSummon: !!u.isSummon, jump: !!u.jump });
@@ -1716,14 +1985,16 @@ function simulateBattle(rosterA, rosterB, seed = 1, record = true) {
     cands.sort((p, q) => p.r - q.r || p.fy - q.fy || p.ax - q.ax || p.y - q.y || p.x - q.x);
     return cands.length ? { x: cands[0].x, y: cands[0].y } : null;
   };
-  // 战斗开始：生成事件
+  // 战斗开始：生成事件（含双方激活羁绊，用于全队短暂光环/横幅）
   for (const u of units) emit({ type: 'spawn', unit: pub(u) });
+  for (const side of ['a', 'b']) if (teamBonds[side].length) emit({ type: 'bond', side, bonds: teamBonds[side].map((b) => ({ ...b })) });
 
   function deal(src, tgt, raw, kind, opts = {}) {
     if (!tgt.alive || raw <= 0) return 0;
     let d = raw;
-    if (kind === 'phys') d *= 100 / (100 + tgt.armor);
-    else if (kind === 'magic') d *= 100 / (100 + tgt.armor * 0.35);
+    const armorEff = tgt.armor * (1 - (opts.armorPierce || 0));
+    if (kind === 'phys') d *= 100 / (100 + armorEff);
+    else if (kind === 'magic') d *= 100 / (100 + armorEff * 0.35);
     if ((tgt.dmgReduce || 0) > 0 && kind !== 'true') {
       if (tgt.bondTiers.warrior > 0 && isMember(tgt, 'warrior')) proc(tgt, 'warrior');
       if (tgt.bondTiers.warden > 0) proc(tgt, 'warden');
@@ -1752,7 +2023,16 @@ function simulateBattle(rosterA, rosterB, seed = 1, record = true) {
     }
     if (!opts.silent) emit({ type: 'dmg', uid: tgt.uid, src: src ? src.uid : null, amount: Math.round(total), kind, crit: !!opts.crit, absorbed: Math.round(absorbed), hpDmg: Math.round(d), cat });
     if (!opts.noMana && tgt.alive) tgt.mana = Math.min(tgt.manaMax, tgt.mana + MANA_HIT);
-    if (tgt.hp <= 0) { tgt.hp = 0; tgt.alive = false; emit({ type: 'death', uid: tgt.uid }); }
+    if (tgt.hp <= 0) {
+      tgt.hp = 0; tgt.alive = false; emit({ type: 'death', uid: tgt.uid, src: src ? src.uid : null });
+      if (src && src.side) {
+        const arr = killSeq[src.side].filter((x) => t - x <= 3.0); arr.push(t); killSeq[src.side] = arr;
+        const c = arr.length;
+        const labels = { 2: '双杀！', 3: '三杀！', 4: '四杀！', 5: '五杀！' };
+        if (c === 2 || c === 3 || c === 4 || c === 5) emit({ type: 'killcall', side: src.side, count: c, label: labels[c], by: src.id });
+        else if (c === 6) emit({ type: 'killcall', side: src.side, count: c, label: '团灭！', by: src.id });
+      }
+    }
     if (!opts.silent || tgt.hp <= 0) sync(tgt);
     return d + absorbed;
   }
@@ -1796,8 +2076,9 @@ function simulateBattle(rosterA, rosterB, seed = 1, record = true) {
   const lowestAlly = (u, list) => (list || pals(u)).slice().sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp || a.hp - b.hp)[0];
   const lowestFoe = (u, maxD = 99) => { const f = foes(u).filter((e) => dist(u, e) <= maxD); return f.sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp || a.hp - b.hp)[0]; };
   const nearestFoes = (u, n) => foes(u).sort((a, b) => dist(u, a) - dist(u, b) || a.hp - b.hp).slice(0, n);
-  const phys = (u, tgt, pct) => { if (!tgt || !tgt.alive) return 0; return deal(u, tgt, u.atk * pct * u.sp * u.skillDmg, 'phys', { crit: rr() < u.crit, cat: 'skill' }); };
-  const magic = (u, tgt, pct) => { if (!tgt || !tgt.alive) return 0; return deal(u, tgt, u.atk * pct * u.sp * u.skillDmg, 'magic', { cat: 'skill' }); };
+  const phys = (u, tgt, pct, opts = {}) => { if (!tgt || !tgt.alive) return 0; return deal(u, tgt, u.atk * pct * u.sp * u.skillDmg, 'phys', { crit: rr() < u.crit, cat: 'skill', ...opts }); };
+  const magic = (u, tgt, pct, opts = {}) => { if (!tgt || !tgt.alive) return 0; return deal(u, tgt, u.atk * pct * u.sp * u.skillDmg, 'magic', { cat: 'skill', ...opts }); };
+  const nearOther = (u, tgt, n = 1) => foes(u).filter((e) => e !== tgt).sort((a, b) => dist(tgt, a) - dist(tgt, b) || a.hp - b.hp).slice(0, n);
   function pickTarget(u) {
     if (u.tauntT > 0 && u.tauntSrc) { const s = findUnit(u.tauntSrc); if (s && s.alive) return s; }
     let best = null, bd = 1e9, bhp = 1e18;
@@ -1833,42 +2114,149 @@ function simulateBattle(rosterA, rosterB, seed = 1, record = true) {
 
   // ---- 技能表（每单位一个主动技，靠法力施放）
   const SKILLS = {
-    shield(u) { addShield(u, u, u.maxHp * 0.25); for (const e of foesNear(u, u.x, u.y, 2)) taunt(u, e, 2.5); },
-    snipe(u) { phys(u, pickTarget(u), 2.2); },
-    bolt(u) { magic(u, pickTarget(u), 2.6); },
-    heal(u) { heal(u, lowestAlly(u), u.atk * 3.2 * u.sp); },
-    aoe_self(u) { for (const e of foesNear(u, u.x, u.y, 1.6)) phys(u, e, 1.25); },
-    bloodrage(u) { u.asBuffMul = u.hp < u.maxHp * 0.5 ? 1.9 : 1.6; u.asBuffT = 4; u.lsBuff = 0.3; u.lsBuffT = 4; emit({ type: 'buff', uid: u.uid, kind: 'rage' }); },
-    ambush(u) { const tgt = lowestFoe(u, 2.5) || lowestFoe(u); if (tgt) { let d = phys(u, tgt, 2.6); } },
-    summon(u) { if (!spawnSummon(u, 'vine', 0.45, 0.6, 2)) magic(u, pickTarget(u), 1.8); },
-    rapid(u) { const ts = nearestFoes(u, 1); const tgt = ts[0]; for (let i = 0; i < 3; i++) if (tgt && tgt.alive) phys(u, tgt, 1.15); u.asBuffMul = 1.25; u.asBuffT = 3; emit({ type: 'buff', uid: u.uid, kind: 'haste' }); },
-    fireball(u) { const tgt = pickTarget(u); if (!tgt) return; const tx = tgt.x, ty = tgt.y; magic(u, tgt, 2.0); for (const e of foesNear(u, tx, ty, 1.2)) if (e !== tgt) magic(u, e, 1.1); },
-    charge(u) { const tgt = lowestFoe(u, 4) || pickTarget(u); if (!tgt) return; teleportNear(u, tgt.x, tgt.y); phys(u, tgt, 1.9); stunT(tgt, 1.5); addShield(u, u, u.maxHp * 0.18); },
-    arrows(u) { const ts = nearestFoes(u, 3); if (!ts.length) return; for (let i = 0; i < 3; i++) { const tgt = ts[i % ts.length]; if (tgt && tgt.alive) phys(u, tgt, 1.5); } },
+    // ---- 1 费 ----
+    shield(u) { const A = u.star >= 3; addShield(u, u, u.maxHp * (A ? 0.40 : 0.25)); for (const e of foesNear(u, u.x, u.y, A ? 2.6 : 2)) taunt(u, e, A ? 3 : 2.5); },
+    snipe(u) { const tgt = pickTarget(u); if (!tgt) return; const A = u.star >= 3; phys(u, tgt, A ? 3.2 : 2.2); if (A) { for (const e of nearOther(u, tgt, 1)) phys(u, e, 1.3); } },
+    bolt(u) { const tgt = pickTarget(u); if (!tgt) return; const A = u.star >= 3; magic(u, tgt, A ? 3.3 : 2.6); if (A) { for (const e of nearOther(u, tgt, 1)) magic(u, e, 1.2); } },
+    heal(u) {
+      const A = u.star >= 3;
+      const list = pals(u).slice().sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp || a.hp - b.hp);
+      if (!list.length) return;
+      heal(u, list[0], u.atk * (A ? 4.0 : 3.2) * u.sp);
+      if (A && list[1]) heal(u, list[1], u.atk * 2.0 * u.sp);
+    },
+    aoe_self(u) { const A = u.star >= 3; for (const e of foesNear(u, u.x, u.y, A ? 2.2 : 1.6)) phys(u, e, A ? 1.65 : 1.25); },
+    starfeather(u) {
+      const tgt = pickTarget(u); if (!tgt) return; const A = u.star >= 3;
+      magic(u, tgt, A ? 2.8 : 2.1);
+      const ally = lowestAlly(u);
+      if (ally) { heal(u, ally, u.atk * (A ? 1.6 : 1.0) * u.sp); if (A) addShield(u, ally, ally.maxHp * 0.08); }
+    },
+    // ---- 2 费 ----
+    bloodrage(u) {
+      const A = u.star >= 3;
+      u.asBuffMul = A ? (u.hp < u.maxHp * 0.5 ? 2.2 : 1.8) : (u.hp < u.maxHp * 0.5 ? 1.9 : 1.6);
+      u.asBuffT = A ? 6 : 4; u.lsBuff = A ? 0.45 : 0.3; u.lsBuffT = A ? 6 : 4;
+      if (A) heal(u, u, u.maxHp * 0.10, true);
+      emit({ type: 'buff', uid: u.uid, kind: 'rage' });
+    },
+    ambush(u) {
+      const tgt = lowestFoe(u, 2.5) || lowestFoe(u); if (!tgt) return; const A = u.star >= 3;
+      const exec = A && tgt.hp <= tgt.maxHp * 0.35;
+      phys(u, tgt, (A ? 3.4 : 2.6) * (exec ? 1.8 : 1));
+    },
+    summon(u) { const A = u.star >= 3; if (!spawnSummon(u, 'vine', A ? 0.6 : 0.45, A ? 0.75 : 0.6, A ? 3 : 2)) magic(u, pickTarget(u), 1.8); },
+    rapid(u) {
+      const A = u.star >= 3; const tgt = nearestFoes(u, 1)[0];
+      const n = A ? 5 : 3; for (let i = 0; i < n; i++) if (tgt && tgt.alive) phys(u, tgt, A ? 1.3 : 1.15);
+      u.asBuffMul = A ? 1.35 : 1.25; u.asBuffT = A ? 3.5 : 3; emit({ type: 'buff', uid: u.uid, kind: 'haste' });
+    },
+    fireball(u) {
+      const tgt = pickTarget(u); if (!tgt) return; const A = u.star >= 3; const tx = tgt.x, ty = tgt.y; const R = A ? 1.8 : 1.2;
+      magic(u, tgt, A ? 2.6 : 2.0);
+      for (const e of foesNear(u, tx, ty, R)) if (e !== tgt) magic(u, e, A ? 1.5 : 1.1);
+    },
+    starwall(u) { const A = u.star >= 3; addShield(u, u, u.maxHp * (A ? 0.32 : 0.20)); for (const e of foesNear(u, u.x, u.y, A ? 2.0 : 1.6)) taunt(u, e, A ? 2.2 : 1.8); },
+    // ---- 3 费 ----
+    charge(u) {
+      const tgt = lowestFoe(u, 4) || pickTarget(u); if (!tgt) return; const A = u.star >= 3;
+      teleportNear(u, tgt.x, tgt.y); phys(u, tgt, A ? 2.5 : 1.9); stunT(tgt, A ? 2.0 : 1.5); addShield(u, u, u.maxHp * (A ? 0.28 : 0.18));
+    },
+    arrows(u) {
+      const A = u.star >= 3; const ts = nearestFoes(u, A ? 5 : 3); if (!ts.length) return;
+      for (let i = 0; i < (A ? 5 : 3); i++) { const tgt = ts[i % ts.length]; if (tgt && tgt.alive) phys(u, tgt, A ? 1.7 : 1.5); }
+    },
     meteor(u) {
+      const A = u.star >= 3; const R = A ? 2.0 : 1.6;
       const cands = foes(u).filter((e) => dist(u, e) <= 4); if (!cands.length) return;
       let best = cands[0], bc = -1;
-      for (const c of cands) { const n = foesNear(u, c.x, c.y, 1.6).length; if (n > bc) { bc = n; best = c; } }
-      const bx = best.x, by = best.y; emit({ type: 'fx', kind: 'meteor', x: bx, y: by, r: 1.6 });
-      for (const e of foesNear(u, bx, by, 1.6)) magic(u, e, 2.5);
+      for (const c of cands) { const n = foesNear(u, c.x, c.y, R).length; if (n > bc) { bc = n; best = c; } }
+      const bx = best.x, by = best.y; emit({ type: 'fx', kind: 'meteor', x: bx, y: by, r: R });
+      for (const e of foesNear(u, bx, by, R)) magic(u, e, A ? 3.2 : 2.5);
     },
-    sanctuary(u) { const list = pals(u).slice().sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp).slice(0, 2); for (const a of list) { heal(u, a, u.atk * 2.0 * u.sp); addShield(u, a, a.maxHp * 0.14); } },
-    spear(u) { const tgt = pickTarget(u); if (!tgt) return; const tx = tgt.x, ty = tgt.y; phys(u, tgt, 2.2); for (const e of foesNear(u, tx, ty, 1.2)) if (e !== tgt) phys(u, e, 1.1); },
-    arcane(u) { const tgt = pickTarget(u); if (!tgt) return; const tx = tgt.x, ty = tgt.y; emit({ type: 'fx', kind: 'nova', x: tx, y: ty, r: 1.5 }); for (const e of foesNear(u, tx, ty, 1.5)) magic(u, e, 2.1); u.mana = Math.min(u.manaMax, u.mana + 20); sync(u); },
-    roots(u) { for (const e of foesNear(u, u.x, u.y, 1.6)) { phys(u, e, 1.3); rootT(e, 1.6); } heal(u, u, u.maxHp * 0.15); },
-    necro(u) { let ok = false; ok = spawnSummon(u, 'skeleton', 0.5, 0.55, 3) || ok; ok = spawnSummon(u, 'skeleton', 0.5, 0.55, 3) || ok; if (!ok) magic(u, pickTarget(u), 1.8); },
-    shadowstep(u) { const tgt = lowestFoe(u); if (!tgt) return; teleportNear(u, tgt.x, tgt.y); phys(u, tgt, tgt.hp < tgt.maxHp * 0.5 ? 3.15 : 2.1); },
-    quake(u) { addShield(u, u, u.maxHp * 0.22); emit({ type: 'fx', kind: 'quake', x: u.x, y: u.y, r: 1.6 }); for (const e of foesNear(u, u.x, u.y, 1.6)) { magic(u, e, 1.5); stunT(e, 1.3); } },
-    flower(u) { for (const a of pals(u)) { heal(u, a, u.atk * 1.8 * u.sp); a.asBuffMul = Math.max(a.asBuffMul, 1.1); a.asBuffT = Math.max(a.asBuffT, 3); } },
-    chain(u) { const ts = nearestFoes(u, 4); for (const e of ts) { if (e.alive) magic(u, e, 1.7); } },
-    pierce(u) { const tgt = lowestFoe(u, 4) || lowestFoe(u); if (!tgt) return; const tx = tgt.x, ty = tgt.y; phys(u, tgt, 2.7); for (const e of foesNear(u, tx, ty, 1.3)) if (e !== tgt) magic(u, e, 1.3); },
-    pack(u) { spawnSummon(u, 'wolfspirit', 0.55, 0.7, 2); spawnSummon(u, 'wolfspirit', 0.55, 0.7, 2); u.asBuffMul = Math.max(u.asBuffMul, 1.4); u.asBuffT = Math.max(u.asBuffT, 3.5); emit({ type: 'buff', uid: u.uid, kind: 'rage' }); },
-    starfeather(u) { const tgt = pickTarget(u); if (!tgt) return; magic(u, tgt, 2.1); heal(u, lowestAlly(u), u.atk * 1.0 * u.sp); },
-    starwall(u) { addShield(u, u, u.maxHp * 0.20); for (const e of foesNear(u, u.x, u.y, 1.6)) taunt(u, e, 1.8); },
-    starfall(u) { const tgt = pickTarget(u); if (!tgt) return; const tx = tgt.x, ty = tgt.y; emit({ type: 'fx', kind: 'nova', x: tx, y: ty, r: 1.4 }); for (const e of foesNear(u, tx, ty, 1.4)) magic(u, e, 1.9); u.mana = Math.min(u.manaMax, u.mana + 12); sync(u); },
-    starstrike(u) { const tgt = lowestFoe(u, 4) || pickTarget(u); if (!tgt) return; teleportNear(u, tgt.x, tgt.y); phys(u, tgt, 2.0); stunT(tgt, 1.2); const ally = lowestAlly(u); if (ally) addShield(u, ally, ally.maxHp * 0.15); },
-    starbreath(u) { const tgt = pickTarget(u); if (!tgt) return; const tx = tgt.x, ty = tgt.y; emit({ type: 'fx', kind: 'meteor', x: tx, y: ty, r: 1.6 }); magic(u, tgt, 1.7); for (const e of foesNear(u, tx, ty, 1.6)) if (e !== tgt) magic(u, e, 1.7); heal(u, u, u.maxHp * 0.12); },
-    starbless(u) { for (const a of pals(u)) { heal(u, a, u.atk * 1.4 * u.sp); addShield(u, a, a.maxHp * 0.12); } },
+    sanctuary(u) {
+      const A = u.star >= 3;
+      const list = pals(u).slice().sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp).slice(0, A ? 3 : 2);
+      for (const a of list) { heal(u, a, u.atk * (A ? 2.6 : 2.0) * u.sp); addShield(u, a, a.maxHp * (A ? 0.20 : 0.14)); }
+    },
+    spear(u) {
+      const tgt = pickTarget(u); if (!tgt) return; const A = u.star >= 3; const tx = tgt.x, ty = tgt.y;
+      phys(u, tgt, A ? 2.8 : 2.2, A ? { armorPierce: 0.3 } : {});
+      for (const e of foesNear(u, tx, ty, 1.2)) if (e !== tgt) phys(u, e, A ? 1.6 : 1.1);
+    },
+    starfall(u) {
+      const tgt = pickTarget(u); if (!tgt) return; const A = u.star >= 3; const R = A ? 1.8 : 1.4; const tx = tgt.x, ty = tgt.y;
+      emit({ type: 'fx', kind: 'nova', x: tx, y: ty, r: R });
+      for (const e of foesNear(u, tx, ty, R)) magic(u, e, A ? 2.4 : 1.9);
+      u.mana = Math.min(u.manaMax, u.mana + (A ? 20 : 12)); sync(u);
+    },
+    // ---- 4 费 ----
+    arcane(u) {
+      const tgt = pickTarget(u); if (!tgt) return; const A = u.star >= 3; const R = A ? 1.9 : 1.5; const tx = tgt.x, ty = tgt.y;
+      emit({ type: 'fx', kind: 'nova', x: tx, y: ty, r: R });
+      for (const e of foesNear(u, tx, ty, R)) magic(u, e, A ? 2.7 : 2.1);
+      u.mana = Math.min(u.manaMax, u.mana + (A ? 28 : 20)); sync(u);
+    },
+    roots(u) {
+      const A = u.star >= 3; const R = A ? 2.2 : 1.6;
+      for (const e of foesNear(u, u.x, u.y, R)) { phys(u, e, A ? 1.7 : 1.3); rootT(e, A ? 2.2 : 1.6); }
+      heal(u, u, u.maxHp * (A ? 0.22 : 0.15));
+    },
+    necro(u) {
+      const A = u.star >= 3; const max = A ? 4 : 3; const hpP = A ? 0.55 : 0.5; const atkP = A ? 0.65 : 0.55;
+      let ok = spawnSummon(u, 'skeleton', hpP, atkP, max);
+      ok = spawnSummon(u, 'skeleton', hpP, atkP, max) || ok;
+      if (!ok) magic(u, pickTarget(u), A ? 2.4 : 1.8);
+    },
+    shadowstep(u) {
+      const tgt = lowestFoe(u); if (!tgt) return; const A = u.star >= 3;
+      teleportNear(u, tgt.x, tgt.y);
+      const low = tgt.hp < tgt.maxHp * (A ? 0.6 : 0.5);
+      phys(u, tgt, A ? (low ? 4.0 : 2.8) : (low ? 3.15 : 2.1));
+    },
+    quake(u) {
+      const A = u.star >= 3; const R = A ? 2.2 : 1.6;
+      addShield(u, u, u.maxHp * (A ? 0.28 : 0.22));
+      emit({ type: 'fx', kind: 'quake', x: u.x, y: u.y, r: R });
+      for (const e of foesNear(u, u.x, u.y, R)) { magic(u, e, A ? 2.0 : 1.5); stunT(e, A ? 1.7 : 1.3); }
+    },
+    starstrike(u) {
+      const tgt = lowestFoe(u, 4) || pickTarget(u); if (!tgt) return; const A = u.star >= 3; const tx = tgt.x, ty = tgt.y;
+      teleportNear(u, tgt.x, tgt.y); phys(u, tgt, A ? 2.6 : 2.0); stunT(tgt, A ? 1.6 : 1.2);
+      if (A) { for (const e of foesNear(u, tx, ty, 1.4)) if (e !== tgt) phys(u, e, 1.0); }
+      const ally = lowestAlly(u); if (ally) addShield(u, ally, ally.maxHp * (A ? 0.22 : 0.15));
+    },
+    // ---- 5 费 ----
+    flower(u) {
+      const A = u.star >= 3;
+      for (const a of pals(u)) {
+        heal(u, a, u.atk * (A ? 2.4 : 1.8) * u.sp);
+        a.asBuffMul = Math.max(a.asBuffMul, A ? 1.18 : 1.1); a.asBuffT = Math.max(a.asBuffT, A ? 4 : 3);
+      }
+    },
+    chain(u) { const A = u.star >= 3; const ts = nearestFoes(u, A ? 6 : 4); for (const e of ts) { if (e.alive) magic(u, e, A ? 2.1 : 1.7); } },
+    pierce(u) {
+      const tgt = lowestFoe(u, 4) || lowestFoe(u); if (!tgt) return; const A = u.star >= 3; const tx = tgt.x, ty = tgt.y;
+      phys(u, tgt, A ? 3.4 : 2.7, A ? { armorPierce: 0.4 } : {});
+      for (const e of foesNear(u, tx, ty, 1.3)) if (e !== tgt) magic(u, e, A ? 1.8 : 1.3);
+    },
+    pack(u) {
+      const A = u.star >= 3; const max = A ? 3 : 2; const hpP = A ? 0.65 : 0.55; const atkP = A ? 0.8 : 0.7;
+      spawnSummon(u, 'wolfspirit', hpP, atkP, max); spawnSummon(u, 'wolfspirit', hpP, atkP, max);
+      u.asBuffMul = Math.max(u.asBuffMul, A ? 1.55 : 1.4); u.asBuffT = Math.max(u.asBuffT, A ? 4 : 3.5);
+      emit({ type: 'buff', uid: u.uid, kind: 'rage' });
+    },
+    starbreath(u) {
+      const tgt = pickTarget(u); if (!tgt) return; const A = u.star >= 3; const R = A ? 2.1 : 1.6; const tx = tgt.x, ty = tgt.y;
+      emit({ type: 'fx', kind: 'meteor', x: tx, y: ty, r: R });
+      magic(u, tgt, A ? 2.2 : 1.7);
+      for (const e of foesNear(u, tx, ty, R)) if (e !== tgt) magic(u, e, A ? 2.2 : 1.7);
+      heal(u, u, u.maxHp * (A ? 0.18 : 0.12));
+    },
+    starbless(u) {
+      const A = u.star >= 3;
+      for (const a of pals(u)) { heal(u, a, u.atk * (A ? 1.9 : 1.4) * u.sp); addShield(u, a, a.maxHp * (A ? 0.18 : 0.12)); }
+    },
   };
 
   // ---- 开局：冰霜光环 + 羁绊开场触发（护盾/法力）+ 刺客/夜刃跃后排
@@ -1972,7 +2360,7 @@ function simulateBattle(rosterA, rosterB, seed = 1, record = true) {
   const surv = { a: survivorsOf('a'), b: survivorsOf('b') };
   emit({ type: 'end', winner, survivors: surv, duration });
   const stats = units.map((u) => ({ uid: u.uid, side: u.side, id: u.id, star: u.star, isSummon: !!u.isSummon, dealt: Math.round(u.dealt), taken: Math.round(u.taken), healed: Math.round(u.healed), alive: u.alive, breakdown: Object.fromEntries(Object.entries(u.breakdown || {}).map(([k, v]) => [k, Math.round(v)])) }));
-  return { winner, duration, events, survivorsA: surv.a, survivorsB: surv.b, stats, bondProcs };
+  return { winner, duration, events, survivorsA: surv.a, survivorsB: surv.b, stats, bondProcs, teamBonds };
 }
 
 // ============================================================ 回合计时 / AI 决策
@@ -2309,6 +2697,19 @@ function beginRound(g, first = false) {
   // 玩家强化符文三选一
   const me = g.players[0];
   if (isAugRound(g.round)) g.pendingAugments = offerAugments(g, me);
+  // 奇遇事件：玩家二选一/三选一；AI 同时获得等值简化随机收益
+  g.pendingEncounter = null; g.encounterEvent = null;
+  if (isEncounterRound(g.round)) {
+    const id = ENCOUNTER_IDS[Math.floor(rnd(g) * ENCOUNTER_IDS.length)];
+    const ev = ENCOUNTERS[id];
+    g.encounterEvent = { round: g.round, id };
+    g.pendingEncounter = { round: g.round, id, options: ev.options.map((o) => ({ id: o.id, label: o.label, desc: o.desc })) };
+    for (const p of g.players) {
+      if (p.isHuman || !p.alive) continue;
+      const text = applyAiEncounter(g, p, ev);
+      g.encounterLog.push({ round: g.round, pid: p.id, eventId: id, eventName: ev.name, ai: true, result: text });
+    }
+  }
   // AI 行动
   for (const p of g.players) {
     if (!p.isHuman && p.alive) { aiPlayTurn(g, p); updateStats(g, p); }
@@ -2365,6 +2766,7 @@ function applyDamage(g, p, dmg, round, isPve) {
 function startBattle(g) {
   if (g.phase !== 'prep') return { ok: false, msg: '当前不能开战' };
   if (g.pendingAugments) return { ok: false, msg: '请先选择强化符文' };
+  if (g.pendingEncounter) return { ok: false, msg: '请先选择奇遇事件' };
   if (g.stageType === 'draft') return { ok: false, msg: '选秀回合请先进入选秀' };
   const me = g.players[0];
   const cfg = MODES[g.mode];
@@ -2474,6 +2876,7 @@ function startBattle(g) {
     rest.forEach((p, i) => { p.rank = i + 1; });
   }
   updateStats(g, me);
+  for (const p of g.players) { p.buff = null; } // 奇遇临时增益只作用于本场战斗
   g.battle = battle;
   g.lastReport = report;
   g.phase = 'battle';
@@ -2560,6 +2963,7 @@ function gameSummary(g) {
     tactician: me.tactician, bonds, threeStars: s.threeStars, maxGold: s.maxGold, maxStreak: s.maxStreak, maxTraits: s.maxTraits, maxBoard: s.maxBoard,
     maxItems: s.maxItems, maxAug: s.maxAug, maxInterest: s.maxInterest || 0, maxAstral: s.maxAstral || 0, maxWarden: s.maxWarden || 0, maxBondTier: s.maxBondTier || 0,
     used: Object.keys(g.usedIds || {}), augments: me.augments.slice(), date: dateKeyOf(new Date()),
+    encounters: (g.encounterLog || []).filter((x) => x.pid === 0).length, encounterLog: (g.encounterLog || []).filter((x) => x.pid === 0).map((x) => ({ round: x.round, eventId: x.eventId, optionId: x.optionId, result: x.result })),
   };
 }
 
@@ -2722,12 +3126,18 @@ function restoreRun(raw) {
     const g = typeof raw === 'string' ? JSON.parse(raw) : raw;
     if (!g || !ACCEPT_VERSIONS.includes(g.v) || !Array.isArray(g.players) || g.players.length !== 8 || !Array.isArray(g.players[0].board)) return null;
     if (g.phase !== 'prep' && g.phase !== 'roundEnd') return null;
-    g.v = VERSION; // 1.1.x 存档升级到 1.2.0 结构
+    g.v = VERSION; // 1.1.x(v2) / 1.2.x(v3) 存档升级到 1.3.0 结构
     g.shopLocked = !!g.shopLocked;
+    if (!Array.isArray(g.encounterLog)) g.encounterLog = [];
+    if (g.pendingEncounter && (!g.pendingEncounter.id || !ENCOUNTERS[g.pendingEncounter.id] || !Array.isArray(g.pendingEncounter.options))) g.pendingEncounter = null;
+    if (g.pendingEncounter === undefined) g.pendingEncounter = null;
+    if (g.encounterEvent === undefined) g.encounterEvent = null;
     for (const p of g.players) {
       if (!p.stats) p.stats = {};
       for (const k of ['maxInterest', 'maxAstral', 'maxWarden', 'maxBondTier']) if (typeof p.stats[k] !== 'number') p.stats[k] = 0;
       if (p.profile && !Array.isArray(p.profile.plan)) p.profile.plan = (p.profile.bonds || []).slice();
+      p.freeRefresh = Math.max(0, Number(p.freeRefresh) || 0);
+      p.buff = p.buff && typeof p.buff === 'object' ? p.buff : null;
     }
     g.battle = g.battle ? { ...g.battle, events: [] } : null;
     return g;
@@ -2976,8 +3386,26 @@ function drawFrame(ctx, frame, cx, cy, r, def) {
 // ---------- 棋子标记（战场 / 备战席 / 拖拽） ----------
 function drawToken(ctx, cx, cy, def, opts = {}) {
   const r = opts.r || 10.5, alpha = opts.alpha == null ? 1 : opts.alpha;
+  const awake = opts.star >= 3 || !!opts.awakened;
   ctx.save();
   ctx.globalAlpha *= alpha;
+  // 三星觉醒：金色光晕 + 双环描边 + 四角星芒
+  if (awake) {
+    ctx.save();
+    ctx.shadowColor = '#f0b322'; ctx.shadowBlur = r * 0.95;
+    ctx.strokeStyle = '#f0b322'; ctx.lineWidth = Math.max(1.6, r * 0.2);
+    ctx.beginPath(); ctx.arc(cx, cy, r * 1.36, 0, Math.PI * 2); ctx.stroke();
+    ctx.shadowBlur = 0; ctx.strokeStyle = '#fff3b0'; ctx.lineWidth = Math.max(0.9, r * 0.09);
+    ctx.beginPath(); ctx.arc(cx, cy, r * 1.36, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#f0b322';
+    for (let i = 0; i < 4; i++) {
+      const a = Math.PI / 4 + i * Math.PI / 2; const sx = cx + Math.cos(a) * r * 1.36, sy = cy + Math.sin(a) * r * 1.36;
+      ctx.beginPath();
+      for (let k = 0; k < 8; k++) { const aa = k * Math.PI / 4; const rad = k % 2 ? r * 0.09 : r * 0.22; const px = sx + Math.cos(aa) * rad, py = sy + Math.sin(aa) * rad; k ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
   // 落影
   ctx.fillStyle = 'rgba(32,36,42,0.16)';
   ctx.beginPath(); ctx.ellipse(cx, cy + r * 0.95, r * 0.85, r * 0.28, 0, 0, Math.PI * 2); ctx.fill();
@@ -2986,7 +3414,7 @@ function drawToken(ctx, cx, cy, def, opts = {}) {
   shapePath(ctx, def.shape || 'circle', cx, cy, r);
   ctx.fillStyle = def.color || '#5c6570'; ctx.fill();
   ctx.setLineDash(opts.ghost ? [2.5, 2] : []);
-  ctx.lineWidth = opts.lineW || 1.7; ctx.strokeStyle = opts.stroke || PAL.ink; ctx.stroke();
+  ctx.lineWidth = opts.lineW || (awake ? 2.3 : 1.7); ctx.strokeStyle = opts.stroke || (awake ? '#7a4a00' : PAL.ink); ctx.stroke();
   ctx.setLineDash([]);
   // 双色几何分区 + 高光（每枚棋子有独立主色/辅色）
   ctx.save(); shapePath(ctx, def.shape || 'circle', cx, cy, r); ctx.clip();
@@ -3009,7 +3437,7 @@ function paintUnit(canvas, id, opts = {}) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, size, size);
   const def = unitDef(id) || UNITS[id];
-  drawToken(ctx, size / 2, size / 2 - (opts.star ? 1.5 : 0), def, { r: size * 0.36, star: opts.star || 0, ghost: !!opts.ghost });
+  drawToken(ctx, size / 2, size / 2 - (opts.star ? 1.5 : 0), def, { r: size * 0.36 * (opts.star >= 3 ? 0.9 : 1), star: opts.star || 0, awakened: opts.star >= 3, ghost: !!opts.ghost });
   if (opts.star) drawStars(ctx, size / 2, 4, opts.star, 3);
   if (opts.dim) { ctx.fillStyle = 'rgba(242,239,230,0.62)'; ctx.fillRect(0, 0, size, size); }
 }
@@ -3192,7 +3620,7 @@ function drawPrep(ctx, view, skin) {
     view.enemyBoard.forEach((u, slot) => {
       if (!u) return;
       const r = enemySlotRect(slot); const def = unitDef(u.id);
-      drawToken(ctx, r.cx, r.cy - 1, def, { r: 10, alpha: 0.52, ghost: true });
+      drawToken(ctx, r.cx, r.cy - 1, def, { r: 10, alpha: 0.52, ghost: true, star: u.star || 0 });
       if (u.star > 1) drawStars(ctx, r.cx, r.cy - 12, u.star, 4.2);
     });
   }
@@ -3205,6 +3633,16 @@ function drawPrep(ctx, view, skin) {
       rr(ctx, r.x + 2, r.y + 2, r.w - 4, r.h - 4, 4); ctx.stroke(); ctx.restore();
     }
   }
+  // 羁绊激活/升档全队光环（准备阶段短暂展示）
+  if (view.bondAura) {
+    const ba = view.bondAura; const bp = Math.max(0, Math.min(1, ba.t / ba.life));
+    view.board.forEach((u, slot) => {
+      if (!u) return; const r = slotRect(slot);
+      const rad = 13 + bp * 10; ctx.save(); ctx.globalAlpha = (1 - bp) * 0.85;
+      ctx.strokeStyle = ba.color || '#c78a10'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(r.cx, r.cy - 1.5, rad, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = '#fff3b0'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.arc(r.cx, r.cy - 1.5, rad + 2, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+    });
+  }
   // 我方棋子
   view.board.forEach((u, slot) => {
     if (!u) return;
@@ -3214,7 +3652,7 @@ function drawPrep(ctx, view, skin) {
     const sel = view.selected && view.selected.zone === 'board' && view.selected.idx === slot;
     if (sel) { rr(ctx, r.x + 1, r.y + 1, r.w - 2, r.h - 2, 5); ctx.lineWidth = 2; ctx.strokeStyle = '#f0b322'; ctx.stroke(); }
     if (view.itemSel) { rr(ctx, r.x + 3, r.y + 3, r.w - 6, r.h - 6, 4); ctx.lineWidth = 1.4; ctx.strokeStyle = 'rgba(240,179,34,0.85)'; ctx.stroke(); }
-    drawToken(ctx, r.cx, r.cy - 1.5, def, { r: 10, alpha: view.itemSel ? 1 : 0.97 });
+    drawToken(ctx, r.cx, r.cy - 1.5, def, { r: u.star >= 3 ? 9.6 : 10, alpha: view.itemSel ? 1 : 0.97, star: u.star, awakened: u.star >= 3 });
     drawStars(ctx, r.cx, r.y + 3.6, u.star, 4.2);
     for (let k = 0; k < u.items.length; k++) { ctx.beginPath(); ctx.arc(r.x + 6 + k * 5, r.y + r.h - 4, 2.1, 0, Math.PI * 2); ctx.fillStyle = ITEMS[u.items[k]].color; ctx.fill(); ctx.lineWidth = 0.7; ctx.strokeStyle = PAL.ink; ctx.stroke(); }
     if (slot === (view.hoverSlot ?? -1)) { rr(ctx, r.x + 1, r.y + 1, r.w - 2, r.h - 2, 5); ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(32,36,42,0.45)'; ctx.stroke(); }
@@ -3226,14 +3664,14 @@ function drawPrep(ctx, view, skin) {
     if (view.drag && view.drag.from && view.drag.from.zone === 'bench' && view.drag.from.idx === i) return;
     const sel = view.selected && view.selected.zone === 'bench' && view.selected.idx === i;
     if (sel) { rr(ctx, r.x + 0.5, r.y + 0.5, r.w - 1, r.h - 1, 6); ctx.lineWidth = 2; ctx.strokeStyle = '#f0b322'; ctx.stroke(); }
-    drawToken(ctx, r.cx, r.cy - 0.5, def, { r: 8.6 });
+    drawToken(ctx, r.cx, r.cy - 0.5, def, { r: u.star >= 3 ? 8.2 : 8.6, star: u.star, awakened: u.star >= 3 });
     if (u.star > 1) drawStars(ctx, r.x + r.w - 9, r.y + 4.5, u.star, 3.6);
     for (let k = 0; k < u.items.length; k++) { ctx.beginPath(); ctx.arc(r.x + 5 + k * 4.5, r.y + r.h - 3.5, 1.9, 0, Math.PI * 2); ctx.fillStyle = ITEMS[u.items[k]].color; ctx.fill(); ctx.lineWidth = 0.6; ctx.strokeStyle = PAL.ink; ctx.stroke(); }
   });
   // 拖拽中的棋子
   if (view.drag) {
     const def = UNITS[view.drag.id]; if (def) {
-      drawToken(ctx, view.drag.x, view.drag.y, def, { r: 12, alpha: 0.92 });
+      drawToken(ctx, view.drag.x, view.drag.y, def, { r: 12, alpha: 0.92, star: view.drag.star, awakened: view.drag.star >= 3 });
       drawStars(ctx, view.drag.x, view.drag.y - 16, view.drag.star, 5);
       ctx.save(); ctx.beginPath(); ctx.arc(view.drag.x, view.drag.y, 17, 0, Math.PI * 2); ctx.setLineDash([3, 3]); ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1.2; ctx.stroke(); ctx.restore();
     }
@@ -3259,6 +3697,20 @@ function drawBattle(ctx, view, skin) {
       ctx.fillStyle = col + '33'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = col; ctx.stroke();
       if (f.kind === 'meteor' && p < 0.5) { ctx.beginPath(); ctx.arc(pt.x, pt.y - (1 - p) * 90, 8, 0, Math.PI * 2); ctx.fillStyle = '#8657c9'; ctx.fill(); }
       if (f.kind === 'quake') { ctx.beginPath(); ctx.ellipse(pt.x, pt.y, radius * (0.6 + p * 0.5), radius * 0.3 * (0.6 + p * 0.5), 0, 0, Math.PI * 2); ctx.stroke(); }
+      ctx.restore();
+    } else if (f.kind === 'boom') {
+      const pt = gridToPx(f.x, f.y); const p = f.t / f.life;
+      const col = f.color || '#e2601f';
+      ctx.save(); ctx.globalAlpha = Math.max(0, 1 - p);
+      const R = 5 + p * 24;
+      ctx.fillStyle = 'rgba(255,214,120,0.35)'; ctx.beginPath(); ctx.arc(pt.x, pt.y, Math.max(0, 11 * (1 - p)), 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = col; ctx.lineWidth = Math.max(0.8, 3.4 * (1 - p)); ctx.beginPath(); ctx.arc(pt.x, pt.y, R, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = '#fff3b0'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(pt.x, pt.y, R * 0.7, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#f0b322';
+      for (let i = 0; i < 8; i++) {
+        const a = i * Math.PI / 4 + (f.x + f.y) * 0.7; const rr2 = R * (0.85 + 0.15 * (i % 2));
+        ctx.beginPath(); ctx.arc(pt.x + Math.cos(a) * rr2, pt.y + Math.sin(a) * rr2 * 0.72, Math.max(0.3, 2.8 * (1 - p)), 0, Math.PI * 2); ctx.fill();
+      }
       ctx.restore();
     }
   }
@@ -3302,7 +3754,21 @@ function drawBattle(ctx, view, skin) {
     if (u.tauntT > 0) { ctx.save(); ctx.beginPath(); ctx.arc(x, y, baseR + 4.5, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(226,64,47,0.7)'; ctx.lineWidth = 1.8; ctx.setLineDash([3, 2]); ctx.stroke(); ctx.restore(); }
     if (u.rootT > 0) { ctx.save(); ctx.beginPath(); ctx.arc(x, y, baseR + 3, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(47,158,91,0.8)'; ctx.lineWidth = 1.6; ctx.setLineDash([1.5, 2]); ctx.stroke(); ctx.restore(); }
     if (u.silenceT > 0) { ctx.save(); ctx.beginPath(); ctx.arc(x, y, baseR + 3, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(134,87,201,0.8)'; ctx.lineWidth = 1.6; ctx.setLineDash([4, 2]); ctx.stroke(); ctx.restore(); }
-    drawToken(ctx, x, y, def, { r: baseR, alpha: dead ? 0.75 : 1 });
+    // 羁绊全队光环（开战/升档短暂扩散）
+    if (u.alive && b.auras) {
+      for (const au of b.auras) {
+        if (au.side !== u.side) continue;
+        const rad = baseR + 3 + au.p * 15;
+        ctx.save(); ctx.globalAlpha = Math.max(0, (1 - au.p) * 0.85);
+        ctx.strokeStyle = au.color; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = '#fff3b0'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.arc(x, y, rad + 2, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+      }
+    }
+    drawToken(ctx, x, y, def, { r: baseR, alpha: dead ? 0.75 : 1, star: u.star, awakened: u.star >= 3 });
+    if (u.star >= 3 && u.alive) {
+      ctx.save(); ctx.globalAlpha *= 0.55 + 0.25 * Math.sin(b.time * 6 + x);
+      ctx.strokeStyle = '#f0b322'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(x, y, baseR + 5.4, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+    }
     if (u.hitT != null && b.time - u.hitT < 0.1) { ctx.save(); ctx.globalAlpha *= 0.55; ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x, y, baseR * 0.92, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
     // 护盾气泡
     if (u.shield > 0 && u.alive) {
@@ -3344,15 +3810,34 @@ function drawBattle(ctx, view, skin) {
     }
     ctx.restore();
   }
-  // 飘字
+  // 飘字（暴击大字：金色描边 + 放大弹跳）
   for (const f of b.floats) {
     const p = f.t / f.life; if (p >= 1) continue;
     const a = p < 0.7 ? 1 : (1 - p) / 0.3;
     const x = f.x + (f.vx || 0) * p, y = f.y - 22 * p;
+    const isCrit = f.kind === 'crit' || String(f.text).startsWith('暴击');
+    const pop = isCrit ? (p < 0.16 ? 1 + 0.5 * (1 - p / 0.16) : 1.08) : 1;
     ctx.save(); ctx.globalAlpha = Math.max(0, a); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.font = `800 ${f.size || 10.5}px ${FONT}`;
-    ctx.lineWidth = 2.6; ctx.strokeStyle = 'rgba(251,250,245,0.92)'; ctx.strokeText(f.text, x, y);
-    ctx.fillStyle = f.color; ctx.fillText(f.text, x, y);
+    ctx.translate(x, y); ctx.scale(pop, pop);
+    ctx.font = `900 ${isCrit ? Math.max(f.size || 0, 17) : (f.size || 10.5)}px ${FONT}`;
+    ctx.lineWidth = isCrit ? 4 : 2.6; ctx.strokeStyle = isCrit ? '#fff6d0' : 'rgba(251,250,245,0.92)'; ctx.strokeText(f.text, 0, 0);
+    if (isCrit) { ctx.lineWidth = 1.1; ctx.strokeStyle = '#7a4a00'; ctx.strokeText(f.text, 0, 0); }
+    ctx.fillStyle = f.color; ctx.fillText(f.text, 0, 0);
+    ctx.restore();
+  }
+  // 连杀播报（双杀/三杀…）
+  for (const bc of (b.broadcasts || [])) {
+    const p = bc.t / bc.life; if (p >= 1) continue;
+    const a = p < 0.12 ? p / 0.12 : p > 0.75 ? (1 - p) / 0.25 : 1;
+    const sc = p < 0.18 ? 0.72 + 0.28 * (p / 0.18) : 1;
+    ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, a));
+    ctx.translate(CW / 2, 138); ctx.scale(sc, sc);
+    const w = 132, h = 40;
+    rr(ctx, -w / 2 + 2, -h / 2 + 3, w, h, 11); ctx.fillStyle = 'rgba(32,36,42,0.28)'; ctx.fill();
+    rr(ctx, -w / 2, -h / 2, w, h, 11); ctx.fillStyle = bc.color || '#c78a10'; ctx.fill(); ctx.lineWidth = 2.2; ctx.strokeStyle = PAL.ink; ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = `900 20px ${FONT}`; ctx.strokeStyle = 'rgba(32,36,42,0.55)'; ctx.lineWidth = 3; ctx.strokeText(bc.text, 0, -6); ctx.fillText(bc.text, 0, -6);
+    ctx.font = `700 8.5px ${FONT}`; ctx.fillText(bc.sub || '', 0, 12);
     ctx.restore();
   }
 }
@@ -3375,9 +3860,9 @@ const els = {
   btnLock: $id('btn-lock'), shopOdds: $id('shop-odds'), goldBreak: $id('gold-break'), oppMeta: $id('opp-meta'), prepTimer: $id('prep-timer'),
   toast: $id('toast'), skillCast: $id('skill-cast'), battleLegend: $id('battle-legend'), shopTip: $id('shop-tip'), fxLayer: $id('fx-layer'),
 };
-const sheetEls = { title: $id('title-sheet'), guide: $id('guide-sheet'), augment: $id('augment-sheet'), draft: $id('draft-sheet'), round: $id('round-sheet'), result: $id('result-sheet'), codex: $id('codex-sheet'), ach: $id('ach-sheet'), pass: $id('pass-sheet'), settings: $id('settings-sheet'), unit: $id('unit-sheet'), info: $id('info-sheet') };
-const modEls = { title: $id('m-title'), guide: $id('m-guide'), augment: $id('m-augment'), draft: $id('m-draft'), round: $id('m-round'), result: $id('m-result'), codex: $id('m-codex'), ach: $id('m-ach'), pass: $id('m-pass'), settings: $id('m-settings'), unit: $id('m-unit'), info: $id('m-info') };
-const BLOCKING = ['title', 'guide', 'augment', 'draft', 'round', 'result'];
+const sheetEls = { title: $id('title-sheet'), guide: $id('guide-sheet'), augment: $id('augment-sheet'), encounter: $id('encounter-sheet'), draft: $id('draft-sheet'), round: $id('round-sheet'), result: $id('result-sheet'), codex: $id('codex-sheet'), ach: $id('ach-sheet'), pass: $id('pass-sheet'), settings: $id('settings-sheet'), unit: $id('unit-sheet'), info: $id('info-sheet') };
+const modEls = { title: $id('m-title'), guide: $id('m-guide'), augment: $id('m-augment'), encounter: $id('m-encounter'), draft: $id('m-draft'), round: $id('m-round'), result: $id('m-result'), codex: $id('m-codex'), ach: $id('m-ach'), pass: $id('m-pass'), settings: $id('m-settings'), unit: $id('m-unit'), info: $id('m-info') };
+const BLOCKING = ['title', 'guide', 'augment', 'encounter', 'draft', 'round', 'result'];
 const OVERLAYS = ['codex', 'ach', 'pass', 'settings', 'unit', 'info'];
 
 let meta = loadMeta();
@@ -3396,6 +3881,7 @@ let lastTs = 0, toastTimer = null, audioCtx = null, saveConfirm = false;
 let goldDetailOpen = false;
 let prepLeft = 0, prepRoundKey = '';
 let shopTipTimer = null, castTimer = null, shopTipSlot = -1, shopTipLong = null;
+let broadcastLog = [], bondPulse = null;
 
 // ---------- 本地存档 ----------
 function loadMeta() { try { return sanitizeMeta(JSON.parse(localStorage.getItem(SAVE_KEY) || 'null')); } catch { return sanitizeMeta(null); } }
@@ -3435,7 +3921,7 @@ function toast(msg, kind = '') {
   els.toast.textContent = msg; els.toast.className = 'toast show ' + kind;
   clearTimeout(toastTimer); toastTimer = setTimeout(() => { els.toast.className = 'toast ' + kind; }, 1500);
 }
-function showBanner(text, sub, color, life = 1.7) { banner = { text, sub, color, t: 0, life }; }
+function showBanner(text, sub, color, life = 1.7) { banner = { text, sub, color, t: 0, life }; broadcastLog.push({ text, sub: sub || '', color: color || '#20242a', at: Date.now() }); if (broadcastLog.length > 40) broadcastLog.shift(); }
 // 飘字短动画：买牌/合成/装备/开战/升级/利息到账等即时反馈（不阻塞节奏）
 function popFx(text, kind = '', x = 421, y = 205) {
   if (!els.fxLayer) return;
@@ -3456,6 +3942,15 @@ function showSkillCast(def, unit) {
   els.skillCast.classList.add('show');
   clearTimeout(castTimer);
   castTimer = setTimeout(() => { if (els.skillCast) { els.skillCast.classList.remove('show'); els.skillCast.hidden = true; } }, 900);
+}
+function aiEncounterText(ev) {
+  const a = ev.ai || {}; const parts = [];
+  if (a.gold) parts.push(`+${a.gold} 金`);
+  if (a.xp) parts.push(`+${a.xp} 经验`);
+  if (a.hp) parts.push(`回复 ${a.hp} 生命`);
+  if (a.itemChance) parts.push(`${Math.round(a.itemChance * 100)}% 获得 1 件随机装备`);
+  if (a.buffRandom) parts.push('随机获得下一场攻击/护甲/法力临时增益');
+  return parts.join('、') || '少量金币';
 }
 // 完整说明弹窗：羁绊 / 装备 / 符文 / 状态 / 棋子技能
 function openInfo(kind, id) {
@@ -3505,6 +4000,7 @@ function openInfo(kind, id) {
       : `<div class="info-block"><b>当前装备</b><p class="dim">${isUnit ? '尚未装备（每个棋子最多 3 件；点背包装备再点棋子穿戴）' : '野怪 / 召唤物不携带装备'}</p></div>`;
     body = `<div class="info-hero"><canvas data-unit="${id}" data-size="54" data-star="${ctxUnit ? ctxUnit.star : 1}"></canvas><div><b>${uDef.name}</b><p>${role ? `${role.role} — ${role.target}` : '野怪单位，按最近目标行动'}</p>${isUnit ? `<p class="dim">生命 ${Math.round(uDef.hp)} · 攻击 ${Math.round(uDef.atk * ATK_SCALE)} · 攻速 ${uDef.as} · 护甲 ${uDef.armor} · 射程 ${uDef.range} · 法力 ${uDef.mana}${uDef.jump ? ' · 开局跃后排' : ''}</p>` : ''}</div></div>
       <div class="info-block"><b>技能 · ${sg.name}</b><p>${sg.castText}</p><p><b>效果</b>：${uDef.desc || sg.desc}</p><p class="ud-skillval"><b>数值估算（1★）</b>：${sg.values}</p></div>
+      ${isUnit && AWAKENINGS[id] ? `<div class="info-block info-awake"><b>★3 觉醒 · ${AWAKENINGS[id].name}</b><p>${AWAKENINGS[id].desc}</p><p class="dim">任意同名棋子合成到 3 星自动解锁觉醒：技能强化 + 金色描边/光效。</p></div>` : ''}
       ${curItems}
       <div class="info-block"><b>控制状态说明</b><p class="dim">${STATUS_IDS.map((k) => `${STATUS_INFO[k].icon}${STATUS_INFO[k].name}：${STATUS_INFO[k].desc}`).join('；')}</p></div>`;
   } else if (kind === 'ach') {
@@ -3514,6 +4010,13 @@ function openInfo(kind, id) {
     title = `${a.name} · 成就`;
     sub = `${done ? '已达成' : '未达成'} · 奖励 +${a.pts} 棋魂`;
     body = `<div class="info-card"><canvas data-glyph="${a.glyph}" data-color="#fff" data-bg="${a.color}" data-size="34"></canvas><div><b>${a.name}</b><p>${a.desc}</p><p class="dim">达成条件：${a.desc}${a.need ? `（目标 ${a.need}）` : ''}</p></div></div>`;
+  } else if (kind === 'encounter' && ENCOUNTERS[id]) {
+    const ev = ENCOUNTERS[id];
+    title = `${ev.name} · 奇遇事件`;
+    sub = `触发回合：第 ${ENCOUNTER_ROUNDS.join(' / ')} 回合开始时出现；玩家二选一 / 三选一，选择后立即生效；AI 同时获得等值简化随机收益`;
+    body = `<div class="info-card"><canvas data-glyph="${ev.glyph}" data-color="#fff" data-bg="${ev.color}" data-size="34"></canvas><div><b>${ev.name}</b><p>${ev.desc}</p></div></div>
+      <div class="info-block"><b>可选效果（${ev.options.length} 选 1）</b><div class="info-list">${ev.options.map((o, i) => `<div class="info-status"><span class="st-ico" style="background:${ev.color}">${i + 1}</span><div><b>${o.label}</b><p>${o.desc}</p></div></div>`).join('')}</div></div>
+      <div class="info-block"><b>AI 等值收益</b><p>${aiEncounterText(ev)}（AI 不弹窗，简化随机结算，价值与玩家选项大致相当）。</p></div>`;
   } else if (kind === 'status') {
     title = '控制状态与飘字图例';
     sub = '控制状态会显示在战斗中棋子头顶（图标 + 剩余秒数）；伤害飘字按类型分色';
@@ -3627,13 +4130,13 @@ function renderLeft() {
   const stageCls = game.stageType === 'draft' ? 'draft' : game.stageType === 'pve' ? 'pve' : 'pvp';
   els.btnFight.textContent = game.stageType === 'draft' ? '进入选秀 🎁' : game.stageType === 'pve' ? '挑战野怪 ▶' : '开战 ▶';
   els.btnFight.className = 'fight-btn ' + stageCls;
-  els.btnFight.disabled = inBattle || game.phase !== 'prep' || !!game.pendingAugments || game.over || isModalOpen('draft');
+  els.btnFight.disabled = inBattle || game.phase !== 'prep' || !!game.pendingAugments || !!game.pendingEncounter || game.over || isModalOpen('draft');
   const prep = game.phase === 'prep' && !inBattle && !game.over;
   const rc = refreshCost(me);
   els.btnXp.disabled = !prep || me.gold < XP_COST || me.level >= MAX_LEVEL;
   els.xpBtnSub.textContent = me.level >= MAX_LEVEL ? '已满级' : `${XP_COST} 金 · 升人口`;
   els.btnRefresh.disabled = !prep || me.gold < rc;
-  els.refreshBtnSub.textContent = `${rc} 金 · 换 5 张`;
+  els.refreshBtnSub.textContent = rc === 0 ? `免费 · 剩 ${me.freeRefresh || 0} 次` : `${rc} 金 · 换 5 张`;
   els.btnAuto.disabled = !prep;
   // 锁商店
   if (els.btnLock) {
@@ -3684,6 +4187,7 @@ function renderSel() {
     <div class="sel-stats">生命 ${st.maxHp} · 攻击 ${st.atk} · 攻速 ${st.as} · 护甲 ${st.armor}<br>射程 ${st.range} · 法力 ${st.manaMax} · 暴击 ${Math.round(st.crit * 100)}% · 法强 ${Math.round(st.sp * 100)}%</div>
     <div class="sel-role"><b>定位：${UNIT_ROLES[u.id].role}</b> · ${UNIT_ROLES[u.id].target}</div>
     <div class="sel-skill"><b>${def.skillName}</b>（法力 ${def.mana} 满后自动施放 · 冷却 0）<br>${def.desc}<br><span class="dim">${skillDetail(u.id, { star: u.star, atk: st.atk, sp: st.sp, skillDmg: st.skillDmg, maxHp: st.maxHp, healMul: st.healMul }).values}</span></div>
+    ${u.star >= 3 && AWAKENINGS[u.id] ? `<div class="sel-awake"><b>★3 觉醒 · ${AWAKENINGS[u.id].name}</b>：${AWAKENINGS[u.id].desc}</div>` : ''}
     ${u.items.length ? `<div class="sel-items">${u.items.map((it, i) => `<button class="sel-item" data-act="unequip" data-slot="${i}" type="button" title="点击卸下 ${ITEMS[it].name}"><canvas data-glyph="${ITEMS[it].glyph}" data-color="#fff" data-bg="${ITEMS[it].color}" data-size="14"></canvas>${ITEMS[it].name}</button>`).join('')}</div>` : ''}
     <div class="sel-actions"><button data-act="unit-detail" type="button">详情</button><button data-act="info" data-kind="skill" data-id="${u.id}" type="button">技能</button><button class="sell" data-act="sell" type="button">出售 +${sellValue(u)} 金</button></div>`;
   paintCanvases(els.selPanel);
@@ -3747,6 +4251,7 @@ function tipText() {
   if (!game) return '';
   const me = game.players[0];
   if (game.phase === 'battle') return '<b>自动战斗中</b>：观察站位与技能；可切 2× 速度或「跳过」。';
+  if (game.pendingEncounter) return '<b>奇遇事件</b>：在弹窗中二选一 / 三选一，选择后立即生效并继续本回合备战。';
   if (game.pendingAugments) return '<b>强化符文三选一</b>：选择后即可继续本回合备战。';
   if (game.stageType === 'draft') return '<b>装备选秀</b>：点「进入选秀」，按血量从低到高依次挑选 1 件装备。';
   if (game.stageType === 'pve') return '<b>野怪回合</b>：战胜野怪掉落装备；输了会掉生命。';
@@ -3755,7 +4260,8 @@ function tipText() {
     2: '强化符文：第 2/7/12/17 回合三选一；3 个同名同星棋子会自动升星。',
     3: '卡利息：每 10 金每回合 +1 利息（上限 5），连胜/连败也有额外金币。',
   };
-  return tips[game.round] || `第 ${game.round} 回合：拖动棋子调整站位（近战前排、远程后排），点「开战」迎战 ${nextOpponentName(game)}。`;
+  const buffLine = me.buff ? `<br><b>奇遇增益</b>：${buffText(me.buff)}（本场战斗生效后消失）` : '';
+  return (tips[game.round] || `第 ${game.round} 回合：拖动棋子调整站位（近战前排、远程后排），点「开战」迎战 ${nextOpponentName(game)}。`) + buffLine;
 }
 function renderShop() {
   if (!game) return;
@@ -3793,7 +4299,7 @@ function renderShop() {
 // ---------- 战斗回放 ----------
 function battleActive() { return !!(playback && !playback.finished); }
 function startPlayback(battle, report) {
-  playback = { battle, report, time: 0, idx: 0, units: {}, floats: [], projs: [], fxs: [], speed: speedPref, endAt: null, winner: null, finished: false, castLog: [] };
+  playback = { battle, report, time: 0, idx: 0, units: {}, floats: [], projs: [], fxs: [], speed: speedPref, endAt: null, winner: null, finished: false, castLog: [], auras: [], auraQueue: [], broadcasts: [], fxStats: { boom: 0, crit: 0, killCalls: 0, bondAuras: 0 } };
   if (els.shopTip) els.shopTip.hidden = true;
   selected = null; itemSel = -1; drag = null; hoverSlot = -1;
   const evs = battle.events;
@@ -3837,7 +4343,8 @@ function applyBattleEvent(pb, e) {
         const col = isCrit ? '#c78a10' : baseKind === 'magic' ? '#8657c9' : baseKind === 'true' ? '#5c6570' : '#20242a';
         const sym = baseKind === 'magic' ? '法 ' : baseKind === 'true' ? '真 ' : '';
         const text = isCrit ? '暴击 -' + Math.max(hpDmg, e.amount) : sym + '-' + (hpDmg || e.amount);
-        pb.floats.push({ text, color: col, size: isCrit ? 12.5 : baseKind === 'true' ? 8.5 : 10.2, x: t.rx + (Math.random() * 16 - 8), y: t.ry - 16, vx: Math.random() * 10 - 5, start: e.t, life: baseKind === 'true' ? 0.5 : 0.78, kind: isCrit ? 'crit' : baseKind });
+        if (isCrit && pb.fxStats) pb.fxStats.crit++;
+        pb.floats.push({ text, color: col, size: isCrit ? 16.5 : baseKind === 'true' ? 8.5 : 10.2, x: t.rx + (Math.random() * 16 - 8), y: t.ry - 16, vx: Math.random() * 10 - 5, start: e.t, life: baseKind === 'true' ? 0.5 : 0.78, kind: isCrit ? 'crit' : baseKind });
       }
       break;
     }
@@ -3861,7 +4368,32 @@ function applyBattleEvent(pb, e) {
     case 'root': { const u = pb.units[e.uid]; if (u) { u.rootT = Math.max(u.rootT, e.t + e.dur); pb.floats.push({ text: `定身 ${e.dur}s`, color: '#2f9e5b', size: 8.4, x: u.rx, y: u.ry - 22, start: e.t, life: 0.7, kind: 'status' }); } break; }
     case 'silence': { const u = pb.units[e.uid]; if (u) { u.silenceT = Math.max(u.silenceT, e.t + e.dur); pb.floats.push({ text: `沉默 ${e.dur}s`, color: '#8657c9', size: 8.4, x: u.rx, y: u.ry - 22, start: e.t, life: 0.7, kind: 'status' }); } break; }
     case 'fx': pb.fxs.push({ kind: e.kind, x: e.x, y: e.y, r: e.r, start: e.t, life: e.kind === 'meteor' ? 0.6 : 0.5 }); break;
-    case 'death': { const u = pb.units[e.uid]; if (u) { u.alive = false; u.deadT = e.t; u.hp = 0; } break; }
+    case 'death': {
+      const u = pb.units[e.uid];
+      if (u) {
+        u.alive = false; u.deadT = e.t; u.hp = 0;
+        pb.fxs.push({ kind: 'boom', x: u.x, y: u.y, r: 1, start: e.t, life: 0.45, color: u.side === 'a' ? '#2f9e5b' : '#e2402f' });
+        if (pb.fxStats) pb.fxStats.boom++;
+      }
+      break;
+    }
+    case 'killcall': {
+      const hs = pb.battle.humanSide || 'a';
+      const sub = e.side === hs ? '我方连杀' : '敌方连杀';
+      pb.broadcasts.push({ text: e.label, sub, color: e.side === hs ? '#c78a10' : '#e2402f', start: e.t, life: 1.05 });
+      if (pb.fxStats) pb.fxStats.killCalls++;
+      broadcastLog.push({ text: e.label, sub, color: e.side === hs ? '#c78a10' : '#e2402f', at: Date.now() });
+      if (broadcastLog.length > 40) broadcastLog.shift();
+      break;
+    }
+    case 'bond': {
+      if (!pb.auraQueue) pb.auraQueue = [];
+      for (const b of (e.bonds || [])) {
+        const at = Math.round((0.16 + pb.auraQueue.length * 0.42) * 100) / 100;
+        pb.auraQueue.push({ side: e.side, id: b.id, tier: b.tier, at, fired: false });
+      }
+      break;
+    }
     case 'end': pb.endAt = e.t; pb.winner = e.winner; break;
     default: break;
   }
@@ -3871,6 +4403,19 @@ function advancePlayback(dt) {
   pb.time += dt * pb.speed;
   const evs = pb.battle.events;
   while (pb.idx < evs.length && evs[pb.idx].t <= pb.time + 1e-6) { applyBattleEvent(pb, evs[pb.idx]); pb.idx++; }
+  // 羁绊全队光环/横幅：按时间依次触发
+  if (pb.auraQueue && pb.auraQueue.length) {
+    const hs = pb.battle.humanSide || 'a';
+    for (const q of pb.auraQueue) {
+      if (q.fired || pb.time < q.at) continue;
+      q.fired = true;
+      const col = BONDS[q.id] ? BONDS[q.id].color : '#c78a10';
+      pb.auras.push({ side: q.side, id: q.id, tier: q.tier, color: col, start: q.at, life: 1.15 });
+      if (pb.fxStats) pb.fxStats.bondAuras++;
+      if (q.side === hs && BONDS[q.id]) { const bd = BONDS[q.id]; showBanner(`羁绊激活 · ${bd.name} ${q.tier}档`, bd.tierDesc[q.tier - 1], bd.color, 1.15); }
+    }
+    pb.auraQueue = pb.auraQueue.filter((q) => !q.fired);
+  }
   if (pb.endAt != null && pb.time >= pb.endAt + 0.95) finishPlayback();
 }
 function finishPlayback() {
@@ -3881,9 +4426,27 @@ function finishPlayback() {
   if (game && game.phase === 'battle') { const rep = finishRound(game); if (rep) pb.report = rep; }
   const rep = pb.report || (game && game.lastReport);
   const pl = rep && rep.player;
-  if (pl && pl.win) { showBanner('胜利！', pl.oppName || '', '#2f9e5b', 1.5); popFx('胜利 +' + (rep.itemsGained ? rep.itemsGained.length : 0) + ' 装备', 'win', 421, 150); }
-  else if (pl && pl.draw) { showBanner('平局', pl.oppName || '', '#5c6570', 1.5); popFx('平局', 'info', 421, 150); }
-  else if (pl) { showBanner('惜败…', pl.oppName || '', '#e2402f', 1.5); popFx('落败 -' + (pl.dmgTaken || 0) + ' 生命', 'lose', 421, 150); }
+  const me = game ? game.players[0] : null;
+  const st = me ? me.streak : 0;
+  if (pl && pl.win) {
+    const streakTxt = st >= 2 ? ` · ${st}连胜！` : '';
+    showBanner(st >= 2 ? `${st} 连胜！胜利！` : '胜利！', (pl.oppName || '') + streakTxt, '#2f9e5b', 1.55);
+    popFx('胜利 +' + (rep.itemsGained ? rep.itemsGained.length : 0) + ' 装备', 'win', 421, 150);
+  } else if (pl && pl.draw) { showBanner('平局', pl.oppName || '', '#5c6570', 1.5); popFx('平局', 'info', 421, 150); }
+  else if (pl) {
+    const streakTxt = st <= -2 ? ` · ${-st}连败` : '';
+    showBanner(st <= -2 ? `${-st} 连败…` : '惜败…', (pl.oppName || '') + streakTxt, '#e2402f', 1.55);
+    popFx('落败 -' + (pl.dmgTaken || 0) + ' 生命', 'lose', 421, 150);
+  }
+  // AI 淘汰播报
+  const elim = rep && rep.eliminated ? rep.eliminated : [];
+  if (elim.length) {
+    const names = elim.map((e) => `${e.name}（第 ${e.rank} 名）`).join('、');
+    broadcastLog.push({ text: '淘汰播报', sub: names, color: '#20242a', at: Date.now() });
+    if (broadcastLog.length > 40) broadcastLog.shift();
+    popFx(`淘汰：${elim.map((e) => e.name).join('、')}`, 'warn', 421, 118);
+    toast(`淘汰播报：${names}`, 'warn');
+  }
   renderAll();
   showRoundModal(rep);
 }
@@ -3898,12 +4461,16 @@ function buildBattleView() {
   }
   const floats = []; for (const f of pb.floats) { const t = T - f.start; if (t >= 0 && t < f.life) floats.push({ t, life: f.life, text: f.text, color: f.color, size: f.size, x: f.x, y: f.y, vx: f.vx || 0 }); }
   const projectiles = []; for (const p of pb.projs) { const t = T - p.start; if (t >= 0 && t < p.life) projectiles.push({ t, life: p.life, x0: p.x0, y0: p.y0, x1: p.x1, y1: p.y1, kind: p.kind, color: p.color }); }
-  const fx = []; for (const f of pb.fxs) { const t = T - f.start; if (t >= 0 && t < f.life) fx.push({ t, life: f.life, kind: f.kind, x: f.x, y: f.y, r: f.r }); }
+  const fx = []; for (const f of pb.fxs) { const t = T - f.start; if (t >= 0 && t < f.life) fx.push({ t, life: f.life, kind: f.kind, x: f.x, y: f.y, r: f.r, color: f.color }); }
+  const auras = []; for (const au of (pb.auras || [])) { const t = T - au.start; if (t >= 0 && t < au.life) auras.push({ side: au.side, color: au.color, p: t / au.life }); }
+  const broadcasts = []; for (const bc of (pb.broadcasts || [])) { const t = T - bc.start; if (t >= 0 && t < bc.life) broadcasts.push({ ...bc, t, life: bc.life }); }
   // 控制数组体积
   if (pb.floats.length > 60) pb.floats.splice(0, pb.floats.length - 60);
   if (pb.projs.length > 40) pb.projs.splice(0, pb.projs.length - 40);
-  if (pb.fxs.length > 20) pb.fxs.splice(0, pb.fxs.length - 20);
-  return { time: T, units, floats, projectiles, fx };
+  if (pb.fxs.length > 30) pb.fxs.splice(0, pb.fxs.length - 30);
+  if (pb.auras.length > 12) pb.auras.splice(0, pb.auras.length - 12);
+  if (pb.broadcasts.length > 6) pb.broadcasts.splice(0, pb.broadcasts.length - 6);
+  return { time: T, units, floats, projectiles, fx, auras, broadcasts };
 }
 
 // ---------- 画布绘制 ----------
@@ -3927,6 +4494,7 @@ function buildPrepView() {
     phase: 'prep', board: me.board, bench: me.bench, enemyBoard, enemyLabel, allyLabel: `我方阵容 ${deployedCount(me)}/${levelCap(me, game)}`,
     selected: activeDrag ? null : selected, hoverSlot, dropSlot, itemSel: itemSel >= 0, drag: activeDrag, boardId: meta.selected.board,
     stageType: game.stageType, stageNote,
+    bondAura: bondPulse && bondPulse.t < bondPulse.life ? bondPulse : null,
     hint: itemSel >= 0 ? '点击棋子装备' : '拖动 / 点选换位', showStartHint: game.round === 1 && !me.board.some(Boolean),
   };
 }
@@ -4053,11 +4621,11 @@ function renderTitle() {
 const GUIDE_STEPS = [
   { title: '目标：活到最后的第 1 名', body: '8 位棋手同场（你 + 7 位 AI）共享同一个棋子卡池，每回合<b>自动战斗</b>：输的一方按对方存活棋子数掉生命，生命归零淘汰。活到最后（或对手全部出局）就是第 1 名；每局按名次与回合数获得<b>棋魂积分</b>。', art: () => `<div class="row">${[0, 1, 2, 3, 4, 5, 6].map((i) => `<div class="mini-tok"><span class="p-chip ${i === 0 ? 'me' : ''}" style="height:20px"><span class="p-dot" style="background:${i === 0 ? '#1f74c8' : '#' + ['e2402f', '1f74c8', 'e2601f', '8657c9', '2f9e5b', 'c78a10', '1b9aaa'][i - 1]}"></span><span class="p-bar" style="width:20px"><i style="width:${100 - i * 11}%"></i></span></span>${i === 0 ? '你' : 'AI'}</div>`).join('')}</div><span class="cap">8 人共享卡池 · 生命归零淘汰</span>` },
   { title: '7 位 AI 对手各有性格', body: '对手不是只会买牌的沙包：<b>稳健运营</b>守利息、<b>赌狗刷新</b>压人口狂刷、<b>连胜强攻</b>提前升人口、<b>连败蓄力</b>吃满利息、<b>后期大核</b>冲高人口、<b>刺客猎杀</b>抢跃后排棋子、<b>全能均衡</b>灵活转型。他们前期先上阵补人数，之后按利息规则存钱，<b>新羁绊明显更强时会卖掉散牌转型</b>，选秀/装备优先给核心。<br>右栏「下一战」面板会显示对手的<b>性格标签、当前血量与连胜/连败</b>。', art: () => `<div class="row wrap">${Object.values(AI_PERSONAS).map((p) => `<span class="mini-tok"><span class="om-persona" style="background:${p.color}">${p.name}</span></span>`).join('')}</div><span class="cap">7 种 AI 性格 · 对手面板可见</span>` },
-  { title: '买牌、合成与锁商店（3 合 1）', body: '每回合商店 5 张牌，<b>点击卡牌购买</b>进入备战席（最多 9 格），卡牌右上显示费用、右下显示共享卡池剩余张数。<b>3 个同名同星</b>棋子自动合成高一星：1★→2★（属性 ×1.8）→3★（属性 ×3.2），装备自动合并并弹出升星横幅。<br>刷新 2 金、买经验 4 金 +4 经验；点「🔒 锁定商店」可把当前 5 张牌保留到下回合（手动刷新或升级会解除）。', art: () => `<div class="row"><canvas data-unit="shield" data-size="32"></canvas><canvas data-unit="shield" data-size="32"></canvas><canvas data-unit="shield" data-size="32"></canvas><span class="mini-arrow">→</span><div class="mini-tok"><canvas data-unit="shield" data-size="38" data-star="2"></canvas>2★ 盾卫</div><span class="mini-arrow">×3→</span><canvas data-unit="shield" data-size="38" data-star="3"></canvas><span class="cap">同名同星自动合成 · 商店可锁定</span></div>` },
+  { title: '买牌、合成与锁商店（3 合 1）', body: '每回合商店 5 张牌，<b>点击卡牌购买</b>进入备战席（最多 9 格），卡牌右上显示费用、右下显示共享卡池剩余张数。<b>3 个同名同星</b>棋子自动合成高一星：1★→2★（属性 ×1.8）→3★（属性 ×3.2，并解锁专属觉醒+金色描边），装备自动合并并弹出升星横幅。<br>刷新 2 金、买经验 4 金 +4 经验；点「🔒 锁定商店」可把当前 5 张牌保留到下回合（手动刷新或升级会解除）。', art: () => `<div class="row"><canvas data-unit="shield" data-size="32"></canvas><canvas data-unit="shield" data-size="32"></canvas><canvas data-unit="shield" data-size="32"></canvas><span class="mini-arrow">→</span><div class="mini-tok"><canvas data-unit="shield" data-size="38" data-star="2"></canvas>2★ 盾卫</div><span class="mini-arrow">×3→</span><canvas data-unit="shield" data-size="38" data-star="3"></canvas><span class="cap">同名同星自动合成 · 商店可锁定</span></div>` },
   { title: '上阵、定位与站位', body: '把备战席棋子<b>拖到棋盘</b>或点「一键上阵」：一键上阵会同时考虑<b>战力 + 羁绊档位</b>选出最优阵容并自动摆好前排/刺客/后排。上阵数 ≤ 人口（= 等级）。棋子定位清晰：<b>坦克</b>前排嘲讽吸火、<b>刺客</b>开局跃敌方后排切残血、<b>治疗/辅助</b>保最残友军、<b>法师</b>范围清群、<b>召唤</b>分摊伤害；图鉴与详情页都有定位说明。', art: () => `<div class="row"><div class="mini-tok"><div class="mini-slot"><canvas data-unit="knight" data-size="28"></canvas></div>前排·坦克</div><div class="mini-tok"><div class="mini-slot"><canvas data-unit="assassin" data-size="28"></canvas></div>边路·刺客</div><div class="mini-tok"><div class="mini-slot"><canvas data-unit="wizard" data-size="28"></canvas></div>后排·法师</div><span class="cap">6 列 × 8 行 · 定位决定站位</span></div>` },
   { title: '羁绊、利息与经济明细', body: '上阵 <b>2 / 4 / 6</b> 个同羁绊的<b>不同</b>棋子激活 10 条羁绊：王庭 / 森林 / 荒原 / 幽影 / 星界（种族）与 战士 / 游侠 / 法师 / 秘术 / 守望（职业）。每 10 金每回合吃 1 利息（上限 5，符文可提高），<b>连胜或连败 3 场起</b>也有额外金币，胜利额外 +1。<br>点击左上角<b>金币栏</b>可展开下回合经济明细：基础 / 利息 / 连胜连败 / 上回合胜利 / 额外加成；右栏会提示刷新概率与连胜进度。', art: () => BOND_IDS.map((b) => `<div class="mini-tok"><canvas data-glyph="${BONDS[b].glyph}" data-color="#fff" data-bg="${BONDS[b].color}" data-size="22"></canvas>${BONDS[b].name}</div>`).join('') },
   { title: '强化符文、装备与野怪/选秀主题', body: '第 2 / 7 / 12 / 17 回合<b>三选一强化符文</b>（19 种）；野怪回合与选秀回合拿装备（14 种：含星界水晶、荆棘壁垒），点右侧<b>背包里的装备</b>再点棋子即可装备（最多 3 件）。<br>野怪波次有热身试炼 / 月夜兽群 / 遗迹守卫 / 暗影突袭 / 巨龙宝库等主题；选秀按血量从低到高依次挑 1 件，装备池按<b>兵器库 / 法师塔 / 守护殿堂 / 迅捷林</b>主题轮换。', art: () => `<div class="row wrap">${['sword', 'staff', 'mail', 'bow', 'crystal', 'thorn'].map((id) => `<div class="mini-tok"><canvas data-glyph="${ITEMS[id].glyph}" data-color="#fff" data-bg="${ITEMS[id].color}" data-size="26"></canvas>${ITEMS[id].name}</div>`).join('')}<span class="cap">14 件装备各有独立图标</span></div>` },
-  { title: '节奏、战报与长线目标', body: '战斗自动进行，可切 <b>1× / 2× / 3×</b> 或「跳过」；设置里可调<b>备战倒计时</b>（不限 / 30 / 20 / 12 秒，归零自动开战）与默认速度。每场战斗结束后战报右侧显示<b>伤害统计</b>：每个棋子的伤害 / 承伤 / 治疗与羁绊触发次数。<br>疾风快棋约 12–14 回合结束。每局获得<b>棋魂积分</b>（累计不重置），通行证 30 级解锁 7 位棋手、5 张棋盘、12 个表情与 8 个称号；另有 25 个成就、每日/每周变体与未完成对局「继续上局」。', art: () => `<div class="row"><div class="mini-tok"><span class="mini-coin">魂</span>棋魂积分</div><span class="mini-arrow">→</span><div class="mini-tok"><div class="mini-bar"><i style="width:72%"></i></div>通行证 Lv.18/30</div><span class="mini-arrow">→</span><div class="mini-tok"><canvas data-glyph="crown" data-color="#fff" data-bg="#c78a10" data-size="24"></canvas>新棋手·棋盘·表情·称号</div><span class="cap">不转世 · 不重置</span></div>` },
+  { title: '节奏、战报与长线目标', body: '战斗自动进行，可切 <b>1× / 2× / 3×</b> 或「跳过」；设置里可调<b>备战倒计时</b>（不限 / 30 / 20 / 12 秒，归零自动开战）与默认速度。每场战斗结束后战报右侧显示<b>伤害统计</b>：每个棋子的伤害 / 承伤 / 治疗与羁绊触发次数。<br>疾风快棋约 12–14 回合结束。每若干回合触发<b>奇遇事件</b>（二选一/三选一，AI 同享等值收益）；任意棋子升到 <b>3 星觉醒</b> 解锁专属强化与金色描边。每局获得<b>棋魂积分</b>（累计不重置），通行证 30 级解锁 7 位棋手、5 张棋盘、12 个表情与 8 个称号；另有 25 个成就、每日/每周变体与未完成对局「继续上局」。', art: () => `<div class="row"><div class="mini-tok"><span class="mini-coin">魂</span>棋魂积分</div><span class="mini-arrow">→</span><div class="mini-tok"><div class="mini-bar"><i style="width:72%"></i></div>通行证 Lv.18/30</div><span class="mini-arrow">→</span><div class="mini-tok"><canvas data-glyph="crown" data-color="#fff" data-bg="#c78a10" data-size="24"></canvas>新棋手·棋盘·表情·称号</div><span class="cap">不转世 · 不重置</span></div>` },
 ];
 function openGuide(andThenStart) { guideIdx = 0; guidePendingStart = !!andThenStart; showModal('guide'); renderGuide(); }
 function renderGuide() {
@@ -4080,7 +4648,7 @@ function startNewGame(mode, opts = {}) {
   titleMode = mode;
   const seed = opts.seed != null ? opts.seed : (fixedSeedParam || Math.floor(Math.random() * 1e9) + 1);
   game = startGame({ seed, mode, tactician: meta.selected.tactician, date: opts.date });
-  screen = 'game'; selected = null; itemSel = -1; drag = null; playback = null; roundReport = null; resultInfo = null; unitDetail = null; hoverSlot = -1; dropSlot = -1; goldDetailOpen = false;
+  screen = 'game'; selected = null; itemSel = -1; drag = null; playback = null; roundReport = null; resultInfo = null; unitDetail = null; hoverSlot = -1; dropSlot = -1; goldDetailOpen = false; broadcastLog = []; bondPulse = null;
   hideAllModals();
   showBanner(MODES[mode].name, `第 1 回合 · ${game.stageType === 'pve' ? '野怪 · ' + game.pve.name : ''}`, '#20242a', 1.6);
   afterEnterPrep();
@@ -4090,7 +4658,8 @@ function afterEnterPrep() {
   prepLeft = Math.max(0, Number(meta.settings.prepTime) || 0);
   prepRoundKey = game ? `${game.seed}:${game.round}` : '';
   renderAll();
-  if (game.pendingAugments) showAugmentModal();
+  if (game.pendingEncounter) showEncounterModal();
+  else if (game.pendingAugments) showAugmentModal();
   else if (game.stageType === 'draft' && game.phase === 'prep' && !game.draft) { /* 等玩家点进入选秀 */ }
   saveRun();
 }
@@ -4124,12 +4693,20 @@ function tryBuy(slot) {
   const r = buyUnit(game, 0, slot);
   if (!r.ok) { sfx('lose'); toast(r.msg, 'warn'); if (slot >= 0) popFx(r.msg, 'warn', 420, 285); return; }
   const ev = r.events || [];
-  const comb = ev.find((e) => e.type === 'combine');
+  const comb = ev.filter((e) => e.type === 'combine').sort((a, b) => b.star - a.star)[0]; // 连锁合成时优先展示最高星级（3 星觉醒）
   if (comb) {
     sfx('combine');
-    showBanner(comb.star >= 3 ? '三星降临！' : '合成升星！', `${UNITS[comb.id].name} → ${'★'.repeat(comb.star)}`, '#c78a10', 1.4);
-    toast(`${UNITS[r.id].name} 升到 ${comb.star} 星（${STAR_MUL_DESC[comb.star] || ''}）`, 'good');
-    popFx(`${UNITS[comb.id].name} ${'★'.repeat(comb.star)} 升星！`, 'combine', 421, 150);
+    const aw = comb.star >= 3 ? AWAKENINGS[comb.id] : null;
+    if (aw) {
+      showBanner('三星觉醒！', `${UNITS[comb.id].name} · ${aw.name}`, '#c78a10', 1.9);
+      toast(`${UNITS[comb.id].name} 升到 3 星并觉醒「${aw.name}」：${aw.desc}`, 'good');
+      popFx(`★3 觉醒 · ${aw.name}`, 'combine', 421, 150);
+      bondPulse = { color: '#f0b322', t: 0, life: 1.2 };
+    } else {
+      showBanner(comb.star >= 3 ? '三星降临！' : '合成升星！', `${UNITS[comb.id].name} → ${'★'.repeat(comb.star)}`, '#c78a10', 1.4);
+      toast(`${UNITS[r.id].name} 升到 ${comb.star} 星（${STAR_MUL_DESC[comb.star] || ''}）`, 'good');
+      popFx(`${UNITS[comb.id].name} ${'★'.repeat(comb.star)} 升星！`, 'combine', 421, 150);
+    }
   } else { sfx('buy'); popFx(`购买 ${UNITS[r.id].name} -${r.cost} 金`, 'buy', 421, 300); }
   renderAll(); saveRun();
 }
@@ -4143,7 +4720,7 @@ function tryRefresh() {
   if (!game || game.phase !== 'prep' || battleActive()) return;
   const r = refreshShop(game, 0);
   if (!r.ok) { toast(r.msg, 'warn'); return; }
-  sfx('refresh'); popFx(`刷新 -${r.cost != null ? r.cost : refreshCost(game.players[0])} 金`, 'buy', 421, 300); renderAll(); saveRun();
+  sfx('refresh'); popFx(r.free ? `免费刷新（剩 ${game.players[0].freeRefresh || 0} 次）` : `刷新 -${r.cost != null ? r.cost : refreshCost(game.players[0])} 金`, 'buy', 421, 300); renderAll(); saveRun();
 }
 function tryXp() {
   if (!game || game.phase !== 'prep' || battleActive()) return;
@@ -4156,6 +4733,7 @@ function tryXp() {
 }
 function tryFight() {
   if (!game) return;
+  if (game.pendingEncounter) { showEncounterModal(); return; }
   if (game.pendingAugments) { showAugmentModal(); return; }
   if (game.stageType === 'draft') { openDraftFlow(); return; }
   const r = startBattle(game);
@@ -4179,6 +4757,25 @@ function pickDraftAndClose(idx) {
   renderAll();
   showRoundModal(r.report);
 }
+function bondTierMap() {
+  const me = game && game.players[0]; if (!me) return {};
+  const out = {}; for (const b of activeBonds(boardUnits(me))) if (b.tier > 0) out[b.id] = b.tier;
+  return out;
+}
+function celebrateBondUp(prev) {
+  if (!game) return;
+  const cur = bondTierMap(); let latest = null;
+  for (const id of BOND_IDS) {
+    const t = cur[id] || 0, p = (prev && prev[id]) || 0;
+    if (t > p) {
+      const b = BONDS[id];
+      showBanner(p > 0 ? `羁绊升档！${b.name} ${t}档` : `羁绊激活！${b.name} ${t}档`, b.tierDesc[t - 1], b.color, 1.55);
+      popFx(`${b.name} ${t}档`, 'win', 421, 150);
+      latest = b;
+    }
+  }
+  if (latest) bondPulse = { color: latest.color, t: 0, life: 1.2 };
+}
 function doContinue() {
   if (!game) return;
   if (game.over) { hideModal('round'); finishGame(); showResultModal(); renderAll(); return; }
@@ -4186,10 +4783,12 @@ function doContinue() {
   const bd = incomeBreakdown(game, me);
   const prevStreak = me.streak;
   const prevInterest = bd.interest;
+  const prevTiers = bondTierMap();
   const r = continueRound(game);
   if (!r.ok) { if (r.over) { hideModal('round'); finishGame(); showResultModal(); renderAll(); } return; }
   roundReport = null; playback = null; selected = null; itemSel = -1; resultInfo = null;
   afterEnterPrep();
+  celebrateBondUp(prevTiers);
   // 收入到账反馈：金币 / 利息 / 连胜连败 / 升级经验
   const parts = [];
   if (prevInterest > 0) parts.push(`利息 +${prevInterest}`);
@@ -4199,13 +4798,14 @@ function doContinue() {
   popFx(`+${bd.total} 金`, 'gold', 70, 64);
   if (prevInterest > 0) popFx(`利息 +${prevInterest}`, 'gold', 70, 104);
   if (bd.streak > 0) popFx(`${prevStreak > 0 ? '连胜' : '连败'} +${bd.streak}`, prevStreak < 0 ? 'lose' : 'win', 70, 144);
-  showBanner(`第 ${game.round} 回合 · +${bd.total} 金`, parts.length ? parts.join(' · ') : `基础收入 +${bd.base}`, '#c78a10', 1.5);
+  if (!game.pendingEncounter) showBanner(`第 ${game.round} 回合 · +${bd.total} 金`, parts.length ? parts.join(' · ') : `基础收入 +${bd.base}`, '#c78a10', 1.5);
   if (prevStreak >= 3 || prevStreak <= -3) toast(`${Math.abs(prevStreak)}${prevStreak > 0 ? '连胜' : '连败'}：每回合额外 +${Math.abs(prevStreak) >= 5 ? 2 : 1} 金（已计入）`, 'good');
 }
 function tryAuto() {
   if (!game || game.phase !== 'prep' || battleActive()) return;
+  const prevTiers = bondTierMap();
   const r = autoDeploy(game, 0);
-  if (r.ok) { sfx('click'); toast(`已按战力自动上阵 ${r.count} 个棋子（近战前排 / 远程后排）`); selected = null; renderAll(); saveRun(); }
+  if (r.ok) { sfx('click'); toast(`已按战力自动上阵 ${r.count} 个棋子（近战前排 / 远程后排）`); selected = null; celebrateBondUp(prevTiers); renderAll(); saveRun(); }
 }
 function trySell() {
   if (!game || !selected) return;
@@ -4222,8 +4822,9 @@ function tryEquipOn(loc) {
 }
 function selectLoc(loc) {
   if (selected && (selected.zone !== loc.zone || selected.idx !== loc.idx)) {
+    const prevTiers = bondTierMap();
     const r = moveUnit(game, 0, selected, loc);
-    if (r.ok) { sfx('click'); selected = loc; renderAll(); saveRun(); return; }
+    if (r.ok) { sfx('click'); selected = loc; celebrateBondUp(prevTiers); renderAll(); saveRun(); return; }
     toast(r.msg, 'warn');
   }
   selected = loc; sfx('click'); renderAll();
@@ -4249,6 +4850,27 @@ function pickAugmentAndClose(idx) {
   const r = chooseAugment(game, 0, idx);
   if (!r.ok) { toast(r.msg, 'warn'); return; }
   hideModal('augment'); sfx('combine'); toast(`获得强化符文：${AUGMENTS[r.id].name}`, 'good');
+  renderAll(); saveRun();
+}
+function showEncounterModal() {
+  if (!game || !game.pendingEncounter) return;
+  const pe = game.pendingEncounter; const ev = ENCOUNTERS[pe.id];
+  if (!ev) { game.pendingEncounter = null; return; }
+  sheetEls.encounter.innerHTML = `
+    <p class="eyebrow">第 ${game.round} 回合 · 奇遇事件</p>
+    <div class="enc-head"><canvas data-glyph="${ev.glyph}" data-color="#fff" data-bg="${ev.color}" data-size="42"></canvas><div class="grow"><h2>${ev.name}</h2><p class="sub">${ev.desc}</p></div></div>
+    <div class="enc-cards ${pe.options.length >= 3 ? 'three' : ''}">${pe.options.map((o, i) => `<button class="enc-card" data-act="pick-encounter" data-idx="${i}" data-info-kind="encounter" data-info-id="${ev.id}" type="button"><span class="aug-key">${i + 1}</span><b>${o.label}</b><p>${o.desc}</p></button>`).join('')}</div>
+    <p class="fine">二选一 / 三选一：点击选项立即结算并生效（长按 / 右键查看奇遇详情）；AI 对手同时获得等值简化随机收益。</p>`;
+  paintCanvases(sheetEls.encounter);
+  showModal('encounter');
+}
+function pickEncounterAndClose(idx) {
+  const r = chooseEncounter(game, 0, idx);
+  if (!r.ok) { toast(r.msg, 'warn'); return; }
+  hideModal('encounter'); sfx('combine');
+  showBanner(`奇遇 · ${r.name}`, r.result, r.color, 1.9);
+  popFx(`奇遇：${r.result}`, 'gold', 421, 150);
+  toast(`奇遇·${r.name}（${r.label}）：${r.result}`, 'good');
   renderAll(); saveRun();
 }
 function showDraftModal(d) {
@@ -4319,7 +4941,10 @@ function showRoundModal(report) {
     const sub = pl.type === 'pve'
       ? (pl.win ? `野怪掉落 ${report.itemsGained.length} 件装备（已放入背包）` : `野怪回合失利，损失 ${pl.dmgTaken} 点生命`)
       : (pl.draw ? '双方同归于尽，均不扣血' : pl.win ? `对方损失生命，我方存活 ${pl.survivors} 个棋子` : `损失 ${pl.dmgTaken} 点生命（对方存活 ${pl.survivors} 个棋子）`);
-    head = `<div class="rr-main ${cls}"><div class="rr-badge ${cls}">${badge}</div><div class="grow"><h3>${title}</h3><p>${sub}</p></div></div>`;
+    const meNow = game.players[0];
+    const stNow = meNow.streak || 0;
+    const streakPill = Math.abs(stNow) >= 2 ? `<span class="rr-streak ${stNow > 0 ? 'w' : 'l'}">${Math.abs(stNow)}${stNow > 0 ? '连胜' : '连败'}</span>` : '';
+    head = `<div class="rr-main ${cls}"><div class="rr-badge ${cls}">${badge}</div><div class="grow"><h3>${title}${streakPill}</h3><p>${sub}</p></div></div>`;
   }
   const others = report.others && report.others.length ? `<div class="rr-others">${report.others.map((o) => {
     if (o.item) return `<div class="rr-row"><span>${o.aName}</span><span class="w">选走 ${ITEMS[o.item].name}</span></div>`;
@@ -4328,7 +4953,7 @@ function showRoundModal(report) {
     return `<div class="rr-row"><span class="w ${meWin ? '' : ''}">${meWin ? o.aName : o.bName}</span><span>胜 ${meWin ? o.bName : o.aName}${o.ghost ? '（幻影）' : ''}</span><span class="dmg">-${o.dmg}</span></div>`;
   }).join('')}</div>` : '';
   const items = report.itemsGained && report.itemsGained.length ? `<div class="rr-items">获得装备：${report.itemsGained.map((it) => `<span class="rr-item"><canvas data-glyph="${ITEMS[it].glyph}" data-color="#fff" data-bg="${ITEMS[it].color}" data-size="16"></canvas>${ITEMS[it].name}</span>`).join('')}<span class="fine" style="margin:0">（点右侧背包里的装备，再点棋子装备）</span></div>` : '';
-  const elim = report.eliminated && report.eliminated.length ? `<p class="fine" style="margin-bottom:4px">淘汰：${report.eliminated.map((e) => `${e.name}（第 ${e.rank} 名）`).join('、')}</p>` : '';
+  const elim = report.eliminated && report.eliminated.length ? `<p class="rr-elim-line">淘汰播报：${report.eliminated.map((e) => `${e.name}（第 ${e.rank} 名）`).join('、')}</p>` : '';
   const me = game.players[0];
   const alive = game.players.filter((p) => p.alive).length;
   const nextTxt = game.over ? (me.rank === 1 ? '你是最后的赢家！查看最终结算 →' : '你已被淘汰，查看最终结算 →') : `继续 → 进入第 ${game.round + 1} 回合（存活 ${alive} 人）`;
@@ -4358,12 +4983,16 @@ function showResultModal() {
   const rankCls = s.rank === 1 ? 'r1' : s.rank === 2 ? 'r2' : s.rank === 3 ? 'r3' : '';
   const title = s.rank === 1 ? '吃鸡！第 1 名' : s.rank <= 4 ? `前四！第 ${s.rank} 名` : `第 ${s.rank} 名`;
   const sub = `${mode.name}${s.variant ? ` · ${VARIANTS[s.variant].name}` : ''} · 坚持到第 ${s.round} 回合 · 最终等级 ${s.level} · 剩余生命 ${s.hp}`;
+  const cer = s.rank === 1 ? { cls: 'champ', text: '吃鸡时刻 · 全场欢呼！' } : s.rank <= 4 ? { cls: 'top', text: '前四凯旋 · 稳住阵脚' } : { cls: 'out', text: '惜败离场 · 下局再战' };
+  sheetEls.result.classList.remove('res-champion', 'res-top', 'res-out');
+  sheetEls.result.classList.add(s.rank === 1 ? 'res-champion' : s.rank <= 4 ? 'res-top' : 'res-out');
   const recs = meta.records.slice(0, 4).map((r) => `<div class="t-rec-row"><span class="rk ${r.rank === 1 ? 'r1' : ''}">#${r.rank}</span><span class="md">${MODES[r.mode].short}</span><span>第 ${r.round} 回合</span><span class="meta">+${r.points} 棋魂</span></div>`).join('');
   const nextUnlock = PASS_REWARDS.find((r) => r.level > un.level);
   sheetEls.result.innerHTML = `
+    <div class="res-burst" aria-hidden="true"></div>
     <div class="res-head">
       <div class="res-rank ${rankCls}"><b>${s.rank}</b><span>/ 8 名</span></div>
-      <div class="res-title grow"><p class="eyebrow">对局结算 · ${mode.name}</p><h2>${title}</h2><p>${sub}<br>羁绊：${s.bonds.length ? s.bonds.join(' · ') : '未成型'} · 强化符文 ${s.augments.length} 个 · 3 星棋子 ${s.threeStars} 个</p></div>
+      <div class="res-title grow"><p class="eyebrow">对局结算 · ${mode.name}</p><h2>${title}</h2><p><span class="res-ceremony ${cer.cls}">${cer.text}</span>${s.maxStreak >= 3 ? ` <span class="res-ceremony win">最高 ${s.maxStreak} 连胜</span>` : ''}<br>${sub}<br>羁绊：${s.bonds.length ? s.bonds.join(' · ') : '未成型'} · 强化符文 ${s.augments.length} 个 · 3 星棋子 ${s.threeStars} 个 · 奇遇 ${s.encounters || 0} 次</p></div>
       <div class="res-pts"><b>+${pts.total}</b><span>棋魂积分</span></div>
     </div>
     <div class="res-cols">
@@ -4448,7 +5077,7 @@ function renderCodex() {
     const cnt = Object.keys(used).filter((id) => UNITS[id]).length;
     body = `<p class="sub" style="margin-bottom:5px">已使用 ${cnt}/${UNIT_IDS.length} 种棋子（在棋盘上阵过即点亮）。每枚棋子有独立徽记/轮廓/双色配色与定位；费用越高基础越强；同名同星 3 合 1 升星。数值为 1 星基础值（攻击已含全局战斗系数）。</p><div class="cx-grid">${UNIT_IDS.slice().sort((a, b) => UNITS[a].cost - UNITS[b].cost).map((id) => {
       const d = UNITS[id]; const ok = !!used[id]; const role = UNIT_ROLES[id];
-      return `<div class="cx-unit ${ok ? '' : 'unused'}" data-act="info" data-kind="unit" data-id="${id}" role="button" tabindex="0"><canvas data-unit="${id}" data-size="36"></canvas><div class="grow"><div class="cu-top"><b>${d.name}</b><span class="cu-cost">${d.cost} 费</span><span class="cu-role-tag">${role.role}</span>${ok ? '<span class="cu-used">已使用</span>' : ''}<span class="cu-bonds">${bondNames(id)}</span></div><div class="cu-stat">生命 ${Math.round(d.hp)} · 攻击 ${Math.round(d.atk * ATK_SCALE)} · 攻速 ${d.as} · 护甲 ${d.armor} · 射程 ${d.range} · 法力 ${d.mana}${d.jump ? ' · 开局跃后排' : ''}</div><div class="cu-target">定位：${role.role} — ${role.target}</div><div class="cu-desc"><b>${d.skillName}</b>（法力 ${d.mana}）：${d.desc}</div><div class="cu-values">数值：${skillDetail(id, { star: 1 }).values}</div></div></div>`;
+      return `<div class="cx-unit ${ok ? '' : 'unused'}" data-act="info" data-kind="unit" data-id="${id}" role="button" tabindex="0"><canvas data-unit="${id}" data-size="36"></canvas><div class="grow"><div class="cu-top"><b>${d.name}</b><span class="cu-cost">${d.cost} 费</span><span class="cu-role-tag">${role.role}</span>${ok ? '<span class="cu-used">已使用</span>' : ''}<span class="cu-bonds">${bondNames(id)}</span></div><div class="cu-stat">生命 ${Math.round(d.hp)} · 攻击 ${Math.round(d.atk * ATK_SCALE)} · 攻速 ${d.as} · 护甲 ${d.armor} · 射程 ${d.range} · 法力 ${d.mana}${d.jump ? ' · 开局跃后排' : ''}</div><div class="cu-target">定位：${role.role} — ${role.target}</div><div class="cu-desc"><b>${d.skillName}</b>（法力 ${d.mana}）：${d.desc}</div><div class="cu-values">数值：${skillDetail(id, { star: 1 }).values}</div>${AWAKENINGS[id] ? `<div class="cu-awake"><b>★3 觉醒 · ${AWAKENINGS[id].name}</b>：${AWAKENINGS[id].desc}</div>` : ''}</div></div>`;
     }).join('')}</div>`;
   } else if (codexTab === 'bonds') {
     body = BOND_IDS.map((b) => { const x = BONDS[b]; const members = UNIT_IDS.filter((id) => UNITS[id].bonds.includes(b)).sort((p, q) => UNITS[p].cost - UNITS[q].cost);
@@ -4464,7 +5093,8 @@ function renderCodex() {
       <li><b>回合结构</b>：野怪回合 ${PVE_ROUNDS.slice(0, 5).join('/')}…（每波有不同主题与奖励）；选秀回合 ${DRAFT_ROUNDS.slice(0, 5).join('/')}…（兵器库/法师塔/守护殿堂/迅捷林轮换）；其余为玩家对战。第 ${AUG_ROUNDS.join('/')} 回合三选一强化符文。</li>
       <li><b>经济</b>：每回合基础收入 + 胜利 +1 + 利息（每 10 金 +1，上限 5，复利存折/储备金/财源滚滚可提高）+ 连胜/连败（3 场 +1、5 场 +2）+ 符文/棋手加成；刷新 2 金，买经验 4 金 +4 经验。点击左上角金币栏查看明细。</li>
       <li><b>商店</b>：按剩余卡池张数加权抽取，卡牌显示费用与卡池余量；「锁定商店」可保留到下回合，手动刷新或升级会解除；卡牌可选概率显示在商店上方。</li>
-      <li><b>升星</b>：3 个同名 1★ → 2★（×1.8）；3 个同名 2★ → 3★（×3.2）；合成保留主棋子身上的装备，优先保留场上位置。</li>
+      <li><b>升星与觉醒</b>：3 个同名 1★ → 2★（×1.8）；3 个同名 2★ → 3★（×3.2）；任意棋子升到 3 星自动解锁专属「觉醒」（每个棋子 1 条独立强化，共 30 条）并获得金色描边/光效。合成保留主棋子身上的装备，优先保留场上位置。</li>
+      <li><b>奇遇事件</b>：第 ${ENCOUNTER_ROUNDS.join('/')} 回合开始时触发二选一/三选一奇遇（金币赌局/免费刷新/装备盲盒/献血契约/战鼓助威/顺手牵羊/学者赠礼/生命之泉/奥术喷泉/星界馈赠，共 ${ENCOUNTER_IDS.length} 种）；玩家选择后立即结算，AI 同时获得等值简化随机收益（金币/经验/生命/装备/临时增益）。</li>
       <li><b>羁绊</b>：10 条羁绊（王庭/森林/荒原/幽影/星界 + 战士/游侠/法师/秘术/守望），每条 6 名成员，2/4/6 档。</li>
       <li><b>伤害</b>：对战落败扣 3 + 回合成长 + 对方存活棋子数（最多 6）；野怪落败扣 1 + 回合成长 + 存活野怪数；新手训练营伤害 ×0.8 且 AI 更弱；疾风快棋伤害 ×1.65、约 12 回合。</li>
       <li><b>战斗</b>：0.1 秒一步自动模拟：寻敌（最近优先）→ 移动 → 普攻（攻速 / 暴击 / 吸血）→ 攒法力放技能（治疗 / 护盾 / 控制 / 召唤 / 范围法术）。12 秒起进入决胜时刻，全体按最大生命持续掉血。战报右侧显示伤害/承伤/治疗统计与羁绊触发次数。</li>
@@ -4543,6 +5173,7 @@ function openUnitDetail(id, star, items, loc) {
           <p><b>效果</b>：${d.desc}</p>
           <p class="ud-skillval"><b>技能数值估算</b>：${skillVal || skillDetail(id, { star: star || 1 }).values}</p>
           <p class="dim"><b>目标 / 定位</b>：${role.role} — ${role.target}</p>
+          ${AWAKENINGS[id] ? `<div class="ud-awake ${star >= 3 ? 'on' : ''}"><b>★3 觉醒 · ${AWAKENINGS[id].name}</b>${star >= 3 ? '（已觉醒）' : '（合成到 3 星自动解锁）'}：${AWAKENINGS[id].desc}</div>` : ''}
         </div>
         <div class="ud-bonds"><div class="ud-bond-title">羁绊成员（已拥有高亮）</div>${bondMembers}</div>
         ${items && items.length ? `<p>已装备：${items.map((it) => `${ITEMS[it].name}（${ITEMS[it].desc}）`).join('；')}</p>` : '<p class="dim">尚未装备。点右侧背包里的装备再点这个棋子即可穿戴（最多 3 件）。</p>'}
@@ -4585,6 +5216,7 @@ function handleAct(act, el) {
     case 'cancel-item': itemSel = -1; renderAll(); break;
     case 'unequip': if (game && selected) { const r = unequipItem(game, 0, selected, +ds.slot); if (r.ok) { sfx('click'); toast(`${ITEMS[r.item].name} 已放回背包`); renderAll(); saveRun(); } else toast(r.msg, 'warn'); } break;
     case 'pick-aug': pickAugmentAndClose(+ds.idx); break;
+    case 'pick-encounter': pickEncounterAndClose(+ds.idx); break;
     case 'pick-draft': pickDraftAndClose(+ds.idx); break;
     case 'continue': sfx('click'); doContinue(); break;
     case 'to-result': hideModal('round'); finishGame(); showResultModal(); renderAll(); break;
@@ -4831,6 +5463,7 @@ function gameplayLocked() {
 window.addEventListener('keydown', (ev) => {
   if (ev.repeat) return;
   const k = ev.key.toLowerCase();
+  if (isModalOpen('encounter')) { if (['1', '2', '3'].includes(k)) { const n = game && game.pendingEncounter ? game.pendingEncounter.options.length : 0; if (+k <= n) pickEncounterAndClose(+k - 1); } return; }
   if (isModalOpen('augment')) { if (['1', '2', '3'].includes(k)) pickAugmentAndClose(+k - 1); return; }
   if (isModalOpen('round')) { if (k === 'enter' || k === ' ') { ev.preventDefault(); const b = sheetEls.round.querySelector('[data-act]'); if (b) handleAct(b.dataset.act, b); } return; }
   if (isModalOpen('guide')) { if (k === 'enter' || k === ' ') { ev.preventDefault(); if (guideIdx < GUIDE_STEPS.length - 1) handleAct('guide-next'); else handleAct('guide-close'); } else if (k === 'escape') handleAct('guide-close'); return; }
@@ -4863,6 +5496,7 @@ function frame(ts) {
   }
   if (banner) { banner.t += dt; if (banner.t >= banner.life) banner = null; }
   if (emoteShow) { emoteShow.t += dt; if (emoteShow.t >= emoteShow.life) emoteShow = null; }
+  if (bondPulse) { bondPulse.t += dt; if (bondPulse.t >= bondPulse.life) bondPulse = null; }
   drawCanvas();
   requestAnimationFrame(frame);
 }
@@ -4871,7 +5505,7 @@ function frame(ts) {
 function clientOf(dx, dy) { const r = cvEl.getBoundingClientRect(); return { x: r.left + dx / CW * r.width, y: r.top + dy / CH * r.height }; }
 window.__chess = {
   get game() { return game; }, get meta() { return meta; }, get titleMode() { return titleMode; },
-  get state() { return { screen, selected, itemSel, dragging: !!(drag && drag.moved), playback: playback ? { time: playback.time, idx: playback.idx, finished: playback.finished, endAt: playback.endAt, speed: playback.speed, winner: playback.winner, units: Object.keys(playback.units).length, castLog: playback.castLog.length, casts: playback.castLog.map((x) => x.name), floatKinds: [...new Set(playback.floats.map((f) => f.kind).filter(Boolean))] } : null, skillCastVisible: !!(els.skillCast && !els.skillCast.hidden), open: Object.keys(modEls).filter((k) => !modEls[k].hidden), saved: !!savedRunRaw, result: resultInfo ? { rank: resultInfo.summary.rank, pts: resultInfo.res.pts.total, ach: resultInfo.res.newAch.length, unlocks: resultInfo.res.newUnlocks.length } : null }; },
+  get state() { return { screen, selected, itemSel, dragging: !!(drag && drag.moved), playback: playback ? { time: playback.time, idx: playback.idx, finished: playback.finished, endAt: playback.endAt, speed: playback.speed, winner: playback.winner, units: Object.keys(playback.units).length, castLog: playback.castLog.length, casts: playback.castLog.map((x) => x.name), floatKinds: [...new Set(playback.floats.map((f) => f.kind).filter(Boolean))], fxStats: playback.fxStats, broadcasts: (playback.broadcasts || []).map((x) => x.text), auraCount: (playback.auras || []).length } : null, skillCastVisible: !!(els.skillCast && !els.skillCast.hidden), open: Object.keys(modEls).filter((k) => !modEls[k].hidden), saved: !!savedRunRaw, broadcasts: broadcastLog.slice(-10).map((x) => x.text + '|' + x.sub), result: resultInfo ? { rank: resultInfo.summary.rank, pts: resultInfo.res.pts.total, ach: resultInfo.res.newAch.length, unlocks: resultInfo.res.newUnlocks.length } : null, bondPulse: !!bondPulse }; },
   cellClient(slot) { const r = slotRect(slot); return clientOf(r.cx, r.cy); },
   benchClient(i) { const r = benchRect(i); return clientOf(r.cx, r.cy); },
   emptyBoardCellClient() { for (let s = 0; s < BOARD_N; s++) if (game && !game.players[0].board[s]) { const r = slotRect(s); return { ...clientOf(r.cx, r.cy), slot: s }; } return null; },
@@ -4888,6 +5522,7 @@ window.__chess = {
   finishBattleFast() { if (playback && !playback.finished) { playback.time = (playback.endAt || playback.battle.duration) + 0.02; advancePlayback(0); if (playback && !playback.finished) finishPlayback(); } },
   closeOverlays() { hideOverlays(); },
   openCodex, openAch, openPass, openSettings,
+  openEncounter() { if (game && game.pendingEncounter) showEncounterModal(); },
   openUnitDetail,
   saveMeta, saveRun, renderAll, hideAllModals,
   nextBattleLines() { return game ? game.players.map((p) => ({ id: p.id, name: p.name, hp: p.hp, alive: p.alive, level: p.level })) : []; },

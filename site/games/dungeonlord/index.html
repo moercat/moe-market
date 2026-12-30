@@ -1121,6 +1121,100 @@ kbd {
   .adv-detail, .intent-detail { font-size: 7.8px; line-height: 1.32; padding: 3px 4px; }
   .adv-stats { font-size: 7.2px; }
 }
+
+/* ============================================================
+   v1.3.0：地牢法则 / 地牢暴怒 / 每 6 波小结算 / 法则卡
+   ============================================================ */
+.p-skills { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.p-skills .skill-btn { padding: 3px 6px; gap: 2px; min-width: 0; }
+.p-skills .skill-btn b { font-size: 10.8px; }
+.p-skills .skill-btn small { font-size: 8.2px; overflow: hidden; text-overflow: ellipsis; }
+.p-skills .skill-btn i { font-size: 8.2px; padding: 1px 4px; }
+.skill-btn.sk-rage { --c: var(--red); }
+.skill-btn.sk-rage.ready { background: #fff1ec; box-shadow: 0 0 0 2px rgba(226, 64, 47, .26), 1.8px 1.8px 0 var(--ink); animation: rage-pulse 0.9s ease-in-out infinite; }
+.skill-btn.sk-rage.ready i { background: var(--red); }
+.skill-btn.sk-rage.active { background: #ffe0d6; }
+.skill-btn.sk-rage.active i { background: var(--red); }
+@keyframes rage-pulse { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.12); } }
+
+.p-laws { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 3px; min-height: 0; }
+.p-laws[hidden], .p-laws:empty { display: none; }
+.law-chip {
+  display: inline-flex; align-items: center; gap: 2px; padding: 1px 6px 1px 3px;
+  border-radius: 999px; border: 1.3px solid var(--c, var(--purple)); background: #fff;
+  font-size: 8.6px; font-weight: 800; line-height: 1.35; white-space: nowrap; color: var(--ink);
+  cursor: pointer;
+}
+.law-chip .ico { width: 10px; height: 10px; }
+.law-chip b { font-weight: 900; }
+.law-chip.hint { border-style: dashed; border-color: var(--line); color: var(--soft); padding: 1px 6px; cursor: default; font-size: 8px; }
+
+.milestone {
+  position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%);
+  z-index: 12; min-width: 178px; max-width: 92%; padding: 6px 9px 7px;
+  background: var(--card); border: 2px solid var(--ink); border-radius: 12px;
+  box-shadow: 3px 3px 0 var(--ink); pointer-events: none; animation: ms-pop 0.26s ease-out;
+}
+@keyframes ms-pop { 0% { transform: translate(-50%, -50%) scale(0.78); opacity: 0; } 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+.milestone .ms-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; border-bottom: 1.5px dashed var(--line); padding-bottom: 2px; margin-bottom: 3px; }
+.milestone .ms-head b { font-size: 11px; font-weight: 900; color: var(--ink); }
+.milestone .ms-head span { font-size: 7.6px; font-weight: 800; color: var(--soft); }
+.milestone .ms-rows { display: flex; flex-wrap: wrap; gap: 2px 8px; font-size: 8.8px; font-weight: 700; color: var(--soft); }
+.milestone .ms-rows b { color: var(--ink); font-weight: 900; }
+.milestone .ms-rows b.bad { color: var(--red); }
+.milestone .ms-rows b.good { color: var(--green); }
+
+.card-law { width: min(700px, 96%); padding: 12px 16px 13px; }
+.law-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 7px 0; }
+.law-card {
+  display: flex; flex-direction: column; align-items: stretch; gap: 5px;
+  padding: 9px 10px; min-width: 0; text-align: left;
+  border: 2px solid var(--ink); border-radius: 13px; background: var(--card);
+  box-shadow: 2.5px 2.5px 0 var(--ink); border-top: 5px solid var(--c, var(--purple));
+  transition: transform 0.08s ease;
+}
+.law-card:hover:not(:disabled) { transform: translateY(-2px); background: #fffdf6; }
+.law-card:active:not(:disabled) { transform: translate(1.5px, 1.5px); box-shadow: 1px 1px 0 var(--ink); }
+.law-card .lc-top { display: flex; align-items: center; gap: 7px; width: 100%; }
+.law-card .lc-ico {
+  width: 28px; height: 28px; flex: 0 0 auto; display: grid; place-items: center;
+  border-radius: 9px; background: var(--c, var(--purple)); border: 1.5px solid var(--ink);
+  box-shadow: 1.5px 1.5px 0 var(--ink);
+}
+.law-card .lc-ico .ico { width: 18px; height: 18px; }
+.law-card .lc-name { font-size: 13.5px; font-weight: 900; line-height: 1.15; color: var(--ink); }
+.law-card .lc-tag { font-size: 8.6px; font-weight: 800; color: var(--soft); font-family: var(--mono); }
+.law-card .lc-short { font-size: 10.5px; font-weight: 900; line-height: 1.35; color: var(--c, var(--purple)); }
+.law-card .lc-desc { font-size: 9.4px; line-height: 1.42; color: var(--soft); font-weight: 600; flex: 1 1 auto; }
+.law-card .lc-pick {
+  display: block; text-align: center; font-size: 9.6px; font-weight: 900; color: var(--paper);
+  background: var(--ink); border-radius: 8px; padding: 4px 3px; margin-top: 2px;
+}
+.law-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 5px; }
+.law-foot .fine { font-size: 9px; color: var(--soft); font-weight: 600; }
+
+@media (max-height: 378px), (max-width: 700px) {
+  .p-skills { gap: 3px; }
+  .p-skills .skill-btn { height: 30px; padding: 2px 3px; gap: 1px; border-radius: 8px; box-shadow: 1.2px 1.2px 0 var(--ink); }
+  .p-skills .skill-btn b { font-size: 9px; }
+  .p-skills .skill-btn small { font-size: 6.6px; }
+  .p-skills .skill-btn i { font-size: 7px; padding: 0 3px; }
+  .law-chip { font-size: 7.4px; padding: 0 4px 0 2px; }
+  .law-chip .ico { width: 8px; height: 8px; }
+  .card-law { padding: 8px 11px 9px; }
+  .law-cards { gap: 5px; margin: 4px 0; }
+  .law-card { padding: 5px 6px; gap: 3px; border-radius: 10px; box-shadow: 2px 2px 0 var(--ink); }
+  .law-card .lc-ico { width: 22px; height: 22px; border-radius: 6px; }
+  .law-card .lc-ico .ico { width: 14px; height: 14px; }
+  .law-card .lc-name { font-size: 11px; }
+  .law-card .lc-short { font-size: 8.6px; }
+  .law-card .lc-desc { font-size: 7.9px; line-height: 1.34; }
+  .law-card .lc-pick { font-size: 8.4px; padding: 2px; }
+  .law-foot .fine { font-size: 7.8px; }
+  .milestone { padding: 4px 6px 5px; border-radius: 9px; min-width: 150px; }
+  .milestone .ms-head b { font-size: 9.5px; }
+  .milestone .ms-rows { font-size: 7.6px; gap: 1px 6px; }
+}
 </style>
 </head>
 <body>
@@ -1130,6 +1224,7 @@ kbd {
   <section id="game" class="game" hidden>
     <div id="stage-wrap" class="stage-wrap">
       <canvas id="stage" aria-label="地下城剖面：7×12 地牢网格"></canvas>
+      <div id="milestone" class="milestone" hidden></div>
     </div>
     <aside id="panel" class="panel" aria-label="领主控制面板">
       <div class="p-top">
@@ -1147,13 +1242,17 @@ kbd {
         <span class="core-lv" id="core-lv">Lv1</span>
       </div>
       <div class="p-preview" id="hud-preview"></div>
+      <div class="p-laws" id="hud-laws"></div>
       <div class="p-context" id="hud-context"></div>
       <div class="p-skills">
         <button id="btn-lightning" class="skill-btn sk-lightning" type="button" title="落雷（L）· 长按查看详情" data-detail="skill:lightning">
           <b>落雷</b><small id="lightning-info">伤害 16</small><i id="lightning-cd">就绪</i>
         </button>
         <button id="btn-repair" class="skill-btn sk-repair" type="button" title="修复核心（R）· 长按查看详情" data-detail="skill:repair">
-          <b>修复核心</b><small id="repair-info">+3</small><i id="repair-cd">就绪</i>
+          <b>修复</b><small id="repair-info">+3</small><i id="repair-cd">就绪</i>
+        </button>
+        <button id="btn-rage" class="skill-btn sk-rage" type="button" title="地牢暴怒（E）· 充能满后释放 · 长按查看详情" data-detail="skill:rage">
+          <b>暴怒</b><small id="rage-info">0%</small><i id="rage-cd">充能</i>
         </button>
       </div>
       <div class="p-foot">
@@ -1175,8 +1274,8 @@ kbd {
       <div class="brand">
         <span class="brand-mark" aria-hidden="true"></span>
         <div>
-          <h1>地下城领主 <small style="font-size:10px;color:var(--purple);font-weight:900">v1.2.1 横屏反向经营</small></h1>
-          <small>10 种房间 × 10 种怪物 × 6 职业冒险者 · 24 波 · 守核心 · 反杀冒险者</small>
+          <h1>地下城领主 <small style="font-size:10px;color:var(--purple);font-weight:900">v1.3.0 地牢法则 · 地牢暴怒</small></h1>
+          <small>10 种房间 × 10 种怪物 × 6 职业 · 8 地牢法则 · 暴怒终极技 · 24 波守核心</small>
         </div>
       </div>
       <div class="head-right">
@@ -1235,6 +1334,18 @@ kbd {
         <span class="fine" id="talent-hint">每次三选一消耗 1 灵魂；灵魂来自击杀冒险者与每波结算。</span>
         <button id="btn-reroll" class="ghost small-btn" type="button">重选</button>
         <button id="btn-skip-talent" class="ghost small-btn" type="button">跳过</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="law" class="modal" hidden aria-labelledby="law-title">
+    <div class="card card-law">
+      <p class="eyebrow" id="law-eyebrow">第 6 波击退 · 地牢法则三选一</p>
+      <h2 id="law-title">选择一条地牢法则 <small>改变整局玩法 · 可与天赋叠加</small></h2>
+      <div id="law-cards" class="law-cards"></div>
+      <div class="law-foot">
+        <span class="fine" id="law-hint">每 6 波三选一，法则全局唯一、整局生效；与天赋、房间联动、研究乘算叠加。</span>
+        <button id="btn-skip-law" class="ghost small-btn" type="button">跳过（放弃法则）</button>
       </div>
     </div>
   </section>
@@ -1343,18 +1454,29 @@ const SAVE_KEY = 'dungeon-lord-save-v1';
 const PROFILE_KEY = 'dungeon-lord-profile-v1';
 // 可调数值（自动玩家调平用）
 const TUNE = {
-  levelGrowth: 1.146, healGrowth: 1.12, eliteHp: 1.6, eliteAtk: 1.2, bossHp: 2.0, bossAtk: 1.15,
+  levelGrowth: 1.1533, healGrowth: 1.12, eliteHp: 1.6, eliteAtk: 1.2, bossHp: 2.0, bossAtk: 1.15,
   eliteChanceBase: 0.04, eliteChancePerWave: 0.025, eliteChanceMax: 0.45,
   monHpPerWave: 0.1, monAtkPerWave: 0.06, countBase: 1.6, countPerWave: 0.42, bossWeight: 1,
   finalHp: 0.9, finalAtk: 1, boss5Mul: 0.88,
   // 前 4 波弱化，避免开局运气暴毙
-  earlyMul: [0, 0.7, 0.76, 0.84, 0.9],
+  earlyMul: [0, 0.66, 0.72, 0.8, 0.86],
 };
 function earlyWaveMul(wave) {
   return wave >= 1 && wave <= 4 ? TUNE.earlyMul[wave] : 1;
 }
 const LIGHTNING_CD = 8;
 const REPAIR_CD = 20;
+// 1.3.0：地牢法则（每 6 波三选一）与领主终极技「地牢暴怒」
+const LAW_EVERY = 6;
+const LAW_DRAFT = 3;
+const STORM_PERIOD = 15;
+const RAGE_MAX = 100;
+const RAGE_DUR = 6;
+const RAGE_DMG = 12;
+const RAGE_ATK_MUL = 1.2;
+const RAGE_SPEED_MUL = 1.25;
+const RAGE_ATKSPD_MUL = 1.35;
+const RAGE_SUMMON = 2;
 
 function idxOf(c, r) {
   return r * COLS + c;
@@ -1562,6 +1684,58 @@ const TALENTS = [
 ];
 const TALENT_MAP = {};
 for (const t of TALENTS) TALENT_MAP[t.id] = t;
+
+// 地牢法则：每 6 波结束三选一（独立于天赋，可与天赋/房间/研究叠加；全局唯一）
+const LAWS = [
+  { id: 'molten', name: '熔火地脉', color: '#e2402f', short: '陷阱与地刺伤害 +30%', desc: '陷阱房、连锁地刺与地刺走廊伤害 +30%', full: '地脉燃起熔火：陷阱房（含毒雾走廊 / 连锁地刺 / 贪欲金库 / 空间陷阱触发）与地刺走廊每次伤害 ×1.3，与「尖刺工艺」「陷阱工艺」「连锁反应」乘算叠加。' },
+  { id: 'night', name: '永夜回廊', color: '#6a3fb5', short: '怪物攻速 +18% · 冒险者移速 −12%', desc: '怪物攻击间隔 ×0.85，冒险者移动速度 ×0.88', full: '永夜笼罩地牢：所有怪物攻击间隔缩短 15%（攻速 +18%），所有冒险者移动速度降低 12%，与监狱/刑房/黏稠沥青叠加控制。' },
+  { id: 'greedCurse', name: '贪婪诅咒', color: '#b8860b', short: '冒险者偷金 ×2 · 击杀掉落金币 ×2', desc: '冒险者开宝库偷走的金币翻倍，但被击杀时掉落的金币也翻倍', full: '贪婪诅咒：冒险者每次开箱偷走的金币 ×2；击杀冒险者获得的金币（含夺回携带金币）同样 ×2。高风险高回报的滚雪球法则。' },
+  { id: 'undying', name: '亡者不息', color: '#2f9e5b', short: '怪物死亡 28% 概率在巢穴重生', desc: '怪物被击杀时有 28% 概率立刻在巢穴以 50% 生命重生（每只只触发一次）', full: '亡者不息：怪物被冒险者击杀时 28% 概率立刻在所属巢穴重生，重生体拥有 50% 最大生命且不会再次触发；与巢穴数量、战巢、恶魔召唤配合可形成怪潮。' },
+  { id: 'goldenAge', name: '黄金时代', color: '#e8a417', short: '金币获取 +50% · 核心上限 −2', desc: '所有金币获取（击杀/波次结算） +50%，但核心最大生命立刻 −2（最低 4）', full: '黄金时代：击杀冒险者与每波结算获得的金币 +50%；代价是核心最大生命立刻降低 2 点（最低保留 4 点），当前生命不会超过新上限。适合滚经济速建。' },
+  { id: 'elementStorm', name: '元素风暴', color: '#00a8c6', short: '每 15 秒随机落雷 / 治疗友军 / 加速', desc: '战斗中每 15 秒触发一次随机元素事件：落雷劈冒险者、治疗全部怪物，或让怪物加速 5 秒', full: '元素风暴：每 15 秒随机触发一种元素事件——落雷对最密集格冒险者造成伤害并眩晕 0.5 秒；治疗所有受伤怪物 20% 生命（无怪时核心 +1）；加速所有怪物 5 秒（攻速/移速 +35%）。' },
+  { id: 'bloodmoon', name: '血月降临', color: '#b0325a', short: '冒险者生命 +15% · 击杀灵魂 +1', desc: '新入场冒险者最大生命 +15%，但每次击杀额外获得 +1 灵魂', full: '血月降临：之后入场的冒险者最大生命 ×1.15；每次击杀冒险者额外获得 1 点灵魂，更容易攒灵魂点满天赋。' },
+  { id: 'echo', name: '秘法回响', color: '#8657c9', short: '落雷与修复冷却 −20% · 落雷伤害 +15%', desc: '落雷与修复核心冷却 ×0.8，落雷伤害 ×1.15', full: '秘法回响：落雷伤害 ×1.15，落雷与修复核心冷却时间 ×0.8，与祭坛、深渊祭坛、风暴之眼、落雷专精乘算叠加。' },
+];
+const LAW_MAP = {};
+for (const l of LAWS) LAW_MAP[l.id] = l;
+
+function hasLaw(g, id) {
+  return !!(g && g.laws && g.laws[id] > 0);
+}
+function lawList(g) {
+  return LAWS.filter((l) => hasLaw(g, l.id));
+}
+function lawDetail(id) {
+  const l = LAW_MAP[id];
+  if (!l) return '';
+  return `地牢法则「${l.name}」：${l.short}。${l.full}`;
+}
+function trapLawMul(g) {
+  return hasLaw(g, 'molten') ? 1.3 : 1;
+}
+function advMoveLawMul(g) {
+  return hasLaw(g, 'night') ? 0.88 : 1;
+}
+function monAtkSpeedMul(g) {
+  let m = 1;
+  if (hasLaw(g, 'night')) m *= 1 / 0.85;
+  if (g && (g.rageT || 0) > 0) m *= RAGE_ATKSPD_MUL;
+  if (g && (g.monHasteT || 0) > 0) m *= 1.35;
+  return m;
+}
+function monAtkLawMul(g) {
+  return g && (g.rageT || 0) > 0 ? RAGE_ATK_MUL : 1;
+}
+function monMoveLawMul(g) {
+  let m = 1;
+  if (g && (g.rageT || 0) > 0) m *= RAGE_SPEED_MUL;
+  if (g && (g.monHasteT || 0) > 0) m *= 1.35;
+  return m;
+}
+function addRage(g, amount) {
+  if (!g || g.phase === 'over') return;
+  g.rage = Math.max(0, Math.min(RAGE_MAX, (g.rage || 0) + amount));
+}
 
 // 房间相邻联动（上下左右相邻即生效）
 const SYNERGIES = [
@@ -2184,7 +2358,7 @@ function roomKillLabel(key) {
 }
 
 function dmgSourceLabel(key) {
-  const map = { trap: '陷阱房', mon: '怪物攻击', lightning: '落雷', prison: '监狱', torture: '刑房', portal: '传送阵', corridor: '地刺走廊', boom: '自爆', reflect: '护盾反伤', other: '其他' };
+  const map = { trap: '陷阱房', mon: '怪物攻击', lightning: '落雷', prison: '监狱', torture: '刑房', portal: '传送阵', corridor: '地刺走廊', boom: '自爆', reflect: '护盾反伤', rage: '地牢暴怒', storm: '元素风暴', other: '其他' };
   return map[key] || (ROOMS[key] ? ROOMS[key].name : '其他');
 }
 
@@ -2279,6 +2453,10 @@ function summaryOf(g) {
     dmg,
     roomDmg: { ...dmg },
     roomDmgRank: dmgBreakdown(dmg).rows,
+    laws: { ...(g.laws || {}) },
+    lawPicks: Array.isArray(g.lawPicks) ? g.lawPicks.slice() : [],
+    rageCasts: g.rageCasts || 0,
+    milestones: Array.isArray(run.milestones) ? run.milestones.map((m) => ({ ...m })) : [],
   };
 }
 
@@ -2536,12 +2714,18 @@ function skillInfo(g) {
   const synMul = 1 + 0.3 * (t.chain || 0);
   const storm = t.storm || 0;
   const R = researchEffects(g.meta);
-  const lDmg = Math.round(16 * (1 + 0.25 * altarLv) * (1 + 0.2 * storm) * (abyss ? 1 + 0.3 * synMul : 1) * R.lightning);
-  const cdMul = (1 - Math.min(0.4, 0.08 * altarLv)) * (abyss ? 1 - 0.15 * synMul : 1);
+  const echo = hasLaw(g, 'echo');
+  const lDmg = Math.round(16 * (1 + 0.25 * altarLv) * (1 + 0.2 * storm) * (abyss ? 1 + 0.3 * synMul : 1) * R.lightning * (echo ? 1.15 : 1));
+  const cdMul = (1 - Math.min(0.4, 0.08 * altarLv)) * (abyss ? 1 - 0.15 * synMul : 1) * (echo ? 0.8 : 1);
   const lCd = Math.max(3, +(Math.max(3, LIGHTNING_CD - 2 * storm) * cdMul).toFixed(2));
   const rCd = Math.max(8, +(REPAIR_CD * cdMul).toFixed(2));
   const rHeal = 3 + 1 * (t.mend || 0) + R.repair;
-  return { lightningDmg: lDmg, lightningCd: lCd, repairHeal: rHeal, repairCd: rCd, altarLv, abyss };
+  return {
+    lightningDmg: lDmg, lightningCd: lCd, repairHeal: rHeal, repairCd: rCd, altarLv, abyss,
+    rage: g.rage || 0, rageMax: RAGE_MAX, rageT: g.rageT || 0, rageDur: RAGE_DUR, rageDmg: RAGE_DMG,
+    rageReady: g.phase === 'battle' && (g.rage || 0) >= RAGE_MAX && (g.rageT || 0) <= 0,
+    rageAtk: RAGE_ATK_MUL, rageSpeed: RAGE_SPEED_MUL, rageAtkSpd: RAGE_ATKSPD_MUL,
+  };
 }
 
 function bestLightningCell(g) {
@@ -2619,6 +2803,15 @@ function createGame(seed, opts = {}) {
     core: { hp: maxHp, maxHp, level: 1, shield: 0 },
     cd: { lightning: 0, repair: 0 },
     talents: {},
+    laws: {},
+    lawPending: false,
+    lawChoices: [],
+    lawPicks: [],
+    rage: 0,
+    rageT: 0,
+    rageCasts: 0,
+    lawStormT: 0,
+    monHasteT: 0,
     advs: [],
     monsters: [],
     pending: [],
@@ -2641,7 +2834,8 @@ function createGame(seed, opts = {}) {
     run: {
       bossKills: 0, synMax: 0, builtTypes: {}, killsByRoom: {}, portalTrips: 0,
       maxCombo: 0, combo: 0, lastKillT: -99, coreDmg: 0, coreDmgByWave: {}, leakCells: {}, goldSnatched: 0,
-      dmg: { trap: 0, lightning: 0, mon: 0, prison: 0, torture: 0, portal: 0, corridor: 0, boom: 0, reflect: 0, other: 0 },
+      dmg: { trap: 0, lightning: 0, mon: 0, prison: 0, torture: 0, portal: 0, corridor: 0, boom: 0, reflect: 0, rage: 0, storm: 0, other: 0 },
+      rageCasts: 0, waveKills: {}, waveMaxCombo: 0, milestones: [],
     },
     codex,
     events: [],
@@ -3007,7 +3201,7 @@ function advStats(spec, g) {
   const M = (g && g.mods) || { advSpeed: 1, advHp: 1 };
   const fin = !!spec.final;
   const early = earlyWaveMul(spec.level) * (boss && spec.level === 5 ? TUNE.boss5Mul : 1);
-  const hpMul = lm * (elite ? TUNE.eliteHp : 1) * (boss ? TUNE.bossHp : 1) * (fin ? TUNE.finalHp : 1) * (1 + 0.20 * ((g && g.talents && g.talents.soulharvest) || 0)) * (M.advHp || 1) * early;
+  const hpMul = lm * (elite ? TUNE.eliteHp : 1) * (boss ? TUNE.bossHp : 1) * (fin ? TUNE.finalHp : 1) * (1 + 0.20 * ((g && g.talents && g.talents.soulharvest) || 0)) * (M.advHp || 1) * early * (g && g.laws && g.laws.bloodmoon ? 1.15 : 1);
   const dmgMul = lm * (elite ? TUNE.eliteAtk : 1) * (boss ? TUNE.bossAtk : 1) * (fin ? TUNE.finalAtk : 1) * (1 + ((affix && affix.dmgMon) || 0)) * early * (M.advAtk || 1);
   const maxHp = Math.max(1, Math.round(C.hp * hpMul));
   return {
@@ -3134,7 +3328,8 @@ function chooseGoal(g, adv) {
     for (const a of g.advs) {
       if (!a.alive || a.id === adv.id) continue;
       if (a.hp / Math.max(1, a.maxHp) >= 0.72) continue;
-      if (a.cell === adv.cell) continue;
+      // 已在相邻格（治疗射程内）时不再追着队友跑，避免两个牧师互相锁定原地打转
+      if (cheb(a.cell, adv.cell) <= 1) continue;
       if (cheb(a.cell, adv.cell) > 4) continue;
       const p = pathTo(g, adv.cell, a.cell);
       if (p == null) continue;
@@ -3314,6 +3509,7 @@ function hurtAdv(g, adv, raw, source, cell, killerCell) {
         const rd = 2;
         srcM.hp -= rd;
         if (g.run && g.run.dmg) g.run.dmg.reflect = (g.run.dmg.reflect || 0) + rd;
+        addRage(g, 1);
         g.events.push({ type: 'hurtMon', id: srcM.id, x: srcM.x, y: srcM.y, amount: rd, reflect: true, cell: srcM.cell });
         if (srcM.hp <= 0) { srcM.hp = 0; killMon(g, srcM, null); }
       }
@@ -3348,19 +3544,26 @@ function killAdv(g, adv, source, killerCell) {
       if (!g.run.killsByRoom) g.run.killsByRoom = {};
       g.run.killsByRoom[killerType] = (g.run.killsByRoom[killerType] || 0) + 1;
     }
+    if (!g.run.waveKills) g.run.waveKills = {};
+    const wk = killerType || 'other';
+    g.run.waveKills[wk] = (g.run.waveKills[wk] || 0) + 1;
     const bt = g.battleT || 0;
     if (g.run.lastKillT != null && bt - g.run.lastKillT <= 2.0 && bt >= g.run.lastKillT) g.run.combo = (g.run.combo || 0) + 1;
     else g.run.combo = 1;
     g.run.lastKillT = bt;
     g.run.maxCombo = Math.max(g.run.maxCombo || 0, g.run.combo);
+    g.run.waveMaxCombo = Math.max(g.run.waveMaxCombo || 0, g.run.combo);
     combo = g.run.combo;
   }
   const M = g.mods || { goldGain: 1 };
   let gold = adv.gold;
   gold = Math.round(gold * (1 + 0.10 * (g.talents.bounty || 0)) * (M.goldGain || 1));
+  if (hasLaw(g, 'goldenAge')) gold = Math.round(gold * 1.5);
   const recover = Math.floor(adv.carried * (0.5 + 0.10 * (g.talents.greed || 0)));
   gold += recover;
-  const soul = adv.soul + (g.talents.soulharvest || 0);
+  if (hasLaw(g, 'greedCurse')) gold *= 2;
+  const soul = adv.soul + (g.talents.soulharvest || 0) + (hasLaw(g, 'bloodmoon') ? 1 : 0);
+  addRage(g, adv.boss ? 12 : adv.elite ? 8 : 5);
   g.gold += gold;
   g.goldEarned += gold;
   g.goldRecovered += recover;
@@ -3383,6 +3586,17 @@ function killMon(g, m, byAdv) {
     g.goldRecovered += recovered;
   }
   g.events.push({ type: 'killMon', id: m.id, x: m.x, y: m.y, mtype: m.type, cell: m.cell, recovered });
+  // 法则「亡者不息」：怪物死亡概率立刻在巢穴以 50% 生命重生（每只仅触发一次）
+  if (hasLaw(g, 'undying') && !m.reborned && g.phase === 'battle' && rand(g) < 0.28) {
+    const aliveMons = g.monsters.filter((x) => x.alive).length;
+    if (aliveMons < MAX_MONSTERS) {
+      const nm = spawnMonster(g, m.type, m.home, m.spawnWave || g.wave);
+      nm.hp = Math.max(1, Math.round(nm.maxHp * 0.5));
+      nm.reborned = true;
+      g.monsters.push(nm);
+      g.events.push({ type: 'rebirth', id: nm.id, mtype: nm.type, x: nm.x, y: nm.y, cell: nm.home });
+    }
+  }
   if (byAdv && byAdv.alive && byAdv.affixId === 'bloodthirst') {
     const heal = Math.round(byAdv.maxHp * 0.25);
     byAdv.hp = Math.min(byAdv.maxHp, byAdv.hp + heal);
@@ -3484,7 +3698,8 @@ function doLoot(g, adv) {
   let cap = 10 + 3 * adv.level;
   if (CLASSES[adv.cls].steal) cap = Math.round(cap * CLASSES[adv.cls].steal);
   if (adv.affixId && AFFIX_MAP[adv.affixId].steal) cap = Math.round(cap * (1 + AFFIX_MAP[adv.affixId].steal));
-  const amt = Math.min(room.gold, cap);
+  let amt = Math.min(room.gold, cap);
+  if (hasLaw(g, 'greedCurse')) amt = Math.min(room.gold, amt * 2);
   room.gold -= amt;
   adv.carried += amt;
   g.goldStolen += amt;
@@ -3513,13 +3728,15 @@ function triggerTrap(g, trapIdx, adv, fromLure) {
   const chain = s.trapChain.has(trapIdx);
   const R = researchEffects(g.meta);
   const M = g.mods || { trap: 1 };
-  let dmg = TRAP_DMG[room.level - 1] * (1 + 0.30 * (t.traps || 0)) * R.trap * (M.trap || 1);
+  let dmg = TRAP_DMG[room.level - 1] * (1 + 0.30 * (t.traps || 0)) * R.trap * (M.trap || 1) * trapLawMul(g);
   if (poison) dmg *= 1 + 0.5 * synMul;
   if (fromLure) dmg *= 0.8;
+  if (poison || chain || fromLure) addRage(g, 1);
   const first = hurtAdv(g, adv, dmg, 'trap', trapIdx, trapIdx);
   g.events.push({ type: 'trap', cell: trapIdx, dmg: first, poison, chain, lure: !!fromLure });
   if (poison && adv.alive) adv.slowT = Math.max(adv.slowT, 3);
   if (chain && adv.alive) {
+    addRage(g, 1);
     const second = hurtAdv(g, adv, dmg * 0.6, 'trap', trapIdx, trapIdx);
     g.events.push({ type: 'trap', cell: trapIdx, dmg: second, poison, chain: true, lure: false });
     if (adv.alive && adv.cell === trapIdx && adv.prevCell >= 0 && walkable(g, adv.prevCell)) {
@@ -3553,6 +3770,7 @@ function triggerPortal(g, portalIdx, adv) {
       if (tcell && tcell.t === 'room' && tcell.type === 'trap' && adv.alive) {
         triggerTrap(g, ti, adv, true);
         synTripped = true;
+        addRage(g, 1);
       }
     }
   }
@@ -3760,7 +3978,7 @@ function advAct(g, adv, dt) {
       }
       return;
     }
-    const slowB = (adv.slowT > 0 ? 0.7 : 1) * (1 - (adv.prisonSlow || 0)) * (1 - 0.08 * (g.talents.tar || 0));
+    const slowB = (adv.slowT > 0 ? 0.7 : 1) * (1 - (adv.prisonSlow || 0)) * (1 - 0.08 * (g.talents.tar || 0)) * advMoveLawMul(g);
     moveAdv(g, adv, adv.speed * slowB * dt);
     return;
   }
@@ -3775,7 +3993,7 @@ function advAct(g, adv, dt) {
   // 前进
   const slow = (adv.slowT > 0 ? 0.7 : 1) * (1 - (adv.prisonSlow || 0));
   const tar = 1 - 0.08 * (g.talents.tar || 0);
-  moveAdv(g, adv, adv.speed * slow * tar * dt);
+  moveAdv(g, adv, adv.speed * slow * tar * advMoveLawMul(g) * dt);
 }
 
 // ---------- 怪物 tick ----------
@@ -3815,7 +4033,7 @@ function monAttack(g, m, here, charged) {
     for (const a of here) if (!worst || a.hp < worst.hp) worst = a;
     targets = worst ? [worst] : [];
   }
-  const baseAtk = T.charge && charged ? m.atk * (T.chargeMul || 1.5) : m.atk;
+  const baseAtk = (T.charge && charged ? m.atk * (T.chargeMul || 1.5) : m.atk) * monAtkLawMul(g);
   for (const a of targets) {
     if (!a.alive) continue;
     let dodged = false;
@@ -3898,14 +4116,14 @@ function monAct(g, m, dt) {
       }
     }
     if (target) {
-      m.atkCd = T.int;
+      m.atkCd = T.int / monAtkSpeedMul(g);
       let dodged = false;
       if (target.dodge > 0 && rand(g) < target.dodge) dodged = true;
       if (dodged) {
         g.events.push({ type: 'dodge', id: target.id, x: target.x, y: target.y, cell: target.cell });
       } else {
         g.events.push({ type: 'monHit', id: m.id, x: m.x, y: m.y, mtype: m.type, cell: target.cell, tx: target.x, ty: target.y, ranged: true });
-        hurtAdv(g, target, m.atk, 'mon', target.cell, m.home);
+        hurtAdv(g, target, m.atk * monAtkLawMul(g), 'mon', target.cell, m.home);
       }
       if (g.phase === 'over') return;
     }
@@ -3928,7 +4146,7 @@ function monAct(g, m, dt) {
         g.events.push({ type: 'charge', id: m.id, x: m.x, y: m.y, cell: m.cell });
       }
       monAttack(g, m, here, charged);
-      m.atkCd = T.int;
+      m.atkCd = T.int / monAtkSpeedMul(g);
     }
     return;
   }
@@ -3981,7 +4199,7 @@ function monAct(g, m, dt) {
       m.path = pathTo(g, m.cell, target.cell) || [];
       if (m.path.length === 0) return;
     }
-    moveMon(g, m, T.speed * dt);
+    moveMon(g, m, T.speed * dt * monMoveLawMul(g));
     return;
   }
   // 回家
@@ -3990,7 +4208,7 @@ function monAct(g, m, dt) {
       m.path = pathTo(g, m.cell, m.home) || [];
       m.pathCell = -m.home - 1;
     }
-    if (m.path && m.path.length) moveMon(g, m, T.speed * dt);
+    if (m.path && m.path.length) moveMon(g, m, T.speed * dt * monMoveLawMul(g));
   } else {
     m.path = null;
     m.pathCell = -1;
@@ -4089,8 +4307,9 @@ function tickRooms(g, dt) {
       if (here.length) {
         cd = CORRIDOR_CD;
         const boosted = s.corridorBoost.has(i);
-        let dmg = CORRIDOR_DMG[room.level - 1] * (1 + 0.30 * (t.traps || 0)) * R.trap * (M.trap || 1);
+        let dmg = CORRIDOR_DMG[room.level - 1] * (1 + 0.30 * (t.traps || 0)) * R.trap * (M.trap || 1) * trapLawMul(g);
         if (boosted) dmg *= 1 + 0.6 * synMul;
+        if (boosted) addRage(g, 1);
         let dealt = 0;
         for (const a of here) {
           dealt = hurtAdv(g, a, dmg, 'corridor', i, i);
@@ -4127,7 +4346,7 @@ function tickRooms(g, dt) {
         const prisoner = inPrisonAura(g, best.cell) >= 0;
         const boosted = interrog && prisoner;
         let dmg = TORTURE_DMG[room.level - 1] * iron;
-        if (boosted) dmg *= 1 + 0.6 * synMul;
+        if (boosted) { dmg *= 1 + 0.6 * synMul; addRage(g, 1); }
         const dealt = hurtAdv(g, best, dmg, 'torture', i, i);
         if (best.alive) {
           best.vulnT = 3;
@@ -4146,12 +4365,75 @@ function tickRooms(g, dt) {
   }
 }
 
+// 法则「元素风暴」：每 15 秒随机触发落雷 / 治疗友军 / 加速
+function triggerElementStorm(g) {
+  if (!hasLaw(g, 'elementStorm') || g.phase !== 'battle') return null;
+  const roll = rand(g);
+  if (roll < 0.34) {
+    const cell = bestLightningCell(g);
+    if (cell < 0) {
+      const dmg = 18 + Math.round((g.wave || 1) * 0.6);
+      let hits = 0;
+      for (const a of g.advs) {
+        if (!a.alive) continue;
+        hits++;
+        a.stunT = Math.max(a.stunT, 0.5);
+        hurtAdv(g, a, dmg, 'storm', a.cell, a.cell);
+      }
+      g.events.push({ type: 'lawStorm', kind: 'bolt', cell: bestLightningCell(g), hits, dmg });
+      return 'bolt';
+    }
+    const dmg = 18 + Math.round((g.wave || 1) * 0.6);
+    let hits = 0;
+    for (const a of g.advs) {
+      if (!a.alive || cheb(a.cell, cell) > 1) continue;
+      hits++;
+      a.stunT = Math.max(a.stunT, 0.5);
+      hurtAdv(g, a, dmg, 'storm', cell, cell);
+    }
+    g.events.push({ type: 'lawStorm', kind: 'bolt', cell, hits, dmg });
+    return 'bolt';
+  }
+  if (roll < 0.68) {
+    let total = 0;
+    let n = 0;
+    for (const m of g.monsters) {
+      if (!m.alive || m.hp >= m.maxHp) continue;
+      const heal = Math.max(3, Math.round(m.maxHp * 0.2));
+      const real = Math.min(m.maxHp - m.hp, heal);
+      if (real > 0) { m.hp += real; total += real; n++; }
+    }
+    let coreHeal = 0;
+    if (n === 0 && g.core.hp > 0 && g.core.hp < g.core.maxHp) {
+      coreHeal = Math.min(1, g.core.maxHp - g.core.hp);
+      g.core.hp += coreHeal;
+    }
+    g.events.push({ type: 'lawStorm', kind: 'heal', amount: total, targets: n, coreHeal });
+    return 'heal';
+  }
+  g.monHasteT = 5;
+  g.events.push({ type: 'lawStorm', kind: 'haste', dur: 5 });
+  return 'haste';
+}
+
 function battleTick(g) {
   if (g.phase !== 'battle') return;
   const dt = TICK;
   g.battleT += dt;
   g.cd.lightning = Math.max(0, +(g.cd.lightning - dt).toFixed(4));
   g.cd.repair = Math.max(0, +(g.cd.repair - dt).toFixed(4));
+  if ((g.rageT || 0) > 0) {
+    g.rageT = Math.max(0, +(g.rageT - dt).toFixed(4));
+    if (g.rageT <= 0) g.events.push({ type: 'rageEnd' });
+  }
+  if ((g.monHasteT || 0) > 0) g.monHasteT = Math.max(0, +(g.monHasteT - dt).toFixed(4));
+  if (hasLaw(g, 'elementStorm')) {
+    g.lawStormT = (g.lawStormT || 0) - dt;
+    if (g.lawStormT <= 1e-9) {
+      g.lawStormT = STORM_PERIOD;
+      triggerElementStorm(g);
+    }
+  }
 
   // 入场
   for (const p of g.pending) {
@@ -4192,7 +4474,31 @@ function endWave(g) {
   const M = MODES[g.mode] || MODES.campaign;
   const mods = g.mods || {};
   const R = researchEffects(g.meta);
-  const bonusGold = 8 + wave + Math.floor(wave * (M.goldPerWave || 0)) + (wave % 5 === 0 ? 6 : 0);
+  // 每 6 波：小结算（最佳房间 / 最高连击 / 漏怪）并触发地牢法则三选一
+  let law = false;
+  if (wave % LAW_EVERY === 0) {
+    const wk = (g.run && g.run.waveKills) || {};
+    let mTop = null;
+    let mKills = 0;
+    for (const k of Object.keys(wk)) {
+      if (wk[k] > mKills) { mKills = wk[k]; mTop = k; }
+    }
+    const leak = (g.run && g.run.coreDmgByWave && g.run.coreDmgByWave[wave]) || 0;
+    const milestone = { wave, topRoom: mTop, topRoomKills: mKills, maxCombo: (g.run && g.run.waveMaxCombo) || 0, leakDmg: leak };
+    if (g.run) {
+      if (!g.run.milestones) g.run.milestones = [];
+      g.run.milestones.push(milestone);
+    }
+    g.events.push({ type: 'milestone', ...milestone });
+    const ch = draftLaws(g);
+    if (ch.length) {
+      g.lawPending = true;
+      g.lawChoices = ch;
+      law = true;
+    }
+  }
+  let bonusGold = 8 + wave + Math.floor(wave * (M.goldPerWave || 0)) + (wave % 5 === 0 ? 6 : 0);
+  if (hasLaw(g, 'goldenAge')) bonusGold = Math.round(bonusGold * 1.5);
   const bonusSoul = 1 + (wave % 5 === 0 ? 3 : 0) + (mods.soul || 0) + R.soul;
   g.gold += bonusGold;
   g.goldEarned += bonusGold;
@@ -4232,7 +4538,47 @@ function endWave(g) {
     g.freeRerolls = 0;
     g.talentChoices = [];
   }
-  g.events.push({ type: 'waveEnd', wave, bonusGold, bonusSoul, regen, talent });
+  g.events.push({ type: 'waveEnd', wave, bonusGold, bonusSoul, regen, talent, law });
+}
+
+// ---------- 地牢法则（每 6 波三选一） ----------
+
+function draftLaws(g) {
+  const rng = mulberry(hash32(g.seed, (g.wave || 0) * 41 + 13, g.lawRerolls || 0, 0x1a4e));
+  const pool = LAWS.filter((l) => !(g.laws && g.laws[l.id])).map((l) => l.id);
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool.slice(0, LAW_DRAFT);
+}
+
+function chooseLaw(g, index) {
+  if (!g || !g.lawPending) return null;
+  const id = g.lawChoices && g.lawChoices[index];
+  const def = LAW_MAP[id];
+  if (!def) return null;
+  g.laws = g.laws || {};
+  g.laws[id] = (g.laws[id] || 0) + 1;
+  if (!Array.isArray(g.lawPicks)) g.lawPicks = [];
+  g.lawPicks.push(id);
+  g.lawPending = false;
+  g.lawChoices = [];
+  if (g.run) g.run.lawsPicked = g.lawPicks.slice();
+  if (id === 'goldenAge') {
+    g.core.maxHp = Math.max(4, g.core.maxHp - 2);
+    if (g.core.hp > g.core.maxHp) g.core.hp = g.core.maxHp;
+  }
+  if (id === 'elementStorm') g.lawStormT = STORM_PERIOD;
+  g.events.push({ type: 'law', id, name: def.name, color: def.color, short: def.short });
+  return id;
+}
+
+function skipLaw(g) {
+  if (!g || !g.lawPending) return false;
+  g.lawPending = false;
+  g.lawChoices = [];
+  return true;
 }
 
 // ---------- 天赋 ----------
@@ -4295,6 +4641,8 @@ function skipTalent(g) {
 
 function startWave(g) {
   if (g.phase !== 'prep') return false;
+  // 若直接开波（模型层），放弃尚未选择的地牢法则；UI 弹窗会阻止这种操作
+  if (g.lawPending) { g.lawPending = false; g.lawChoices = []; }
   g.wave += 1;
   g.phase = 'battle';
   g.battleT = 0;
@@ -4305,9 +4653,14 @@ function startWave(g) {
   g.pending = [];
   g.roomCd = {};
   g.altarCd = {};
+  g.rageT = 0;
+  g.monHasteT = 0;
+  if (hasLaw(g, 'elementStorm')) g.lawStormT = STORM_PERIOD;
   if (g.run) {
     g.run.combo = 0;
     g.run.lastKillT = -99;
+    g.run.waveKills = {};
+    g.run.waveMaxCombo = 0;
   }
   // 天赋「核心护盾」：每波开始获得护盾
   g.core.shield = (g.talents.shieldCore || 0) > 0 ? g.talents.shieldCore : 0;
@@ -4452,6 +4805,37 @@ function castSkill(g, kind, cell) {
     g.events.push({ type: 'repair', amount: heal, hp: g.core.hp });
     return true;
   }
+  if (kind === 'rage') {
+    if (g.phase !== 'battle' || (g.rage || 0) < RAGE_MAX || (g.rageT || 0) > 0) return false;
+    g.rage = 0;
+    g.rageT = RAGE_DUR;
+    g.rageCasts = (g.rageCasts || 0) + 1;
+    if (g.run) g.run.rageCasts = (g.run.rageCasts || 0) + 1;
+    // 全场地震：对所有冒险者造成伤害并短暂眩晕
+    let hits = 0;
+    for (const a of g.advs.slice()) {
+      if (!a.alive) continue;
+      hits++;
+      a.stunT = Math.max(a.stunT || 0, 0.6);
+      hurtAdv(g, a, RAGE_DMG, 'rage', a.cell, null);
+    }
+    if (g.phase === 'over') return true;
+    // 召唤援军：在每个巢穴额外召唤地狱犬（最多 RAGE_SUMMON 只，受怪物上限限制）
+    let spawned = 0;
+    for (let i = 0; i < N && spawned < RAGE_SUMMON; i++) {
+      const cell = g.cells[i];
+      if (!cell || cell.t !== 'room' || cell.type !== 'nest') continue;
+      for (let k = 0; k < RAGE_SUMMON && spawned < RAGE_SUMMON; k++) {
+        if (g.monsters.filter((m) => m.alive).length >= MAX_MONSTERS) break;
+        const m = spawnMonster(g, 'hound', i, g.wave || 1);
+        g.monsters.push(m);
+        if (g.codex) g.codex.monsters.hound = 1;
+        spawned++;
+      }
+    }
+    g.events.push({ type: 'rage', hits, dmg: RAGE_DMG, spawned, dur: RAGE_DUR });
+    return true;
+  }
   return false;
 }
 
@@ -4503,7 +4887,23 @@ function restoreGame(raw) {
     g.run.coreDmgByWave = g.run.coreDmgByWave || {};
     g.run.leakCells = g.run.leakCells || {};
     g.run.goldSnatched = g.run.goldSnatched || 0;
-    g.run.dmg = { trap: 0, lightning: 0, mon: 0, prison: 0, torture: 0, portal: 0, corridor: 0, boom: 0, reflect: 0, other: 0, ...(g.run.dmg || {}) };
+    g.run.dmg = { trap: 0, lightning: 0, mon: 0, prison: 0, torture: 0, portal: 0, corridor: 0, boom: 0, reflect: 0, rage: 0, storm: 0, other: 0, ...(g.run.dmg || {}) };
+    g.run.rageCasts = g.run.rageCasts || 0;
+    g.run.waveKills = g.run.waveKills || {};
+    g.run.waveMaxCombo = g.run.waveMaxCombo || 0;
+    g.run.milestones = g.run.milestones || [];
+    // 1.3.0：地牢法则 / 暴怒 / 元素风暴字段兼容
+    g.laws = g.laws && typeof g.laws === 'object' ? g.laws : {};
+    for (const k of Object.keys(g.laws)) if (!LAW_MAP[k]) delete g.laws[k];
+    g.lawChoices = Array.isArray(g.lawChoices) ? g.lawChoices.filter((id) => LAW_MAP[id]) : [];
+    g.lawPending = !!g.lawPending && g.lawChoices.length > 0;
+    g.lawPicks = Array.isArray(g.lawPicks) ? g.lawPicks.filter((id) => LAW_MAP[id]) : [];
+    g.rage = Math.max(0, Math.min(RAGE_MAX, Number(g.rage) || 0));
+    g.rageT = Math.max(0, Number(g.rageT) || 0);
+    g.rageCasts = Math.max(0, Number(g.rageCasts) || 0);
+    g.monHasteT = Math.max(0, Number(g.monHasteT) || 0);
+    g.lawStormT = Number(g.lawStormT) || 0;
+    if (hasLaw(g, 'elementStorm') && g.lawStormT <= 0) g.lawStormT = STORM_PERIOD;
     for (const a of g.advs) {
       a.trapped = a.trapped || {};
       a.portalUsed = a.portalUsed || {};
@@ -4522,6 +4922,7 @@ function restoreGame(raw) {
       m.chargeT = m.chargeT || 0;
       m.healCd = m.healCd || 0;
       m.alive = m.alive !== false;
+      m.reborned = !!m.reborned;
     }
     if (!g.codex) g.codex = emptyCodex();
     for (const k of Object.keys(emptyCodex())) if (!g.codex[k]) g.codex[k] = {};
@@ -6955,6 +7356,20 @@ function draw(ctx, g, fx) {
     ctx.restore();
   }
 
+  // 粒子（击杀 / 法则 / 暴怒 / 联动）
+  if (fx.particles && fx.particles.length) {
+    for (const p of fx.particles) {
+      const k = p.t / p.life;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, 1 - k * k);
+      ctx.fillStyle = p.color || PAL.gold;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, Math.max(0.4, p.size * (1 - k * 0.5)), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
   // 飘字
   for (const f of fx.floats) {
     const k = f.t / f.life;
@@ -6972,6 +7387,46 @@ function draw(ctx, g, fx) {
     ctx.restore();
   }
 
+  // 地牢暴怒：全屏赤红脉冲边框与热浪
+  if (g.rageT > 0) {
+    ctx.save();
+    const pulse = 0.55 + 0.45 * Math.sin(t * 8);
+    ctx.globalAlpha = 0.16 + 0.1 * pulse;
+    ctx.fillStyle = '#e2402f';
+    rr(ctx, gx - 2, gy - 2, COLS * cw + 4, ROWS * ch + 4, 6);
+    ctx.fill();
+    ctx.globalAlpha = 0.9;
+    ctx.strokeStyle = '#ff5a3c';
+    ctx.lineWidth = 3 + pulse * 1.5;
+    rr(ctx, gx - 4, gy - 4, COLS * cw + 8, ROWS * ch + 8, 8);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255,150,90,0.7)';
+    for (let i = 0; i < 16; i++) {
+      const px = gx + ((i * 37 + Math.sin(t * 4 + i) * 12) % (COLS * cw));
+      const py = gy + ROWS * ch - ((t * (90 + (i % 4) * 35) + i * 53) % (ROWS * ch));
+      ctx.beginPath();
+      ctx.arc(px, py, 1.4 + (i % 3) * 0.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+  // 元素风暴闪光
+  if (fx.stormFlash > 0) {
+    ctx.save();
+    ctx.globalAlpha = Math.min(0.28, fx.stormFlash * 0.32);
+    ctx.fillStyle = '#00a8c6';
+    rr(ctx, gx - 2, gy - 2, COLS * cw + 4, ROWS * ch + 4, 6);
+    ctx.fill();
+    ctx.restore();
+  }
+  // 暴怒释放全屏闪白
+  if (fx.rageFlash > 0) {
+    ctx.save();
+    ctx.globalAlpha = Math.min(0.36, fx.rageFlash * 0.36);
+    ctx.fillStyle = '#ff7a4d';
+    ctx.fillRect(0, 0, LAYOUT.sx - 4, H);
+    ctx.restore();
+  }
   // 核心受击红闪
   if (fx.coreFlash > 0) {
     ctx.save();
@@ -7083,13 +7538,18 @@ const ui = {
   coreText: el('core-text'),
   coreLv: el('core-lv'),
   hudPreview: el('hud-preview'),
+  hudLaws: el('hud-laws'),
   hudContext: el('hud-context'),
   btnLightning: el('btn-lightning'),
   btnRepair: el('btn-repair'),
+  btnRage: el('btn-rage'),
   lightningInfo: el('lightning-info'),
   lightningCd: el('lightning-cd'),
   repairInfo: el('repair-info'),
   repairCd: el('repair-cd'),
+  rageInfo: el('rage-info'),
+  rageCd: el('rage-cd'),
+  milestone: el('milestone'),
   hudTalents: el('hud-talents'),
   btnWave: el('btn-wave'),
   hudSpeed: el('hud-speed'),
@@ -7109,6 +7569,11 @@ const ui = {
   btnReroll: el('btn-reroll'),
   btnSkipTalent: el('btn-skip-talent'),
   talentHint: el('talent-hint'),
+  law: el('law'),
+  lawEyebrow: el('law-eyebrow'),
+  lawCards: el('law-cards'),
+  btnSkipLaw: el('btn-skip-law'),
+  lawHint: el('law-hint'),
   result: el('result'),
   resEyebrow: el('res-eyebrow'),
   resTitle: el('res-title'),
@@ -7144,7 +7609,7 @@ const ui = {
   toast: el('toast'),
 };
 
-const MODALS = { guide: ui.guide, talent: ui.talent, result: ui.result, codex: ui.codex, research: ui.research, ach: ui.ach };
+const MODALS = { guide: ui.guide, talent: ui.talent, law: ui.law, result: ui.result, codex: ui.codex, research: ui.research, ach: ui.ach };
 
 // 图标库：房间 / 怪物 / 冒险者 / 词条 / 联动 / 天赋 / 研究 / 成就 / 意图全部独立绘制
 const ICON_PATHS = {
@@ -7274,6 +7739,17 @@ const ICON_PATHS = {
   int_heal: '<path d="M12 5v14M5 12h14"/>',
   int_pillow: '<path d="M4 12c3-4 6-4 8 0s5 4 8 0M4 16h16"/>',
   int_push: '<path d="M12 20V5M7 10l5-5 5 5"/>',
+  // 地牢法则 8（独立构图）
+  law_molten: '<path d="M4 20c0-4 3-5 5-8 1-2 1-4 3-4s2 2 3 4 5 4 5 8Z"/><path d="M9 17l3-5 3 5M4 20h16"/>',
+  law_night: '<path d="M16 4a8 8 0 1 0 4 12A7 7 0 0 1 16 4Z"/><path d="M5 20h14M7 17v3M12 16v4M17 17v3"/>',
+  law_greedCurse: '<circle cx="9" cy="10" r="4.5"/><circle cx="15.5" cy="15" r="4.5"/><path d="M9 8v4M15.5 13v4M4 4l16 16"/>',
+  law_undying: '<path d="M12 20V8M8 12l4-4 4 4"/><circle cx="12" cy="5" r="2"/><path d="M5 20h14"/>',
+  law_goldenAge: '<circle cx="12" cy="11" r="6"/><path d="M9 6 8 3l4 2 4-2-1 3M12 8v6M9.5 10h5"/><path d="M7 20h10"/>',
+  law_elementStorm: '<path d="M5 14a4 4 0 0 1 1-8 5 5 0 0 1 9-1 4 4 0 0 1 2 9Z"/><path d="m12 10-2 4h3l-1 5 4-6h-3l1-3Z"/>',
+  law_bloodmoon: '<path d="M15 3a8 8 0 1 0 5 12A7 7 0 0 1 15 3Z"/><path d="M8 13c1 2 2 3 2 5a2.5 2.5 0 0 1-5 0c0-2 1-3 3-5Z"/>',
+  law_echo: '<circle cx="12" cy="12" r="2"/><path d="M8 8a5.5 5.5 0 0 0 0 8M16 8a5.5 5.5 0 0 1 0 8M5 5a9.5 9.5 0 0 0 0 14M19 5a9.5 9.5 0 0 1 0 14"/>',
+  // 暴怒
+  sk_rage: '<path d="M12 3c2 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.2 2-4 .2 1.5 1 2.4 2 2.5-.5-3 .5-5.5 1-8.5Z"/><path d="M4 20h16"/>',
 };
 const TALENT_STYLE = {
   fury: ['暴', '#e2402f'], traps: ['刺', '#e2601f'], mutation: ['变', '#2f9e5b'], tar: ['沥', '#4a4f57'],
@@ -7301,6 +7777,7 @@ const AUTO_LEVEL = (() => {
   });
 })();
 const AUTO_TALENTS = ['mutation', 'traps', 'fury', 'ironGrip', 'rift', 'storm', 'chain', 'obsidian', 'fangs', 'tar', 'mend', 'execute', 'shieldCore', 'greed', 'bounty', 'soulharvest'];
+const AUTO_LAWS = ['molten', 'echo', 'goldenAge', 'greedCurse', 'undying', 'night', 'bloodmoon', 'elementStorm'];
 
 // ---------- 状态 ----------
 
@@ -7321,6 +7798,7 @@ let panelKey = '';
 let previewKey = '';
 let talentsKey = '';
 let skillsKey = '';
+let lawsKey = '';
 let guideFromMenu = true;
 
 const uiState = {
@@ -7535,6 +8013,31 @@ function sfx(name) {
       tone(784, 0.1, 'triangle', 0.05, 0.18);
       tone(1046, 0.24, 'triangle', 0.055, 0.27);
       break;
+    case 'law':
+      tone(196, 0.18, 'triangle', 0.055);
+      tone(294, 0.16, 'triangle', 0.05, 0.1);
+      tone(392, 0.16, 'triangle', 0.05, 0.2);
+      tone(587, 0.3, 'sine', 0.05, 0.3);
+      break;
+    case 'rage':
+      tone(70, 0.4, 'sawtooth', 0.07, 0, -25);
+      tone(140, 0.3, 'square', 0.05, 0.03, -60);
+      tone(330, 0.22, 'sawtooth', 0.05, 0.12, 420);
+      tone(660, 0.4, 'triangle', 0.045, 0.24, 300);
+      break;
+    case 'storm':
+      tone(880, 0.06, 'sawtooth', 0.04, 0, -500);
+      tone(180, 0.18, 'square', 0.035, 0.03, -80);
+      break;
+    case 'rebirth':
+      tone(260, 0.08, 'triangle', 0.035, 0, 180);
+      tone(390, 0.12, 'triangle', 0.03, 0.06, 120);
+      break;
+    case 'milestone':
+      tone(440, 0.08, 'triangle', 0.04);
+      tone(554, 0.08, 'triangle', 0.04, 0.07);
+      tone(659, 0.16, 'triangle', 0.04, 0.14);
+      break;
     default:
       break;
   }
@@ -7551,6 +8054,11 @@ function createFx() {
     pulses: [],
     slashes: [],
     banner: null,
+    particles: [],
+    milestone: null,
+    milestoneT: 0,
+    rageFlash: 0,
+    stormFlash: 0,
     log: [],
     coreFlash: 0,
     coreShake: 0,
@@ -7574,6 +8082,23 @@ function addFloat(text, x, y, color, size, life) {
 }
 function addPulse(cell, color, r0, r1, life) {
   fx.pulses.push({ cell, color, r0, r1, life, t: 0, width: 2.6 });
+}
+function addBurst(x, y, color, n, spread) {
+  const count = n || 8;
+  const sp = spread || 46;
+  for (let i = 0; i < count; i++) {
+    if (fx.particles.length > 220) fx.particles.shift();
+    const ang = Math.random() * Math.PI * 2;
+    const spd = sp * (0.35 + Math.random() * 0.85);
+    fx.particles.push({
+      x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 12,
+      t: 0, life: 0.35 + Math.random() * 0.4, color, size: 1.3 + Math.random() * 2.1,
+    });
+  }
+}
+function cellBurst(cell, color, n, spread) {
+  const c = cellCenter(colOf(cell), rowOf(cell));
+  addBurst(c.x, c.y, color, n, spread);
 }
 function px(x) {
   return LAYOUT.gx + (x + 0.5) * LAYOUT.cw;
@@ -7599,6 +8124,16 @@ function stepFx(dt) {
   fx.coreFlash = Math.max(0, fx.coreFlash - dt * 1.8);
   fx.coreShake = Math.max(0, fx.coreShake - dt * 1.6);
   fx.shake = Math.max(0, (fx.shake || 0) - dt * 0.9);
+  fx.rageFlash = Math.max(0, (fx.rageFlash || 0) - dt * 1.4);
+  fx.stormFlash = Math.max(0, (fx.stormFlash || 0) - dt * 1.6);
+  for (const p of fx.particles) {
+    p.t += dt;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.vy += 120 * dt;
+    p.vx *= 0.96;
+  }
+  if (fx.particles.length) fx.particles = fx.particles.filter((p) => p.t < p.life);
   for (const f of fx.floats) f.t += dt;
   if (fx.floats.length) fx.floats = fx.floats.filter((f) => f.t < f.life);
   for (const b of fx.bolts) b.t += dt;
@@ -7630,7 +8165,13 @@ function clearTransientFx() {
   fx.spikes.length = 0;
   fx.pulses.length = 0;
   fx.slashes.length = 0;
+  fx.particles.length = 0;
   fx.banner = null;
+  fx.milestone = null;
+  fx.milestoneT = 0;
+  fx.rageFlash = 0;
+  fx.stormFlash = 0;
+  if (ui.milestone) ui.milestone.hidden = true;
   fx.cellFlash.clear();
   fx.unitFlash.clear();
   fx.coreFlash = 0;
@@ -7672,14 +8213,14 @@ function drainEvents() {
         break;
       }
       case 'hurtAdv': {
-        // 伤害飘字分类：怪物红 / 技能金 / 房间紫 / 反伤绿
+        // 伤害飘字分类：怪物红 / 技能金 / 房间紫 / 反伤绿 / 暴怒橙红 / 风暴青
         const isMon = e.source === 'mon' || e.source === 'boom';
-        const srcCol = e.source === 'lightning' ? '#9a6a00' : e.source === 'portal' ? '#00838f' : e.source === 'torture' ? '#8e3b6b' : e.source === 'prison' ? '#3f6fb0' : e.source === 'corridor' ? '#9a6b3f' : e.source === 'trap' ? PAL.red : '#c62828';
-        const prefix = e.source === 'lightning' ? '雷' : isMon ? '怪' : e.source === 'trap' ? '陷' : e.source === 'corridor' ? '刺' : e.source === 'torture' ? '刑' : e.source === 'prison' ? '狱' : e.source === 'portal' ? '阵' : '';
+        const srcCol = e.source === 'lightning' ? '#9a6a00' : e.source === 'portal' ? '#00838f' : e.source === 'torture' ? '#8e3b6b' : e.source === 'prison' ? '#3f6fb0' : e.source === 'corridor' ? '#9a6b3f' : e.source === 'trap' ? PAL.red : e.source === 'rage' ? '#b3261e' : e.source === 'storm' ? '#007c91' : '#c62828';
+        const prefix = e.source === 'lightning' ? '雷' : isMon ? '怪' : e.source === 'trap' ? '陷' : e.source === 'corridor' ? '刺' : e.source === 'torture' ? '刑' : e.source === 'prison' ? '狱' : e.source === 'portal' ? '阵' : e.source === 'rage' ? '怒' : e.source === 'storm' ? '暴' : '';
         const small = e.source === 'prison' || e.source === 'corridor';
-        addFloat(`${prefix}-${e.amount}`, px(e.x), py(e.y) - 4, srcCol, small ? 8.2 : e.source === 'lightning' ? 11 : 10, small ? 0.5 : 0.75);
+        addFloat(`${prefix}-${e.amount}`, px(e.x), py(e.y) - 4, srcCol, small ? 8.2 : (e.source === 'lightning' || e.source === 'rage') ? 11.5 : 10, small ? 0.5 : 0.75);
         fx.unitFlash.set(e.id, 0.24);
-        if (e.source === 'trap' || e.source === 'corridor') fx.cellFlash.set(e.cell, { t: 0.32 });
+        if (e.source === 'trap' || e.source === 'corridor' || e.source === 'rage') fx.cellFlash.set(e.cell, { t: 0.32 });
         break;
       }
       case 'hurtMon':
@@ -7688,15 +8229,22 @@ function drainEvents() {
         fx.unitFlash.set(e.id, 0.2);
         break;
       case 'killAdv': {
-        addFloat(`+${e.gold}金 +${e.soul}魂`, px(e.x), py(e.y) - 9, '#9a6a00', e.boss ? 12 : 9.5, 0.95);
-        addPulse(e.cell, PAL.gold, 3, 20, 0.4);
-        if (e.combo >= 2) addFloat(`连杀×${e.combo}`, px(e.x), py(e.y) - 19, e.combo >= 5 ? PAL.purple : PAL.orange, e.combo >= 5 ? 11 : 9, 0.75);
+        addFloat(`+${e.gold}金 +${e.soul}魂`, px(e.x), py(e.y) - 9, '#9a6a00', e.boss ? 12.5 : e.elite ? 10.5 : 9.5, 0.95);
+        addPulse(e.cell, PAL.gold, 3, e.boss ? 34 : e.elite ? 26 : 20, 0.4);
+        addBurst(px(e.x), py(e.y), e.boss ? PAL.red : e.elite ? PAL.purple : '#e8a417', e.boss ? 26 : e.elite ? 16 : 8, e.boss ? 95 : 55);
+        if (e.combo >= 2) {
+          addFloat(`连杀×${e.combo}`, px(e.x), py(e.y) - 19, e.combo >= 5 ? PAL.purple : PAL.orange, e.combo >= 5 ? 12 : 9.5, 0.85);
+          if (e.combo >= 5) addPulse(e.cell, PAL.orange, 5, 28, 0.45);
+        }
         sfx('coin');
         if (e.boss) {
-          addPulse(e.cell, PAL.red, 6, 34, 0.55);
-          addShake(0.45);
+          addPulse(e.cell, PAL.red, 6, 38, 0.6);
+          addShake(0.62);
           addLog(`击败 ${e.name}！+${e.gold} 金 +${e.soul} 魂`, PAL.red);
-        } else if (e.elite) addLog(`击杀 ${e.name} +${e.gold} 金 +${e.soul} 魂`, '#9a6a00');
+        } else if (e.elite) {
+          addShake(0.24);
+          addLog(`击杀 ${e.name} +${e.gold} 金 +${e.soul} 魂`, '#9a6a00');
+        } else if (e.combo >= 3) addShake(0.1);
         break;
       }
       case 'killMon': {
@@ -7712,6 +8260,8 @@ function drainEvents() {
         if (e.poison) {
           addFloat('毒雾!', px(colOf(e.cell)), py(rowOf(e.cell)) - 8, '#2f9e5b', 10, 0.8);
           addPulse(e.cell, '#2f9e5b', 5, 26, 0.45);
+          cellBurst(e.cell, '#2f9e5b', 8);
+          addShake(0.12);
           addLog(`毒雾走廊：地刺 ${e.dmg} 伤害并减速`, '#2f9e5b');
           if (e.lure) showBanner('贪欲金库！', `开箱触发陷阱 -${e.dmg} · 毒雾减速`, '#b8860b', 1.2, 2);
           else showBanner('毒雾走廊！', `陷阱 ×1.5 -${e.dmg} · 减速 30% / 3 秒`, '#2f9e5b', 1.2, 2);
@@ -7719,7 +8269,8 @@ function drainEvents() {
         if (e.chain) {
           addFloat('连锁!', px(colOf(e.cell)) + 8, py(rowOf(e.cell)) - 10, PAL.orange, 9.5, 0.7);
           addPulse(e.cell, PAL.orange, 4, 24, 0.4);
-          addShake(0.18);
+          cellBurst(e.cell, PAL.orange, 7);
+          addShake(0.22);
           showBanner('连锁地刺！', `二次触发 -${e.dmg} · 击退 1 格`, PAL.orange, 1.2, 2);
         }
         if (e.lure && !e.poison) showBanner('贪欲金库！', `开箱触发陷阱 -${e.dmg}`, '#b8860b', 1.2, 2);
@@ -7738,10 +8289,11 @@ function drainEvents() {
           addFloat('空间陷阱!', from.x, from.y - 17, PAL.red, 9.5, 0.85);
           addLog('空间陷阱：传送阵联动触发相邻陷阱房！', '#00838f');
           showBanner('空间陷阱！', `先触发相邻陷阱，再传回入口 -${e.dmg}`, '#00838f', 1.3, 2);
+          addBurst(from.x, from.y, '#00a8c6', 14, 65);
         } else {
           showBanner('传送阵！', e.teleported ? `传回入口 -${e.dmg}` : `Boss 免疫传送 · 眩晕 -${e.dmg}`, '#00a8c6', 1.2, 2);
         }
-        addShake(0.22);
+        addShake(e.syn ? 0.34 : 0.22);
         addLog(e.teleported ? `传送阵将冒险者传回入口（${e.dmg} 伤害）` : `Boss 免疫传送（${e.dmg} 伤害并眩晕）`, '#00838f');
         sfx('portal');
         break;
@@ -7753,7 +8305,8 @@ function drainEvents() {
         addFloat(`拷打-${e.dmg}`, c.x, c.y - 8, '#8e3b6b', 9.5, 0.8);
         if (e.syn) {
           addFloat('严刑逼供!', c.x, c.y - 18, '#3f6fb0', 9.5, 0.85);
-          addShake(0.18);
+          addShake(0.26);
+          addBurst(c.x, c.y, '#8e3b6b', 12, 60);
           addLog(`严刑逼供：刑房拷打 ${e.dmg} 伤害并眩晕 0.6 秒`, '#8e3b6b');
           showBanner('严刑逼供！', `拷打 -${e.dmg} · ×1.6 · 眩晕 0.6 秒`, '#8e3b6b', 1.2, 2);
         }
@@ -7767,7 +8320,8 @@ function drainEvents() {
         if (e.syn) {
           addFloat('连环尖刺!', c.x, c.y - 18, PAL.orange, 9.5, 0.8);
           addPulse(e.cell, PAL.orange, 5, 24, 0.4);
-          addShake(0.15);
+          cellBurst(e.cell, PAL.orange, 9);
+          addShake(0.22);
           showBanner('连环尖刺！', `走廊脉冲 ×1.6 -${e.dmg} · 减速 30%`, PAL.orange, 1.2, 2);
         }
         sfx('trap');
@@ -7834,13 +8388,86 @@ function drainEvents() {
       case 'lightning':
         fx.bolts.push({ cell: e.cell, t: 0, life: 0.65 });
         fx.coreShake = Math.max(fx.coreShake, 0.2);
-        addShake(0.5);
-        addPulse(e.cell, '#ffd84a', 6, 30, 0.45);
+        addShake(0.56);
+        addPulse(e.cell, '#ffd84a', 6, 32, 0.45);
+        cellBurst(e.cell, '#ffd84a', 12, 70);
         addFloat(`落雷-${e.dmg}`, px(colOf(e.cell)), py(rowOf(e.cell)) - 12, '#9a6a00', 11.5, 0.8);
         showBanner('落雷！', `命中 ${e.hits} 人 · 每人 -${e.dmg} 伤害 · 眩晕 0.8 秒`, '#ffd84a', 1.25, 2);
         addLog(`落雷命中 ${e.hits} 人（${e.dmg} 伤害）`, '#9a6a00');
         sfx('lightning');
         break;
+      case 'rage': {
+        fx.rageFlash = 1;
+        fx.coreShake = Math.max(fx.coreShake, 0.55);
+        addShake(1.35);
+        for (let k = 0; k < 14; k++) {
+          const c = idxOf(1 + (k % 5), 1 + ((k * 3) % 9));
+          addPulse(c, k % 2 ? PAL.orange : PAL.red, 4, 28, 0.55);
+          cellBurst(c, k % 2 ? '#ffb347' : '#e2402f', 6, 75);
+        }
+        for (const m of g.monsters) if (m.alive) addFloat('暴怒!', px(m.x), py(m.y) - 12, '#e2402f', 9.5, 0.9);
+        addFloat(`震地-${e.dmg}`, px(3), py(6), '#b3261e', 15, 1.1);
+        showBanner('地牢暴怒！', `全场震地 -${e.dmg} ×${e.hits} 人 · 怪物攻速/伤害/移速提升 ${e.dur} 秒 · 援军 +${e.spawned}`, '#ff6b4a', 2.0, 6);
+        addLog(`地牢暴怒！震地命中 ${e.hits} 人（-${e.dmg}），援军 +${e.spawned}，怪物狂暴 ${e.dur} 秒`, PAL.red);
+        sfx('rage');
+        break;
+      }
+      case 'rageEnd':
+        addLog('地牢暴怒结束，怪物恢复常态', PAL.soft);
+        break;
+      case 'law': {
+        fx.coreShake = Math.max(fx.coreShake, 0.35);
+        addShake(0.55);
+        for (let k = 0; k < 6; k++) addPulse(idxOf(3, 2 + k), e.color || PAL.purple, 4, 26, 0.5);
+        addBurst(LAYOUT.gx + (7 * LAYOUT.cw) / 2, LAYOUT.gy + (12 * LAYOUT.ch) / 2, e.color || PAL.purple, 26, 120);
+        showBanner(`地牢法则 · ${e.name}`, e.short || '', e.color || PAL.purple, 2.0, 5);
+        addLog(`法则生效：${e.name} — ${e.short || ''}`, e.color || PAL.purple);
+        sfx('law');
+        break;
+      }
+      case 'lawStorm': {
+        fx.stormFlash = 0.8;
+        addShake(0.42);
+        sfx('storm');
+        if (e.kind === 'bolt') {
+          if (e.cell >= 0) {
+            fx.bolts.push({ cell: e.cell, t: 0, life: 0.6 });
+            addPulse(e.cell, '#00a8c6', 6, 30, 0.45);
+            cellBurst(e.cell, '#00a8c6', 12, 70);
+          }
+          showBanner('元素风暴 · 落雷！', `风暴劈中最密集格 -${e.dmg} · 命中 ${e.hits} 人 · 眩晕 0.5 秒`, '#00a8c6', 1.35, 3);
+          addLog(`元素风暴落雷命中 ${e.hits} 人（${e.dmg} 伤害）`, '#007c91');
+        } else if (e.kind === 'heal') {
+          for (const m of g.monsters) if (m.alive) addPulse(m.cell, '#2f9e5b', 3, 18, 0.4);
+          if (e.coreHeal) addPulse(CORE_IDX, '#2f9e5b', 5, 24, 0.45);
+          showBanner('元素风暴 · 治疗友军', e.targets ? `恢复 ${e.targets} 只怪物共 ${e.amount} 生命` : `核心 +${e.coreHeal || 0}`, '#2f9e5b', 1.35, 3);
+          addLog(`元素风暴治疗友军 +${e.amount || e.coreHeal || 0}`, PAL.green);
+        } else {
+          for (const m of g.monsters) if (m.alive) addPulse(m.cell, '#e2601f', 3, 18, 0.4);
+          showBanner('元素风暴 · 加速！', `全部怪物攻速/移速提升 ${e.dur} 秒`, '#e2601f', 1.35, 3);
+          addLog(`元素风暴加速怪物 ${e.dur} 秒`, PAL.orange);
+        }
+        break;
+      }
+      case 'rebirth': {
+        addPulse(e.cell, '#2f9e5b', 5, 22, 0.45);
+        addFloat('亡者重生!', px(e.x), py(e.y) - 11, '#2f9e5b', 10.5, 0.9);
+        addBurst(px(e.x), py(e.y), '#2f9e5b', 9, 45);
+        addLog(`${MONSTERS[e.mtype].name} 在巢穴重生（亡者不息）`, '#2f9e5b');
+        sfx('rebirth');
+        break;
+      }
+      case 'milestone': {
+        fx.milestone = { ...e };
+        fx.milestoneStamp = (fx.milestoneStamp || 0) + 1;
+        fx.milestoneT = 5.5;
+        if (!fx.banner || (fx.banner.priority || 1) < 5) {
+          showBanner(`第 ${e.wave} 波 · 小结算`, `最佳房间 ${e.topRoom ? (e.topRoom === 'lightning' ? '落雷' : roomKillLabel(e.topRoom)) + '×' + e.topRoomKills : '暂无'} · 最高连击 ×${e.maxCombo || 0} · 漏怪 -${e.leakDmg || 0}`, '#7ee2a0', 1.7, 4);
+        }
+        addLog(`第 ${e.wave} 波小结算：最佳房间 ${e.topRoom ? roomKillLabel(e.topRoom) : '无'}×${e.topRoomKills || 0} · 最高连击 ×${e.maxCombo || 0} · 漏怪 -${e.leakDmg || 0}`, PAL.green);
+        sfx('milestone');
+        break;
+      }
       case 'repair': {
         const c = cellCenter(3, 11);
         addFloat(`+${e.amount}`, c.x, c.y - 6, PAL.green, 12, 1.0);
@@ -8071,8 +8698,27 @@ function detailContent(kind, id) {
       html: `<p class="dt-lead">${i.desc}</p><p class="dt-dim">点击战斗面板的意图胶囊可常驻查看；长按地图上的冒险者格也会弹出职业与意图详情。</p><p>常见职业：${cls.map((c) => CLASSES[c].name).join('、')}</p>`,
     };
   }
+  if (kind === 'law') {
+    const l = LAW_MAP[id];
+    if (!l) return null;
+    const owned = !!(game && game.laws && game.laws[id] > 0);
+    return {
+      eyebrow: `地牢法则 · ${owned ? '本局已生效' : '本局未选择'}`,
+      title: l.name,
+      html: `<p class="dt-lead">${l.short}</p><div class="dt-grid">${DT('效果', l.desc)}${DT('触发', `每 ${LAW_EVERY} 波结束三选一`)}${DT('叠加', '与天赋 / 房间联动 / 研究乘算叠加')}</div>
+        <div class="dt-sec"><h3>完整说明</h3><p>${l.full}</p></div>
+        <div class="dt-sec"><h3>当前对局</h3><p>${owned ? '这条法则已在本局生效，可在右侧 HUD 法则栏查看。' : '尚未获得：每 6 波结束会从 3 条未拥有的法则中三选一（共 ' + LAWS.length + ' 种）。'}</p></div>`,
+    };
+  }
   if (kind === 'skill') {
-    const info = game ? skillInfo(game) : { lightningDmg: 16, lightningStun: 0.8, lightningCd: 8, repairHeal: 3, repairCd: 20 };
+    const info = game ? skillInfo(game) : { lightningDmg: 16, lightningStun: 0.8, lightningCd: 8, repairHeal: 3, repairCd: 20, rage: 0, rageMax: RAGE_MAX, rageDmg: RAGE_DMG, rageDur: RAGE_DUR, rageReady: false, rageT: 0 };
+    if (id === 'rage') return {
+      eyebrow: '领主终极技',
+      title: '地牢暴怒',
+      html: `<div class="dt-grid">${DT('当前充能', `${Math.round(info.rage || 0)}/${RAGE_MAX}`)}${DT('震地伤害', `${RAGE_DMG}（全场冒险者）`)}${DT('狂暴持续', `${RAGE_DUR} 秒`)}${DT('状态', (info.rageT || 0) > 0 ? `暴怒中 ${info.rageT.toFixed(1)}s` : info.rageReady ? '就绪' : '充能中')}</div>
+        <div class="dt-sec"><h3>完整说明</h3><p>充能满 ${RAGE_MAX} 后手动释放（按 E 或点「暴怒」）：立刻震地，对所有冒险者造成 ${RAGE_DMG} 点伤害并眩晕 0.6 秒；在每个巢穴召唤最多 2 只地狱犬援军；随后 ${RAGE_DUR} 秒内全部怪物攻击 +${Math.round((info.rageAtk - 1) * 100)}%、攻速 +${Math.round((info.rageAtkSpd - 1) * 100)}%、移速 +${Math.round((info.rageSpeed - 1) * 100)}%。</p></div>
+        <div class="dt-sec"><h3>如何充能</h3><p>击杀冒险者：普通 +5、精英 +8、Boss +12；触发房间联动（陷阱/传送/走廊/刑房/护盾反伤）也会少量充能。与落雷、修复核心并列为 3 个领主技能。</p></div>`,
+    };
     if (id === 'lightning') return {
       eyebrow: '领主主动技能',
       title: '落雷',
@@ -8181,7 +8827,7 @@ const GUIDE_PAGES = [
     eyebrow: '新手指引 1/4 · 身份', title: '你是地下城',
     items: [
       { c: PAL.purple, i: '◆', b: '守住核心', s: '冒险者小队会从顶部入口闯入，按职业目标寻敌、偷宝、净化祭坛或直冲核心。核心生命归零即失败；战役撑过 24 波、每日撑过 15 波即通关，无尽则比拼守住的波数。' },
-      { c: PAL.gold, i: '金', b: '资源与长线', s: '金币挖矿建房；灵魂用于每 2 波一次的天赋三选一（16 种）；魔晶用于 16 项四阶研究；结算还累积领主声望与等级，解锁皮肤与小加成，永久不清零。' },
+      { c: PAL.gold, i: '金', b: '资源与长线', s: '金币挖矿建房；灵魂用于每 2 波一次的天赋三选一（16 种），每 6 波还会三选一「地牢法则」（8 种全局规则）；魔晶用于 16 项四阶研究；结算还累积领主声望与等级，解锁皮肤与小加成，永久不清零。' },
     ],
   },
   {
@@ -8197,7 +8843,7 @@ const GUIDE_PAGES = [
     items: [
       { c: '#c98a00', i: 'L', b: '落雷（冷却 8 秒）', s: '点击冒险者扎堆格或点按钮 / 按 L 自动劈最密集格：伤害并眩晕 0.8 秒。冒险者头顶会显示意图（偷宝/开锁/破墙/砍核/净化/治疗等）。' },
       { c: PAL.green, i: 'R', b: '修复核心（冷却 20 秒）', s: '核心掉血时立刻回复；准备阶段也可用。右侧面板实时显示伤害统计、连击与冒险者动向，战报条用不同线型标出联动。' },
-      { c: PAL.purple, i: '3', b: '天赋三选一', s: '每 2 波结束消耗 1 灵魂从 3 个不重复天赋中选 1 个（可重选）。每 5 波有 Boss，战役第 24 波是深渊魔王；结算会给出击杀最多房间、最高连击与漏怪位置。' },
+      { c: PAL.purple, i: '3', b: '天赋三选一 · 地牢法则 · 地牢暴怒', s: '每 2 波消耗 1 灵魂三选一天赋（可重选）；每 6 波三选一「地牢法则」改变整局玩法（8 种，可与天赋叠加）并有小结算。击杀与联动为「地牢暴怒」（E）充能，满槽释放全场震地 + 召唤援军 + 怪物狂暴。每 5 波有 Boss，战役第 24 波是深渊魔王。' },
     ],
   },
   {
@@ -8420,6 +9066,7 @@ function startRun(mode, map) {
   previewKey = '';
   talentsKey = '';
   skillsKey = '';
+  lawsKey = '';
   screen = 'game';
   app.dataset.screen = 'game';
   ui.menu.hidden = true;
@@ -8458,6 +9105,7 @@ function resumeRun() {
   previewKey = '';
   talentsKey = '';
   skillsKey = '';
+  lawsKey = '';
   screen = 'game';
   app.dataset.screen = 'game';
   ui.menu.hidden = true;
@@ -8466,6 +9114,7 @@ function resumeRun() {
   syncPanel(true);
   renderCanvas();
   if (game.phase === 'talent') showTalentModal();
+  else if (game.lawPending) showLawModal();
   sfx('click');
 }
 
@@ -8508,6 +9157,53 @@ function showTalentModal() {
   showModal('talent');
 }
 
+// ---------- 地牢法则三选一 ----------
+
+function showLawModal() {
+  const g = game;
+  if (!g || !g.lawPending || !g.lawChoices || !g.lawChoices.length) return;
+  ui.lawEyebrow.textContent = `第 ${g.wave} 波击退 · 地牢法则三选一（已拥有 ${Object.keys(g.laws || {}).length}/${LAWS.length}）`;
+  ui.lawCards.innerHTML = g.lawChoices.map((id, i) => {
+    const l = LAW_MAP[id];
+    if (!l) return '';
+    return `<button class="law-card" type="button" data-i="${i}" data-detail="law:${id}" style="--c:${l.color}">
+      <span class="lc-top"><span class="lc-ico">${iconSvg('law_' + id, '#fff')}</span><span><span class="lc-name">${l.name}</span><br><span class="lc-tag">法则 #${i + 1} · 全局生效</span></span></span>
+      <span class="lc-short">${l.short}</span>
+      <span class="lc-desc">${l.desc}</span>
+      <span class="lc-pick">选择此法则 <kbd>${i + 1}</kbd> · 长按看完整说明</span>
+    </button>`;
+  }).join('');
+  ui.lawHint.textContent = `每 ${LAW_EVERY} 波三选一，法则全局唯一、整局生效，可与天赋 / 房间联动 / 研究叠加；第 ${g.wave} 波小结算见画布提示。`;
+  showModal('law');
+}
+
+function lawPick(i) {
+  if (!game || !game.lawPending) return;
+  const id = chooseLaw(game, i);
+  if (!id) {
+    sfx('deny');
+    return;
+  }
+  drainEvents();
+  hideModal();
+  saveRun(true);
+  fx.preview = wavePreview(game);
+  fx.coach = coachTip(game);
+  syncPanel(true);
+  toast(`获得地牢法则：${LAW_MAP[id].name}`);
+}
+
+function lawSkip() {
+  if (!game || !game.lawPending) return;
+  if (!skipLaw(game)) return;
+  hideModal();
+  saveRun(true);
+  fx.preview = wavePreview(game);
+  fx.coach = coachTip(game);
+  syncPanel(true);
+  sfx('click');
+}
+
 function talentPick(i) {
   if (!game || game.phase !== 'talent') return;
   const id = chooseTalent(game, i);
@@ -8523,6 +9219,7 @@ function talentPick(i) {
   fx.coach = coachTip(game);
   syncPanel(true);
   toast(`获得天赋：${TALENT_MAP[id].name} Lv${game.talents[id]}`);
+  if (game.lawPending) showLawModal();
 }
 
 function talentReroll() {
@@ -8545,6 +9242,7 @@ function talentSkip() {
   fx.coach = coachTip(game);
   syncPanel(true);
   sfx('click');
+  if (game.lawPending) showLawModal();
 }
 
 // ---------- 结算 ----------
@@ -8566,7 +9264,7 @@ function settle() {
     mode: game.mode, mapId: game.mapId, date: game.date, wave: game.wave, result: game.result,
     wavesCleared: game.wavesCleared, totalKills: game.totalKills, goldEarned: game.goldEarned, goldStolen: game.goldStolen,
     coreHp: game.core.hp, coreMax: game.core.maxHp, lightnings: game.lightningCasts, repairs: game.repairCasts,
-    talents: { ...game.talents }, score: game.score,
+    talents: { ...game.talents }, score: game.score, laws: { ...game.laws }, lawPicks: (game.lawPicks || []).slice(), rageCasts: game.rageCasts || 0,
   };
   const res = recordRun(profile, game);
   saveProfile();
@@ -8611,6 +9309,8 @@ function showResult() {
   lines.push(`魔晶 +${res.crystals}${res.achBonus ? `，成就奖励 +${res.achBonus}` : ''}，当前共有 ◆ ${profile.crystals}。`);
   const talents = Object.entries(snapshot.talents).filter(([, v]) => v > 0).map(([k, v]) => `${TALENT_MAP[k].name}×${v}`);
   lines.push(`本局天赋：${talents.length ? talents.join('、') : '无'}`);
+  const lawNames = (res.lawPicks || []).map((id) => (LAW_MAP[id] ? LAW_MAP[id].name : id));
+  lines.push(`本局法则：${lawNames.length ? lawNames.join('、') : '无'} · 地牢暴怒释放 ${res.rageCasts || 0} 次`);
   lines.push(`地牢声望 +${res.xpGain} → 领主 Lv${res.lordAfter}${res.lordAfter > res.lordBefore ? `（升级！Lv${res.lordBefore}→Lv${res.lordAfter}）` : ''}${res.newSkins && res.newSkins.length ? `，解锁皮肤「${res.newSkins.map((id) => SKIN_MAP[id].name).join('、')}」` : ''}。`);
   ui.resDetail.textContent = lines.join(' ');
   // 结算亮点：击杀最多房间 / 最高连击 / 漏怪位置 / 传送数据
@@ -8623,6 +9323,8 @@ function showResult() {
     : '核心未受损 · 零漏怪';
   hls.push(`<span class="hl-pill" style="--c:${res.leakWave != null ? PAL.purple : PAL.green}">${iconSvg('room_core', res.leakWave != null ? PAL.purple : PAL.green)}<span><b>漏怪位置</b><em>${leakLabel}</em></span></span>`);
   if (res.portalTrips > 0) hls.push(`<span class="hl-pill" style="--c:#00a8c6">${iconSvg('room_portal', '#00a8c6')}<span><b>传送阵</b><em>传回 ${res.portalTrips} 人</em></span></span>`);
+  if (lawNames.length) hls.push(`<span class="hl-pill" style="--c:${LAW_MAP[res.lawPicks[res.lawPicks.length - 1]].color || PAL.purple}">${iconSvg('law_' + res.lawPicks[res.lawPicks.length - 1], PAL.purple)}<span><b>地牢法则 ×${lawNames.length}</b><em>${lawNames.join(' / ')}</em></span></span>`);
+  if ((res.rageCasts || 0) > 0) hls.push(`<span class="hl-pill" style="--c:${PAL.red}">${iconSvg('sk_rage', PAL.red)}<span><b>地牢暴怒</b><em>释放 ×${res.rageCasts}</em></span></span>`);
   const bd = dmgBreakdown(res.dmg);
   const roomRows = bd.rows.length
     ? bd.rows.map((r) => `<div class="rd-row"><span>${r.name}</span><b>${r.value}</b><i>${r.pct}%</i><em><u style="width:${r.pct}%"></u></em></div>`).join('')
@@ -8906,7 +9608,7 @@ function previewHTML(g) {
 
 function dmgSummaryHTML(g) {
   const d = g.run.dmg || {};
-  const names = { trap: '陷阱', mon: '怪物', lightning: '落雷', prison: '监狱', torture: '刑房', portal: '传送', corridor: '走廊', other: '其他' };
+  const names = { trap: '陷阱', mon: '怪物', lightning: '落雷', prison: '监狱', torture: '刑房', portal: '传送', corridor: '走廊', rage: '暴怒', storm: '风暴', boom: '自爆', reflect: '反伤', other: '其他' };
   const list = Object.keys(names).map((k) => [names[k], Math.round(d[k] || 0)]).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 4);
   const total = Object.values(d).reduce((a, b) => a + (b || 0), 0);
   return `<div class="dmg-box">
@@ -8989,7 +9691,7 @@ function contextHTML(g) {
     </div>`;
   };
   if (g.phase === 'over') {
-    return `<div class="ctx-empty"><p class="ctx-tip">对局已结束，结算写入档案。</p><p class="ctx-coach">${g.result === 'won' ? '胜利！可以在大厅用魔晶升级研究、用声望解锁皮肤。' : '提示：留意冒险者头顶意图；法师/圣骑士会封印祭坛，用陷阱与监狱联动拖住他们。'}</p></div>`;
+    return `<div class="ctx-empty"><p class="ctx-tip">对局已结束，结算写入档案。</p><p class="ctx-coach">${g.result === 'won' ? '胜利！可以在大厅用魔晶升级研究、用声望解锁皮肤。' : '提示：留意冒险者头顶意图；法师/圣骑士会封印祭坛，用陷阱与监狱联动拖住他们，法则与暴怒可扭转战局。'}</p></div>`;
   }
   if (g.phase === 'battle') {
     const advs = g.advs.filter((a) => a.alive).length;
@@ -9015,7 +9717,7 @@ function contextHTML(g) {
       ${intentHTML(g)}
       ${insp ? battleAdvHTML(g, insp) : ''}
       ${intentDetailHTML(g)}
-      <p class="ctx-tip">点<b>冒险者所在格</b>可手动落雷（或按 L 自动瞄准最密集处）；点<b>房间格</b>查看效果与联动；<b>长按</b>任意格/意图可看完整详情。${curInt ? `当前意图：<b>${curInt.label}</b>。` : ''}${g.run.bossKills ? `已击败 Boss ${g.run.bossKills} 名。` : ''}</p>
+      <p class="ctx-tip">点<b>冒险者所在格</b>可手动落雷（或按 L 自动瞄准最密集处）；点<b>房间格</b>查看效果与联动；<b>长按</b>任意格/意图/法则可看完整详情。${curInt ? `当前意图：<b>${curInt.label}</b>。` : ''}${g.run.bossKills ? `已击败 Boss ${g.run.bossKills} 名。` : ''}${(g.rage || 0) >= RAGE_MAX ? ' <b>暴怒已就绪！</b>' : ` 暴怒充能 ${Math.round(g.rage || 0)}%。`}</p>
       ${extra}`;
   }
   // prep / talent
@@ -9165,10 +9867,22 @@ function syncPanel(force) {
   const alive = g.phase === 'battle' ? g.advs.filter((a) => a.alive).length + g.pending.reduce((s, p) => s + (p.done ? 0 : p.team.length), 0) : 0;
   const mons = g.phase === 'battle' ? g.monsters.filter((m) => m.alive).length : 0;
   const dmgSum = g.run ? Object.values(g.run.dmg || {}).reduce((a, b) => a + (b || 0), 0) : 0;
-  const cKey = [g.phase, uiState.sel, g.gridVersion, g.gold, g.wave, g.core.level, g.core.hp, g.core.maxHp, g.core.shield || 0, g.totalKills, g.goldStolen, alive, mons, g.advs.length, g.pending.length, g.monsters.length, g.talents.mutation || 0, JSON.stringify(g.talents), Math.round(dmgSum / 10), g.run ? (g.run.combo || 0) : 0, g.run ? (g.run.maxCombo || 0) : 0, g.phase === 'battle' ? Math.floor(g.battleT) : 0, g.phase !== 'battle' ? uiState.hover : '', uiState.inspectAdv, uiState.intentCode].join('|');
+  const cKey = [g.phase, uiState.sel, g.gridVersion, g.gold, g.wave, g.core.level, g.core.hp, g.core.maxHp, g.core.shield || 0, g.totalKills, g.goldStolen, alive, mons, g.advs.length, g.pending.length, g.monsters.length, g.talents.mutation || 0, JSON.stringify(g.talents), JSON.stringify(g.laws || {}), Math.round(g.rage || 0), Math.round(dmgSum / 10), g.run ? (g.run.combo || 0) : 0, g.run ? (g.run.maxCombo || 0) : 0, g.phase === 'battle' ? Math.floor(g.battleT) : 0, g.phase !== 'battle' ? uiState.hover : '', uiState.inspectAdv, uiState.intentCode].join('|');
   if (force || cKey !== panelKey) {
     panelKey = cKey;
     ui.hudContext.innerHTML = contextHTML(g);
+  }
+
+  // 地牢法则 HUD（常驻显示，长按/点击查看详情）
+  const lKey = JSON.stringify(g.laws || {}) + '|' + LAWS.length;
+  if (force || lKey !== lawsKey) {
+    lawsKey = lKey;
+    const owned = lawList(g);
+    ui.hudLaws.innerHTML = owned.length
+      ? owned.map((l) => `<span class="law-chip" style="--c:${l.color}" data-detail="law:${l.id}" data-detail-click="law:${l.id}" title="长按查看法则详情">${iconSvg('law_' + l.id, l.color)}<b>${l.name}</b></span>`).join('') +
+        `<span class="law-chip hint">${owned.length}/${LAWS.length} 法则</span>`
+      : '';
+    if (ui.hudLaws) ui.hudLaws.hidden = !owned.length;
   }
 
   // 技能按钮
@@ -9177,7 +9891,9 @@ function syncPanel(force) {
   const rcd = g.cd.repair;
   const canL = g.phase === 'battle' && lcd <= 0;
   const canR = g.phase !== 'over' && rcd <= 0 && g.core.hp < g.core.maxHp;
-  const skKey = [canL, lcd.toFixed(1), info.lightningDmg, canR, rcd.toFixed(1), info.repairHeal, g.phase].join('|');
+  const rage = Math.round(info.rage || 0);
+  const canG = g.phase === 'battle' && rage >= RAGE_MAX && !((info.rageT || 0) > 0);
+  const skKey = [canL, lcd.toFixed(1), info.lightningDmg, canR, rcd.toFixed(1), info.repairHeal, g.phase, rage, (info.rageT || 0).toFixed(1), canG].join('|');
   if (force || skKey !== skillsKey) {
     skillsKey = skKey;
     ui.btnLightning.disabled = !canL;
@@ -9192,7 +9908,17 @@ function syncPanel(force) {
     setText(ui.repairCd, rcd > 0 ? `${rcd.toFixed(1)}s` : '就绪');
     setText(ui.repairInfo, `+${info.repairHeal}`);
     panelBar(ui.btnRepair, rcd > 0 ? Math.min(1, rcd / info.repairCd) : 0);
+    if (ui.btnRage) {
+      ui.btnRage.disabled = !canG;
+      ui.btnRage.classList.toggle('ready', canG);
+      ui.btnRage.classList.toggle('active', (info.rageT || 0) > 0);
+      ui.btnRage.classList.toggle('cooling', !canG && !((info.rageT || 0) > 0));
+      setText(ui.rageCd, (info.rageT || 0) > 0 ? `${info.rageT.toFixed(1)}s` : canG ? '就绪' : `${rage}%`);
+      setText(ui.rageInfo, (info.rageT || 0) > 0 ? `狂暴中` : `震地 ${RAGE_DMG}`);
+      panelBar(ui.btnRage, (info.rageT || 0) > 0 ? 1 : Math.min(1, rage / RAGE_MAX));
+    }
   }
+  updateMilestone();
 
   // 底栏：天赋 / 开门 / 速度
   const tKey = JSON.stringify(g.talents) + g.phase + g.wave;
@@ -9201,7 +9927,7 @@ function syncPanel(force) {
     const entries = Object.entries(g.talents).filter(([, v]) => v > 0);
     ui.hudTalents.innerHTML = entries.length
       ? entries.map(([id, v]) => `<span class="talent-chip" data-detail="talent:${id}" data-detail-click="talent:${id}">${iconSvg('tal_' + id, (TALENT_STYLE[id] || [null, PAL.purple])[1])}${TALENT_MAP[id].name}<em>×${v}</em></span>`).join('')
-      : '<span class="talent-chip none">暂无天赋 · 每 2 波三选一</span>';
+      : '<span class="talent-chip none">暂无天赋 · 每 2 波三选一 · 每 6 波法则</span>';
     const inBattle = g.phase === 'battle';
     ui.btnWave.hidden = inBattle;
     ui.hudSpeed.hidden = !inBattle;
@@ -9217,6 +9943,7 @@ function syncPanel(force) {
 }
 
 function panelBar(btn, frac) {
+  if (!btn) return;
   let bar = btn.querySelector('.cdbar');
   if (!bar) {
     bar = document.createElement('span');
@@ -9224,6 +9951,25 @@ function panelBar(btn, frac) {
     btn.appendChild(bar);
   }
   bar.style.width = `${(frac * 100).toFixed(0)}%`;
+}
+
+function updateMilestone() {
+  if (!ui.milestone) return;
+  const show = !!(fx.milestone && fx.milestoneT > 0 && screen === 'game' && modal == null && !uiState.detailOpen);
+  if (!show) {
+    if (!ui.milestone.hidden) ui.milestone.hidden = true;
+    return;
+  }
+  const e = fx.milestone;
+  const top = e.topRoom ? `${e.topRoom === 'lightning' ? '落雷' : roomKillLabel(e.topRoom)} ×${e.topRoomKills}` : '暂无击杀';
+  const html = `<div class="ms-head"><b>第 ${e.wave} 波 · 小结算</b><span>每 ${LAW_EVERY} 波回顾</span></div>
+    <div class="ms-rows"><span>最佳房间 <b>${top}</b></span><span>最高连击 <b>×${e.maxCombo || 0}</b></span><span>漏怪 <b class="${e.leakDmg ? 'bad' : 'good'}">-${e.leakDmg || 0}</b></span></div>`;
+  if (ui.milestone.dataset.wave !== String(e.wave) || ui.milestone.dataset.stamp !== String(fx.milestoneStamp || '')) {
+    ui.milestone.dataset.wave = String(e.wave);
+    ui.milestone.dataset.stamp = String(fx.milestoneStamp || '');
+    ui.milestone.innerHTML = html;
+  }
+  ui.milestone.hidden = false;
 }
 
 // ---------- 玩家操作 ----------
@@ -9336,8 +10082,37 @@ function castRepair() {
   return true;
 }
 
+function castRage() {
+  if (!game) return false;
+  if (game.phase !== 'battle') {
+    toast('战斗中才能释放地牢暴怒');
+    sfx('deny');
+    return false;
+  }
+  if ((game.rageT || 0) > 0) {
+    toast(`地牢暴怒持续中 ${game.rageT.toFixed(1)} 秒`);
+    sfx('deny');
+    return false;
+  }
+  if ((game.rage || 0) < RAGE_MAX) {
+    toast(`地牢暴怒充能中 ${Math.round(game.rage || 0)}%`);
+    sfx('deny');
+    return false;
+  }
+  if (!castSkill(game, 'rage')) return false;
+  drainEvents();
+  syncPanel(true);
+  return true;
+}
+
 function startWaveNow() {
   if (!game || game.phase !== 'prep') return false;
+  if (game.lawPending) {
+    toast('先选择一条地牢法则');
+    sfx('deny');
+    if (modal == null) showLawModal();
+    return false;
+  }
   if (!startWave(game)) return false;
   uiState.sel = -1;
   uiState.speed = 1;
@@ -9403,6 +10178,8 @@ function frame(ts) {
       if (game.phase === 'talent' && modal !== 'talent') showTalentModal();
       if (game.phase === 'over' && !settled) settle();
       if (game.phase === 'prep' && modal === 'talent') hideModal();
+      if (game.phase === 'prep' && game.lawPending && modal == null) showLawModal();
+      if (fx.milestoneT > 0 && modal == null && !uiState.detailOpen) fx.milestoneT = Math.max(0, fx.milestoneT - dt);
     }
     renderCanvas();
     syncPanel(false);
@@ -9533,6 +10310,16 @@ ui.hudContext.addEventListener('click', (e) => {
 });
 ui.btnLightning.addEventListener('click', () => { unlockAudio(); castLightning(); });
 ui.btnRepair.addEventListener('click', () => { unlockAudio(); castRepair(); });
+if (ui.btnRage) ui.btnRage.addEventListener('click', () => { unlockAudio(); castRage(); });
+if (ui.btnSkipLaw) ui.btnSkipLaw.addEventListener('click', () => { unlockAudio(); lawSkip(); });
+if (ui.lawCards) {
+  ui.lawCards.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-i]');
+    if (!b || b.disabled) return;
+    unlockAudio();
+    lawPick(Number(b.dataset.i));
+  });
+}
 ui.btnWave.addEventListener('click', () => { unlockAudio(); startWaveNow(); });
 ui.hudSpeed.addEventListener('click', (e) => {
   const b = e.target.closest('button[data-speed]');
@@ -9653,6 +10440,7 @@ window.addEventListener('keydown', (e) => {
   if (screen === 'game' && game) {
     if (key === 'l') { castLightning(); e.preventDefault(); }
     else if (key === 'r') { castRepair(); e.preventDefault(); }
+    else if (key === 'e') { castRage(); e.preventDefault(); }
     else if (e.code === 'Space') {
       if (game.phase === 'prep') startWaveNow();
       else if (game.phase === 'battle') togglePause();
@@ -9667,6 +10455,7 @@ window.addEventListener('keydown', (e) => {
 function autoSkills() {
   if (!game || game.phase !== 'battle') return;
   const core = game.core;
+  if ((game.rage || 0) >= RAGE_MAX && !((game.rageT || 0) > 0)) castSkill(game, 'rage');
   if (game.cd.repair <= 0 && core.hp <= core.maxHp * 0.7) castSkill(game, 'repair');
   if (game.cd.lightning <= 0) {
     const alive = game.advs.filter((a) => a.alive);
@@ -9733,6 +10522,20 @@ function autoPickTalent() {
   chooseTalent(game, best);
 }
 
+function autoPickLaw() {
+  if (!game || !game.lawPending) return;
+  const choices = game.lawChoices || [];
+  if (!choices.length) { skipLaw(game); return; }
+  let best = 0;
+  choices.forEach((id, i) => {
+    const r = AUTO_LAWS.indexOf(id);
+    const rr = r < 0 ? 50 : r;
+    const bb = AUTO_LAWS.indexOf(choices[best]);
+    if (rr < (bb < 0 ? 50 : bb)) best = i;
+  });
+  chooseLaw(game, best);
+}
+
 window.__dungeon = {
   get game() { return game; },
   get profile() { return profile; },
@@ -9751,7 +10554,26 @@ window.__dungeon = {
   selectCell(c, r) { uiState.sel = idxOf(c, r); syncPanel(true); },
   deselect() { uiState.sel = -1; syncPanel(true); },
   cellClient(c, r) { return cellClient(c, r); },
-  castLightning, castRepair, startWaveNow, setSpeed, togglePause,
+  castLightning, castRepair, castRage, startWaveNow, setSpeed, togglePause,
+  showLawModal, autoPickLaw,
+  chooseLaw(i) {
+    if (!game || !game.lawPending) return null;
+    const id = chooseLaw(game, i);
+    if (!id) return null;
+    drainEvents();
+    hideModal();
+    saveRun(true);
+    fx.preview = wavePreview(game);
+    fx.coach = coachTip(game);
+    syncPanel(true);
+    return id;
+  },
+  skipLaw() {
+    if (!game || !game.lawPending) return false;
+    const ok = skipLaw(game);
+    if (ok) { hideModal(); saveRun(true); syncPanel(true); }
+    return ok;
+  },
   advance(seconds) {
     if (!game || game.phase !== 'battle') return 0;
     let t = 0;
@@ -9763,6 +10585,7 @@ window.__dungeon = {
       if (fx.floats.length > 80) fx.floats.splice(0, fx.floats.length - 80);
     }
     if (game.phase === 'talent') showTalentModal();
+    else if (game.phase === 'prep' && game.lawPending) showLawModal();
     if (game.phase === 'over') settle();
     syncPanel(true);
     return t;
@@ -9777,6 +10600,7 @@ window.__dungeon = {
       if (fx.floats.length > 80) fx.floats.splice(0, fx.floats.length - 80);
     }
     if (game.phase === 'talent') showTalentModal();
+    else if (game.phase === 'prep' && game.lawPending) showLawModal();
     if (game.phase === 'over') settle();
     saveRun(true);
     syncPanel(true);
@@ -9805,6 +10629,11 @@ window.__dungeon = {
     let guard = 0;
     while (game.phase !== 'over' && guard++ < 8000) {
       if (game.phase === 'prep') {
+        if (game.lawPending) {
+          autoPickLaw();
+          if (game.lawPending) skipLaw(game);
+          drainEvents();
+        }
         autoBuild();
         drainEvents();
         startWave(game);

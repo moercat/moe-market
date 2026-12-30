@@ -1042,6 +1042,58 @@ canvas.ach-badge, canvas.tl-badge { width: 40px; height: 40px; flex: none; borde
 }
 .cx-nums { margin-top: 4px; padding: 4px 6px; border-radius: 8px; background: rgba(31, 95, 200, 0.08); border: 1.2px solid rgba(31, 95, 200, 0.28); font-size: 10.5px; font-weight: 700; color: var(--ink-2); }
 .cx-nums b { color: #1a4da3; margin-right: 4px; }
+
+/* ============================================================
+   1.2.0：元素共鸣槽 / 元素风暴 / 连击 / Boss 横幅
+   ============================================================ */
+.storm-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 4px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(32, 36, 42, 0.3);
+  background: var(--paper-2);
+}
+.storm-head { flex: 1; min-width: 0; display: flex; align-items: center; gap: 3px; }
+.storm-label { font-size: 9px; font-weight: 900; color: var(--ink-3); flex: none; }
+.storm-track { position: relative; flex: 1; min-width: 32px; height: 9px; border-radius: 999px; background: rgba(32, 36, 42, 0.14); overflow: hidden; }
+#storm-fill { display: block; height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #3aa6dc, #2f9e5b, #e8a417, #e2402f); transition: width 0.12s linear; }
+#storm-pct { flex: none; width: 31px; text-align: right; font-size: 9px; font-weight: 900; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.storm-modes { flex: none; display: flex; gap: 2px; }
+.storm-mode { height: 22px; padding: 0 4px; border-radius: 7px; border: 1.2px solid rgba(32, 36, 42, 0.34); font-size: 9px; font-weight: 800; color: var(--ink-2); background: transparent; }
+.storm-mode[aria-selected="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.storm-btn { flex: none; height: 23px; padding: 0 6px; border-radius: 8px; border: 1.4px solid rgba(32, 36, 42, 0.4); background: var(--paper-3); color: var(--ink-3); font-size: 9.5px; font-weight: 900; white-space: nowrap; }
+.storm-btn:not(:disabled) { background: linear-gradient(135deg, #e8a417, #e2402f); color: #fff; border-color: #8e3a16; box-shadow: 0 0 0 2px rgba(232, 164, 23, 0.35); animation: stormReadyPulse 0.65s infinite alternate; }
+.storm-bar.full { border-color: #e2402f; box-shadow: 0 0 0 2px rgba(226, 64, 47, 0.18) inset; }
+.storm-bar.full .storm-track { box-shadow: 0 0 6px rgba(232, 164, 23, 0.65); }
+@keyframes stormReadyPulse { from { box-shadow: 0 0 0 1px rgba(232, 164, 23, 0.35); filter: brightness(1); } to { box-shadow: 0 0 0 4px rgba(232, 164, 23, 0.5); filter: brightness(1.12); } }
+.chip.combo { background: #fff1d6; color: #8e5f0e; border-color: rgba(201, 137, 26, 0.6); font-weight: 900; }
+.chip.storm { background: rgba(232, 164, 23, 0.2); color: #7a4a00; border-color: rgba(232, 164, 23, 0.65); font-weight: 900; }
+.boss-banner {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 34%;
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 8px;
+  background: linear-gradient(90deg, rgba(32, 36, 42, 0), rgba(32, 36, 42, 0.88) 18%, rgba(32, 36, 42, 0.88) 82%, rgba(32, 36, 42, 0));
+  color: #fff;
+  pointer-events: none;
+  animation: bossBannerIn 0.35s ease-out, bossBannerFade 0.4s ease-in 1.7s forwards;
+}
+.boss-banner b { font-size: 20px; letter-spacing: 0.12em; color: #ffd45a; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.4); }
+.boss-banner span { font-size: 10.5px; font-weight: 700; opacity: 0.92; }
+@keyframes bossBannerIn { from { transform: scaleX(0.2) scaleY(0.6); opacity: 0; } to { transform: scaleX(1) scaleY(1); opacity: 1; } }
+@keyframes bossBannerFade { to { opacity: 0; } }
+#app[data-skin="neon"] .chip.combo { background: rgba(201, 137, 26, 0.24); color: #f0c262; }
+#app[data-skin="neon"] .chip.storm { background: rgba(232, 164, 23, 0.24); color: #ffd27a; }
 </style>
 </head>
 <body>
@@ -1107,8 +1159,11 @@ canvas.ach-badge, canvas.tl-badge { width: 40px; height: 40px; flex: none; borde
         <span id="chip-enemies" class="chip blue"></span>
         <span id="chip-boss" class="chip accent" data-detail="boss" data-detail-click="boss" title="点击看首领三阶段" hidden></span>
         <span id="chip-od" class="chip gold" hidden>元素涌动</span>
+        <span id="chip-storm" class="chip storm" hidden>风暴增幅</span>
+        <span id="chip-combo" class="chip combo" hidden>连击</span>
         <span id="chip-speed" class="chip speed" hidden>1× 速度</span>
       </div>
+      <div id="boss-banner" class="boss-banner" hidden><b id="boss-banner-title">⚠ 首领登场</b><span id="boss-banner-sub"></span></div>
       <div id="wave-toast" class="wave-toast" hidden></div>
       <div id="hint-bar" class="hint-bar" hidden>
         <span id="hint-text"></span>
@@ -1116,6 +1171,19 @@ canvas.ach-badge, canvas.tl-badge { width: 40px; height: 40px; flex: none; borde
       </div>
     </div>
     <footer id="panel">
+      <div id="storm-bar" class="storm-bar">
+        <div class="storm-head">
+          <span class="storm-label">共鸣</span>
+          <div class="storm-track"><i id="storm-fill"></i></div>
+          <span id="storm-pct">0%</span>
+        </div>
+        <div class="storm-modes" role="tablist" aria-label="元素风暴模式">
+          <button type="button" class="storm-mode" data-storm-mode="burst" title="元素爆发：全场爆发伤害">爆发</button>
+          <button type="button" class="storm-mode" data-storm-mode="frost" title="霜缚风暴：全场减速 + 持续伤害">霜缓</button>
+          <button type="button" class="storm-mode" data-storm-mode="amp" title="共鸣增幅：短时间大幅增强反应">增幅</button>
+        </div>
+        <button id="btn-storm" class="storm-btn" type="button" disabled aria-label="释放元素风暴">元素风暴</button>
+      </div>
       <div id="skill-row" class="skill-row"></div>
       <div id="panel-main">
         <div id="shop-panel" class="shop-panel">
@@ -1386,6 +1454,18 @@ const BOSS_IMMUNE = ['fire', 'water', 'ice', 'wind'];
 const BOSS_IMMUNE_TIME = 4;
 const PAD_HIT_RADIUS = 22; // 高台点按判定半径（设计像素，直径 44 ≥ 40）
 const OVERDRIVE_TIME = 8;
+// 1.2.0 元素共鸣槽 / 元素风暴 与 连击系统
+const RESONANCE_MAX = 100;
+const RESONANCE_GAIN = 4; // 每次共鸣脉冲积攒的基础共鸣值
+const RESONANCE_CD = 2.0; // 共鸣槽积攒间隔（秒）：高频群体反应每 2 秒最多积攒一次
+const STORM_IDS = ['burst', 'frost', 'amp'];
+const STORM_MODES = {
+  burst: { id: 'burst', name: '元素爆发', short: '爆发', color: '#e2402f', desc: '立即对全场敌人造成一次元素爆发伤害（无视首领元素免疫）' },
+  frost: { id: 'frost', name: '霜缚风暴', short: '霜缓', color: '#3aa6dc', desc: '全场敌人减速 35% 并持续受到风暴伤害 3.5 秒' },
+  amp: { id: 'amp', name: '共鸣增幅', short: '增幅', color: '#e8a417', desc: '5 秒内元素反应伤害倍率额外 +35%' },
+};
+const COMBO_WINDOW = 1.6; // 连击判定窗口（秒）
+const COMBO_STEP = 5; // 每 5 连击触发一次连击奖励
 
 const CELL = GRID.cell;
 
@@ -1899,7 +1979,7 @@ function endlessWave(w) {
 
 // ---------- 强化（12 个局内强化 + 3 个可叠加的无尽强化） ----------
 const UPGRADE_IDS = ['firebrand', 'resonance', 'gears', 'keeneye', 'warchest', 'recycle', 'bounty', 'zero', 'wetslide', 'conductor', 'siphon', 'amplify'];
-const STACK_UPGRADE_IDS = ['overclock', 'warbond', 'coffer'];
+const STACK_UPGRADE_IDS = ['overclock', 'warbond', 'coffer', 'stormcoil', 'combomaster'];
 const UPGRADES = {
   firebrand: { name: '爆燃配方', kind: '塔类', rare: false, desc: '火焰塔伤害 +20%', apply(g) { g.mods.fireDmg += 0.2; } },
   resonance: { name: '元素共鸣', kind: '塔类', rare: true, desc: '元素反应伤害 +30%', apply(g) { g.mods.reactionDmg += 0.3; } },
@@ -1916,6 +1996,8 @@ const UPGRADES = {
   overclock: { name: '超频齿轮', kind: '无尽', rare: false, stack: true, desc: '全部塔攻速 +12%（可叠加）', apply(g) { g.mods.speed += 0.12; } },
   warbond: { name: '战备债券', kind: '无尽', rare: false, stack: true, desc: '全部塔伤害 +15%（可叠加）', apply(g) { g.mods.allDmg += 0.15; } },
   coffer: { name: '战争金库', kind: '无尽', rare: false, stack: true, desc: '立刻获得 70 金（可叠加）', apply(g) { g.gold += 70; g.stats.goldEarned += 70; } },
+  stormcoil: { name: '风暴线圈', kind: '无尽', rare: false, stack: true, desc: '共鸣获取 +15%、元素风暴效果 +15%（可叠加）', apply(g) { g.mods.resonanceGain += 0.15; g.mods.stormPower += 0.15; } },
+  combomaster: { name: '连击引擎', kind: '无尽', rare: false, stack: true, desc: '连击窗口 +0.3 秒，连击金币 +30%（可叠加）', apply(g) { g.mods.comboWindow += 0.3; g.mods.comboGold += 0.3; } },
 };
 
 // ---------- 地图 ----------
@@ -2182,6 +2264,8 @@ const TALENTS = [
   { id: 't_endless', tier: 4, cost: 150, name: '无尽适应', desc: '无尽模式每波额外 +1 金，技能冷却 −1%', mods: { endlessGold: 1, skillCd: 0.01 } },
   { id: 't_echo', tier: 4, cost: 150, name: '技能回响', desc: '主动技能施放后，另外两个技能冷却 −4 秒', mods: { skillEcho: 4 } },
   { id: 't_rich', tier: 4, cost: 160, name: '黄金时代', desc: '击杀金币 +3%，开局金币 +5', gold: 5, goldMul: 1.03 },
+  { id: 't_reso', tier: 3, cost: 135, name: '共鸣学派', desc: '共鸣槽获取 +25%，元素风暴效果 +15%', mods: { resonanceGain: 0.25, stormPower: 0.15 } },
+  { id: 't_storm', tier: 4, cost: 160, name: '风暴领主', desc: '元素风暴效果 +20%，释放后主动技能冷却 −2 秒', mods: { stormPower: 0.2, stormEcho: 2 } },
 ];
 
 // ---------- 皮肤（纯外观；3 套可解锁） ----------
@@ -2268,8 +2352,8 @@ const MASTERY_NAMES = ['初见', '熟练', '专精', '大师'];
 const MASTERY_LEVELS = [
   { level: 0, name: MASTERY_NAMES[0], threshold: MASTERY_THRESHOLDS[0], bonus: MASTERY_BONUS[0], effect: '尚未获得专精加成' },
   { level: 1, name: MASTERY_NAMES[1], threshold: MASTERY_THRESHOLDS[1], bonus: MASTERY_BONUS[1], effect: '该塔伤害 +2%' },
-  { level: 2, name: MASTERY_NAMES[2], threshold: MASTERY_THRESHOLDS[2], bonus: MASTERY_BONUS[2], effect: '该塔伤害 +3.5%，并解锁该塔专属机制' },
-  { level: 3, name: MASTERY_NAMES[3], threshold: MASTERY_THRESHOLDS[3], bonus: MASTERY_BONUS[3], effect: '该塔伤害 +5%，且该塔建造/升级/进化造价 −8%' },
+  { level: 2, name: MASTERY_NAMES[2], threshold: MASTERY_THRESHOLDS[2], bonus: MASTERY_BONUS[2], effect: '该塔伤害 +3.5%，并解锁该塔专属机制；元素风暴效果 +3%' },
+  { level: 3, name: MASTERY_NAMES[3], threshold: MASTERY_THRESHOLDS[3], bonus: MASTERY_BONUS[3], effect: '该塔伤害 +5%，且该塔建造/升级/进化造价 −8%；元素风暴效果再 +2%' },
 ];
 
 function towerMasteryScore(profile, type) {
@@ -2492,6 +2576,12 @@ function summarizeBuffs(g) {
   if (m.ward) out.push({ key: 'ward', label: '守护结界', value: g.stats && g.stats.wardUsed ? '已触发' : '1 次免漏' });
   if (m.waveHeal) out.push({ key: 'waveHeal', label: '战地修复', value: `每波 +${m.waveHeal} 生命` });
   if (m.skillEcho) out.push({ key: 'skillEcho', label: '技能回响', value: `冷却 −${m.skillEcho} 秒` });
+  if (m.resonanceGain) out.push({ key: 'resonanceGain', label: '共鸣槽获取', value: pct(m.resonanceGain) });
+  if (m.stormPower) out.push({ key: 'stormPower', label: '元素风暴效果', value: pct(m.stormPower) });
+  if (m.comboWindow) out.push({ key: 'comboWindow', label: '连击窗口', value: `+${Number(m.comboWindow.toFixed(2))} 秒` });
+  if (m.comboGold) out.push({ key: 'comboGold', label: '连击金币', value: pct(m.comboGold) });
+  if (m.stormEcho) out.push({ key: 'stormEcho', label: '风暴回响', value: `技能冷却 −${m.stormEcho} 秒` });
+  if (g.stormAmp > 0) out.push({ key: 'stormAmp', label: '共鸣增幅剩余', value: `${g.stormAmp.toFixed(1)} 秒（反应 +${Math.round((g.stormAmpBonus || 0) * 100)}%）` });
   const mb = (g.cfg && g.cfg.masteryBonus) || {};
   const mlv = (g.cfg && g.cfg.masteryLevels) || {};
   for (const type of TOWER_IDS) {
@@ -2512,6 +2602,7 @@ function defaultMods() {
     wetSpread: false, chainPlus: 0, leech: false, allDmg: 0, skillCd: 0, meteorMul: 0,
     overdrivePlus: 0, overdriveSpd: 0.6, endlessGold: 0,
     scout: false, ward: false, waveHeal: 0, skillEcho: 0,
+    resonanceGain: 0, stormPower: 0, stormEcho: 0, comboWindow: 0, comboGold: 0,
   };
 }
 
@@ -2648,6 +2739,12 @@ function createGame(seed = 1, opts = {}) {
     if (typeof cfg.startMods[k] === 'number') mods[k] = (mods[k] || 0) + cfg.startMods[k];
     else mods[k] = cfg.startMods[k];
   }
+  // 塔专精联动：任意塔 Lv.2 专属机制让元素风暴 +3%，Lv.3 再 +2%
+  for (const type of TOWER_IDS) {
+    const lv = (cfg.masteryLevels && cfg.masteryLevels[type]) || 0;
+    if (lv >= 2) mods.stormPower = (mods.stormPower || 0) + 0.03;
+    if (lv >= 3) mods.stormPower = (mods.stormPower || 0) + 0.02;
+  }
   const g = {
     seed: s,
     rng: mulberry(s),
@@ -2682,13 +2779,20 @@ function createGame(seed = 1, opts = {}) {
     offerWave: 0,
     events: [],
     discovered: { towers: {}, reactions: {}, enemies: {} },
-    stats: { kills: 0, leaks: 0, goldEarned: 0, goldStolen: 0, dmg: 0, dmgByTower: {}, waveDmg: {}, reactions: {}, reactionTotal: 0, fbWave: -1, leechWave: -1, leechCount: 0, bossKills: 0, shots: 0, skillsCast: 0, wardUsed: false },
+    stats: { kills: 0, leaks: 0, goldEarned: 0, goldStolen: 0, dmg: 0, dmgByTower: {}, waveDmg: {}, reactions: {}, reactionTotal: 0, fbWave: -1, leechWave: -1, leechCount: 0, bossKills: 0, shots: 0, skillsCast: 0, wardUsed: false, maxCombo: 0, stormsCast: 0, comboGold: 0 },
     spawnQueue: [],
     time: 0,
     earlyTotal: 0,
     bossEscaped: false,
     newBest: false,
     finalStars: 0,
+    // 1.2.0：共鸣槽 / 元素风暴 / 连击
+    resonance: 0,
+    resGainCd: 0,
+    stormAmp: 0,
+    stormAmpBonus: 0,
+    combo: { count: 0, timer: 0, max: 0 },
+    waveLeaks: 0,
   };
   for (const id of SKILL_IDS) {
     const cdMax = Math.max(6, Math.round(SKILLS[id].cd * (1 - Math.min(0.6, g.mods.skillCd)) - (cfg.skillCdFlat[id] || 0)));
@@ -2959,6 +3063,7 @@ function startWave(g, auto = false) {
   g.autoPrep = false;
   g.prepTimer = 0;
   g.bossWarned = [];
+  g.waveLeaks = 0;
   const hasBoss = plan.some((p) => p.type === 'boss');
   emit(g, { type: 'waveStart', wave: g.wave, total: plan.length, boss: hasBoss, early: bonus });
   return true;
@@ -2997,6 +3102,7 @@ function castSkill(g, id) {
   g.stats.skillsCast += 1;
   if (id === 'meteor') {
     const d = skillDamage(g.wave, g.mods);
+    const killsBefore = g.stats.kills;
     for (const e of g.enemies) {
       if (e.dead) continue;
       if (e.immune === 'fire') {
@@ -3009,6 +3115,8 @@ function castSkill(g, id) {
       e.burnDps = Math.max(e.burnDps, d.burn);
     }
     emit(g, { type: 'skill', id, x: g.mapDef.start.x, y: g.mapDef.start.y, hit: d.hit });
+    const skKills = g.stats.kills - killsBefore;
+    if (skKills >= 3) comboBurst(g, 'skill', skKills, 195, 180);
   } else if (id === 'frostlock') {
     for (const e of g.enemies) {
       if (e.dead) continue;
@@ -3024,6 +3132,85 @@ function castSkill(g, id) {
     emit(g, { type: 'skill', id, x: g.mapDef.start.x, y: g.mapDef.start.y, dur: g.overdrive });
   }
   return true;
+}
+
+// ---------- 1.2.0 元素风暴（手动释放：共鸣槽满 100 后可用） ----------
+function stormPowerMul(g) {
+  return 1 + (((g && g.mods && g.mods.stormPower) || 0));
+}
+function stormDamage(w, power = 1) {
+  return Math.max(1, Math.round(35 * Math.pow(1.15, Math.max(0, w - 1)) * power));
+}
+function stormDotDps(w, power = 1) {
+  return Math.max(1, Math.round(8 * Math.pow(1.13, Math.max(0, w - 1)) * power));
+}
+function stormAmpValue(power = 1) {
+  return Math.round(0.35 * power * 100) / 100;
+}
+function stormAmpTime(power = 1) {
+  return Math.round(5 * (1 + (power - 1) * 0.5) * 10) / 10;
+}
+function stormFrostTime(power = 1) {
+  return Math.round(3.5 * (1 + (power - 1) * 0.5) * 10) / 10;
+}
+function stormSlowFor(power = 1) {
+  return Math.min(0.55, Math.round((0.35 + (power - 1) * 0.08) * 1000) / 1000);
+}
+function comboBurstGold(n, mods) {
+  if (n < 3) return 0;
+  return Math.max(2, Math.round(Math.min(4, 1 + Math.floor(n / 3)) * (1 + ((mods && mods.comboGold) || 0))));
+}
+function stormReady(g) {
+  return !!g && g.resonance >= RESONANCE_MAX;
+}
+function castStorm(g, mode = 'burst') {
+  if (!g || g.screen !== 'playing') return { ok: false, reason: 'screen' };
+  const m = STORM_MODES[mode] ? mode : 'burst';
+  if (g.resonance < RESONANCE_MAX) return { ok: false, reason: 'charge' };
+  const list = g.enemies.filter((e) => !e.dead);
+  if (g.wave < 1 || (!g.spawning && list.length === 0)) return { ok: false, reason: 'noenemy' };
+  const power = stormPowerMul(g);
+  g.resonance = 0;
+  g.resGainCd = RESONANCE_CD;
+  g.stats.stormsCast = (g.stats.stormsCast || 0) + 1;
+  if (g.mods.stormEcho > 0) {
+    for (const id of SKILL_IDS) {
+      const st = g.skills[id];
+      if (st && st.cd > 0) st.cd = Math.max(0, st.cd - g.mods.stormEcho);
+    }
+  }
+  const killsBefore = g.stats.kills;
+  let dmg = 0;
+  let hits = 0;
+  if (m === 'burst') {
+    dmg = stormDamage(g.wave, power);
+    for (const e of list) {
+      if (e.dead) continue;
+      damage(g, e, dmg, null, 'storm');
+      hits += 1;
+    }
+  } else if (m === 'frost') {
+    const dur = stormFrostTime(power);
+    const dps = stormDotDps(g.wave, power);
+    const slow = stormSlowFor(power);
+    for (const e of list) {
+      if (e.dead) continue;
+      e.stormSlow = Math.max(e.stormSlow || 0, slow);
+      e.stormSlowT = Math.max(e.stormSlowT || 0, dur);
+      e.stormDotT = Math.max(e.stormDotT || 0, dur);
+      e.stormDotDps = Math.max(e.stormDotDps || 0, dps);
+      hits += 1;
+    }
+  } else {
+    const dur = stormAmpTime(power);
+    g.stormAmp = Math.max(g.stormAmp || 0, dur);
+    g.stormAmpBonus = stormAmpValue(power);
+    dmg = g.stormAmpBonus;
+  }
+  const kills = g.stats.kills - killsBefore;
+  emit(g, { type: 'storm', mode: m, name: STORM_MODES[m].name, x: g.mapDef.start.x, y: g.mapDef.start.y, hits, dmg, kills, power: Math.round(power * 100) / 100 });
+  if (kills >= 3) comboBurst(g, 'storm', kills, 195, 180);
+  return { ok: true, mode: m, hits, dmg, kills };
 }
 
 // ---------- 敌人生成 / 位置 ----------
@@ -3096,6 +3283,10 @@ function spawnEnemy(g, type) {
     shield: 0,
     bossPhase: 1,
     noSplit: false,
+    stormSlow: 0,
+    stormSlowT: 0,
+    stormDotT: 0,
+    stormDotDps: 0,
   };
   e.chargeT = 2.2 + ((e.id * 7) % 10) / 10;
   if (def.boss) {
@@ -3144,6 +3335,18 @@ function damage(g, e, amount, tower, srcKey) {
   return amount;
 }
 
+function comboBurst(g, kind, n, x, y) {
+  const bonus = comboBurstGold(n, g.mods);
+  if (!bonus) return 0;
+  g.gold += bonus;
+  g.stats.goldEarned += bonus;
+  g.stats.comboGold = (g.stats.comboGold || 0) + bonus;
+  g.stats.maxCombo = Math.max(g.stats.maxCombo || 0, n);
+  if (g.combo && n > g.combo.max) g.combo.max = n;
+  emit(g, { type: 'combo', kind, count: n, gold: bonus, x, y });
+  return bonus;
+}
+
 function killEnemy(g, e, tower) {
   if (e.dead) return;
   e.dead = true;
@@ -3153,6 +3356,21 @@ function killEnemy(g, e, tower) {
   g.gold += e.gold;
   g.stats.goldEarned += e.gold;
   emit(g, { type: 'kill', id: e.id, etype: e.type, x: e.x, y: e.y, gold: e.gold, boss: !!e.boss, wave: e.w });
+  // 连击：短时间连续击杀累积连击数，每 5 连击给额外金币与反馈
+  if (g.combo) {
+    if (g.combo.timer <= 0) g.combo.count = 0;
+    g.combo.count += 1;
+    g.combo.timer = COMBO_WINDOW + (g.mods.comboWindow || 0);
+    if (g.combo.count > g.combo.max) g.combo.max = g.combo.count;
+    if (g.combo.count > (g.stats.maxCombo || 0)) g.stats.maxCombo = g.combo.count;
+    if (g.combo.count % COMBO_STEP === 0) {
+      const bonus = Math.max(1, Math.round((1 + Math.floor(g.combo.count / 10)) * (1 + (g.mods.comboGold || 0))));
+      g.gold += bonus;
+      g.stats.goldEarned += bonus;
+      g.stats.comboGold = (g.stats.comboGold || 0) + bonus;
+      emit(g, { type: 'combo', kind: 'kill', count: g.combo.count, gold: bonus, x: e.x, y: e.y });
+    }
+  }
   if (g.mods.firstBlood && g.stats.fbWave !== e.w) {
     g.stats.fbWave = e.w;
     g.gold += 10;
@@ -3182,6 +3400,16 @@ function countReaction(g, kind) {
   g.stats.reactions[kind] = (g.stats.reactions[kind] || 0) + 1;
   g.stats.reactionTotal += 1;
   discover(g, 'reactions', kind);
+  // 1.2.0：连续触发元素反应积攒共鸣槽，满槽后可手动释放元素风暴
+  // 高频群体反应每 RESONANCE_CD 秒最多触发一次积攒（避免 AoE 一次叠满）
+  if (g.resonance < RESONANCE_MAX && !((g.resGainCd || 0) > 0)) {
+    const before = g.resonance;
+    const gain = RESONANCE_GAIN * (1 + (g.mods.resonanceGain || 0));
+    g.resonance = Math.min(RESONANCE_MAX, g.resonance + gain);
+    g.resGainCd = RESONANCE_CD;
+    emit(g, { type: 'resonance', value: g.resonance, gain, kind });
+    if (before < RESONANCE_MAX && g.resonance >= RESONANCE_MAX) emit(g, { type: 'stormReady' });
+  }
 }
 
 function spreadPoisonOnDeath(g, src) {
@@ -3235,9 +3463,13 @@ function spreadWet(g, src, radiusCells, asReaction = true) {
   return n;
 }
 
+function reactionBonus(g) {
+  return (g.mods.reactionDmg || 0) + (g.stormAmp > 0 ? (g.stormAmpBonus || 0) : 0);
+}
+
 function frostBurst(g, t, s, src) {
   const R = FROSTBURST_R * CELL;
-  const rb = g.mods.reactionDmg;
+  const rb = reactionBonus(g);
   const base = s.dmg * 2.2 * (1 + rb);
   let n = 0;
   for (const e of g.enemies) {
@@ -3273,7 +3505,7 @@ function hitOne(g, t, s, e, amount) {
     emit(g, { type: 'immune', x: e.x, y: e.y, el, id: e.id });
     return 0;
   }
-  const rb = g.mods.reactionDmg;
+  const rb = reactionBonus(g);
   let mult = 1;
   let reaction = null;
   let freezeT = 0;
@@ -3554,7 +3786,17 @@ function checkWaveClear(g) {
       g.stats.goldEarned += g.mods.endlessGold;
       reward += g.mods.endlessGold;
     }
-    emit(g, { type: 'waveClear', wave: k, reward, gold: g.gold });
+    // 无漏怪清波：触发连击奖励（额外金币 + 喷涌反馈）
+    const noLeak = (g.waveLeaks || 0) === 0;
+    let clearCombo = 0;
+    if (noLeak) {
+      clearCombo = Math.max(1, Math.round(1 * (1 + (g.mods.comboGold || 0))));
+      g.gold += clearCombo;
+      g.stats.goldEarned += clearCombo;
+      g.stats.comboGold = (g.stats.comboGold || 0) + clearCombo;
+      emit(g, { type: 'combo', kind: 'wave', count: k, gold: clearCombo, x: g.mapDef.end.x, y: g.mapDef.end.y - 10 });
+    }
+    emit(g, { type: 'waveClear', wave: k, reward, gold: g.gold, noLeak, comboGold: clearCombo });
     if (g.mods.waveHeal && g.lives < g.maxLives) {
       g.lives = Math.min(g.maxLives, g.lives + g.mods.waveHeal);
       emit(g, { type: 'heal', x: g.mapDef.end.x, y: g.mapDef.end.y - 16, amount: g.mods.waveHeal, waveHeal: true, wave: k });
@@ -3584,6 +3826,7 @@ function slowFactor(e) {
   if (e.wet > 0) f *= 1 - WET_SLOW;
   if (e.chill > 0) f *= 1 - (e.chillSlow || CHILL_SLOW);
   if (e.poison > 0) f *= 1 - (e.poisonSlow || POISON_SLOW);
+  if (e.stormSlowT > 0) f *= 1 - (e.stormSlow || 0);
   if (e.boss) f = 1 - (1 - f) * 0.5;
   return f;
 }
@@ -3606,6 +3849,7 @@ function leak(g, e) {
     return;
   }
   g.stats.leaks += 1;
+  g.waveLeaks = (g.waveLeaks || 0) + 1;
   if (finalBossEscape) g.bossEscaped = true;
   g.lives -= 1;
   emit(g, { type: 'leak', x: e.x, y: e.y, etype: e.type, boss: !!e.boss, lives: g.lives });
@@ -3632,6 +3876,18 @@ function step(g, dt) {
   if (g.overdrive > 0) {
     g.overdrive -= dt;
     if (g.overdrive < 0) g.overdrive = 0;
+  }
+  if (g.stormAmp > 0) {
+    g.stormAmp -= dt;
+    if (g.stormAmp <= 0) { g.stormAmp = 0; g.stormAmpBonus = 0; }
+  }
+  if (g.resGainCd > 0) {
+    g.resGainCd -= dt;
+    if (g.resGainCd < 0) g.resGainCd = 0;
+  }
+  if (g.combo && g.combo.timer > 0) {
+    g.combo.timer -= dt;
+    if (g.combo.timer <= 0) { g.combo.timer = 0; g.combo.count = 0; }
   }
 
   // 1) 出怪 / 整备倒计时
@@ -3760,6 +4016,22 @@ function step(g, dt) {
         e.poisonSlow = 0;
       }
     }
+    if (e.stormDotT > 0) {
+      const d = e.stormDotDps * dt;
+      e.stormDotT -= dt;
+      damage(g, e, d, null, 'storm');
+      e.dotStormAcc = (e.dotStormAcc || 0) + d;
+      if (e.dotStormAcc >= 2.5) {
+        emit(g, { type: 'dot', kind: 'storm', x: e.x, y: e.y, amount: Math.round(e.dotStormAcc) });
+        e.dotStormAcc = 0;
+      }
+      if (e.dead) continue;
+      if (e.stormDotT <= 0) { e.stormDotT = 0; e.stormDotDps = 0; }
+    }
+    if (e.stormSlowT > 0) {
+      e.stormSlowT -= dt;
+      if (e.stormSlowT <= 0) { e.stormSlowT = 0; e.stormSlow = 0; }
+    }
     if (e.wet > 0) {
       e.wet -= dt;
       if (e.wet < 0) e.wet = 0;
@@ -3868,6 +4140,9 @@ function runResult(g) {
     reactions: { ...g.stats.reactions },
     reactionTotal: g.stats.reactionTotal,
     skillsCast: g.stats.skillsCast,
+    stormsCast: g.stats.stormsCast || 0,
+    maxCombo: g.stats.maxCombo || 0,
+    comboGold: g.stats.comboGold || 0,
     talents: (g.cfg.talents || []).slice(),
     upgrades: g.upgrades.slice(),
     towers: g.towers.map((t) => ({ type: t.type, level: t.level, branch: t.branch, kills: t.kills, dmg: Math.round(t.dmgDealt) })),
@@ -3887,8 +4162,8 @@ function damageComposition(res) {
   // 兼容只拿到 towers 的调用：优先使用聚合后的 dmgByTower（避免重复累加）
   const rows = Object.keys(map).map((k) => {
     const dmg = Math.round(map[k] || 0);
-    const name = TOWERS[k] ? TOWERS[k].name : k === 'meteor' ? '天降火雨' : k === 'other' ? '其他来源' : k;
-    const color = TOWERS[k] ? ELEMENTS[TOWERS[k].element].color : k === 'meteor' ? '#e2402f' : '#7b828c';
+    const name = TOWERS[k] ? TOWERS[k].name : k === 'meteor' ? '天降火雨' : k === 'storm' ? '元素风暴' : k === 'other' ? '其他来源' : k;
+    const color = TOWERS[k] ? ELEMENTS[TOWERS[k].element].color : k === 'meteor' ? '#e2402f' : k === 'storm' ? '#8657c9' : '#7b828c';
     return { key: k, name, dmg, color };
   }).filter((r) => r.dmg > 0);
   const total = rows.reduce((s, r) => s + r.dmg, 0);
@@ -3914,7 +4189,7 @@ function waveTopSource(res) {
   if (!keys.length) return null;
   keys.sort((a, b) => wd[b] - wd[a]);
   const key = keys[0];
-  const name = TOWERS[key] ? TOWERS[key].name : key === 'meteor' ? '天降火雨' : key === 'other' ? '其他来源' : key;
+  const name = TOWERS[key] ? TOWERS[key].name : key === 'meteor' ? '天降火雨' : key === 'storm' ? '元素风暴' : key === 'other' ? '其他来源' : key;
   return { key, name, dmg: Math.round(wd[key]), pct: wd.total > 0 ? Math.round((wd[key] / wd.total) * 100) : 0, wave: w, overall: false };
 }
 
@@ -3938,6 +4213,12 @@ function exportRun(g) {
       offer: g.offer.slice(),
       offerWave: g.offerWave,
       overdrive: g.overdrive,
+      resonance: g.resonance,
+      resGainCd: g.resGainCd || 0,
+      stormAmp: g.stormAmp,
+      stormAmpBonus: g.stormAmpBonus || 0,
+      combo: { ...(g.combo || { count: 0, timer: 0, max: 0 }) },
+      waveLeaks: g.waveLeaks || 0,
       skills: Object.fromEntries(SKILL_IDS.map((id) => [id, g.skills[id].cd])),
       upgrades: g.upgrades.slice(),
       mods: { ...g.mods },
@@ -3975,6 +4256,15 @@ function importRun(data) {
   g.offer = (st.offer || []).slice();
   g.offerWave = st.offerWave || 0;
   g.overdrive = st.overdrive || 0;
+  // 1.2.0 旧续关快照兼容：缺少共鸣/风暴/连击字段时补默认值
+  g.resonance = Math.max(0, Math.min(RESONANCE_MAX, Number(st.resonance) || 0));
+  g.resGainCd = Math.max(0, Number(st.resGainCd) || 0);
+  g.stormAmp = Math.max(0, Number(st.stormAmp) || 0);
+  g.stormAmpBonus = Math.max(0, Number(st.stormAmpBonus) || 0);
+  g.combo = st.combo && typeof st.combo === 'object'
+    ? { count: Math.max(0, Number(st.combo.count) || 0), timer: Math.max(0, Number(st.combo.timer) || 0), max: Math.max(0, Number(st.combo.max) || 0) }
+    : { count: 0, timer: 0, max: 0 };
+  g.waveLeaks = Math.max(0, Number(st.waveLeaks) || 0);
   g.upgrades = (st.upgrades || []).slice();
   g.mods = { ...defaultMods(), ...(st.mods || {}) };
   g.stats = { ...g.stats, ...(st.stats || {}), reactions: { ...((st.stats && st.stats.reactions) || {}) } };
@@ -4017,6 +4307,7 @@ function newProfile() {
       clears: 0, plays: 0, kills: 0, leaks: 0, reactions: 0, reactionKinds: {}, towerKills: {}, towerUses: {},
       dailyClears: 0, dailyStreak: 0, dailyBest: 0, dailyPlayStreak: 0, endlessBest: 0, endlessBestMap: 0,
       skillsCast: 0, timePlayed: 0, bossKills: 0, goldEarned: 0,
+      stormsCast: 0, maxCombo: 0, comboGold: 0,
     },
     daily: { lastRewardKey: '', lastClearKey: '', streak: 0, count: 0, history: {} },
     noTalent: {},
@@ -4188,6 +4479,9 @@ function grantProgress(profile, res) {
   s.leaks += res.leaks || 0;
   s.reactions += res.reactionTotal || 0;
   s.skillsCast += res.skillsCast || 0;
+  s.stormsCast = (s.stormsCast || 0) + (res.stormsCast || 0);
+  s.maxCombo = Math.max(s.maxCombo || 0, res.maxCombo || 0);
+  s.comboGold = (s.comboGold || 0) + (res.comboGold || 0);
   s.timePlayed += res.time || 0;
   s.goldEarned += res.goldEarned || 0;
   s.bossKills += res.bossKills || 0;
@@ -4365,6 +4659,13 @@ const ETD_AUDIO_GAPS = {
   skill_meteor: 0.3,
   skill_frostlock: 0.3,
   skill_overdrive: 0.3,
+  storm_burst: 0.5,
+  storm_frost: 0.5,
+  storm_amp: 0.5,
+  stormReady: 0.25,
+  combo: 0.09,
+  comboBig: 0.16,
+  coinShower: 0.3,
   leak: 0.12,
   ui: 0.045,
   research: 0.15,
@@ -4643,6 +4944,44 @@ function etdAudioSynth(name) {
       etdAudioArp([329.63, 415.3, 493.88, 659.25], 'triangle', 0.07, 0.2);
       etdAudioTone({ type: 'sine', freq: 987.77, dur: 0.6, vol: 0.04, delay: 0.34, attack: 0.02 });
       etdAudioNoise({ freq: 1200, toFreq: 3000, dur: 0.4, vol: 0.035, type: 'bandpass', delay: 0.05 });
+      break;
+
+    // ----- 1.2.0 元素风暴 / 连击 / 清波金币 -----
+    case 'stormReady':
+      etdAudioArp([[659.25, 0, 0.14, 0.06], [880, 0.07, 0.16, 0.06], [1174.66, 0.14, 0.22, 0.065], [1567.98, 0.22, 0.36, 0.055]], 'sine');
+      etdAudioTone({ type: 'triangle', freq: 329.63, dur: 0.45, vol: 0.05, attack: 0.02, lp: 1200 });
+      break;
+    case 'storm_burst':
+      etdAudioNoise({ freq: 1200, toFreq: 70, dur: 0.85, vol: 0.19, type: 'lowpass', q: 0.7 });
+      etdAudioTone({ type: 'sine', freq: 150, to: 38, dur: 0.8, vol: 0.24, attack: 0.01 });
+      etdAudioTone({ type: 'sawtooth', freq: 220, to: 55, dur: 0.45, vol: 0.09, lp: 600 });
+      etdAudioArp([[392, 0.04, 0.16, 0.085], [523.25, 0.12, 0.18, 0.08], [783.99, 0.2, 0.24, 0.075], [1046.5, 0.28, 0.42, 0.07]], 'triangle');
+      etdAudioNoise({ freq: 3200, dur: 0.25, vol: 0.05, type: 'highpass', delay: 0.05 });
+      break;
+    case 'storm_frost':
+      etdAudioTone({ type: 'sine', freq: 1568, to: 4186, dur: 0.55, vol: 0.055, attack: 0.02 });
+      etdAudioTone({ type: 'sine', freq: 1046.5, to: 2093, dur: 0.7, vol: 0.05, delay: 0.06, attack: 0.03 });
+      etdAudioArp([[1174.66, 0.02, 0.16, 0.05], [1760, 0.1, 0.2, 0.045], [2349.32, 0.18, 0.26, 0.04], [2637.02, 0.26, 0.34, 0.035]], 'sine');
+      etdAudioNoise({ freq: 4200, toFreq: 7000, dur: 0.65, vol: 0.055, type: 'highpass', delay: 0.02 });
+      etdAudioTone({ type: 'sine', freq: 120, to: 45, dur: 0.55, vol: 0.16, attack: 0.02 });
+      break;
+    case 'storm_amp':
+      etdAudioTone({ type: 'triangle', freq: 130.81, to: 523.25, dur: 0.65, vol: 0.12, attack: 0.03, lp: 2000 });
+      etdAudioArp([[329.63, 0.02, 0.18, 0.075], [415.3, 0.09, 0.18, 0.07], [493.88, 0.16, 0.18, 0.07], [659.25, 0.23, 0.22, 0.07], [830.61, 0.3, 0.4, 0.06]], 'triangle');
+      etdAudioTone({ type: 'sine', freq: 1318.5, dur: 0.7, vol: 0.04, delay: 0.32, attack: 0.04 });
+      etdAudioNoise({ freq: 1400, toFreq: 4200, dur: 0.45, vol: 0.04, type: 'bandpass', delay: 0.04 });
+      break;
+    case 'combo':
+      etdAudioTone({ type: 'triangle', freq: 587.33, to: 880, dur: 0.1, vol: 0.08, lp: 2200 });
+      etdAudioTone({ type: 'sine', freq: 1174.66, dur: 0.14, vol: 0.05, delay: 0.06 });
+      break;
+    case 'comboBig':
+      etdAudioArp([[587.33, 0, 0.11, 0.08], [739.99, 0.06, 0.11, 0.075], [880, 0.12, 0.12, 0.075], [1174.66, 0.18, 0.26, 0.065]], 'triangle');
+      etdAudioNoise({ freq: 3600, dur: 0.18, vol: 0.035, type: 'highpass', delay: 0.02 });
+      break;
+    case 'coinShower':
+      etdAudioArp([[1046.5, 0, 0.1, 0.055], [1318.5, 0.05, 0.1, 0.05], [1567.98, 0.1, 0.12, 0.05], [2093, 0.16, 0.22, 0.04]], 'sine');
+      etdAudioTone({ type: 'triangle', freq: 392, dur: 0.22, vol: 0.05, lp: 1500 });
       break;
 
     // ----- 波次 / 首领 -----
@@ -5295,8 +5634,8 @@ const ART_ICONS = {
     bounty: { sym: '✦', color: '#e8a417', shape: 5 }, zero: { sym: '❄', color: '#3aa6dc', shape: 8 },
     wetslide: { sym: '≈', color: '#1f5fc8', shape: 3 }, conductor: { sym: '⌁', color: '#e8a417', shape: 5 },
     siphon: { sym: '♥', color: '#d93a2b', shape: 6 }, amplify: { sym: '▲', color: '#8657c9', shape: 4 },
-    overclock: { sym: '≫', color: '#d97a12', shape: 3 }, warbond: { sym: '⛨', color: '#8657c9', shape: 6 },
-    coffer: { sym: '◆', color: '#2f9e7a', shape: 8 },
+    combomaster: { sym: '≡', color: '#2f9e5b', shape: 5 }, overclock: { sym: '≫', color: '#d97a12', shape: 3 }, warbond: { sym: '⛨', color: '#8657c9', shape: 6 },
+    coffer: { sym: '◆', color: '#2f9e7a', shape: 8 }, stormcoil: { sym: '∿', color: '#1f5fc8', shape: 8 },
   },
   talent: {
     t_start: { sym: '◎', color: '#c9891a', shape: 4 }, t_fury: { sym: '♨', color: '#e2402f', shape: 5 },
@@ -5308,6 +5647,7 @@ const ART_ICONS = {
     t_vault: { sym: '◇', color: '#2f9e7a', shape: 6 }, t_waveheal: { sym: '✚', color: '#2f9e5b', shape: 3 },
     t_master: { sym: '❖', color: '#8657c9', shape: 8 }, t_endless: { sym: '∞', color: '#1f5fc8', shape: 6 },
     t_echo: { sym: '⟲', color: '#c9891a', shape: 5 }, t_rich: { sym: '❂', color: '#e8a417', shape: 4 },
+    t_reso: { sym: '✸', color: '#d97a12', shape: 7 }, t_storm: { sym: '✵', color: '#1f5fc8', shape: 4 },
   },
   achievement: {},
 };
@@ -5348,6 +5688,8 @@ function drawBattle(ctx, g, view) {
   ctx.clearRect(0, 0, W, H);
   ctx.fillStyle = theme.bg;
   ctx.fillRect(0, 0, W, H);
+  ctx.save();
+  if (view.shakeX || view.shakeY) ctx.translate(view.shakeX, view.shakeY);
 
   // 章节主题背景纹样（三章地图各自不同：草叶余烬 / 霜雪冰晶 / 熔岩黑曜）
   const gx = GRID.offX;
@@ -5963,6 +6305,20 @@ function drawBattle(ctx, g, view) {
     ctx.stroke();
     ctx.restore();
   }
+  // 共鸣增幅持续边框
+  if ((g.stormAmp || 0) > 0) {
+    ctx.save();
+    ctx.strokeStyle = '#e8a417';
+    ctx.globalAlpha = 0.4 + 0.3 * Math.sin(view.now * 11);
+    ctx.lineWidth = 3.4;
+    ctx.setLineDash([10, 6]);
+    ctx.lineDashOffset = -view.now * 26;
+    artRoundRect(ctx, 4, 4, W - 8, H - 8, 10);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+  ctx.restore();
   // 暂停遮罩
   if (view.paused) {
     ctx.fillStyle = P.paper;
@@ -6175,6 +6531,105 @@ function artDrawFx(ctx, fx, P) {
       ctx.globalAlpha = a;
       artCircle(ctx, fx.x + Math.cos(ang) * d, fx.y + Math.sin(ang) * d, 2.4 * (1 - k * 0.6));
       ctx.fill();
+    }
+  } else if (fx.kind === 'storm') {
+    // 元素风暴：大型几何爆发（随模式不同：爆发=爆裂星芒 / 霜缓=六角冰晶 / 增幅=菱形共振）
+    const cx = fx.x || 195;
+    const cy = fx.y || 243;
+    const col = fx.color || '#e2402f';
+    const mode = fx.mode || 'burst';
+    const R = 260;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    if (mode === 'frost') {
+      ctx.globalAlpha = a * 0.9;
+      ctx.strokeStyle = col;
+      for (let i = 0; i < 3; i++) {
+        ctx.lineWidth = 3.2 - i * 0.6;
+        artRegPoly(ctx, cx, cy, (40 + i * 42) * (0.35 + 0.9 * k), 6, k * 0.5 + i * 0.26);
+        ctx.stroke();
+      }
+      ctx.lineWidth = 2.4;
+      for (let i = 0; i < 6; i++) {
+        const ang = (i / 6) * ART_TAU + k * 0.4;
+        const d1 = 28 + k * 80;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(ang) * d1 * 0.35, cy + Math.sin(ang) * d1 * 0.35);
+        ctx.lineTo(cx + Math.cos(ang) * d1 * 2.1, cy + Math.sin(ang) * d1 * 2.1);
+        ctx.stroke();
+        artRegPoly(ctx, cx + Math.cos(ang) * d1 * 2.1, cy + Math.sin(ang) * d1 * 2.1, 8 * a + 2, 6, ang);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = a * 0.14;
+      ctx.fillStyle = col;
+      artCircle(ctx, cx, cy, R * 0.5 * k);
+      ctx.fill();
+    } else if (mode === 'amp') {
+      ctx.globalAlpha = a * 0.9;
+      ctx.strokeStyle = col;
+      for (let i = 0; i < 4; i++) {
+        ctx.lineWidth = 3 - i * 0.4;
+        const rr = (28 + i * 38) * (0.4 + 0.9 * k);
+        artRegPoly(ctx, cx, cy, rr, 4, k * (i % 2 ? -1 : 1) * 1.2 + i * 0.3);
+        ctx.stroke();
+      }
+      ctx.fillStyle = col;
+      for (let i = 0; i < 8; i++) {
+        const ang = (i / 8) * ART_TAU - Math.PI / 2;
+        const d = 30 + k * 110;
+        artRegPoly(ctx, cx + Math.cos(ang) * d, cy + Math.sin(ang) * d, 5 * a + 1.5, 4, ang);
+        ctx.globalAlpha = a * 0.8;
+        ctx.fill();
+      }
+      ctx.globalAlpha = a * 0.16;
+      artCircle(ctx, cx, cy, 90 * (0.4 + k * 0.8));
+      ctx.fill();
+    } else {
+      // burst：爆裂星芒 + 六角冲击波 + 放射线
+      ctx.strokeStyle = col;
+      ctx.fillStyle = col;
+      for (let i = 0; i < 3; i++) {
+        ctx.globalAlpha = a * (0.9 - i * 0.2);
+        ctx.lineWidth = 3.4 - i * 0.7;
+        artRegPoly(ctx, cx, cy, (36 + i * 46) * (0.35 + 0.95 * k), i === 1 ? 8 : 6, k * 1.4 + i * 0.4);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = a * 0.9;
+      ctx.lineWidth = 2.6;
+      for (let i = 0; i < 12; i++) {
+        const ang = (i / 12) * ART_TAU + k * 0.6;
+        const r0 = 26 + k * 64;
+        const r1 = r0 + (i % 2 ? 46 : 82) * (1 - k * 0.3);
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(ang) * r0, cy + Math.sin(ang) * r0);
+        ctx.lineTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = a * 0.2;
+      artRegPoly(ctx, cx, cy, 120 * k, 8, k * 2, 0.55);
+      ctx.fill();
+    }
+    ctx.globalAlpha = a * 0.12;
+    ctx.fillStyle = col;
+    ctx.fillRect(0, 0, VIEW.w, VIEW.h);
+  } else if (fx.kind === 'coinspray') {
+    // 清波金币喷涌：从核心/中心向上抛洒再落下
+    const seed = fx.seed || 1;
+    for (let i = 0; i < 14; i++) {
+      const spread = (((seed * 7 + i * 13) % 100) / 100 - 0.5) * 2.3;
+      const sp = 42 + ((seed * 3 + i * 17) % 36);
+      const ang = -Math.PI / 2 + spread;
+      const d = sp * k * 2.2;
+      const px = fx.x + Math.cos(ang) * d;
+      const py = fx.y + Math.sin(ang) * d + 66 * k * k;
+      ctx.globalAlpha = Math.min(1, a * 1.5);
+      ctx.fillStyle = i % 3 === 0 ? '#e8a417' : '#c9891a';
+      artCircle(ctx, px, py, 2.6 + (i % 3) * 0.7);
+      ctx.fill();
+      ctx.strokeStyle = '#fff7dc';
+      ctx.lineWidth = 0.9;
+      artCircle(ctx, px, py, 1.1);
+      ctx.stroke();
     }
   } else if (fx.kind === 'flash') {
     ctx.globalAlpha = 0.22 * a;
@@ -6733,7 +7188,7 @@ const REACTION_TEXT = {
   vapor: ['蒸发 ×1.4', '#e2601f'], melt: ['融化 ×1.8', '#e2402f'], freeze: ['冻结 1.5s', '#3aa6dc'], spreadburn: ['扩散 2.5格', '#2f9e5b'],
   frostburst: ['霜爆 ×2.2', '#3aa6dc'], spreadwet: ['潮湿扩散 2格', '#1f5fc8'], conduct: ['感电 ×1.5', '#e8a417'],
 };
-const SOURCE_NAMES = { flame: '火焰塔', aqua: '水炮塔', frost: '冰晶塔', gale: '风铃塔', volt: '雷电塔', venom: '毒沼塔', meteor: '天降火雨', other: '其他' };
+const SOURCE_NAMES = { flame: '火焰塔', aqua: '水炮塔', frost: '冰晶塔', gale: '风铃塔', volt: '雷电塔', venom: '毒沼塔', meteor: '天降火雨', storm: '元素风暴', other: '其他' };
 const SKIN_VARS = {
   paper: { paper: '#f2efe6', paper2: '#fbf9f3', paper3: '#e9e4d6', ink: '#20242a', ink2: '#4d545e', ink3: '#7b828c', body: '#d8d2c2' },
   dusk: { paper: '#ece4dc', paper2: '#f8f3ee', paper3: '#e0d4ca', ink: '#2a2030', ink2: '#57495f', ink3: '#857a8c', body: '#cfc3ba' },
@@ -6765,10 +7220,12 @@ const GUIDE_PAGES = [
       <li>战斗中点右上角「?」随时查看小抄；首领三阶段：护盾期减伤、狂暴期加速、破防期停止轮换免疫并受到额外伤害。</li></ul>`,
   },
   {
-    title: '第三步：技能 · 强化 · 成长',
-    html: `<ul><li>底部三个<b>主动技能</b>带冷却：天降火雨（清群）、冰封时停（救场）、元素涌动（全塔加速）。</li>
+    title: '第三步：元素风暴 · 连击 · 成长',
+    html: `<p><b>元素反应 → 共鸣槽 → 元素风暴：</b>每次触发元素反应都会积攒底部「共鸣」槽；满 100% 后可手动点击「元素风暴」释放，三种模式随时切换：<b>爆发</b>（全场伤害）/ <b>霜缓</b>（全场减速+持续伤害）/ <b>增幅</b>（短时反应伤害大增）。</p>
+      <p><b>连击与清波：</b>快速连续击杀累积连击（每 5 连击额外金币）、一次技能清掉多只触发技能连击、无漏怪清波触发额外奖励与金币喷涌。</p>
+      <ul><li>底部三个<b>主动技能</b>带冷却：天降火雨（清群）、冰封时停（救场）、元素涌动（全塔加速）。</li>
       <li>每清完 <b>2 波</b>获得一次三选一强化（塔类 / 符文），只在当局生效；无尽后期还会出现可叠加强化。</li>
-      <li>通关拿<b>星币</b>与<b>星星</b>（不漏怪 = 三星）：星币用于「研究」里的 18 项永久天赋（4 阶），以及六塔专精的长期累积加成。</li>
+      <li>通关拿<b>星币</b>与<b>星星</b>（不漏怪 = 三星）：星币用于「研究」里的 20 项永久天赋（4 阶），以及六塔专精的长期累积加成；研究「共鸣学派 / 风暴领主」与专精还能强化元素风暴。</li>
       <li>成就还会解锁 3 套新皮肤；每日挑战 7 种当日修正并记录最近 7 天与连续参与天数；无尽塔比拼波数；进度自动保存在本机，整备阶段离开也能续关。</li></ul>`,
   },
 ];
@@ -6780,6 +7237,7 @@ const APP = {
   savedRun: null, pendingLevelId: null, endlessMap: 0, acc: 0, lastT: 0, now: 0, homeArtT: 0, saveT: 0,
   cache: {}, profile: null, palette: null, stageCtx: null, toastTimer: 0, waveToastUntil: 0, lastEndlessMap: 0,
   selectedEnemyId: null, detailOpen: false, waveOpen: false, hoverEnemyId: null,
+  stormMode: 'burst', shakeT: 0, shakeDur: 0, shakeAmp: 0, bossBannerUntil: 0,
 };
 
 const $id = (id) => document.getElementById(id);
@@ -6825,6 +7283,23 @@ function appToast(msg) {
   t.classList.add('show');
   clearTimeout(APP.toastTimer);
   APP.toastTimer = setTimeout(() => t.classList.remove('show'), 1700);
+}
+
+function appShake(amp, dur) {
+  APP.shakeAmp = Math.max(APP.shakeAmp || 0, amp);
+  APP.shakeDur = Math.max(APP.shakeDur || 0, dur);
+  APP.shakeT = Math.max(APP.shakeT || 0, dur);
+}
+
+function appBossBanner(title, sub, ms = 2100) {
+  const el = $id('boss-banner');
+  if (!el) return;
+  $id('boss-banner-title').textContent = title;
+  $id('boss-banner-sub').textContent = sub || '';
+  el.hidden = true;
+  void el.offsetWidth;
+  el.hidden = false;
+  APP.bossBannerUntil = APP.now + ms / 1000;
 }
 
 function appFit() {
@@ -7132,6 +7607,9 @@ function appStartBattle(spec, fromSave) {
   APP.cheatOpen = false;
   APP.hoverPad = null;
   APP.fx = [];
+  APP.stormMode = 'burst';
+  APP.shakeT = 0; APP.shakeDur = 0; APP.shakeAmp = 0;
+  APP.bossBannerUntil = 0;
   APP.rewardShown = false;
   APP.resultShown = false;
   APP.lastResult = null;
@@ -7140,6 +7618,7 @@ function appStartBattle(spec, fromSave) {
   APP.cache = {};
   APP.waveToastUntil = 0;
   $id('wave-toast').hidden = true;
+  if ($id('boss-banner')) $id('boss-banner').hidden = true;
   appShowScreen('battle');
   appSetupBattleUI();
   if (g.screen === 'reward') {
@@ -7177,7 +7656,8 @@ function appOpenBuffs() {
   if (!buffs.length) html += '<p class="fine">当前没有额外增益。</p>';
   else html += '<div class="buff-grid">' + buffs.map((b) => `<div class="buff-chip"><span>${b.label}</span><b>${b.value}</b></div>`).join('') + '</div>';
   const skillTxt = SKILL_IDS.map((id) => `${SKILLS[id].name} ${g.skills[id].cd > 0 ? Math.ceil(g.skills[id].cd) + 's' : '就绪'}`).join(' · ');
-  html += `<p class="fine" style="margin-top:8px">主动技能：${skillTxt}</p></div>`;
+  const stormTxt = STORM_MODES[APP.stormMode].name;
+  html += `<p class="fine" style="margin-top:8px">主动技能：${skillTxt}</p><p class="fine">共鸣槽 ${Math.floor(g.resonance || 0)}% · 风暴模式：${stormTxt} · 最高连击 ${Math.max((g.combo && g.combo.max) || 0, (g.stats && g.stats.maxCombo) || 0)}</p></div>`;
   $id('buffs-body').innerHTML = html;
   for (const cv of $id('buffs-body').querySelectorAll('canvas[data-buff-up]')) drawUpgradeBadge(cv, cv.dataset.buffUp, skin);
   $id('ov-buffs').hidden = false;
@@ -7621,7 +8101,7 @@ function appRenderResult(res, grant) {
     const rxRows = comp.reactions.length
       ? comp.reactions.map((r) => `<span class="bd-rx" data-rx="${r.id}" style="--c:${r.color}">${r.name} ×${r.count}</span>`).join('')
       : '<span class="fine">本局尚未触发元素反应</span>';
-    bdEl.innerHTML = `<div class="bd-head"><b>本局伤害构成</b><span>总伤害 ${comp.total} · 反应 ${comp.reactionTotal} 次${topSrc ? ` · 最近波主来源 ${topSrc.name}` : ''}</span></div>
+    bdEl.innerHTML = `<div class="bd-head"><b>本局伤害构成</b><span>总伤害 ${comp.total} · 反应 ${comp.reactionTotal} 次${res.stormsCast ? ` · 风暴 ${res.stormsCast} 次` : ''}${res.maxCombo ? ` · 最高连击 ${res.maxCombo}` : ''}${topSrc ? ` · 最近波主来源 ${topSrc.name}` : ''}</span></div>
       <div class="bd-rows">${towerRows}</div>
       <div class="bd-rxs"><b>元素反应触发次数</b>${rxRows}</div>`;
   }
@@ -7739,8 +8219,55 @@ function appConsumeEvents() {
         const num = ev.dmg ? ` -${Math.round(ev.dmg)}` : ev.dur ? ` ${ev.dur}s` : '';
         const isCrit = ev.kind === 'melt' || ev.kind === 'vapor' || ev.kind === 'conduct' || ev.kind === 'frostburst';
         appFxText(ev.x, ev.y - 12, `${info[0]}${num}`, info[1], isCrit ? 14.5 : 12, isCrit ? 0.95 : 0.8, isCrit ? 'crit' : 'rx');
-        if (isCrit) appFxPush({ kind: 'spark', x: ev.x, y: ev.y, r: 18, n: 6, color: info[1], dur: 0.3, t: 0, seed: 3 });
+        appFxPush({ kind: 'ring', x: ev.x, y: ev.y, r: isCrit ? 30 : 22, color: info[1], dur: 0.3, t: 0 });
+        if (isCrit) appFxPush({ kind: 'spark', x: ev.x, y: ev.y, r: 20, n: 8, color: info[1], dur: 0.34, t: 0, seed: 3 });
+        appShake(isCrit ? 3.2 : 1.4, isCrit ? 0.2 : 0.12);
         etdAudioPlay('rx_' + ev.kind);
+        break;
+      }
+      case 'resonance':
+        // 共鸣槽增长：轻量提示由 HUD 能量条呈现
+        break;
+      case 'stormReady': {
+        const wt = $id('wave-toast');
+        wt.textContent = '⚡ 共鸣槽已满！点击「元素风暴」释放';
+        wt.hidden = false;
+        APP.waveToastUntil = APP.now + 1700;
+        appFxPush({ kind: 'flash', color: '#e8a417', dur: 0.28, t: 0 });
+        appFxPush({ kind: 'ring', x: 195, y: 243, r: 120, color: '#e8a417', dur: 0.45, t: 0 });
+        appShake(2.2, 0.2);
+        etdAudioPlay('stormReady');
+        break;
+      }
+      case 'combo': {
+        const isKill = ev.kind === 'kill';
+        const isSkill = ev.kind === 'skill' || ev.kind === 'storm';
+        const label = isKill ? `连击 ×${ev.count}` : isSkill ? `${ev.kind === 'storm' ? '风暴清场' : '技能清场'} ×${ev.count}` : '无漏怪清波';
+        const goldTxt = ev.gold ? ` +${ev.gold} 金` : '';
+        const big = isKill && ev.count >= 10;
+        appFxText(ev.x || 195, (ev.y || 150) - (isKill ? 18 : 6), `${label}${goldTxt}`, big ? '#e2402f' : '#c9891a', big ? 16 : 13, big ? 1.0 : 0.85, 'crit');
+        appFxPush({ kind: 'spark', x: ev.x || 195, y: ev.y || 150, r: big ? 30 : 18, n: big ? 12 : 7, color: '#e8a417', dur: 0.36, t: 0, seed: ev.count || 1 });
+        if (isKill) appFxFloat((ev.x || 195) + 12, (ev.y || 150) - 4, `+${ev.gold}`, '#c9891a', 10.5, 0.6);
+        appShake(big ? 4.5 : 2, big ? 0.3 : 0.16);
+        etdAudioPlay(big ? 'comboBig' : 'combo');
+        break;
+      }
+      case 'storm': {
+        const mode = STORM_MODES[ev.mode] || STORM_MODES.burst;
+        const col = mode.color;
+        appFxPush({ kind: 'flash', color: col, dur: 0.5, t: 0 });
+        appFxPush({ kind: 'storm', mode: ev.mode, x: 195, y: 243, color: col, dur: 0.95, t: 0 });
+        appFxPush({ kind: 'ring', x: 195, y: 243, r: 150, color: col, dur: 0.6, t: 0 });
+        appFxPush({ kind: 'ring', x: 195, y: 243, r: 210, color: '#fff7dc', dur: 0.72, t: 0 });
+        appFxPush({ kind: 'spark', x: 195, y: 243, r: 120, n: 16, color: col, dur: 0.65, t: 0, seed: 5 });
+        appFxPush({ kind: 'spark', x: 195, y: 243, r: 76, n: 12, color: '#e8a417', dur: 0.5, t: 0, seed: 9 });
+        // 风暴标题/副标题直接入队，避免高频命中飘字达到上限时被挤掉
+        appFxPush({ kind: 'text', x: 195, y: 86, text: `元素风暴 · ${mode.name}！`, color: col, size: 18, dur: 1.15, t: 0, variant: 'crit' });
+        const sub = ev.mode === 'burst' ? `全场 ${ev.hits} 个目标 · 每个 ${ev.dmg} 伤害` : ev.mode === 'frost' ? `全场 ${ev.hits} 个敌人减速并持续受伤` : `元素反应伤害 +${Math.round((ev.dmg || 0) * 100)}%`;
+        appFxPush({ kind: 'text', x: 195, y: 106, text: sub, color: col, size: 10, dur: 1.1, t: 0, variant: 'rx' });
+        appShake(8.5, 0.5);
+        etdAudioPlay('storm_' + ev.mode);
+        appSyncBattleDom(true);
         break;
       }
       case 'hit': {
@@ -7750,8 +8277,9 @@ function appConsumeEvents() {
         break;
       }
       case 'dot': {
-        const col = ev.kind === 'burn' ? '#e2601f' : '#8657c9';
-        appFxFloat(ev.x + (ev.kind === 'burn' ? -4 : 4), ev.y - 5, `${ev.kind === 'burn' ? '灼' : '毒'}-${ev.amount}`, col, 8.8, 0.55, 'dot');
+        const col = ev.kind === 'burn' ? '#e2601f' : ev.kind === 'storm' ? '#e8a417' : '#8657c9';
+        const ch = ev.kind === 'burn' ? '灼' : ev.kind === 'storm' ? '风' : '毒';
+        appFxFloat(ev.x + (ev.kind === 'burn' ? -4 : 4), ev.y - 5, `${ch}-${ev.amount}`, col, 8.8, 0.55, 'dot');
         break;
       }
       case 'kill': {
@@ -7762,7 +8290,13 @@ function appConsumeEvents() {
         break;
       }
       case 'spawn':
-        if (ev.boss) etdAudioPlay('boss');
+        if (ev.boss) {
+          appBossBanner('⚠ 首领登场', `${ENEMIES[ev.type] ? ENEMIES[ev.type].name : '首领'} · 护盾 → 狂暴 → 破防（65% / 35%）`);
+          appFxPush({ kind: 'flash', color: '#e2402f', dur: 0.4, t: 0 });
+          appFxPush({ kind: 'ring', x: ev.x, y: ev.y, r: 70, color: '#e2402f', dur: 0.55, t: 0 });
+          appShake(5, 0.35);
+          etdAudioPlay('boss');
+        }
         break;
       case 'bossWarn': {
         const wt = $id('wave-toast');
@@ -7778,6 +8312,9 @@ function appConsumeEvents() {
         const col = ev.phase === 2 ? '#e2402f' : ev.phase === 3 ? '#ff8a3d' : '#3aa6dc';
         appFxPush({ kind: 'flash', color: col, dur: 0.45, t: 0 });
         appFxPush({ kind: 'ring', x: ev.x, y: ev.y, r: 34, color: col, dur: 0.5, t: 0 });
+        appFxPush({ kind: 'ring', x: ev.x, y: ev.y, r: 56, color: col, dur: 0.62, t: 0 });
+        appFxPush({ kind: 'spark', x: ev.x, y: ev.y, r: 34, n: 10, color: col, dur: 0.48, t: 0, seed: ev.phase * 3 });
+        appShake(5.5, 0.35);
         appFxText(195, 72, `${txt}`, col, 16, 1.25, 'crit');
         appFxText(195, 92, p.desc, col, 9.5, 1.25, 'rx');
         const wt = $id('wave-toast');
@@ -7833,6 +8370,9 @@ function appConsumeEvents() {
         const sk = SKILLS[ev.id];
         if (!sk) break;
         appFxPush({ kind: 'flash', color: sk.color, dur: 0.4, t: 0 });
+        appFxPush({ kind: 'ring', x: 195, y: 243, r: 120, color: sk.color, dur: 0.5, t: 0 });
+        appFxPush({ kind: 'spark', x: 195, y: 243, r: 80, n: 10, color: sk.color, dur: 0.5, t: 0, seed: 2 });
+        appShake(4.5, 0.28);
         appFxText(195, 86, `${sk.name}！`, sk.color, 18, 1.0);
         etdAudioPlay('skill_' + ev.id);
         if (ev.id === 'meteor') {
@@ -7848,20 +8388,27 @@ function appConsumeEvents() {
       case 'place': {
         const col = ELEMENTS[TOWERS[ev.ttype].element].color;
         appFxPush({ kind: 'ring', x: ev.x, y: ev.y, r: 24, color: col, dur: 0.32, t: 0 });
+        appFxPush({ kind: 'spark', x: ev.x, y: ev.y, r: 16, n: 5, color: col, dur: 0.26, t: 0, seed: 2 });
         etdAudioPlay('place');
         break;
       }
       case 'upgradeTower': {
         const col = ELEMENTS[TOWERS[ev.ttype].element].color;
         appFxPush({ kind: 'ring', x: ev.x, y: ev.y, r: 28, color: col, dur: 0.36, t: 0 });
+        appFxPush({ kind: 'ring', x: ev.x, y: ev.y, r: 44, color: col, dur: 0.46, t: 0 });
+        appFxPush({ kind: 'spark', x: ev.x, y: ev.y, r: 26, n: 8, color: col, dur: 0.38, t: 0, seed: 4 });
         appFxText(ev.x, ev.y - 16, '升级 Lv.2', col, 11.5, 0.8);
+        appShake(2.4, 0.18);
         etdAudioPlay('upgrade');
         break;
       }
       case 'branch': {
         const col = ELEMENTS[TOWERS[ev.ttype].element].color;
         appFxPush({ kind: 'ring', x: ev.x, y: ev.y, r: 32, color: col, dur: 0.42, t: 0 });
+        appFxPush({ kind: 'ring', x: ev.x, y: ev.y, r: 50, color: col, dur: 0.52, t: 0 });
+        appFxPush({ kind: 'spark', x: ev.x, y: ev.y, r: 30, n: 10, color: col, dur: 0.44, t: 0, seed: 6 });
         appFxText(ev.x, ev.y - 16, `${TOWERS[ev.ttype].branches[ev.branch].name}！`, col, 12.5, 0.9);
+        appShake(3, 0.2);
         etdAudioPlay('branch');
         break;
       }
@@ -7878,8 +8425,15 @@ function appConsumeEvents() {
         etdAudioPlay('heal');
         break;
       case 'waveClear':
-        if (g.screen === 'playing' || g.screen === 'reward') appFxText(195, 66, `波次奖励 +${ev.reward} 金`, P.gold, 12.5, 0.9);
+        if (g.screen === 'playing' || g.screen === 'reward') {
+          appFxText(195, 66, `波次奖励 +${ev.reward} 金${ev.comboGold ? ` · 无漏怪 +${ev.comboGold}` : ''}`, P.gold, 12.5, 0.95);
+          appFxPush({ kind: 'coinspray', x: g.mapDef.end.x, y: g.mapDef.end.y - 8, seed: ev.wave || 1, dur: 0.8, t: 0 });
+          appFxPush({ kind: 'coinspray', x: 195, y: 250, seed: (ev.wave || 1) + 3, dur: 0.7, t: 0 });
+          appFxPush({ kind: 'ring', x: g.mapDef.end.x, y: g.mapDef.end.y, r: 40, color: P.gold, dur: 0.45, t: 0 });
+          appShake(2.2, 0.18);
+        }
         etdAudioPlay('waveClear');
+        etdAudioPlay('coinShower');
         break;
       case 'waveStart': {
         const wt = $id('wave-toast');
@@ -7960,6 +8514,41 @@ function appSyncBattleDom(force) {
     const el = $id('chip-od');
     el.hidden = !odTxt;
     el.textContent = odTxt;
+  }
+  // 1.2.0：共鸣槽能量条 / 元素风暴按钮 / 连击与增幅 chip
+  const res = Math.max(0, Math.min(RESONANCE_MAX, g.resonance || 0));
+  const resPct = Math.round((res / RESONANCE_MAX) * 100);
+  const stormFull = res >= RESONANCE_MAX;
+  const stormKey = `${resPct}|${stormFull ? 1 : 0}|${APP.stormMode}|${g.screen === 'playing' ? 1 : 0}`;
+  if (force || C.stormKey !== stormKey) {
+    C.stormKey = stormKey;
+    const bar = $id('storm-bar');
+    if (bar) {
+      bar.classList.toggle('full', stormFull);
+      $id('storm-fill').style.width = `${resPct}%`;
+      $id('storm-pct').textContent = `${resPct}%`;
+      const btn = $id('btn-storm');
+      const usable = stormFull && g.screen === 'playing';
+      btn.disabled = !usable;
+      btn.classList.toggle('ready', usable);
+      btn.textContent = stormFull ? `释放·${STORM_MODES[APP.stormMode].short}` : '元素风暴';
+      for (const mb of bar.querySelectorAll('[data-storm-mode]')) mb.setAttribute('aria-selected', mb.dataset.stormMode === APP.stormMode ? 'true' : 'false');
+    }
+  }
+  const stormChipTxt = g.stormAmp > 0 ? `风暴增幅 ${g.stormAmp.toFixed(1)}s +${Math.round((g.stormAmpBonus || 0) * 100)}%` : '';
+  if (force || C.stormChip !== stormChipTxt) {
+    C.stormChip = stormChipTxt;
+    const el = $id('chip-storm');
+    el.hidden = !stormChipTxt;
+    el.textContent = stormChipTxt;
+  }
+  const comboN = g.combo && g.combo.timer > 0 ? g.combo.count : 0;
+  const comboTxt = comboN >= 2 ? `连击 ×${comboN}` : '';
+  if (force || C.comboChip !== comboTxt) {
+    C.comboChip = comboTxt;
+    const el = $id('chip-combo');
+    el.hidden = !comboTxt;
+    el.textContent = comboTxt;
   }
   // 当前/下一波敌人类型预告 + 首领阶段/免疫
   const pv = appWavePreview(g);
@@ -8148,6 +8737,14 @@ function appDrawScene() {
   const g = APP.g;
   if (!g || !APP.stageCtx) return;
   const hintOn = appHintsOn();
+  let shakeX = 0;
+  let shakeY = 0;
+  if (APP.shakeT > 0 && APP.shakeAmp > 0) {
+    const p = APP.shakeT / Math.max(0.01, APP.shakeDur || 0.3);
+    const k = APP.shakeAmp * p;
+    shakeX = Math.sin(APP.now * 91) * k;
+    shakeY = Math.cos(APP.now * 77) * k;
+  }
   drawBattle(APP.stageCtx, g, {
     palette: APP.palette,
     now: APP.now,
@@ -8159,6 +8756,8 @@ function appDrawScene() {
     paused: APP.paused || APP.cheatOpen || APP.buffOpen || APP.detailOpen || APP.waveOpen,
     chapter: g.cfg.chapter || 1,
     hintPads: hintOn ? levelHintPads(g.cfg.levelId, 3) : [],
+    shakeX,
+    shakeY,
   });
 }
 
@@ -8253,6 +8852,21 @@ function appCast(id) {
   appSyncBattleDom(true);
 }
 
+function appCastStorm(mode) {
+  const g = APP.g;
+  if (!g || g.screen !== 'playing') return { ok: false, reason: 'screen' };
+  if (mode && STORM_MODES[mode]) APP.stormMode = mode;
+  const res = castStorm(g, APP.stormMode);
+  if (!res.ok) {
+    if (res.reason === 'charge') appToast(`共鸣槽 ${Math.floor(g.resonance || 0)}%：连续触发元素反应积攒，满 100% 可释放`);
+    else if (res.reason === 'noenemy') appToast('当前没有敌人，把元素风暴留到有敌人时再释放');
+    return res;
+  }
+  appConsumeEvents();
+  appSyncBattleDom(true);
+  return res;
+}
+
 function appTogglePause(forcePaused) {
   const g = APP.g;
   if (!g || g.screen !== 'playing') return;
@@ -8332,6 +8946,11 @@ function appAssistSkills(g) {
   const list = g.enemies.filter((e) => !e.dead);
   if (!list.length) return;
   const boss = list.some((e) => e.boss);
+  if (g.resonance >= RESONANCE_MAX) {
+    if (boss || list.length >= 4) castStorm(g, 'burst');
+    else if (g.towers.length >= 4 && g.wave >= 2) castStorm(g, 'amp');
+    else castStorm(g, 'frost');
+  }
   if (g.skills.overdrive.cd <= 0 && g.overdrive <= 0 && g.wave >= 2 && (boss || list.length >= 6)) castSkill(g, 'overdrive');
   if (g.skills.meteor.cd <= 0 && (list.length >= 5 || (boss && g.wave >= 4))) castSkill(g, 'meteor');
   if (g.skills.frostlock.cd <= 0) {
@@ -8390,6 +9009,14 @@ function appFrame(ts) {
   if (APP.waveToastUntil && APP.now > APP.waveToastUntil) {
     APP.waveToastUntil = 0;
     $id('wave-toast').hidden = true;
+  }
+  if (APP.bossBannerUntil && APP.now > APP.bossBannerUntil) {
+    APP.bossBannerUntil = 0;
+    if ($id('boss-banner')) $id('boss-banner').hidden = true;
+  }
+  if (APP.shakeT > 0) {
+    APP.shakeT = Math.max(0, APP.shakeT - dt);
+    if (APP.shakeT === 0) APP.shakeAmp = 0;
   }
   if (APP.screen === 'battle' && APP.g) {
     const g = APP.g;
@@ -8772,6 +9399,17 @@ function appBindEvents() {
     const b = ev.target.closest('[data-skill]');
     if (b) appCast(b.dataset.skill);
   });
+  $id('storm-bar').addEventListener('click', (ev) => {
+    const mb = ev.target.closest('[data-storm-mode]');
+    if (mb) {
+      APP.stormMode = mb.dataset.stormMode;
+      etdAudioPlay('ui');
+      appSyncBattleDom(true);
+      return;
+    }
+    const sb = ev.target.closest('#btn-storm');
+    if (sb && !sb.disabled) appCastStorm();
+  });
   $id('tp-actions').addEventListener('click', (ev) => {
     const b = ev.target.closest('[data-act]');
     if (b) appTowerAction(b.dataset.act);
@@ -8959,7 +9597,8 @@ function appBindEvents() {
         appTogglePause();
         return;
       }
-      if (ev.key === 's' || ev.key === 'S') { APP.speed = SPEEDS[(SPEEDS.indexOf(APP.speed) + 1) % SPEEDS.length]; appSyncBattleDom(true); }
+      if (ev.key === 's' || ev.key === 'S') { APP.speed = SPEEDS[(SPEEDS.indexOf(APP.speed) + 1) % SPEEDS.length]; appSyncBattleDom(true); return; }
+      if ((ev.key === 'r' || ev.key === 'R') && g.screen === 'playing') { appCastStorm(); }
     } else if (APP.screen !== 'battle') {
       if (ev.key === 'Escape') {
         if (APP.detailOpen) appCloseDetail();
@@ -9071,6 +9710,23 @@ function appInstallDebugApi() {
       toggle() { return etdAudioToggle(); },
       setEnabled(on) { return etdAudioSetEnabled(!!on, { silent: true }); },
       play(name) { etdAudioUnlock(); return etdAudioPlay(name); },
+    },
+    castStorm(mode) { return appCastStorm(mode); },
+    setResonance(n) {
+      const g = APP.g;
+      if (!g) return 0;
+      g.resonance = Math.max(0, Math.min(RESONANCE_MAX, Number(n) || 0));
+      appSyncBattleDom(true);
+      return g.resonance;
+    },
+    stormState() {
+      const g = APP.g;
+      if (!g) return null;
+      return {
+        resonance: g.resonance || 0, max: RESONANCE_MAX, mode: APP.stormMode,
+        stormAmp: g.stormAmp || 0, stormAmpBonus: g.stormAmpBonus || 0,
+        stormsCast: g.stats.stormsCast || 0, combo: g.combo ? { ...g.combo } : null,
+      };
     },
   };
 }

@@ -468,6 +468,101 @@ kbd { border: 1.5px solid var(--ink); border-radius: 6px; padding: 1px 6px; font
   .detail-ico { width: 40px; height: 40px; }
   .detail-ico .ico { width: 28px; height: 28px; }
 }
+
+/* ================= v1.3.0：主动技能 / 探索目标 / 探险抉择 / 结算横幅 / 庆祝卡 / 粒子 ================= */
+.skill-bar { pointer-events: auto; display: flex; gap: 4px; align-self: stretch; }
+.skill-bar[hidden] { display: none !important; }
+.skill-btn { position: relative; flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 4px; padding: 4px 6px; border: 1.5px solid var(--ink); border-radius: 10px; background: var(--card); font: inherit; color: var(--ink); cursor: pointer; overflow: hidden; box-shadow: 1.5px 1.5px 0 rgba(32,36,42,.55); text-align: left; }
+.skill-btn.ready { border-color: var(--sc, var(--ink)); }
+.skill-btn.ready:active { transform: translate(1px,1px); box-shadow: none; }
+.skill-btn.cooling { opacity: .68; cursor: default; filter: grayscale(.35); }
+.skill-btn .sk-ico { width: 22px; height: 22px; flex: none; display: grid; place-items: center; border-radius: 7px; background: color-mix(in srgb, var(--sc, #f0b322) 18%, #fff); border: 1.2px solid var(--sc, var(--ink)); position: relative; z-index: 1; }
+.skill-btn .sk-ico .ico { width: 16px; height: 16px; }
+.skill-btn .sk-main { display: flex; flex-direction: column; min-width: 0; line-height: 1.1; position: relative; z-index: 1; }
+.skill-btn .sk-main b { font-size: 10.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 3px; }
+.skill-btn .sk-main b em { font-style: normal; font-size: 8.5px; font-weight: 800; color: var(--soft); }
+.skill-btn .sk-main small { font-size: 9px; font-weight: 800; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.skill-btn .sk-cd { position: absolute; left: 0; bottom: 0; height: 100%; background: rgba(32,36,42,.14); pointer-events: none; transition: width .12s linear; }
+.chip.bump { animation: coinBump .42s ease; }
+.chip.bump b { color: #12864a; }
+@keyframes coinBump { 0% { transform: scale(1); } 35% { transform: scale(1.14) translateY(-2px); } 100% { transform: scale(1); } }
+
+.mode-box { border: 1.3px solid rgba(32,36,42,.22); background: rgba(251,250,245,.78); border-radius: 12px; padding: 6px 7px; margin-bottom: 8px; }
+.mode-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-bottom: 5px; }
+.mode-head b { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; }
+.mode-head b .ico { width: 14px; height: 14px; }
+.mode-head small { font-size: 10px; color: var(--soft); font-weight: 700; line-height: 1.35; }
+.mode-row { display: flex; gap: 4px; flex-wrap: wrap; }
+.mode-btn { flex: 1 1 0; min-width: 64px; display: inline-flex; align-items: center; justify-content: center; gap: 3px; padding: 4px 5px; border: 1.4px solid var(--line); border-radius: 9px; background: var(--card); font: inherit; font-size: 10.5px; font-weight: 800; color: var(--ink); cursor: pointer; white-space: nowrap; }
+.mode-btn .ico { width: 14px; height: 14px; }
+.mode-btn.active { border-color: var(--ink); background: rgba(240,179,34,.24); box-shadow: 1.5px 1.5px 0 var(--ink); }
+.tag.xp { --tc: #1f74c8; }
+.tag.hurt { --tc: #c92f22; background: rgba(226,64,47,.12); }
+.hurt-tag { color: #c92f22; }
+
+.adventure-modal { z-index: 19; }
+.adventure-card { width: min(430px, 100%); padding: 14px 15px 12px; }
+.adventure-card .eyebrow { color: #6d28d9; }
+.adventure-card .event-icon { height: 30px; display: flex; align-items: center; margin-bottom: 1px; }
+.adventure-card .event-icon .ico { width: 32px; height: 32px; }
+.adv-sub { margin: 0 0 4px; font-size: 11px; font-weight: 800; color: #6d28d9; }
+.adv-choice.safe { border-color: #2f9e5b; background: linear-gradient(120deg, #eefaf1, var(--paper)); }
+.adv-choice.risky { border-color: #b45309; background: linear-gradient(120deg, #fff4df, var(--paper)); }
+.adv-result { display: flex; flex-direction: column; gap: 7px; overflow-wrap: anywhere; }
+.adv-result-head { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+.adv-outcome { font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 999px; border: 1.5px solid currentColor; }
+.adv-outcome-great { color: #b45309; background: rgba(240,179,34,.18); }
+.adv-outcome-ok { color: #14532d; background: rgba(47,158,91,.14); }
+.adv-outcome-hurt { color: #b91c1c; background: rgba(226,64,47,.12); }
+.adv-hurt-tag { font-size: 10px; font-weight: 800; padding: 1px 7px; border-radius: 999px; background: #fee2e2; color: #b91c1c; border: 1px solid #e2402f; }
+.adv-rewards { display: flex; flex-wrap: wrap; gap: 4px; }
+.adv-rw { display: inline-flex; align-items: center; gap: 2px; font-size: 10.5px; font-weight: 800; padding: 2px 6px; border-radius: 8px; background: rgba(32,36,42,.06); border: 1.2px solid var(--line); }
+.adv-rw .ico { width: 13px; height: 13px; }
+.adv-rw-treasure { border-color: #d99a15; background: rgba(240,179,34,.18); }
+.adv-rw-hurt { border-color: #e2402f; color: #b91c1c; background: rgba(226,64,47,.1); }
+.adv-result-text { margin: 0; font-size: 11.5px; line-height: 1.5; color: var(--soft); font-weight: 600; }
+.adv-continue { align-self: flex-start; }
+
+.fx-layer { position: fixed; inset: 0; z-index: 38; pointer-events: none; overflow: hidden; }
+.fx-particle { position: fixed; width: 7px; height: 7px; border-radius: 50%; opacity: .95; animation: fxBurst .72s cubic-bezier(.2,.7,.3,1) forwards; }
+@keyframes fxBurst { 0% { transform: translate(-50%, -50%) scale(.6); opacity: 1; } 100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.15); opacity: 0; } }
+
+.banner { position: fixed; z-index: 35; left: 50%; top: 86px; transform: translateX(-50%); max-width: 92%; pointer-events: none; }
+.banner-inner { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 13px; border: 2px solid var(--ink); border-radius: 14px; background: var(--card); box-shadow: 3px 3px 0 var(--ink); animation: bannerIn .22s cubic-bezier(.2,.9,.3,1.2); text-align: center; }
+.banner-inner b { font-size: 12px; font-weight: 800; }
+.banner-inner small { font-size: 10.5px; font-weight: 700; color: var(--soft); }
+.banner-ok .banner-inner { border-color: #2f9e5b; box-shadow: 3px 3px 0 #2f9e5b; }
+.banner-great .banner-inner { border-color: #d99a15; box-shadow: 3px 3px 0 #d99a15; background: #fffaf0; }
+.banner-fail .banner-inner { border-color: #e2402f; box-shadow: 3px 3px 0 #e2402f; }
+@keyframes bannerIn { from { opacity: 0; transform: translateY(-8px) scale(.94); } to { opacity: 1; transform: none; } }
+
+.celebrate { position: fixed; inset: 0; z-index: 39; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.celebrate-card { display: flex; align-items: center; gap: 10px; max-width: min(380px, 86vw); padding: 11px 16px 11px 12px; border: 2.5px solid var(--cc, #f0b322); border-radius: 18px; background: linear-gradient(135deg, #fffdf5, var(--card)); box-shadow: 5px 5px 0 var(--cc, #f0b322); animation: celebratePop .32s cubic-bezier(.2,.9,.3,1.25); }
+.celebrate-ico { width: 46px; height: 46px; flex: none; display: grid; place-items: center; border-radius: 14px; background: color-mix(in srgb, var(--cc, #f0b322) 18%, #fff); border: 1.8px solid var(--cc, #f0b322); }
+.celebrate-ico .ico { width: 32px; height: 32px; }
+.celebrate-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.celebrate-text strong { font-size: 15px; font-weight: 800; overflow-wrap: anywhere; }
+.celebrate-text small { font-size: 11px; color: var(--soft); font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+@keyframes celebratePop { 0% { opacity: 0; transform: scale(.78) rotate(-2deg); } 65% { opacity: 1; transform: scale(1.05) rotate(1deg); } 100% { transform: none; } }
+
+@media (orientation: landscape) {
+  .banner { left: 23%; top: 70px; max-width: 42%; }
+  .skill-btn { padding: 3px 5px; }
+  .skill-btn .sk-main b { font-size: 10px; }
+  .adventure-card { padding: 11px 13px 10px; }
+}
+@media (max-width: 360px) {
+  .skill-btn { padding: 3px 4px; gap: 3px; }
+  .skill-btn .sk-ico { width: 19px; height: 19px; }
+  .skill-btn .sk-ico .ico { width: 14px; height: 14px; }
+  .skill-btn .sk-main b { font-size: 9.5px; }
+  .skill-btn .sk-main small { font-size: 8.5px; }
+  .mode-btn { min-width: 54px; font-size: 9.5px; padding: 3px 4px; }
+  .adventure-card { padding: 11px 11px 10px; }
+  .celebrate-card { padding: 9px 12px 9px 10px; gap: 8px; }
+  .celebrate-ico { width: 38px; height: 38px; }
+  .celebrate-ico .ico { width: 26px; height: 26px; }
+}
 </style>
 </head>
 <body>
@@ -488,10 +583,14 @@ kbd { border: 1.5px solid var(--ink); border-radius: 6px; padding: 1px 6px; font
     </header>
     <div id="goal" class="goal" aria-live="polite"></div>
     <div id="milestone" class="milestone detail-tap" aria-live="polite" data-detail="milestone" data-detail-tap="1"></div>
+    <div id="skills" class="skill-bar" aria-label="镇长主动技能"></div>
     <div id="ticker" class="ticker" aria-live="polite"></div>
     <div id="toast" class="toast" role="status"></div>
   </div>
   <div id="floats" class="floats" aria-hidden="true"></div>
+  <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+  <div id="banner" class="banner" hidden aria-live="polite"></div>
+  <div id="celebrate" class="celebrate" hidden aria-hidden="true"></div>
 
   <section class="panel" aria-label="经营面板">
     <nav id="tabs" class="tabs" role="tablist"></nav>
@@ -508,17 +607,29 @@ kbd { border: 1.5px solid var(--ink); border-radius: 6px; padding: 1px 6px; font
     </div>
   </section>
 
+  <section id="adventure-modal" class="modal adventure-modal" role="dialog" aria-modal="true" aria-labelledby="adv-title" hidden>
+    <div id="adv-card" class="card adventure-card" data-detail="adventure" data-detail-tap="1">
+      <p class="eyebrow">探险抉择 · 二选一</p>
+      <div id="adv-icon" class="event-icon" aria-hidden="true"></div>
+      <h2 id="adv-title">探险事件</h2>
+      <p id="adv-sub" class="adv-sub"></p>
+      <p id="adv-text" class="sub"></p>
+      <div id="adv-choices" class="event-choices"></div>
+      <div id="adv-result" class="adv-result" hidden></div>
+    </div>
+  </section>
+
   <section id="intro" class="modal" aria-labelledby="intro-title">
     <div class="card">
-      <p class="eyebrow">西幻小镇经营 · v1.2.1 · 横屏优先</p>
+      <p class="eyebrow">西幻小镇经营 · v1.3.0 更好玩版 · 横屏优先</p>
       <h1 id="intro-title">边陲镇长</h1>
       <p class="sub">曾经的冒险者，如今卸甲回镇当镇长。招募带着各自性格、专长与心愿的冒险者，派他们去风格迥异的地域探险，把小镇从边陲聚落经营成声名远播的领地。</p>
       <ul class="intro-list">
+        <li><b>主动技能与探索目标</b>：三大镇长技能「鼓舞 / 丰收 / 召唤商队」带冷却、随里程碑升级；派遣时可选择稳探索 / 找藏品 / 找魔晶 / 练级。</li>
+        <li><b>探险抉择</b>：探索途中触发二选一奇遇（林间小道 / 行商 / 精英怪 / 宝箱…），结果带品质、藏品、经验与负伤。</li>
         <li><b>角色与培养</b>：凡品→良才→奇才→天骄，10 抽必出良才+、50 抽必出天骄；12 种性格特质、6 种擅长地域、每人 3 个个人任务链与专属誓约。</li>
-        <li><b>探索与心愿</b>：低语森林→铁脊矿洞→迷雾沼泽→银月遗迹→龙息火山（首领炎鳞巨龙）→无尽层；满足心愿、专长匹配、性格与战利品品质都会影响收获。</li>
-        <li><b>小镇与里程碑</b>：7 种建筑与相邻套装、多样委托板、每 3 天来访商人、每日访客、每 5 天随机事件、声望里程碑（2 级开地块、3 级开酒馆）。</li>
-        <li><b>长线收集</b>：18 件不同造型的藏品（普通/精良/稀有品质）、19 项成就、每日目标与连续 7 天本周大奖，进度自动存档。</li>
-        <li><b>详情卡</b>：英雄/资源/商品/建筑/藏品/成就/地域与敌人/商人/访客/事件/目标/天赋/里程碑图标均可长按约 450ms、点击或右键查看详情；点空白、× 或 Esc 关闭。</li>
+        <li><b>探索与收集</b>：五大地域 + 无尽层、7 种建筑与相邻套装、来访商人/每日访客/每 5 天事件、18 藏品 / 19 成就 / 每日与周常目标。</li>
+        <li><b>详情卡与表现</b>：新技能/目标/探险事件均可长按或右键查看详情；结算横幅、飘字、粒子与天骄/稀有藏品/里程碑大卡片庆祝。</li>
       </ul>
       <button id="btn-start" class="primary" type="button">开始经营 <kbd>Enter</kbd></button>
     </div>
@@ -541,7 +652,7 @@ kbd { border: 1.5px solid var(--ink); border-radius: 6px; padding: 1px 6px; font
 // 耐玩系统：每日委托板、声望等级（影响稀有度权重）、招募保底、每 5 天二选一事件、存档、离线收益。
 // 只维护数值与状态；随机性全部来自 g.rng（同种子可复现）。
 
-const VERSION = '1.2.1';
+const VERSION = '1.3.0';
 const DAY_SECONDS = 9; // 一天的真实秒数（1x 速度）
 const ROSTER_LIMIT = 12;
 const RECRUIT_COST = 30;
@@ -554,6 +665,202 @@ const MAX_SLOTS = 12; // 小镇地块上限（初始 5：市政厅 + 4 块可建
 const PITY_TEN = 10; // 连续 10 抽未出良才及以上 → 第 10 抽必出 ≥良才
 const PITY_FIFTY = 50; // 连续 50 抽未出天骄 → 第 50 抽必出天骄
 const OFFLINE_MAX_DAYS = 12; // 离线最多折算 12 天（每 10 秒折 1 天，可被里程碑/藏品/羁绊提升）
+
+// ---------- v1.3.0 主动玩法：探索目标 / 镇长技能 / 探险抉择 ----------
+const EXPLORE_MODES = [
+  { id: 'steady', name: '稳探索', icon: 'mode_steady', color: '#2f9e5b', desc: '稳妥推进：本次探索产出 +5%，耗时不变', lootMult: 1.05, daysAdd: 0 },
+  { id: 'treasure', name: '找藏品', icon: 'mode_treasure', color: '#d99a15', desc: '直奔秘藏：藏品掉率 +25%，产出 -10%，耗时 +1 天', lootMult: 0.9, daysAdd: 1, treasureAdd: 0.25 },
+  { id: 'crystal', name: '找魔晶', icon: 'mode_crystal', color: '#8657c9', desc: '采集魔晶：额外获得 2 魔晶（随地域深度提升），其他产出 -10%', lootMult: 0.9, daysAdd: 0, crystalAdd: 2 },
+  { id: 'train', name: '练级', icon: 'mode_train', color: '#1f74c8', desc: '实战历练：英雄获得 +8 历练经验，产出 -10%', lootMult: 0.9, daysAdd: 0, xpAdd: 8 },
+];
+const EXPLORE_MODE_IDS = EXPLORE_MODES.map((m) => m.id);
+function exploreModeDef(id) {
+  return EXPLORE_MODES.find((m) => m.id === id) || null;
+}
+
+const SKILLS = [
+  { id: 'inspire', name: '鼓舞', icon: 'skill_inspire', color: '#ee7d1f', cds: [12, 10, 9, 8], desc: '让所有在外探索的冒险者提前 1 天归来（Lv.3 起提前 2 天）' },
+  { id: 'harvest', name: '丰收', icon: 'skill_harvest', color: '#2f9e5b', cds: [15, 13, 11, 10], desc: '立即结算一次小镇产出与商铺售卖，并额外获得 6×技能等级 金币' },
+  { id: 'caravan', name: '召唤商队', icon: 'skill_caravan', color: '#b45309', cds: [20, 17, 14, 12], desc: '立刻召来来访商人（已在场则追加 1 个新报价）；若今日访客已完成则刷新一位新访客' },
+];
+const SKILL_IDS = SKILLS.map((s) => s.id);
+function skillDef(id) {
+  return SKILLS.find((s) => s.id === id) || null;
+}
+// 技能随里程碑升级：Lv.2 声望 4 级、Lv.3 声望 10 级、Lv.4 声望 18 级
+function skillLevel(g, id) {
+  const r = rankOf(g);
+  let lv = 1;
+  if (r >= 4) lv = 2;
+  if (r >= 10) lv = 3;
+  if (r >= 18) lv = 4;
+  return lv;
+}
+function skillCooldown(g, id) {
+  const def = skillDef(id);
+  if (!def) return 0;
+  const lv = skillLevel(g, id);
+  return def.cds[Math.min(def.cds.length - 1, lv - 1)];
+}
+function skillState(g, id) {
+  const def = skillDef(id);
+  if (!def) return null;
+  const raw = (g && g.skills && g.skills[id]) || { cd: 0, uses: 0 };
+  const cd = Math.max(0, Number(raw.cd) || 0);
+  const lv = skillLevel(g, id);
+  return {
+    id, name: def.name, level: lv, cd, maxCd: skillCooldown(g, id), ready: cd <= 1e-9,
+    uses: raw.uses || 0, nextUpgrade: lv >= 4 ? null : lv === 1 ? 4 : lv === 2 ? 10 : 18,
+  };
+}
+function tickSkills(g, dt) {
+  if (!g || !g.skills || !Number.isFinite(dt) || dt <= 0) return;
+  for (const id of SKILL_IDS) {
+    const s = g.skills[id];
+    if (s && s.cd > 0) s.cd = Math.max(0, s.cd - dt);
+  }
+}
+
+// 镇长主动技能：点击即用，冷却按真实秒数（step/speed 推进），随里程碑升级
+function useSkill(g, id) {
+  if (!g || !g.started) return false;
+  const def = skillDef(id);
+  if (!def) return false;
+  if (!g.skills || typeof g.skills !== 'object') g.skills = {};
+  for (const sid of SKILL_IDS) {
+    if (!g.skills[sid] || typeof g.skills[sid] !== 'object') g.skills[sid] = { cd: 0, uses: 0 };
+    g.skills[sid].cd = Math.max(0, Number(g.skills[sid].cd) || 0);
+    g.skills[sid].uses = Number(g.skills[sid].uses) || 0;
+  }
+  const s = g.skills[id];
+  const lv = skillLevel(g, id);
+  if (s.cd > 1e-9) {
+    toast(g, `${def.name}冷却中（还需 ${Math.ceil(s.cd)} 秒）`);
+    return false;
+  }
+  let ok = false;
+  let detail = '';
+  if (id === 'inspire') {
+    const away = g.heroes.filter((h) => h.state === 'away');
+    if (!away.length) {
+      toast(g, '没有在外探索的冒险者可以鼓舞');
+      return false;
+    }
+    const adv = lv >= 3 ? 2 : 1;
+    let moved = 0;
+    for (const h of away) {
+      const before = h.returnDay;
+      h.returnDay = Math.max(g.day, h.returnDay - adv);
+      if (h.returnDay < before) moved += before - h.returnDay;
+    }
+    detail = moved ? `在外冒险者归期提前 ${moved} 天` : '在外冒险者已至归期';
+    log(g, `镇长技能「鼓舞」Lv.${lv}：全队士气高涨，${detail}`, 'good');
+    if (!g.pendingEvent) toast(g, `鼓舞：${detail}`);
+    ok = true;
+  } else if (id === 'harvest') {
+    const r = produceAndSell(g);
+    const bonus = 6 * lv;
+    g.gold += bonus;
+    if (r.sold > 0) bumpDaily(g, 'sell', r.sold);
+    detail = `${r.income ? `产出结算 +${r.income} 金` : '小镇产出已结算'} · 丰收补贴 +${bonus} 金`;
+    log(g, `镇长技能「丰收」Lv.${lv}：${detail}`, 'gold');
+    if (!g.pendingEvent) toast(g, `丰收：${detail}`);
+    ok = true;
+  } else if (id === 'caravan') {
+    if (!g.merchant) {
+      g.merchant = makeMerchant(g);
+      detail = '来访商人立刻抵达小镇';
+    } else {
+      const used = new Set(g.merchant.offers.map((o) => o.id));
+      const pool = MERCHANT_OFFERS.filter((o) => !used.has(o.id));
+      const salt = (g.stats.skillsUsed || 0) * 13 + (g.merchant.offers.length || 0) * 7;
+      const pick = pool.length
+        ? pool[Math.floor(hashRand(g.seed, g.day, 200 + salt) * pool.length) % pool.length]
+        : MERCHANT_OFFERS[Math.floor(hashRand(g.seed, g.day, 300 + salt) * MERCHANT_OFFERS.length) % MERCHANT_OFFERS.length];
+      const uid = `c${g.day}_${g.merchant.offers.length}_${pick.id}_${salt}`;
+      g.merchant.offers.push({ ...pick, uid });
+      detail = `商人追加新报价「${pick.label}」`;
+    }
+    if (!g.visitor || g.visitor.done) {
+      g.visitor = makeVisitor(g, 1 + lv + (g.stats.skillsUsed || 0));
+      detail += ` · 今日访客换成「${g.visitor.npc}」`;
+    }
+    log(g, `镇长技能「召唤商队」Lv.${lv}：${detail}`, 'good');
+    if (!g.pendingEvent) toast(g, `召唤商队：${detail}`);
+    ok = true;
+  }
+  if (!ok) return false;
+  s.cd = skillCooldown(g, id);
+  s.uses += 1;
+  g.stats.skillsUsed = (g.stats.skillsUsed || 0) + 1;
+  g.events.push({ type: 'skill', id, level: lv });
+  checkAchievements(g);
+  return true;
+}
+
+const ADVENTURE_CHANCE = 0.45;
+const ADVENTURE_TEMPLATES = [
+  {
+    kind: 'forest',
+    title: '林间小道',
+    icon: 'adv_forest',
+    text: '探索归途穿过一片幽深林道，岔路尽头隐约可见坍塌的石门与微光。',
+    choices: [
+      { label: '稳拿资源', preview: '必得：木材 + 草药 + 少量金币', risk: 'safe' },
+      { label: '闯遗迹', preview: '高风险高回报：大笔魔晶/藏品/声望，或负伤', risk: 'risky' },
+    ],
+  },
+  {
+    kind: 'merchant',
+    title: '遇到行商',
+    icon: 'adv_merchant',
+    text: '一位推着货车的老商人车轮陷进泥坑，正焦急地向你招手。',
+    choices: [
+      { label: '出手相助', preview: '获得声望 + 少量金币谢礼', risk: 'safe' },
+      { label: '收取护送费', preview: '获得更多金币，但声望较少', risk: 'safe' },
+    ],
+  },
+  {
+    kind: 'elite',
+    title: '遭遇精英怪',
+    icon: 'adv_elite',
+    text: '一头披着骨甲的精英魔物挡住去路，它守护的巢穴里堆满晶石与宝物。',
+    choices: [
+      { label: '迎战精英', preview: '战斗检定：胜则大赚魔晶/藏品/天赋书，败则负伤', risk: 'battle' },
+      { label: '谨慎绕路', preview: '安全绕开：少量资源 + 历练经验', risk: 'safe' },
+    ],
+  },
+  {
+    kind: 'traveler',
+    title: '迷路旅人',
+    icon: 'adv_traveler',
+    text: '林间遇到一位迷路的采药人，他说附近有一处不为人知的野花谷。',
+    choices: [
+      { label: '护送回镇', preview: '声望 + 草药，并刷新今日访客', risk: 'safe' },
+      { label: '随他去寻宝', preview: '有机会找到藏品/魔晶，也可能空手受伤', risk: 'risky' },
+    ],
+  },
+  {
+    kind: 'chest',
+    title: '古老宝箱',
+    icon: 'adv_chest',
+    text: '藤蔓缠绕的石台上放着一只古老宝箱，锁扣上刻着微弱发光的符文。',
+    choices: [
+      { label: '谨慎拆解', preview: '稳妥获得魔晶与金币', risk: 'safe' },
+      { label: '强行开启', preview: '高概率稀有藏品与天赋书，失败会触发陷阱负伤', risk: 'risky' },
+    ],
+  },
+  {
+    kind: 'bard',
+    title: '流浪乐师',
+    icon: 'adv_bard',
+    text: '一位背着鲁特琴的流浪乐师在溪边歇脚，愿意用故事换取干粮和盘缠。',
+    choices: [
+      { label: '请他讲故事', preview: '英雄获得大量历练经验与少量金币', risk: 'safe' },
+      { label: '邀他回镇演出', preview: '声望 + 有机会获得天赋书', risk: 'safe' },
+    ],
+  },
+];
 
 const RES_NAMES = { wood: '木材', ore: '矿石', herb: '草药', crystal: '魔晶' };
 const GOODS = {
@@ -919,6 +1226,7 @@ function createGame(seed = 1) {
     stats: {
       recruits: 0, sold: 0, earned: 0, explorations: 0, unlocked: 1, commissions: 0, commissionGold: 0, eventChoices: 0, legend: 0, prestiges: 0,
       merchantBuys: 0, bossKills: 0, heroQuests: 0, miniEvents: 0, weeklyClaims: 0, talents: 0, wishes: 0, visitors: 0,
+      adventures: 0, adventureWins: 0, injuries: 0, skillsUsed: 0, adventureXp: 0,
     },
     lastIncome: 0,
     codex: [],
@@ -942,6 +1250,10 @@ function createGame(seed = 1) {
     books: 0,
     autoDispatch: false,
     weekly: { prog: 0, claimed: false },
+    // v1.3.0 新增字段（旧档反序列化自动补齐）
+    skills: { inspire: { cd: 0, uses: 0 }, harvest: { cd: 0, uses: 0 }, caravan: { cd: 0, uses: 0 } },
+    adventures: [],
+    lastAdventureDay: 0,
   };
   // 开局 2 位冒险者：战士 Lv2 + 牧师 Lv1
   const warrior = makeHero(g, 1, 'warrior');
@@ -979,6 +1291,11 @@ function makeHero(g, rarity, cls) {
     wishesFulfilled: 0,
     lastWishType: '',
     wish: null,
+    // v1.3.0：历练经验 / 负伤天数 / 探索目标
+    xp: 0,
+    injuryDays: 0,
+    exploreMode: null,
+    lastMode: null,
   };
   h.wish = makeWish(g, h);
   return h;
@@ -1239,11 +1556,15 @@ function advanceExploreCommissions(g, regionIdx) {
 
 // ---------- 秘境派遣 ----------
 
-function dispatch(g, heroId, regionIdx) {
+function dispatch(g, heroId, regionIdx, mode) {
   const h = g.heroes.find((x) => x.id === heroId);
   if (!h) return false;
   if (h.state !== 'idle') {
     toast(g, '这位冒险者正在秘境中');
+    return false;
+  }
+  if ((h.injuryDays || 0) > 0) {
+    toast(g, `${h.name} 负伤休养中（还需 ${h.injuryDays} 天）`);
     return false;
   }
   const def = regionDef(regionIdx);
@@ -1252,19 +1573,25 @@ function dispatch(g, heroId, regionIdx) {
     toast(g, '地域尚未解锁');
     return false;
   }
+  const modeDef = exploreModeDef(mode);
+  const modeId = modeDef ? modeDef.id : null;
   h.state = 'away';
   h.regionId = regionIdx;
   h.lastRegion = regionIdx;
-  // 乐天特质：2 天以上的远行耗时 -1 天（最少 1 天）
-  const days = Math.max(1, def.days - (h.trait === 'cheerful' && def.days >= 2 ? 1 : 0));
+  h.exploreMode = modeId;
+  h.lastMode = modeId;
+  // 乐天特质：2 天以上的远行耗时 -1 天（最少 1 天）；探索目标可增加耗时
+  const baseDays = def.days - (h.trait === 'cheerful' && def.days >= 2 ? 1 : 0);
+  const days = Math.max(1, baseDays + (modeDef ? modeDef.daysAdd || 0 : 0));
   h.returnDay = g.day + days;
   bumpDaily(g, 'dispatch', 1);
   const extra = [];
   if (days < def.days) extra.push('乐天：行程缩短 1 天');
+  if (modeDef) extra.push(`目标「${modeDef.name}」`);
   if (specMatchesRegion(h.spec, regionIdx)) extra.push(`专长「${heroSpec(h).name}」匹配：产出 +12%`);
   if (h.wish && h.wish.type === 'explore' && h.wish.regionIdx === regionIdx) extra.push('心愿地域：士气高涨');
   log(g, `「${h.name}」前往 ${def.name} 探索（推荐战力 ${def.req}，${days} 天）${extra.length ? `· ${extra.join(' · ')}` : ''}`, 'info');
-  g.events.push({ type: 'dispatch', heroId: h.id, regionIdx });
+  g.events.push({ type: 'dispatch', heroId: h.id, regionIdx, mode: modeId });
   return true;
 }
 
@@ -1276,7 +1603,7 @@ function autoRedispatch(g) {
     if (h.state !== 'idle' || h.lastRegion == null) continue;
     const reg = g.regions[h.lastRegion];
     if (!reg || !reg.unlocked) continue;
-    if (dispatch(g, h.id, h.lastRegion)) n += 1;
+    if (dispatch(g, h.id, h.lastRegion, h.lastMode || undefined)) n += 1;
   }
   return n;
 }
@@ -1378,6 +1705,8 @@ function resolveExploration(g, h, ctxAway) {
   const trait = heroTrait(h);
   const specMatch = specMatchesRegion(h.spec, idx);
   const wishMatch = !!(h.wish && h.wish.type === 'explore' && h.wish.regionIdx === idx);
+  const mode = exploreModeDef(h.exploreMode);
+  const modeMult = mode ? mode.lootMult : 1;
   const awayCount = Number.isFinite(ctxAway) ? ctxAway : g.heroes.filter((x) => x.state === 'away').length;
   const notes = [];
   let traitBonus = 0;
@@ -1390,7 +1719,8 @@ function resolveExploration(g, h, ctxAway) {
   const grade = rollQuality(g, h.id * 97 + idx * 13 + 3, (trait.id === 'thrifty' ? 0.15 : 0) + idx * 0.005);
   const qMult = qualityMult(grade);
   if (grade !== 'normal') notes.push(`战利品${qualityDef(grade).name} +${Math.round((qMult - 1) * 100)}%`);
-  const factor = Math.min(1.5, Math.max(0.4, ratio)) * (1 + treasureBonus(g, 'loot')) * wishMult * (1 + traitBonus) * qMult;
+  if (mode) notes.push(`目标「${mode.name}」×${modeMult}`);
+  const factor = Math.min(1.5, Math.max(0.4, ratio)) * (1 + treasureBonus(g, 'loot')) * wishMult * (1 + traitBonus) * qMult * modeMult;
   const success = ratio >= (trait.id === 'tough' ? 0.48 : 0.55);
   const gained = {};
   if (success) {
@@ -1405,6 +1735,17 @@ function resolveExploration(g, h, ctxAway) {
     }
     if (trait.id === 'glutton') { gained.herb = (gained.herb || 0) + 1; g.res.herb += 1; notes.push('贪吃 +1 草药'); }
     if (trait.id === 'diligent') { g.gold += 2; notes.push('勤奋 +2 金'); }
+    if (mode && mode.crystalAdd) {
+      const extraCrystal = mode.crystalAdd + Math.floor(idx / 2);
+      g.res.crystal += extraCrystal;
+      gained.crystal = (gained.crystal || 0) + extraCrystal;
+      notes.push(`采晶 +${extraCrystal} 魔晶`);
+    }
+    if (mode && mode.xpAdd) {
+      h.xp = (h.xp || 0) + mode.xpAdd;
+      g.stats.adventureXp = (g.stats.adventureXp || 0) + mode.xpAdd;
+      notes.push(`历练经验 +${mode.xpAdd}`);
+    }
     g.stats.explorations += 1;
     h.explores = (h.explores || 0) + 1;
     bumpDaily(g, 'explore', 1);
@@ -1412,7 +1753,7 @@ function resolveExploration(g, h, ctxAway) {
     advanceExploreCommissions(g, idx);
     const parts = Object.entries(gained).map(([k, v]) => `${RES_NAMES[k]} +${v}`).join('、');
     log(g, `「${h.name}」从 ${def.name} 归来：${parts}${notes.length ? `（${notes.join('，')}）` : ''}`, 'good');
-    rollTreasure(g, idx, h);
+    rollTreasure(g, idx, h, mode && mode.treasureAdd ? mode.treasureAdd : 0);
     applyMiniEvent(g, idx, h);
     if (wishMatch && h.wish && h.wish.type === 'explore' && h.wish.regionIdx === idx) {
       completeWish(g, h); // 心愿地域探索成功：自动达成心愿并刷新下一个愿望
@@ -1449,7 +1790,8 @@ function resolveExploration(g, h, ctxAway) {
         log(g, `名册扩容：冒险者上限提升到 ${rosterLimit(g)} 人`, 'good');
       }
     }
-    g.events.push({ type: 'explore', heroId: h.id, ok: true, gained, grade, specMatch, wishMatch });
+    maybeTriggerAdventure(g, h, idx);
+    g.events.push({ type: 'explore', heroId: h.id, ok: true, gained, grade, specMatch, wishMatch, regionIdx: idx, mode: h.exploreMode || null });
   } else {
     // 战力不足：受伤归来，只带回少量材料（谨慎特质保留更多 0.4→0.64）
     const keep = trait.id === 'cautious' ? 0.64 : 0.4;
@@ -1460,11 +1802,249 @@ function resolveExploration(g, h, ctxAway) {
     }
     const parts = Object.entries(gained).map(([k, v]) => `${RES_NAMES[k]} +${v}`).join('、');
     log(g, `「${h.name}」在 ${def.name} 受挫（战力 ${power} / 推荐 ${def.req}）${trait.id === 'cautious' ? '，谨慎止损' : ''}，仅带回：${parts}`, 'warn');
-    g.events.push({ type: 'explore', heroId: h.id, ok: false, gained, grade: 'normal' });
+    g.events.push({ type: 'explore', heroId: h.id, ok: false, gained, grade: 'normal', regionIdx: idx, mode: h.exploreMode || null });
   }
   h.state = 'idle';
   h.regionId = null;
   h.returnDay = 0;
+  h.exploreMode = null;
+}
+
+// ---------- 探险抉择（探索途中/归来触发，玩家二选一） ----------
+
+function maybeTriggerAdventure(g, h, regionIdx) {
+  if (!h) return null;
+  if (!Array.isArray(g.adventures)) g.adventures = [];
+  // 同一时间只挂起 1 个探险抉择，且每天最多触发 1 次（首次成功探索必触发）
+  if (g.adventures.length > 0) return null;
+  if (g.lastAdventureDay === g.day) return null;
+  if (g.adventures.some((a) => a.heroId === h.id)) return null;
+  const acts = g.stats.adventures || 0;
+  const first = acts === 0 && g.adventures.length === 0;
+  const roll = hashRand(g.seed, g.day * 13 + h.id * 7, regionIdx * 5 + 41);
+  const chance = Math.min(0.62, 0.26 + regionIdx * 0.02 + (h.trait === 'curious' ? 0.12 : 0));
+  if (!first && roll >= chance) return null;
+  g.lastAdventureDay = g.day;
+  const tplIdx = Math.floor(hashRand(g.seed, g.day * 29 + h.id * 11, regionIdx + 97) * ADVENTURE_TEMPLATES.length) % ADVENTURE_TEMPLATES.length;
+  const tpl = ADVENTURE_TEMPLATES[tplIdx];
+  const adv = {
+    id: `adv${g.day}_${h.id}_${tpl.kind}_${g.adventures.length}`,
+    kind: tpl.kind,
+    title: tpl.title,
+    icon: tpl.icon,
+    text: tpl.text,
+    heroId: h.id,
+    heroName: h.name,
+    regionIdx,
+    regionName: regionDef(regionIdx).name,
+    day: g.day,
+    choices: tpl.choices.map((c) => ({ label: c.label, preview: c.preview, risk: c.risk })),
+  };
+  g.adventures.push(adv);
+  g.events.push({ type: 'adventure', id: adv.id, kind: adv.kind });
+  log(g, `探险抉择：「${h.name}」在 ${regionDef(regionIdx).name} 遇到「${tpl.title}」，等待镇长抉择`, 'info');
+  if (!g.pendingEvent) toast(g, `探险抉择：${h.name} 在 ${regionDef(regionIdx).name} 遇到「${tpl.title}」`);
+  return adv;
+}
+
+function adventureSuccessChance(h, regionIdx, kind = 'risky') {
+  const req = Math.max(1, regionDef(regionIdx).req || 18);
+  let c = 0.5 + ((h ? heroPower(h) : 10) - req) / (req * 4);
+  if (h && ['warrior', 'berserker', 'ranger'].includes(h.cls)) c += 0.08;
+  if (h && ['mage', 'priest'].includes(h.cls)) c += 0.04;
+  if (h && (h.xp || 0) > 0) c += Math.min(0.1, (h.xp || 0) * 0.002);
+  if (h && (h.injuryDays || 0) > 0) c -= 0.15;
+  if (kind === 'elite' || kind === 'battle') c -= 0.05;
+  if (kind === 'chest') c += 0.05;
+  return Math.max(0.2, Math.min(0.88, c));
+}
+
+function adventureRoll(g, adv) {
+  const salt = ((g.stats.adventures || 0) * 17 + (g.day || 1) * 7 + ((adv && adv.heroId) || 0) * 3 + ((adv && adv.regionIdx) || 0) * 11 + ((adv && adv.kind) || 'x').length * 5) | 0;
+  return hashRand(g.seed, ((g.day || 1) + 131) | 0, salt);
+}
+
+function adventureRewardText(res) {
+  const parts = [];
+  if (res.rewards) {
+    if (res.rewards.gold) parts.push(`金币 +${res.rewards.gold}`);
+    for (const k of ['wood', 'ore', 'herb', 'crystal']) if (res.rewards[k]) parts.push(`${RES_NAMES[k]} +${res.rewards[k]}`);
+    if (res.rewards.books) parts.push(`天赋书 +${res.rewards.books}`);
+    if (res.rewards.rep) parts.push(`声望 +${res.rewards.rep}`);
+    if (res.rewards.talent) parts.push(`天赋 +${res.rewards.talent}`);
+  }
+  if (res.treasure) parts.push(`藏品「${res.treasure.name}」`);
+  if (res.xp) parts.push(`历练经验 +${res.xp}`);
+  if (res.injured) parts.push(`负伤休养 ${res.injuryDays} 天`);
+  return parts.join('、') || '无收获';
+}
+
+function chooseAdventure(g, idx = 0) {
+  const adv = g.adventures && g.adventures[0];
+  if (!adv || !Array.isArray(adv.choices) || !adv.choices[idx]) return null;
+  const h = g.heroes.find((x) => x.id === adv.heroId) || null;
+  const regionIdx = adv.regionIdx || 0;
+  const region = regionDef(regionIdx);
+  const roll = adventureRoll(g, adv);
+  const chance = adventureSuccessChance(h, regionIdx, adv.kind);
+  const luck = h && h.trait === 'lucky' ? 0.1 : 0;
+  const grade = rollQuality(g, (g.day || 1) * 13 + (adv.heroId || 0) * 5 + regionIdx * 7 + idx * 3, luck);
+  const qm = qualityMult(grade);
+  const scale = 1 + regionIdx * 0.18;
+  const r = (n) => Math.max(0, Math.round(n * qm));
+  const res = {
+    ok: true, id: adv.id, kind: adv.kind, title: adv.title, heroId: adv.heroId, heroName: adv.heroName,
+    regionName: adv.regionName, regionIdx, choice: idx, choiceLabel: adv.choices[idx].label,
+    outcome: 'ok', quality: grade, rewards: {}, xp: 0, injured: false, injuryDays: 0, treasure: null,
+    text: '', lines: [],
+  };
+  let riskyFail = false;
+  let risky = false;
+  let success = false;
+  const add = (obj) => { for (const [k, v] of Object.entries(obj)) if (v) res.rewards[k] = (res.rewards[k] || 0) + v; };
+
+  if (adv.kind === 'forest') {
+    if (idx === 0) {
+      add({ wood: r(4 + Math.round(regionIdx * 2)), herb: r(3 + Math.round(regionIdx * 2)), gold: r(8 + regionIdx * 4) });
+      res.xp = 3;
+      res.outcome = 'ok';
+      res.text = '你稳妥地采走林间资源，没有贪进遗迹深处。';
+    } else {
+      risky = true;
+      success = roll < chance;
+      if (success) {
+        add({ crystal: r(3 + regionIdx * 2), gold: r(14 + regionIdx * 6), rep: 2 });
+        res.xp = 6;
+        res.outcome = 'great';
+        res.text = '遗迹深处的机关早已失效，你搬走了值钱的晶石与古物！';
+      } else { riskyFail = true; add({ herb: 2 }); res.xp = 4; res.outcome = 'hurt'; res.text = '石门后的陷阱突然启动，你被碎石砸伤，只能狼狈退出。'; }
+    }
+  } else if (adv.kind === 'merchant') {
+    if (idx === 0) {
+      add({ gold: r(10 + regionIdx * 3), rep: 3 });
+      res.xp = 4;
+      res.outcome = 'great';
+      res.text = '你帮商人把车轮抬出泥坑，他连声道谢并留下谢礼。';
+    } else {
+      add({ gold: r(18 + regionIdx * 5), rep: 1 });
+      res.xp = 2;
+      res.outcome = 'ok';
+      res.text = '商人付了护送费匆匆上路，虽少了些人情，但钱袋更鼓了。';
+    }
+  } else if (adv.kind === 'elite') {
+    if (idx === 0) {
+      risky = true;
+      success = roll < chance;
+      if (success) {
+        add({ crystal: r(4 + regionIdx * 2), gold: r(18 + regionIdx * 6), books: 1, rep: 4 });
+        res.xp = 8;
+        res.outcome = 'great';
+        res.text = '你抓住精英魔物的破绽一击制胜，从巢穴里搜出了战利品！';
+      } else { riskyFail = true; add({ crystal: 1 }); res.xp = 5; res.outcome = 'hurt'; res.text = '精英魔物远比预想凶猛，你负伤撤退，只来得及抓走一小块魔晶。'; }
+    } else {
+      add({ wood: r(2), herb: r(2) });
+      res.xp = 6;
+      res.outcome = 'ok';
+      res.text = '你屏住呼吸绕开精英怪，顺路采了些林间资源并增长了见识。';
+    }
+  } else if (adv.kind === 'traveler') {
+    if (idx === 0) {
+      add({ herb: r(4 + regionIdx), rep: 4 });
+      res.xp = 4;
+      res.outcome = 'great';
+      res.text = '你把迷路旅人护送回镇，他感激不尽，并热心地帮小镇介绍了新访客。';
+      g.visitor = makeVisitor(g, 2 + (g.stats.adventures || 0));
+    } else {
+      risky = true;
+      success = roll < chance;
+      if (success) {
+        add({ crystal: r(3 + regionIdx), gold: r(8 + regionIdx * 3) });
+        res.xp = 6;
+        res.outcome = 'great';
+        res.text = '旅人带你找到了野花谷深处的晶石矿脉，满载而归！';
+      } else { riskyFail = true; add({ herb: 2 }); res.xp = 3; res.outcome = 'hurt'; res.text = '野花谷里根本没有宝藏，你被毒藤划伤，只带回两把草药。'; }
+    }
+  } else if (adv.kind === 'chest') {
+    if (idx === 0) {
+      add({ crystal: r(2 + Math.floor(regionIdx / 2)), gold: r(10 + regionIdx * 4) });
+      res.xp = 3;
+      res.outcome = 'ok';
+      res.text = '你耐心拆掉符文锁，安全取走了箱中的晶石与金币。';
+    } else {
+      risky = true;
+      success = roll < (chance + 0.05);
+      if (success) {
+        add({ crystal: r(2), books: 1, rep: 1 });
+        res.xp = 6;
+        res.outcome = 'great';
+        res.text = '你强行撬开宝箱，符文没有伤到你，箱底的珍宝与古籍尽数归你！';
+      } else { riskyFail = true; add({ crystal: 1 }); res.xp = 4; res.outcome = 'hurt'; res.text = '宝箱上的陷阱符文炸开，你被震伤，只抢出一块魔晶。'; }
+    }
+  } else if (adv.kind === 'bard') {
+    if (idx === 0) {
+      add({ gold: r(4), rep: 1 });
+      res.xp = 12;
+      res.outcome = 'ok';
+      res.text = '乐师讲了一路英雄史诗，你受益匪浅，还塞给他几枚金币作盘缠。';
+    } else {
+      add({ rep: 3 });
+      const bonusBook = hashRand(g.seed, (g.day || 1) + 17, 313 + (adv.heroId || 0)) < 0.55;
+      if (bonusBook) add({ books: 1 });
+      res.xp = 2;
+      res.outcome = bonusBook ? 'great' : 'ok';
+      res.text = bonusBook ? '乐师在镇口弹唱引来围观，还留下了一页失传的曲谱（天赋书）！' : '乐师在镇口弹唱一夜，小镇的名声更响亮了。';
+    }
+  } else {
+      add(idx === 0 ? { gold: r(8), rep: 2 } : { crystal: 1 });
+    res.xp = 4;
+    res.outcome = idx === 0 ? 'ok' : 'great';
+    res.text = '一段意外的旅途结束，你带着收获回到小镇。';
+  }
+
+  if (risky && success) {
+    // 高风险胜利：有几率额外带回一件藏品（强制开箱必得）
+    const treasureChance = adv.kind === 'chest' ? 1 : 0.65;
+    if (hashRand(g.seed, (g.day || 1) + 211, (adv.heroId || 0) * 7 + idx * 13 + regionIdx) < treasureChance) {
+      const got = grantTreasurePick(g, Math.min(5, 2 + regionIdx));
+      if (got) res.treasure = { id: got.id, name: got.name, grade: (g.treasureQual || {})[got.id] || grade };
+      else add({ crystal: 4 });
+    }
+  }
+  if (riskyFail) {
+    // 高风险失败：负伤，并可能丢失部分本次品质加成（结果按普通计算）
+    res.injured = true;
+    res.injuryDays = 2;
+    res.quality = 'normal';
+    if (h) {
+      h.injuryDays = Math.max(h.injuryDays || 0, 2);
+      g.stats.injuries = (g.stats.injuries || 0) + 1;
+    }
+  }
+  if (h && res.xp) {
+    h.xp = (h.xp || 0) + res.xp;
+    g.stats.adventureXp = (g.stats.adventureXp || 0) + res.xp;
+  }
+  if (res.rewards.gold) g.gold += res.rewards.gold;
+  for (const k of ['wood', 'ore', 'herb', 'crystal']) if (res.rewards[k]) g.res[k] += res.rewards[k];
+  if (res.rewards.books) g.books = (g.books || 0) + res.rewards.books;
+  if (res.rewards.talent && h) h.talent = (h.talent || 0) + res.rewards.talent;
+  if (res.rewards.rep) addReputation(g, res.rewards.rep);
+
+  g.adventures.shift();
+  g.stats.adventures = (g.stats.adventures || 0) + 1;
+  if (res.outcome === 'great') g.stats.adventureWins = (g.stats.adventureWins || 0) + 1;
+  res.lines = [adv.choices[idx].preview || '', `结果：${res.text}`, `收获：${adventureRewardText(res)}`];
+  const gradeName = qualityDef(res.quality).name;
+  const tag = res.quality === 'normal' ? '' : `【${gradeName}】`;
+  log(g, `探险抉择${tag}「${adv.title}」：${adv.heroName} 选择「${res.choiceLabel}」→ ${adventureRewardText(res)}`, res.outcome === 'hurt' ? 'warn' : 'good');
+  g.events.push({
+    type: 'adventureResult', kind: adv.kind, title: adv.title, outcome: res.outcome, quality: res.quality,
+    heroId: adv.heroId, choice: idx, gold: res.rewards.gold || 0, xp: res.xp, injured: res.injured,
+    treasure: !!res.treasure, summary: adventureRewardText(res), choiceLabel: res.choiceLabel,
+  });
+  if (!g.pendingEvent) toast(g, `探险结果：${res.choiceLabel} → ${adventureRewardText(res)}`);
+  checkAchievements(g);
+  return res;
 }
 
 // ---------- 小镇建筑 ----------
@@ -1806,6 +2386,10 @@ function produceAndSell(g) {
 
 function endDay(g) {
   if (!g.started || g.pendingEvent) return;
+  // 0) 负伤恢复：每过一天休养天数 -1
+  for (const h of g.heroes) {
+    if ((h.injuryDays || 0) > 0) h.injuryDays = Math.max(0, h.injuryDays - 1);
+  }
   // 1) 归来的冒险者（先记录当日在外人数，供「独行侠/亲和」判断）
   const awayCount = g.heroes.filter((x) => x.state === 'away').length;
   for (const h of g.heroes) {
@@ -1993,10 +2577,10 @@ function buildingCount(g) {
   return (g.buildings || []).filter((b) => b.id !== 'hall').length;
 }
 
-function makeVisitor(g) {
-  let idx = Math.floor(hashRand(g.seed, g.day, 777) * VISITORS.length) % VISITORS.length;
+function makeVisitor(g, salt = 0) {
+  let idx = Math.floor(hashRand(g.seed, g.day, 777 + salt * 17) * VISITORS.length) % VISITORS.length;
   // 第 1 天保证是一位新镇长能接待的访客（低价草药/矿石/求助）
-  if (g.day === 1 && ['buy_weapon', 'buy_elixir', 'tour'].includes(VISITORS[idx].type)) {
+  if (g.day === 1 && salt === 0 && ['buy_weapon', 'buy_elixir', 'tour'].includes(VISITORS[idx].type)) {
     const pool = ['sell_herb', 'sell_ore', 'help'];
     const pick = pool[Math.floor(hashRand(g.seed, 1, 778) * pool.length) % pool.length];
     idx = VISITORS.findIndex((v) => v.type === pick);
@@ -2470,7 +3054,7 @@ function deserializeGame(data) {
   g.lastEventDay = Number.isFinite(g.lastEventDay) ? g.lastEventDay : 0;
   g.nextHeroId = g.nextHeroId || g.heroes.reduce((m, h) => Math.max(m, h.id || 0), 0) + 1;
   g.nextCommissionId = g.nextCommissionId || g.commissions.reduce((m, c) => Math.max(m, c.id || 0), 0) + 1;
-  g.stats = { recruits: 0, sold: 0, earned: 0, explorations: 0, unlocked: 1, commissions: 0, commissionGold: 0, eventChoices: 0, legend: 0, prestiges: 0, merchantBuys: 0, bossKills: 0, heroQuests: 0, miniEvents: 0, weeklyClaims: 0, talents: 0, wishes: 0, visitors: 0, ...(g.stats || {}) };
+  g.stats = { recruits: 0, sold: 0, earned: 0, explorations: 0, unlocked: 1, commissions: 0, commissionGold: 0, eventChoices: 0, legend: 0, prestiges: 0, merchantBuys: 0, bossKills: 0, heroQuests: 0, miniEvents: 0, weeklyClaims: 0, talents: 0, wishes: 0, visitors: 0, adventures: 0, adventureWins: 0, injuries: 0, skillsUsed: 0, adventureXp: 0, ...(g.stats || {}) };
   g.codex = Array.isArray(g.codex) ? g.codex : [];
   g.codexMeta = g.codexMeta && typeof g.codexMeta === 'object' ? g.codexMeta : {};
   g.treasures = Array.isArray(g.treasures) ? g.treasures : [];
@@ -2504,6 +3088,18 @@ function deserializeGame(data) {
   g.weekly = g.weekly && typeof g.weekly === 'object'
     ? { prog: Number.isFinite(g.weekly.prog) ? g.weekly.prog : 0, claimed: !!g.weekly.claimed }
     : { prog: 0, claimed: false };
+  // v1.3.0 新字段补齐（旧存档兼容）
+  const skills = {};
+  for (const id of SKILL_IDS) {
+    const src = g.skills && g.skills[id] && typeof g.skills[id] === 'object' ? g.skills[id] : null;
+    skills[id] = {
+      cd: src && Number.isFinite(src.cd) ? Math.max(0, src.cd) : 0,
+      uses: src && Number.isFinite(src.uses) ? src.uses : 0,
+    };
+  }
+  g.skills = skills;
+  g.adventures = Array.isArray(g.adventures) ? g.adventures.filter((a) => a && typeof a === 'object' && Array.isArray(a.choices)) : [];
+  g.lastAdventureDay = Number.isFinite(g.lastAdventureDay) ? g.lastAdventureDay : 0;
   if (g.merchant && typeof g.merchant === 'object' && Array.isArray(g.merchant.offers)) {
     g.merchant = { day: g.merchant.day || 0, offers: g.merchant.offers, sold: Array.isArray(g.merchant.sold) ? g.merchant.sold : [] };
     // 避免旧档重复的 uid 冲突：保留原样即可（uid 已由 makeMerchant 生成）
@@ -2524,6 +3120,10 @@ function deserializeGame(data) {
     if (!Number.isFinite(h.wishesFulfilled)) h.wishesFulfilled = 0;
     if (typeof h.lastWishType !== 'string') h.lastWishType = '';
     if (!h.wish || typeof h.wish !== 'object' || !h.wish.type) h.wish = makeWish(g, h);
+    if (!Number.isFinite(h.xp)) h.xp = 0;
+    if (!Number.isFinite(h.injuryDays)) h.injuryDays = 0;
+    if (h.exploreMode === undefined) h.exploreMode = null;
+    if (h.lastMode === undefined) h.lastMode = null;
   }
   for (const r of g.regions) {
     if (r && typeof r === 'object' && typeof r.bossDefeated !== 'boolean') r.bossDefeated = false;
@@ -2544,6 +3144,7 @@ const PHASE_NAMES = ['清晨', '白天', '傍晚', '夜晚'];
 
 function step(g, dt) {
   if (!g.started || g.paused || g.pendingEvent) return;
+  tickSkills(g, dt * g.speed);
   g.dayT += dt * g.speed;
   if (g.dayT >= DAY_SECONDS) {
     g.dayT -= DAY_SECONDS;
@@ -2797,10 +3398,10 @@ function treasureBonus(g, type) {
 }
 
 // 探索成功时掉落藏品（带普通/精良/稀有品质）；已集齐则折算魔晶
-function rollTreasure(g, regionIdx, hero) {
+function rollTreasure(g, regionIdx, hero, extraChance = 0) {
   const owned = g.treasures || (g.treasures = []);
   const lucky = hero && hero.trait === 'lucky';
-  const chance = Math.min(0.68, 0.23 + regionIdx * 0.025 + (lucky ? 0.06 : 0));
+  const chance = Math.min(0.9, 0.23 + regionIdx * 0.025 + (lucky ? 0.06 : 0) + (Number(extraChance) || 0));
   if (rnd(g) > chance) return null;
   const pool = TREASURES.filter((x) => !owned.includes(x.id) && x.tier <= regionIdx + 2);
   if (!pool.length) {
@@ -3205,8 +3806,9 @@ function heroDetail(g, heroId) {
     { label: '擅长地域', value: `${spec.name}：${spec.desc}` },
     { label: '心愿', value: h.wish ? `${h.wish.text}（${ws.reason}${h.wish.reward ? ` · 奖励 ${rewardFmt(h.wish.reward)}` : ''}）` : '—' },
     { label: '个人任务', value: quests.map((q) => `${q.name} ${q.claimed ? '已领取' : q.done ? '可领取' : `${q.value}/${q.need}`}`).join('；') },
-    { label: '当前状态', value: away ? `探索「${region}」中，第 ${h.returnDay} 天清晨归来` : '小镇待命（空闲，可升级/进阶/派遣/研读天赋书）' },
+    { label: '当前状态', value: away ? `探索「${region}」中，第 ${h.returnDay} 天清晨归来` : (h.injuryDays || 0) > 0 ? `小镇负伤休养中（还需 ${h.injuryDays} 天，暂不能派遣）` : '小镇待命（空闲，可升级/进阶/派遣/研读天赋书）' },
     { label: '所在', value: away ? `秘境 · ${region}（第 ${h.regionId + 1} 层）` : '边陲小镇' },
+    { label: '历练经验', value: `${h.xp || 0} 点（探索目标「练级」与探险抉择获得，提升探险成功率）` },
     { label: '天赋/誓约', value: `天赋 ×${h.talent || 0}（每点 +2 战力）· ${h.bond ? '专属誓约已觉醒（战力 +4）' : '誓约未觉醒（完成全部 3 个个人任务后 +4 战力）'}` },
     { label: '累计成功探索', value: `${h.explores || 0} 次` },
     { label: '培养提示', value: `升级消耗 ${levelCost(h)} 金；${h.stage >= MAX_STAGE ? '已达最高阶' : `进阶需 ${STAGE_COST[h.stage].gold} 金 + ${STAGE_COST[h.stage].crystal} 魔晶（${adv.ok ? '当前可进阶' : adv.reason}）`}` },
@@ -3544,6 +4146,68 @@ function bondDetail(g, id) {
   return { kind: 'bond', title: b.name, subtitle: '职业羁绊', icon: 'bond', rows, lines: active ? [] : ['集齐所需职业后自动激活，永久生效。'] };
 }
 
+// ---------- v1.3.0 镇长技能 / 探索目标 / 探险抉择 ----------
+
+function skillDetail(g, id) {
+  const def = SKILLS.find((s) => s.id === id);
+  if (!def) return null;
+  const st = skillState(g, id);
+  if (!st) return null;
+  const effects = {
+    inspire: ['让所有在外探索的冒险者提前 1 天归来', '冷却 12 秒；Lv.3 起提前 2 天，冷却随等级缩短'],
+    harvest: ['立即结算一次小镇产出与商铺售卖', '额外获得 6×技能等级 金币，冷却 15 秒起'],
+    caravan: ['立刻召来来访商人（在场则追加 1 个新报价）', '若今日访客已完成则刷新一位新访客，冷却 20 秒起'],
+  }[id] || [def.desc, ''];
+  const rows = [
+    { label: '技能等级', value: `Lv.${st.level}/4${st.nextUpgrade ? `（声望等级 ${st.nextUpgrade} 升级）` : '（已满级）'}` },
+    { label: '冷却时间', value: `${st.maxCd} 秒${st.ready ? '（当前就绪）' : `（剩余 ${Math.ceil(st.cd)} 秒）`}` },
+    { label: '技能效果', value: effects[0] },
+    { label: '升级效果', value: effects[1] },
+    { label: '使用次数', value: `${st.uses} 次` },
+    { label: '升级里程碑', value: '声望等级 Lv.4 / Lv.10 / Lv.18 时全技能升级（冷却缩短并强化效果）' },
+  ];
+  return {
+    kind: 'skill', title: `镇长技能 · ${def.name}`, subtitle: `主动技能 Lv.${st.level}`, icon: def.icon, iconColor: def.color,
+    quality: { name: st.ready ? '就绪' : '冷却中', color: st.ready ? '#2f9e5b' : '#7d8794' },
+    rows, lines: [def.desc], source: '点击场景左上角技能栏按钮主动释放；冷却按游戏速度实时恢复，暂停时暂停计时。',
+  };
+}
+
+function modeDetail(g, id) {
+  const def = EXPLORE_MODES.find((m) => m.id === id);
+  if (!def) return null;
+  const rows = [
+    { label: '探索目标', value: def.name },
+    { label: '产出倍率', value: `×${def.lootMult}` },
+    { label: '耗时修正', value: def.daysAdd ? `+${def.daysAdd} 天` : '不变' },
+    { label: '特殊效果', value: def.treasureAdd ? `藏品掉率 +${Math.round(def.treasureAdd * 100)}%` : def.crystalAdd ? `额外魔晶 +${def.crystalAdd}（随地域深度提升）` : def.xpAdd ? `英雄历练经验 +${def.xpAdd}` : '稳定产出 +5%' },
+  ];
+  return {
+    kind: 'mode', title: `探索目标 · ${def.name}`, subtitle: '秘境派遣策略', icon: def.icon, iconColor: def.color,
+    rows, lines: [def.desc], source: '在秘境页选择目标后再点击「派 XX 探索」；自动派发会记住上次使用的目标。',
+  };
+}
+
+function adventureDetail(g) {
+  const adv = g.adventures && g.adventures[0];
+  if (adv) {
+    const rows = [
+      { label: '触发英雄', value: `${adv.heroName || '—'}（${adv.regionName || '秘境'}）` },
+      { label: '事件描述', value: adv.text },
+      ...adv.choices.map((c, i) => ({ label: `选项 ${i + 1}`, value: `${c.label}${c.preview ? `（${c.preview}）` : ''}` })),
+      { label: '触发规则', value: '探索成功途中/归来概率触发（首次探索必触发一次）；选择后结算资源/品质/藏品/声望/魔晶/经验或负伤' },
+    ];
+    return { kind: 'adventure', title: `探险抉择 · ${adv.title}`, subtitle: `英雄 ${adv.heroName || ''} 的奇遇`, icon: adv.icon || 'adv_forest', rows, lines: [] };
+  }
+  return {
+    kind: 'adventure', title: '探险抉择', subtitle: `探索触发概率约 ${Math.round(ADVENTURE_CHANCE * 100)}%`,
+    icon: 'adv_forest',
+    rows: [{ label: '触发规则', value: '成功探索途中/归来按种子确定性触发，每名英雄同时最多 1 个，待抉择队列最多 3 个' }],
+    sections: [{ title: '探险事件题材', lines: ADVENTURE_TEMPLATES.map((t) => `${t.title}：${t.text}`) }],
+    lines: [],
+  };
+}
+
 // ---------- 统一解析入口 ----------
 
 function resolveDetail(g, key) {
@@ -3577,6 +4241,9 @@ function resolveDetail(g, key) {
   else if (type === 'talent') d = talentDetail(g);
   else if (type === 'milestone') d = milestoneDetail(g);
   else if (type === 'bond') d = bondDetail(g, arg);
+  else if (type === 'skill') d = skillDetail(g, arg);
+  else if (type === 'mode') d = modeDetail(g, arg);
+  else if (type === 'adventure') d = adventureDetail(g);
   if (!d) return null;
   return {
     key: str,
@@ -3759,6 +4426,21 @@ const ICONS = {
   q_level: D('#f0b322', '<path d="M5 19 19 5" stroke="{c}" stroke-width="2.6"/><path d="M12 4l7 7" stroke="{c}" stroke-width="2.6"/><circle cx="7" cy="17" r="2" fill="{c}"/>'),
   q_stage: D('#8657c9', '<path d="M4 18l5-8 4 4 7-10" stroke="{c}" stroke-width="2.4" fill="none"/><path d="M15 4h5v5" stroke="{c}" stroke-width="2.4" fill="none"/>'),
   q_explore: D('#2f9e5b', '<path d="M5 19c4-1 5-5 3-8s-1-6 2-7 6 1 6 5-3 5-5 7-3 4-6 3z" fill="{c}"/><circle cx="15" cy="8" r="1.4" fill="#fff"/>'),
+
+  // ---------- v1.3.0 镇长技能 / 探索目标 / 探险事件 ----------
+  skill_inspire: D('#ee7d1f', '<path d="M4 18h16v3H4z" fill="{c}"/><path d="M6 18V9l6-5 6 5v9z" fill="{c}" opacity=".35"/><path d="M12 3v6M9 6l3-3 3 3" stroke="{c}" stroke-width="2.2" fill="none"/><path d="M9 14l3-4 3 4" stroke="{c}" stroke-width="2" fill="none"/>'),
+  skill_harvest: D('#2f9e5b', '<path d="M12 21V9" stroke="#2f7a46" stroke-width="2.2"/><path d="M12 13c-5 0-7-3-7-7 5 0 7 3 7 7z" fill="{c}"/><path d="M12 17c5 0 7-3 7-7-5 0-7 3-7 7z" fill="{c}" opacity=".7"/><path d="M8 6h8" stroke="#f0b322" stroke-width="2.4"/>'),
+  skill_caravan: D('#b45309', '<path d="M3 16h2l2-8h9v8h4l2 3H3z" fill="{c}"/><circle cx="8" cy="19" r="2" fill="#20242a"/><circle cx="17" cy="19" r="2" fill="#20242a"/><path d="M10 8V4h4v4" fill="#f0b322"/>'),
+  mode_steady: D('#2f9e5b', '<path d="M4 18h16M6 15l4-5 3 3 5-7" stroke="{c}" stroke-width="2.2" fill="none"/><circle cx="18" cy="6" r="2" fill="{c}"/>'),
+  mode_treasure: D('#d99a15', '<circle cx="10" cy="10" r="6" fill="none" stroke="{c}" stroke-width="2.4"/><path d="M14.5 14.5 20 20" stroke="{c}" stroke-width="2.6"/><path d="M10 7l1 2 2 .3-1.4 1.4.4 2-2-1-2 1 .4-2L7 9.3 9 9z" fill="{c}"/>'),
+  mode_crystal: D('#8657c9', '<polygon points="12,2 19,9 12,22 5,9" fill="{c}"/><path d="M12 2v20M5 9h14" stroke="#fff" stroke-width="1.2" opacity=".5"/><path d="M3 5l2 2M21 5l-2 2" stroke="{c}" stroke-width="1.8"/>'),
+  mode_train: D('#1f74c8', '<path d="M5 19 19 5M14 5h5v5" stroke="{c}" stroke-width="2.4" fill="none"/><path d="M4 12h6M4 16h4" stroke="{c}" stroke-width="2" opacity=".6"/>'),
+  adv_forest: D('#2f7a46', '<path d="M4 20 8 11h-2l6-8 6 8h-2l4 9z" fill="{c}"/><path d="M12 20V9" stroke="#7a5230" stroke-width="2"/><path d="M15 16l4-4M4 7l4 3" stroke="#f0b322" stroke-width="1.8"/>'),
+  adv_merchant: D('#b45309', '<path d="M3 9h18l-2-5H5z" fill="{c}"/><rect x="5" y="9" width="14" height="11" rx="2" fill="none" stroke="{c}" stroke-width="2"/><circle cx="12" cy="14" r="2.4" fill="#f0b322"/>'),
+  adv_elite: D('#7f1d1d', '<path d="M5 9 8 4l4 4 4-4 3 5-2 11H7z" fill="{c}"/><circle cx="9.5" cy="12" r="1.5" fill="#ffb703"/><circle cx="14.5" cy="12" r="1.5" fill="#ffb703"/><path d="M9 16h6" stroke="#fff" stroke-width="1.6"/>'),
+  adv_traveler: D('#0369a1', '<circle cx="12" cy="7" r="3.4" fill="{c}"/><path d="M5 21c0-5 3-8 7-8s7 3 7 8z" fill="{c}" opacity=".8"/><path d="M16 4l5 3-5 1" stroke="#f0b322" stroke-width="2" fill="none"/>'),
+  adv_chest: D('#b45309', '<path d="M3 10h18v9H3z" fill="{c}"/><path d="M3 10c0-4 4-6 9-6s9 2 9 6z" fill="{c}" opacity=".65"/><rect x="10.5" y="10" width="3" height="4" fill="#f0b322"/><path d="M3 14h18" stroke="#fff3c4" stroke-width="1.4"/>'),
+  adv_bard: D('#d6457a', '<path d="M8 4c0 5 3 7 3 11M16 4c0 5-3 7-3 11" stroke="{c}" stroke-width="2" fill="none"/><path d="M8 4h8" stroke="{c}" stroke-width="2.4"/><circle cx="11" cy="18" r="3" fill="{c}"/><path d="M18 3l1 2 2 1-2 1-1 2-1-2-2-1 2-1z" fill="#f0b322"/>'),
 };
 
 function icon(id, colorOverride, cls = '') {
@@ -4449,6 +5131,25 @@ function createSfx(opts) {
       tone(t + 0.07, 988, 0.07, 'sine', 0.24);
       tone(t + 0.15, 1319, 0.13, 'sine', 0.22);
     },
+    // v1.3.0 主动玩法音效
+    skill: (t) => {
+      tone(t, 392, 0.06, 'triangle', 0.26, 523);
+      tone(t + 0.07, 659, 0.1, 'sine', 0.28);
+    },
+    adventure: (t) => {
+      tone(t, 440, 0.09, 'sine', 0.24);
+      tone(t + 0.1, 554, 0.12, 'triangle', 0.26);
+    },
+    adventureOk: (t) => {
+      tone(t, 523, 0.07, 'triangle', 0.24);
+      tone(t + 0.07, 659, 0.1, 'sine', 0.26);
+    },
+    adventureWin: (t) => {
+      [523, 659, 784, 1047, 1319].forEach((f, i) => tone(t + i * 0.06, f, 0.14, 'triangle', 0.24 + i * 0.01));
+    },
+    adventureFail: (t) => {
+      [392, 330, 262].forEach((f, i) => tone(t + i * 0.1, f, 0.16, 'sine', 0.24));
+    },
   };
 
   function play(name, playOpts) {
@@ -4541,8 +5242,11 @@ const ui = {
   btnPause: el('btn-pause'), btnSpeed: el('btn-speed'), btnRestart: el('btn-restart'),
   ticker: el('ticker'), tabs: el('tabs'), content: el('content'), toast: el('toast'),
   intro: el('intro'), btnStart: el('btn-start'),
-  btnSound: el('btn-sound'), floats: el('floats'),
+  btnSound: el('btn-sound'), floats: el('floats'), skills: el('skills'),
+  fxLayer: el('fx-layer'), banner: el('banner'), celebrate: el('celebrate'),
   eventModal: el('event-modal'), eventIcon: el('event-icon'), eventTitle: el('event-title'), eventText: el('event-text'), eventChoices: el('event-choices'),
+  advModal: el('adventure-modal'), advCard: el('adv-card'), advIcon: el('adv-icon'), advTitle: el('adv-title'),
+  advSub: el('adv-sub'), advText: el('adv-text'), advChoices: el('adv-choices'), advResult: el('adv-result'),
   detailModal: el('detail-modal'), detailCard: el('detail-card'), detailBody: el('detail-body'), detailClose: el('detail-close'),
 };
 
@@ -4573,6 +5277,11 @@ const sfx = createSfx({
     visitor: 200,
     quest: 200,
     wish: 220,
+    skill: 180,
+    adventure: 220,
+    adventureOk: 220,
+    adventureWin: 260,
+    adventureFail: 240,
   },
 });
 
@@ -4601,7 +5310,8 @@ let view = { scale: 1, offX: 0, offY: 0 };
 function blankFx(g) {
   return {
     time: 0, heroPos: {}, selectedHero: (g ? (g.heroes.find((h) => h.state === 'idle') || g.heroes[0])?.id ?? null : null),
-    tab: 'heroes', key: '', eventKey: '', savedDay: g ? g.day : 1, saveT: 0,
+    tab: 'heroes', key: '', eventKey: '', advKey: '', advResult: null, exploreMode: 'steady',
+    savedDay: g ? g.day : 1, saveT: 0,
     detail: null, detailSig: '',
   };
 }
@@ -4691,6 +5401,9 @@ function newTown() {
   resetFloats();
   ui.intro.hidden = false;
   ui.eventModal.hidden = true;
+  if (ui.advModal) ui.advModal.hidden = true;
+  if (ui.banner) ui.banner.hidden = true;
+  if (ui.celebrate) ui.celebrate.hidden = true;
   if (ui.detailModal) ui.detailModal.hidden = true;
   detailKeyShown = '';
   app.dataset.started = 'no';
@@ -4784,15 +5497,114 @@ function spawnFloat(key, delta) {
   while (ui.floats.children.length > 14) ui.floats.removeChild(ui.floats.firstChild);
 }
 
+function pulseGold() {
+  if (!ui.chips) return;
+  const chip = ui.chips.querySelector('[data-chip="gold"]');
+  if (!chip) return;
+  chip.classList.remove('bump');
+  void chip.offsetWidth;
+  chip.classList.add('bump');
+  setTimeout(() => chip.classList.remove('bump'), 500);
+}
+
 function detectFloats() {
   if (!game) return;
   const cur = readFloatState(game);
   if (!floatPrev) { floatPrev = cur; return; }
   for (const key of Object.keys(cur)) {
     const d = cur[key] - floatPrev[key];
-    if (d) spawnFloat(key, d);
+    if (d) {
+      spawnFloat(key, d);
+      if (key === 'gold' && d > 0) pulseGold();
+    }
   }
   floatPrev = cur;
+}
+
+// ---------- 结算横幅 / 粒子 / 大卡片庆祝 / 镇长技能栏 ----------
+
+let bannerTimer = null;
+let celebrateTimer = null;
+
+function escText(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function sceneAnchor() {
+  const W = app.clientWidth || window.innerWidth;
+  const H = app.clientHeight || window.innerHeight;
+  const land = W > H * 1.05;
+  return land ? { x: W * 0.23, y: H * 0.48 } : { x: W * 0.5, y: H * 0.24 };
+}
+
+function spawnParticles(x, y, color = '#f0b322', n = 12) {
+  if (!ui.fxLayer) return;
+  for (let i = 0; i < n; i++) {
+    const p = document.createElement('span');
+    p.className = 'fx-particle';
+    const a = (Math.PI * 2 * i) / Math.max(1, n) + (i % 3) * 0.2;
+    const dist = 28 + (i % 5) * 12;
+    p.style.left = `${Math.round(x)}px`;
+    p.style.top = `${Math.round(y)}px`;
+    p.style.setProperty('--dx', `${Math.round(Math.cos(a) * dist)}px`);
+    p.style.setProperty('--dy', `${Math.round(Math.sin(a) * dist - 14)}px`);
+    p.style.background = color;
+    if (i % 3 === 0) p.style.borderRadius = '2px';
+    ui.fxLayer.appendChild(p);
+    const rm = () => { if (p.parentNode) p.parentNode.removeChild(p); };
+    p.addEventListener('animationend', rm);
+    setTimeout(rm, 950);
+    while (ui.fxLayer.children.length > 70) ui.fxLayer.removeChild(ui.fxLayer.firstChild);
+  }
+}
+
+function showBanner(title, sub, kind = 'ok') {
+  if (!ui.banner) return;
+  ui.banner.className = `banner show banner-${kind}`;
+  ui.banner.innerHTML = `<div class="banner-inner"><b>${escText(title)}</b><small>${escText(sub)}</small></div>`;
+  ui.banner.hidden = false;
+  if (bannerTimer) clearTimeout(bannerTimer);
+  bannerTimer = setTimeout(() => {
+    bannerTimer = null;
+    if (ui.banner) ui.banner.hidden = true;
+  }, 2700);
+}
+
+function celebrate(title, sub, iconId = 'milestone_medal', color = '#f0b322') {
+  if (!ui.celebrate) return;
+  ui.celebrate.innerHTML = `<div class="celebrate-card" style="--cc:${color}">
+    <div class="celebrate-ico">${icon(iconId, color)}</div>
+    <div class="celebrate-text"><strong>${escText(title)}</strong><small>${escText(sub)}</small></div>
+  </div>`;
+  ui.celebrate.hidden = false;
+  const a = sceneAnchor();
+  spawnParticles(a.x, a.y, color, 20);
+  if (celebrateTimer) clearTimeout(celebrateTimer);
+  celebrateTimer = setTimeout(() => {
+    celebrateTimer = null;
+    if (ui.celebrate) ui.celebrate.hidden = true;
+  }, 2300);
+}
+
+function renderSkills() {
+  if (!ui.skills) return;
+  if (!game || !game.started) {
+    if (!ui.skills.hidden) ui.skills.hidden = true;
+    setHtml(ui.skills, '');
+    return;
+  }
+  ui.skills.hidden = false;
+  const html = SKILLS.map((def) => {
+    const st = skillState(game, def.id);
+    const cdSec = Math.ceil(st.cd - 1e-9);
+    const pct = st.ready ? 0 : Math.min(100, Math.round((st.cd / st.maxCd) * 100));
+    return `<button type="button" class="skill-btn ${st.ready ? 'ready' : 'cooling'}" data-skill="${def.id}" data-detail="skill:${def.id}" ${st.ready ? '' : 'disabled'} style="--sc:${def.color}" title="${def.name} Lv.${st.level}：${def.desc}（冷却 ${st.maxCd} 秒，Lv.4/10/18 随机遇里程碑升级）">
+      <span class="sk-ico">${icon(def.icon, def.color)}</span>
+      <span class="sk-main"><b>${def.name}<em>Lv.${st.level}</em></b><small>${st.ready ? '就绪' : `冷却 ${cdSec}s`}</small></span>
+      <i class="sk-cd" style="width:${pct}%"></i>
+    </button>`;
+  }).join('');
+  setHtml(ui.skills, html);
 }
 
 // ---------- HUD ----------
@@ -4844,6 +5656,7 @@ function renderHud() {
     if (ui.toast.textContent !== g.toast.text) ui.toast.textContent = g.toast.text;
     ui.toast.classList.add('show');
   } else ui.toast.classList.remove('show');
+  renderSkills();
 }
 
 // ---------- 经营面板 ----------
@@ -4861,6 +5674,7 @@ function heroCard(g, h) {
   const adv = canAdvance(g, h);
   const sel = fx.selectedHero === h.id;
   const away = h.state === 'away';
+  const injured = (h.injuryDays || 0) > 0;
   const regionName = away ? regionDef(h.regionId).name : '';
   const lc = levelCost(h);
   const trait = heroTrait(h);
@@ -4878,8 +5692,10 @@ function heroCard(g, h) {
         <span class="tag" style="--tc:${spec.color}" title="${spec.name}：${spec.desc}">${icon(spec.icon)}${spec.name}</span>
         ${h.talent ? `<span class="tag talent detail-tap" data-detail="talent" data-detail-tap="1" title="每点天赋 +2 战力">${icon('res_talent')}天赋×${h.talent}</span>` : ''}
         ${h.bond ? `<span class="tag bond" title="完成全部个人任务觉醒：战力 +4">${icon('bond')}誓约</span>` : ''}
+        ${h.xp ? `<span class="tag xp" title="历练经验：提升探险抉择成功率">${icon('q_explore')}历练 ${h.xp}</span>` : ''}
+        ${injured ? `<span class="tag hurt" title="探险受伤：休养期间不能派遣">${icon('adv_elite')}负伤 ${h.injuryDays} 天</span>` : ''}
       </div>
-      <small>${h.stage + 1} 阶 · Lv.${h.level}/${cap} · ${away ? `<b class="away-tag">探索 ${regionName} 中（第 ${h.returnDay} 天清晨归）</b>` : `${cls.desc}`}</small>
+      <small>${h.stage + 1} 阶 · Lv.${h.level}/${cap} · ${away ? `<b class="away-tag">探索 ${regionName} 中（第 ${h.returnDay} 天清晨归）</b>` : injured ? `<b class="hurt-tag">负伤休养中（还需 ${h.injuryDays} 天）</b>` : `${cls.desc}`}</small>
     </div>
     <div class="hero-wish ${ws.ok ? 'ready' : ''}">
       <span class="wish-ico">${icon('wish')}</span>
@@ -4889,7 +5705,7 @@ function heroCard(g, h) {
     ${away ? '' : `<div class="hero-btns">
       <button type="button" data-action="levelUp" data-id="${h.id}" ${h.level >= cap || g.gold < lc ? 'disabled' : ''}>${icon('q_level')}升级 <small>${lc}金</small></button>
       <button type="button" data-action="advance" data-id="${h.id}" ${adv.ok ? '' : 'disabled'} title="${adv.ok ? '' : adv.reason}">${icon('q_stage')}进阶 <small>${h.stage >= MAX_STAGE ? '满阶' : `${STAGE_COST[h.stage].gold}金+${STAGE_COST[h.stage].crystal}晶`}</small></button>
-      <button type="button" class="go" data-action="toRegions" data-id="${h.id}">${icon('comm_explore')}派遣</button>
+      <button type="button" class="go" data-action="toRegions" data-id="${h.id}" ${injured ? 'disabled title="负伤休养中，暂不能派遣"' : ''}>${icon('comm_explore')}${injured ? '负伤' : '派遣'}</button>
       ${(g.books || 0) > 0 ? `<button type="button" class="book-btn" data-action="useBook" data-id="${h.id}" title="使用 1 本天赋书：天赋 +1（战力 +2）">${icon('talent_book')}用天赋书（余 ${g.books}）</button>` : ''}
     </div>`}
     <div class="hero-quests">
@@ -4936,10 +5752,15 @@ function renderRegions(g) {
   const sel = g.heroes.find((h) => h.id === fx.selectedHero && h.state === 'idle') || null;
   const strongest = g.heroes.filter((h) => h.state === 'idle').sort((a, b) => heroPower(b) - heroPower(a))[0] || null;
   const actor = sel || strongest;
-  let html = `<p class="hint pad">选择一位空闲冒险者，派往已解锁的地域探索。每次成功探索推进 1 次，满进度解锁下一地域（无限延伸）；性格、专长与心愿会影响产出，探索中还会触发地域见闻与首领战。</p>
+  const curMode = exploreModeDef(fx.exploreMode) || EXPLORE_MODES[0];
+  let html = `<p class="hint pad">选择一位空闲冒险者与探索目标，派往已解锁的地域探索。每次成功探索推进 1 次，满进度解锁下一地域（无限延伸）；途中还会触发二选一探险抉择、地域见闻与首领战。</p>
   <div class="auto-row">
     <button type="button" class="auto-btn ${g.autoDispatch ? 'on' : ''}" data-action="toggleAuto">${icon(g.autoDispatch ? 'auto_on' : 'auto_off')}自动派发：${g.autoDispatch ? '开' : '关'}</button>
-    <small>开启后，归来的冒险者会自动再赴上次探索的地域（记住上次派遣）</small>
+    <small>开启后，归来的冒险者会自动再赴上次探索的地域与目标（记住上次派遣）</small>
+  </div>
+  <div class="mode-box">
+    <div class="mode-head"><b>${icon(curMode.icon, curMode.color)}探索目标：${curMode.name}</b><small>${curMode.desc}</small></div>
+    <div class="mode-row">${EXPLORE_MODES.map((m) => `<button type="button" class="mode-btn ${fx.exploreMode === m.id ? 'active' : ''}" data-action="setMode" data-mode="${m.id}" data-detail="mode:${m.id}" title="${m.name}：${m.desc}">${icon(m.icon, m.color)}${m.name}</button>`).join('')}</div>
   </div>`;
   const list = [];
   for (let i = 0; i < g.regions.length; i++) {
@@ -4970,8 +5791,8 @@ function renderRegions(g) {
         <span class="loot-label">匹配专长：</span>${specs.map((s) => `<span class="tag" style="--tc:${s.color}">${icon(s.icon)}${s.name}</span>`).join('')}
         <span class="loot-label">随机见闻：</span><span class="region-events">${evs}</span>
       </div>
-      <div class="region-foot">${locked ? `<span class="hint">通关上一区域后解锁</span>` : `${prog}${specMatch ? `<span class="pill good">${icon(heroSpec(actor).icon)}专长匹配 +12%</span>` : ''}${actor ? tag : '<span class="pill">暂无空闲冒险者</span>'}`}
-        ${locked ? '' : `<button type="button" class="primary sm" data-action="dispatch" data-id="${actor ? actor.id : ''}" data-idx="${i}" ${!actor ? 'disabled' : ''}>${icon('comm_explore')}派 ${actor ? actor.name : '—'} 探索</button>`}</div>
+      <div class="region-foot">${locked ? `<span class="hint">通关上一区域后解锁</span>` : `${prog}${specMatch ? `<span class="pill good">${icon(heroSpec(actor).icon)}专长匹配 +12%</span>` : ''}${actor && (actor.injuryDays || 0) > 0 ? `<span class="pill warn">${icon('adv_elite')}负伤 ${actor.injuryDays} 天</span>` : actor ? tag : '<span class="pill">暂无空闲冒险者</span>'}`}
+        ${locked ? '' : `<button type="button" class="primary sm" data-action="dispatch" data-id="${actor ? actor.id : ''}" data-idx="${i}" data-mode="${fx.exploreMode}" ${!actor || (actor.injuryDays || 0) > 0 ? 'disabled' : ''}>${icon('comm_explore')}${actor && (actor.injuryDays || 0) > 0 ? '负伤休养中' : `派 ${actor ? actor.name : '—'} · ${curMode.name}`}</button>`}</div>
     </article>`;
   }).join('');
   return html;
@@ -5180,9 +6001,9 @@ function renderCollection(g) {
 function panelKey() {
   const g = game;
   return JSON.stringify([
-    fx.tab, fx.selectedHero, g.started, g.day, g.gold, g.res, g.goods, g.slots, g.reputation, g.pity, g.books,
+    fx.tab, fx.selectedHero, fx.exploreMode, g.started, g.day, g.gold, g.res, g.goods, g.slots, g.reputation, g.pity, g.books,
     g.buildings.map((b) => `${b.slot}:${b.id}:${b.level}`),
-    g.heroes.map((h) => `${h.id}:${h.state}:${h.level}:${h.stage}:${h.returnDay}:${h.talent}:${h.bond}:${h.explores}:${(h.questsClaimed || []).join('.')}:${JSON.stringify(h.wish || null)}:${h.wishesFulfilled}`),
+    g.heroes.map((h) => `${h.id}:${h.state}:${h.level}:${h.stage}:${h.returnDay}:${h.talent}:${h.bond}:${h.explores}:${h.xp || 0}:${h.injuryDays || 0}:${(h.questsClaimed || []).join('.')}:${JSON.stringify(h.wish || null)}:${h.wishesFulfilled}`),
     g.regions.map((r) => `${r.unlocked ? 1 : 0}:${r.clears}:${r.bossDefeated ? 1 : 0}`),
     g.commissions.map((c) => `${c.id}:${c.type}:${c.progress || 0}:${c.count}:${c.good || ''}:${c.res || ''}`),
     g.codex.length, g.treasures.join(','), JSON.stringify(g.treasureQual || {}), g.achievements.join(','),
@@ -5235,6 +6056,80 @@ function renderEventModal() {
   }
 }
 
+
+// ---------- 探险抉择弹窗（二选一 → 结果结算卡） ----------
+
+function advRewardHtml(res) {
+  const chips = [];
+  const r = res.rewards || {};
+  if (r.gold) chips.push(`<span class="adv-rw">${icon('res_gold')}金币 +${r.gold}</span>`);
+  for (const k of ['wood', 'ore', 'herb', 'crystal']) if (r[k]) chips.push(`<span class="adv-rw">${icon(RES_ICON[k])}${RES_NAMES[k]} +${r[k]}</span>`);
+  if (r.books) chips.push(`<span class="adv-rw">${icon('res_book')}天赋书 +${r.books}</span>`);
+  if (r.rep) chips.push(`<span class="adv-rw">${icon('res_rep')}声望 +${r.rep}</span>`);
+  if (r.talent) chips.push(`<span class="adv-rw">${icon('res_talent')}天赋 +${r.talent}</span>`);
+  if (res.treasure) chips.push(`<span class="adv-rw adv-rw-treasure">${icon('treasure_' + res.treasure.id)}藏品「${escText(res.treasure.name)}」</span>`);
+  if (res.xp) chips.push(`<span class="adv-rw">${icon('q_explore')}历练经验 +${res.xp}</span>`);
+  if (res.injured) chips.push(`<span class="adv-rw adv-rw-hurt">${icon('adv_elite')}负伤休养 ${res.injuryDays} 天</span>`);
+  return chips.join('') || '<span class="adv-rw">无额外收获</span>';
+}
+
+function renderAdventureModal() {
+  if (!ui.advModal) return;
+  if (!game || !game.started) {
+    if (!ui.advModal.hidden) ui.advModal.hidden = true;
+    fx.advKey = '';
+    return;
+  }
+  const adv = game.adventures && game.adventures[0];
+  const res = fx.advResult;
+  if (!adv && !res) {
+    if (!ui.advModal.hidden) ui.advModal.hidden = true;
+    fx.advKey = '';
+    return;
+  }
+  const key = res ? `res:${res.id}:${res.choice}` : `adv:${adv.id}`;
+  if (!ui.advModal.hidden && fx.advKey === key) return;
+  fx.advKey = key;
+  if (res) {
+    const q = qualityDef(res.quality);
+    const outcomeText = res.outcome === 'great' ? '大成功' : res.outcome === 'hurt' ? '受挫' : '顺利完成';
+    if (ui.advIcon) ui.advIcon.innerHTML = icon('adv_' + res.kind, res.outcome === 'hurt' ? '#e2402f' : res.outcome === 'great' ? '#d99a15' : '#2f9e5b');
+    ui.advTitle.textContent = `${res.title} · ${outcomeText}`;
+    if (ui.advSub) ui.advSub.textContent = `${res.heroName} 选择「${res.choiceLabel}」 · 品质 ${q.name}`;
+    ui.advText.textContent = res.text;
+    if (ui.advChoices) ui.advChoices.innerHTML = '';
+    if (ui.advResult) {
+      ui.advResult.hidden = false;
+      ui.advResult.dataset.outcome = res.outcome;
+      ui.advResult.dataset.quality = res.quality;
+      ui.advResult.innerHTML = `
+        <div class="adv-result-head">
+          <span class="adv-outcome adv-outcome-${res.outcome}">${outcomeText}</span>
+          <span class="q-tag q-${q.id}">${q.name}品质</span>
+          ${res.injured ? '<span class="adv-hurt-tag">英雄负伤</span>' : ''}
+        </div>
+        <div class="adv-rewards">${advRewardHtml(res)}</div>
+        <p class="adv-result-text">${escText(res.text)}</p>
+        <button type="button" class="primary sm adv-continue" data-action="adv-continue">继续（${((game.adventures || []).length) ? `还有 ${game.adventures.length} 个奇遇` : '收起'}）</button>`;
+    }
+  } else {
+    if (ui.advIcon) ui.advIcon.innerHTML = icon(adv.icon || ('adv_' + adv.kind));
+    ui.advTitle.textContent = adv.title;
+    if (ui.advSub) ui.advSub.textContent = `${adv.heroName} · ${adv.regionName}`;
+    ui.advText.textContent = adv.text;
+    if (ui.advResult) { ui.advResult.hidden = true; ui.advResult.innerHTML = ''; }
+    if (ui.advChoices) {
+      ui.advChoices.innerHTML = adv.choices.map((ch, i) => {
+        const risky = ch.risk === 'battle' || ch.risk === 'risky';
+        return `<button type="button" class="event-choice adv-choice ${risky ? 'risky' : 'safe'}" data-adv-choice="${i}">
+          <strong>${risky ? '⚔ ' : ''}${escText(ch.label)}</strong>
+          <small>${escText(ch.preview || '')}</small>
+        </button>`;
+      }).join('');
+    }
+  }
+  ui.advModal.hidden = false;
+}
 
 // ---------- 统一详情卡（长按 450ms / 点击 / 右键；点空白 / × / Esc 关闭） ----------
 
@@ -5464,7 +6359,14 @@ if (ui.detailModal) {
   });
 }
 
-// 模型事件队列 → 音效（批量去重、按优先级最多同帧 2 个，避免多次渲染/同帧重复播）
+// 模型事件队列 → 音效 + 结算横幅/粒子/大卡片庆祝（批量去重、按优先级最多同帧 2 个）
+function describeGained(gained) {
+  const parts = [];
+  if (!gained) return '';
+  for (const k of ['wood', 'ore', 'herb', 'crystal']) if (gained[k]) parts.push(`${RES_NAMES[k]} +${gained[k]}`);
+  return parts.join(' · ');
+}
+
 function pumpSfxEvents() {
   if (!game.events || !game.events.length) return;
   const evs = game.events.splice(0, game.events.length);
@@ -5476,42 +6378,94 @@ function pumpSfxEvents() {
     if (!prev || priority > prev.priority) picked.set(name, { name, opts: opts || null, priority });
   };
   for (const e of evs) {
-    if (e.type === 'recruit') add('recruit', { rarity: e.rarity }, 80);
-    else if (e.type === 'levelup') add('levelUp', null, 40);
+    if (e.type === 'recruit') {
+      add('recruit', { rarity: e.rarity }, 80);
+      if (e.rarity >= 4) celebrate('天骄降临', `新冒险者「${e.name}」加入小镇`, 'ach_legend', '#8657c9');
+    } else if (e.type === 'levelup') add('levelUp', null, 40);
     else if (e.type === 'advance') add('advance', null, 70);
     else if (e.type === 'commission') add('commission', null, 65);
     else if (e.type === 'commissionReady') add('commissionReady', null, 45);
     else if (e.type === 'build') add('build', null, 45);
     else if (e.type === 'dispatch') add('dispatch', null, 35);
-    else if (e.type === 'explore') add(e.ok ? 'exploreOk' : 'exploreFail', null, 55);
-    else if (e.type === 'unlock') add('unlock', null, 85);
+    else if (e.type === 'explore') {
+      add(e.ok ? 'exploreOk' : 'exploreFail', null, 55);
+      const rn = regionDef(e.regionIdx || 0).name;
+      const parts = [];
+      if (e.grade && e.grade !== 'normal') parts.push(`战利品${qualityDef(e.grade).name}`);
+      const gtxt = describeGained(e.gained);
+      if (gtxt) parts.push(gtxt);
+      if (e.ok) {
+        showBanner(`探索归来 · ${rn}`, parts.join(' · ') || '平安归来', e.grade === 'rare' ? 'great' : 'ok');
+        const a = sceneAnchor();
+        spawnParticles(a.x, a.y, e.grade === 'rare' ? '#8657c9' : e.grade === 'fine' ? '#1f74c8' : '#2f9e5b', 12);
+      } else {
+        showBanner(`探索受挫 · ${rn}`, `仅带回：${gtxt || '少量材料'}`, 'fail');
+      }
+    } else if (e.type === 'unlock') add('unlock', null, 85);
     else if (e.type === 'expand') {
       if (!hasUnlock) add('build', null, 40);
     } else if (e.type === 'event') add('eventChoose', null, 60);
     else if (e.type === 'income') add('income', null, 30);
     else if (e.type === 'offline') {
       if (e.gold > 0) add('income', null, 30);
+      if (e.days > 0) showBanner(`离线 ${e.days} 天`, e.gold ? `商铺营收 +${e.gold} 金` : '小镇安静如常', 'ok');
     } else if (e.type === 'achievement') add('achievement', null, 90);
     else if (e.type === 'daily') add('daily', null, 75);
-    else if (e.type === 'weekly') add('milestone', null, 74);
-    else if (e.type === 'treasure') add('treasure', null, 88);
-    else if (e.type === 'rank') add('rank', null, 50);
-    else if (e.type === 'milestone') add('milestone', null, 86);
-    else if (e.type === 'merchant') add('merchant', null, 62);
+    else if (e.type === 'weekly') {
+      add('milestone', null, 74);
+      celebrate('本周目标达成', '连续 7 天每日目标全勤', 'weekly_gift', '#be185d');
+    } else if (e.type === 'treasure') {
+      add('treasure', null, 88);
+      const it = TREASURES.find((x) => x.id === e.id);
+      if (it) {
+        const q = qualityDef(e.grade);
+        if (e.grade === 'rare' || it.tier >= 4) {
+          celebrate(`稀有藏品 · ${it.name}`, `品质：${q.name} · ${it.desc}`, 'treasure_' + it.id, '#d99a15');
+        } else {
+          showBanner(`获得藏品 · ${it.name}`, `${q.name}品质 · ${it.desc}`, 'great');
+        }
+      }
+    } else if (e.type === 'rank') add('rank', null, 50);
+    else if (e.type === 'milestone') {
+      add('milestone', null, 86);
+      const ms = milestoneFor(e.rank);
+      celebrate(`里程碑 Lv.${e.rank}${ms.title ? `「${ms.title}」` : ''}`, ms.desc, 'milestone_medal', '#f0b322');
+    } else if (e.type === 'merchant') add('merchant', null, 62);
     else if (e.type === 'merchantArrive') add('commissionReady', null, 42);
     else if (e.type === 'visitor') add('visitor', null, 63);
     else if (e.type === 'quest') add('quest', null, 68);
     else if (e.type === 'wish') add('wish', null, 72);
     else if (e.type === 'talent') add('levelUp', null, 46);
     else if (e.type === 'bond') add('milestone', null, 82);
-    else if (e.type === 'boss') add('unlock', null, 95);
-    else if (e.type === 'mini') add('commissionReady', null, 36);
+    else if (e.type === 'boss') {
+      add('unlock', null, 95);
+      celebrate('首领战告捷', `击败「${e.name || '精英首领'}」`, 'enemy_dragon', '#d9382a');
+    } else if (e.type === 'mini') add('commissionReady', null, 36);
+    else if (e.type === 'skill') {
+      add('skill', { id: e.id }, 78);
+      const def = SKILLS.find((s) => s.id === e.id);
+      if (def) {
+        showBanner(`镇长技能 · ${def.name}`, `Lv.${e.level} 释放`, 'great');
+        const a = sceneAnchor();
+        spawnParticles(a.x, a.y, def.color, 12);
+      }
+    } else if (e.type === 'adventure') {
+      add('adventure', null, 58);
+    } else if (e.type === 'adventureResult') {
+      add(e.outcome === 'great' ? 'adventureWin' : e.outcome === 'hurt' ? 'adventureFail' : 'adventureOk', null, 93);
+      const title = e.outcome === 'great' ? `探险大成功 · ${e.title || ''}` : e.outcome === 'hurt' ? `探险受挫 · ${e.title || ''}` : `探险完成 · ${e.title || ''}`;
+      showBanner(title, e.summary || '', e.outcome === 'great' ? 'great' : e.outcome === 'hurt' ? 'fail' : 'ok');
+      if (e.outcome === 'great') {
+        const a = sceneAnchor();
+        spawnParticles(a.x, a.y, '#d99a15', 18);
+      }
+    }
   }
   if (hasTreasure) {
     picked.delete('exploreOk');
     picked.delete('exploreFail');
   }
-  const list = [...picked.values()].sort((a, b) => b.priority - a.priority).slice(0, 2).reverse();
+  const list = [...picked.values()].sort((a, b) => b.priority - a.priority).slice(0, 3).reverse();
   for (const it of list) sfx.play(it.name, it.opts || {});
 }
 
@@ -5526,7 +6480,8 @@ ui.content.addEventListener('click', (e) => {
   else if (act === 'advance') advanceHero(g, id);
   else if (act === 'selectHero') fx.selectedHero = id;
   else if (act === 'toRegions') { fx.selectedHero = id; fx.tab = 'regions'; }
-  else if (act === 'dispatch') dispatch(g, id, Number(btn.dataset.idx));
+  else if (act === 'setMode') { fx.exploreMode = btn.dataset.mode || 'steady'; fx.key = ''; }
+  else if (act === 'dispatch') dispatch(g, id, Number(btn.dataset.idx), fx.exploreMode);
   else if (act === 'build') build(g, Number(btn.dataset.slot), btn.dataset.type);
   else if (act === 'upgrade') upgradeBuilding(g, Number(btn.dataset.slot));
   else if (act === 'claimCommission') claimCommission(g, id);
@@ -5563,6 +6518,48 @@ ui.eventChoices.addEventListener('click', (e) => {
     saveNow();
   }
 });
+
+if (ui.skills) {
+  ui.skills.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-skill]');
+    if (!btn || btn.disabled || !game) return;
+    if (useSkill(game, btn.dataset.skill)) {
+      renderHud();
+      renderPanel(true);
+      saveNow();
+    } else {
+      renderHud();
+    }
+  });
+}
+
+if (ui.advChoices) {
+  ui.advChoices.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-adv-choice]');
+    if (!btn || btn.disabled || !game) return;
+    const res = chooseAdventure(game, Number(btn.dataset.advChoice));
+    if (res) {
+      fx.advResult = res;
+      renderAdventureModal();
+      renderPanel(true);
+      renderHud();
+      saveNow();
+    }
+  });
+}
+
+if (ui.advResult) {
+  ui.advResult.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action="adv-continue"]');
+    if (!btn || !game) return;
+    fx.advResult = null;
+    fx.advKey = '';
+    renderAdventureModal();
+    renderPanel(true);
+    renderHud();
+    saveNow();
+  });
+}
 
 ui.btnPause.addEventListener('click', () => { game.paused = !game.paused; });
 ui.btnSpeed.addEventListener('click', () => { game.speed = game.speed === 1 ? 2 : 1; game.paused = false; });
@@ -5614,13 +6611,15 @@ function frame(ts) {
   frame.last = ts;
   if (dt > 0.08) dt = 0.08;
   fx.time += dt;
-  step(game, dt);
+  const waitingAdventure = !!(game && game.adventures && game.adventures.length) || !!fx.advResult;
+  if (!waitingAdventure) step(game, dt);
   tickToast(game, dt);
   pumpSfxEvents();
   resizeAndDraw();
   renderHud();
   detectFloats();
   renderEventModal();
+  renderAdventureModal();
   renderDetailModal();
   renderPanel(false);
   if (game.started) {
@@ -5657,6 +6656,13 @@ window.__town = {
   fulfillWish(id) { const ok = fulfillWish(game, id); renderPanel(true); renderHud(); saveNow(); return ok; },
   fulfillVisitor() { const ok = fulfillVisitor(game); renderPanel(true); renderHud(); saveNow(); return ok; },
   buyOffer(uid) { const ok = buyMerchantOffer(game, uid); renderPanel(true); renderHud(); saveNow(); return ok; },
+  useSkill(id) { const ok = useSkill(game, id); renderPanel(true); renderHud(); saveNow(); return ok; },
+  chooseAdventure(i = 0) { const r = chooseAdventure(game, i); if (r) fx.advResult = r; renderAdventureModal(); renderPanel(true); renderHud(); saveNow(); return r; },
+  continueAdventure() { fx.advResult = null; fx.advKey = ''; renderAdventureModal(); renderPanel(true); renderHud(); saveNow(); },
+  setExploreMode(m) { fx.exploreMode = m; fx.key = ''; renderPanel(true); },
+  advanceTime(sec) { tickSkills(game, sec); renderPanel(true); renderHud(); },
+  get adventureResult() { return fx.advResult; },
+  get exploreMode() { return fx.exploreMode; },
   get dailyReady() { return dailyReady(game); },
   get weeklyReady() { return weeklyReady(game); },
   restartTown,
