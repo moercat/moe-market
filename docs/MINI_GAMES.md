@@ -1,6 +1,6 @@
 # 喵仓小游戏与固定视口界面
 
-版本 1.0.23（versionCode 24）。本轮已发布 Release、推送代码并部署到腾讯云与 GitHub Pages。
+版本 1.0.24（versionCode 25）。本轮已发布 Release、推送代码并部署到腾讯云与 GitHub Pages。
 
 ## 用户入口
 
