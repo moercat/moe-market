@@ -8,6 +8,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f2efe6'/%3E%3Cpath d='M32 8 50 18v18c0 11-8 17-18 20-10-3-18-9-18-20V18Z' fill='none' stroke='%2320242a' stroke-width='5' stroke-linejoin='round'/%3E%3Cpath d='M32 18v26M21 30h22' stroke='%23e2402f' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
   <style>
 :root {
+  --safe-top: env(safe-area-inset-top, 0px);
   --paper: #f2efe6;
   --card: #fbfaf5;
   --dim: #efece2;
@@ -24,7 +25,7 @@
   --orange: #e8701f;
   --teal: #1b8a8a;
   --font: "Avenir Next", "Helvetica Neue", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
-  --top-h: 34px;
+  --top-h: calc(34px + var(--safe-top));
   --tab-h: 30px;
   --side-w: 196px;
   --battle-bar-h: 68px;
@@ -149,7 +150,7 @@ button:disabled { cursor: not-allowed; }
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 0 10px;
+  padding: var(--safe-top) 10px 0;
   background: var(--card);
   border-bottom: 1.5px solid var(--ink);
   font-size: 11.5px;
@@ -506,13 +507,13 @@ button:disabled { cursor: not-allowed; }
 .battle-top {
   position: absolute;
   top: 0; left: 0; right: 0;
-  height: 30px;
+  height: calc(30px + var(--safe-top));
   z-index: 20;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 0 10px;
+  padding: var(--safe-top) 10px 0;
   background: rgba(251, 250, 245, 0.95);
   border-bottom: 1.5px solid var(--ink);
   font-size: 11px;
@@ -799,7 +800,7 @@ button:disabled { cursor: not-allowed; }
 /* ---------- 小横屏 667×360 适配 ---------- */
 
 @media (max-width: 720px) {
-  :root { --top-h: 32px; --tab-h: 28px; --side-w: 166px; --battle-bar-h: 62px; }
+  :root { --top-h: calc(32px + var(--safe-top)); --tab-h: 28px; --side-w: 166px; --battle-bar-h: 62px; }
   .tb-sub { display: none; }
   .brand-name { font-size: 12px; }
   .res { font-size: 10.5px; gap: 3px; }
@@ -916,6 +917,23 @@ button:disabled { cursor: not-allowed; }
   .codex-card { padding: 4px 5px; }
   .ach-card { padding: 4px 5px; }
 }
+
+/* ---------- 音效开关（大厅 / 地牢 / 战斗顶栏共 3 处，同一状态） ---------- */
+.hud-chip.sound-chip {
+  width: 26px;
+  min-width: 26px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  line-height: 1;
+  overflow: hidden;
+}
+.hud-chip.sound-chip.off { color: var(--soft); background: var(--dim); }
+@media (max-width: 720px) {
+  .hud-chip.sound-chip { width: 24px; min-width: 24px; font-size: 11px; }
+}
 </style>
 </head>
 <body>
@@ -931,6 +949,7 @@ button:disabled { cursor: not-allowed; }
     </div>
     <div id="tb-res" class="tb-res"></div>
     <div class="tb-right">
+      <button class="hud-chip sound-chip" type="button" data-sound-toggle aria-label="静音（音效开）" title="音效开/关">🔊</button>
       <button class="hud-chip" type="button" data-act="open-help">帮助</button>
     </div>
   </header>
@@ -968,6 +987,7 @@ button:disabled { cursor: not-allowed; }
     </div>
     <div class="dt-right">
       <span id="dt-tip" class="dt-tip"></span>
+      <button class="hud-chip sound-chip" type="button" data-sound-toggle aria-label="静音（音效开）" title="音效开/关">🔊</button>
       <button id="btn-retreat-dungeon" class="hud-chip danger" type="button" data-act="retreat-run">撤退</button>
     </div>
   </header>
@@ -989,6 +1009,7 @@ button:disabled { cursor: not-allowed; }
     <div class="bt-right">
       <span id="bt-run" class="bt-run"></span>
       <button id="btn-speed" class="hud-chip" type="button" data-act="speed">速度 1×</button>
+      <button class="hud-chip sound-chip" type="button" data-sound-toggle aria-label="静音（音效开）" title="音效开/关">🔊</button>
       <button id="btn-retreat-battle" class="hud-chip danger" type="button" data-act="retreat-battle">撤退</button>
     </div>
   </header>
@@ -3614,6 +3635,553 @@ function debugAddItem(g, base, tier) {
   return addItem(g, base, tier);
 }
 
+// ---------- src/audio.js ----------
+// 佣兵地牢 · WebAudio 合成音效（零外部音频文件，离线单文件可用；纯音效，无 BGM）
+// 设计：首次用户手势后惰性创建 AudioContext 并 resume；所有异常一律吞掉，不阻塞游戏；
+// 音色由振荡器 / 噪声缓冲实时合成；同类事件按时间间隔节流；总开关持久化到独立 localStorage 键。
+const MD_AUDIO_KEY = 'mercenary-dungeon-sound-v1';
+
+const mdAudio = {
+  enabled: true,
+  ctx: null,
+  master: null,
+  bus: null,
+  noiseBuf: null,
+  failed: false,
+  unlocked: false,
+  voices: 0,
+  last: Object.create(null),
+  plays: Object.create(null),
+  lastPlayed: '',
+  throttled: 0,
+  mutedSkip: 0,
+};
+
+// 同类事件最小间隔（秒），避免群攻 / 多段伤害时糊成一片
+const MD_AUDIO_GAPS = {
+  ui: 0.045,
+  tab: 0.06,
+  door: 0.12,
+  hit: 0.055,
+  crit: 0.075,
+  allyHit: 0.075,
+  block: 0.06,
+  thorns: 0.07,
+  enemyDie: 0.055,
+  allyDown: 0.2,
+  heal: 0.12,
+  shield: 0.11,
+  taunt: 0.2,
+  cast_enemy: 0.2,
+  skill_warrior: 0.16,
+  skill_guardian: 0.16,
+  skill_berserk: 0.16,
+  skill_heal: 0.16,
+  skill_mage: 0.16,
+  skill_ranger: 0.16,
+  skill_rogue: 0.16,
+  boss: 0.9,
+  reward: 0.4,
+  chest: 0.4,
+  pick: 0.08,
+  buy: 0.06,
+  equip: 0.08,
+  unequip: 0.08,
+  build: 0.15,
+  event: 0.15,
+  refresh: 0.1,
+  victory: 0.9,
+  defeat: 0.9,
+  retreat: 0.9,
+  deny: 0.12,
+  recruit_common: 0.12,
+  recruit_fine: 0.12,
+  recruit_rare: 0.12,
+  recruit_legend: 0.12,
+};
+
+function mdAudioNow() {
+  try {
+    return (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now()) / 1000;
+  } catch (e) {
+    return Date.now() / 1000;
+  }
+}
+
+function mdAudioLoad() {
+  try {
+    const raw = localStorage.getItem(MD_AUDIO_KEY);
+    if (raw === null || raw === undefined || raw === '') return true;
+    if (raw === '0' || raw === 'off' || raw === 'false') return false;
+    return true;
+  } catch (e) {
+    return true;
+  }
+}
+
+function mdAudioPersist() {
+  try {
+    localStorage.setItem(MD_AUDIO_KEY, mdAudio.enabled ? '1' : '0');
+  } catch (e) { /* 隐私模式 / 配额不足时忽略 */ }
+}
+
+function mdAudioCtxCreate() {
+  const A = mdAudio;
+  if (A.ctx || A.failed) return A.ctx;
+  try {
+    if (typeof window === 'undefined') { A.failed = true; return null; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) { A.failed = true; return null; }
+    const ctx = new AC();
+    const master = ctx.createGain();
+    master.gain.value = A.enabled ? 0.9 : 0;
+    master.connect(ctx.destination);
+    const bus = ctx.createGain();
+    bus.gain.value = 0.85;
+    bus.connect(master);
+    A.ctx = ctx;
+    A.master = master;
+    A.bus = bus;
+    return ctx;
+  } catch (e) {
+    A.failed = true;
+    A.ctx = null;
+    A.master = null;
+    A.bus = null;
+    return null;
+  }
+}
+
+// 首次手势：创建并恢复 AudioContext；失败静默降级
+function mdAudioUnlock() {
+  const A = mdAudio;
+  try {
+    const ctx = mdAudioCtxCreate();
+    if (!ctx) return false;
+    A.unlocked = true;
+    if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+      const pr = ctx.resume();
+      if (pr && typeof pr.catch === 'function') pr.catch(() => {});
+    }
+    return true;
+  } catch (e) {
+    A.failed = true;
+    return false;
+  }
+}
+
+function mdAudioSetEnabled(on, opts) {
+  const A = mdAudio;
+  A.enabled = !!on;
+  mdAudioPersist();
+  try {
+    if (A.ctx && A.master) {
+      const t = A.ctx.currentTime;
+      A.master.gain.cancelScheduledValues(t);
+      A.master.gain.setTargetAtTime(A.enabled ? 0.9 : 0, t, 0.012);
+    }
+  } catch (e) { /* 忽略 */ }
+  mdAudioSyncUI();
+  if (A.enabled && !(opts && opts.silent)) mdAudioPlay('toggle');
+  return A.enabled;
+}
+
+function mdAudioToggle() {
+  return mdAudioSetEnabled(!mdAudio.enabled);
+}
+
+function mdAudioSyncUI() {
+  try {
+    if (typeof document === 'undefined') return;
+    const A = mdAudio;
+    for (const btn of document.querySelectorAll('[data-sound-toggle]')) {
+      btn.textContent = A.enabled ? '🔊' : '🔇';
+      btn.classList.toggle('off', !A.enabled);
+      btn.dataset.soundState = A.enabled ? 'on' : 'off';
+      btn.setAttribute('aria-pressed', A.enabled ? 'false' : 'true');
+      const label = A.enabled ? '静音（音效开）' : '取消静音（音效关）';
+      btn.setAttribute('aria-label', label);
+      btn.title = label;
+    }
+  } catch (e) { /* 忽略 */ }
+}
+
+function mdAudioBindUI() {
+  mdAudioSyncUI();
+  try {
+    if (typeof document === 'undefined') return;
+    for (const btn of document.querySelectorAll('[data-sound-toggle]')) {
+      if (btn.dataset.soundBound === '1') continue;
+      btn.dataset.soundBound = '1';
+      btn.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        mdAudioUnlock();
+        mdAudioToggle();
+      });
+    }
+  } catch (e) { /* 忽略 */ }
+}
+
+// ---------- 合成器 ----------
+function mdAudioTone(opt) {
+  const A = mdAudio;
+  const ctx = A.ctx;
+  if (!ctx) return;
+  const t0 = ctx.currentTime + (opt.delay || 0);
+  const dur = Math.max(0.03, opt.dur || 0.14);
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = opt.type || 'sine';
+  const f = Math.max(20, opt.freq || 440);
+  const f2 = Math.max(20, opt.to || f);
+  osc.frequency.setValueAtTime(f, t0);
+  if (f2 !== f) osc.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
+  const vol = opt.vol == null ? 0.08 : opt.vol;
+  const att = Math.max(0.003, Math.min(dur * 0.4, opt.attack == null ? 0.006 : opt.attack));
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.0003, vol), t0 + att);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  let tail = osc;
+  if (opt.lp) {
+    const flt = ctx.createBiquadFilter();
+    flt.type = 'lowpass';
+    flt.frequency.setValueAtTime(Math.max(80, opt.lp), t0);
+    flt.Q.value = 0.6;
+    osc.connect(flt);
+    tail = flt;
+  }
+  tail.connect(g);
+  g.connect(opt.bus || A.bus);
+  osc.start(t0);
+  osc.stop(t0 + dur + 0.03);
+  A.voices++;
+  osc.onended = () => {
+    A.voices = Math.max(0, A.voices - 1);
+    try { g.disconnect(); } catch (e) { /* 忽略 */ }
+  };
+}
+
+function mdAudioNoise(opt) {
+  const A = mdAudio;
+  const ctx = A.ctx;
+  if (!ctx) return;
+  if (!A.noiseBuf) {
+    const len = Math.max(1, Math.floor(ctx.sampleRate * 0.6));
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    let s = 0x2545f491;
+    for (let i = 0; i < len; i++) {
+      s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+      d[i] = s / 2147483648 - 1;
+    }
+    A.noiseBuf = buf;
+  }
+  const t0 = ctx.currentTime + (opt.delay || 0);
+  const dur = Math.max(0.02, opt.dur || 0.1);
+  const src = ctx.createBufferSource();
+  src.buffer = A.noiseBuf;
+  src.loop = true;
+  const flt = ctx.createBiquadFilter();
+  flt.type = opt.type || 'bandpass';
+  const freq = Math.max(60, opt.freq || 1200);
+  flt.frequency.setValueAtTime(freq, t0);
+  if (opt.toFreq) flt.frequency.exponentialRampToValueAtTime(Math.max(40, opt.toFreq), t0 + dur);
+  flt.Q.value = opt.q == null ? 0.8 : opt.q;
+  const g = ctx.createGain();
+  const vol = opt.vol == null ? 0.06 : opt.vol;
+  const att = Math.max(0.003, Math.min(dur * 0.4, opt.attack == null ? 0.004 : opt.attack));
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.0003, vol), t0 + att);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  src.connect(flt);
+  flt.connect(g);
+  g.connect(opt.bus || A.bus);
+  src.start(t0, Math.random() * 0.3);
+  src.stop(t0 + dur + 0.03);
+  A.voices++;
+  src.onended = () => {
+    A.voices = Math.max(0, A.voices - 1);
+    try { g.disconnect(); } catch (e) { /* 忽略 */ }
+  };
+}
+
+// 琶音快捷：notes = 频率数组，按 step 间隔依次触发
+function mdAudioArp(notes, type, vol, dur, step, delay, lp) {
+  for (let i = 0; i < notes.length; i++) {
+    mdAudioTone({
+      freq: notes[i], type: type || 'triangle', vol: vol || 0.075,
+      dur: i === notes.length - 1 ? (dur || 0.12) * 1.7 : (dur || 0.12),
+      delay: (delay || 0) + i * (step || 0.075), attack: 0.008, lp: lp || 0,
+    });
+  }
+}
+
+function mdAudioSynth(name) {
+  switch (name) {
+    // ----- 界面 / 页签 / 门 -----
+    case 'ui':
+      mdAudioTone({ type: 'sine', freq: 640, to: 580, dur: 0.035, vol: 0.032, attack: 0.004 });
+      break;
+    case 'tab':
+      mdAudioTone({ type: 'triangle', freq: 440, to: 554.37, dur: 0.065, vol: 0.055, attack: 0.004, lp: 1600 });
+      mdAudioNoise({ freq: 2200, dur: 0.025, vol: 0.025, type: 'bandpass' });
+      break;
+    case 'door':
+      mdAudioTone({ type: 'sine', freq: 140, to: 68, dur: 0.18, vol: 0.14, attack: 0.004 });
+      mdAudioNoise({ freq: 520, toFreq: 320, dur: 0.08, vol: 0.05, type: 'bandpass', q: 1.2 });
+      mdAudioTone({ type: 'triangle', freq: 196, to: 247, dur: 0.12, vol: 0.045, delay: 0.07, lp: 900 });
+      break;
+    case 'deny':
+      mdAudioTone({ type: 'triangle', freq: 185, to: 150, dur: 0.09, vol: 0.06, lp: 900 });
+      mdAudioTone({ type: 'triangle', freq: 155, to: 125, dur: 0.1, vol: 0.055, delay: 0.1, lp: 900 });
+      break;
+    case 'toggle':
+      if (mdAudio.enabled) mdAudioTone({ type: 'sine', freq: 660, to: 880, dur: 0.1, vol: 0.07, attack: 0.006 });
+      break;
+
+    // ----- 招募（按稀有度音高递升） -----
+    case 'recruit_common':
+      mdAudioArp([392, 523.25], 'triangle', 0.075, 0.13, 0.09);
+      break;
+    case 'recruit_fine':
+      mdAudioArp([440, 587.33, 698.46], 'triangle', 0.075, 0.13, 0.085);
+      mdAudioTone({ type: 'sine', freq: 880, dur: 0.22, vol: 0.04, delay: 0.17, attack: 0.01 });
+      break;
+    case 'recruit_rare':
+      mdAudioArp([523.25, 659.25, 783.99, 1046.5], 'triangle', 0.075, 0.14, 0.08);
+      mdAudioTone({ type: 'sine', freq: 1318.5, dur: 0.4, vol: 0.045, delay: 0.24, attack: 0.015 });
+      mdAudioNoise({ freq: 3400, dur: 0.22, vol: 0.025, type: 'highpass', delay: 0.12 });
+      break;
+    case 'recruit_legend':
+      mdAudioArp([659.25, 830.61, 987.77, 1318.5, 1567.98], 'triangle', 0.08, 0.16, 0.085);
+      mdAudioTone({ type: 'sine', freq: 329.63, dur: 0.7, vol: 0.07, attack: 0.03 });
+      mdAudioTone({ type: 'sine', freq: 1975.53, dur: 0.55, vol: 0.04, delay: 0.42, attack: 0.02 });
+      mdAudioNoise({ freq: 3600, toFreq: 5600, dur: 0.45, vol: 0.035, type: 'highpass', delay: 0.2 });
+      break;
+
+    // ----- 商店 / 装备 / 建设 / 事件 -----
+    case 'buy':
+      mdAudioArp([1318.5, 1760], 'sine', 0.055, 0.1, 0.055);
+      mdAudioTone({ type: 'triangle', freq: 196, to: 262, dur: 0.09, vol: 0.045, lp: 1200 });
+      break;
+    case 'equip':
+      mdAudioNoise({ freq: 1900, dur: 0.045, vol: 0.05, type: 'bandpass', q: 1.4 });
+      mdAudioTone({ type: 'triangle', freq: 330, to: 440, dur: 0.11, vol: 0.08, lp: 1600 });
+      mdAudioTone({ type: 'sine', freq: 880, dur: 0.14, vol: 0.04, delay: 0.07 });
+      break;
+    case 'unequip':
+      mdAudioTone({ type: 'triangle', freq: 440, to: 294, dur: 0.11, vol: 0.07, lp: 1400 });
+      mdAudioNoise({ freq: 1400, dur: 0.04, vol: 0.035, type: 'bandpass' });
+      break;
+    case 'refresh':
+      mdAudioNoise({ freq: 2200, toFreq: 1000, dur: 0.09, vol: 0.04, type: 'bandpass' });
+      mdAudioTone({ type: 'sine', freq: 520, to: 700, dur: 0.08, vol: 0.045 });
+      break;
+    case 'build':
+      mdAudioTone({ type: 'sine', freq: 150, to: 70, dur: 0.13, vol: 0.14, attack: 0.004 });
+      mdAudioNoise({ freq: 620, toFreq: 380, dur: 0.06, vol: 0.06, type: 'bandpass', q: 1.1 });
+      mdAudioTone({ type: 'sine', freq: 130, to: 62, dur: 0.13, vol: 0.12, delay: 0.11 });
+      mdAudioNoise({ freq: 560, toFreq: 340, dur: 0.06, vol: 0.055, type: 'bandpass', q: 1.1, delay: 0.11 });
+      mdAudioArp([392, 523.25, 659.25], 'triangle', 0.065, 0.12, 0.08, 0.22);
+      break;
+    case 'event':
+      mdAudioTone({ type: 'sine', freq: 220, to: 329.63, dur: 0.3, vol: 0.075, attack: 0.03 });
+      mdAudioTone({ type: 'sine', freq: 440, dur: 0.26, vol: 0.04, delay: 0.11, attack: 0.02 });
+      mdAudioTone({ type: 'triangle', freq: 659.25, dur: 0.2, vol: 0.035, delay: 0.2, attack: 0.01, lp: 1500 });
+      break;
+
+    // ----- 战斗：普攻 / 暴击 / 受击 / 格挡 / 死亡 -----
+    case 'hit':
+      mdAudioNoise({ freq: 1150, dur: 0.05, vol: 0.07, type: 'bandpass', q: 1.1 });
+      mdAudioTone({ type: 'sine', freq: 220, to: 120, dur: 0.055, vol: 0.075, attack: 0.004 });
+      break;
+    case 'crit':
+      mdAudioNoise({ freq: 1900, toFreq: 700, dur: 0.085, vol: 0.095, type: 'bandpass', q: 0.9 });
+      mdAudioTone({ type: 'sine', freq: 330, to: 110, dur: 0.14, vol: 0.13, attack: 0.004 });
+      mdAudioTone({ type: 'triangle', freq: 1320, to: 1760, dur: 0.12, vol: 0.055, delay: 0.015 });
+      break;
+    case 'allyHit':
+      mdAudioTone({ type: 'sine', freq: 150, to: 70, dur: 0.1, vol: 0.1, attack: 0.004 });
+      mdAudioNoise({ freq: 520, dur: 0.06, vol: 0.055, type: 'lowpass' });
+      break;
+    case 'block':
+      mdAudioNoise({ freq: 760, dur: 0.06, vol: 0.05, type: 'bandpass', q: 1.6 });
+      mdAudioTone({ type: 'triangle', freq: 310, to: 280, dur: 0.06, vol: 0.045, lp: 1200 });
+      break;
+    case 'thorns':
+      mdAudioTone({ type: 'triangle', freq: 540, to: 260, dur: 0.085, vol: 0.065, lp: 1400 });
+      break;
+    case 'enemyDie':
+      mdAudioNoise({ freq: 950, toFreq: 280, dur: 0.16, vol: 0.08, type: 'bandpass', q: 0.8 });
+      mdAudioTone({ type: 'triangle', freq: 300, to: 90, dur: 0.17, vol: 0.1, lp: 1200 });
+      break;
+    case 'allyDown':
+      mdAudioArp([392, 311.13, 233.08], 'triangle', 0.07, 0.14, 0.085);
+      mdAudioTone({ type: 'sine', freq: 110, dur: 0.36, vol: 0.08, delay: 0.12, attack: 0.02 });
+      break;
+
+    // ----- 治疗 / 护盾 / 嘲讽 -----
+    case 'heal':
+      mdAudioTone({ type: 'sine', freq: 523.25, dur: 0.18, vol: 0.06, attack: 0.01 });
+      mdAudioTone({ type: 'sine', freq: 659.25, dur: 0.2, vol: 0.055, delay: 0.07, attack: 0.01 });
+      mdAudioTone({ type: 'sine', freq: 783.99, dur: 0.3, vol: 0.05, delay: 0.14, attack: 0.01 });
+      break;
+    case 'shield':
+      mdAudioTone({ type: 'triangle', freq: 330, to: 440, dur: 0.18, vol: 0.07, attack: 0.012, lp: 1800 });
+      mdAudioTone({ type: 'sine', freq: 660, dur: 0.28, vol: 0.04, delay: 0.06, attack: 0.02 });
+      mdAudioNoise({ freq: 3200, dur: 0.12, vol: 0.022, type: 'highpass', delay: 0.02 });
+      break;
+    case 'taunt':
+      mdAudioTone({ type: 'sawtooth', freq: 116.54, to: 82.41, dur: 0.26, vol: 0.1, attack: 0.02, lp: 520 });
+      mdAudioNoise({ freq: 240, dur: 0.14, vol: 0.045, type: 'lowpass' });
+      break;
+
+    // ----- 技能释放（按兵种） -----
+    case 'skill_warrior':
+      mdAudioNoise({ freq: 1500, toFreq: 420, dur: 0.17, vol: 0.085, type: 'bandpass', q: 0.8 });
+      mdAudioTone({ type: 'triangle', freq: 270, to: 92, dur: 0.17, vol: 0.11, lp: 1100 });
+      break;
+    case 'skill_guardian':
+      mdAudioTone({ type: 'sine', freq: 98, to: 65, dur: 0.22, vol: 0.13, attack: 0.005 });
+      mdAudioTone({ type: 'triangle', freq: 293.66, to: 440, dur: 0.22, vol: 0.065, attack: 0.015, lp: 1800 });
+      mdAudioTone({ type: 'sine', freq: 880, dur: 0.3, vol: 0.035, delay: 0.08, attack: 0.02 });
+      break;
+    case 'skill_berserk':
+      mdAudioTone({ type: 'sawtooth', freq: 196, to: 98, dur: 0.3, vol: 0.1, attack: 0.01, lp: 680 });
+      mdAudioNoise({ freq: 900, toFreq: 300, dur: 0.2, vol: 0.07, type: 'bandpass' });
+      break;
+    case 'skill_heal':
+      mdAudioArp([659.25, 783.99, 1046.5], 'sine', 0.065, 0.22, 0.08);
+      mdAudioTone({ type: 'triangle', freq: 523.25, dur: 0.5, vol: 0.04, attack: 0.04, lp: 1600 });
+      mdAudioNoise({ freq: 3800, dur: 0.25, vol: 0.02, type: 'highpass', delay: 0.05 });
+      break;
+    case 'skill_mage':
+      mdAudioNoise({ freq: 1100, toFreq: 160, dur: 0.46, vol: 0.12, type: 'lowpass', q: 0.8 });
+      mdAudioTone({ type: 'sine', freq: 130, to: 55, dur: 0.42, vol: 0.12, attack: 0.02 });
+      mdAudioTone({ type: 'triangle', freq: 330, to: 220, dur: 0.3, vol: 0.05, delay: 0.05, lp: 900 });
+      break;
+    case 'skill_ranger':
+      for (let i = 0; i < 3; i++) {
+        mdAudioNoise({ freq: 2400 + i * 250, dur: 0.04, vol: 0.045, type: 'bandpass', q: 2, delay: i * 0.065 });
+        mdAudioTone({ type: 'sine', freq: 880 + i * 120, to: 1320 + i * 160, dur: 0.06, vol: 0.05, delay: i * 0.065, attack: 0.004 });
+      }
+      break;
+    case 'skill_rogue':
+      mdAudioNoise({ freq: 3000, toFreq: 900, dur: 0.1, vol: 0.07, type: 'bandpass', q: 1.2 });
+      mdAudioTone({ type: 'triangle', freq: 1046.5, to: 523.25, dur: 0.09, vol: 0.055, lp: 2400 });
+      mdAudioTone({ type: 'sine', freq: 160, to: 80, dur: 0.12, vol: 0.08, delay: 0.04 });
+      break;
+    case 'cast_enemy':
+      mdAudioTone({ type: 'sawtooth', freq: 98, to: 65.4, dur: 0.38, vol: 0.1, attack: 0.02, lp: 420 });
+      mdAudioNoise({ freq: 300, dur: 0.2, vol: 0.045, type: 'lowpass' });
+      break;
+
+    // ----- 奖励 / 宝箱 / Boss / 结算 -----
+    case 'chest':
+      mdAudioArp([523.25, 659.25, 783.99, 1046.5, 1318.5], 'sine', 0.06, 0.14, 0.06);
+      mdAudioTone({ type: 'triangle', freq: 261.63, dur: 0.45, vol: 0.06, attack: 0.02, lp: 1200 });
+      mdAudioNoise({ freq: 3600, dur: 0.3, vol: 0.03, type: 'highpass', delay: 0.1 });
+      break;
+    case 'reward':
+      mdAudioArp([440, 587.33, 739.99], 'triangle', 0.07, 0.14, 0.08);
+      mdAudioTone({ type: 'sine', freq: 880, dur: 0.32, vol: 0.04, delay: 0.16, attack: 0.015 });
+      break;
+    case 'pick':
+      mdAudioArp([523.25, 659.25, 783.99], 'triangle', 0.075, 0.11, 0.075);
+      mdAudioTone({ type: 'sine', freq: 1046.5, dur: 0.24, vol: 0.045, delay: 0.16 });
+      break;
+    case 'boss':
+      mdAudioTone({ type: 'sawtooth', freq: 73.42, to: 49, dur: 1.0, vol: 0.13, attack: 0.05, lp: 260 });
+      mdAudioTone({ type: 'sawtooth', freq: 110, to: 73.42, dur: 0.9, vol: 0.07, attack: 0.06, delay: 0.08, lp: 300 });
+      mdAudioTone({ type: 'sine', freq: 61.74, dur: 1.1, vol: 0.13, delay: 0.12, attack: 0.05 });
+      mdAudioNoise({ freq: 170, dur: 0.7, vol: 0.07, type: 'lowpass', delay: 0.04 });
+      mdAudioTone({ type: 'triangle', freq: 146.83, to: 130.81, dur: 0.4, vol: 0.055, delay: 0.55, lp: 700 });
+      break;
+    case 'victory':
+      mdAudioArp([523.25, 659.25, 783.99, 1046.5], 'triangle', 0.085, 0.17, 0.13);
+      mdAudioTone({ type: 'sine', freq: 261.63, dur: 0.9, vol: 0.07, delay: 0.39, attack: 0.03 });
+      mdAudioTone({ type: 'sine', freq: 392, dur: 0.9, vol: 0.055, delay: 0.39, attack: 0.03 });
+      mdAudioTone({ type: 'sine', freq: 1046.5, dur: 0.7, vol: 0.035, delay: 0.44, attack: 0.03 });
+      break;
+    case 'retreat':
+      mdAudioArp([440, 493.88, 659.25], 'triangle', 0.07, 0.16, 0.11);
+      mdAudioTone({ type: 'sine', freq: 329.63, dur: 0.6, vol: 0.05, delay: 0.24, attack: 0.03 });
+      break;
+    case 'defeat':
+      mdAudioArp([392, 349.23, 293.66, 220], 'triangle', 0.085, 0.24, 0.19);
+      mdAudioTone({ type: 'sine', freq: 110, dur: 1.0, vol: 0.1, delay: 0.58, attack: 0.05 });
+      break;
+    default:
+      break;
+  }
+}
+
+// 播放入口：事件驱动；未解锁 / 静音 / 节流 / 复音过多时安全跳过
+function mdAudioPlay(name, opt) {
+  const A = mdAudio;
+  try {
+    if (!A.enabled) { A.mutedSkip++; return false; }
+    const ctx = A.ctx;
+    if (!ctx || A.failed) return false;
+    if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+      const pr = ctx.resume();
+      if (pr && typeof pr.catch === 'function') pr.catch(() => {});
+    }
+    const now = mdAudioNow();
+    const gap = MD_AUDIO_GAPS[name] == null ? 0.03 : MD_AUDIO_GAPS[name];
+    if (A.last[name] !== undefined && now - A.last[name] < gap) { A.throttled++; return false; }
+    if (A.voices > 40) { A.throttled++; return false; }
+    A.last[name] = now;
+    mdAudioSynth(name);
+    A.plays[name] = (A.plays[name] || 0) + 1;
+    A.lastPlayed = name;
+    if (opt && opt.once) { /* 预留 */ }
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function mdAudioState() {
+  const A = mdAudio;
+  let ctxState = 'none';
+  try { if (A.ctx) ctxState = A.ctx.state; } catch (e) { ctxState = 'error'; }
+  const plays = {};
+  for (const k of Object.keys(A.plays)) plays[k] = A.plays[k];
+  return {
+    enabled: A.enabled,
+    unlocked: A.unlocked,
+    failed: A.failed,
+    ready: !!A.ctx && !A.failed,
+    ctxState,
+    voices: A.voices,
+    lastPlayed: A.lastPlayed,
+    throttled: A.throttled,
+    mutedSkip: A.mutedSkip,
+    plays,
+  };
+}
+
+// 首次任意手势（捕获阶段）解锁音频；失败静默
+if (typeof window !== 'undefined') {
+  try {
+    mdAudio.enabled = mdAudioLoad();
+    const mdAudioGesture = () => { mdAudioUnlock(); };
+    for (const evt of ['pointerdown', 'touchstart', 'mousedown', 'keydown']) {
+      window.addEventListener(evt, mdAudioGesture, { capture: true, passive: true });
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) return;
+      try {
+        if (mdAudio.ctx && mdAudio.ctx.state === 'suspended' && mdAudio.enabled) {
+          const pr = mdAudio.ctx.resume();
+          if (pr && typeof pr.catch === 'function') pr.catch(() => {});
+        }
+      } catch (e) { /* 忽略 */ }
+    });
+  } catch (e) { /* 忽略 */ }
+}
+
 // ---------- src/art.js ----------
 // 佣兵地牢 · 纸面墨线几何美术（纯 Canvas 程序化绘制，零图片 / 零外部字体）
 // 导出：ART_PAL / artBattleLayout / artDrawCamp / artDrawDungeon / artDrawBattle / artPaintIcon
@@ -4787,6 +5355,7 @@ const mdDrawBattle = artDrawBattle;
 const mdPaintIcon = artPaintIcon;
 const mdUnitPositions = artUnitPositions;
 
+
 const $ = (id) => document.getElementById(id);
 const app = $('app');
 const canvas = $('stage');
@@ -4817,7 +5386,7 @@ const ui = {
   W: 0, H: 0, dpr: 0, mode: 'camp',
   tab: 'tavern', overlay: null, introOpen: false, codexTab: 'classes',
   equipMerc: null, speed: 1, busy: false, anim: null, fx: mdNewFx(),
-  toastTimer: 0, helpConfirm: false,
+  toastTimer: 0, helpConfirm: false, audioScreen: null,
 };
 
 // ============================================================
@@ -4912,6 +5481,7 @@ function mdStartNewGame(seed) {
   game = M.createGame(seed != null ? seed : mdRandomSeed());
   ui.tab = 'tavern'; ui.overlay = null; ui.introOpen = true; ui.equipMerc = game.meta.selected;
   ui.fx = mdNewFx(); ui.speed = 1; ui.busy = false; ui.anim = null; ui.helpConfirm = false; ui.codexTab = 'classes';
+  ui.audioScreen = 'camp';
   mdSync();
 }
 
@@ -5598,6 +6168,12 @@ function mdApplyEvent(ev, view, b) {
     const col = colOf(ev.side, ev.uid);
     fx.rings.push({ x: p.x, y: p.y, r0: p.r + 4, r1: p.r + 28, color: col, t0, dur: 0.45, width: 3.4 });
     pushFloat(p.x, p.y - p.r - 16, ev.skill || '技能', ev.side === 'ally' ? MD_PAL.ink : MD_PAL.red, 12.5, 1.0, 16);
+    if (ev.side === 'ally') {
+      const mdSkillSfx = { warrior: 'skill_warrior', guardian: 'skill_guardian', berserker: 'skill_berserk', cleric: 'skill_heal', mage: 'skill_mage', ranger: 'skill_ranger', rogue: 'skill_rogue' };
+      mdAudioPlay(mdSkillSfx[ev.cls] || 'skill_warrior');
+    } else {
+      mdAudioPlay('cast_enemy');
+    }
   } else if (ev.t === 'act') {
     fx.lunge[ev.uid] = { t0, dur: 0.3 };
     const src = at(ev.side, ev.uid);
@@ -5617,6 +6193,12 @@ function mdApplyEvent(ev, view, b) {
     const absorbed = ev.absorbed || 0;
     const real = Math.max(0, ev.dmg - absorbed);
     const allyDst = ev.dstSide === 'ally';
+    if (ev.skill === 'thorns') mdAudioPlay('thorns');
+    else if (absorbed > 0 && real <= 0) mdAudioPlay('block');
+    else if (ev.crit) mdAudioPlay('crit');
+    else if (allyDst) mdAudioPlay('allyHit');
+    else mdAudioPlay('hit');
+    if (ev.killed) mdAudioPlay(allyDst ? 'allyDown' : 'enemyDie');
     if (ev.skill === 'thorns') {
       pushFloat(p.x + 12, p.y - p.r - 8, `反伤 -${ev.dmg}`, MD_PAL.orange, 12.5, 0.85, 24);
     } else {
@@ -5637,16 +6219,19 @@ function mdApplyEvent(ev, view, b) {
     if (st) st.hp = Math.min(st.maxHp, st.hp + ev.amount);
     pushFloat(p.x, p.y - p.r - 4, `+${ev.amount}`, MD_PAL.green, 18.5, 0.95, 36);
     fx.rings.push({ x: p.x, y: p.y, r0: p.r, r1: p.r + 18, color: MD_PAL.green, t0, dur: 0.42, width: 3 });
+    mdAudioPlay('heal');
   } else if (ev.t === 'shield') {
     const p = at(ev.side, ev.uid);
     const st = view[ev.uid];
     if (st) st.shield = (st.shield || 0) + ev.amount;
     pushFloat(p.x, p.y - p.r - 6, `护盾 +${ev.amount}`, MD_PAL.blue, 15, 0.95, 30);
     fx.rings.push({ x: p.x, y: p.y, r0: p.r, r1: p.r + 24, color: MD_PAL.blue, t0, dur: 0.45, width: 3.2, kind: 'shield' });
+    mdAudioPlay('shield');
   } else if (ev.t === 'taunt') {
     const p = at(ev.side, ev.uid);
     fx.taunt[ev.uid] = t0;
     pushFloat(p.x, p.y - p.r - 20, '嘲讽!', MD_PAL.red, 14, 1.0, 18);
+    mdAudioPlay('taunt');
   } else if (ev.t === 'debuff') {
     const p = at(ev.side, ev.uid);
     pushFloat(p.x + p.r * 0.7, p.y - p.r - 10, '破甲', MD_PAL.orange, 13, 1.0, 20);
@@ -5667,7 +6252,7 @@ function mdPlayTurn(choice) {
   const dungeonId = game.run.dungeon;
   const view = mdSnapshotView(b);
   const r = M.battleTurn(game, choice);
-  if (!r.ok) { mdToast(r.msg || '无法行动'); return; }
+  if (!r.ok) { mdAudioPlay('deny'); mdToast(r.msg || '无法行动'); return; }
   ui.fx.view = null;
   ui.fx.banner = null;
   if (ui.speed >= 3) {
@@ -5760,6 +6345,24 @@ function mdSync() {
   if (overlay === 'help') mdRenderHelp();
   if (introVisible) mdRenderIntro();
   mdPersist();
+  mdAudioReactScreen(g);
+}
+
+// 屏幕切换驱动的音效（只在画面真正变化时播放一次，避免每帧重复）
+function mdAudioReactScreen(g) {
+  const prev = ui.audioScreen;
+  const now = g.screen;
+  ui.audioScreen = now;
+  if (prev === null || prev === undefined || prev === now) return;
+  if (now === 'reward' && g.run && g.run.reward) {
+    if (prev === 'battle' || prev === 'dungeon') mdAudioPlay(g.run.reward.kind === 'chest' ? 'chest' : 'reward');
+  } else if (now === 'result' && g.lastRun && !ui.introOpen) {
+    const oc = g.lastRun.outcome;
+    mdAudioPlay(oc === 'cleared' ? 'victory' : oc === 'defeat' ? 'defeat' : 'retreat');
+  } else if (now === 'battle' && prev === 'dungeon') {
+    const b = g.run && g.run.battle;
+    if (b && b.kind === 'boss') mdAudioPlay('boss');
+  }
 }
 
 // ============================================================
@@ -5778,6 +6381,7 @@ function mdEnterRun(r) {
   if (!r || !r.ok) { mdToast((r && r.msg) || '无法出发'); return; }
   mdResetRunView();
   mdSync();
+  mdAudioPlay('door');
   mdToast('进入地牢：每步三选一扇门，第 4 扇门是层 Boss', 'ok');
 }
 
@@ -5787,6 +6391,7 @@ function mdHandle(act, el) {
     case 'intro-start': {
       M.markIntroSeen(g);
       ui.introOpen = false;
+      mdAudioPlay('ui');
       mdSync();
       mdToast('欢迎，团长！按底部指引完成第一次招募。', 'ok');
       break;
@@ -5794,22 +6399,26 @@ function mdHandle(act, el) {
     case 'tab': {
       if (g.screen !== 'camp' || ui.introOpen) return;
       ui.tab = el.dataset.tab; ui.overlay = null;
+      mdAudioPlay('tab');
       mdSync();
       break;
     }
     case 'open-dungeons': {
       if (g.screen !== 'camp' || ui.introOpen) return;
       ui.overlay = 'dungeons';
+      mdAudioPlay('ui');
       mdSync();
       break;
     }
     case 'close-overlay': {
       ui.overlay = null; ui.helpConfirm = false;
+      mdAudioPlay('ui');
       mdSync();
       break;
     }
     case 'open-help': {
       ui.overlay = 'help'; ui.helpConfirm = false;
+      mdAudioPlay('ui');
       mdSync();
       break;
     }
@@ -5839,12 +6448,14 @@ function mdHandle(act, el) {
       if (r.ok) {
         const m = M.findMerc(g, r.mercId);
         ui.equipMerc = m.id;
+        mdAudioPlay('recruit_' + m.rarity);
         mdFinishAction(r, `招募成功：${M.CLASSES[m.cls].name}（${M.RARITIES[m.rarity].name}）`);
-      } else mdToast(r.msg);
+      } else { mdAudioPlay('deny'); mdToast(r.msg); }
       break;
     }
     case 'refresh-tavern': {
       const r = M.refreshTavern(g, false);
+      if (r.ok) mdAudioPlay('refresh');
       mdFinishAction(r, '酒馆来客已刷新');
       break;
     }
@@ -5852,80 +6463,99 @@ function mdHandle(act, el) {
       const id = Number(el.dataset.merc);
       const wasIn = g.meta.squad.includes(id);
       const r = M.toggleSquad(g, id);
+      if (r.ok) mdAudioPlay('ui');
       mdFinishAction(r, r.ok ? (wasIn ? '已下阵，进入预备队' : '已上阵') : '');
       break;
     }
-    case 'squad-up':
-      mdFinishAction(M.reorder(g, Number(el.dataset.merc), -1), '');
+    case 'squad-up': {
+      const r = M.reorder(g, Number(el.dataset.merc), -1);
+      if (r.ok) mdAudioPlay('ui');
+      mdFinishAction(r, '');
       break;
-    case 'squad-down':
-      mdFinishAction(M.reorder(g, Number(el.dataset.merc), 1), '');
+    }
+    case 'squad-down': {
+      const r = M.reorder(g, Number(el.dataset.merc), 1);
+      if (r.ok) mdAudioPlay('ui');
+      mdFinishAction(r, '');
       break;
+    }
     case 'heal': {
       const r = M.healMerc(g, Number(el.dataset.merc));
+      if (r.ok) mdAudioPlay('heal');
       mdFinishAction(r, r.ok ? `已治疗，花费 ${r.paid} 金` : '');
       break;
     }
     case 'heal-all': {
       const r = M.healAll(g);
+      if (r.ok) mdAudioPlay('heal');
       mdFinishAction(r, r.ok ? `全员治疗完成，花费 ${r.paid} 金` : '');
       break;
     }
     case 'equip-pick': {
       ui.equipMerc = Number(el.dataset.merc);
+      mdAudioPlay('ui');
       mdSync();
       break;
     }
     case 'equip-item': {
       const r = M.equipItem(g, Number(el.dataset.uid), ui.equipMerc);
+      if (r.ok) mdAudioPlay('equip');
       mdFinishAction(r, r.ok ? '已装备' : '');
       break;
     }
     case 'unequip': {
       const r = M.unequipItem(g, ui.equipMerc, el.dataset.slot);
+      if (r.ok) mdAudioPlay('unequip');
       mdFinishAction(r, r.ok ? '已卸下装备' : '');
       break;
     }
     case 'buy-item': {
       const r = M.buyCampItem(g, Number(el.dataset.index));
+      if (r.ok) mdAudioPlay('buy');
       mdFinishAction(r, r.ok ? `购入 ${r.item.fullName}` : '');
       break;
     }
     case 'buy-badge': {
       const r = M.buyCampBadge(g);
+      if (r.ok) mdAudioPlay('buy');
       mdFinishAction(r, r.ok ? '购入 佣兵徽记 ×1' : '');
       break;
     }
     case 'refresh-shop': {
       const r = M.refreshCampShop(g);
+      if (r.ok) mdAudioPlay('refresh');
       mdFinishAction(r, r.ok ? '商店已补货' : '');
       break;
     }
     case 'buy-facility': {
       const r = M.buyFacility(g, el.dataset.facility);
-      if (r.ok) mdFinishAction(r, `${M.FACILITIES[el.dataset.facility].name} 升至 ${r.level} 级（永久生效）`);
-      else mdToast(r.msg);
+      if (r.ok) { mdAudioPlay('build'); mdFinishAction(r, `${M.FACILITIES[el.dataset.facility].name} 升至 ${r.level} 级（永久生效）`); }
+      else { mdAudioPlay('deny'); mdToast(r.msg); }
       break;
     }
     case 'codex-tab': {
       ui.codexTab = el.dataset.codex;
+      mdAudioPlay('tab');
       mdSync();
       break;
     }
     case 'tutorial-next': {
       M.advanceTutorial(g);
+      mdAudioPlay('ui');
       mdSync();
       break;
     }
     case 'tutorial-skip': {
       M.skipTutorial(g);
+      mdAudioPlay('ui');
       mdSync();
       mdToast('已跳过新手引导，可在右上角「帮助」查看玩法', 'ok');
       break;
     }
     case 'door': {
       const r = M.chooseDoor(g, Number(el.dataset.door));
-      if (!r.ok) { mdToast(r.msg); return; }
+      if (!r.ok) { mdAudioPlay('deny'); mdToast(r.msg); return; }
+      mdAudioPlay('door');
       ui.fx = mdNewFx();
       mdSync();
       if (g.screen === 'battle') {
@@ -5936,7 +6566,7 @@ function mdHandle(act, el) {
     }
     case 'layer-continue': {
       const r = M.advance(g);
-      if (r.ok) { mdSync(); mdToast(`进入第 ${g.run.layer} 层 · 深度 ${g.run.depth}`, 'ok'); } else mdToast(r.msg);
+      if (r.ok) { mdAudioPlay('door'); mdSync(); mdToast(`进入第 ${g.run.layer} 层 · 深度 ${g.run.depth}`, 'ok'); } else mdToast(r.msg);
       break;
     }
     case 'retreat-run': {
@@ -5949,13 +6579,15 @@ function mdHandle(act, el) {
     case 'room-option':
     case 'camp-option': {
       const r = M.roomAction(g, Number(el.dataset.index));
-      if (!r.ok) { mdToast(r.msg); return; }
+      if (!r.ok) { mdAudioPlay('deny'); mdToast(r.msg); return; }
+      mdAudioPlay(act === 'camp-option' ? 'heal' : 'event');
       mdSync();
       break;
     }
     case 'shop-buy': {
       const r = M.roomAction(g, Number(el.dataset.index));
-      if (!r.ok) { mdToast(r.msg); return; }
+      if (!r.ok) { mdAudioPlay('deny'); mdToast(r.msg); return; }
+      mdAudioPlay('buy');
       mdSync();
       mdToast(r.msg || '已购买', 'ok');
       break;
@@ -5963,12 +6595,14 @@ function mdHandle(act, el) {
     case 'advance': {
       const r = M.advance(g);
       if (!r.ok) { mdToast(r.msg); return; }
+      mdAudioPlay('ui');
       mdSync();
       break;
     }
     case 'reward-pick': {
       const r = M.chooseReward(g, Number(el.dataset.index));
       if (!r.ok) { mdToast(r.msg); return; }
+      mdAudioPlay('pick');
       mdSync();
       mdToast(`获得装备：${r.item.fullName}`, 'ok');
       break;
@@ -5978,6 +6612,7 @@ function mdHandle(act, el) {
     case 'turn-skill': mdPlayTurn({ type: 'skill', uid: Number(el.dataset.uid) }); break;
     case 'speed': {
       ui.speed = ui.speed === 1 ? 2 : ui.speed === 2 ? 3 : 1;
+      mdAudioPlay('ui');
       if (ui.busy && ui.speed === 3) mdFlushAnim();
       else if (g.screen === 'battle') $('btn-speed').textContent = mdSpeedLabel();
       mdToast(`战斗速度：${ui.speed === 1 ? '1× 正常' : ui.speed === 2 ? '2× 加速' : '快进（立即结算）'}`);
@@ -5996,6 +6631,7 @@ function mdHandle(act, el) {
       const r = M.returnToCamp(g);
       if (!r.ok) { mdToast(r.msg); return; }
       ui.overlay = null; ui.fx = mdNewFx(); ui.busy = false; ui.anim = null; ui.speed = 1;
+      mdAudioPlay('ui');
       mdSync();
       mdToast('回到营地大厅', 'ok');
       break;
@@ -6004,6 +6640,7 @@ function mdHandle(act, el) {
       const r = M.returnToCamp(g);
       if (!r.ok) { mdToast(r.msg); return; }
       ui.overlay = 'dungeons'; ui.fx = mdNewFx(); ui.busy = false; ui.anim = null; ui.speed = 1;
+      mdAudioPlay('ui');
       mdSync();
       break;
     }
@@ -6011,6 +6648,7 @@ function mdHandle(act, el) {
       const r = M.returnToCamp(g);
       if (!r.ok) { mdToast(r.msg); return; }
       ui.overlay = null; ui.tab = 'challenge'; ui.fx = mdNewFx(); ui.busy = false; ui.anim = null; ui.speed = 1;
+      mdAudioPlay('ui');
       mdSync();
       break;
     }
@@ -6118,6 +6756,8 @@ function mdBoot() {
   ui.tab = 'tavern';
   ui.overlay = null;
   ui.fx = mdNewFx();
+  mdAudioBindUI();
+  ui.audioScreen = null;
   mdSync();
   requestAnimationFrame(mdFrame);
 }
@@ -6127,6 +6767,12 @@ window.__mercenary = {
   get game() { return game; },
   get ui() { return ui; },
   model: M,
+  audio: {
+    state: () => mdAudioState(),
+    toggle: () => mdAudioToggle(),
+    setEnabled: (on) => mdAudioSetEnabled(!!on, { silent: true }),
+    play: (name) => { mdAudioUnlock(); return mdAudioPlay(name); },
+  },
   sync: () => mdSync(),
   setSpeed: (n) => { ui.speed = n === 2 ? 2 : n >= 3 ? 3 : 1; if (ui.busy && ui.speed === 3) mdFlushAnim(); else if (game.screen === 'battle') $('btn-speed').textContent = mdSpeedLabel(); },
   newGame: (seed) => mdStartNewGame(seed),

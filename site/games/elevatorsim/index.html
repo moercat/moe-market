@@ -9,6 +9,7 @@
   <style>
 :root {
   --paper: #f2efe6;
+  --safe-top: env(safe-area-inset-top, 0px);
   --paper-card: #fbfaf5;
   --ink: #20242a;
   --ink-soft: #5a636e;
@@ -76,8 +77,8 @@ body {
   left: 0;
   right: 0;
   top: 0;
-  height: 86px;
-  padding: 9px 12px 0;
+  height: calc(86px + var(--safe-top));
+  padding: calc(9px + var(--safe-top)) 12px 0;
   display: flex;
   flex-direction: column;
   gap: 5px;
@@ -189,6 +190,18 @@ body {
   cursor: default;
 }
 
+.icon-btn.sound-btn {
+  padding: 4px 7px;
+  min-width: 28px;
+  font-size: 13px;
+  line-height: 1.15;
+}
+
+.icon-btn.sound-btn[aria-pressed="true"] {
+  opacity: 0.62;
+  background: var(--paper);
+}
+
 #app[data-paused="true"] #btn-pause {
   background: var(--gold);
   border-color: var(--ink);
@@ -250,7 +263,7 @@ body {
 .toast {
   position: absolute;
   left: 50%;
-  top: 91px;
+  top: calc(91px + var(--safe-top));
   transform: translate(-50%, -8px);
   z-index: 9;
   padding: 6px 14px;
@@ -276,7 +289,7 @@ body {
 .hint {
   position: absolute;
   left: 50%;
-  top: 91px;
+  top: calc(91px + var(--safe-top));
   transform: translateX(-50%);
   z-index: 6;
   margin: 0;
@@ -798,6 +811,7 @@ button.ghost:hover {
         <button id="btn-pause" class="icon-btn solid" type="button" aria-label="暂停或继续">暂停</button>
         <button id="btn-help" class="icon-btn" type="button" aria-label="玩法说明">?</button>
         <button id="btn-restart" class="icon-btn" type="button" aria-label="重新开始">重开</button>
+        <button id="btn-sound" class="icon-btn sound-btn" type="button" aria-label="静音" aria-pressed="false" title="声音已开启（点击静音）">🔊</button>
       </div>
     </div>
     <div class="hud-row hud-chips" aria-label="大楼状态">
@@ -2661,12 +2675,393 @@ function draw(ctx, g, options = {}) {
   ctx.restore();
 }
 
+// ---------- src/audio.js ----------
+// 模拟电梯 · WebAudio 音效模块（零外部资源：所有短音实时合成）
+// - 首次用户手势后懒创建 AudioContext 并 resume；任何异常都被吞掉，不阻塞游戏
+// - 静音状态持久化到 localStorage[LIFT_SOUND_KEY]（'off' / 'on'）
+// - 音量克制、同类事件节流、送达音高随连击按五声音阶递进
+
+const LIFT_SOUND_KEY = 'elevator-sim-sound-v1';
+
+function createLiftAudio() {
+  const KEY = LIFT_SOUND_KEY;
+  const MASTER_LEVEL = 0.9;
+  const SFX_LEVEL = 0.85;
+  const PENTATONIC = [0, 2, 4, 7, 9]; // 大调五声音阶：C D E G A
+  const THROTTLE = {
+    ui: 0.03, deliver: 0.035, angry: 0.09, crowdWarn: 0.9, wave: 0.5, upgradeOpen: 0.5,
+    upgradePick: 0.2, build: 0.18, express: 0.2, buy: 0.15, carMove: 0.12, deny: 0.15,
+    pauseOn: 0.05, pauseOff: 0.05, gamePause: 0.1, gameResume: 0.1, shaftTick: 0.055,
+    shaftSnap: 0.08, gameOver: 1, restart: 0.4,
+  };
+
+  let ctx = null;
+  let master = null;
+  let sfxBus = null;
+  let noiseBuf = null;
+  let muted = loadMuted();
+  let unlocked = false;
+  let listenersInstalled = false;
+  const lastAt = Object.create(null);
+  let burstAt = -9;
+  let burstCount = 0;
+  const stats = { cues: 0, scheduled: 0, skipped: 0, byCue: Object.create(null), byKind: Object.create(null) };
+
+  function loadMuted() {
+    try {
+      return localStorage.getItem(KEY) === 'off';
+    } catch {
+      return false;
+    }
+  }
+
+  function saveMuted() {
+    try {
+      localStorage.setItem(KEY, muted ? 'off' : 'on');
+    } catch {
+      /* 隐私模式忽略 */
+    }
+  }
+
+  function makeNoiseBuffer(c) {
+    const len = Math.floor(c.sampleRate * 1.2);
+    const buf = c.createBuffer(1, len, c.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    return buf;
+  }
+
+  function ensure() {
+    if (ctx) return ctx;
+    if (typeof window === 'undefined') return null;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      const c = new AC();
+      const comp = c.createDynamicsCompressor ? c.createDynamicsCompressor() : null;
+      master = c.createGain();
+      master.gain.value = muted ? 0 : MASTER_LEVEL;
+      if (comp) {
+        try {
+          comp.threshold.value = -18;
+          comp.knee.value = 18;
+          comp.ratio.value = 4;
+          comp.attack.value = 0.006;
+          comp.release.value = 0.22;
+        } catch {
+          /* 个别实现不支持参数调节 */
+        }
+        master.connect(comp);
+        comp.connect(c.destination);
+      } else {
+        master.connect(c.destination);
+      }
+      sfxBus = c.createGain();
+      sfxBus.gain.value = SFX_LEVEL;
+      sfxBus.connect(master);
+      noiseBuf = makeNoiseBuffer(c);
+      ctx = c;
+      return ctx;
+    } catch {
+      ctx = null;
+      master = null;
+      sfxBus = null;
+      return null;
+    }
+  }
+
+  function resumeCtx() {
+    try {
+      if (!ctx) return;
+      if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+        const p = ctx.resume();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      }
+    } catch {
+      /* 忽略 */
+    }
+  }
+
+  function tone(o) {
+    if (!ctx) return;
+    const t = o.t;
+    const dur = o.dur || 0.12;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = o.type || 'sine';
+    osc.frequency.setValueAtTime(Math.max(20, o.freq), t);
+    if (o.freqEnd) osc.frequency.exponentialRampToValueAtTime(Math.max(20, o.freqEnd), t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(o.gain || 0.05, t + (o.attack || 0.005));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(g);
+    g.connect(sfxBus);
+    osc.start(t);
+    osc.stop(t + dur + 0.03);
+  }
+
+  function noise(o) {
+    if (!ctx || !noiseBuf) return;
+    const t = o.t;
+    const dur = o.dur || 0.08;
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuf;
+    src.loop = true;
+    const f = ctx.createBiquadFilter();
+    f.type = o.type || 'bandpass';
+    f.Q.value = o.q || 1;
+    f.frequency.setValueAtTime(o.freq || 1200, t);
+    if (o.freqEnd) f.frequency.exponentialRampToValueAtTime(o.freqEnd, t + dur);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(o.gain || 0.05, t + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f);
+    f.connect(g);
+    g.connect(sfxBus);
+    src.start(t);
+    src.stop(t + dur + 0.03);
+  }
+
+  function playSfx(name, opt) {
+    try {
+      if (name) {
+        stats.cues += 1;
+        stats.byCue[name] = (stats.byCue[name] || 0) + 1;
+      }
+      if (muted || !unlocked) return false;
+      const c = ensure();
+      if (!c) return false;
+      if (c.state === 'suspended') resumeCtx();
+      if (c.state !== 'running') {
+        stats.skipped += 1;
+        return false;
+      }
+      const now = c.currentTime;
+      const gap = THROTTLE[name] != null ? THROTTLE[name] : 0.04;
+      if (now - (lastAt[name] != null ? lastAt[name] : -9) < gap) {
+        stats.skipped += 1;
+        return false;
+      }
+      if (now - burstAt > 0.06) {
+        burstAt = now;
+        burstCount = 0;
+      }
+      if (burstCount >= 4) {
+        stats.skipped += 1;
+        return false;
+      }
+      burstCount += 1;
+      lastAt[name] = now;
+      stats.scheduled += 1;
+      stats.byKind[name] = (stats.byKind[name] || 0) + 1;
+      const t = now + 0.008;
+      switch (name) {
+        case 'ui':
+          tone({ t, freq: 620, freqEnd: 680, type: 'sine', dur: 0.06, gain: 0.04 });
+          break;
+        case 'deliver': {
+          const combo = Math.max(1, Math.floor(Number(opt && opt.combo) || 1));
+          const idx = Math.min(9, combo - 1);
+          const semis = PENTATONIC[idx % PENTATONIC.length] + 12 * Math.floor(idx / PENTATONIC.length);
+          const freq = 523.25 * Math.pow(2, semis / 12);
+          const gain = 0.07 - idx * 0.0028;
+          tone({ t, freq, type: 'triangle', dur: 0.22, gain });
+          tone({ t, freq: freq * 2, type: 'sine', dur: 0.12, gain: gain * 0.32 });
+          noise({ t, dur: 0.035, gain: 0.022, type: 'highpass', freq: 2600, q: 0.7 });
+          if (opt && opt.bonus) {
+            tone({ t: t + 0.075, freq: freq * 1.5, type: 'sine', dur: 0.24, gain: 0.045 });
+            tone({ t: t + 0.14, freq: freq * 2, type: 'sine', dur: 0.2, gain: 0.03 });
+          }
+          break;
+        }
+        case 'angry':
+          tone({ t, freq: 300, freqEnd: 150, type: 'sawtooth', dur: 0.26, gain: 0.05, attack: 0.01 });
+          tone({ t: t + 0.1, freq: 220, freqEnd: 110, type: 'triangle', dur: 0.26, gain: 0.06 });
+          noise({ t, dur: 0.18, gain: 0.045, type: 'bandpass', freq: 760, freqEnd: 280, q: 1.1 });
+          break;
+        case 'crowdWarn':
+          tone({ t, freq: 740, type: 'triangle', dur: 0.1, gain: 0.045 });
+          tone({ t: t + 0.15, freq: 740, type: 'triangle', dur: 0.1, gain: 0.04 });
+          tone({ t: t + 0.3, freq: 622, type: 'triangle', dur: 0.14, gain: 0.035 });
+          break;
+        case 'wave':
+          noise({ t, dur: 0.3, gain: 0.04, type: 'bandpass', freq: 420, freqEnd: 1200, q: 0.9 });
+          tone({ t, freq: 440, freqEnd: 587, type: 'triangle', dur: 0.2, gain: 0.05 });
+          tone({ t: t + 0.12, freq: 587, freqEnd: 740, type: 'triangle', dur: 0.22, gain: 0.04 });
+          break;
+        case 'upgradeOpen':
+          [523.25, 659.25, 783.99].forEach((f, i) =>
+            tone({ t: t + i * 0.08, freq: f, type: 'triangle', dur: 0.3, gain: 0.055 })
+          );
+          noise({ t: t + 0.12, dur: 0.3, gain: 0.018, type: 'highpass', freq: 3800, q: 0.6 });
+          break;
+        case 'upgradePick':
+          [659.25, 880, 1174.66].forEach((f, i) =>
+            tone({ t: t + i * 0.06, freq: f, type: 'triangle', dur: 0.24, gain: 0.055 })
+          );
+          tone({ t: t + 0.18, freq: 1760, type: 'sine', dur: 0.2, gain: 0.028 });
+          break;
+        case 'build':
+          tone({ t, freq: 130, freqEnd: 70, type: 'sine', dur: 0.18, gain: 0.085 });
+          noise({ t, dur: 0.05, gain: 0.04, type: 'bandpass', freq: 1100, q: 2 });
+          tone({ t: t + 0.07, freq: 392, freqEnd: 523, type: 'triangle', dur: 0.16, gain: 0.045 });
+          break;
+        case 'express':
+          noise({ t, dur: 0.26, gain: 0.045, type: 'bandpass', freq: 700, freqEnd: 2600, q: 1 });
+          tone({ t: t + 0.1, freq: 660, freqEnd: 990, type: 'sine', dur: 0.18, gain: 0.04 });
+          break;
+        case 'buy':
+          tone({ t, freq: 1318.5, type: 'sine', dur: 0.08, gain: 0.045 });
+          tone({ t: t + 0.055, freq: 1760, type: 'sine', dur: 0.13, gain: 0.038 });
+          tone({ t: t + 0.1, freq: 660, freqEnd: 880, type: 'triangle', dur: 0.16, gain: 0.05 });
+          break;
+        case 'carMove':
+          tone({ t, freq: 392, freqEnd: 523.25, type: 'triangle', dur: 0.12, gain: 0.055 });
+          tone({ t: t + 0.08, freq: 659.25, type: 'sine', dur: 0.18, gain: 0.045 });
+          noise({ t: t + 0.04, dur: 0.16, gain: 0.03, type: 'bandpass', freq: 600, freqEnd: 1500, q: 1.2 });
+          break;
+        case 'deny':
+          tone({ t, freq: 185, freqEnd: 140, type: 'triangle', dur: 0.09, gain: 0.065 });
+          tone({ t: t + 0.11, freq: 140, freqEnd: 108, type: 'triangle', dur: 0.11, gain: 0.055 });
+          break;
+        case 'pauseOn':
+          tone({ t, freq: 540, freqEnd: 340, type: 'triangle', dur: 0.14, gain: 0.055 });
+          noise({ t: t + 0.07, dur: 0.03, gain: 0.025, type: 'bandpass', freq: 1100, q: 2 });
+          break;
+        case 'pauseOff':
+          tone({ t, freq: 340, freqEnd: 560, type: 'triangle', dur: 0.14, gain: 0.055 });
+          tone({ t: t + 0.08, freq: 680, type: 'sine', dur: 0.12, gain: 0.035 });
+          break;
+        case 'gamePause':
+          tone({ t, freq: 330, freqEnd: 220, type: 'triangle', dur: 0.2, gain: 0.055 });
+          break;
+        case 'gameResume':
+          tone({ t, freq: 220, freqEnd: 330, type: 'triangle', dur: 0.2, gain: 0.055 });
+          break;
+        case 'shaftTick':
+          noise({ t, dur: 0.028, gain: 0.03, type: 'bandpass', freq: 950, q: 2.4 });
+          tone({ t, freq: 240, freqEnd: 210, type: 'triangle', dur: 0.035, gain: 0.028 });
+          break;
+        case 'shaftSnap':
+          noise({ t, dur: 0.04, gain: 0.045, type: 'bandpass', freq: 1300, q: 2 });
+          tone({ t, freq: 210, freqEnd: 170, type: 'triangle', dur: 0.09, gain: 0.055 });
+          tone({ t: t + 0.02, freq: 420, type: 'sine', dur: 0.1, gain: 0.03 });
+          break;
+        case 'gameOver':
+          [392, 329.63, 277.18, 220].forEach((f, i) =>
+            tone({ t: t + i * 0.17, freq: f, type: 'triangle', dur: 0.42, gain: 0.06 })
+          );
+          tone({ t: t + 0.08, freq: 110, freqEnd: 52, type: 'sine', dur: 0.9, gain: 0.075 });
+          noise({ t: t + 0.05, dur: 0.55, gain: 0.03, type: 'lowpass', freq: 640, freqEnd: 180, q: 0.7 });
+          break;
+        case 'restart':
+          tone({ t, freq: 392, type: 'triangle', dur: 0.12, gain: 0.05 });
+          tone({ t: t + 0.08, freq: 523.25, type: 'triangle', dur: 0.16, gain: 0.055 });
+          tone({ t: t + 0.16, freq: 659.25, type: 'sine', dur: 0.22, gain: 0.04 });
+          noise({ t, dur: 0.16, gain: 0.028, type: 'bandpass', freq: 700, freqEnd: 1800, q: 1 });
+          break;
+        default:
+          break;
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function unlock() {
+    try {
+      unlocked = true;
+      const c = ensure();
+      if (!c) return false;
+      resumeCtx();
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function setMuted(v) {
+    try {
+      muted = !!v;
+      saveMuted();
+      if (master && ctx) {
+        const now = ctx.currentTime;
+        try {
+          master.gain.cancelScheduledValues(now);
+          master.gain.setTargetAtTime(muted ? 0 : MASTER_LEVEL, now, 0.015);
+        } catch {
+          master.gain.value = muted ? 0 : MASTER_LEVEL;
+        }
+      }
+      if (!muted) {
+        unlocked = true;
+        const c = ensure();
+        if (c) resumeCtx();
+      }
+    } catch {
+      /* 忽略 */
+    }
+    return muted;
+  }
+
+  function toggle() {
+    return setMuted(!muted);
+  }
+
+  function installUnlock() {
+    if (listenersInstalled || typeof window === 'undefined') return;
+    listenersInstalled = true;
+    const onGesture = () => {
+      unlock();
+    };
+    try {
+      window.addEventListener('pointerdown', onGesture, { capture: true, passive: true });
+      window.addEventListener('keydown', onGesture, { capture: true, passive: true });
+      window.addEventListener('touchstart', onGesture, { capture: true, passive: true });
+    } catch {
+      /* 忽略 */
+    }
+  }
+
+  function snapshot() {
+    return {
+      muted,
+      unlocked,
+      ctxState: ctx ? ctx.state : 'none',
+      cues: stats.cues,
+      scheduled: stats.scheduled,
+      skipped: stats.skipped,
+      byCue: Object.assign({}, stats.byCue),
+      byKind: Object.assign({}, stats.byKind),
+    };
+  }
+
+  return {
+    key: KEY,
+    unlock,
+    toggle,
+    setMuted,
+    installUnlock,
+    sfx: playSfx,
+    get muted() {
+      return muted;
+    },
+    get state() {
+      return snapshot();
+    },
+  };
+}
+
 // ---------- src/main.js ----------
 // 模拟电梯 · 页面胶水层：世界坐标缩放、指针拖拽/点按、镜头跟随、界面同步、动画循环
 
 
 
+
 const app = document.getElementById('app');
+const audio = createLiftAudio();
 const canvas = document.getElementById('stage');
 const ctx = canvas.getContext('2d');
 const BEST_KEY = 'elevator-sim-best-v1';
@@ -2719,6 +3114,7 @@ const ui = {
   btnRestart2: el('btn-restart-2'),
   btnRetry: el('btn-retry'),
   btnDaily: el('btn-daily'),
+  btnSound: el('btn-sound'),
 };
 
 const UPGRADE_ICONS = {
@@ -2774,6 +3170,7 @@ let upgradeKey = '';
 let lastDelivered = 0;
 let lastTimeSec = -1;
 let lastSpeedText = '';
+let crowdWarned = false;
 
 function dailySeed() {
   const d = new Date();
@@ -2819,6 +3216,7 @@ function newGame(kind = '') {
   topRevealUntil = -1;
   focusFloor = null;
   hintDismissed = false;
+  crowdWarned = false;
   ui.help.hidden = true;
   helpWasPlaying = false;
   layout();
@@ -2894,6 +3292,7 @@ canvas.addEventListener('pointerdown', (e) => {
     const handle = shaftAtX(p.x, 16);
     if (handle) {
       dragState = { mode: 'shaft', shaftId: handle.id, grab: p.x - handle.x };
+      audio.sfx('shaftTick');
       e.preventDefault();
       return;
     }
@@ -2939,7 +3338,10 @@ canvas.addEventListener('pointermove', (e) => {
       }
     }
   } else if (dragState.mode === 'shaft') {
+    const s = game.shafts.find((v) => v.id === dragState.shaftId);
+    const ox = s ? s.x : 0;
     moveShaftTo(game, dragState.shaftId, p.x - dragState.grab);
+    if (s && s.x !== ox) audio.sfx('shaftTick');
   } else if (dragState.mode === 'pan') {
     const dy = p.y - dragState.startY;
     if (Math.abs(dy) > 4) dragState.moved = true;
@@ -2972,9 +3374,13 @@ function finishPointer(e, cancelled) {
         const res = moveCarToShaft(game, car.id, ds.targetShaftId);
         if (!res.moved && res.reason === 'same') {
           game.toast = { text: '拖到另一条井道上松手即可改派', t: 1.6 };
+          audio.sfx('deny');
+        } else if (!res.moved) {
+          audio.sfx('deny');
         }
       } else {
         game.toast = { text: '拖到井道上松手才能改派轿厢', t: 1.8 };
+        audio.sfx('deny');
       }
     }
   } else if (ds.mode === 'shaft') {
@@ -2990,6 +3396,7 @@ function finishPointer(e, cancelled) {
         }
       }
       if (lane != null) moveShaftTo(game, s.id, lane);
+      audio.sfx('shaftSnap');
     }
   } else if (ds.mode === 'pan' && ds.moved) {
     userCamUntil = game.time + 4.5;
@@ -3037,7 +3444,7 @@ window.addEventListener('keydown', (e) => {
   }
   if (game.phase === 'over') {
     if ((e.code === 'Enter' || e.code === 'Space') && !e.repeat) {
-      newGame();
+      restartGame();
       e.preventDefault();
     }
     return;
@@ -3048,7 +3455,7 @@ window.addEventListener('keydown', (e) => {
     return;
   }
   if (game.phase === 'paused' && e.code === 'KeyR' && !e.repeat) {
-    newGame();
+    restartGame();
     e.preventDefault();
     return;
   }
@@ -3065,8 +3472,10 @@ function togglePause() {
     pause(game);
     dragState = null;
     activePointer = null;
+    audio.sfx('gamePause');
   } else if (game.phase === 'paused') {
     resume(game);
+    audio.sfx('gameResume');
   }
   syncUI();
   render();
@@ -3074,7 +3483,33 @@ function togglePause() {
 
 function cycleSpeed() {
   speedIdx = (speedIdx + 1) % SPEEDS.length;
+  audio.sfx('ui');
   syncUI();
+}
+
+// 重开（带声音；首次启动的 newGame 不响）
+function restartGame(kind = '') {
+  newGame(kind);
+  audio.sfx('restart');
+}
+
+// ---------- 声音开关（localStorage: elevator-sim-sound-v1） ----------
+
+function syncSoundButton() {
+  const btn = ui.btnSound;
+  if (!btn) return;
+  const muted = audio.muted;
+  btn.textContent = muted ? '🔇' : '🔊';
+  btn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+  btn.setAttribute('aria-label', muted ? '开启声音' : '静音');
+  btn.title = muted ? '声音已关闭（点击开启）' : '声音已开启（点击静音）';
+}
+
+if (ui.btnSound) {
+  ui.btnSound.addEventListener('click', () => {
+    audio.toggle();
+    syncSoundButton();
+  });
 }
 
 function pickUpgrade(i) {
@@ -3106,7 +3541,10 @@ function openHelp() {
 
 function closeHelp() {
   ui.help.hidden = true;
-  if (helpWasPlaying && game.phase === 'paused') resume(game);
+  if (helpWasPlaying && game.phase === 'paused') {
+    resume(game);
+    audio.sfx('gameResume');
+  }
   helpWasPlaying = false;
   syncUI();
   render();
@@ -3114,21 +3552,23 @@ function closeHelp() {
 
 ui.btnPause.addEventListener('click', togglePause);
 ui.btnSpeed.addEventListener('click', cycleSpeed);
-ui.btnRestart.addEventListener('click', () => newGame());
+ui.btnRestart.addEventListener('click', () => restartGame());
 ui.btnHelp.addEventListener('click', openHelp);
 ui.btnHelpClose.addEventListener('click', closeHelp);
 ui.btnResume.addEventListener('click', () => {
   resume(game);
+  audio.sfx('gameResume');
   syncUI();
   render();
 });
-ui.btnRestart2.addEventListener('click', () => newGame());
-ui.btnRetry.addEventListener('click', () => newGame());
-ui.btnDaily.addEventListener('click', () => newGame('daily'));
+ui.btnRestart2.addEventListener('click', () => restartGame());
+ui.btnRetry.addEventListener('click', () => restartGame());
+ui.btnDaily.addEventListener('click', () => restartGame('daily'));
 ui.btnBuy.addEventListener('click', () => {
   if (game.phase !== 'playing') return;
   const r = buyCar(game);
   if (r.ok) hintDismissed = true;
+  else audio.sfx('deny');
   drainEvents();
   advanceFx(0);
   syncUI();
@@ -3166,52 +3606,79 @@ function addRing(x, y, color, r0, r1, dur = 0.45) {
 }
 
 function drainEvents() {
-  if (!game.events.length) return;
-  for (const e of game.events) {
-    if (e.type === 'delivered') {
-      const pt = carPointOf(e.carId);
-      const x = pt ? pt.x : shaftXOf(1);
-      const y = pt ? pt.y - 22 : depthToScreen(floorCenter(e.floor), cam) - 22;
-      addFloat(x, y, e.bonus ? `+1 连击×${e.combo}` : '+1', e.bonus ? '#c9861a' : '#2f9e5b', e.bonus ? 15 : 14, e.bonus ? 1.05 : 0.8);
-      if (pt) addRing(pt.x, pt.y, '#2f9e5b', 9, 27, 0.42);
-    } else if (e.type === 'exchange') {
-      const pt = carPointOf(e.carId);
-      if (pt) addRing(pt.x, pt.y, 'rgba(32, 36, 42, 0.55)', 12, 25, 0.3);
-    } else if (e.type === 'angry') {
-      const y = depthToScreen(floorCenter(e.floor), cam);
-      addRing(330, y, '#d23b2f', 10, 36, 0.6);
-      addFloat(330, y - 12, '愤怒离开', '#d23b2f', 12, 1.05);
-    } else if (e.type === 'wave') {
-      const y = depthToScreen(floorCenter(e.floor), cam);
-      addRing(330, y, '#e8741c', 10, 40, 0.7);
-      addFloat(330, y - 2, `急客 ×${e.n}`, '#c25a0c', 13, 1.3);
-    } else if (e.type === 'floors') {
-      addFloat(GEO.W / 2, GEO.VIEW_TOP + 82, `大楼加高 +${e.count} 层`, '#1d5fc4', 16, 1.8);
-      topRevealUntil = game.time + 2.6;
-    } else if (e.type === 'carAdded') {
-      const x = shaftXOf(e.shaftId);
-      const y = depthToScreen(floorCenter(e.floor), cam);
-      addFloat(x, y - 24, `新轿厢 ${e.carId} 号`, '#1d5fc4', 13, 1.3);
-    } else if (e.type === 'carMoved') {
-      const x = shaftXOf(e.to);
-      const y = depthToScreen(floorCenter(e.floor), cam);
-      addRing(x, y, '#1d5fc4', 12, 34, 0.5);
-      addFloat(x, y - 24, `→ ${e.to} 号井道`, '#1d5fc4', 12.5, 1.0);
-    } else if (e.type === 'carPaused') {
-      const pt = carPointOf(e.carId);
-      if (pt) addRing(pt.x, pt.y, e.paused ? '#5a636e' : '#2f9e5b', 12, 30, 0.45);
-    } else if (e.type === 'shaft') {
-      addRing(e.x, GEO.VIEW_TOP + 42, '#1d5fc4', 14, 44, 0.7);
-      addFloat(e.x, GEO.VIEW_TOP + 68, `新井道 ${e.shaftId} 号`, '#1d5fc4', 13, 1.4);
-    } else if (e.type === 'express') {
-      const pt = carPointOf(e.carId);
-      if (pt) {
-        addRing(pt.x, pt.y, '#1d5fc4', 12, 36, 0.6);
-        addFloat(pt.x, pt.y - 24, `快线 · ${parityName(e.parity)}`, '#1d5fc4', 12.5, 1.4);
+  if (game.events.length) {
+    for (const e of game.events) {
+      if (e.type === 'delivered') {
+        const pt = carPointOf(e.carId);
+        const x = pt ? pt.x : shaftXOf(1);
+        const y = pt ? pt.y - 22 : depthToScreen(floorCenter(e.floor), cam) - 22;
+        addFloat(x, y, e.bonus ? `+1 连击×${e.combo}` : '+1', e.bonus ? '#c9861a' : '#2f9e5b', e.bonus ? 15 : 14, e.bonus ? 1.05 : 0.8);
+        if (pt) addRing(pt.x, pt.y, '#2f9e5b', 9, 27, 0.42);
+        audio.sfx('deliver', { combo: e.combo, bonus: e.bonus });
+      } else if (e.type === 'exchange') {
+        const pt = carPointOf(e.carId);
+        if (pt) addRing(pt.x, pt.y, 'rgba(32, 36, 42, 0.55)', 12, 25, 0.3);
+      } else if (e.type === 'angry') {
+        const y = depthToScreen(floorCenter(e.floor), cam);
+        addRing(330, y, '#d23b2f', 10, 36, 0.6);
+        addFloat(330, y - 12, '愤怒离开', '#d23b2f', 12, 1.05);
+        audio.sfx('angry');
+      } else if (e.type === 'wave') {
+        const y = depthToScreen(floorCenter(e.floor), cam);
+        addRing(330, y, '#e8741c', 10, 40, 0.7);
+        addFloat(330, y - 2, `急客 ×${e.n}`, '#c25a0c', 13, 1.3);
+        audio.sfx('wave');
+      } else if (e.type === 'floors') {
+        addFloat(GEO.W / 2, GEO.VIEW_TOP + 82, `大楼加高 +${e.count} 层`, '#1d5fc4', 16, 1.8);
+        topRevealUntil = game.time + 2.6;
+        audio.sfx('build');
+      } else if (e.type === 'carAdded') {
+        const x = shaftXOf(e.shaftId);
+        const y = depthToScreen(floorCenter(e.floor), cam);
+        addFloat(x, y - 24, `新轿厢 ${e.carId} 号`, '#1d5fc4', 13, 1.3);
+        audio.sfx('build');
+      } else if (e.type === 'carMoved') {
+        const x = shaftXOf(e.to);
+        const y = depthToScreen(floorCenter(e.floor), cam);
+        addRing(x, y, '#1d5fc4', 12, 34, 0.5);
+        addFloat(x, y - 24, `→ ${e.to} 号井道`, '#1d5fc4', 12.5, 1.0);
+        audio.sfx('carMove');
+      } else if (e.type === 'carPaused') {
+        const pt = carPointOf(e.carId);
+        if (pt) addRing(pt.x, pt.y, e.paused ? '#5a636e' : '#2f9e5b', 12, 30, 0.45);
+        audio.sfx(e.paused ? 'pauseOn' : 'pauseOff');
+      } else if (e.type === 'shaft') {
+        addRing(e.x, GEO.VIEW_TOP + 42, '#1d5fc4', 14, 44, 0.7);
+        addFloat(e.x, GEO.VIEW_TOP + 68, `新井道 ${e.shaftId} 号`, '#1d5fc4', 13, 1.4);
+        audio.sfx('build');
+      } else if (e.type === 'express') {
+        const pt = carPointOf(e.carId);
+        if (pt) {
+          addRing(pt.x, pt.y, '#1d5fc4', 12, 36, 0.6);
+          addFloat(pt.x, pt.y - 24, `快线 · ${parityName(e.parity)}`, '#1d5fc4', 12.5, 1.4);
+        }
+        audio.sfx('express');
+      } else if (e.type === 'upgradeOpen') {
+        audio.sfx('upgradeOpen');
+      } else if (e.type === 'upgrade') {
+        audio.sfx('upgradePick');
+      } else if (e.type === 'bought') {
+        audio.sfx('buy');
+      } else if (e.type === 'over') {
+        audio.sfx('gameOver');
       }
     }
+    game.events.length = 0;
   }
-  game.events.length = 0;
+  // 拥挤警告：只有在跨过阈值时响一次，降回来后才重新预备（事件驱动，不逐帧重复）
+  let maxCrowd = 0;
+  for (const F of game.floors) if (F.crowd > maxCrowd) maxCrowd = F.crowd;
+  if (maxCrowd >= 0.6 && !crowdWarned) {
+    crowdWarned = true;
+    audio.sfx('crowdWarn');
+  } else if (maxCrowd < 0.42) {
+    crowdWarned = false;
+  }
 }
 
 function advanceFx(dt) {
@@ -3468,6 +3935,9 @@ window.__lift = {
   get game() {
     return game;
   },
+  get audio() {
+    return audio;
+  },
   newGame,
   advance,
   chooseUpgrade(i) {
@@ -3521,6 +3991,8 @@ window.__lift = {
 
 // ---------- 启动 ----------
 
+audio.installUnlock();
+syncSoundButton();
 newGame();
 render();
 syncUI();

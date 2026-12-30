@@ -8,6 +8,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f2efe6'/%3E%3Cpath d='M8 46 L26 16 L40 38 L56 20' fill='none' stroke='%23e2402f' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='8' cy='46' r='6' fill='%23fbfaf5' stroke='%2320242a' stroke-width='4'/%3E%3Ccircle cx='56' cy='20' r='6' fill='%23fbfaf5' stroke='%2320242a' stroke-width='4'/%3E%3C/svg%3E">
   <style>
 :root {
+  --safe-top: env(safe-area-inset-top, 0px);
   --paper: #f2efe6;
   --paper-card: #fbfaf5;
   --ink: #20242a;
@@ -80,7 +81,7 @@ body {
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  padding: calc(14px + env(safe-area-inset-top, 0px)) calc(20px + env(safe-area-inset-right, 0px)) 0
+  padding: calc(14px + var(--safe-top)) calc(20px + env(safe-area-inset-right, 0px)) 0
     calc(20px + env(safe-area-inset-left, 0px));
   pointer-events: none;
 }
@@ -202,6 +203,19 @@ body {
 
 .icon-btn:hover {
   transform: translate(-1px, -1px);
+}
+
+.icon-btn.sound-btn {
+  padding: 5px 9px;
+  line-height: 1.2;
+  background: var(--paper-card);
+  color: var(--ink);
+}
+
+.icon-btn.sound-btn.muted {
+  background: var(--paper);
+  color: var(--ink-soft);
+  opacity: 0.82;
 }
 
 .icon-btn:disabled {
@@ -567,6 +581,10 @@ button.ghost:hover {
     font-size: 12px;
   }
 
+  .icon-btn.sound-btn {
+    padding: 4px 8px;
+  }
+
   .hint {
     font-size: 11px;
     bottom: calc(10px + env(safe-area-inset-bottom, 0px));
@@ -642,6 +660,7 @@ button.ghost:hover {
       <span class="chip"><i>列车</i><b id="chip-trains">0</b></span>
       <span class="chip optional"><i>车厢</i><b id="chip-carriages">0</b></span>
       <span class="chip"><i>桥梁</i><b id="chip-bridges">0/3</b></span>
+      <button id="btn-sound" class="icon-btn sound-btn" type="button" aria-label="静音" aria-pressed="false" title="静音">🔊</button>
       <button id="btn-help" class="icon-btn" type="button" aria-label="玩法说明">?</button>
       <button id="btn-pause" class="icon-btn" type="button" aria-label="暂停或继续">暂停</button>
       <button id="btn-restart" class="icon-btn" type="button" aria-label="重新开始">重开</button>
@@ -2128,8 +2147,206 @@ function draw(ctx, g, options = {}) {
   }
 }
 
+// ---------- src/audio.js ----------
+// 模拟地铁 · WebAudio 合成音效（零外部音频资源）
+// 首次用户手势后创建/恢复 AudioContext；静音状态持久化到 localStorage；
+// 所有 WebAudio 调用都包在 try/catch 中，失败或 AudioContext 挂起时静默降级，不影响游戏逻辑。
+function createSfx(opts) {
+  const options = opts || {};
+  const storageKey = options.storageKey || 'mini-metro-sound-v1';
+  const masterVolume = Number.isFinite(options.volume) ? options.volume : 0.24;
+  const throttles = Object.assign({ default: 60 }, options.throttle || {});
+  const lastAt = Object.create(null);
+  const stats = { played: Object.create(null), skipped: 0, errors: 0, unlocks: 0 };
+
+  let ctx = null;
+  let master = null;
+  let muted = false;
+  let unlocked = false;
+  try {
+    muted = localStorage.getItem(storageKey) === '1';
+  } catch {
+    muted = false;
+  }
+
+  function saveMuted() {
+    try {
+      localStorage.setItem(storageKey, muted ? '1' : '0');
+    } catch {
+      /* 隐私模式或存储不可用时忽略 */
+    }
+  }
+
+  function ensureCtx() {
+    if (ctx) return ctx;
+    try {
+      const AC = typeof window !== 'undefined' ? window.AudioContext || window.webkitAudioContext : null;
+      if (!AC) return null;
+      ctx = new AC();
+      master = ctx.createGain();
+      master.gain.value = muted ? 0 : masterVolume;
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 3600;
+      lp.Q.value = 0.4;
+      master.connect(lp);
+      lp.connect(ctx.destination);
+    } catch (e) {
+      stats.errors += 1;
+      ctx = null;
+      master = null;
+    }
+    return ctx;
+  }
+
+  function unlock() {
+    const was = unlocked;
+    unlocked = true;
+    if (muted) return;
+    try {
+      const c = ensureCtx();
+      if (!c) return;
+      if (c.state === 'suspended') {
+        const p = c.resume();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      }
+      if (!was) stats.unlocks += 1;
+    } catch (e) {
+      stats.errors += 1;
+    }
+  }
+
+  function tone(startAt, freq, dur, type, gain, slideTo) {
+    if (!ctx || !master) return;
+    const t0 = Math.max(ctx.currentTime, startAt);
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(Math.max(30, freq), t0);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain), t0 + Math.min(0.012, dur * 0.25));
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(g);
+    g.connect(master);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.03);
+    osc.onended = () => {
+      try {
+        osc.disconnect();
+        g.disconnect();
+      } catch {
+        /* ignore */
+      }
+    };
+  }
+
+  const defs = {
+    drag: (t) => {
+      tone(t, 520, 0.045, 'sine', 0.16, 560);
+    },
+    connect: (t) => {
+      tone(t, 440, 0.08, 'sine', 0.3);
+      tone(t + 0.075, 660, 0.11, 'sine', 0.28);
+    },
+    detach: (t) => {
+      tone(t, 380, 0.075, 'sine', 0.22, 280);
+    },
+    delivered: (t, o) => {
+      const lift = o && o.count > 2 ? 1.06 : 1;
+      tone(t, 784 * lift, 0.06, 'triangle', 0.22);
+      tone(t + 0.055, 1047 * lift, 0.09, 'sine', 0.26);
+    },
+    week: (t) => {
+      [392, 523, 659].forEach((f, i) => tone(t + i * 0.09, f, 0.13, 'sine', 0.3));
+    },
+    upgrade: (t) => {
+      tone(t, 659, 0.07, 'triangle', 0.26);
+      tone(t + 0.07, 988, 0.14, 'sine', 0.3);
+    },
+    crowd: (t, o) => {
+      const f = o && o.level >= 2 ? 330 : 294;
+      tone(t, f, 0.1, 'triangle', 0.28);
+      tone(t + 0.14, f, 0.11, 'triangle', 0.24);
+    },
+    over: (t) => {
+      [392, 311, 233].forEach((f, i) => tone(t + i * 0.16, f, 0.22, 'sine', 0.32));
+      tone(t + 0.32, 155, 0.3, 'triangle', 0.16);
+    },
+  };
+
+  function play(name, playOpts) {
+    try {
+      if (!unlocked || muted) return false;
+      const def = defs[name];
+      if (!def) return false;
+      const now = typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now();
+      const gap = throttles[name] != null ? throttles[name] : throttles.default;
+      if (lastAt[name] != null && now - lastAt[name] < gap) {
+        stats.skipped += 1;
+        return false;
+      }
+      lastAt[name] = now;
+      const c = ensureCtx();
+      if (!c || !master) return false;
+      if (c.state === 'suspended') {
+        try {
+          const p = c.resume();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        } catch {
+          /* ignore */
+        }
+      }
+      def(c.currentTime + 0.01, playOpts || {});
+      stats.played[name] = (stats.played[name] || 0) + 1;
+      return true;
+    } catch (e) {
+      stats.errors += 1;
+      return false;
+    }
+  }
+
+  function setMuted(value, persist) {
+    muted = !!value;
+    if (persist !== false) saveMuted();
+    try {
+      if (ctx && master) master.gain.setValueAtTime(muted ? 0 : masterVolume, ctx.currentTime);
+    } catch {
+      /* ignore */
+    }
+    if (!muted) unlock();
+    return muted;
+  }
+
+  function toggle() {
+    return setMuted(!muted);
+  }
+
+  return {
+    storageKey,
+    play,
+    unlock,
+    toggle,
+    isMuted: () => muted,
+    setMuted,
+    get state() {
+      return {
+        muted,
+        unlocked,
+        ready: !!ctx,
+        ctxState: ctx ? ctx.state : 'none',
+        played: Object.assign({}, stats.played),
+        skipped: stats.skipped,
+        errors: stats.errors,
+        unlocks: stats.unlocks,
+      };
+    },
+  };
+}
+
 // ---------- src/main.js ----------
 // 模拟地铁 · 页面胶水层：画布缩放、输入、界面同步、动画循环
+
 
 
 
@@ -2171,7 +2388,35 @@ const ui = {
   btnHelp: el('btn-help'),
   help: el('help'),
   btnHelpClose: el('btn-help-close'),
+  btnSound: el('btn-sound'),
 };
+
+const sfx = createSfx({
+  storageKey: 'mini-metro-sound-v1',
+  bank: 'metro',
+  throttle: {
+    default: 60,
+    drag: 35,
+    connect: 140,
+    detach: 90,
+    delivered: 110,
+    week: 400,
+    upgrade: 150,
+    crowd: 900,
+    over: 600,
+  },
+});
+
+function syncSoundBtn() {
+  if (!ui.btnSound) return;
+  const muted = sfx.isMuted();
+  ui.btnSound.textContent = muted ? '🔇' : '🔊';
+  ui.btnSound.setAttribute('aria-pressed', muted ? 'true' : 'false');
+  ui.btnSound.setAttribute('aria-label', muted ? '开启音效' : '静音');
+  ui.btnSound.title = muted ? '开启音效' : '静音';
+  ui.btnSound.classList.toggle('muted', muted);
+}
+syncSoundBtn();
 
 const UPGRADE_ICONS = {
   line: '<svg viewBox="0 0 44 28" aria-hidden="true"><path d="M4 22 L15 8 L29 19 L40 6" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -2211,6 +2456,14 @@ let lastDelivered = 0;
 let activePointer = null;
 const floats = [];
 let helpWasPlaying = false;
+const crowdWarn = new Map();
+
+// 首次用户手势后解锁 WebAudio（静音时只记录手势，不创建 AudioContext）
+function gestureUnlock() {
+  sfx.unlock();
+}
+window.addEventListener('pointerdown', gestureUnlock, { capture: true, passive: true });
+window.addEventListener('keydown', gestureUnlock, { capture: true });
 
 function dailySeed() {
   const d = new Date();
@@ -2228,6 +2481,7 @@ function newGame(challenge = false) {
   lastDelivered = 0;
   activePointer = null;
   floats.length = 0;
+  crowdWarn.clear();
 }
 
 function openHelp() {
@@ -2288,7 +2542,8 @@ canvas.addEventListener('pointerdown', (e) => {
     /* 某些环境不支持捕获 */
   }
   const p = toWorld(e.clientX, e.clientY);
-  pointerDown(game, p.x, p.y);
+  const started = pointerDown(game, p.x, p.y);
+  if (started && game.drag && game.drag.mode !== 'inert') sfx.play('drag');
   e.preventDefault();
 });
 
@@ -2306,7 +2561,11 @@ function endPointer(e) {
     return;
   }
   const p = toWorld(e.clientX, e.clientY);
-  pointerUp(game, p.x, p.y);
+  pointerMove(game, p.x, p.y);
+  const ev = game.drag && game.drag.eval ? { kind: game.drag.eval.kind, valid: game.drag.eval.valid } : null;
+  if (pointerUp(game, p.x, p.y) && ev && ev.valid) {
+    sfx.play(ev.kind === 'shorten' ? 'detach' : 'connect');
+  }
 }
 canvas.addEventListener('pointerup', endPointer);
 canvas.addEventListener('pointercancel', endPointer);
@@ -2317,13 +2576,13 @@ window.addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (game.phase === 'upgrade') {
     if (e.code === 'Digit1' || e.code === 'Numpad1') {
-      chooseUpgrade(game, 0);
+      chooseUpgradeWithSfx(game, 0);
       e.preventDefault();
     } else if (e.code === 'Digit2' || e.code === 'Numpad2') {
-      chooseUpgrade(game, 1);
+      chooseUpgradeWithSfx(game, 1);
       e.preventDefault();
     } else if (e.code === 'Digit3' || e.code === 'Numpad3') {
-      chooseUpgrade(game, 2);
+      chooseUpgradeWithSfx(game, 2);
       e.preventDefault();
     }
     return;
@@ -2360,6 +2619,19 @@ ui.btnRestart2.addEventListener('click', () => newGame());
 ui.btnDaily.addEventListener('click', () => newGame(true));
 ui.btnHelp.addEventListener('click', () => openHelp());
 ui.btnHelpClose.addEventListener('click', () => closeHelp());
+if (ui.btnSound) {
+  ui.btnSound.addEventListener('click', () => {
+    const muted = sfx.toggle();
+    syncSoundBtn();
+    if (!muted) sfx.play('drag');
+  });
+}
+
+function chooseUpgradeWithSfx(g, index) {
+  const ok = chooseUpgrade(g, index);
+  if (ok) sfx.play('upgrade');
+  return ok;
+}
 
 // ---------- 界面同步 ----------
 
@@ -2377,7 +2649,7 @@ function buildUpgrade() {
       `<span class="upgrade-art">${UPGRADE_ICONS[opt.key] || ''}</span>` +
       `<span class="upgrade-text"><strong>${opt.title}</strong><small>${opt.copy}</small></span>` +
       `<kbd>${i + 1}</kbd>`;
-    btn.addEventListener('click', () => chooseUpgrade(game, i));
+    btn.addEventListener('click', () => chooseUpgradeWithSfx(game, i));
     ui.upgradeOptions.appendChild(btn);
   });
 }
@@ -2421,13 +2693,29 @@ function syncUI() {
   }
 
   const phase = g.phase;
+  const prevPhase = app.dataset.phase;
   app.dataset.phase = phase;
+  if (phase === 'over' && prevPhase !== 'over') sfx.play('over');
+  // 车站拥挤警告：刚超过候车上限时轻提示，拥挤度过半再提醒一次
+  const crowdedNow = new Set();
+  for (const s of g.stations) {
+    if (s.queue.length > g.queueLimit && s.overcrowd > 0.015) {
+      crowdedNow.add(s.id);
+      const level = s.overcrowd >= 0.55 ? 2 : 1;
+      if ((crowdWarn.get(s.id) || 0) < level) {
+        crowdWarn.set(s.id, level);
+        sfx.play('crowd', { level });
+      }
+    }
+  }
+  for (const id of [...crowdWarn.keys()]) if (!crowdedNow.has(id)) crowdWarn.delete(id);
   ui.upgrade.hidden = phase !== 'upgrade';
   if (phase === 'upgrade') {
     const key = `${g.week}|${g.pendingUpgrades.map((o) => o.key).join(',')}`;
     if (key !== upgradeKey) {
       upgradeKey = key;
       buildUpgrade();
+      sfx.play('week');
     }
   }
   ui.paused.hidden = phase !== 'paused' || !ui.help.hidden;
@@ -2449,9 +2737,14 @@ function syncUI() {
 function pumpEvents(dt) {
   // 送达 +1 飘字
   if (game.events.length) {
+    let delivered = 0;
     for (const e of game.events) {
-      if (e.type === 'delivered') floats.push({ x: e.x, y: e.y - 12, text: '+1', t: 0, life: 0.8, color: '#2f9e5b' });
+      if (e.type === 'delivered') {
+        delivered += 1;
+        floats.push({ x: e.x, y: e.y - 12, text: '+1', t: 0, life: 0.8, color: '#2f9e5b' });
+      }
     }
+    if (delivered > 0) sfx.play('delivered', { count: delivered });
     game.events.length = 0;
   }
   for (const f of floats) f.t += dt;
@@ -2507,9 +2800,10 @@ window.__metro = {
   dragInfo() {
     return game.drag ? { ...game.drag, eval: game.drag.eval } : null;
   },
-  chooseUpgrade,
+  chooseUpgrade: chooseUpgradeWithSfx,
   render,
   syncUI,
+  sfx,
 };
 
 newGame();

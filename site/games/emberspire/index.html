@@ -25,6 +25,7 @@
   --font: "Avenir Next", "Helvetica Neue", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
   --hand-h: 148px;
   --top-h: 30px;
+  --safe-top: env(safe-area-inset-top, 0px);
 }
 
 * {
@@ -75,13 +76,13 @@ button {
   left: 0;
   right: 0;
   top: 0;
-  height: var(--top-h);
+  height: calc(var(--top-h) + var(--safe-top));
   z-index: 6;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 0 10px;
+  padding: var(--safe-top) 10px 0;
   background: rgba(251, 250, 245, 0.94);
   border-bottom: 1.5px solid var(--ink);
   font-size: 11.5px;
@@ -196,6 +197,19 @@ button {
 .hud-chip:active {
   transform: translate(1px, 1px);
   box-shadow: 0.5px 0.5px 0 var(--ink);
+}
+
+.sound-chip {
+  padding: 4px 7px;
+  min-width: 28px;
+  font-size: 12px;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.sound-chip[aria-pressed="true"] {
+  opacity: 0.62;
+  background: var(--paper-dim);
 }
 
 /* ---------- 地图图例 ---------- */
@@ -1432,6 +1446,7 @@ button.ghost:disabled {
       <span id="tb-potions" class="potions" aria-label="药水"></span>
     </div>
     <div class="tb-right">
+      <button id="btn-sound" class="hud-chip sound-chip" type="button" aria-label="静音" aria-pressed="false" title="声音已开启（点击静音）">🔊</button>
       <button id="btn-deck" class="hud-chip" type="button" data-act="open-deck">牌组</button>
       <button id="btn-menu" class="hud-chip" type="button" data-act="open-menu">菜单</button>
     </div>
@@ -4382,12 +4397,584 @@ function draw(ctx, g, fx, W, H) {
   drawIdle(ctx, W, H);
 }
 
+// ---------- src/audio.js ----------
+// 灰烬尖塔 · WebAudio 音频模块（零外部资源：音效与轻量 BGM 全部实时合成）
+// - 首次用户手势后懒创建 AudioContext 并 resume；任何异常都被吞掉，不阻塞游戏
+// - 静音状态持久化到 localStorage[SPIRE_SOUND_KEY]（'off' / 'on'）
+// - BGM：纸面安静的拨弦分解和弦 + 低音量长垫，菜单/地图/战斗共用一个循环，战斗只加低音拨弦
+
+const SPIRE_SOUND_KEY = 'ember-spire-sound-v1';
+
+function createSpireAudio() {
+  const KEY = SPIRE_SOUND_KEY;
+  const MASTER_LEVEL = 0.9;
+  const MUSIC_LEVEL = 0.75;
+  const SFX_LEVEL = 0.85;
+  const BGM_STEP = 0.32; // 每个八分音符 0.32s；4 个和弦 × 8 步 = 10.24s 循环
+
+  // 纸面拨弦：D 小调色彩 Dm - Bb - F - C，避免高频刺耳
+  const CHORDS = [
+    { root: 50, notes: [62, 65, 69, 74] }, // Dm: D4 F4 A4 D5
+    { root: 46, notes: [58, 62, 65, 70] }, // Bb: Bb3 D4 F4 Bb4
+    { root: 53, notes: [65, 69, 72, 77] }, // F: F4 A4 C5 F5
+    { root: 48, notes: [60, 64, 67, 72] }, // C: C4 E4 G4 C5
+  ];
+  const CALM_PATTERN = [0, -1, 1, 2, -1, 3, 2, -1];
+  const BATTLE_PATTERN = [0, 1, 2, 3, 2, 3, 1, 2];
+  const THROTTLE = {
+    ui: 0.035, select: 0.05, card: 0.03, slash: 0.05, hit: 0.025, playerHurt: 0.06,
+    block: 0.05, enemyDie: 0.15, deny: 0.12, relic: 0.12, potion: 0.1, gold: 0.07,
+    map: 0.08, battle: 0.3, elite: 0.4, boss: 0.5, battleWin: 0.3, win: 0.5, lose: 0.5,
+    upgrade: 0.12, heal: 0.1,
+  };
+
+  let ctx = null;
+  let master = null;
+  let sfxBus = null;
+  let musicBus = null;
+  let musicSend = null;
+  let noiseBuf = null;
+  let muted = loadMuted();
+  let unlocked = false;
+  let listenersInstalled = false;
+  let scene = 'calm';
+  let bgmTimer = 0;
+  let bgmNext = 0;
+  let bgmStep = 0;
+  const lastAt = Object.create(null);
+  let burstAt = -9;
+  let burstCount = 0;
+  const stats = { cues: 0, scheduled: 0, skipped: 0, byCue: Object.create(null), byKind: Object.create(null), bgmSteps: 0, bgmRuns: 0 };
+
+  function loadMuted() {
+    try {
+      return localStorage.getItem(KEY) === 'off';
+    } catch {
+      return false;
+    }
+  }
+
+  function saveMuted() {
+    try {
+      localStorage.setItem(KEY, muted ? 'off' : 'on');
+    } catch {
+      /* 隐私模式忽略 */
+    }
+  }
+
+  function midi(n) {
+    return 440 * Math.pow(2, (n - 69) / 12);
+  }
+
+  function makeNoiseBuffer(c) {
+    const len = Math.floor(c.sampleRate * 1.2);
+    const buf = c.createBuffer(1, len, c.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    return buf;
+  }
+
+  function ensure() {
+    if (ctx) return ctx;
+    if (typeof window === 'undefined') return null;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      const c = new AC();
+      const comp = c.createDynamicsCompressor ? c.createDynamicsCompressor() : null;
+      master = c.createGain();
+      master.gain.value = muted ? 0 : MASTER_LEVEL;
+      if (comp) {
+        try {
+          comp.threshold.value = -18;
+          comp.knee.value = 18;
+          comp.ratio.value = 4;
+          comp.attack.value = 0.006;
+          comp.release.value = 0.22;
+        } catch {
+          /* 个别实现不支持参数调节 */
+        }
+        master.connect(comp);
+        comp.connect(c.destination);
+      } else {
+        master.connect(c.destination);
+      }
+      sfxBus = c.createGain();
+      sfxBus.gain.value = SFX_LEVEL;
+      sfxBus.connect(master);
+      musicBus = c.createGain();
+      musicBus.gain.value = MUSIC_LEVEL;
+      musicBus.connect(master);
+      // 短延迟 + 低通反馈：纸面空间感，不抢戏
+      const delay = c.createDelay(0.6);
+      delay.delayTime.value = 0.27;
+      const fb = c.createGain();
+      fb.gain.value = 0.24;
+      const lp = c.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 1500;
+      const wet = c.createGain();
+      wet.gain.value = 0.2;
+      musicSend = c.createGain();
+      musicSend.gain.value = 1;
+      musicSend.connect(delay);
+      delay.connect(lp);
+      lp.connect(fb);
+      fb.connect(delay);
+      lp.connect(wet);
+      wet.connect(musicBus);
+      noiseBuf = makeNoiseBuffer(c);
+      ctx = c;
+      return ctx;
+    } catch {
+      ctx = null;
+      master = null;
+      sfxBus = null;
+      musicBus = null;
+      musicSend = null;
+      return null;
+    }
+  }
+
+  function resumeCtx() {
+    try {
+      if (!ctx) return;
+      if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+        const p = ctx.resume();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      }
+    } catch {
+      /* 忽略 */
+    }
+  }
+
+  // ---------- 合成基元 ----------
+
+  function tone(o) {
+    if (!ctx) return;
+    const t = o.t;
+    const dur = o.dur || 0.12;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = o.type || 'sine';
+    osc.frequency.setValueAtTime(Math.max(20, o.freq), t);
+    if (o.freqEnd) osc.frequency.exponentialRampToValueAtTime(Math.max(20, o.freqEnd), t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(o.gain || 0.05, t + (o.attack || 0.005));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(g);
+    g.connect(o.bus || sfxBus);
+    osc.start(t);
+    osc.stop(t + dur + 0.03);
+  }
+
+  function noise(o) {
+    if (!ctx || !noiseBuf) return;
+    const t = o.t;
+    const dur = o.dur || 0.08;
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuf;
+    src.loop = true;
+    const f = ctx.createBiquadFilter();
+    f.type = o.type || 'bandpass';
+    f.Q.value = o.q || 1;
+    f.frequency.setValueAtTime(o.freq || 1200, t);
+    if (o.freqEnd) f.frequency.exponentialRampToValueAtTime(o.freqEnd, t + dur);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(o.gain || 0.05, t + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f);
+    f.connect(g);
+    g.connect(o.bus || sfxBus);
+    src.start(t);
+    src.stop(t + dur + 0.03);
+  }
+
+  // ---------- BGM：拨弦分解和弦 + 长垫 ----------
+
+  function pluck(freq, t, gain, dur, type) {
+    if (!ctx) return;
+    const osc = ctx.createOscillator();
+    const harm = ctx.createOscillator();
+    const hg = ctx.createGain();
+    const filt = ctx.createBiquadFilter();
+    const g = ctx.createGain();
+    filt.type = 'lowpass';
+    filt.frequency.setValueAtTime(Math.min(4200, freq * 6), t);
+    filt.frequency.exponentialRampToValueAtTime(Math.max(260, freq * 1.6), t + dur * 0.7);
+    filt.Q.value = 0.6;
+    osc.type = type || 'triangle';
+    osc.frequency.setValueAtTime(freq, t);
+    harm.type = 'sine';
+    harm.frequency.setValueAtTime(freq * 2, t);
+    hg.gain.value = 0.16;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(gain, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(filt);
+    harm.connect(hg);
+    hg.connect(filt);
+    filt.connect(g);
+    g.connect(musicBus);
+    g.connect(musicSend);
+    osc.start(t);
+    harm.start(t);
+    osc.stop(t + dur + 0.05);
+    harm.stop(t + dur + 0.05);
+  }
+
+  function padChord(chord, t, dur, gain) {
+    if (!ctx) return;
+    for (let i = 0; i < 2; i++) {
+      const osc = ctx.createOscillator();
+      const filt = ctx.createBiquadFilter();
+      const g = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.value = midi(chord.notes[i]);
+      osc.detune.value = i === 0 ? -4 : 5;
+      filt.type = 'lowpass';
+      filt.frequency.value = 620;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(gain, t + 0.8);
+      g.gain.setValueAtTime(gain, t + Math.max(0.9, dur - 0.5));
+      g.gain.linearRampToValueAtTime(0.0001, t + dur + 0.7);
+      osc.connect(filt);
+      filt.connect(g);
+      g.connect(musicBus);
+      osc.start(t);
+      osc.stop(t + dur + 0.8);
+    }
+  }
+
+  function scheduleBgmStep(step, t) {
+    const chord = CHORDS[Math.floor(step / 8) % CHORDS.length];
+    const pos = step % 8;
+    const battle = scene === 'battle';
+    const pat = battle ? BATTLE_PATTERN : CALM_PATTERN;
+    const idx = pat[pos];
+    if (idx >= 0) {
+      const gain = (battle ? 0.05 : 0.04) * (pos === 0 ? 1.15 : 1);
+      pluck(midi(chord.notes[idx]), t, gain, 1.35, 'triangle');
+    }
+    if (battle && pos % 2 === 0) pluck(midi(chord.root), t, 0.045, 0.85, 'sine');
+    if (pos === 0) padChord(chord, t, BGM_STEP * 8, battle ? 0.013 : 0.011);
+    stats.bgmSteps += 1;
+  }
+
+  function bgmTick() {
+    if (!ctx || muted || !bgmTimer) return;
+    try {
+      if (ctx.state !== 'running') {
+        bgmNext = ctx.currentTime + 0.05;
+        return;
+      }
+      const now = ctx.currentTime;
+      if (bgmNext < now - 0.25) {
+        bgmNext = now + 0.05;
+        bgmStep = 0;
+      }
+      let guard = 0;
+      while (bgmNext < now + 0.34 && guard++ < 8) {
+        scheduleBgmStep(bgmStep, bgmNext);
+        bgmStep = (bgmStep + 1) % (CHORDS.length * 8);
+        bgmNext += BGM_STEP;
+      }
+    } catch {
+      /* 调度异常时保持静默，不打断游戏 */
+    }
+  }
+
+  function startBgm() {
+    if (bgmTimer || muted) return;
+    const c = ensure();
+    if (!c) return;
+    bgmNext = c.currentTime + 0.08;
+    bgmTimer = setInterval(bgmTick, 100);
+    stats.bgmRuns += 1;
+  }
+
+  function stopBgm() {
+    if (bgmTimer) {
+      clearInterval(bgmTimer);
+      bgmTimer = 0;
+    }
+  }
+
+  // ---------- 音效 ----------
+
+  function playSfx(name, opt) {
+    try {
+      if (name) {
+        stats.cues += 1;
+        stats.byCue[name] = (stats.byCue[name] || 0) + 1;
+      }
+      if (muted || !unlocked) return false;
+      const c = ensure();
+      if (!c) return false;
+      if (c.state === 'suspended') resumeCtx();
+      if (c.state !== 'running') {
+        stats.skipped += 1;
+        return false;
+      }
+      const now = c.currentTime;
+      const gap = THROTTLE[name] != null ? THROTTLE[name] : 0.04;
+      if (now - (lastAt[name] != null ? lastAt[name] : -9) < gap) {
+        stats.skipped += 1;
+        return false;
+      }
+      if (now - burstAt > 0.05) {
+        burstAt = now;
+        burstCount = 0;
+      }
+      if (burstCount >= 4) {
+        stats.skipped += 1;
+        return false;
+      }
+      burstCount += 1;
+      lastAt[name] = now;
+      stats.scheduled += 1;
+      stats.byKind[name] = (stats.byKind[name] || 0) + 1;
+      const t = now + 0.008;
+      switch (name) {
+        case 'ui':
+          tone({ t, freq: 640, freqEnd: 700, type: 'sine', dur: 0.06, gain: 0.04 });
+          break;
+        case 'select':
+          tone({ t, freq: 523.25, type: 'triangle', dur: 0.09, gain: 0.055 });
+          tone({ t: t + 0.065, freq: 783.99, type: 'triangle', dur: 0.12, gain: 0.045 });
+          break;
+        case 'card':
+          noise({ t, dur: 0.07, gain: 0.035, type: 'highpass', freq: 1600, q: 0.7 });
+          tone({ t, freq: 392, freqEnd: 523, type: 'triangle', dur: 0.1, gain: 0.05 });
+          break;
+        case 'slash':
+        case 'attack':
+          noise({ t, dur: 0.13, gain: 0.075, type: 'bandpass', freq: 2400, freqEnd: 600, q: 0.9 });
+          tone({ t, freq: 190, freqEnd: 70, type: 'sine', dur: 0.11, gain: 0.075 });
+          break;
+        case 'hit': {
+          const n = Math.min(30, Math.abs(Number(opt && opt.n) || 0));
+          tone({ t, freq: 150 - Math.min(40, n * 2), freqEnd: 62, type: 'triangle', dur: 0.12, gain: 0.085 });
+          noise({ t, dur: 0.055, gain: 0.05, type: 'lowpass', freq: 700 + n * 18, q: 0.7 });
+          break;
+        }
+        case 'playerHurt':
+          tone({ t, freq: 160, freqEnd: 60, type: 'sawtooth', dur: 0.18, gain: 0.055 });
+          noise({ t, dur: 0.09, gain: 0.06, type: 'lowpass', freq: 900, freqEnd: 250, q: 0.6 });
+          break;
+        case 'block':
+          tone({ t, freq: 520, type: 'triangle', dur: 0.16, gain: 0.055 });
+          tone({ t: t + 0.012, freq: 780, type: 'triangle', dur: 0.2, gain: 0.038 });
+          noise({ t, dur: 0.035, gain: 0.03, type: 'highpass', freq: 3200, q: 0.7 });
+          break;
+        case 'enemyDie':
+          tone({ t, freq: 260, freqEnd: 55, type: 'sawtooth', dur: 0.42, gain: 0.06 });
+          tone({ t: t + 0.05, freq: 392, freqEnd: 130, type: 'triangle', dur: 0.3, gain: 0.045 });
+          noise({ t, dur: 0.4, gain: 0.07, type: 'lowpass', freq: 1400, freqEnd: 220, q: 0.7 });
+          break;
+        case 'deny':
+          tone({ t, freq: 180, freqEnd: 140, type: 'triangle', dur: 0.09, gain: 0.065 });
+          tone({ t: t + 0.11, freq: 140, freqEnd: 108, type: 'triangle', dur: 0.11, gain: 0.055 });
+          break;
+        case 'relic':
+          [659.25, 830.61, 987.77, 1318.51].forEach((f, i) =>
+            tone({ t: t + i * 0.06, freq: f, type: 'sine', dur: 0.22, gain: 0.05 })
+          );
+          noise({ t: t + 0.05, dur: 0.28, gain: 0.018, type: 'highpass', freq: 4200, q: 0.5 });
+          break;
+        case 'potion':
+          tone({ t, freq: 330, freqEnd: 620, type: 'sine', dur: 0.16, gain: 0.05 });
+          tone({ t: t + 0.09, freq: 560, freqEnd: 900, type: 'sine', dur: 0.16, gain: 0.038 });
+          noise({ t: t + 0.02, dur: 0.12, gain: 0.018, type: 'bandpass', freq: 1200, q: 2 });
+          break;
+        case 'gold':
+          tone({ t, freq: 1318.5, type: 'sine', dur: 0.08, gain: 0.04 });
+          tone({ t: t + 0.055, freq: 1760, type: 'sine', dur: 0.13, gain: 0.035 });
+          break;
+        case 'map':
+          noise({ t, dur: 0.17, gain: 0.035, type: 'bandpass', freq: 520, freqEnd: 1700, q: 0.8 });
+          tone({ t, freq: 293.66, type: 'triangle', dur: 0.11, gain: 0.045 });
+          tone({ t: t + 0.07, freq: 392, type: 'triangle', dur: 0.14, gain: 0.038 });
+          break;
+        case 'battle':
+          tone({ t, freq: 115, freqEnd: 52, type: 'sine', dur: 0.22, gain: 0.1 });
+          noise({ t, dur: 0.09, gain: 0.05, type: 'lowpass', freq: 450, q: 0.7 });
+          break;
+        case 'elite':
+          tone({ t, freq: 110, type: 'triangle', dur: 0.55, gain: 0.06, attack: 0.05 });
+          tone({ t, freq: 164.81, type: 'triangle', dur: 0.5, gain: 0.04, attack: 0.06 });
+          tone({ t, freq: 96, freqEnd: 50, type: 'sine', dur: 0.3, gain: 0.1 });
+          noise({ t: t + 0.05, dur: 0.35, gain: 0.035, type: 'bandpass', freq: 240, freqEnd: 820, q: 0.8 });
+          break;
+        case 'boss':
+          tone({ t, freq: 82.41, freqEnd: 73.42, type: 'triangle', dur: 0.95, gain: 0.085, attack: 0.04 });
+          tone({ t: t + 0.08, freq: 110, freqEnd: 98, type: 'sawtooth', dur: 0.85, gain: 0.035, attack: 0.06 });
+          tone({ t, freq: 72, freqEnd: 38, type: 'sine', dur: 0.45, gain: 0.11 });
+          noise({ t: t + 0.1, dur: 0.55, gain: 0.04, type: 'bandpass', freq: 180, freqEnd: 900, q: 0.8 });
+          tone({ t: t + 0.55, freq: 164.81, freqEnd: 146.83, type: 'triangle', dur: 0.5, gain: 0.05 });
+          break;
+        case 'battleWin':
+          [523.25, 659.25, 783.99].forEach((f, i) =>
+            tone({ t: t + i * 0.09, freq: f, type: 'triangle', dur: 0.28, gain: 0.055 })
+          );
+          tone({ t: t + 0.18, freq: 1046.5, type: 'sine', dur: 0.35, gain: 0.035 });
+          break;
+        case 'upgrade':
+          [587.33, 739.99, 880].forEach((f, i) =>
+            tone({ t: t + i * 0.07, freq: f, type: 'triangle', dur: 0.24, gain: 0.05 })
+          );
+          break;
+        case 'heal':
+          tone({ t, freq: 440, freqEnd: 660, type: 'sine', dur: 0.25, gain: 0.045 });
+          tone({ t: t + 0.1, freq: 660, freqEnd: 880, type: 'sine', dur: 0.22, gain: 0.03 });
+          break;
+        case 'win':
+          [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((f, i) => {
+            tone({ t: t + i * 0.11, freq: f, type: 'triangle', dur: 0.45, gain: 0.06 });
+            tone({ t: t + i * 0.11, freq: f / 2, type: 'sine', dur: 0.4, gain: 0.03 });
+          });
+          noise({ t: t + 0.3, dur: 0.6, gain: 0.022, type: 'highpass', freq: 3600, q: 0.5 });
+          break;
+        case 'lose':
+          [392, 329.63, 277.18, 220].forEach((f, i) =>
+            tone({ t: t + i * 0.17, freq: f, type: 'triangle', dur: 0.42, gain: 0.06 })
+          );
+          tone({ t: t + 0.1, freq: 110, freqEnd: 55, type: 'sine', dur: 0.9, gain: 0.07 });
+          noise({ t: t + 0.05, dur: 0.6, gain: 0.03, type: 'lowpass', freq: 600, freqEnd: 180, q: 0.7 });
+          break;
+        default:
+          break;
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  // ---------- 公共控制 ----------
+
+  function unlock() {
+    try {
+      unlocked = true;
+      const c = ensure();
+      if (!c) return false;
+      resumeCtx();
+      if (!muted) startBgm();
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function setMuted(v) {
+    try {
+      muted = !!v;
+      saveMuted();
+      if (master && ctx) {
+        const now = ctx.currentTime;
+        try {
+          master.gain.cancelScheduledValues(now);
+          master.gain.setTargetAtTime(muted ? 0 : MASTER_LEVEL, now, 0.015);
+        } catch {
+          master.gain.value = muted ? 0 : MASTER_LEVEL;
+        }
+      }
+      if (muted) stopBgm();
+      else {
+        unlocked = true;
+        const c = ensure();
+        if (c) {
+          resumeCtx();
+          startBgm();
+        }
+      }
+    } catch {
+      /* 忽略 */
+    }
+    return muted;
+  }
+
+  function toggle() {
+    return setMuted(!muted);
+  }
+
+  function setScene(next) {
+    if (next !== 'battle' && next !== 'calm') return;
+    scene = next;
+  }
+
+  function installUnlock() {
+    if (listenersInstalled || typeof window === 'undefined') return;
+    listenersInstalled = true;
+    const onGesture = () => {
+      unlock();
+    };
+    try {
+      window.addEventListener('pointerdown', onGesture, { capture: true, passive: true });
+      window.addEventListener('keydown', onGesture, { capture: true, passive: true });
+      window.addEventListener('touchstart', onGesture, { capture: true, passive: true });
+      document.addEventListener('visibilitychange', () => {
+        try {
+          if (document.hidden) stopBgm();
+          else if (unlocked && !muted) {
+            resumeCtx();
+            startBgm();
+          }
+        } catch {
+          /* 忽略 */
+        }
+      });
+    } catch {
+      /* 忽略 */
+    }
+  }
+
+  function snapshot() {
+    return {
+      muted,
+      unlocked,
+      ctxState: ctx ? ctx.state : 'none',
+      scene,
+      bgm: !!bgmTimer,
+      cues: stats.cues,
+      scheduled: stats.scheduled,
+      skipped: stats.skipped,
+      bgmSteps: stats.bgmSteps,
+      bgmRuns: stats.bgmRuns,
+      byCue: Object.assign({}, stats.byCue),
+      byKind: Object.assign({}, stats.byKind),
+    };
+  }
+
+  return {
+    key: KEY,
+    unlock,
+    toggle,
+    setMuted,
+    setScene,
+    installUnlock,
+    sfx: playSfx,
+    get muted() {
+      return muted;
+    },
+    get scene() {
+      return scene;
+    },
+    get state() {
+      return snapshot();
+    },
+  };
+}
+
 // ---------- src/main.js ----------
 // 灰烬尖塔 · 页面胶水层：DOM 面板 + 弹窗 + 输入 + Canvas 循环
 
 
 
+
 const $ = (id) => document.getElementById(id);
+const audio = createSpireAudio();
 const app = $('app');
 const canvas = $('stage');
 const cctx = canvas.getContext('2d');
@@ -4526,6 +5113,7 @@ function drainEvents() {
       fx.bannerQueue = [];
       const title = e.kind === 'boss' ? 'Boss 战' : e.kind === 'elite' ? '精英战' : '战斗开始';
       queueBanner(title, `${e.name} · 第 ${e.act} 层`, 1.5, 0.12);
+      audio.sfx(e.kind === 'boss' ? 'boss' : e.kind === 'elite' ? 'elite' : 'battle');
       delay = 0.45;
     } else if (e.type === 'turn') {
       if (e.who === 'enemy') queueBanner('敌方行动', '', 0.75, 0.04);
@@ -4534,9 +5122,11 @@ function drainEvents() {
       queueBanner('敌方行动', e.preview ? `${e.preview.text}` : '', 0.95, 0.04);
     } else if (e.type === 'play') {
       const def = cardDef(e.card);
+      audio.sfx('card');
       if (def && def.type === 'attack') {
         fx.slashes.push({ target: 'enemy', t: 0, delay });
         shake('enemy', 0.24);
+        audio.sfx('slash');
         delay += 0.05;
       }
     } else if (e.type === 'damage') {
@@ -4547,6 +5137,9 @@ function drainEvents() {
         else if (e.source === 'echo') addFloat(tgt, `-${e.amount} 回响`, PAL.purple, 15, delay);
         else if (e.self) addFloat(tgt, `-${e.amount}`, PAL.inkSoft, 15, delay);
         else addFloat(tgt, `-${e.amount}`, tgt === 'enemy' ? PAL.red : PAL.ink, tgt === 'enemy' ? 22 : 21, delay);
+        if (e.source === 'enemyAttack') audio.sfx('playerHurt');
+        else if (tgt === 'enemy' && game.battle && game.battle.enemy && game.battle.enemy.hp <= 0) audio.sfx('enemyDie');
+        else audio.sfx('hit', { n: e.amount });
         if (!e.poison && e.source === 'enemyAttack') {
           fx.slashes.push({ target: 'player', t: 0, delay });
           shake('player', 0.32);
@@ -4557,24 +5150,61 @@ function drainEvents() {
         }
       } else if (e.blocked > 0) {
         addFloat(tgt, `格挡 ${e.blocked}`, PAL.blue, 14, delay);
+        audio.sfx('block');
       }
     } else if (e.type === 'block') {
       addFloat(e.who, `+${e.n} 格挡`, PAL.blue, 16, delay);
+      audio.sfx('block');
     } else if (e.type === 'status') {
       if (e.status === 'strength') addFloat(e.target, `+${e.n} 力量`, PAL.orange, 16, delay);
       else if (e.status === 'vulnerable') addFloat(e.target, `+${e.n} 易伤`, PAL.purple, 15, delay);
       else if (e.status === 'poison') addFloat(e.target, `+${e.n} 毒`, PAL.green, 16, delay);
     } else if (e.type === 'heal') {
       addFloat(e.who, `+${e.n}`, PAL.green, 18, delay);
+      audio.sfx('heal');
     } else if (e.type === 'energy') {
       addFloat(e.who, `+${e.n} 能量`, PAL.goldDark, 15, delay);
     } else if (e.type === 'potion') {
       const p = POTIONS[e.id];
       if (p) addFloat('player', `${p.name}`, p.color, 14, delay);
+      audio.sfx('potion');
+    } else if (e.type === 'relic') {
+      audio.sfx('relic');
+    } else if (e.type === 'runStart') {
+      audio.setScene('calm');
+      audio.sfx('select');
+    } else if (e.type === 'node') {
+      audio.sfx('map');
+    } else if (e.type === 'reward') {
+      audio.sfx('select');
+    } else if (e.type === 'rewardSkip') {
+      audio.sfx('ui');
+    } else if (e.type === 'eventChoose') {
+      audio.sfx('select');
+    } else if (e.type === 'campRest') {
+      audio.sfx('heal');
+    } else if (e.type === 'upgrade') {
+      audio.sfx('upgrade');
+    } else if (e.type === 'remove') {
+      audio.sfx('ui');
+    } else if (e.type === 'duplicate') {
+      audio.sfx('select');
+    } else if (e.type === 'shopBuy') {
+      audio.sfx('gold');
+      if (e.kind === 'relic') audio.sfx('relic');
+    } else if (e.type === 'treasure') {
+      audio.sfx(e.kind === 'relic' ? 'relic' : 'gold');
+    } else if (e.type === 'win') {
+      audio.sfx('battleWin');
+      if (e.gold > 0) audio.sfx('gold');
+      if (e.relic) audio.sfx('relic');
+      if (e.potion) audio.sfx('potion');
     } else if (e.type === 'echo') {
       /* 回响伤害已由 damage 事件显示 */
     } else if (e.type === 'runEnd') {
       recordBest();
+      audio.setScene('calm');
+      audio.sfx(e.won ? 'win' : 'lose');
     }
   }
 }
@@ -5039,6 +5669,8 @@ function syncUI(force) {
   const screen = g.screen;
   app.dataset.screen = screen;
   $('topbar').hidden = screen === 'select';
+  const wantScene = screen === 'battle' && g.battle ? 'battle' : 'calm';
+  if (audio.scene !== wantScene) audio.setScene(wantScene);
   for (const id of MODAL_IDS) {
     const el = $(id);
     const hide = screen !== id;
@@ -5135,9 +5767,13 @@ function clickNodeAt(i) {
 }
 
 function onHandClick(i) {
-  if (game.screen !== 'battle' || !game.battle || game.battle.turn !== 'player') return false;
+  if (game.screen !== 'battle' || !game.battle || game.battle.turn !== 'player') {
+    audio.sfx('deny');
+    return false;
+  }
   const ok = playCard(game, i);
   if (!ok) {
+    audio.sfx('deny');
     syncUI(false);
     return false;
   }
@@ -5149,12 +5785,33 @@ function onHandClick(i) {
 
 function onEndTurn() {
   if (game.screen !== 'battle' || !game.battle) return false;
+  audio.sfx('ui');
   return apply(() => endPlayerTurn(game));
 }
 
 function onPotion(slot) {
   if (game.screen !== 'battle') return false;
   return apply(() => usePotion(game, slot));
+}
+
+// ---------- 声音开关（localStorage: ember-spire-sound-v1） ----------
+
+function syncSoundButton() {
+  const btn = $('btn-sound');
+  if (!btn) return;
+  const muted = audio.muted;
+  btn.textContent = muted ? '🔇' : '🔊';
+  btn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+  btn.setAttribute('aria-label', muted ? '开启声音' : '静音');
+  btn.title = muted ? '声音已关闭（点击开启）' : '声音已开启（点击静音）';
+}
+
+const soundBtn = $('btn-sound');
+if (soundBtn) {
+  soundBtn.addEventListener('click', () => {
+    audio.toggle();
+    syncSoundButton();
+  });
 }
 
 // ---------- 输入 ----------
@@ -5181,10 +5838,10 @@ app.addEventListener('click', (e) => {
     case 'pick-cancel': cancelPickAt(); break;
     case 'again': quickRestart(game.cls); break;
     case 'change-class': goSelect(); break;
-    case 'open-deck': openOverlay('deck'); break;
-    case 'open-menu': openOverlay('menu'); break;
-    case 'close-overlay': closeOverlay(); break;
-    case 'abandon': overlay = null; goSelect(); break;
+    case 'open-deck': audio.sfx('ui'); openOverlay('deck'); break;
+    case 'open-menu': audio.sfx('ui'); openOverlay('menu'); break;
+    case 'close-overlay': audio.sfx('ui'); closeOverlay(); break;
+    case 'abandon': audio.sfx('ui'); overlay = null; goSelect(); break;
     case 'end-turn': onEndTurn(); break;
     case 'potion': onPotion(Number(t.dataset.slot)); break;
     default: break;
@@ -5352,6 +6009,8 @@ function frame(ts) {
 // ---------- 启动 ----------
 
 function boot() {
+  audio.installUnlock();
+  syncSoundButton();
   const saved = loadSaved();
   if (saved) {
     game = saved;
@@ -5371,6 +6030,7 @@ window.__spire = {
   get best() { return best; },
   get fx() { return fx; },
   get overlay() { return overlay; },
+  get audio() { return audio; },
   start: (cls) => startClass(cls),
   newRun: (cls, seed) => {
     freshGame(seed);

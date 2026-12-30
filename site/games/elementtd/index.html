@@ -9,6 +9,7 @@
   <style>
 /* 元素塔防 · 纸面 + 墨线 + 元素强调色（零外部字体/图片） */
 :root {
+  --safe-top: env(safe-area-inset-top, 0px);
   --paper: #f2efe6;
   --paper-2: #fbf9f3;
   --paper-3: #e9e4d6;
@@ -75,6 +76,7 @@ button:focus-visible { outline: 2px solid var(--water); outline-offset: 2px; }
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  padding-top: var(--safe-top);
   background: var(--paper);
 }
 
@@ -246,7 +248,7 @@ h2 { font-size: 20px; letter-spacing: 0.02em; }
 .toast.show { opacity: 0.96; transform: translate(-50%, 0); }
 
 /* ---------- 主页 ---------- */
-#scr-home { padding: 20px 16px 10px; gap: 10px; }
+#scr-home { padding: calc(20px + var(--safe-top)) 16px 10px; gap: 10px; }
 .home-top { flex: none; }
 .logo {
   font-size: 46px;
@@ -738,6 +740,35 @@ h2 { font-size: 20px; letter-spacing: 0.02em; }
 #app[data-skin="neon"] .res-grid .rg { background: var(--paper-2); }
 #app[data-skin="neon"] .primary .small,
 #app[data-skin="neon"] .stage-chips .chip { background: rgba(35, 41, 56, 0.92); color: var(--ink-2); }
+
+/* ---------- 音效 / 轻量 BGM 开关（全局浮钮；战斗时嵌入 HUD 右端） ---------- */
+.sound-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 25;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 12px;
+  border: 1.7px solid var(--ink);
+  background: var(--paper-2);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 0 rgba(32, 36, 42, 0.14);
+}
+.sound-btn:active { transform: translateY(1px); box-shadow: none; }
+.sound-btn.off { color: var(--ink-3); background: var(--paper-3); }
+.bar { padding-right: 54px; }
+#app[data-screen="home"] .sound-btn { top: 18px; right: 14px; }
+#app[data-screen="battle"] .sound-btn { top: 7px; right: 8px; }
+#app[data-screen="battle"] #hud { gap: 4px; padding: 0 48px 0 8px; }
+#app[data-screen="battle"] .hud-pill { padding: 0 7px; }
+#app[data-screen="battle"] .hud-btn { min-width: 36px; padding: 0 7px; }
 </style>
 </head>
 <body>
@@ -950,6 +981,7 @@ h2 { font-size: 20px; letter-spacing: 0.02em; }
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <button id="btn-sound" class="sound-btn" data-sound-toggle type="button" aria-label="静音（音效与音乐开）" title="音效与音乐开/关">🔊</button>
 </main>
 </div>
 <script>
@@ -3179,6 +3211,613 @@ function gameSummary(g) {
   };
 }
 
+// ---------- src/audio.js ----------
+// 元素塔防 · WebAudio 合成音效 + 极简循环氛围 BGM（零外部音频文件，离线单文件可用）
+// 设计：首次用户手势后惰性创建 AudioContext 并 resume；任何异常一律吞掉，不阻塞游戏；
+// 所有音色由振荡器 / 噪声缓冲实时合成；同类事件按时间间隔节流；总开关持久化到独立 localStorage 键。
+const ETD_AUDIO_KEY = 'element-td-sound-v1';
+
+const etdAudio = {
+  enabled: true,
+  ctx: null,
+  master: null,
+  sfxBus: null,
+  bgmBus: null,
+  noiseBuf: null,
+  failed: false,
+  unlocked: false,
+  voices: 0,
+  last: Object.create(null),
+  plays: Object.create(null),
+  lastPlayed: '',
+  throttled: 0,
+  mutedSkip: 0,
+  bgmTimer: 0,
+  bgmStep: 0,
+  bgmNext: 0,
+  bgmActive: false,
+  bgmCount: 0,
+};
+
+// 同类事件最小间隔（秒），避免高攻速 / 群体命中时糊成一片
+const ETD_AUDIO_GAPS = {
+  hit: 0.065,
+  kill: 0.055,
+  bossKill: 0.3,
+  rx_vapor: 0.075,
+  rx_melt: 0.075,
+  rx_freeze: 0.09,
+  rx_spreadburn: 0.09,
+  rx_frostburst: 0.09,
+  rx_spreadwet: 0.09,
+  rx_conduct: 0.08,
+  coin: 0.05,
+  waveClear: 0.3,
+  reward: 0.45,
+  pick: 0.08,
+  victory: 1.0,
+  defeat: 1.0,
+  achievement: 0.5,
+  codex: 0.28,
+  boss: 0.9,
+  waveStart: 0.25,
+  place: 0.05,
+  sell: 0.08,
+  upgrade: 0.08,
+  branch: 0.08,
+  skill_meteor: 0.3,
+  skill_frostlock: 0.3,
+  skill_overdrive: 0.3,
+  leak: 0.12,
+  ui: 0.045,
+  research: 0.15,
+  heal: 0.12,
+};
+
+function etdAudioNow() {
+  try {
+    return (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now()) / 1000;
+  } catch (e) {
+    return Date.now() / 1000;
+  }
+}
+
+function etdAudioLoad() {
+  try {
+    const raw = localStorage.getItem(ETD_AUDIO_KEY);
+    if (raw === null || raw === undefined || raw === '') return true;
+    if (raw === '0' || raw === 'off' || raw === 'false') return false;
+    return true;
+  } catch (e) {
+    return true;
+  }
+}
+
+function etdAudioPersist() {
+  try {
+    localStorage.setItem(ETD_AUDIO_KEY, etdAudio.enabled ? '1' : '0');
+  } catch (e) { /* 隐私模式 / 配额不足时忽略 */ }
+}
+
+function etdAudioCtxCreate() {
+  const A = etdAudio;
+  if (A.ctx || A.failed) return A.ctx;
+  try {
+    if (typeof window === 'undefined') { A.failed = true; return null; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) { A.failed = true; return null; }
+    const ctx = new AC();
+    const master = ctx.createGain();
+    master.gain.value = A.enabled ? 0.9 : 0;
+    master.connect(ctx.destination);
+    const sfxBus = ctx.createGain();
+    sfxBus.gain.value = 0.85;
+    sfxBus.connect(master);
+    const bgmBus = ctx.createGain();
+    bgmBus.gain.value = 0.4;
+    bgmBus.connect(master);
+    A.ctx = ctx;
+    A.master = master;
+    A.sfxBus = sfxBus;
+    A.bgmBus = bgmBus;
+    return ctx;
+  } catch (e) {
+    A.failed = true;
+    A.ctx = null;
+    A.master = null;
+    A.sfxBus = null;
+    A.bgmBus = null;
+    return null;
+  }
+}
+
+// 首次手势：创建并恢复 AudioContext；失败静默降级
+function etdAudioUnlock() {
+  const A = etdAudio;
+  try {
+    const ctx = etdAudioCtxCreate();
+    if (!ctx) return false;
+    A.unlocked = true;
+    if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+      const pr = ctx.resume();
+      if (pr && typeof pr.catch === 'function') pr.catch(() => {});
+    }
+    if (A.enabled) etdAudioStartBgm();
+    return true;
+  } catch (e) {
+    A.failed = true;
+    return false;
+  }
+}
+
+function etdAudioSetEnabled(on, opts) {
+  const A = etdAudio;
+  A.enabled = !!on;
+  etdAudioPersist();
+  try {
+    if (A.ctx && A.master) {
+      const t = A.ctx.currentTime;
+      A.master.gain.cancelScheduledValues(t);
+      A.master.gain.setTargetAtTime(A.enabled ? 0.9 : 0, t, 0.012);
+    }
+  } catch (e) { /* 忽略 */ }
+  if (A.enabled) {
+    if (A.ctx) etdAudioStartBgm();
+  } else {
+    etdAudioStopBgm();
+  }
+  etdAudioSyncUI();
+  if (A.enabled && !(opts && opts.silent)) etdAudioPlay('toggle');
+  return A.enabled;
+}
+
+function etdAudioToggle() {
+  return etdAudioSetEnabled(!etdAudio.enabled);
+}
+
+function etdAudioSyncUI() {
+  try {
+    if (typeof document === 'undefined') return;
+    const A = etdAudio;
+    for (const btn of document.querySelectorAll('[data-sound-toggle]')) {
+      btn.textContent = A.enabled ? '🔊' : '🔇';
+      btn.classList.toggle('off', !A.enabled);
+      btn.dataset.soundState = A.enabled ? 'on' : 'off';
+      btn.setAttribute('aria-pressed', A.enabled ? 'false' : 'true');
+      const label = A.enabled ? '静音（音效与音乐开）' : '取消静音（音效与音乐关）';
+      btn.setAttribute('aria-label', label);
+      btn.title = label;
+    }
+  } catch (e) { /* 忽略 */ }
+}
+
+function etdAudioBindUI() {
+  etdAudioSyncUI();
+  try {
+    if (typeof document === 'undefined') return;
+    for (const btn of document.querySelectorAll('[data-sound-toggle]')) {
+      if (btn.dataset.soundBound === '1') continue;
+      btn.dataset.soundBound = '1';
+      btn.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        etdAudioUnlock();
+        etdAudioToggle();
+      });
+    }
+  } catch (e) { /* 忽略 */ }
+}
+
+// ---------- 合成器：单音 / 噪声 ----------
+function etdAudioTone(opt) {
+  const A = etdAudio;
+  const ctx = A.ctx;
+  if (!ctx) return;
+  const t0 = ctx.currentTime + (opt.delay || 0);
+  const dur = Math.max(0.03, opt.dur || 0.15);
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = opt.type || 'sine';
+  const f = Math.max(20, opt.freq || 440);
+  const f2 = Math.max(20, opt.to || f);
+  osc.frequency.setValueAtTime(f, t0);
+  if (f2 !== f) osc.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
+  const vol = opt.vol == null ? 0.08 : opt.vol;
+  const att = Math.max(0.003, Math.min(dur * 0.4, opt.attack == null ? 0.008 : opt.attack));
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.0003, vol), t0 + att);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  let tail = osc;
+  if (opt.lp) {
+    const flt = ctx.createBiquadFilter();
+    flt.type = 'lowpass';
+    flt.frequency.setValueAtTime(Math.max(80, opt.lp), t0);
+    flt.Q.value = 0.6;
+    osc.connect(flt);
+    tail = flt;
+  }
+  tail.connect(g);
+  g.connect(opt.bus || A.sfxBus);
+  osc.start(t0);
+  osc.stop(t0 + dur + 0.03);
+  A.voices++;
+  osc.onended = () => {
+    A.voices = Math.max(0, A.voices - 1);
+    try { g.disconnect(); } catch (e) { /* 忽略 */ }
+  };
+}
+
+function etdAudioNoise(opt) {
+  const A = etdAudio;
+  const ctx = A.ctx;
+  if (!ctx) return;
+  if (!A.noiseBuf) {
+    const len = Math.max(1, Math.floor(ctx.sampleRate * 0.6));
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    let s = 0x2545f491;
+    for (let i = 0; i < len; i++) {
+      s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+      d[i] = s / 2147483648 - 1;
+    }
+    A.noiseBuf = buf;
+  }
+  const t0 = ctx.currentTime + (opt.delay || 0);
+  const dur = Math.max(0.02, opt.dur || 0.12);
+  const src = ctx.createBufferSource();
+  src.buffer = A.noiseBuf;
+  src.loop = true;
+  const flt = ctx.createBiquadFilter();
+  flt.type = opt.type || 'bandpass';
+  const freq = Math.max(60, opt.freq || 1200);
+  flt.frequency.setValueAtTime(freq, t0);
+  if (opt.toFreq) flt.frequency.exponentialRampToValueAtTime(Math.max(40, opt.toFreq), t0 + dur);
+  flt.Q.value = opt.q == null ? 0.7 : opt.q;
+  const g = ctx.createGain();
+  const vol = opt.vol == null ? 0.07 : opt.vol;
+  const att = Math.max(0.003, Math.min(dur * 0.4, opt.attack == null ? 0.005 : opt.attack));
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.0003, vol), t0 + att);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  src.connect(flt);
+  flt.connect(g);
+  g.connect(opt.bus || A.sfxBus);
+  src.start(t0, Math.random() * 0.3);
+  src.stop(t0 + dur + 0.03);
+  A.voices++;
+  src.onended = () => {
+    A.voices = Math.max(0, A.voices - 1);
+    try { g.disconnect(); } catch (e) { /* 忽略 */ }
+  };
+}
+
+// 和弦 / 琶音快捷：notes = [[freq, delay, dur, vol, type?], ...]
+function etdAudioArp(notes, type, vol, dur) {
+  for (let i = 0; i < notes.length; i++) {
+    const f = notes[i];
+    etdAudioTone({
+      freq: Array.isArray(f) ? f[0] : f,
+      type,
+      delay: Array.isArray(f) ? (f[1] || 0) : i * 0.075,
+      dur: Array.isArray(f) ? (f[2] || dur || 0.14) : (i === notes.length - 1 ? (dur || 0.14) * 1.6 : (dur || 0.14)),
+      vol: Array.isArray(f) ? (f[3] || vol || 0.09) : (vol || 0.09),
+      attack: 0.008,
+    });
+  }
+}
+
+function etdAudioSynth(name) {
+  switch (name) {
+    // ----- 建造 / 塔操作 -----
+    case 'place':
+      etdAudioTone({ type: 'triangle', freq: 196, to: 294, dur: 0.11, vol: 0.13, lp: 1400 });
+      etdAudioTone({ type: 'sine', freq: 440, to: 660, dur: 0.12, vol: 0.07, delay: 0.05 });
+      etdAudioNoise({ freq: 900, dur: 0.05, vol: 0.035, type: 'bandpass' });
+      break;
+    case 'sell':
+      etdAudioTone({ type: 'triangle', freq: 560, to: 250, dur: 0.16, vol: 0.1, lp: 1600 });
+      etdAudioTone({ type: 'sine', freq: 1040, to: 820, dur: 0.09, vol: 0.055, delay: 0.07 });
+      etdAudioTone({ type: 'sine', freq: 1320, dur: 0.1, vol: 0.045, delay: 0.12 });
+      break;
+    case 'upgrade':
+      etdAudioArp([392, 523.25, 659.25, 783.99], 'triangle', 0.085, 0.12);
+      etdAudioTone({ type: 'sine', freq: 1046.5, dur: 0.24, vol: 0.05, delay: 0.24, attack: 0.01 });
+      break;
+    case 'branch':
+      etdAudioArp([440, 554.37, 659.25, 880, 1108.73], 'triangle', 0.075, 0.13);
+      etdAudioTone({ type: 'sine', freq: 1318.5, dur: 0.5, vol: 0.05, delay: 0.36, attack: 0.02 });
+      etdAudioNoise({ freq: 3200, dur: 0.32, vol: 0.035, type: 'highpass', delay: 0.12 });
+      break;
+
+    // ----- 技能 -----
+    case 'skill_meteor':
+      etdAudioNoise({ freq: 500, toFreq: 130, dur: 0.6, vol: 0.13, type: 'lowpass', q: 0.8 });
+      etdAudioTone({ type: 'sine', freq: 110, to: 44, dur: 0.65, vol: 0.18, attack: 0.02 });
+      etdAudioNoise({ freq: 700, toFreq: 90, dur: 0.5, vol: 0.14, type: 'lowpass', delay: 0.16 });
+      etdAudioTone({ type: 'triangle', freq: 196, to: 98, dur: 0.5, vol: 0.09, delay: 0.14, lp: 700 });
+      break;
+    case 'skill_frostlock':
+      etdAudioTone({ type: 'sine', freq: 1568, to: 2093, dur: 0.5, vol: 0.055, attack: 0.03 });
+      etdAudioTone({ type: 'sine', freq: 1174.7, to: 880, dur: 0.7, vol: 0.045, delay: 0.06, attack: 0.04 });
+      etdAudioTone({ type: 'triangle', freq: 2093, dur: 0.4, vol: 0.035, delay: 0.16, attack: 0.02 });
+      etdAudioNoise({ freq: 3600, toFreq: 6200, dur: 0.55, vol: 0.045, type: 'highpass', delay: 0.02 });
+      break;
+    case 'skill_overdrive':
+      etdAudioTone({ type: 'triangle', freq: 164.8, to: 659.25, dur: 0.55, vol: 0.11, attack: 0.03, lp: 1800 });
+      etdAudioArp([329.63, 415.3, 493.88, 659.25], 'triangle', 0.07, 0.2);
+      etdAudioTone({ type: 'sine', freq: 987.77, dur: 0.6, vol: 0.04, delay: 0.34, attack: 0.02 });
+      etdAudioNoise({ freq: 1200, toFreq: 3000, dur: 0.4, vol: 0.035, type: 'bandpass', delay: 0.05 });
+      break;
+
+    // ----- 波次 / 首领 -----
+    case 'waveStart':
+      etdAudioTone({ type: 'sine', freq: 150, to: 62, dur: 0.24, vol: 0.2, attack: 0.004 });
+      etdAudioTone({ type: 'sine', freq: 110, to: 54, dur: 0.22, vol: 0.15, delay: 0.16 });
+      etdAudioTone({ type: 'triangle', freq: 293.66, dur: 0.26, vol: 0.065, delay: 0.05, lp: 1100 });
+      etdAudioTone({ type: 'triangle', freq: 392, dur: 0.3, vol: 0.06, delay: 0.16, lp: 1200 });
+      break;
+    case 'boss':
+      etdAudioTone({ type: 'sawtooth', freq: 82.41, to: 55, dur: 1.0, vol: 0.13, attack: 0.05, lp: 260 });
+      etdAudioTone({ type: 'sawtooth', freq: 123.47, to: 82.41, dur: 0.9, vol: 0.07, attack: 0.06, delay: 0.08, lp: 300 });
+      etdAudioTone({ type: 'sine', freq: 61.74, dur: 1.1, vol: 0.14, delay: 0.12, attack: 0.05 });
+      etdAudioNoise({ freq: 160, dur: 0.7, vol: 0.07, type: 'lowpass', delay: 0.05 });
+      etdAudioTone({ type: 'triangle', freq: 233.08, to: 207.65, dur: 0.35, vol: 0.06, delay: 0.55, lp: 700 });
+      break;
+    case 'bossKill':
+      etdAudioNoise({ freq: 800, toFreq: 80, dur: 0.65, vol: 0.17, type: 'lowpass' });
+      etdAudioTone({ type: 'sine', freq: 130, to: 40, dur: 0.6, vol: 0.2 });
+      etdAudioArp([523.25, 659.25, 783.99, 1046.5], 'triangle', 0.075, 0.16);
+      etdAudioTone({ type: 'sine', freq: 1568, dur: 0.5, vol: 0.045, delay: 0.3, attack: 0.02 });
+      break;
+
+    // ----- 命中 / 击杀 / 漏怪 -----
+    case 'hit':
+      etdAudioNoise({ freq: 900, dur: 0.045, vol: 0.05, type: 'bandpass', q: 1.1 });
+      etdAudioTone({ type: 'sine', freq: 210, to: 130, dur: 0.045, vol: 0.055 });
+      break;
+    case 'kill':
+      etdAudioTone({ type: 'triangle', freq: 330, to: 120, dur: 0.12, vol: 0.11, lp: 1400 });
+      etdAudioNoise({ freq: 1800, dur: 0.07, vol: 0.045, type: 'bandpass', delay: 0.01 });
+      break;
+    case 'leak':
+      etdAudioTone({ type: 'sawtooth', freq: 174.61, to: 92.5, dur: 0.24, vol: 0.1, lp: 520 });
+      etdAudioTone({ type: 'sine', freq: 92.5, to: 65, dur: 0.26, vol: 0.13, delay: 0.02 });
+      break;
+    case 'heal':
+      etdAudioTone({ type: 'sine', freq: 523.25, dur: 0.16, vol: 0.06 });
+      etdAudioTone({ type: 'sine', freq: 783.99, dur: 0.22, vol: 0.055, delay: 0.08 });
+      break;
+
+    // ----- 元素反应（按反应类型略不同） -----
+    case 'rx_vapor':
+      etdAudioNoise({ freq: 2600, toFreq: 1400, dur: 0.24, vol: 0.075, type: 'highpass', q: 0.6 });
+      etdAudioTone({ type: 'sine', freq: 740, to: 260, dur: 0.2, vol: 0.07 });
+      break;
+    case 'rx_melt':
+      etdAudioNoise({ freq: 1100, toFreq: 260, dur: 0.32, vol: 0.09, type: 'bandpass', q: 0.7 });
+      etdAudioTone({ type: 'triangle', freq: 196, to: 73.4, dur: 0.28, vol: 0.12, lp: 800 });
+      etdAudioTone({ type: 'sine', freq: 392, to: 196, dur: 0.18, vol: 0.05, delay: 0.04 });
+      break;
+    case 'rx_freeze':
+      etdAudioArp([[1568, 0, 0.2, 0.055], [2093, 0.045, 0.22, 0.05], [2637, 0.09, 0.26, 0.04]], 'sine');
+      etdAudioNoise({ freq: 5200, dur: 0.16, vol: 0.03, type: 'highpass' });
+      break;
+    case 'rx_spreadburn':
+      etdAudioNoise({ freq: 1500, toFreq: 520, dur: 0.32, vol: 0.085, type: 'bandpass', q: 0.6 });
+      etdAudioTone({ type: 'triangle', freq: 260, to: 160, dur: 0.22, vol: 0.075, lp: 900 });
+      break;
+    case 'rx_frostburst':
+      etdAudioArp([[1760, 0, 0.16, 0.05], [2349, 0.04, 0.18, 0.045], [1174.7, 0.08, 0.24, 0.05]], 'sine');
+      etdAudioNoise({ freq: 3000, toFreq: 5400, dur: 0.2, vol: 0.05, type: 'bandpass', q: 0.8 });
+      break;
+    case 'rx_spreadwet':
+      etdAudioTone({ type: 'sine', freq: 440, to: 260, dur: 0.15, vol: 0.08 });
+      etdAudioTone({ type: 'sine', freq: 300, to: 460, dur: 0.16, vol: 0.07, delay: 0.07 });
+      break;
+    case 'rx_conduct':
+      etdAudioTone({ type: 'sawtooth', freq: 1400, to: 320, dur: 0.09, vol: 0.06, lp: 3000 });
+      etdAudioTone({ type: 'sawtooth', freq: 1100, to: 260, dur: 0.08, vol: 0.05, delay: 0.055, lp: 2600 });
+      etdAudioNoise({ freq: 4200, dur: 0.07, vol: 0.04, type: 'highpass', delay: 0.01 });
+      break;
+
+    // ----- 奖励 / 强化 / 解锁 / 结算 -----
+    case 'reward':
+      etdAudioArp([[659.25, 0, 0.2, 0.07], [880, 0.09, 0.22, 0.065], [1318.5, 0.18, 0.38, 0.055]], 'sine');
+      etdAudioTone({ type: 'triangle', freq: 329.63, dur: 0.4, vol: 0.06, attack: 0.02, lp: 1100 });
+      break;
+    case 'pick':
+      etdAudioArp([523.25, 659.25, 783.99], 'triangle', 0.08, 0.1);
+      etdAudioTone({ type: 'sine', freq: 1046.5, dur: 0.22, vol: 0.045, delay: 0.16 });
+      break;
+    case 'waveClear':
+      etdAudioArp([[1318.5, 0, 0.1, 0.055], [1760, 0.055, 0.16, 0.05]], 'sine');
+      etdAudioArp([[523.25, 0.13, 0.12, 0.07], [659.25, 0.2, 0.12, 0.065], [783.99, 0.27, 0.26, 0.07]], 'triangle');
+      break;
+    case 'victory':
+      etdAudioArp([[523.25, 0, 0.16, 0.085], [659.25, 0.13, 0.16, 0.085], [783.99, 0.26, 0.16, 0.085], [1046.5, 0.39, 0.5, 0.09]], 'triangle');
+      etdAudioTone({ type: 'sine', freq: 261.63, dur: 0.9, vol: 0.07, delay: 0.39, attack: 0.03 });
+      etdAudioTone({ type: 'sine', freq: 392, dur: 0.9, vol: 0.055, delay: 0.39, attack: 0.03 });
+      etdAudioTone({ type: 'sine', freq: 1046.5, dur: 0.7, vol: 0.035, delay: 0.44, attack: 0.03 });
+      break;
+    case 'defeat':
+      etdAudioArp([[392, 0, 0.24, 0.09], [349.23, 0.2, 0.24, 0.085], [293.66, 0.4, 0.26, 0.08], [220, 0.6, 0.6, 0.085]], 'triangle');
+      etdAudioTone({ type: 'sine', freq: 110, dur: 1.0, vol: 0.1, delay: 0.55, attack: 0.05 });
+      break;
+    case 'achievement':
+      etdAudioArp([[783.99, 0, 0.16, 0.07], [987.77, 0.08, 0.16, 0.065], [1174.66, 0.16, 0.16, 0.06], [1567.98, 0.24, 0.42, 0.055]], 'sine');
+      etdAudioTone({ type: 'triangle', freq: 392, dur: 0.55, vol: 0.055, attack: 0.03, lp: 1200 });
+      break;
+    case 'codex':
+      etdAudioTone({ type: 'sine', freq: 880, to: 1174.66, dur: 0.22, vol: 0.055, attack: 0.01 });
+      etdAudioTone({ type: 'sine', freq: 1760, dur: 0.3, vol: 0.035, delay: 0.07, attack: 0.01 });
+      break;
+    case 'research':
+      etdAudioArp([440, 587.33, 880], 'sine', 0.07, 0.14);
+      break;
+    case 'toggle':
+      if (etdAudio.enabled) {
+        etdAudioTone({ type: 'sine', freq: 660, to: 880, dur: 0.1, vol: 0.07, attack: 0.006 });
+      }
+      break;
+    case 'ui':
+      etdAudioTone({ type: 'sine', freq: 680, to: 620, dur: 0.035, vol: 0.032, attack: 0.004 });
+      break;
+    default:
+      break;
+  }
+}
+
+// 播放入口：事件驱动；未解锁 / 静音 / 节流 / 复音过多时安全跳过
+function etdAudioPlay(name, opt) {
+  const A = etdAudio;
+  try {
+    if (!A.enabled) { A.mutedSkip++; return false; }
+    const ctx = A.ctx;
+    if (!ctx || A.failed) return false;
+    if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+      const pr = ctx.resume();
+      if (pr && typeof pr.catch === 'function') pr.catch(() => {});
+    }
+    const now = etdAudioNow();
+    const gap = ETD_AUDIO_GAPS[name] == null ? 0.03 : ETD_AUDIO_GAPS[name];
+    if (A.last[name] !== undefined && now - A.last[name] < gap) { A.throttled++; return false; }
+    if (A.voices > 44) { A.throttled++; return false; }
+    A.last[name] = now;
+    etdAudioSynth(name);
+    A.plays[name] = (A.plays[name] || 0) + 1;
+    A.lastPlayed = name;
+    if (opt && opt.once) { /* 预留 */ }
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+// ---------- 极简循环氛围 BGM ----------
+// 16 步慢速五声/多利亚铺底：三角波 + 低八度正弦，长起音长尾音，低音量；静音后停止调度
+const ETD_BGM_STEP = 1.4;
+const ETD_BGM_PAD = [
+  [[146.83, 0.048], [220, 0.036]],
+  null,
+  [[174.61, 0.042]],
+  [[220, 0.034]],
+  [[261.63, 0.036], [73.42, 0.04]],
+  null,
+  [[220, 0.036]],
+  [[196, 0.036]],
+  [[146.83, 0.044], [174.61, 0.032]],
+  null,
+  [[261.63, 0.038]],
+  [[220, 0.034]],
+  [[196, 0.036], [110, 0.038]],
+  null,
+  [[174.61, 0.038]],
+  [[164.81, 0.034]],
+];
+const ETD_BGM_BELL = { 4: 440.0, 10: 587.33, 14: 523.25 };
+
+function etdAudioBgmSchedule(step, t) {
+  const A = etdAudio;
+  const ctx = A.ctx;
+  if (!ctx) return;
+  const delay = Math.max(0, t - ctx.currentTime);
+  const pad = ETD_BGM_PAD[step];
+  if (pad) {
+    for (let i = 0; i < pad.length; i++) {
+      const f = pad[i][0];
+      const v = pad[i][1];
+      etdAudioTone({ type: 'triangle', freq: f, dur: 4.4, vol: v, attack: 1.6, delay, bus: A.bgmBus, lp: 760 });
+      etdAudioTone({ type: 'sine', freq: f * 2, dur: 3.6, vol: v * 0.28, attack: 1.8, delay: delay + 0.15, bus: A.bgmBus });
+    }
+    A.bgmCount++;
+  }
+  const bell = ETD_BGM_BELL[step];
+  if (bell) {
+    etdAudioTone({ type: 'sine', freq: bell, dur: 2.8, vol: 0.022, attack: 0.35, delay: delay + 0.2, bus: A.bgmBus });
+    etdAudioTone({ type: 'sine', freq: bell * 1.5, dur: 2.2, vol: 0.012, attack: 0.4, delay: delay + 0.38, bus: A.bgmBus });
+  }
+}
+
+function etdAudioBgmTick() {
+  const A = etdAudio;
+  try {
+    const ctx = A.ctx;
+    if (!ctx || !A.enabled || !A.bgmActive) return;
+    if (typeof document !== 'undefined' && document.hidden) {
+      A.bgmNext = ctx.currentTime + 0.25;
+      return;
+    }
+    if (A.bgmNext < ctx.currentTime - 1) A.bgmNext = ctx.currentTime + 0.12;
+    let guard = 0;
+    while (A.bgmNext < ctx.currentTime + 0.9 && guard++ < 4) {
+      etdAudioBgmSchedule(A.bgmStep, A.bgmNext);
+      A.bgmStep = (A.bgmStep + 1) % ETD_BGM_PAD.length;
+      A.bgmNext += ETD_BGM_STEP;
+    }
+  } catch (e) { /* 忽略调度异常 */ }
+}
+
+function etdAudioStartBgm() {
+  const A = etdAudio;
+  if (!A.enabled || !A.ctx || A.bgmActive || A.failed) return;
+  A.bgmActive = true;
+  try {
+    A.bgmNext = A.ctx.currentTime + 0.15;
+    if (!A.bgmTimer) A.bgmTimer = setInterval(etdAudioBgmTick, 320);
+    etdAudioBgmTick();
+  } catch (e) { /* 忽略 */ }
+}
+
+function etdAudioStopBgm() {
+  const A = etdAudio;
+  A.bgmActive = false;
+  if (A.bgmTimer) {
+    try { clearInterval(A.bgmTimer); } catch (e) { /* 忽略 */ }
+    A.bgmTimer = 0;
+  }
+}
+
+function etdAudioState() {
+  const A = etdAudio;
+  let ctxState = 'none';
+  try { if (A.ctx) ctxState = A.ctx.state; } catch (e) { ctxState = 'error'; }
+  const plays = {};
+  for (const k of Object.keys(A.plays)) plays[k] = A.plays[k];
+  return {
+    enabled: A.enabled,
+    unlocked: A.unlocked,
+    failed: A.failed,
+    ready: !!A.ctx && !A.failed,
+    ctxState,
+    voices: A.voices,
+    bgmActive: A.bgmActive,
+    bgmCount: A.bgmCount,
+    lastPlayed: A.lastPlayed,
+    throttled: A.throttled,
+    mutedSkip: A.mutedSkip,
+    plays,
+  };
+}
+
+// 首次任意手势（捕获阶段）解锁音频；失败静默
+if (typeof window !== 'undefined') {
+  try {
+    etdAudio.enabled = etdAudioLoad();
+    const etdAudioGesture = () => { etdAudioUnlock(); };
+    for (const evt of ['pointerdown', 'touchstart', 'mousedown', 'keydown']) {
+      window.addEventListener(evt, etdAudioGesture, { capture: true, passive: true });
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) return;
+      try {
+        if (etdAudio.ctx && etdAudio.ctx.state === 'suspended' && etdAudio.enabled) {
+          const pr = etdAudio.ctx.resume();
+          if (pr && typeof pr.catch === 'function') pr.catch(() => {});
+        }
+      } catch (e) { /* 忽略 */ }
+    });
+  } catch (e) { /* 忽略 */ }
+}
+
 // ---------- src/art.js ----------
 // 元素塔防 · Canvas 绘制层（纸面 #f2efe6 + 墨线 #20242a + 元素强调色；全部程序化几何绘制，零外部图片/字体）
 
@@ -4314,6 +4953,7 @@ function drawGuideArt(canvas, step, skinId) {
 
 
 
+
 const STEP_DT = 1 / 60;
 const RUN_KEY = SAVE_KEY + ':run';
 const SHOP_META = {
@@ -4720,6 +5360,7 @@ function appShowReward() {
   $id('reward-title').textContent = `第 ${g.offerWave} 波清场 · 三选一强化`;
   $id('reward-sub').textContent = `当前金币 ${g.gold} · 强化只在本次战斗生效`;
   $id('ov-reward').hidden = false;
+  etdAudioPlay('reward');
 }
 
 function appPickOffer(i) {
@@ -4729,6 +5370,7 @@ function appPickOffer(i) {
   if (!picked) return;
   $id('ov-reward').hidden = true;
   APP.rewardShown = false;
+  etdAudioPlay('pick');
   appConsumeEvents();
   appSaveRun();
   appSyncBattleDom(true);
@@ -4747,6 +5389,10 @@ function appFinishRun() {
   $id('ov-reward').hidden = true;
   appRenderResult(res, grant);
   $id('ov-result').hidden = false;
+  etdAudioPlay(res.won ? 'victory' : 'defeat');
+  if ((grant.newAchievements && grant.newAchievements.length) || (grant.newSkins && grant.newSkins.length)) {
+    setTimeout(() => { etdAudioPlay('achievement'); }, 720);
+  }
 }
 
 function appFmtTime(sec) {
@@ -4905,17 +5551,26 @@ function appConsumeEvents() {
         if (!info) break;
         appFxPush({ kind: 'ring', x: ev.x, y: ev.y, r: ev.r || (ev.kind === 'vapor' || ev.kind === 'melt' ? 22 : 26), color: info[1], dur: 0.34, t: 0 });
         appFxText(ev.x, ev.y - 8, info[0], info[1], ev.kind === 'freeze' ? 10.5 : 12.5, 0.7);
+        etdAudioPlay('rx_' + ev.kind);
         break;
       }
+      case 'hit':
+        etdAudioPlay('hit');
+        break;
       case 'kill': {
         appFxPush({ kind: 'spark', x: ev.x, y: ev.y, r: ev.boss ? 34 : 16, n: ev.boss ? 12 : 6, color: ev.boss ? P.gold : P.ink, dur: 0.35, t: 0, seed: ev.id });
         appFxFloat(ev.x, ev.y - 6, `+${ev.gold}`, P.gold, 10, 0.55);
         if (ev.boss) appFxText(ev.x, ev.y - 22, '首领击破！', P.gold, 14, 1.0);
+        etdAudioPlay(ev.boss ? 'bossKill' : 'kill');
         break;
       }
+      case 'spawn':
+        if (ev.boss) etdAudioPlay('boss');
+        break;
       case 'leak':
         appFxPush({ kind: 'flash', color: P.bad, dur: 0.3, t: 0 });
         appFxText(g.mapDef.end.x, g.mapDef.end.y - 18, '-1 ♥', P.bad, 14, 0.8);
+        etdAudioPlay('leak');
         break;
       case 'immune':
         appFxText(ev.x, ev.y - 10, '免疫', P.ink, 9.5, 0.5);
@@ -4931,6 +5586,7 @@ function appConsumeEvents() {
         if (!sk) break;
         appFxPush({ kind: 'flash', color: sk.color, dur: 0.4, t: 0 });
         appFxText(195, 86, `${sk.name}！`, sk.color, 18, 1.0);
+        etdAudioPlay('skill_' + ev.id);
         if (ev.id === 'meteor') {
           for (let i = 0; i < 7 && i < g.enemies.length; i++) {
             const e = g.enemies[Math.floor((i * 5 + 1) % Math.max(1, g.enemies.length))];
@@ -4944,22 +5600,26 @@ function appConsumeEvents() {
       case 'place': {
         const col = ELEMENTS[TOWERS[ev.ttype].element].color;
         appFxPush({ kind: 'ring', x: ev.x, y: ev.y, r: 24, color: col, dur: 0.32, t: 0 });
+        etdAudioPlay('place');
         break;
       }
       case 'upgradeTower': {
         const col = ELEMENTS[TOWERS[ev.ttype].element].color;
         appFxPush({ kind: 'ring', x: ev.x, y: ev.y, r: 28, color: col, dur: 0.36, t: 0 });
         appFxText(ev.x, ev.y - 16, '升级 Lv.2', col, 11.5, 0.8);
+        etdAudioPlay('upgrade');
         break;
       }
       case 'branch': {
         const col = ELEMENTS[TOWERS[ev.ttype].element].color;
         appFxPush({ kind: 'ring', x: ev.x, y: ev.y, r: 32, color: col, dur: 0.42, t: 0 });
         appFxText(ev.x, ev.y - 16, `${TOWERS[ev.ttype].branches[ev.branch].name}！`, col, 12.5, 0.9);
+        etdAudioPlay('branch');
         break;
       }
       case 'sell':
         appFxFloat(ev.x, ev.y - 8, `+${ev.refund}`, P.gold, 11.5, 0.7);
+        etdAudioPlay('sell');
         break;
       case 'bonus':
         if (ev.kind === 'early') appFxText(195, 64, `提前召唤 +${ev.gold} 金`, P.gold, 13, 0.95);
@@ -4967,17 +5627,29 @@ function appConsumeEvents() {
         break;
       case 'heal':
         appFxText(ev.x, ev.y - 12, `+${ev.amount} ♥`, '#2f9e5b', 12, 0.8);
+        etdAudioPlay('heal');
         break;
       case 'waveClear':
         if (g.screen === 'playing' || g.screen === 'reward') appFxText(195, 66, `波次奖励 +${ev.reward} 金`, P.gold, 12.5, 0.9);
+        etdAudioPlay('waveClear');
         break;
       case 'waveStart': {
         const wt = $id('wave-toast');
         wt.textContent = `第 ${ev.wave} 波${ev.boss ? ' · 首领来袭' : ''}`;
         wt.hidden = false;
         APP.waveToastUntil = APP.now + 1500;
+        etdAudioPlay('waveStart');
         break;
       }
+      case 'offer':
+        etdAudioPlay('reward');
+        break;
+      case 'upgrade':
+        etdAudioPlay('pick');
+        break;
+      case 'discover':
+        etdAudioPlay('codex');
+        break;
       default:
         break;
     }
@@ -5259,6 +5931,7 @@ function appTogglePause(forcePaused) {
   const g = APP.g;
   if (!g || g.screen !== 'playing') return;
   APP.paused = forcePaused !== undefined ? !!forcePaused : !APP.paused;
+  etdAudioPlay('ui');
   $id('ov-pause').hidden = !APP.paused;
   if (APP.paused) {
     const inter = !g.spawning && g.enemies.length === 0 && g.wave === g.waveCleared;
@@ -5639,12 +6312,13 @@ function appBindEvents() {
   $id('chapter-tabs').addEventListener('click', (ev) => {
     const t = ev.target.closest('[data-chapter]');
     if (!t) return;
+    etdAudioPlay('ui');
     APP.chapter = Number(t.dataset.chapter);
     appRefreshLevels();
   });
   $id('level-list').addEventListener('click', (ev) => {
     const c = ev.target.closest('[data-level]');
-    if (c) appOpenLevelSheet(c.dataset.level);
+    if (c) { etdAudioPlay('ui'); appOpenLevelSheet(c.dataset.level); }
   });
   $id('lv-close').addEventListener('click', () => { $id('ov-level').hidden = true; });
   $id('ov-level').addEventListener('click', (ev) => { if (ev.target === $id('ov-level')) $id('ov-level').hidden = true; });
@@ -5679,6 +6353,7 @@ function appBindEvents() {
   $id('shop-cards').addEventListener('click', (ev) => {
     const b = ev.target.closest('[data-tower]');
     if (!b) return;
+    etdAudioPlay('ui');
     const type = b.dataset.tower;
     APP.placeType = type;
     APP.lastType = type;
@@ -5755,6 +6430,7 @@ function appBindEvents() {
   $id('codex-tabs').addEventListener('click', (ev) => {
     const t = ev.target.closest('[data-codex]');
     if (!t) return;
+    etdAudioPlay('ui');
     APP.codexTab = t.dataset.codex;
     appRefreshCodex();
   });
@@ -5765,6 +6441,7 @@ function appBindEvents() {
       const res = buyTalent(APP.profile, tb.dataset.talent);
       if (res.ok) {
         appPersist();
+        etdAudioPlay('research');
         appToast(`已研究：${res.talent.name}`);
         appRefreshResearch();
       } else {
@@ -5778,6 +6455,7 @@ function appBindEvents() {
       if (APP.profile.skin === id) return;
       if (equipSkin(APP.profile, id)) {
         appPersist();
+        etdAudioPlay('research');
         appApplySkin();
         appRefreshResearch();
         appToast(`已切换皮肤：${SKINS.find((s) => s.id === id).name}`);
@@ -5862,6 +6540,12 @@ function appInstallDebugApi() {
     refresh() { appRefreshHome(); },
     saveRun() { return appSaveRun(); },
     screenNow() { return APP.screen; },
+    audio: {
+      state() { return etdAudioState(); },
+      toggle() { return etdAudioToggle(); },
+      setEnabled(on) { return etdAudioSetEnabled(!!on, { silent: true }); },
+      play(name) { etdAudioUnlock(); return etdAudioPlay(name); },
+    },
   };
 }
 
@@ -5871,6 +6555,7 @@ function appBoot() {
   appFit();
   appApplySkin();
   appBindEvents();
+  etdAudioBindUI();
   appInstallDebugApi();
   appRefreshHome();
   if (!APP.profile.seenIntro) {
