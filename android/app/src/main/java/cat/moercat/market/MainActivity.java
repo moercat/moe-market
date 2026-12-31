@@ -193,6 +193,7 @@ public final class MainActivity extends Activity {
                         case "delete": remove(args.getLong("downloadId")); result = true; break;
                         case "install": install(args.getLong("downloadId")); result = true; break;
                         case "open": open(args.getString("packageName")); result = true; break;
+                        case "uninstall": uninstall(args.getString("packageName")); result = true; break;
                         case "playMiniGame": {
                             JSONObject game = MiniGames.find(MainActivity.this, args.getString("gameId"));
                             MiniGames.verifiedHTML(MainActivity.this, game);
@@ -682,6 +683,23 @@ public final class MainActivity extends Activity {
         if (launch == null) throw new Exception("应用尚未安装或没有启动入口。");
         final Intent intent = launch;
         runOnUiThread(() -> startActivity(intent));
+    }
+
+    private void uninstall(String packageName) throws Exception {
+        boolean known = packageName != null && packageName.equals(getPackageName());
+        if (!known) {
+            JSONArray apps = catalog.getJSONArray("apps");
+            for (int i = 0; i < apps.length(); i++) {
+                JSONArray names = apps.getJSONObject(i).getJSONArray("packageNames");
+                for (int j = 0; j < names.length(); j++) if (names.getString(j).equals(packageName)) known = true;
+            }
+        }
+        if (!known) throw new Exception("不在当前应用仓库中。");
+        Uri uri = Uri.fromParts("package", packageName, null);
+        runOnUiThread(() -> {
+            try { startActivity(new Intent(Intent.ACTION_DELETE, uri)); }
+            catch (Exception error) { Toast.makeText(this, "无法打开系统卸载确认", Toast.LENGTH_LONG).show(); }
+        });
     }
 
     private void external(String address) throws Exception {

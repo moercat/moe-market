@@ -21,6 +21,17 @@ GAMES = (
     ('dungeonlord', 'dungeon-lord', '地下城领主', 'landscape'),
     ('mercenarydungeon', 'mercenary-dungeon', '佣兵地牢', 'landscape'),
 )
+SAFE_AREA_META_TAG = re.compile(r'<meta\b[^>]*>', re.I)
+SAFE_AREA_NAME = re.compile(r'\bname=["\']moe-safe-area["\']', re.I)
+SAFE_AREA_CONTENT = re.compile(r'\bcontent=["\']content["\']', re.I)
+
+
+def safe_area_policy(html):
+    """Return 'content' when a game explicitly opts into full-window content insets."""
+    for tag in SAFE_AREA_META_TAG.findall(html):
+        if SAFE_AREA_NAME.search(tag) and SAFE_AREA_CONTENT.search(tag):
+            return 'content'
+    return None
 
 
 def main():
@@ -47,13 +58,15 @@ def main():
         payload = html.encode()
         (output / 'index.html').write_bytes(payload)
         shutil.copy2(source / 'LICENSE', output / 'LICENSE.txt')
-        manifest['games'].append(dict(id=app_id, name=name, version=version['versionName'],
+        entry = dict(id=app_id, name=name, version=version['versionName'],
             orientation=orientation, entry=f'games/{app_id}/index.html', size=len(payload),
             sha256=hashlib.sha256(payload).hexdigest(), sourceSha256=hashlib.sha256(exported.read_bytes()).hexdigest(),
             saveMode='run' if app_id in ('townmayor', 'emberspire', 'dungeonlord', 'mercenarydungeon') else 'checkpoint' if app_id in ('elementtd','autochess','spiritpets') else 'scores',
-            license='MIT', icon=f'assets/{app_id}.png'))
-        if '<meta name="moe-safe-area" content="content">' in html:
-            manifest['games'][-1]['safeArea'] = 'content'
+            license='MIT', icon=f'assets/{app_id}.png')
+        policy = safe_area_policy(html)
+        if policy:
+            entry['safeArea'] = policy
+        manifest['games'].append(entry)
     (ROOT / 'site/games/manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n')
     print(f'Imported {len(manifest["games"])} offline mini games into {ROOT / "site/games"}')
 

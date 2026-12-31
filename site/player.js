@@ -6,6 +6,7 @@
   const confirmView = document.querySelector('#confirm-view'), confirmActions = document.querySelector('#confirm-actions');
   const confirmText = document.querySelector('#confirm-text'), confirmOk = document.querySelector('#confirm-ok');
   const saveHintEl = document.querySelector('#pause-save-hint'), pauseNote = document.querySelector('#pause-note');
+  const backLink = document.querySelector('#message-back');
   const SAVE_HINTS = {run:'退出后从最近一次自动存档继续。', checkpoint:'按游戏存档点保存，未到存档点的对局可能结束。', scores:'仅保存最佳成绩，退出后本局将重新开始。'};
   let timer, game, ready = false, paused = false, confirmKind = '';
   function saveHint() {return SAVE_HINTS[game?.saveMode] || SAVE_HINTS.checkpoint;}
@@ -41,11 +42,13 @@
     message.querySelector('h1').textContent = '暂时无法打开游戏';
     message.querySelector('p').textContent = text;
     document.querySelector('#retry-game').hidden = false;
+    if (backLink) backLink.hidden = false;
     pauseButton.disabled = true;
   }
   function load() {
     ready = false; paused = false; menu.hidden = true; showConfirmView(false); pauseButton.disabled = true;
-    message.hidden = false; message.classList.remove('error'); message.querySelector('h1').textContent = '正在打开游戏…'; document.querySelector('#retry-game').hidden = true;
+    message.hidden = false; message.classList.remove('error'); message.querySelector('h1').textContent = '正在打开游戏…'; message.querySelector('p').textContent = '首次加载后即可开始。'; document.querySelector('#retry-game').hidden = true;
+    if (backLink) backLink.hidden = true;
     frame.src = game.entry; clearTimeout(timer);
     timer = setTimeout(() => showError('游戏加载超时，请检查网络后重试。'), 15000);
   }
@@ -64,12 +67,6 @@
     else if (confirmKind === 'exit') { location.href = './#games'; }
   });
   document.querySelector('#retry-game').addEventListener('click', load);
-  document.querySelector('#leave-game').addEventListener('click', event => {
-    if (!ready) return;
-    event.preventDefault();
-    if (!paused) pause(true);
-    askConfirm('exit');
-  });
   document.addEventListener('keydown', event => {
     if (event.key !== 'Escape') return;
     if (!confirmView.hidden) { confirmKind = ''; showConfirmView(false); return; }
@@ -87,7 +84,7 @@
     const manifest = await response.json(), id = new URLSearchParams(location.search).get('id');
     game = manifest.games.find(item => item.id === id && item.entry === `games/${item.id}/index.html` && /^[a-z][a-z0-9-]{0,39}$/.test(item.id));
     if (!game) throw Error('没有找到这款小游戏，请返回喵仓刷新列表。');
-    document.querySelector('#game-title').textContent = game.name; document.title = `${game.name} · 喵仓`;
+    document.querySelector('#game-title').textContent = game.name; document.querySelector('#pause-game-name').textContent = game.name; document.title = `${game.name} · 喵仓`;
     load();
   } catch (error) { showError(error.message); document.querySelector('#retry-game').hidden = true; } })();
 })();

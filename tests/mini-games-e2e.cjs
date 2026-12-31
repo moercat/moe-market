@@ -62,13 +62,30 @@ async function assertVisual(page,label){
   assert.match(intro,/模拟地铁/);assert.match(intro,/存档规则/);assert.match(intro,/内置版本/);assert.match(intro,/仅保存最佳成绩/);
   assert.equal(new URL(page.url()).hash,'#games','long press must not launch or navigate');
   await page.locator('#sheet-dialog [data-action="close-sheet"]').first().click();
+  await page.waitForFunction(()=>!document.querySelector('#sheet-dialog').open);
+  // the next independent tap launches the game normally
+  await page.locator('.app-card[data-game="minimetro"]').click();
+  await page.waitForURL('**/player.html?id=minimetro');
+  await page.waitForFunction(()=>document.querySelector('#game-message').hidden);
+  await page.goto(base+'/#games');await page.waitForSelector('.app-card');
   await page.getByRole('searchbox').fill('地铁');assert.equal(await page.locator('.app-card').count(),1);assert.match(await page.locator('#result-count').textContent(),/找到 1/);assert.equal(await page.getByRole('button',{name:'清除搜索'}).isVisible(),true);await page.getByRole('button',{name:'清除搜索'}).click();assert.equal(await page.locator('.app-card').count(),games.length);
-  await page.screenshot({path:path.join(root,'artifacts/mini-games-mobile.png')});results.push({name:'all bundled mini games, direct launch tiles, long-press intro, search count and clear stay in sync',passed:true});
-  // web player: tapping a game enters the independent player; pause menu is blocking with save hints and confirmation.
+  await page.screenshot({path:path.join(root,'artifacts/mini-games-mobile.png')});results.push({name:'all bundled mini games, direct launch tiles, long-press intro (next tap works), search count and clear stay in sync',passed:true});
+  // web player: tapping a game enters the independent full-bleed player; host controls stay compact.
   await page.locator('.app-card[data-game="minimetro"]').click();await page.waitForURL('**/player.html?id=minimetro');
   await page.waitForFunction(()=>document.querySelector('#game-message').hidden);assert.match(await page.locator('#game-title').innerText(),/模拟地铁/);
+  const playerLayout=await page.evaluate(()=>{const f=document.querySelector('#game-frame').getBoundingClientRect(),b=document.querySelector('#pause-game'),pb=getComputedStyle(b,'::before'),r=b.getBoundingClientRect();return {frame:[Math.round(f.left),Math.round(f.top),Math.round(f.width),Math.round(f.height)],expected:[0,0,innerWidth,innerHeight],pauseHit:Math.round(r.height),pauseVisual:{w:parseFloat(pb.width),h:parseFloat(pb.height)},hasOldHeader:!!document.querySelector('header')};});
+  assert.equal(playerLayout.hasOldHeader,false,'player has no persistent host header stealing game space');
+  assert.deepEqual(playerLayout.frame,playerLayout.expected,'game iframe fills the whole viewport');
+  assert.ok(playerLayout.pauseHit>=44,JSON.stringify(playerLayout));
+  assert.ok(playerLayout.pauseVisual.h>=30&&playerLayout.pauseVisual.h<=36&&playerLayout.pauseVisual.w>=56,JSON.stringify(playerLayout));
+  await page.evaluate(()=>{const s=document.documentElement.style;s.setProperty('--safe-top','44px');s.setProperty('--safe-right','20px');s.setProperty('--safe-bottom','34px');s.setProperty('--safe-left','16px');});
+  const safeHost=await page.evaluate(()=>{const r=document.querySelector('#pause-game').getBoundingClientRect();return {top:r.top,right:innerWidth-r.right};});
+  assert.ok(safeHost.top>=44&&safeHost.right>=20,JSON.stringify(safeHost));
   await page.locator('#pause-game').click();await page.waitForSelector('#pause-menu:not([hidden])');
   assert.match(await page.locator('#pause-save-hint').innerText(),/仅保存最佳成绩/);
+  const safePause=await page.evaluate(()=>{const c=document.querySelector('.pause-card').getBoundingClientRect(),r=document.querySelector('#pause-menu').getBoundingClientRect();return {inside:c.left>=16-0.5&&c.right<=innerWidth-20+0.5&&c.top>=44-0.5&&c.bottom<=innerHeight-34+0.5,hugs:c.height<innerHeight,bodyScrollable:getComputedStyle(document.querySelector('#pause-view')).overflowY==='auto'};});
+  assert.ok(safePause.inside&&safePause.hugs&&safePause.bodyScrollable,JSON.stringify(safePause));
+  await page.evaluate(()=>{const s=document.documentElement.style;['--safe-top','--safe-right','--safe-bottom','--safe-left'].forEach(k=>s.removeProperty(k));});
   for(const [width,height] of [[320,640],[844,390]]){
     await page.setViewportSize({width,height});
     const fit=await page.evaluate(()=>{const c=document.querySelector('.pause-card').getBoundingClientRect(),h=document.querySelector('.pause-head').getBoundingClientRect(),f=document.querySelector('#pause-actions').getBoundingClientRect();return {inside:c.left>=-0.5&&c.right<=innerWidth+0.5&&c.top>=-0.5&&c.bottom<=innerHeight+0.5,headFixed:h.top>=c.top-1,footFixed:f.bottom<=c.bottom+1,scrollable:getComputedStyle(document.querySelector('#pause-view')).overflowY};});
@@ -80,6 +97,10 @@ async function assertVisual(page,label){
   await page.locator('#exit-game').click();await page.waitForSelector('#confirm-view:not([hidden])');
   assert.match(await page.locator('#confirm-text').innerText(),/模拟地铁/);assert.match(await page.locator('#confirm-text').innerText(),/未保存/);
   await page.screenshot({path:path.join(root,'artifacts/mini-games-pause-confirm.png')});
+  await page.keyboard.press('Escape');await page.waitForSelector('#pause-view:not([hidden])');
+  assert.equal(await page.locator('#confirm-view').isVisible(),false,'Escape closes only the confirmation layer');
+  assert.equal(await page.locator('#pause-menu').isVisible(),true);
+  await page.locator('#exit-game').click();await page.waitForSelector('#confirm-view:not([hidden])');
   await page.locator('#confirm-cancel').click();await page.waitForSelector('#pause-view:not([hidden])');
   await page.locator('#reload-game').click();await page.waitForSelector('#confirm-view:not([hidden])');assert.match(await page.locator('#confirm-ok').innerText(),/重新载入/);
   await page.locator('#confirm-cancel').click();
@@ -94,13 +115,13 @@ async function assertVisual(page,label){
    await page.locator('#resume-game').click();await page.waitForTimeout(100);assert.ok(await frame.evaluate(()=>window.hostFrames)>count,game.id+' resumes');
    results.push({name:`${game.id} loads actual offline bundle; pause/resume freezes animation clock`,passed:true});
   }
-  await page.goto(base+'/player.html?id=../../index');await page.waitForSelector('#game-message.error');assert.match(await page.locator('#game-message').innerText(),/没有找到/);assert.equal(await page.locator('#game-frame').getAttribute('src'),null);results.push({name:'invalid mini game path is rejected',passed:true});
+  await page.goto(base+'/player.html?id=../../index');await page.waitForSelector('#game-message.error');assert.match(await page.locator('#game-message').innerText(),/没有找到/);assert.equal(await page.locator('#game-frame').getAttribute('src'),null);assert.equal(await page.locator('#message-back').isVisible(),true);results.push({name:'invalid mini game path is rejected with a return path',passed:true});
   assert.deepEqual(errors,[]);await context.close();
   const nativeContext=await browser.newContext({viewport:{width:393,height:852}});const nativePage=await nativeContext.newPage();
   const release=catalog.apps[0].releases[0],fixture={catalog,miniGames:games,market:null,self:{packageName:'cat.moercat.market',version:'1.1.0',versionCode:18},installed:{[release.packageName]:{versionCode:1,version:'1.0.0'}},source:base,preferences:{wifiOnly:false},availableBytes:8*1024**3,downloads:Array.from({length:35},(_,i)=>({...release,appId:'legado',name:'阅读 Legado',downloadId:i+1,releaseId:release.id,status:i%3===0?'running':'failed',bytes:100+i,total:release.size,url:release.downloadUrl,error:i%3===0?'':'连接中断，可重试'}))};
   const nativeErrors=[];nativePage.on('pageerror',e=>nativeErrors.push(e.message));
   await nativeContext.addInitScript(fixture=>{
-   window.fixture=fixture;window.bridgeCalls=[];window.MoeNative={request(raw){const request=JSON.parse(raw);window.bridgeCalls.push(request);setTimeout(()=>{let result=structuredClone(window.fixture);if(request.method==='setDownloadPreferences'){window.fixture.preferences.wifiOnly=request.args.wifiOnly;result=true;}if(request.method==='clearCompletedDownloads'){const before=window.fixture.downloads.length;window.fixture.downloads=window.fixture.downloads.filter(d=>!['ready','failed','missing'].includes(d.status));result=before-window.fixture.downloads.length;}if(request.method==='delete'){window.fixture.downloads=window.fixture.downloads.filter(d=>d.downloadId!==request.args.downloadId);result=true;}if(request.method==='open'||request.method==='playMiniGame'){result=true;}window.Moe.receive({id:request.id,result});},0);}};
+   window.fixture=fixture;window.bridgeCalls=[];window.MoeNative={request(raw){const request=JSON.parse(raw);window.bridgeCalls.push(request);setTimeout(()=>{let result=structuredClone(window.fixture);if(request.method==='setDownloadPreferences'){window.fixture.preferences.wifiOnly=request.args.wifiOnly;result=true;}if(request.method==='clearCompletedDownloads'){const before=window.fixture.downloads.length;window.fixture.downloads=window.fixture.downloads.filter(d=>!['ready','failed','missing'].includes(d.status));result=before-window.fixture.downloads.length;}if(request.method==='delete'){window.fixture.downloads=window.fixture.downloads.filter(d=>d.downloadId!==request.args.downloadId);result=true;}if(request.method==='open'||request.method==='playMiniGame'||request.method==='uninstall'){result=true;}window.Moe.receive({id:request.id,result});},0);}};
   },fixture);
   await nativePage.goto(base+'/#downloads');await nativePage.waitForSelector('.download-card');await assertVisual(nativePage,'native downloads');await nativePage.locator('.page-scroll').evaluate(el=>el.scrollTop=600);const before=await nativePage.locator('.page-scroll').evaluate(el=>el.scrollTop);const headerBefore=await nativePage.locator('.page-head').boundingBox();
   await nativePage.evaluate(()=>{fixture.downloads[0].bytes+=1024*1024;Moe.event();});await nativePage.waitForTimeout(250);assert.equal(await nativePage.locator('.page-scroll').evaluate(el=>el.scrollTop),before);assert.equal((await nativePage.locator('.page-head').boundingBox()).y,headerBefore.y);assert.equal(await nativePage.evaluate(()=>window.scrollY),0);results.push({name:'download polling keeps list position and shell header fixed',passed:true});
@@ -117,8 +138,12 @@ async function assertVisual(page,label){
   await nativePage.locator('#mobile-nav a[href="#sources"]').click();await nativePage.waitForSelector('.account-links');await nativePage.locator('.account-links a[href="#settings"]').click();await nativePage.waitForURL('**/#settings');
   await nativePage.waitForSelector('#wifi-only');await assertVisual(nativePage,'native settings');await nativePage.locator('#wifi-only').check();await nativePage.waitForFunction(()=>fixture.preferences.wifiOnly);assert.ok(await nativePage.evaluate(()=>bridgeCalls.some(c=>c.method==='setDownloadPreferences'&&c.args.wifiOnly)));assert.match(await nativePage.locator('main').innerText(),/安装包缓存/);results.push({name:'settings page exposes Wi-Fi preference and cache management; preference reaches native bridge',passed:true});
   await nativePage.goto(base+'/#installed');await nativePage.waitForSelector('.installed-row');await assertVisual(nativePage,'native installed');assert.match(await nativePage.locator('.installed-row').innerText(),/阅读 Legado/);assert.match(await nativePage.locator('.installed-row').innerText(),/可更新至/);
-  await longPress(nativePage,nativePage.locator('.installed-row').first());await nativePage.waitForSelector('#sheet-dialog[open]');assert.match(await nativePage.locator('#sheet-dialog').innerText(),/管理已安装应用/);assert.match(await nativePage.locator('#sheet-dialog').innerText(),/可更新至/);
-  await nativePage.locator('#sheet-dialog [data-action="close-sheet"]').first().click();results.push({name:'installed page shows actual version/status and long press opens management sheet',passed:true});
+  await longPress(nativePage,nativePage.locator('.installed-row').first());await nativePage.waitForSelector('#sheet-dialog[open]');assert.match(await nativePage.locator('#sheet-dialog').innerText(),/管理已安装应用/);assert.match(await nativePage.locator('#sheet-dialog').innerText(),/可更新至/);assert.match(await nativePage.locator('#sheet-dialog').innerText(),/卸载/);
+  await nativePage.locator('#sheet-dialog [data-action="uninstall"]').click();
+  await nativePage.waitForFunction(()=>window.bridgeCalls.some(c=>c.method==='uninstall'&&c.args.packageName==='com.legado.app.release'));
+  await nativePage.waitForFunction(()=>!document.querySelector('#sheet-dialog')?.open);
+  assert.equal(await nativePage.locator('#sheet-dialog').evaluate(el=>el.open),false);assert.equal(new URL(nativePage.url()).hash,'#installed');
+  results.push({name:'installed page shows actual version/status; long press management sheet handles uninstall without confusing normal open',passed:true});
   await nativePage.goto(base+'/#downloads');await nativePage.waitForSelector('.download-card');
   await nativePage.getByRole('button',{name:'清理文件'}).click();await nativePage.locator('#confirm-delete').click();await nativePage.waitForFunction(()=>fixture.downloads.every(d=>d.status==='running'));assert.equal(await nativePage.locator('.download-card').count(),12);results.push({name:'confirmed cleanup preserves active downloads',passed:true});
   await nativePage.locator('.page-scroll').evaluate(el=>el.scrollTop=0);await nativePage.screenshot({path:path.join(root,'artifacts/downloads-fixed-mobile.png')});assert.deepEqual(nativeErrors,[]);await nativeContext.close();

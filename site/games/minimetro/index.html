@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 模拟地铁 2.1.0：几何与线条规划的地铁运营游戏 -->
+<!-- 模拟地铁 2.2.0：几何与线条规划的地铁运营游戏 -->
 <html lang="zh-CN">
 <head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><script src="../../game-host.js"></script>
   <meta charset="utf-8">
@@ -4639,6 +4639,225 @@ html.reduce-motion .g-particle { display: none !important; }
   -webkit-backdrop-filter: none;
 }
 .overlay.modal .card.modal-card { box-shadow: 3px 3px 0 var(--ink); }
+
+/* =====================================================================
+   2.2.0 hierarchy-v2：安全区单层消费 / 大厅主视觉 / 设置分组收起 / 暂停摘要
+   ===================================================================== */
+/* 安全区：覆盖窄屏与矮横屏媒体查询里对 padding 的简写，保证四边 --safe-* 不被吞掉 */
+@media (max-width: 680px) {
+  .hud { padding: calc(10px + var(--safe-top)) calc(12px + var(--safe-right)) 0 calc(12px + var(--safe-left)); }
+}
+@media (max-height: 520px) {
+  .hud { padding-top: calc(8px + var(--safe-top)); }
+}
+.overlay.screen .city-content { padding-left: calc(12px + var(--safe-left)); padding-right: calc(12px + var(--safe-right)); }
+.overlay.screen .stats-content { padding-left: calc(12px + var(--safe-left)); padding-right: calc(12px + var(--safe-right)); }
+.overlay.screen .settings-content { padding-left: calc(14px + var(--safe-left)); padding-right: calc(14px + var(--safe-right)); }
+.overlay.screen .garage-content { padding-left: calc(12px + var(--safe-left)); padding-right: calc(12px + var(--safe-right)); }
+@media (max-height: 420px) {
+  .page-head { padding: calc(5px + var(--safe-top)) calc(10px + var(--safe-right)) 5px calc(10px + var(--safe-left)); }
+  .page-foot { padding: 5px calc(10px + var(--safe-right)) calc(6px + var(--safe-bottom)) calc(10px + var(--safe-left)); }
+  .page-content { padding: 6px calc(10px + var(--safe-right)) 6px calc(10px + var(--safe-left)); }
+  .home-content { padding: 5px calc(10px + var(--safe-right)) 5px calc(10px + var(--safe-left)); }
+  .overlay.screen .city-content,
+  .overlay.screen .garage-content,
+  .overlay.screen .stats-content { padding: 5px calc(8px + var(--safe-right)) 6px calc(8px + var(--safe-left)); }
+  .overlay.screen .settings-content { padding: 6px calc(10px + var(--safe-right)) 6px calc(10px + var(--safe-left)); }
+  .home-head { padding-top: calc(5px + var(--safe-top)); }
+}
+/* 弹窗脚注不再重复添加 safe-*：.overlay.modal 已统一按四边安全区留白，同一 inset 只消费一次 */
+.overlay.modal .modal-foot { padding: 6px 14px 8px; }
+.overlay.modal #over .modal-foot { padding: 6px 12px 8px; }
+.overlay.modal #line-strip .modal-foot { padding: 6px 12px 8px; }
+@media (max-height: 420px) {
+  .overlay.modal .modal-foot { padding: 5px 12px 6px; }
+  .overlay.modal #line-strip .modal-foot { padding: 4px 10px 6px; }
+}
+.city-foot-bar { padding-bottom: 7px; }
+@media (max-height: 420px) {
+  .city-foot-bar { padding-bottom: 5px; }
+}
+
+/* 01 大厅：城市与线路主视觉（SVG 线路图，退到内容中，不抢主操作） */
+.home-map {
+  width: 100%;
+  height: clamp(46px, 8vh, 78px);
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 12px;
+  background: rgba(32, 36, 42, 0.03);
+}
+.home-map svg { display: block; width: 100%; height: 100%; }
+.hm-city rect { fill: rgba(32, 36, 42, 0.06); }
+.hm-line { fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.hm-red { stroke: #e2402f; }
+.hm-blue { stroke: #1f74c8; }
+.hm-green { stroke: #2f9e5b; }
+.hm-stations circle,
+.hm-stations rect,
+.hm-stations polygon { fill: #fbfaf5; stroke: #20242a; stroke-width: 3; stroke-linejoin: round; }
+@media (max-height: 420px) {
+  .home-content .home-quote { display: none; }
+  .home-map { flex: 1 1 32%; height: 38px; min-width: 64px; border-radius: 9px; }
+  .home-road { flex: 1 1 28%; font-size: 9px; line-height: 1.22; }
+  .home-summary { flex: 1 1 52%; }
+}
+@media (max-height: 420px) and (max-width: 760px) {
+  .home-map { flex: 1 1 26%; min-width: 48px; }
+  .home-road { flex: 1 1 26%; }
+  .home-summary { flex: 1 1 48%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* 13 设置与存档：分组标题、备份文本默认收起 */
+.settings-group-title {
+  margin: 5px 2px 0;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+}
+.settings-list > .settings-group-title:first-child { margin-top: 0; }
+.save-panel { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.save-panel[hidden] { display: none !important; }
+.overlay .save-toggle { align-self: flex-start; min-height: 36px; }
+.save-status[hidden] { display: none !important; }
+@media (max-height: 420px) {
+  .settings-group-title { margin-top: 2px; font-size: 9px; }
+}
+
+/* 14 暂停：继续最突出，城市与当前进度短摘要（轻底色、无边框） */
+.paused-summary {
+  margin: 0 0 6px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: rgba(32, 36, 42, 0.045);
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 700;
+  color: var(--ink);
+}
+#paused .modal-content .sub { font-size: 12px; color: var(--ink-soft); }
+#paused .modal-foot .actions { display: flex; flex-wrap: wrap; }
+#paused .modal-foot .actions #btn-resume { flex: 1 1 100%; min-height: 44px; }
+#paused .modal-foot .actions .ghost { flex: 1 1 auto; }
+
+/* 12 玩法手册：正文保留选词标注，图例/按钮不参与选词 */
+#help .help-content .rules,
+#help .help-content .story-page { user-select: text; -webkit-user-select: text; }
+#help .metro-legend,
+#help .story-help-actions { user-select: none; -webkit-user-select: none; }
+
+/* 顶栏行动按钮视觉底座约 28–32px，透明触控区仍 ≥44px */
+.icon-btn { min-height: 28px; }
+/* 01 大厅：存在断点时「继续上局」作为最突出的主动作 */
+.resume-run {
+  min-height: 44px;
+  border: 1.5px solid #1f5c39;
+  background: #1f7a4b;
+  color: #fff;
+  box-shadow: 2px 2px 0 rgba(32, 36, 42, 0.3);
+}
+.resume-run small { color: #e6f4ec; }
+
+/* =====================================================================
+   2.2.0 追加用户反馈：不挤压其它控件、不抖动、按压反馈用颜色/透明度
+   ===================================================================== */
+/* 所有可点控件取消 hover/active 位移与阴影跳动：只用背景/文字颜色与透明度反馈 */
+.icon-btn:hover,
+.upgrade-card:hover,
+.city-card:hover:not(:disabled),
+.contract-card:hover,
+button.primary:hover,
+button.ghost:hover,
+.overlay .menu-btn:hover {
+  transform: none;
+}
+.icon-btn:hover { background: #2c323a; }
+.icon-btn.sound-btn:hover { background: #fffdf6; }
+.icon-btn.light-btn:hover { background: var(--paper-card); }
+.upgrade-card:hover,
+.upgrade-card:focus-visible,
+.contract-card:hover,
+.contract-card:focus-visible,
+.city-card:hover:not(:disabled),
+.city-card:focus-visible {
+  transform: none;
+  box-shadow: 3px 3px 0 var(--ink);
+  background: #fffdf6;
+}
+button.primary:hover { background: #2c323a; }
+button.ghost:hover { background: #fffdf6; box-shadow: 3px 3px 0 var(--ink); }
+.overlay .menu-btn:hover { background: rgba(251, 250, 245, 0.92); box-shadow: none; }
+.icon-btn:active,
+.upgrade-card:active,
+.contract-card:active,
+.city-card:active:not(:disabled),
+button.primary:active,
+button.ghost:active,
+.overlay .menu-btn:active,
+.overlay .vol-btn:active,
+.overlay .tab-btn:active,
+.overlay .pager-btn:active,
+.overlay .back-btn:active,
+.overlay .save-btn:active,
+.overlay .seg-btn:active,
+.overlay .detail-close:active,
+.line-dock-btn:active,
+.line-strip-pick:active {
+  transform: none;
+  opacity: 0.78;
+}
+.icon-btn,
+.upgrade-card,
+.contract-card,
+.city-card,
+button.primary,
+button.ghost,
+.overlay .menu-btn,
+.overlay .vol-btn {
+  transition: background-color 0.12s ease, color 0.12s ease, opacity 0.12s ease;
+}
+/* 提示/状态标签只做透明度变化，不改宽高或换行 */
+.chips .chip b { font-variant-numeric: tabular-nums; }
+#hint { transition: opacity 0.18s ease; }
+
+/* 少做抖动：分数跳动只做透明度，不做缩放；弹窗/浮层切换只淡入淡出，不缩放不位移 */
+@keyframes bump {
+  0% { opacity: 1; }
+  35% { opacity: 0.72; }
+  100% { opacity: 1; }
+}
+#stat-delivered.bump { transform: none; animation: bump 0.28s ease-out; }
+@keyframes panel-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes panel-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+.overlay.entering > .card { animation: panel-in 160ms ease-out both; }
+.card { animation: none; }
+.toast { transition: opacity 0.18s ease; transform: translate(-50%, 0); }
+.toast.show { transform: translate(-50%, 0); }
+/* 少做循环闪烁：狂热状态用静态强调色，不做无限脉冲动画 */
+.combo-chip.frenzy { animation: none; }
+.settings-content { overflow-anchor: none; }
+/* 选中/当前/预览态：保留 1px 柔和上浮（140ms ease，触发式不循环），不改变布局流 */
+.livery-card.selected,
+.challenge-card.selected,
+.star-card.selected,
+.city-card.last-picked,
+.line-dock-btn.active,
+.line-strip-pick.active,
+.overlay .tab-btn.active,
+.overlay .seg-btn[aria-pressed="true"] {
+  transform: translateY(-1px);
+  transition: transform 140ms ease, background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
 </style>
 </head>
 <body>
@@ -4689,7 +4908,7 @@ html.reduce-motion .g-particle { display: none !important; }
             <svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#f2efe6"/><path d="M8 46 L26 16 L40 38 L56 20" fill="none" stroke="#e2402f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="46" r="6" fill="#fbfaf5" stroke="#20242a" stroke-width="4"/><circle cx="26" cy="16" r="5" fill="#fbfaf5" stroke="#20242a" stroke-width="3.4"/><circle cx="56" cy="20" r="6" fill="#fbfaf5" stroke="#20242a" stroke-width="4"/></svg>
           </span>
           <div class="home-titles">
-            <p class="eyebrow">MINI METRO · 2.1.0</p>
+            <p class="eyebrow">MINI METRO · 2.2.0</p>
             <h1 id="home-title">模拟地铁</h1>
             <p class="home-tagline">连起线路，把同形状的乘客送到目的地</p>
           </div>
@@ -4698,8 +4917,25 @@ html.reduce-motion .g-particle { display: none !important; }
       </div>
       <div class="page-content home-content">
         <button id="btn-resume-run" class="resume-run" type="button" hidden><b>▶ 继续上局</b><small id="resume-run-text">断点续玩</small></button>
+        <div class="home-map" aria-hidden="true">
+          <svg viewBox="0 0 600 96" preserveAspectRatio="xMidYMid meet">
+            <g class="hm-city">
+              <rect x="34" y="46" width="34" height="44" rx="4"/><rect x="76" y="30" width="26" height="60" rx="4"/><rect x="110" y="58" width="40" height="32" rx="4"/>
+              <rect x="368" y="26" width="30" height="64" rx="4"/><rect x="406" y="44" width="44" height="46" rx="4"/><rect x="460" y="20" width="24" height="70" rx="4"/>
+              <rect x="500" y="52" width="46" height="38" rx="4"/>
+            </g>
+            <path class="hm-line hm-red" d="M18 70 L96 70 L170 42 L268 42 L350 72 L470 72 L582 34"/>
+            <path class="hm-line hm-blue" d="M64 18 L64 54 L206 82 L338 82 L430 48 L556 48"/>
+            <path class="hm-line hm-green" d="M150 88 L150 56 L292 18 L470 18 L530 70"/>
+            <g class="hm-stations">
+              <circle cx="18" cy="70" r="7"/><circle cx="96" cy="70" r="7"/><circle cx="170" cy="42" r="7"/><circle cx="268" cy="42" r="7"/><circle cx="350" cy="72" r="7"/><circle cx="470" cy="72" r="7"/><circle cx="582" cy="34" r="7"/>
+              <rect x="200" y="75" width="13" height="13" rx="2"/><polygon points="430,41 438,56 422,56"/><polygon points="292,11 301,20 292,29 283,20"/><rect x="524" y="63" width="13" height="13" rx="2"/>
+              <circle cx="64" cy="18" r="6"/><circle cx="150" cy="88" r="6"/><circle cx="556" cy="48" r="6"/>
+            </g>
+          </svg>
+        </div>
         <p class="home-quote" id="home-quote"></p>
-        <p class="home-road">从单城地铁出发，未来将接入轻轨、轮渡、火车与飞机，成为多式联运的模拟城市。</p>
+        <p class="home-road">未来规划：轻轨 · 轮渡 · 火车 · 飞机，多式联运的模拟城市。</p>
         <div class="home-summary">
           <span class="home-stat"><i>最佳城市</i><b id="home-best-city">平原环流 · 0</b></span>
           <span class="home-stat"><i>已解锁城市</i><b id="home-unlocked">1/8</b></span>
@@ -4813,26 +5049,34 @@ html.reduce-motion .g-particle { display: none !important; }
       </div>
       <div class="page-content settings-content">
         <div class="settings-list">
+          <p class="settings-group-title">音频</p>
           <button id="set-music" class="setting-row" type="button"><span><b>音乐</b><small>三层 WebAudio 合成 BGM：主菜单 / 运营 / 结算</small></span><em id="set-music-state">开</em></button>
           <div class="control-row volume-row"><span><b>音乐音量</b><small>0–100 · 当前 <i id="set-music-val">60</i></small></span><span class="volume-ctl" role="group" aria-label="音乐音量"><button id="set-music-down" class="vol-btn" type="button" data-vol="music" data-step="-10" aria-label="音乐音量减 10">−</button><button id="set-music-up" class="vol-btn" type="button" data-vol="music" data-step="10" aria-label="音乐音量加 10">＋</button></span></div>
           <button id="set-sound" class="setting-row" type="button"><span><b>音效</b><small>WebAudio 实时合成，无外部音频文件</small></span><em id="set-sound-state">开</em></button>
           <div class="control-row volume-row"><span><b>音效音量</b><small>0–100 · 当前 <i id="set-sound-val">80</i></small></span><span class="volume-ctl" role="group" aria-label="音效音量"><button id="set-sound-down" class="vol-btn" type="button" data-vol="sfx" data-step="-10" aria-label="音效音量减 10">−</button><button id="set-sound-up" class="vol-btn" type="button" data-vol="sfx" data-step="10" aria-label="音效音量加 10">＋</button></span></div>
+          <p class="settings-group-title">显示与无障碍</p>
           <button id="set-replay-story" class="setting-row" type="button"><span><b>回看开场与首局引导</b><small>重置后下次进入平原城重新显示开场与渐进引导</small></span><em>重置</em></button>
           <button id="set-replay-help" class="setting-row" type="button"><span><b>新手图鉴引导</b><small>下次开局重新弹出玩法图鉴</small></span><em>重置</em></button>
           <div class="control-row reduce-row"><span><b>减少动效</b><small>默认跟随系统 prefers-reduced-motion；开启后过渡/动画≈0、揭示粒子隐藏、列车与站点微动效减弱 · 当前 <i id="set-reduce-state">跟随系统</i></small></span><span class="reduce-ctl" role="group" aria-label="减少动效"><button id="set-reduce-auto" class="seg-btn" type="button" data-reduce="auto" aria-pressed="true">跟随系统</button><button id="set-reduce-on" class="seg-btn" type="button" data-reduce="on" aria-pressed="false">开</button><button id="set-reduce-off" class="seg-btn" type="button" data-reduce="off" aria-pressed="false">关</button></span></div>
-          <div class="save-section" id="save-section">
-            <div class="info-row save-head"><span><b>存档</b><small>导出 JSON 文本可复制/下载文件；粘贴 JSON 导入（仅接受当前版本完整存档，损坏/异版/异应用档拒绝，覆盖前二次确认）；重置仅保留音频与减少动效设置</small></span></div>
-            <textarea id="save-json" class="save-json" rows="3" spellcheck="false" aria-label="存档 JSON 文本" placeholder="点击「导出存档」生成 JSON，或在此粘贴 JSON 后点击「导入存档」"></textarea>
-            <div class="save-actions" role="group" aria-label="存档操作">
-              <button id="btn-save-export" class="save-btn" type="button">导出存档</button>
-              <button id="btn-save-copy" class="save-btn" type="button">复制</button>
-              <button id="btn-save-download" class="save-btn" type="button">下载文件</button>
-              <button id="btn-save-import" class="save-btn" type="button">导入存档</button>
-              <button id="btn-save-reset" class="save-btn danger" type="button">重置存档</button>
-            </div>
-            <p id="save-status" class="save-status" role="status" aria-live="polite">存档保存在本机浏览器，不联网上传</p>
-          </div>
+          <p class="settings-group-title">键盘快捷键</p>
           <div class="info-row"><b>键盘快捷键</b><small>P 暂停 · T 变速 · Z 撤销 · F 轮渡 · 1/2/3 选卡 · D 每日 · Esc 返回</small></div>
+          <p class="settings-group-title">存档与数据</p>
+          <div class="save-section" id="save-section">
+            <div class="info-row save-head"><span><b>存档</b><small>存档保存在本机浏览器，不联网上传；导入导出与重置默认收起，按需展开</small></span></div>
+            <button id="btn-save-toggle" class="ghost save-toggle" type="button" aria-expanded="false" aria-controls="save-panel">展开导入 / 导出</button>
+            <div id="save-panel" class="save-panel" hidden>
+              <textarea id="save-json" class="save-json" rows="3" spellcheck="false" aria-label="存档 JSON 文本" placeholder="点击「导出存档」生成 JSON，或在此粘贴 JSON 后点击「导入存档」"></textarea>
+              <div class="save-actions" role="group" aria-label="存档操作">
+                <button id="btn-save-export" class="save-btn" type="button">导出存档</button>
+                <button id="btn-save-copy" class="save-btn" type="button">复制</button>
+                <button id="btn-save-download" class="save-btn" type="button">下载文件</button>
+                <button id="btn-save-import" class="save-btn" type="button">导入存档</button>
+                <button id="btn-save-reset" class="save-btn danger" type="button">重置存档</button>
+              </div>
+              <p id="save-status" class="save-status" role="status" aria-live="polite">存档保存在本机浏览器，不联网上传</p>
+            </div>
+            <p id="save-status-collapsed" class="save-status" aria-live="polite">导入覆盖或重置前会二次确认，取消保留原存档</p>
+          </div>
         </div>
       </div>
       <div class="page-foot">
@@ -4867,7 +5111,7 @@ html.reduce-motion .g-particle { display: none !important; }
       <div class="modal-head">
         <p class="eyebrow">对局操作</p>
         <h2 id="restart-confirm-title">确认重新开始？</h2>
-        <p class="sub" id="restart-confirm-text">当前线路、列车与本周进度将被清空，并从第 1 周重新开始；已获得的票根和成就保留。</p>
+        <p class="sub" id="restart-confirm-sub">当前线路、列车与本周进度将被清空，并从第 1 周重新开始；已获得的票根和成就保留。</p>
       </div>
       <div class="modal-content">
         <p id="restart-confirm-detail" class="save-confirm-detail"></p>
@@ -5072,6 +5316,7 @@ html.reduce-motion .g-particle { display: none !important; }
         <h2 id="paused-title">列车临时停靠</h2>
       </div>
       <div class="modal-content">
+        <p id="paused-summary" class="paused-summary"></p>
         <p class="sub">线路和乘客都停在原地，等你回来。可按 T 切换 1× / 2× 速度。</p>
       </div>
       <div class="modal-foot">
@@ -6159,7 +6404,7 @@ const ACHIEVEMENTS = [
 
 // ---------- 1.7.0 票根（fare）与车库 / 线路纪念册（局外成长） ----------
 
-const VERSION = '2.1.0';
+const VERSION = '2.2.0';
 const PROFILE_VERSION = 2;
 const RUN_SCHEMA = 2;
 
@@ -13080,6 +13325,12 @@ const ui = {
   reduceBtns: ['set-reduce-auto', 'set-reduce-on', 'set-reduce-off'].map((id) => el(id)),
   saveJson: el('save-json'),
   saveStatus: el('save-status'),
+  savePanel: el('save-panel'),
+  saveStatusCollapsed: el('save-status-collapsed'),
+  btnSaveToggle: el('btn-save-toggle'),
+  pausedSummary: el('paused-summary'),
+  restartConfirmTitle: el('restart-confirm-title'),
+  restartConfirmSub: el('restart-confirm-sub'),
   btnSaveExport: el('btn-save-export'),
   btnSaveCopy: el('btn-save-copy'),
   btnSaveDownload: el('btn-save-download'),
@@ -13117,6 +13368,10 @@ function showOverlay(node, opts = {}) {
   node.classList.add('entering');
   const content = node.querySelector('.page-content, .modal-content');
   if (content && opts.resetScroll !== false) content.scrollTop = 0;
+}
+// 正在退场（leaving）的浮层不再算作打开，避免 160ms 淡出期间阻止恢复运营/显示暂停
+function isOverlayOpen(node) {
+  return !!node && !node.hidden && !node.classList.contains('leaving');
 }
 function hideOverlay(node) {
   if (!node) return;
@@ -13650,6 +13905,7 @@ let garageSelected = '';
 let ruleModalSource = 'city';
 let restartOpen = false;
 let restartFromPause = false;
+let confirmMode = 'restart';
 let overMoreOpen = false;
 // 1.8.0 叙事 / 引导 / 音频场景状态
 let storyOpen = false;
@@ -13784,7 +14040,7 @@ function closeHelp() {
   if (ui.helpContent) helpScroll = ui.helpContent.scrollTop;
   hideOverlay(ui.help);
   sfx.play('confirm');
-  if (helpWasPlaying && game && game.phase === 'paused' && !homeOpen) resume(game);
+  if (helpWasPlaying && game && game.phase === 'paused' && !homeOpen && !isOverlayOpen(ui.detail)) resume(game);
   helpWasPlaying = false;
   render();
   syncUI();
@@ -13909,6 +14165,8 @@ function closeCities() {
 function openHome() {
   resetLineStrip();
   if (game && game.phase === 'playing') pause(game);
+  // 2.2.0：离开对局前先写断点，首页「继续上局」可恢复当前运营；回到首页不清空已得奖励。
+  if (game && (game.phase === 'playing' || game.phase === 'paused')) saveRunNow();
   homeOpen = true;
   contractOpen = false;
   hideOverlay(ui.contracts);
@@ -13921,6 +14179,7 @@ function openHome() {
   hideOverlay(ui.ruleModal);
   app.dataset.city = 'home';
   renderCityList();
+  updateResumeRunUI();
   showOverlay(ui.home);
   render();
   syncUI();
@@ -14053,7 +14312,7 @@ function closeDaily() {
   if (c) dailyScroll = c.scrollTop;
   hideOverlay(ui.daily);
   sfx.play('cancel');
-  if (dailyWasPlaying && game && game.phase === 'paused' && !homeOpen && ui.help.hidden && ui.stats.hidden) resume(game);
+  if (dailyWasPlaying && game && game.phase === 'paused' && !homeOpen && !isOverlayOpen(ui.help) && !isOverlayOpen(ui.stats)) resume(game);
   dailyWasPlaying = false;
   render();
   syncUI();
@@ -14354,7 +14613,7 @@ function closeStats() {
   if (c) statsScroll = c.scrollTop;
   hideOverlay(ui.stats);
   sfx.play('cancel');
-  if (statsWasPlaying && game && game.phase === 'paused' && !homeOpen && ui.help.hidden && ui.daily.hidden) resume(game);
+  if (statsWasPlaying && game && game.phase === 'paused' && !homeOpen && !isOverlayOpen(ui.help) && !isOverlayOpen(ui.daily)) resume(game);
   statsWasPlaying = false;
   render();
   syncUI();
@@ -14364,6 +14623,7 @@ function openSettings() {
   if (game && game.phase === 'playing' && !homeOpen) pause(game);
   syncAudioUI();
   syncReduceMotionUI();
+  setSavePanelOpen(false);
   if (ui.setReplayHelp) {
     const em = ui.setReplayHelp.querySelector('em');
     if (em) em.textContent = '重置';
@@ -15268,7 +15528,7 @@ function closeDetail() {
   hideOverlay(ui.detail);
   detailOpen = false;
   currentDetail = null;
-  if (detailWasPlaying && game && game.phase === 'paused' && !homeOpen && !contractOpen && !restartOpen && ui.help.hidden && ui.daily.hidden && ui.stats.hidden && ui.settings.hidden && ui.cities.hidden) resume(game);
+  if (detailWasPlaying && game && game.phase === 'paused' && !homeOpen && !contractOpen && !restartOpen && !isOverlayOpen(ui.help) && !isOverlayOpen(ui.daily) && !isOverlayOpen(ui.stats) && !isOverlayOpen(ui.settings) && !isOverlayOpen(ui.cities)) resume(game);
   detailWasPlaying = false;
   render();
   syncUI();
@@ -15544,7 +15804,32 @@ function openRestartConfirm(source = 'hud') {
   if (!game || restartOpen || !ui.restartConfirm) return false;
   if (game.phase !== 'playing' && game.phase !== 'paused') return false;
   restartOpen = true;
+  confirmMode = 'restart';
   restartFromPause = source === 'pause' || game.phase === 'paused';
+  if (ui.restartConfirmTitle) ui.restartConfirmTitle.textContent = '确认重新开始？';
+  if (ui.restartConfirmSub) ui.restartConfirmSub.textContent = '当前线路、列车与本周进度将被清空，并从第 1 周重新开始；已获得的票根和成就保留。';
+  if (ui.btnRestartConfirmOk) ui.btnRestartConfirmOk.textContent = '确认重开';
+  if (ui.restartConfirmDetail) {
+    const cdef = game.challenge && CHALLENGES[game.challenge] ? CHALLENGES[game.challenge] : null;
+    ui.restartConfirmDetail.textContent = `当前：${CITIES[game.city].name}${game.daily ? ' · 每日挑战' : cdef ? ` · ${cdef.name}` : ''} · 第 ${game.week} 周 · 已送达 ${game.delivered} 位 · ${game.lines.length} 条线路`;
+  }
+  showOverlay(ui.restartConfirm);
+  sfx.play('contract');
+  render();
+  syncUI();
+  return true;
+}
+
+// 2.2.0：退出对局回大厅也二次确认（保留当前地图与进度，写入断点供「继续上局」）
+function openExitConfirm() {
+  if (!game || restartOpen || !ui.restartConfirm) return false;
+  if (game.phase !== 'playing' && game.phase !== 'paused') return false;
+  restartOpen = true;
+  confirmMode = 'exit';
+  restartFromPause = true;
+  if (ui.restartConfirmTitle) ui.restartConfirmTitle.textContent = '返回主菜单？';
+  if (ui.restartConfirmSub) ui.restartConfirmSub.textContent = '当前对局会保存为断点，可在首页「继续上局」恢复；票根与成就保留，正在等待的合同/升级选择也一并保留。';
+  if (ui.btnRestartConfirmOk) ui.btnRestartConfirmOk.textContent = '确认返回';
   if (ui.restartConfirmDetail) {
     const cdef = game.challenge && CHALLENGES[game.challenge] ? CHALLENGES[game.challenge] : null;
     ui.restartConfirmDetail.textContent = `当前：${CITIES[game.city].name}${game.daily ? ' · 每日挑战' : cdef ? ` · ${cdef.name}` : ''} · 第 ${game.week} 周 · 已送达 ${game.delivered} 位 · ${game.lines.length} 条线路`;
@@ -15568,9 +15853,15 @@ function closeRestartConfirm(playSfx = true) {
 
 function confirmRestart() {
   if (!restartOpen) return false;
+  const mode = confirmMode;
   restartOpen = false;
+  confirmMode = 'restart';
   hideOverlay(ui.restartConfirm);
   sfx.play('confirm');
+  if (mode === 'exit') {
+    openHome();
+    return true;
+  }
   restartSame();
   render();
   syncUI();
@@ -15779,7 +16070,7 @@ if (ui.restartConfirm) {
   });
 }
 ui.btnPauseHelp.addEventListener('click', () => openHelp());
-ui.btnPauseCities.addEventListener('click', () => openHome());
+ui.btnPauseCities.addEventListener('click', () => openExitConfirm());
 ui.btnDaily.addEventListener('click', () => openDaily());
 ui.btnOverHome.addEventListener('click', () => openHome());
 ui.btnHelp.addEventListener('click', () => openHelp());
@@ -15921,10 +16212,25 @@ if (ui.settings) {
 let saveConfirmMode = '';
 let saveConfirmPayload = null;
 
+function setSavePanelOpen(open) {
+  const on = !!open;
+  if (ui.savePanel) ui.savePanel.hidden = !on;
+  if (ui.saveStatusCollapsed) ui.saveStatusCollapsed.hidden = on;
+  if (ui.btnSaveToggle) {
+    ui.btnSaveToggle.setAttribute('aria-expanded', on ? 'true' : 'false');
+    ui.btnSaveToggle.textContent = on ? '收起导入 / 导出' : '展开导入 / 导出';
+  }
+}
+
 function setSaveStatus(text, kind = '') {
-  if (!ui.saveStatus) return;
-  ui.saveStatus.textContent = text;
-  ui.saveStatus.className = `save-status${kind ? ` ${kind}` : ''}`;
+  if (ui.saveStatus) {
+    ui.saveStatus.textContent = text;
+    ui.saveStatus.className = `save-status${kind ? ` ${kind}` : ''}`;
+  }
+  if (ui.saveStatusCollapsed) {
+    ui.saveStatusCollapsed.textContent = text;
+    ui.saveStatusCollapsed.className = `save-status${kind ? ` ${kind}` : ''}`;
+  }
 }
 
 function saveSummaryLine(p) {
@@ -16068,6 +16374,14 @@ function downloadSaveText() {
   }
 }
 
+if (ui.btnSaveToggle) {
+  ui.btnSaveToggle.addEventListener('click', () => {
+    const c = ui.settings && ui.settings.querySelector('.page-content');
+    const keepTop = c ? c.scrollTop : 0;
+    setSavePanelOpen(ui.savePanel && ui.savePanel.hidden);
+    if (c) c.scrollTop = keepTop;
+  });
+}
 if (ui.btnSaveExport) {
   ui.btnSaveExport.addEventListener('click', () => {
     const text = exportProfileText(profile);
@@ -16566,9 +16880,14 @@ function syncUI() {
     }
     syncRerollButton();
   }
+  if (ui.pausedSummary) {
+    const cdefP = g.challenge && CHALLENGES[g.challenge] ? CHALLENGES[g.challenge] : null;
+    const trCount = g.lines.reduce((n, l) => n + (l.trains ? l.trains.length : 0), 0);
+    ui.pausedSummary.textContent = `${CITIES[g.city].name}${g.daily ? ' · 每日挑战' : cdefP ? ` · ${cdefP.name}` : ''} · 第 ${g.week} 周 · 已送达 ${g.delivered} 位 · ${g.lines.length} 条线路 / ${trCount} 列列车`;
+  }
   setOverlayHidden(
     ui.paused,
-    phase !== 'paused' || !ui.help.hidden || homeOpen || !ui.daily.hidden || !ui.stats.hidden || !ui.settings.hidden || !ui.cities.hidden || lineStripOpen || (ui.detail && !ui.detail.hidden),
+    phase !== 'paused' || isOverlayOpen(ui.help) || homeOpen || isOverlayOpen(ui.daily) || isOverlayOpen(ui.stats) || isOverlayOpen(ui.settings) || isOverlayOpen(ui.cities) || lineStripOpen || isOverlayOpen(ui.detail),
   );
   setOverlayHidden(ui.over, phase !== 'over' || homeOpen);
   if (phase === 'over') {
@@ -17005,6 +17324,8 @@ window.__metro = {
     return true;
   },
   saveRunNow,
+  openExitConfirm,
+  setSavePanelOpen,
   resumeSavedRun,
   hasSavedRun() {
     return !!readSavedRunSummary();

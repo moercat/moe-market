@@ -3,6 +3,7 @@
 <head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><script src="../../game-host.js"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="moe-safe-area" content="content">
   <meta name="theme-color" content="#f2efe6">
   <title>灰烬尖塔 · 横屏卡牌肉鸽</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f2efe6'/%3E%3Cpath d='M32 10 46 54H18Z' fill='none' stroke='%2320242a' stroke-width='5' stroke-linejoin='round'/%3E%3Cpath d='M32 30c5 6 7 10 4 14-3 3-9 1-8-4 1-4 4-6 4-10Z' fill='%23e2402f'/%3E%3C/svg%3E">
@@ -22,11 +23,10 @@
   --font: "Avenir Next", "Helvetica Neue", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
   --hand-h: 148px;
   --top-h: 30px;
-  /* 安全区 opt-in：默认 0；?safearea=1 或宿主显式开启后由 JS 写入 --safe-* 设计坐标 */
-  --safe-top: 0px;
-  --safe-right: 0px;
-  --safe-bottom: 0px;
-  --safe-left: 0px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
 }
 
 * {
@@ -5888,6 +5888,469 @@ button.ghost,
 .reward-skip {
   min-height: 44px !important;
 }
+
+/* ============================================================
+   2.2.0 hierarchy-v2：载体分工（独立页面 / 上下文操作层 / 决策弹窗）、
+   轻分组、场景分区、触控命中扩展
+   ============================================================ */
+
+/* ---- 上下文操作层：右侧面板，保留原战斗/地点场景可辨 ---- */
+.modal-side {
+  justify-content: flex-end;
+  align-items: stretch;
+  padding: calc(8px + var(--safe-top)) calc(8px + var(--safe-right)) calc(8px + var(--safe-bottom)) calc(8px + var(--safe-left));
+  background: linear-gradient(90deg, rgba(32, 36, 42, 0.04) 0%, rgba(32, 36, 42, 0.08) 42%, rgba(32, 36, 42, 0.34) 100%);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.modal-side .sheet {
+  width: min(392px, 100%);
+  height: auto;
+  max-height: 100%;
+  margin: 0;
+  border-radius: 16px;
+  box-shadow: 4px 4px 0 rgba(32, 36, 42, 0.45);
+  animation: sheet-in-side 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.05);
+}
+@keyframes sheet-in-side {
+  from { opacity: 0; transform: translateX(16px); }
+  to { opacity: 1; transform: none; }
+}
+#piles.modal-side .sheet-piles { width: min(392px, 100%); }
+#pick.modal-side .sheet-pick { width: min(392px, 100%); }
+#pick.modal-side .pick-grid { justify-content: flex-start; }
+#piles.modal-side .comp-grid { gap: 5px; }
+
+/* ---- 独立功能页：满页内容框架，头尾固定、正文单层滚动 ---- */
+#event .sheet,
+#shop .sheet,
+#camp .sheet,
+#emberforge .sheet,
+#won .sheet,
+#over .sheet,
+#deck .sheet,
+#compendium .sheet,
+#help .sheet {
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  border-radius: 14px;
+  box-shadow: 3px 3px 0 rgba(32, 36, 42, 0.35);
+  padding: 10px 16px;
+}
+#event .sheet-scroll,
+#shop .sheet-scroll,
+#camp .sheet-scroll,
+#emberforge .sheet-scroll {
+  padding: 2px 4px 2px 0;
+}
+
+/* ---- 独立页面场景分区（左视觉/对象，右说明与操作） ---- */
+.scene-page {
+  display: grid;
+  grid-template-columns: minmax(0, 0.74fr) minmax(0, 1.26fr);
+  gap: 14px;
+  align-items: start;
+  min-height: 100%;
+}
+.scene-aside {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 210px;
+  padding: 14px 12px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(32, 36, 42, 0.035), rgba(32, 36, 42, 0.07));
+  text-align: center;
+}
+.scene-art {
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--paper-card);
+  border: 1px solid rgba(32, 36, 42, 0.12);
+}
+.scene-aside h3 { margin: 0; font-size: 18px; font-weight: 800; }
+.scene-aside small { font-size: 10.5px; color: var(--ink-soft); line-height: 1.45; }
+.scene-aside .scene-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.scene-main { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+
+/* 事件：身份/形象独立于叙述与选项，短事件不被空框拉长 */
+.event-layout { grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.38fr); }
+.event-aside .event-speaker { margin: 0; }
+.event-main .event-text { margin: 0 0 2px; font-size: 12.5px; }
+
+/* 商店：左侧商品列表，右侧服务/价格，连续购买不关页 */
+.shop-layout { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 14px; align-items: start; }
+.shop-col-title { margin: 0 0 4px; font-size: 10px; letter-spacing: 0.12em; font-weight: 800; color: var(--ink-soft); }
+.shop-cards-col { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.shop-cards-col .shop-cards { justify-content: flex-start; }
+.shop-side { min-width: 0; }
+.shop-note { margin: 2px 0 6px; font-size: 11px; line-height: 1.5; color: var(--ink-soft); }
+
+/* 结果：左身份/构筑形象，右结果、奖励与重玩入口 */
+.result-scene { display: grid; grid-template-columns: 218px minmax(0, 1fr); gap: 16px; align-items: start; min-height: 100%; }
+.result-aside { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; padding: 14px 10px; border-radius: 14px; background: linear-gradient(180deg, rgba(32, 36, 42, 0.035), rgba(32, 36, 42, 0.07)); text-align: center; min-height: 200px; }
+.result-aside b { font-size: 16px; font-weight: 800; }
+.result-aside small { font-size: 10.5px; color: var(--ink-soft); }
+.result-main { min-width: 0; }
+.result-main .sub { margin-top: 0; }
+
+/* ---- 轻分组：选项/列表用位置、间距、字重与轻背景，边框只留给卡牌/选中/危险 ---- */
+.event-opt,
+.shop-item,
+.camp-opt {
+  border: 1px solid rgba(32, 36, 42, 0.12);
+  box-shadow: none;
+  background: rgba(32, 36, 42, 0.035);
+}
+.event-opt:hover:not(:disabled),
+.event-opt:focus-visible,
+.shop-item:hover:not(:disabled),
+.shop-item:focus-visible,
+.camp-opt:hover:not(:disabled),
+.camp-opt:focus-visible {
+  background: rgba(32, 36, 42, 0.075);
+  border-color: rgba(32, 36, 42, 0.26);
+  transform: none;
+  box-shadow: none;
+  outline: none;
+}
+.event-opt:active:not(:disabled),
+.shop-item:active:not(:disabled),
+.camp-opt:active:not(:disabled) {
+  transform: none;
+  box-shadow: none;
+  background: rgba(32, 36, 42, 0.1);
+}
+.event-opt:not(.is-disabled) {
+  border-left: 3px solid var(--ink);
+}
+.camp-opt { border-radius: 12px; }
+.tower-item,
+.class-card,
+.home-tile,
+.comp-row,
+.deck-list .li,
+.settings-row {
+  box-shadow: none;
+}
+.class-card,
+.tower-item {
+  border: 1px solid rgba(32, 36, 42, 0.12);
+  background: rgba(32, 36, 42, 0.03);
+}
+.class-card:hover,
+.class-card:focus-visible,
+.tower-item:hover {
+  background: rgba(32, 36, 42, 0.065);
+  border-color: rgba(32, 36, 42, 0.28);
+}
+
+/* 暂停菜单：短内容收缩，动作列表分组但按钮保持可读 */
+.sheet-menu { width: min(380px, 100%); }
+.menu-actions { gap: 6px; }
+
+/* ---- 小组语义标题：入口/状态/按钮分离，状态用轻底色文字，不画成大按钮 ---- */
+.scene-tags .chip { font-size: 10px; }
+.status-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 11px; color: var(--ink-soft); }
+.status-strip b { color: var(--ink); }
+
+/* ---- 触控目标：可见层级保持主 40–44 / 辅 30–36 / 顶栏 28–32；
+   实际手机命中交给宿主 stage 缩放与真机复核（见 VERIFICATION 待真机项），
+   列表行/选项本体最小高度 44 设计px 以形成互不重叠的连续可点区域。 ---- */
+.event-opt,
+.shop-item,
+.camp-opt,
+.home-tile,
+.tower-buy,
+.tower-pill,
+.comp-btn,
+.deck-list .li-btn {
+  min-height: 44px;
+}
+
+/* ---- 12 锻造/选牌：先选中预览，再确认生效；取消不改牌 ---- */
+.class-card.selected {
+  border-color: var(--ink);
+  background: rgba(32, 36, 42, 0.075);
+  box-shadow: inset 3px 0 0 var(--ink);
+}
+.class-foot { gap: 8px; }
+.class-foot .fine { flex: 1 1 auto; min-width: 0; }
+.class-start { flex: none; }
+.pick-card.selected canvas {
+  outline: 2.5px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.pick-preview {
+  flex: none;
+  margin-top: 4px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: rgba(32, 36, 42, 0.035);
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+.pick-preview.ready {
+  background: rgba(47, 158, 91, 0.1);
+  color: #1f6f42;
+  font-weight: 700;
+}
+.pick-foot { flex-wrap: wrap; justify-content: space-between; }
+.pick-actions { display: flex; align-items: center; gap: 6px; }
+.pick-foot .pager { width: auto; flex: 1 1 auto; justify-content: flex-end; }
+
+/* ============================================================
+   2.2.0 用户反馈：商店/事件/奖励/选牌/牌组/营火等一律浮层弹窗，
+   不挤压底层 HUD/手牌/结束回合；打开/关闭不重排底层控件
+   ============================================================ */
+#event .sheet,
+#shop .sheet,
+#camp .sheet,
+#emberforge .sheet,
+#won .sheet,
+#over .sheet,
+#deck .sheet,
+#compendium .sheet,
+#help .sheet,
+#pick .sheet,
+#piles .sheet {
+  width: min(620px, 100%);
+  height: auto;
+  max-height: 100%;
+  border-radius: 18px;
+  box-shadow: 5px 5px 0 var(--ink);
+  padding: 12px 14px;
+}
+#shop .sheet { width: min(760px, 100%); }
+#deck .sheet, #compendium .sheet, #piles .sheet { width: min(820px, 100%); }
+#pick .sheet { width: min(620px, 100%); }
+#help .sheet { width: min(720px, 100%); }
+#won .sheet, #over .sheet { width: min(640px, 100%); }
+#event .sheet { width: min(620px, 100%); }
+#camp .sheet, #emberforge .sheet { width: min(620px, 100%); }
+#pick .pick-grid { justify-content: center; }
+.scene-aside { min-height: 190px; }
+.scene-page { min-height: 0; }
+.event-layout { grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.38fr); }
+.result-scene { min-height: 0; grid-template-columns: 190px minmax(0, 1fr); }
+.result-aside { min-height: 180px; }
+.shop-layout { gap: 12px; }
+
+/* ---- 无抖动交互：不改变布局的 hover / active 反馈（颜色 / 透明度 / 描边 / 轻底色） ---- */
+button.primary,
+button.ghost,
+.hud-chip,
+.potion,
+.hand-card,
+.end-turn,
+.class-card,
+.reward-card,
+.event-opt,
+.shop-card,
+.shop-item,
+.camp-opt,
+.pick-card,
+.mini-card,
+.blessing-card,
+.trial-card,
+.home-tile,
+.tower-buy,
+.tower-pill,
+.audio-step,
+.audio-toggle,
+.seg-btn,
+.save-btn,
+.tab-btn,
+.filter-btn,
+.pager-btn,
+.comp-btn,
+.deck-list .li-btn,
+.link-btn,
+.sound-chip,
+.asc-box .mini-btn,
+.dt-close,
+.story-skip,
+.guide-skip {
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease, opacity 0.12s ease, filter 0.12s ease !important;
+}
+button.primary:hover,
+button.ghost:hover,
+.hud-chip:hover,
+.potion:not(:disabled):hover,
+.hand-card:not(.disabled):hover,
+.end-turn:not(:disabled):hover,
+.class-card:hover,
+.reward-card:hover,
+.event-opt:hover:not(:disabled),
+.shop-card:hover:not(:disabled),
+.shop-item:hover:not(:disabled),
+.camp-opt:hover:not(:disabled),
+.pick-card:hover:not(:disabled),
+.mini-card:hover,
+.blessing-card:hover,
+.trial-card:hover,
+.home-tile:hover,
+.tower-buy:hover:not(:disabled),
+.tower-pill:hover,
+.audio-step:hover,
+.audio-toggle:hover,
+.seg-btn:hover,
+.save-btn:hover,
+.tab-btn:hover,
+.filter-btn:hover,
+.pager-btn:hover,
+.comp-btn:hover,
+.deck-list .li-btn:hover,
+.link-btn:hover {
+  transform: none !important;
+  translate: none !important;
+  scale: none !important;
+  filter: brightness(0.97);
+}
+.hand-card:not(.disabled):hover canvas,
+.reward-card:hover canvas,
+.pick-card:hover:not(:disabled) canvas,
+.blessing-card:hover canvas,
+.trial-card:hover canvas,
+.shop-card:hover:not(:disabled) canvas,
+.mini-card:hover canvas {
+  transform: none !important;
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+  border-radius: 9px;
+}
+.shop-card:hover:not(:disabled) .price-pill {
+  background: var(--gold);
+  color: var(--ink);
+  transform: none !important;
+}
+button.primary:active,
+button.ghost:active,
+.hud-chip:active,
+.potion:not(:disabled):active,
+.hand-card:not(.disabled):active,
+.end-turn:not(:disabled):active,
+.class-card:active,
+.reward-card:active,
+.event-opt:active:not(:disabled),
+.shop-card:active:not(:disabled),
+.shop-item:active:not(:disabled),
+.camp-opt:active:not(:disabled),
+.pick-card:active:not(:disabled),
+.mini-card:active,
+.blessing-card:active,
+.trial-card:active,
+.home-tile:active,
+.tower-buy:active:not(:disabled),
+.audio-step:active,
+.audio-toggle:active,
+.seg-btn:active,
+.save-btn:active {
+  transform: none !important;
+  translate: none !important;
+  scale: none !important;
+  opacity: 0.8;
+  filter: brightness(0.94);
+}
+button.primary:active,
+button.ghost:active,
+.hud-chip:active,
+.end-turn:not(:disabled):active,
+.home-tile:active {
+  box-shadow: none !important;
+}
+
+/* 打开/关闭/切页不做位移缩放动画，只淡入，避免玩家视角抖动 */
+.modal .sheet,
+.sheet {
+  animation: sheet-fade-in 0.18s ease-out !important;
+}
+.subpage,
+.home-page {
+  animation: sub-fade-in 0.18s ease-out !important;
+}
+@keyframes sheet-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes sub-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* 宽高不因 hover/焦点/按压跳变 */
+button,
+[role="button"],
+.hand-card,
+.reward-card,
+.pick-card,
+.class-card,
+.mini-card,
+.blessing-card,
+.trial-card {
+  min-width: 0;
+  transition-property: background-color, border-color, color, opacity, filter !important;
+}
+.hand-card:focus-visible,
+.reward-card:focus-visible,
+.pick-card:focus-visible,
+.class-card:focus-visible,
+.mini-card:focus-visible,
+.blessing-card:focus-visible,
+.trial-card:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  transform: none !important;
+}
+.pick-preview {
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+}
+.pick-card.selected canvas { transform: none !important; }
+
+/* ---- 选中/当前态轻微上浮（1–2px、150ms、不循环），仅表示当前选择，不触发 reflow ---- */
+.class-card.selected,
+.pick-card.selected {
+  transform: translateY(-2px);
+  transition: transform 160ms ease, background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease, opacity 0.12s ease !important;
+}
+.class-card.selected:hover,
+.class-card.selected:focus-visible,
+.pick-card.selected:hover,
+.pick-card.selected:focus-visible {
+  transform: translateY(-2px) !important;
+}
+.filter-btn.active,
+.tab-btn.active,
+.seg-btn.active {
+  transform: translateY(-1px);
+  transition: transform 150ms ease, background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease, opacity 0.12s ease !important;
+}
+.filter-btn.active:hover,
+.tab-btn.active:hover,
+.seg-btn.active:hover {
+  transform: translateY(-1px) !important;
+}
+/* 连续循环的提示脉冲关闭；引导只保留静态高亮 */
+.guide-spot { animation: none !important; }
+
+/* 阶段/文本变化不导致顶栏与结束回合按钮宽高跳动 */
+.end-turn { width: 112px; }
+button.tb-pile { width: 150px; justify-content: flex-start; overflow: hidden; text-overflow: ellipsis; }
+#btn-deck { min-width: 58px; }
+.pick-preview { height: 38px; min-height: 38px; overflow: hidden; line-height: 1.35; }
+.home-new { align-self: flex-start; }
 </style>
 </head>
 <body>
@@ -6026,8 +6489,8 @@ button.ghost,
 // 战斗：能量 3/回合、抽 5 张、手牌上限 8、弃牌堆洗回；格挡 / 力量 / 易伤 / 毒；敌人意图预告循环。
 // 所有随机性来自 g.rng（同种子可完全复现）；所有状态都是可 JSON 序列化的纯数据。
 
-const APP_VERSION = '2.1.0';
-const APP_VERSION_CODE = 13;
+const APP_VERSION = '2.2.0';
+const APP_VERSION_CODE = 14;
 
 // ---------- 1.4 UI 分页纯函数（无 DOM，可单测） ----------
 // 将列表按固定每页条数切页，返回规范化的页码、总页数与当前页切片范围。
@@ -13621,10 +14084,17 @@ function battleLayout(W, H, g) {
   const barY = top + ah * 0.56;
   const pSig = { x: sl + sideX, y: top + ah * 0.3, r: 31 };
   const eSig = { x: W - sr - sideX, y: top + ah * (boss ? 0.37 : 0.35), r: eR };
+  const minionList = g && g.battle && g.battle.enemy && Array.isArray(g.battle.enemy.minions) ? g.battle.enemy.minions.slice(0, 3) : [];
+  const mz = minionList.length === 1 ? [0] : minionList.length === 2 ? [-25, 25] : [-34, 0, 34];
+  const minionX = Math.min(W - sr - 24, eSig.x + eSig.r + 44);
+  const minions = minionList.map((m, i) => ({
+    x: minionX, y: eSig.y + mz[i], r: 13, atk: m.atk, ttl: m.ttl, maxTtl: m.maxTtl || 3, index: i,
+  }));
   return {
     top, handH, arenaBot, ah, W, H, safe: { ...safeInsets },
     player: pSig,
     enemy: eSig,
+    minions,
     pBar: { x: 16 + sl, y: barY, w: barW, h: 16 },
     eBar: { x: W - 16 - sr - barW, y: barY, w: barW, h: 16 },
     statusY: barY + 29,
@@ -14197,6 +14667,28 @@ function drawBattle(ctx, g, fx, W, H) {
     ctx.textBaseline = 'middle';
     ctx.fillText(txt, cx + tw / 2, cy + 10.5);
     ctx.restore();
+  }
+  // 多敌人阵型：援军以独立小单位排在敌方右侧，各自带攻击/剩余回合，和主敌人分列可读
+  if (L.minions && L.minions.length) {
+    for (const m of L.minions) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(251,250,245,0.96)';
+      ctx.fill();
+      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = e.color === '#20242a' ? PAL.ink : e.color;
+      ctx.stroke();
+      ctx.fillStyle = PAL.ink;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = `800 9px ${FONT}`;
+      ctx.fillText(String(m.atk), m.x, m.y - 1);
+      ctx.font = `700 6.5px ${FONT}`;
+      ctx.fillStyle = PAL.inkSoft;
+      ctx.fillText('攻', m.x, m.y + 7);
+      ctx.restore();
+    }
   }
   // 敌方召唤物（援军）与蓄力提示
   if ((e.minions && e.minions.length) || (e.chargeBonus || 0) > 0) {
@@ -16391,7 +16883,8 @@ function createLongPress(opts = {}) {
 
 // ---------- src/view.js ----------
 // 灰烬尖塔 · 视口 / 安全区纯函数（无 DOM，可被 Node 直接测试）
-// 背景与画布始终铺满 844×390 设计区；HUD 与正文避让 --safe-* 只发生在 opt-in 的明确层级。
+// 背景与画布始终铺满 844×390 设计区；HUD/弹窗/手牌单向消费 --safe-*。
+// 宿主声明 <meta name="moe-safe-area" content="content"> 后默认启用；?safearea=0 仅供验收关闭。
 const FRAME_W = 844;
 const FRAME_H = 390;
 const SAFE_INSET_KEYS = ['top', 'right', 'bottom', 'left'];
@@ -16406,8 +16899,12 @@ function normalizeSafeInsets(raw) {
   return out;
 }
 
-// ?safearea=1 / ?safe-area=1 / ?safe=1 开启安全区 opt-in；显式 0/false/off 关闭。
-function safeAreaOptIn(search) {
+function hasSafeAreaMeta(content) {
+  return String(content == null ? '' : content).trim().toLowerCase() === 'content';
+}
+
+// ?safearea / ?safe-area / ?safe 三态：true 强制开启，false 关闭，null 未指定。
+function safeAreaChoice(search) {
   let q = String(search == null ? '' : search);
   if (q.startsWith('?')) q = q.slice(1);
   const params = new URLSearchParams(q);
@@ -16418,7 +16915,19 @@ function safeAreaOptIn(search) {
     if (v === '' || v === '1' || v === 'true' || v === 'on' || v === 'yes') return true;
     if (v === '0' || v === 'false' || v === 'off' || v === 'no') return false;
   }
-  return false;
+  return null;
+}
+
+// 兼容旧调用：仅在显式开启时返回 true。
+function safeAreaOptIn(search) {
+  return safeAreaChoice(search) === true;
+}
+
+// 实际启用策略：查询参数显式指定时遵从；否则由 meta 声明 content 决定。
+function safeAreaEnabled(search, metaContent) {
+  const choice = safeAreaChoice(search);
+  if (choice !== null) return choice;
+  return hasSafeAreaMeta(metaContent);
 }
 
 // 把视口 CSS px 的 inset 折算为 844×390 设计坐标；上限 25% 防止异常值挤扁场景。
@@ -16514,6 +17023,7 @@ let meta = loadMeta();
 audio.setSettings(meta.settings);
 let dailyStore = loadDaily();
 let selectedAsc = 0;
+let selectedClass = 'sword';
 let bonusOn = false;
 let pendingDaily = null;
 let resumeGame = null;
@@ -16527,6 +17037,7 @@ let pileTab = 'draw';
 let pilePage = 1;
 let deckPage = 1;
 let pickPage = 1;
+let pickPending = null;
 let overlayBack = null;
 let overlayCardId = null;
 let overlayScroll = {};
@@ -16537,8 +17048,10 @@ let detailReturnFocus = null;
 let game = null;
 let fx = makeFx();
 let view = { W: FRAME_W, H: FRAME_H, dpr: 1, handH: 148, safe: { top: 0, right: 0, bottom: 0, left: 0 } };
-// 安全区 opt-in：默认只铺满背景，不消费系统 inset；?safearea=1 或宿主显式开启后 HUD/正文避让 --safe-*
-const safeState = { enabled: safeAreaOptIn(params.toString()), override: null };
+// 安全区：宿主 <meta name="moe-safe-area" content="content"> 声明后默认启用，读取根 --safe-* / env() 后折算到 844×390，写回 #app 单一消费层；
+// 背景与画布始终铺满；?safearea=0 或 window.__spire.setSafeArea(false) 仅供验收关闭/模拟。
+const safeMetaEl = typeof document !== 'undefined' ? document.querySelector('meta[name="moe-safe-area"]') : null;
+const safeState = { enabled: safeAreaEnabled(params.toString(), safeMetaEl ? safeMetaEl.getAttribute('content') : ''), override: null };
 let lastSafeKey = '';
 let recorded = false;
 let uiKey = '';
@@ -17199,6 +17712,16 @@ function apply(fn) {
 // ---------- 画布 ----------
 
 function measureSafeEnv() {
+  // 单一来源：宿主（GameActivity）或浏览器 env() 写入根 --safe-*；游戏只读根变量，不再额外叠加 padding。
+  const rootCs = getComputedStyle(document.documentElement);
+  const rootRaw = {};
+  let anyRoot = false;
+  for (const k of SAFE_INSET_KEYS) {
+    const v = parseFloat(rootCs.getPropertyValue(`--safe-${k}`));
+    if (Number.isFinite(v) && v > 0) anyRoot = true;
+    rootRaw[k] = Number.isFinite(v) && v > 0 ? v : 0;
+  }
+  if (anyRoot) return normalizeSafeInsets(rootRaw);
   let probe = document.getElementById('safe-probe');
   if (!probe) {
     probe = document.createElement('div');
@@ -17238,6 +17761,16 @@ function fitFrame() {
   app.style.setProperty('--ui-scale', String(safeScale));
   app.style.setProperty('--frame-w', `${FRAME_W}px`);
   app.style.setProperty('--frame-h', `${FRAME_H}px`);
+}
+
+// 宿主注入新的 --safe-*（横竖屏旋转 / 系统栏变化）时重新折算并重绘，不重复消费。
+if (typeof window !== 'undefined') {
+  window.addEventListener('moe-safe-area-change', () => {
+    lastSafeKey = '';
+    fitFrame();
+    syncUI(true);
+  });
+  window.addEventListener('resize', () => { lastSafeKey = ''; });
 }
 
 function render() {
@@ -17636,12 +18169,13 @@ function buildClassPage() {
     const bestA = meta.bestAsc[id] || 0;
     const relicText = c.relic ? `<span class="class-relic">起始遗物「${RELICS[c.relic].name}」</span>` : '';
     const record = wins || bestA ? `<span class="class-meta">通关 ${wins} 次${bestA ? ` · 最高飞升 A${bestA}` : ''}</span>` : '';
+    const active = selectedClass === id;
     return (
       `<div class="class-slot">` +
-      `<button class="class-card" type="button" data-act="class" data-cls="${id}" data-detail="class:${id}" data-longdetail="class:${id}" aria-label="选择${c.name}（点击开始，长按查看职业详情）">` +
+      `<button class="class-card${active ? ' selected' : ''}" type="button" data-act="class" data-cls="${id}" aria-pressed="${active ? 'true' : 'false'}" data-detail="class:${id}" data-longdetail="class:${id}" aria-label="选择${c.name}（点击选中，长按查看职业详情）">` +
       `<canvas data-sigil="${c.sigil}" data-color="${c.color}" data-size="36"></canvas>` +
       `<span class="class-body"><strong>${c.name} <small>${c.tag}</small></strong><p>${c.desc}</p><span class="class-deck">起始牌组：${deckText}</span>${relicText}${record}</span>` +
-      `<span class="class-go">开始 ${i + 1}</span></button>` +
+      `<span class="class-go">${active ? '已选' : `选择 ${i + 1}`}</span></button>` +
       `</div>`
     );
   }).join('');
@@ -17662,7 +18196,8 @@ function buildClassPage() {
       `</div>` +
       `<div class="class-options">${opts}</div>` +
     `</div>` +
-    `<div class="sheet-foot sub-foot"><span class="fine">点击职业立即开局 · 长按职业看牌组 / 起始遗物（焦点上按 I 或 ? 也可）· 键盘 1–4 快速选择</span>` +
+    `<div class="sheet-foot sub-foot class-foot"><span class="fine">点击职业选中 · 确认后开始 · 长按职业看牌组 / 起始遗物（焦点上按 I 或 ? 也可）</span>` +
+    `<button class="primary class-start" type="button" data-act="class-start">开始爬塔 · ${CLASSES[selectedClass] ? CLASSES[selectedClass].name : ''} · A${selectedAsc}</button>` +
     `<button class="ghost" type="button" data-act="select-page" data-page="help">玩法帮助</button></div>` +
     `</div>`
   );
@@ -17791,7 +18326,8 @@ function buildHomePage() {
   const npc = storyMenuLine((meta.runs || 0) + (best.wins || 0));
   const npcCh = storyCharacter(npc.who);
   const startBtn = canResume
-    ? `<button class="primary home-start" type="button" data-act="resume-run"><span>继续爬塔</span><small>回到上次进度 · 第 ${resumeGame.act || 1} 层 ${resumeGame.cls && CLASSES[resumeGame.cls] ? CLASSES[resumeGame.cls].name : ''}</small></button>`
+    ? `<button class="primary home-start" type="button" data-act="resume-run"><span>继续爬塔</span><small>回到上次进度 · 第 ${resumeGame.act || 1} 层 ${resumeGame.cls && CLASSES[resumeGame.cls] ? CLASSES[resumeGame.cls].name : ''}</small></button>` +
+      `<button class="ghost home-new" type="button" data-act="select-page" data-page="class">开始新一局（重新选职业）</button>`
     : `<button class="primary home-start" type="button" data-act="select-page" data-page="class"><span>开始爬塔</span><small>选择职业 · 飞升难度 · 立即开局</small></button>`;
   return (
     `<div class="subpage home-page" data-page="home" ${selectPage === 'home' ? '' : 'hidden'}>` +
@@ -18042,11 +18578,11 @@ function buildEvent() {
   const spLine = storyEventLine(ev.id);
   const spCh = storyCharacter(spLine.who);
   const speakerHtml = `<p class="event-speaker"><b>${spCh.role} · ${spCh.name}</b>「${spLine.line || spCh.quote}」</p>`;
-  let body;
+  let mainBody;
   let foot = '<span class="fine">长按选项查看完整说明 · 后果标签按当前生命 / 金币实时计算</span>';
   if (ev.resolved) {
     const res = ev.result || { lines: [] };
-    body =
+    mainBody =
       `<div class="event-result">${res.lines.map((l) => `<p>${l}</p>`).join('')}</div>`;
     foot = `<button class="primary" type="button" data-act="event-continue">继续前进 ↵</button>`;
   } else {
@@ -18068,18 +18604,27 @@ function buildEvent() {
         );
       })
       .join('');
-    body = speakerHtml + `<p class="event-text">${def.text}</p><div class="event-options">${opts}</div>`;
+    mainBody = `<p class="event-text">${def.text}</p><div class="event-options">${opts}</div>`;
   }
   const et = tierInfo(def.tier || 'white');
   return (
     `<div class="sheet-top row-head"><div class="head-left">${iconBadge(def.glyph, et.color || def.color, null, 22, `event:${ev.id}`)}` +
     `<div><p class="eyebrow">事件 · 第 ${g.act} 层 · ${et.label}</p><h2>${def.name} ${tierChip(et.id)}</h2></div></div>` +
     `<span class="chip gold">${g.player.gold} 金</span></div>` +
-    `<div class="sheet-scroll sheet-body">${ev.resolved ? speakerHtml + body : body}</div>` +
+    `<div class="sheet-scroll sheet-body">` +
+      `<div class="scene-page event-layout">` +
+        `<aside class="scene-aside event-aside">` +
+          `<span class="scene-art" style="border-color:${et.color || def.color || 'rgba(32,36,42,.14)'}"><canvas data-glyph="${def.glyph}" data-color="${et.color || def.color}" data-size="46"></canvas></span>` +
+          `<h3>${def.name}</h3>` +
+          `<div class="scene-tags">${tierChip(et.id)}<span class="chip">第 ${g.act} 层</span></div>` +
+          speakerHtml +
+        `</aside>` +
+        `<div class="scene-main event-main">${mainBody}</div>` +
+      `</div>` +
+    `</div>` +
     `<div class="sheet-foot event-foot">${foot}</div>`
   );
 }
-
 
 function buildShop() {
   const g = game;
@@ -18129,10 +18674,12 @@ function buildShop() {
   return (
     `<div class="sheet-top row-head"><div class="head-left">${iconBadge('coin', '#c78a10', '#fdf3d8', 22, 'node:shop')}` +
     `<div><p class="eyebrow">第 ${g.act} 层 · 流浪商店</p><h2>商店</h2></div></div>` +
-    `<div class="head-actions"><span class="chip gold">${gold} 金</span>` +
-    `<button class="ghost" type="button" data-act="shop-leave">离开商店</button></div></div>` +
-    `<div class="sheet-scroll sheet-body"><div class="shop-body"><div class="shop-cards">${cards}</div>` +
-    `<div class="shop-side"><h3>卡牌 · 三选一购买</h3><div class="shop-side-relics">${relics}</div>${removeBtn}</div></div></div>`
+    `<div class="head-actions"><span class="chip gold">${gold} 金</span></div></div>` +
+    `<div class="sheet-scroll sheet-body"><div class="shop-body shop-layout">` +
+    `<div class="shop-cards-col"><h3 class="shop-col-title">卡牌 · 三选一购买</h3><div class="shop-cards">${cards}</div></div>` +
+    `<div class="shop-side"><h3 class="shop-col-title">遗物与服务</h3><p class="shop-note">点商品购买，长按查看完整效果；购买后留在本页可连续选购，金币不足时点按查看说明。</p><div class="shop-side-relics">${relics}</div>${removeBtn}</div>` +
+    `</div></div>` +
+    `<div class="sheet-foot shop-foot"><span class="fine">购买后不关页 · 长按商品看完整效果</span><button class="ghost" type="button" data-act="shop-leave">离开商店</button></div>`
   );
 }
 
@@ -18146,13 +18693,20 @@ function buildCamp() {
     `<div><p class="eyebrow">营地 · 第 ${g.act} 层</p><h2>篝火旁休整</h2></div></div>` +
     `<span class="chip red">生命 ${g.player.hp}/${g.player.maxHp}</span></div>` +
     `<div class="sheet-scroll sheet-body">` +
-    `<p class="sub">在篝火旁做一件事：好好睡一觉，或把一张牌锻造得更强。</p>` +
-    `<div class="camp-options">` +
-    `<button class="camp-opt" type="button" data-act="camp-rest" data-detail="node:camp" data-longdetail="node:camp"><canvas data-glyph="heart" data-color="#2f9e5b" data-size="24"></canvas>` +
-    `<strong>休息</strong><small>回复 ${heal} 点生命${campNote}</small><i class="kbd">1</i></button>` +
-    `<button class="camp-opt${canUp ? '' : ' is-disabled'}" type="button" data-act="camp-upgrade" data-detail="node:camp" data-longdetail="node:camp" ${canUp ? '' : 'aria-disabled="true"'}><canvas data-glyph="fist" data-color="#ee7d1f" data-size="24"></canvas>` +
-    `<strong>锻造</strong><small>升级 1 张牌：数值 +30%，2 费牌费用 -1</small><i class="kbd">2</i></button>` +
+    `<div class="scene-page">` +
+      `<aside class="scene-aside"><span class="scene-art" style="border-color:rgba(238,125,31,.35)"><canvas data-glyph="flame" data-color="#ee7d1f" data-size="50"></canvas></span>` +
+      `<h3>篝火旁</h3><small>好好睡一觉，或把一张牌锻造得更强。只选一项，选定后继续前进。</small>` +
+      `<div class="scene-tags"><span class="chip">生命 ${g.player.hp}/${g.player.maxHp}</span><span class="chip">牌组 ${g.player.deck.length} 张</span></div></aside>` +
+      `<div class="scene-main">` +
+      `<p class="sub">在篝火旁做一件事：好好睡一觉，或把一张牌锻造得更强。</p>` +
+      `<div class="camp-options">` +
+      `<button class="camp-opt" type="button" data-act="camp-rest" data-detail="node:camp" data-longdetail="node:camp"><canvas data-glyph="heart" data-color="#2f9e5b" data-size="24"></canvas>` +
+      `<strong>休息</strong><small>回复 ${heal} 点生命${campNote}</small><i class="kbd">1</i></button>` +
+      `<button class="camp-opt${canUp ? '' : ' is-disabled'}" type="button" data-act="camp-upgrade" data-detail="node:camp" data-longdetail="node:camp" ${canUp ? '' : 'aria-disabled="true"'}><canvas data-glyph="fist" data-color="#ee7d1f" data-size="24"></canvas>` +
+      `<strong>锻造</strong><small>升级 1 张牌：数值 +30%，2 费牌费用 -1</small><i class="kbd">2</i></button>` +
+      `</div></div>` +
     `</div>` +
+    `<div class="sheet-foot camp-foot"><span class="fine">只选一项服务 · 选定后继续前进</span></div>` +
     `</div>`
   );
 }
@@ -18196,30 +18750,44 @@ function buildPick() {
   if (!pk) return '';
   const info = paginate(g.player.deck.length, pickPage, PICK_PAGE_SIZE);
   pickPage = info.page;
+  if (pickPending != null && !g.player.deck[pickPending]) pickPending = null;
   const cards = g.player.deck
     .slice(info.start, info.end)
     .map((id, j) => {
       const i = info.start + j;
       const dis = pk.mode === 'upgrade' && !canUpgradeCard(id);
       const diff = pk.mode === 'upgrade' && !dis ? upgradeDiff(id) : '';
+      const sel = pickPending === i;
       return (
-        `<button class="pick-card${dis ? ' is-disabled' : ''}" type="button" data-act="pick" data-index="${i}" data-detail="card:${id}" data-longdetail="card:${id}" ${dis ? 'aria-disabled="true"' : ''} aria-label="${cardDef(id).name}（${dis ? '当前不可升级，点击查看说明；' : ''}长按查看详情）">` +
+        `<button class="pick-card${dis ? ' is-disabled' : ''}${sel ? ' selected' : ''}" type="button" data-act="pick" data-index="${i}" aria-pressed="${sel ? 'true' : 'false'}" data-detail="card:${id}" data-longdetail="card:${id}" ${dis ? 'aria-disabled="true"' : ''} aria-label="${cardDef(id).name}（${dis ? '当前不可升级，点击查看说明；' : ''}长按查看详情）">` +
         `<canvas data-card="${id}" data-w="98" data-h="136" data-flat="1"></canvas>` +
         `${id.endsWith('+') ? '<span class="tag">已升级</span>' : diff ? `<span class="tag up-diff" title="升级差异">↑ ${diff}</span>` : ''}</button>`
       );
     })
     .join('');
-  const eyebrow = pk.source === 'camp' ? '营地' : pk.source === 'shop' ? '商店' : '事件';
-  const cancel =
-    pk.source === 'camp' ? '<button class="ghost" type="button" data-act="pick-cancel">返回营地</button>' : '';
+  const eyebrow = pk.source === 'camp' ? '营地' : pk.source === 'emberforge' ? '熔炉' : pk.source === 'shop' ? '商店' : '事件';
+  const canCancel = pk.source === 'camp' || pk.source === 'emberforge';
+  const cancel = canCancel
+    ? `<button class="ghost" type="button" data-act="pick-cancel">${pk.source === 'camp' ? '返回营地' : '返回熔炉'}</button>`
+    : '';
+  const pendingId = pickPending != null ? g.player.deck[pickPending] : null;
+  let preview = '点一张牌选中，确认后才会生效；长按查看完整说明与前后差异。';
+  if (pendingId) {
+    const pd = cardDef(pendingId);
+    if (pk.mode === 'upgrade') preview = `已选「${pd.name}」→ 「${pd.name}+」：${upgradeDiff(pendingId) || '费用 -1'}（确认后生效）`;
+    else if (pk.mode === 'remove') preview = `将从牌组移除「${pd.name}」（确认后生效）`;
+    else preview = `将复制「${pd.name}」（确认后生效）`;
+  }
+  const confirmLabel = pk.mode === 'upgrade' ? '确认升级' : pk.mode === 'remove' ? '确认移除' : '确认复制';
   const pager = info.pages > 1
     ? `<div class="pager"><button class="ghost pager-btn" type="button" data-act="pick-page" data-page="${info.page - 1}" ${info.hasPrev ? '' : 'disabled'}>‹ 上一页</button><span class="pager-info">${info.page} / ${info.pages} · 共 ${info.total} 张</span><button class="ghost pager-btn" type="button" data-act="pick-page" data-page="${info.page + 1}" ${info.hasNext ? '' : 'disabled'}>下一页 ›</button></div>`
     : `<span class="pager-info">共 ${info.total} 张</span>`;
   return (
     `<div class="sheet-top row-head"><div class="head-left"><div><p class="eyebrow">${eyebrow} · 选择一张牌</p><h2>${pk.title}</h2></div></div>` +
-    `<div class="head-actions"><span class="chip">${pk.hint}</span>${cancel}</div></div>` +
+    `<div class="head-actions"><span class="chip">${pk.hint}</span></div></div>` +
     `<div class="sheet-scroll sheet-body"><div class="pick-grid">${cards}</div></div>` +
-    `<div class="sheet-foot">${pager}</div>`
+    `<div class="pick-preview${pendingId ? ' ready' : ''}" role="status">${preview}</div>` +
+    `<div class="sheet-foot pick-foot"><div class="pick-actions">${cancel ? '' : ''}<button class="primary" type="button" data-act="pick-confirm" ${pendingId ? '' : 'disabled'}>${confirmLabel}</button>${cancel}</div>${pager}</div>`
   );
 }
 
@@ -18235,15 +18803,22 @@ function buildForge() {
     `<div><p class="eyebrow">第四幕 · 灰烬之心 · 熔炉</p><h2>余烬熔炉</h2></div></div>` +
     `<span class="chip red">生命 ${g.player.hp}/${g.player.maxHp}</span></div>` +
     `<div class="sheet-scroll sheet-body">` +
-    `<p class="sub">第四幕独有的节奏节点：在熔炉前只选一项——淬炼牌张、休整回复，或熔毁一张牌。</p>` +
-    `<div class="camp-options forge-options">` +
-    `<button class="camp-opt${canUp ? '' : ' is-disabled'}" type="button" data-act="forge-upgrade" data-detail="node:emberforge" data-longdetail="node:emberforge" ${canUp ? '' : 'aria-disabled="true"'}><canvas data-glyph="fist" data-color="#ee7d1f" data-size="24"></canvas>` +
-    `<strong>淬炼</strong><small>升级 1 张牌（数值 +30% / 2 费 -1）</small><i class="kbd">1</i></button>` +
-    `<button class="camp-opt" type="button" data-act="forge-rest" data-detail="node:emberforge" data-longdetail="node:emberforge"><canvas data-glyph="heart" data-color="#2f9e5b" data-size="24"></canvas>` +
-    `<strong>休整</strong><small>回复 ${heal} 点生命（25% 最大生命）</small><i class="kbd">2</i></button>` +
-    `<button class="camp-opt${canRem ? '' : ' is-disabled'}" type="button" data-act="forge-remove" data-detail="node:emberforge" data-longdetail="node:emberforge" ${canRem ? '' : 'aria-disabled="true"'}><canvas data-glyph="flame" data-color="#e2402f" data-size="24"></canvas>` +
-    `<strong>熔毁</strong><small>移除牌组中的 1 张牌</small><i class="kbd">3</i></button>` +
+    `<div class="scene-page">` +
+      `<aside class="scene-aside"><span class="scene-art" style="border-color:rgba(183,121,31,.4)"><canvas data-glyph="boiler" data-color="#b7791f" data-size="48"></canvas></span>` +
+      `<h3>余烬熔炉</h3><small>第四幕独有的节奏节点：只选一项——淬炼牌张、休整回复，或熔毁一张牌。</small>` +
+      `<div class="scene-tags"><span class="chip">生命 ${g.player.hp}/${g.player.maxHp}</span><span class="chip">牌组 ${g.player.deck.length} 张</span></div></aside>` +
+      `<div class="scene-main">` +
+      `<p class="sub">在熔炉前只选一项——淬炼牌张、休整回复，或熔毁一张牌。</p>` +
+      `<div class="camp-options forge-options">` +
+      `<button class="camp-opt${canUp ? '' : ' is-disabled'}" type="button" data-act="forge-upgrade" data-detail="node:emberforge" data-longdetail="node:emberforge" ${canUp ? '' : 'aria-disabled="true"'}><canvas data-glyph="fist" data-color="#ee7d1f" data-size="24"></canvas>` +
+      `<strong>淬炼</strong><small>升级 1 张牌（数值 +30% / 2 费 -1）</small><i class="kbd">1</i></button>` +
+      `<button class="camp-opt" type="button" data-act="forge-rest" data-detail="node:emberforge" data-longdetail="node:emberforge"><canvas data-glyph="heart" data-color="#2f9e5b" data-size="24"></canvas>` +
+      `<strong>休整</strong><small>回复 ${heal} 点生命（25% 最大生命）</small><i class="kbd">2</i></button>` +
+      `<button class="camp-opt${canRem ? '' : ' is-disabled'}" type="button" data-act="forge-remove" data-detail="node:emberforge" data-longdetail="node:emberforge" ${canRem ? '' : 'aria-disabled="true"'}><canvas data-glyph="flame" data-color="#e2402f" data-size="24"></canvas>` +
+      `<strong>熔毁</strong><small>移除牌组中的 1 张牌</small><i class="kbd">3</i></button>` +
+      `</div></div>` +
     `</div>` +
+    `<div class="sheet-foot camp-foot"><span class="fine">熔炉只选一项 · 选定后继续前进</span></div>` +
     `</div>`
   );
 }
@@ -18303,21 +18878,34 @@ function buildResult(won) {
       ` · 现有 ${meta.stardust} 星尘</small></div>`
     : '';
   const achDustMap = new Map(((dust && dust.achList) || []).map((x) => [x.id, x.dust]));
+  const rc = CLASSES[g.cls];
+  const keyBuild = (g.player.deck || []).slice(0, 6).map((id) => (cardDef(id) ? cardDef(id).name : '')).filter(Boolean).join(' · ');
   return (
     `<div class="sheet-top result-head"><p class="eyebrow">${eyebrow}</p><h2>${title}</h2>` +
     `<div class="result-score"><span>得分</span><strong id="${won ? 'won' : 'over'}-score">${g.score}</strong>${g.newBest ? '<em>新纪录</em>' : ''}</div></div>` +
     `<div class="sheet-scroll sheet-body">` +
-    `<p class="sub">${sub}</p>` +
-    `<p class="result-quote">「${rl.line}」<small>—— ${rlCh.role} · ${rlCh.name}</small></p>` +
-    `<div class="result-stats">` +
-    `<div><b>${won ? (heartClear ? 4 : 3) : Math.max(0, g.act - 1)}</b><span>击败层数</span></div>` +
-    `<div><b>${g.stats.battlesWon}</b><span>战斗胜利</span></div>` +
-    `<div><b>${g.player.deck.length}</b><span>牌组张数</span></div>` +
-    `<div><b>${g.relics.length}</b><span>遗物</span></div>` +
+    `<div class="result-scene">` +
+      `<aside class="result-aside">` +
+        `<canvas data-sigil="${rc ? rc.sigil : 'flame'}" data-color="${rc ? rc.color : '#e2402f'}" data-size="56"></canvas>` +
+        `<b>${rc ? rc.name : ''}</b>` +
+        `<small>${rc ? rc.tag : ''}</small>` +
+        `<div class="scene-tags">${modeTag ? `<span class="chip">${modeTag}</span>` : ''}<span class="chip">${g.relics.length} 遗物</span><span class="chip">${g.player.deck.length} 张牌</span></div>` +
+        (keyBuild ? `<small>${keyBuild}</small>` : '') +
+      `</aside>` +
+      `<div class="result-main">` +
+      `<p class="sub">${sub}</p>` +
+      `<p class="result-quote">「${rl.line}」<small>—— ${rlCh.role} · ${rlCh.name}</small></p>` +
+      `<div class="result-stats">` +
+      `<div><b>${won ? (heartClear ? 4 : 3) : Math.max(0, g.act - 1)}</b><span>击败层数</span></div>` +
+      `<div><b>${g.stats.battlesWon}</b><span>战斗胜利</span></div>` +
+      `<div><b>${g.player.deck.length}</b><span>牌组张数</span></div>` +
+      `<div><b>${g.relics.length}</b><span>遗物</span></div>` +
+      `</div>` +
+      dustLine +
+      (ach.length ? `<p class="new-ach">解锁成就：${(g.newAch || []).map((id) => { const a = ACHIEVEMENTS.find((x) => x.id === id); return `<b>${a ? a.name : id}${achDustMap.get(id) ? `（+${achDustMap.get(id)}✦）` : ''}</b>`; }).join('、')}</p>` : '') +
+      `<p class="fine">${foot}</p>` +
+      `</div>` +
     `</div>` +
-    dustLine +
-    (ach.length ? `<p class="new-ach">解锁成就：${(g.newAch || []).map((id) => { const a = ACHIEVEMENTS.find((x) => x.id === id); return `<b>${a ? a.name : id}${achDustMap.get(id) ? `（+${achDustMap.get(id)}✦）` : ''}</b>`; }).join('、')}</p>` : '') +
-    `<p class="fine">${foot}</p>` +
     `</div>` +
     `<div class="sheet-foot result-foot actions"><button class="primary" type="button" data-act="again">${g.daily ? `再战今日挑战 · ${CLASSES[g.cls].name}` : `再来一局 · ${CLASSES[g.cls].name}`}</button>` +
     `<button class="ghost" type="button" data-act="change-class">更换职业</button></div>`
@@ -18331,7 +18919,7 @@ function modalKey() {
   const st = currentSettings();
   switch (g.screen) {
     case 'select':
-      return `select|${selectPage}|${resumeGame ? (resumeGame.act || 1) + ':' + (resumeGame.cls || '') : '-'}|${selectedAsc}|${bonusOn ? 1 : 0}|${meta.ascUnlocked ? 1 : 0}|${Object.keys(meta.ach || {}).length}|${meta.runs}|${dailyStore.streak}|${day ? day.bestScore + ':' + day.attempts : '0'}|${countSeen().got}|${audio.muted ? 1 : 0}|au${st.musicOn ? 1 : 0}${st.sfxOn ? 1 : 0}:${st.musicVol}:${st.sfxVol}|s${meta.stardust}|u${meta.unlockedRelics.join(',')}/${meta.unlockedEvents.join(',')}/${meta.unlockedBosses.join(',')}/${meta.initialSlot ? 1 : 0}/${meta.unlockedInitials.join(',')}/${meta.initialRelic}|k${meta.unlockedSkins.join(',')}/${meta.skin}|${(meta.milestones || []).length}|${towerNotice}`;
+      return `select|${selectPage}|${selectedClass}|${resumeGame ? (resumeGame.act || 1) + ':' + (resumeGame.cls || '') : '-'}|${selectedAsc}|${bonusOn ? 1 : 0}|${meta.ascUnlocked ? 1 : 0}|${Object.keys(meta.ach || {}).length}|${meta.runs}|${dailyStore.streak}|${day ? day.bestScore + ':' + day.attempts : '0'}|${countSeen().got}|${audio.muted ? 1 : 0}|au${st.musicOn ? 1 : 0}${st.sfxOn ? 1 : 0}:${st.musicVol}:${st.sfxVol}|s${meta.stardust}|u${meta.unlockedRelics.join(',')}/${meta.unlockedEvents.join(',')}/${meta.unlockedBosses.join(',')}/${meta.initialSlot ? 1 : 0}/${meta.unlockedInitials.join(',')}/${meta.initialRelic}|k${meta.unlockedSkins.join(',')}/${meta.skin}|${(meta.milestones || []).length}|${towerNotice}`;
     case 'blessing':
       return g.blessing ? `blessing|${g.cls}|${g.blessing.options.join(',')}|${g.blessing.chosen || ''}` : 'blessing|none';
     case 'trial':
@@ -18351,7 +18939,7 @@ function modalKey() {
     case 'treasure':
       return g.treasure ? `treasure|${g.treasure.opened ? 1 : 0}|${g.treasure.kind || ''}|${g.treasure.id || ''}|${g.treasure.amount || 0}|${g.player.gold}` : 'treasure|none';
     case 'pick':
-      return g.pick ? `pick|${pickPage}|${g.pick.mode}|${g.pick.source}|${g.pick.title}|${g.player.deck.join(',')}` : 'pick|none';
+      return g.pick ? `pick|${pickPage}|${pickPending == null ? -1 : pickPending}|${g.pick.mode}|${g.pick.source}|${g.pick.title}|${g.player.deck.join(',')}` : 'pick|none';
     case 'won':
       return `won|${g.score}|${g.newBest ? 1 : 0}|${g.cls}|${g.won}|${g.clearedAct || 0}|${g.stats.battlesWon}|${g.player.deck.length}|${g.relics.length}|${g.ascension}|${g.daily ? g.daily.rule : ''}|${(g.newAch || []).join(',')}|d${g.stardust ? g.stardust.total + ':' + g.stardust.ach + ':' + g.stardust.milestoneDust : ''}|e${(g.newEndings || []).join(',')}`;
     case 'over':
@@ -18459,8 +19047,8 @@ function buildDeckOverlay() {
     ? `<div class="pager"><button class="ghost pager-btn" type="button" data-act="deck-page" data-page="${info.page - 1}" ${info.hasPrev ? '' : 'disabled'}>‹ 上一页</button><span class="pager-info">第 ${info.page} / ${info.pages} 页 · 当前 ${info.total} 张 · 牌组 ${g.player.deck.length} 张</span><button class="ghost pager-btn" type="button" data-act="deck-page" data-page="${info.page + 1}" ${info.hasNext ? '' : 'disabled'}>下一页 ›</button></div>`
     : `<span class="pager-info">当前 ${info.total} 张 · 牌组共 ${g.player.deck.length} 张 · 筛选保留至关闭</span>`;
   return (
-    `<div class="sheet-top row-head"><div class="head-left"><div><p class="eyebrow">牌组预览 · 点击或长按卡牌看详情与升级差异</p><h2>牌组 ${g.player.deck.length} 张 · 遗物 ${g.relics.length}</h2></div></div>` +
-    `<button class="ghost" type="button" data-act="close-overlay">关闭</button></div>` +
+    `<div class="sheet-top row-head"><div class="head-left"><div><p class="eyebrow">独立页面 · 返回原场景</p><h2>牌组 ${g.player.deck.length} 张 · 遗物 ${g.relics.length}</h2></div></div>` +
+    `<button class="ghost" type="button" data-act="close-overlay">返回</button></div>` +
     `<div class="sheet-scroll sheet-body">` +
     bless +
     filterHtml +
@@ -18617,8 +19205,8 @@ function buildCompendium() {
     pager = `<span class="pager-info">成就 ${achCount}/${ACHIEVEMENTS.length} · 里程碑 ${milestoneProgress(meta).filter((x) => x.claimed).length}/${COMP_MILESTONES.length} · 内容区可上下滑动</span>`;
   }
   return (
-    `<div class="sheet-top row-head"><div class="head-left"><div><p class="eyebrow">长线收集 · 图鉴与成就（本地存档，不清零）</p><h2>图鉴 / 成就</h2></div></div>` +
-    `<button class="ghost" type="button" data-act="close-overlay">关闭</button></div>` +
+    `<div class="sheet-top row-head"><div class="head-left"><div><p class="eyebrow">独立页面 · 分类 / 搜索 / 返回</p><h2>图鉴 / 成就</h2></div></div>` +
+    `<button class="ghost" type="button" data-act="close-overlay">返回</button></div>` +
     `<div class="sheet-tabs"><div class="tab-bar">${tabs}</div></div>` +
     `<div class="sheet-scroll sheet-body">${body}</div>` +
     `<div class="sheet-foot">${pager}</div>`
@@ -19182,6 +19770,7 @@ function syncUI(force) {
   applyMotionPreference();
   syncCardSkin(false);
   const screen = g.screen;
+  if (screen !== 'pick') pickPending = null;
   app.dataset.screen = screen;
   checkTierReveal(g);
   syncRevealDom();
@@ -19235,6 +19824,7 @@ function startClass(cls) {
   if (game.screen !== 'select' || !CLASSES[cls]) return false;
   const daily = pendingDaily;
   pendingDaily = null;
+  resumeGame = null;
   const asc = meta.ascUnlocked ? selectedAsc : 0;
   const opts = daily
     ? { ascension: 0, daily, bonus: false }
@@ -19314,12 +19904,15 @@ function chooseEventAt(i) {
 
 function pickAt(i) {
   if (game.screen !== 'pick') return false;
-  return apply(() => choosePick(game, i));
+  const ok = apply(() => choosePick(game, i));
+  if (ok) pickPending = null;
+  return ok;
 }
 
 function cancelPickAt() {
   if (game.screen !== 'pick') return false;
   const ok = apply(() => cancelPick(game));
+  if (ok) pickPending = null;
   return ok;
 }
 
@@ -19429,7 +20022,17 @@ app.addEventListener('click', (e) => {
     case 'detail': openDetail(t.dataset.detail); break;
     case 'close-detail': closeDetail(); break;
     case 'hand-card': onHandClick(Number(t.dataset.index)); break;
-    case 'class': startClass(t.dataset.cls); break;
+    case 'class':
+      if (CLASSES[t.dataset.cls]) {
+        selectedClass = t.dataset.cls;
+        audio.sfx('select');
+        syncUI(true);
+      }
+      break;
+    case 'class-start':
+      audio.sfx('select');
+      startClass(selectedClass);
+      break;
     case 'blessing':
       audio.sfx('select');
       apply(() => chooseBlessing(game, Number(t.dataset.index)));
@@ -19481,7 +20084,14 @@ app.addEventListener('click', (e) => {
       break;
     case 'treasure-open': apply(() => openTreasure(game)); break;
     case 'treasure-leave': apply(() => leaveTreasure(game)); break;
-    case 'pick': pickAt(Number(t.dataset.index)); break;
+    case 'pick':
+      pickPending = Number(t.dataset.index);
+      audio.sfx('ui');
+      syncUI(true);
+      break;
+    case 'pick-confirm':
+      if (pickPending != null) pickAt(pickPending);
+      break;
     case 'pick-cancel': cancelPickAt(); break;
     case 'again': quickRestart(game.cls); break;
     case 'change-class': goSelect(); break;
@@ -19676,6 +20286,7 @@ app.addEventListener('click', (e) => {
       break;
     case 'pick-page':
       pickPage = Number(t.dataset.page) || 1;
+      pickPending = null;
       audio.sfx('ui');
       syncUI(true);
       break;
@@ -19938,6 +20549,11 @@ function canvasHitAt(x, y) {
   }
   const cr = chargeChipRect(cctx, g, view.W, view.H);
   if (inRect(x, y, cr, 5)) return { type: 'status', key: 'charge', value: p.charge || 0, who: '玩家' };
+  if (L.minions && L.minions.length) {
+    for (const m of L.minions) {
+      if (dist2(x, y, m.x, m.y) <= m.r + 8) return { type: 'minion', index: m.index, atk: m.atk, ttl: m.ttl };
+    }
+  }
   if (dist2(x, y, L.enemy.x, L.enemy.y) <= L.enemy.r + 10) return { type: 'enemy' };
   if (dist2(x, y, L.player.x, L.player.y) <= L.player.r + 10) return { type: 'player' };
   return null;
@@ -19976,7 +20592,11 @@ function canvasHitHint(hit) {
   if (hit.type === 'minion') {
     const e = g.battle && g.battle.enemy;
     const n = e && e.minions ? e.minions.length : 0;
-    return { title: `援军 ×${n}`, sub: '敌方召唤物 · 每回合攻击一次，持续 3 回合 · 点击 / 长按看说明' };
+    const one = hit.index != null && e && e.minions ? e.minions[hit.index] : null;
+    return {
+      title: `敌方援军${one ? ` #${hit.index + 1}` : ` ×${n}`}`,
+      sub: one ? `每回合 ${one.atk} 攻 · 剩余 ${one.ttl} 回合 · 点击 / 长按看说明` : '敌方召唤物 · 每回合攻击一次，持续 3 回合 · 点击 / 长按看说明',
+    };
   }
   if (hit.type === 'energy') {
     const p = g.player;
@@ -20282,7 +20902,13 @@ window.addEventListener('keydown', (e) => {
     }
     const n = Number(e.key);
     if (selectPage === 'class' && n >= 1 && n <= CLASS_IDS.length) {
-      startClass(CLASS_IDS[n - 1]);
+      selectedClass = CLASS_IDS[n - 1];
+      audio.sfx('select');
+      syncUI(true);
+      e.preventDefault();
+    } else if (selectPage === 'class' && (e.code === 'Enter' || e.code === 'Space')) {
+      audio.sfx('select');
+      startClass(selectedClass);
       e.preventDefault();
     }
     return;
@@ -20451,6 +21077,7 @@ window.__spire = {
   openDetail: (spec, ctx) => openDetail(spec, ctx),
   closeDetail: () => closeDetail(),
   start: (cls) => startClass(cls),
+  selectClass: (cls) => { if (CLASSES[cls]) { selectedClass = cls; syncUI(true); } return selectedClass; },
   newRun: (cls, seed, opts) => {
     freshGame(seed);
     const o = Object.assign({}, opts || {});

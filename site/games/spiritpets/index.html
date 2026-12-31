@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
   <meta name="theme-color" content="#f2efe6">
   <meta name="moe-safe-area" content="content">
-  <title>灵宠师 3.1.0 · 1025 宝可梦图鉴</title>
+  <title>灵宠师 3.2.0 · 1025 宝可梦图鉴</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f2efe6'/%3E%3Cpath d='M32 12 50 24 46 46 32 54 18 46 14 24Z' fill='%23e2402f' stroke='%2320242a' stroke-width='4' stroke-linejoin='round'/%3E%3Ccircle cx='24' cy='30' r='5' fill='%23fbfaf5' stroke='%2320242a' stroke-width='2.5'/%3E%3Ccircle cx='40' cy='30' r='5' fill='%23fbfaf5' stroke='%2320242a' stroke-width='2.5'/%3E%3Cpath d='M24 42l8 6 8-6' fill='none' stroke='%2320242a' stroke-width='3.5' stroke-linejoin='round'/%3E%3C/svg%3E">
   <style>
 :root {
@@ -7264,6 +7264,464 @@ body {
 
 /* 关卡卡内小徽记不抢本体的长按：点按选关、长按看关卡规则 */
 .stage-card .emblem-canvas, .stage-card .trainer-badge { pointer-events: none; }
+
+/* ============================================================
+   3.2.0 hierarchy-v2：P0 对比/触控、06 召唤结果弹窗、11 商店列表、
+   17 暂停/战报拆分；单层安全区消费沿用 --safe-* 变量。
+   ============================================================ */
+
+/* 顶栏主按钮：前景/背景成对，杜绝 paper-on-paper */
+.tab-head .th-btn.primary {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+.tab-head .th-btn.primary:disabled {
+  background: #ece8db;
+  color: #555c64;
+  border-color: rgba(32, 36, 42, 0.16);
+}
+
+/* ---------- 06 召唤：成本/不足原因可读，主操作 44 触控，结果独立弹窗 ---------- */
+.tab-panel[data-panel="summon"] { position: relative; }
+#tab-summon .pull-btn {
+  min-height: 44px;
+  height: 44px;
+  justify-content: center;
+  padding: 3px 6px !important;
+  border: 1px solid rgba(32, 36, 42, 0.28);
+  border-radius: 9px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: none;
+}
+#tab-summon .pull-btn b { color: inherit; font-size: 10px !important; font-weight: 800; }
+#tab-summon .pull-btn i { color: #4f5860; font-size: 8.4px !important; font-weight: 650; }
+#tab-summon .pull-btn.primary {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+#tab-summon .pull-btn.primary i { color: #ddd9cc; }
+#tab-summon .pull-btn:disabled {
+  opacity: 1;
+  background: #ece8db;
+  color: #555c64;
+  border-color: rgba(32, 36, 42, 0.14);
+}
+#tab-summon .pull-btn:disabled i { color: #555c64; }
+#tab-summon .summon-right {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: 4px;
+  overflow: hidden;
+}
+.summon-summary-card {
+  max-width: 320px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(251, 250, 245, 0.72);
+  border: 1px solid rgba(32, 36, 42, 0.1);
+}
+.summon-summary-card .ss-mark { font-size: 18px; color: var(--gold); line-height: 1; }
+.summon-summary-card > b { font-size: 13px; }
+.summon-summary-card .fine { margin: 0; font-size: 10px; line-height: 1.4; color: var(--soft); }
+.summon-summary-card .ghost { min-height: 34px; padding: 0 12px; font-size: 10.5px; }
+
+.summon-result-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 38px 4px 2px;
+  background: rgba(27, 49, 40, 0.34);
+}
+.summon-result-card {
+  width: min(760px, 100%);
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 10px 7px;
+  border-radius: 14px;
+  background: #fffef8;
+  border: 1px solid rgba(32, 36, 42, 0.16);
+  box-shadow: 0 14px 40px rgba(27, 49, 40, 0.3);
+}
+.sr-head { flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.sr-title h2 { margin: 0; font-size: 15px; font-weight: 900; line-height: 1.2; }
+.sr-title span { display: block; font-size: 9.5px; font-weight: 600; color: #5c6570; }
+.sr-close {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  padding: 0;
+  border: 1px solid rgba(32, 36, 42, 0.2);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 18px;
+  line-height: 1;
+}
+.sr-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; padding: 1px 0; }
+.sr-body::-webkit-scrollbar { width: 0; height: 0; }
+.sr-body #summon-results {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  grid-template-rows: none !important;
+  grid-auto-rows: auto;
+  align-content: start;
+  gap: 5px !important;
+  height: auto !important;
+  min-height: 0;
+  overflow: visible !important;
+}
+.sr-body #summon-results .pull-card {
+  min-height: 0;
+  padding: 3px 2px;
+  gap: 0;
+}
+.sr-body .pull-card .pc-em canvas { width: 32px !important; height: 32px !important; }
+.sr-body .pull-card .pc-name { font-size: 10.5px; line-height: 1.15; }
+.sr-foot { flex: none; display: flex; justify-content: flex-end; align-items: center; gap: 6px; }
+.sr-foot .primary, .sr-foot .ghost {
+  min-height: 40px;
+  height: 40px;
+  padding: 0 14px;
+  font-size: 11px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.sr-foot .ghost { color: var(--ink); background: var(--paper); border: 1px solid rgba(32, 36, 42, 0.24); }
+.sr-foot .ghost:disabled { color: #555c64; background: #ece8db; opacity: 1; }
+.sr-foot .primary:disabled { background: #ece8db; color: #555c64; border-color: rgba(32, 36, 42, 0.14); opacity: 1; }
+
+/* ---------- 11 局外商店：分类列表、价格/持有相邻、44px 购买命中 ---------- */
+#tab-shop .shop-cats { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; }
+#tab-shop .shop-cats .sub-tab {
+  height: 30px;
+  min-height: 30px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(32, 36, 42, 0.2);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 700;
+  box-shadow: none;
+  white-space: nowrap;
+}
+#tab-shop .shop-cats .sub-tab.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.shop-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: 100%;
+  min-height: 0;
+}
+#tab-shop .shop-list .shop-card {
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 1px 10px;
+  border: 1px solid rgba(32, 36, 42, 0.12);
+  border-left: 3px solid var(--tb, rgba(32, 36, 42, 0.2));
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow: none;
+}
+#tab-shop .shop-card .sh-ico { display: inline-flex; align-items: center; justify-content: center; }
+#tab-shop .shop-card .sh-ico canvas { width: 26px !important; height: 26px !important; }
+#tab-shop .shop-card .sh-info { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+#tab-shop .shop-card .sh-top { display: flex; align-items: center; gap: 4px; min-width: 0; }
+#tab-shop .shop-card .sh-top b { font-size: 12px !important; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#tab-shop .shop-card .sh-top .tier-chip.sm { margin-left: 0; }
+#tab-shop .shop-card .sh-own { margin-left: auto; font-size: 9.5px !important; font-weight: 700; color: #5c6570; white-space: nowrap; }
+#tab-shop .shop-card .sh-desc { margin: 0; font-size: 9.8px !important; line-height: 1.2 !important; color: #4f5860; font-weight: 600; }
+#tab-shop .shop-card .sh-buy { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-shrink: 0; }
+#tab-shop .shop-card .sh-price { font-size: 10px !important; font-weight: 800; color: #7a5200; white-space: nowrap; }
+#tab-shop .shop-card .shop-buy {
+  height: 44px;
+  min-height: 44px;
+  min-width: 64px;
+  padding: 0 12px !important;
+  border: 1px solid var(--ink);
+  border-radius: 9px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 11px !important;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+#tab-shop .shop-card .shop-buy:disabled {
+  background: #ece8db;
+  color: #555c64;
+  border-color: rgba(32, 36, 42, 0.16);
+  opacity: 1;
+}
+
+/* ---------- 17 暂停/战报：暂停只留必要入口，完整战报独立内容层 ---------- */
+#battle-ui .bt-menu-note { margin: 0 4px; font-size: 10px; line-height: 1.35; font-weight: 600; color: #526956; }
+#battle-ui .bt-forfeit-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 10px;
+  background: #fcf0e9;
+  color: #8a3b2a;
+  font-size: 11px;
+  font-weight: 700;
+}
+#battle-ui .bt-forfeit-btns { display: flex; gap: 6px; }
+#battle-ui .bt-forfeit-btns button { flex: 1; min-height: 40px; }
+#battle-ui .bt-report {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: calc(12px + var(--safe-top)) max(16px, var(--safe-right)) calc(12px + var(--safe-bottom)) max(16px, var(--safe-left));
+  background: #1b31283b;
+  pointer-events: auto;
+}
+#battle-ui .bt-report-card {
+  width: min(560px, 100%);
+  max-height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: #fffef8;
+  box-shadow: 0 16px 50px #213a2933;
+}
+#battle-ui .bt-report-heading { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#battle-ui .bt-report-heading h2 { margin: 0; font-size: 16px; font-weight: 900; }
+#battle-ui #bt-report-close {
+  min-height: 32px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid rgba(32, 36, 42, 0.2);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+}
+#battle-ui .bt-report-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 6px; scrollbar-width: none; }
+#battle-ui .bt-report-body::-webkit-scrollbar { width: 0; height: 0; }
+#battle-ui .btr-summary { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 10.5px; font-weight: 700; color: #526956; }
+#battle-ui .btr-summary b { color: var(--ink); font-size: 11.5px; }
+#battle-ui .btr-summary i { font-style: normal; margin-left: auto; color: #28796e; font-weight: 800; }
+#battle-ui .btr-units { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+#battle-ui .bt-report-unit {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 1px solid rgba(32, 36, 42, 0.14);
+  border-radius: 9px;
+  background: #f8faf2;
+  text-align: left;
+  min-width: 0;
+}
+#battle-ui .bt-report-unit.enemy { border-bottom: 2px solid #b36550; }
+#battle-ui .bt-report-unit.player { border-top: 2px solid #28796e; }
+#battle-ui .bt-report-unit .bru-side { flex: none; padding: 0 4px; border-radius: 4px; background: #28796e; color: #fff; font-size: 9px; font-weight: 800; }
+#battle-ui .bt-report-unit.enemy .bru-side { background: #b36550; }
+#battle-ui .bt-report-unit b { min-width: 0; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#battle-ui .bt-report-unit i { margin-left: auto; flex: none; font-style: normal; font-size: 9.5px; font-weight: 700; color: #5c6570; white-space: nowrap; }
+#battle-ui .btr-hint { margin: 0; font-size: 9.5px; color: #5c6570; }
+#battle-ui .bt-report-log { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 2px; font-size: 11px; line-height: 1.45; color: #34453a; }
+@media (max-height: 376px) {
+  .summon-result-layer { padding-top: 32px; }
+  .sr-head h2 { font-size: 13.5px; }
+  .sr-title span { font-size: 8.8px; }
+  .sr-body .pull-card .pc-em canvas { width: 28px !important; height: 28px !important; }
+  .sr-foot .primary, .sr-foot .ghost { min-height: 40px; height: 40px; }
+  #tab-shop .shop-cats .sub-tab { height: 28px; min-height: 28px; }
+  #tab-shop .shop-card .sh-top b { font-size: 11px !important; }
+  #tab-shop .shop-card .sh-desc { font-size: 9px !important; }
+  #tab-shop .shop-card .sh-price { font-size: 9.4px !important; }
+}
+
+/* ============================================================
+   3.2.0 追加用户反馈：局外商店改为浮层弹窗；全站去除推动相邻控件的
+   hover/active 位移与尺寸跳变；提示条不挤占内容流。
+   ============================================================ */
+
+/* ---------- 局外商店弹窗：固定头/分类/尾 + 单层商品列表滚动 ---------- */
+.shop-modal {
+  z-index: 55;
+  padding: calc(4px + var(--safe-top)) max(8px, var(--safe-right)) calc(4px + var(--safe-bottom)) max(8px, var(--safe-left));
+}
+.shop-modal .shop-modal-card {
+  width: min(640px, calc(100vw - var(--safe-left) - var(--safe-right) - 16px));
+  height: min(390px, calc(100dvh - var(--safe-top) - var(--safe-bottom) - 8px));
+  max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - 8px);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 5px 10px 6px;
+  overflow: hidden;
+  border: 1px solid rgba(32, 36, 42, 0.18);
+  border-radius: 14px;
+  background: #fffef8;
+  box-shadow: 0 14px 40px rgba(27, 49, 40, 0.28);
+}
+.shop-modal-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; }
+.shm-title { display: flex; align-items: baseline; gap: 7px; min-width: 0; }
+.shm-title .eyebrow { margin: 0; font-size: 9px; font-weight: 800; color: var(--red); white-space: nowrap; }
+.shm-title h2 { margin: 0; font-size: 16px; font-weight: 900; line-height: 1.1; white-space: nowrap; }
+.shm-sub { font-size: 9.5px; font-weight: 600; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#btn-shop-close { min-height: 30px; height: 30px; padding: 0 12px; font-size: 10.5px; }
+.shop-modal-cats { flex: none; display: flex; align-items: center; gap: 4px; }
+.shop-modal-cats .sub-tab {
+  height: 26px;
+  min-height: 26px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(32, 36, 42, 0.2);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: none;
+}
+.shop-modal-cats .sub-tab.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.shop-modal-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
+.shop-modal-body::-webkit-scrollbar { width: 0; height: 0; }
+.shop-modal-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; }
+.shm-coins { font-size: 11px; font-weight: 800; color: #7a5200; }
+#btn-shop-done { min-height: 40px; height: 40px; padding: 0 16px; font-size: 11.5px; }
+.shop-modal .shop-list { gap: 2px; }
+.shop-modal .shop-list .shop-card {
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 1px 10px;
+  border: 1px solid rgba(32, 36, 42, 0.12);
+  border-left: 3px solid var(--tb, rgba(32, 36, 42, 0.2));
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow: none;
+}
+.shop-modal .shop-card .sh-ico { display: inline-flex; align-items: center; justify-content: center; }
+.shop-modal .shop-card .sh-ico canvas { width: 26px !important; height: 26px !important; }
+.shop-modal .shop-card .sh-info { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.shop-modal .shop-card .sh-top { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.shop-modal .shop-card .sh-top b { font-size: 12px !important; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shop-modal .shop-card .sh-top .tier-chip.sm { margin-left: 0; }
+.shop-modal .shop-card .sh-own { margin-left: auto; font-size: 9.5px !important; font-weight: 700; color: #5c6570; white-space: nowrap; }
+.shop-modal .shop-card .sh-desc { margin: 0; font-size: 9.8px !important; line-height: 1.2 !important; color: #4f5860; font-weight: 600; }
+.shop-modal .shop-card .sh-buy { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-shrink: 0; }
+.shop-modal .shop-card .sh-price { font-size: 10px !important; font-weight: 800; color: #7a5200; white-space: nowrap; }
+.shop-modal .shop-card .shop-buy {
+  height: 44px;
+  min-height: 44px;
+  min-width: 64px;
+  padding: 0 12px !important;
+  border: 1px solid var(--ink);
+  border-radius: 9px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 11px !important;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+.shop-modal .shop-card .shop-buy:disabled {
+  background: #ece8db;
+  color: #555c64;
+  border-color: rgba(32, 36, 42, 0.16);
+  opacity: 1;
+}
+
+/* ---------- 防抖动：按压/悬停只用颜色与透明度，不位移、不改尺寸 ---------- */
+button,
+.starter-opt,
+.rs-btn,
+.wild-act,
+.skill-btn,
+.rg-opt {
+  transition: background-color 0.14s ease, color 0.14s ease, opacity 0.12s ease, filter 0.12s ease !important;
+}
+button:active:not(:disabled),
+.starter-opt:active,
+.starter-opt:hover,
+.rs-btn:not(:disabled):active,
+.wild-act:active:not(:disabled),
+.skill-btn:active:not(:disabled),
+.rg-opt:active {
+  transform: none !important;
+}
+button:active:not(:disabled) { filter: brightness(0.93); }
+.rg-opt:active, .starter-opt:active { background-color: #f3efe2; }
+.starter-opt:hover { background: #fffdf6; }
+#battle-ui .bt-card:active, #battle-ui .bt-unit-hit:active { transform: none !important; }
+#battle-ui .bt-card, #battle-ui .bt-unit-hit, #battle-ui .skill-btn, #battle-ui .bt-tool { transition: background-color 0.12s ease, color 0.12s ease, opacity 0.12s ease !important; }
+
+/* 引导条改为悬浮提示，出现/消失不推动大厅内容与页签头 */
+.onboarding {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(68px + var(--safe-top));
+  z-index: 9;
+  height: 48px;
+  box-shadow: 0 4px 14px rgba(27, 49, 40, 0.16);
+  pointer-events: none;
+}
+.onboarding button { pointer-events: auto; }
+@media (max-width: 730px), (max-height: 376px) {
+  .shop-modal .shop-card .sh-top b { font-size: 11px !important; }
+  .shop-modal .shop-card .sh-desc { font-size: 9px !important; }
+  .shop-modal .shop-card .sh-price { font-size: 9.4px !important; }
+}
+
+/* 3.2.0 补充澄清：保留待机轻微浮动（monBob 3px 等柔和待机），仅取消闪烁/急促脉冲与战斗屏幕抖动 */
+.we-flag.shiny,
+.we-stage.shiny .we-aura,
+.pull-card.tier-rainbow,
+.tabbar button.guide-target {
+  animation: none !important;
+}
+/* 选中/当前项允许 1–2px 轻微上浮（150ms ease，不循环） */
+.shop-modal-cats .sub-tab.on,
+#tab-shop .shop-cats .sub-tab.on,
+.gen-chip.on,
+.tabbar button.active {
+  transform: translateY(-1px);
+  transition: transform 150ms ease, background-color 150ms ease, color 150ms ease !important;
+}
 </style>
 </head>
 <body>
@@ -7273,7 +7731,7 @@ body {
   <!-- ================= 大厅 ================= -->
   <div id="lobby" class="lobby" hidden>
     <header class="topbar">
-      <div class="brand"><i class="brand-dot"></i>灵宠师<em>3.1.0 · 1025 种</em></div>
+      <div class="brand"><i class="brand-dot"></i>灵宠师<em>3.2.0 · 1025 种</em></div>
       <div class="res" id="res-bar">
         <span class="chip res-coins" id="res-coins" title="金币：升级、特训、商店">金币 0</span>
         <span class="chip res-stones" id="res-stones" title="星石：召唤灵宠">星石 0</span>
@@ -7298,7 +7756,6 @@ body {
       <div id="tab-summon" class="tab-panel" data-panel="summon" hidden></div>
       <div id="tab-pets" class="tab-panel" data-panel="pets" hidden></div>
       <div id="tab-codex" class="tab-panel" data-panel="codex" hidden></div>
-      <div id="tab-shop" class="tab-panel" data-panel="shop" hidden></div>
       <div id="tab-daily" class="tab-panel" data-panel="daily" hidden></div>
     </section>
 
@@ -7350,10 +7807,24 @@ body {
     <section id="bt-menu" class="bt-menu" role="dialog" aria-modal="true" aria-labelledby="bt-menu-title" hidden>
       <div class="bt-menu-card">
         <div class="bt-menu-heading"><h2 id="bt-menu-title">战斗已暂停</h2><button id="bt-menu-close" type="button" aria-label="关闭战斗菜单">×</button></div>
+        <p class="bt-menu-note">自动战斗与回合动画已停止，继续后恢复原设置。</p>
         <button id="bt-menu-resume" type="button">继续战斗</button>
+        <button id="bt-open-report" type="button">查看本场战报</button>
         <button id="bt-skip" type="button" disabled>跳过动画</button>
         <button id="bt-forfeit" class="bt-danger" type="button">认输撤退</button>
-        <details class="bt-record"><summary>本场战报</summary><ol id="bt-menu-log"></ol></details>
+        <div id="bt-forfeit-confirm" class="bt-forfeit-confirm" hidden>
+          <span>确认认输并结束本场？</span>
+          <div class="bt-forfeit-btns">
+            <button id="bt-forfeit-no" type="button">取消</button>
+            <button id="bt-forfeit-yes" class="bt-danger" type="button">确认认输</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="bt-report" class="bt-report" role="dialog" aria-modal="true" aria-labelledby="bt-report-title" hidden>
+      <div class="bt-report-card">
+        <div class="bt-report-heading"><h2 id="bt-report-title">本场战报</h2><button id="bt-report-close" type="button" aria-label="返回暂停菜单">返回</button></div>
+        <div id="bt-report-body" class="bt-report-body"></div>
       </div>
     </section>
   </div>
@@ -7362,7 +7833,7 @@ body {
   <section id="starter" class="overlay" hidden aria-labelledby="starter-title">
     <div class="card starter-card">
       <div class="modal-head starter-head">
-        <p class="eyebrow">3.1.0 · 全新启程 · 七等阶 1025 物种</p>
+        <p class="eyebrow">3.2.0 · 全新启程 · 七等阶 1025 物种</p>
         <h1 id="starter-title">灵宠师</h1>
         <p class="sub">选择你的第一只灵宠（草 / 火 / 水经典御三家三选一）。之后通过召唤、金币捕获或「野外」探索与野生遭遇捕捉集齐 1025 种图鉴，组一支 6 只的队伍，挑战 8 个地区 32 场（8 位道馆馆主 + 帕底亚冠军），再向 50 层无尽塔进发。</p>
       </div>
@@ -7511,6 +7982,26 @@ body {
         <button id="btn-guide-close" class="ghost small-btn" type="button">关闭</button>
       </div>
       <div id="guide-body" class="guide-body modal-body"></div>
+    </div>
+  </section>
+
+  <!-- ================= 局外商店：浮层弹窗（固定头尾 + 单层内容滚动，不挤压主页面） ================= -->
+  <section id="shop-modal" class="overlay shop-modal" hidden aria-labelledby="shop-modal-title">
+    <div class="card shop-modal-card" role="dialog" aria-modal="true">
+      <div class="shop-modal-head">
+        <div class="shm-title">
+          <p class="eyebrow">局外商店 · 金币购买</p>
+          <h2 id="shop-modal-title">商店</h2>
+          <span id="shop-modal-sub" class="shm-sub"></span>
+        </div>
+        <button id="btn-shop-close" class="ghost small-btn" type="button" data-act="shop-close">关闭</button>
+      </div>
+      <div class="shop-modal-cats" id="shop-modal-cats" role="tablist" aria-label="商品分类"></div>
+      <div class="shop-modal-body" id="shop-modal-body"></div>
+      <div class="shop-modal-foot">
+        <span id="shop-modal-coins" class="shm-coins"></span>
+        <button id="btn-shop-done" class="primary" type="button" data-act="shop-close">完成</button>
+      </div>
     </div>
   </section>
 
@@ -8269,7 +8760,7 @@ const REGION_CHAPTERS = Object.freeze([
 
 // ---------- src/model.js ----------
 const D = POKEDEX_DATA;
-// 灵宠师 3.1.0 · 纯规则内核（无 DOM，可在 Node 直接测试）
+// 灵宠师 3.2.0 · 纯规则内核（无 DOM，可在 Node 直接测试）
 // 数据：src/pokedex-data.js（由 tools/import-pokemon-data.mjs 从本项目 data/pokemon-data 生成）
 //   = 1025 基础物种 / 954 招式 / 322 特性（132 个战斗钩子）/ 18 系相克 / 16268 条学招 / 159 个 Mega·地区形态
 // 数据流：SPECIES → createGame → chooseStarter → gacha / capture
@@ -8281,7 +8772,7 @@ const D = POKEDEX_DATA;
 const POKEDEX_META = D.meta;
 const SAVE_KEY = 'spirit-pets-save-v4';
 const VERSION = 4; // 当前存档 schema v4（全新存档，不读取旧档）
-const GAME_VERSION = '3.1.0';
+const GAME_VERSION = '3.2.0';
 const MAX_TOWER_FLOOR = 50;
 
 // ========== 2.5.0 Wave 2：音频设置 / 最小叙事集状态 / 首局 3 步渐进引导 ==========
@@ -15698,7 +16189,7 @@ function drawBattle(ctx, W, H, view, fx, time, layout) {
 const M = { POKEDEX_META, SAVE_KEY, VERSION, GAME_VERSION, MAX_TOWER_FLOOR, normalizeReduceMotion, normalizeSettings, effectiveReduceMotion, updateSettings, GUIDE_REWARD, guideState, guideEvent, guideSkip, markOpeningSeen, storyMarkEnding, storyStatsOf, UI_PAGE_SIZES, uiPageCount, uiClampPage, uiPaginate, TEAM_SIZE, MAX_STAR, STAR_MAX, MAX_LEVEL_BY_STAR, STAR_COST, DUP_SHARDS, EVOLVE_LEVEL, LEVEL_MULT, STAR_MULT, BOND_MAX, BOND_STEP, BOND_COST, DMG_K, STAB, CRIT_RATE, CRIT_MULT, STAGE_MAX, EVA_STEP, STAGE_MULTS, BURN_PCT, BURN_TURNS, POISON_PCT, POISON_TURNS, POISON_MAX, PARA_SKIP, PARA_TURNS, SLEEP_TURNS, FREEZE_TURNS, FREEZE_THAW, CONFUSE_TURNS, CONFUSE_SELF, MAX_ROUNDS, FIELD_TURNS, GACHA, GACHA_TIER_RATES, GACHA_TIER_PITY, GACHA_TEN_TIER_FLOOR, CAPTURE_COST, START, ATTACK_HEAL_PCT, REVIVE_PCT, CURE_HEAL_PCT, ETHER_PP, WARD_SHIELD_PCT, ELEMENTS, ELEMENT_IDS, typeMult, typeEffectText, FIELD_INFO, RARITY, RARITY_IDS, TIERS, TIER_IDS, TIER_SYMBOLS, tierSymbol, TIER_QUALITY, tierInfo, tierOrder, maxTier, tierBonus, tierMult, tierByWeights, petTierScore, qualityTierOf, petTierOf, tierList, ITEMS, ITEM_IDS, BALL_IDS, BATTLE_ITEMS, BATTLE_ITEM_NAMES, TASKS, SKILL_KIND_NAMES, SKILL_CAT_NAMES, STAT_NAMES, STAT_KEYS, STAGE_STATS, STAGE_NAMES, STATUS_NAMES, STATUS_IDS, STATUS_INFO, SHIELD_INFO, stageInfoOf, typeMatchup, compareMoves, ABILITIES, ABILITY_IDS, abilityFx, NATURES, NATURE_IDS, IV_MAX, IV_STATS, IV_GRADE_NAMES, ivStatGrade, ivTotalOf, ivTotalGrade, ivGradeName, rollIV, stableIV, normalizeIV, ivTrainCost, natureMult, STYLE_ARCHETYPES, STYLE_IDS, MOVES, MOVE_IDS, MOVE_INDEX, describeFxList, describeMoveInfo, SPECIES, SPECIES_IDS, POKEDEX, BASE_IDS, SPECIES_DIFF_PATCHES, poolRarityOf, familyOf, lineOf, evolutionsOf, GACHA_IDS, GACHA_POOLS, GACHA_BY_GEN, TM_POOL, rand, makeRng, hashStr, levelMult, starMult, bondMult, powerMult, maxLevelOf, LEVEL_COST_K, levelCost, trainCost, statsWithIV, LEGEND_STAT_MULT, legendStatMultOf, petStats, powerOf, teamPower, shardFamily, ownShards, shardsOf, REGIONS, GYM_STAGES, STAGE_STRENGTHS, STAGES, LEVEL_COUNT, CHAMPION_STAGE, FINAL_CHAMPION_STAGE, STAGE_THEMES, stageThemeOf, trainerProfile, regionForProgress, wildPoolFor, wildTeamFor, TOWER_UNLOCK, TOWER_BASE, TOWER_STEP, DAILY_UNLOCK, stageInfo, towerStrength, towerEnemyLevel, stageRewards, towerRewards, AI_TIERS, TRAINER_LEVEL_XP, trainerLevel, trainerInfo, towerTeamFor, dailyKeyOf, dailyInfo, REWARD_TIER_BASE, rewardTierWeights, deterministicTier, dailyRewards, taskRewardInfo, dailyOffers, dailyChoiceAvailable, chooseDailyOffer, newPet, createGame, nextDay, syncDay, claimTask, STARTERS, starterOffers, chooseStarter, ensureGacha, gachaTierInfo, rollGachaTier, gachaCost, gacha, capture, STAMINA_MAX, STAMINA_ITEM_RESTORE, WILD_SHINY_RATE, WILD_LEVEL_SPAN, EXPLORE_DAILY_BONUS, BALL_RATES, CATCH_BASE, WILD_RARITY_RATES, RARE_SCENT_RATES, WILD_TIER_BASE, wildTierWeights, WILD_BIOMES, EXPLORE_ROUTES, exploreRouteOf, exploreRoutesOfRegion, exploreDayKey, exploreRegionUnlocked, ensureWild, explorePoolFor, exploreRareOf, wildRollRarity, generateWild, exploreStep, wildCaptureChance, wildFight, wildFeed, wildThrow, wildFlee, useStaminaItem, exploreInfo, levelUp, quickLevelTeam, useFruit, train, trainIV, appraisePet, starUp, canEvolve, evolve, learnableMoves, learnSkill, buyItem, buildTeam, autoTeam, toggleTeam, moveInTeam, ACHIEVEMENTS, ACHIEVEMENT_IDS, achievementState, achievementList, claimableAchievements, claimAchievement, dexSummary, codexList, RESEARCH_MAX_LEVEL, RESEARCH_MAX_STARS, RESEARCH_BOOK_PAGE_SIZE, RESEARCH_LEVEL_POINTS, RESEARCH_TM_UNLOCKS, RESEARCH_BOOK_MOVES, RESEARCH_LEVEL_REWARDS, ensureResearch, hydrateResearch, researchTasksOf, researchTaskState, researchTasksFor, totalResearchDone, claimableResearchTaskCount, claimResearchTask, researchLevel, researchBonuses, researchUnlockedMoves, claimableResearchLevels, researchInfo, claimResearchLevel, RESEARCH_BOOKS, bookState, researchBooks, claimableBookMilestoneCount, claimBookMilestone, LEGENDARY_CHAIN, LEGENDARY_REWARD, legendaryChainState, syncLegendary, claimLegendaryChain, freshRegionCodex, ensureRegionCodex, speciesRegionOf, regionSpeciesIds, regionChapterState, regionCodexList, regionCodexSummary, regionEventChoose, claimRegionChapterReward, claimRegionLegendClue, startRegionLegendEncounter, startRegionRareEncounter, nurseryInfo, startNursery, tickNursery, hatchEgg, useLure, useRainbowOrb, nextStepAdvice, startLevel, towerAiTier, startTower, startDaily, stageMul, effStat, effSpe, skillOf, calcDamage, abilityModFor, abilityDefenseMod, fieldModFor, skillHint, aiScore, aiSwitchReason, aiItemReason, aiChoose, canUseBattleItem, resolveRound, chooseSkill, switchPet, useBattleItem, advance, forfeitBattle, endBattle, snapshotBattle, applyBattleEvent, EXPORT_FORMAT, EXPORT_VERSION, exportSave, importSave, resetGamePreservingSettings, serialize, restore, describeReward };
 const S = { STORY_OPENING, STORY_CHARACTERS, storyCharacterByName, STORY_ENDING_KEYS, STORY_ENDINGS, storyEpilogue, storyBuildEnding, STORY_GUIDE_STEPS, REGION_CHAPTERS };
 const A = { AUDIO_DEFAULT_SETTINGS, clampAudioVolume, normalizeAudioSettings, audioNoteFreq, AUDIO_TRACKS, AUDIO_TRACK_IDS, audioTrackEvents, audioTrackStepMap, AUDIO_SFX_PATTERNS, AUDIO_SFX_NAMES, AUDIO_SFX_REQUIRED, createAudioEngine };
-// 灵宠师 3.1.0 · 页面胶水层：状态、页签、弹窗、战斗动画时间线、音效与 Canvas 循环
+// 灵宠师 3.2.0 · 页面胶水层：状态、页签、弹窗、战斗动画时间线、音效与 Canvas 循环
 
 
 
@@ -15749,7 +16240,7 @@ let detailState = null; // 统一详情卡：{ key, anchor, source }
 let hoverTimer = null;
 let hoverCloseTimer = null;
 let lpState = null; // 长按 / 右键 / 悬停统一状态
-let suppressClickUntil = 0;
+let suppressNextClick = false;
 let lastPointerDownAt = 0;
 let battleTime = performance.now();
 const battleSafe = { top: 0, right: 0, bottom: 0, left: 0 };
@@ -15792,6 +16283,10 @@ const ui = {
   rosterBoxPage: 0,
   regionCodexRegion: 0,
   regionEventRegion: 0,
+  shopCat: 'heal',
+  summonModalN: 0,
+  summonModalKind: '',
+  summonLastKind: 'pull',
 };
 const DEX_PAGE_SIZE = 24;
 const ROSTER_TEAM_PAGE_SIZE = 6;
@@ -16259,7 +16754,7 @@ function resetUiAfterLoad() {
   ui.rosterTab = 'team';
   ui.rosterTeamPage = 0;
   ui.rosterBoxPage = 0;
-  for (const id of ['settings', 'opening', 'ending', 'region-codex', 'region-event']) {
+  for (const id of ['settings', 'opening', 'ending', 'region-codex', 'region-event', 'shop-modal']) {
     const el = $id(id);
     if (el && !el.hidden) el.hidden = true;
   }
@@ -16424,7 +16919,6 @@ function renderTab() {
   else if (ui.tab === 'summon') renderSummon(panel);
   else if (ui.tab === 'pets') renderPets(panel);
   else if (ui.tab === 'codex') renderCodex(panel);
-  else if (ui.tab === 'shop') renderShop(panel);
   else if (ui.tab === 'daily') renderDaily(panel);
   void g;
   paintEmblems(panel);
@@ -16471,10 +16965,17 @@ function afterChange() {
   save();
   renderHud();
   renderTab();
+  if ($id('shop-modal') && !$id('shop-modal').hidden) renderShopModal();
   if (ui.wildSheet && $id('wild-sheet') && !$id('wild-sheet').hidden) renderWildSheet();
 }
+function openTabOrModal(tab) {
+  return tab === 'shop' ? openShopModal() : switchTab(tab);
+}
 function switchTab(tab) {
+  if (tab === 'shop') return openShopModal();
+  if ($id('shop-modal') && !$id('shop-modal').hidden) { $id('shop-modal').hidden = true; const sb = document.querySelector('#tabbar button[data-tab="shop"]'); if (sb) sb.setAttribute('aria-expanded', 'false'); }
   if (ui.wildSheet && $id('wild-sheet') && !$id('wild-sheet').hidden) closeWildSheet();
+  if (ui.tab === 'summon' && tab !== 'summon') { ui.summonModalN = 0; ui.summonModalKind = ''; }
   ui.tab = tab;
   requestTabScrollTop();
   const gb = $id('growth-banner');
@@ -17038,6 +17539,12 @@ function renderWild(panel) {
 }
 
 // ---------- 召唤页 ----------
+function closeSummonResult() {
+  if (!ui.summonModalN) return;
+  ui.summonModalN = 0;
+  ui.summonModalKind = '';
+  renderTab();
+}
 function renderSummon(panel) {
   const g = game;
   const pity = g.gacha.pity;
@@ -17084,6 +17591,24 @@ function renderSummon(panel) {
   };
   const poolName = ui.summonGen ? `${ui.summonGen} 代卡池` : '全世代卡池';
   const summonHead = `${poolName} · 星石 ${g.stones} · 传说保底 ${pity}/${M.GACHA.pity}`;
+  const lastTop = last ? last.slice().sort((a, b) => M.tierOrder(b.tier) - M.tierOrder(a.tier))[0] : null;
+  const lastTier = lastTop ? (TIE[lastTop.tier] || TIE.white) : null;
+  const summaryHtml = last && lastTop
+    ? `<div class="summon-summary-card"><span class="ss-mark">✦</span><b>上次召唤 · ${last.length} 只</b><p class="fine">最高 ${tierChip(lastTier.id, true)} ${SP[lastTop.species].name}；奖励已发放，关闭结果不会重抽或重复扣费。</p><button type="button" class="ghost" data-act="summon-reopen">查看上次结果</button></div>`
+    : `<div class="summon-empty"><b>还没有召唤记录</b><p class="fine">单抽 30 星石，十连 270 星石（必得史诗以上 + 紫阶以上）；累计 50 抽必得传说；金币捕获 2000 金币同样计入保底；每次召唤有 5% 概率出现异色。结果按等阶（白/绿/蓝/紫/金/红/彩）在弹窗中揭示，收下不会重复扣费。</p></div>`;
+  const modalOpen = !!(last && ui.summonModalN > 0);
+  const modalKind = ui.summonModalKind || 'pull';
+  const againN = ui.summonModalN === 10 ? 10 : 1;
+  const againCost = againN === 10 ? 270 : 30;
+  const canAgain = g.stones >= againCost;
+  const againLabel = canAgain ? (againN === 10 ? '再抽 10 次 · 270 星石' : '再抽 1 次 · 30 星石') : `星石不足（需 ${againCost}）`;
+  const modalHtml = `<div id="summon-result-layer" class="summon-result-layer"${modalOpen ? '' : ' hidden'}>
+    <div class="summon-result-card" role="dialog" aria-modal="true" aria-labelledby="summon-result-title">
+      <div class="sr-head"><div class="sr-title"><h2 id="summon-result-title">${modalKind === 'capture' ? '金币捕获结果' : '召唤结果'}</h2><span>${modalKind === 'capture' ? '已收入队伍 / 箱子；重复转化为碎片' : '已收入队伍 / 箱子；关闭不会重抽或重复扣费'}</span></div><button type="button" class="sr-close" data-act="summon-result-close" aria-label="关闭召唤结果">×</button></div>
+      <div class="sr-body"><div id="summon-results">${last ? cards : ''}</div></div>
+      <div class="sr-foot">${modalKind === 'capture' ? '' : `<button type="button" class="ghost sr-again" data-act="pull" data-n="${againN}" ${canAgain ? '' : 'disabled'}>${againLabel}</button>`}<button type="button" class="primary sr-take" data-act="summon-result-close">收下</button></div>
+    </div>
+  </div>`;
   panel.innerHTML = tabShell('summon', '灵宠召唤', escHtml(summonHead), `<span class="th-tag">${M.GACHA_IDS.length} 种</span>`, `<div class="summon-wrap">
     <aside class="summon-left card">
       <h3>灵宠召唤</h3>
@@ -17101,17 +17626,17 @@ function renderSummon(panel) {
         <div class="tp-list">${tierPityRow('gold', '金')}${tierPityRow('red', '红')}${tierPityRow('rainbow', '彩')}</div>
       </div>
       <div class="summon-btns">
-        <button type="button" class="pull-btn" id="btn-pull-1" data-act="pull" data-n="1"><b>单抽</b><i>30 星石</i></button>
-        <button type="button" class="pull-btn primary" id="btn-pull-10" data-act="pull" data-n="10"><b>十连</b><i>270 星石</i></button>
-        <button type="button" class="pull-btn" id="btn-pull-free" data-act="pull-free" ${g.daily.free ? '' : 'disabled'}><b>每日免费单抽</b><i>${g.daily.free ? '今日可用' : '明日再来'}</i></button>
-        <button type="button" class="pull-btn" id="btn-pull-ticket" data-act="pull-ticket" ${g.items.ticket > 0 ? '' : 'disabled'}><b>灵宠券单抽</b><i>灵宠券 ×${g.items.ticket}</i></button>
-        <button type="button" class="pull-btn" id="btn-capture" data-act="capture" ${g.coins >= M.CAPTURE_COST ? '' : 'disabled'}><b>金币捕获</b><i>${M.CAPTURE_COST} 金币</i></button>
+        <button type="button" class="pull-btn" id="btn-pull-1" data-act="pull" data-n="1"><b>单抽</b><i>${g.stones >= 30 ? '30 星石' : `星石不足（${g.stones}/30）`}</i></button>
+        <button type="button" class="pull-btn primary" id="btn-pull-10" data-act="pull" data-n="10"><b>十连</b><i>${g.stones >= 270 ? '270 星石' : `星石不足（${g.stones}/270）`}</i></button>
+        <button type="button" class="pull-btn" id="btn-pull-free" data-act="pull-free" ${g.daily.free ? '' : 'disabled'}><b>每日免费单抽</b><i>${g.daily.free ? '今日可用' : '今日已用 · 明日再来'}</i></button>
+        <button type="button" class="pull-btn" id="btn-pull-ticket" data-act="pull-ticket" ${g.items.ticket > 0 ? '' : 'disabled'}><b>灵宠券单抽</b><i>${g.items.ticket > 0 ? `灵宠券 ×${g.items.ticket}` : '暂无灵宠券'}</i></button>
+        <button type="button" class="pull-btn" id="btn-capture" data-act="capture" ${g.coins >= M.CAPTURE_COST ? '' : 'disabled'}><b>金币捕获</b><i>${g.coins >= M.CAPTURE_COST ? `${M.CAPTURE_COST} 金币` : `金币不足（${g.coins}/${M.CAPTURE_COST}）`}</i></button>
       </div>
     </aside>
-    <section class="summon-right" id="summon-results">${cards}</section>
-  </div>`);
+    <section class="summon-right" id="summon-summary">${summaryHtml}</section>
+  </div>${modalHtml}`);
+  if (modalOpen) requestAnimationFrame(() => { const body = panel.querySelector('.sr-body'); if (body) body.scrollTop = 0; });
 }
-
 // ---------- 灵宠页 ----------
 function skillMeta(sk) {
   const bits = [];
@@ -17604,32 +18129,56 @@ const SHOP_SHORT_DESC = {
   bait: '喂食安抚：捕获×1.4',
   stamina: '恢复3点探索体力',
 };
-function renderShop(panel) {
+const SHOP_CATS = [
+  { id: 'heal', name: '回复补给', ids: ['potion', 'revive', 'cure', 'ether', 'ward'] },
+  { id: 'capture', name: '捕捉探索', ids: ['pokeball', 'greatball', 'masterball', 'bait', 'stamina'] },
+  { id: 'grow', name: '成长强化', ids: ['fruit', 'evostone', 'tm', 'stardust', 'ticket'] },
+];
+function openShopModal() {
+  if (!game || appRoot.dataset.screen === 'battle') return;
+  if (ui.wildSheet && $id('wild-sheet') && !$id('wild-sheet').hidden) closeWildSheet();
+  $id('shop-modal').hidden = false;
+  renderShopModal();
+  const btn = document.querySelector('#tabbar button[data-tab="shop"]');
+  if (btn) btn.setAttribute('aria-expanded', 'true');
+  sfx('click');
+}
+function closeShopModal() {
+  const el = $id('shop-modal');
+  if (!el || el.hidden) return;
+  el.hidden = true;
+  const btn = document.querySelector('#tabbar button[data-tab="shop"]');
+  if (btn) { btn.setAttribute('aria-expanded', 'false'); btn.focus({ preventScroll: true }); }
+  sfx('cancel');
+}
+function renderShopModal() {
+  const el = $id('shop-modal');
+  if (!el || el.hidden) return;
   const g = game;
-  const cards = M.ITEM_IDS.map((id) => {
+  const cat = SHOP_CATS.find((c) => c.id === ui.shopCat) || SHOP_CATS[0];
+  $id('shop-modal-sub').textContent = `${cat.name} · ${M.ITEM_IDS.length} 种道具`;
+  $id('shop-modal-coins').textContent = `金币 ${g.coins}`;
+  $id('shop-modal-cats').innerHTML = SHOP_CATS.map((c) => `<button type="button" class="sub-tab${c.id === cat.id ? ' on' : ''}" data-act="shop-cat" data-cat="${c.id}" aria-pressed="${c.id === cat.id ? 'true' : 'false'}">${c.name}</button>`).join('');
+  const cards = cat.ids.map((id) => {
     const it = IT[id];
+    const can = g.coins >= it.price;
     return `<div class="shop-card tier-card tier-${it.tier || 'white'}" data-tier="${it.tier || 'white'}" data-detail="item:${id}" title="点击/长按/右键查看道具详情">
-      <div class="sh-top">${itemIconCanvas(id, 30)}<b>${it.name}</b>${tierChip(it.tier || 'white', true)}<i class="sh-own">持有 ${g.items[id] || 0}</i></div>
-      <p class="sh-desc">${SHOP_SHORT_DESC[id] || it.desc}</p>
-      <div class="sh-buy"><span class="sh-price">${it.price} 金币${it.qty > 1 ? ` · ${it.qty} 个` : ''}</span><button type="button" class="shop-buy" data-act="shop-buy" data-id="${id}" ${g.coins >= it.price ? '' : 'disabled'}>购买</button></div>
+      <span class="sh-ico">${itemIconCanvas(id, 30)}</span>
+      <div class="sh-info">
+        <div class="sh-top"><b>${it.name}</b>${tierChip(it.tier || 'white', true)}<i class="sh-own">持有 ${g.items[id] || 0}</i></div>
+        <p class="sh-desc">${SHOP_SHORT_DESC[id] || it.desc}</p>
+      </div>
+      <div class="sh-buy">
+        <span class="sh-price">${it.price} 金币${it.qty > 1 ? ` · ${it.qty} 个` : ''}</span>
+        <button type="button" class="shop-buy" data-act="shop-buy" data-id="${id}" ${can ? '' : 'disabled'} aria-label="购买${it.name}，${it.price}金币${can ? '' : '，金币不足'}">${can ? '购买' : '金币不足'}</button>
+      </div>
     </div>`;
   }).join('');
-  panel.innerHTML = tabShell('shop', '商店', `金币 ${g.coins} · ${M.ITEM_IDS.length} 种道具 · 5×3 固定货架`, `<button type="button" class="primary sm th-btn" data-act="capture" ${g.coins >= M.CAPTURE_COST ? '' : 'disabled'}>金币捕获 ${M.CAPTURE_COST}</button>`, `<div class="shop-wrap">
-    <div class="shop-grid">${cards}</div>
-    <aside class="shop-side card">
-      <h3>金币捕获</h3>
-      <p class="fine">不想等星石？花 <b>${M.CAPTURE_COST} 金币</b>直接捕获 1 只灵宠（计入 50 抽传说保底与每日召唤委托）。</p>
-      <button type="button" id="btn-shop-capture" class="primary sm" data-act="capture" ${g.coins >= M.CAPTURE_COST ? '' : 'disabled'}>金币捕获 · ${M.CAPTURE_COST} 金币</button>
-      <hr>
-      <h3>小贴士</h3>
-      <ul class="fine-list">
-        <li>金币优先用于队伍升级/特训；升星需要星屑（重复碎片 / 万能星屑）。</li>
-        <li>进化按真实链：等级进化，或 Lv20 + 1 枚通用进化石。</li>
-        <li>技能机可把 3 技能扩为 4 技能，或替换技能位。</li>
-        <li>8 个道馆首通赠进化石与星屑；冠军 AI 会克制换宠与用道具。</li>
-      </ul>
-    </aside>
-  </div>`);
+  $id('shop-modal-body').innerHTML = `<div class="shop-list" data-shop-cat="${cat.id}">${cards}</div>`;
+  const body = $id('shop-modal-body');
+  if (body) body.scrollTop = 0;
+  paintItemIcons(body);
+  paintIcons(body);
 }
 
 // ---------- 每日页 ----------
@@ -17704,6 +18253,9 @@ function doPull(n, opts) {
     return;
   }
   ui.animatePull = true;
+  ui.summonModalN = n;
+  ui.summonModalKind = 'pull';
+  ui.summonLastKind = 'pull';
   const topRes = r.results.slice().sort((a, b) => M.tierOrder(b.tier) - M.tierOrder(a.tier))[0];
   const topTier = M.tierInfo(topRes ? topRes.tier : 'white');
   const special = r.results.filter((x) => x.shiny || (x.rarity === 'legendary'));
@@ -17725,6 +18277,9 @@ function doCapture() {
     return;
   }
   ui.animatePull = true;
+  ui.summonModalN = 1;
+  ui.summonModalKind = 'capture';
+  ui.summonLastKind = 'capture';
   const ct = M.tierInfo(r.result.tier);
   if (ct.order >= 4) showTierReveal(ct.id, `${ct.name}阶灵宠降临！${SP[r.result.species].name}`, `${ct.desc} · 地区捕获`);
   else sfx(r.result.shiny || r.result.rarity === 'legendary' ? 'gold' : 'pull');
@@ -17770,6 +18325,17 @@ function onLobbyAction(act, elm) {
       ui.summonGen = Number(elm.dataset.gen) || 0;
       sfx('click');
       return renderTab();
+    case 'summon-result-close':
+      sfx('cancel');
+      return closeSummonResult();
+    case 'summon-reopen':
+      if (game.gacha.last && game.gacha.last.length) {
+        ui.summonModalN = game.gacha.last.length;
+        ui.summonModalKind = ui.summonLastKind || 'pull';
+        sfx('click');
+        renderTab();
+      }
+      return undefined;
     case 'pull':
       return doPull(Number(elm.dataset.n));
     case 'pull-free':
@@ -18304,6 +18870,12 @@ function onLobbyAction(act, elm) {
       sfx('gold');
       return afterChange();
     }
+    case 'shop-close':
+      return closeShopModal();
+    case 'shop-cat':
+      ui.shopCat = elm.dataset.cat || 'heal';
+      sfx('click');
+      return renderShopModal();
     case 'shop-buy': {
       const id = elm.dataset.id;
       const r = M.buyItem(g, id, 1);
@@ -18448,7 +19020,7 @@ function renderSkillBar() {
 }
 
 function isBattlePaused() {
-  return appRoot.dataset.screen === 'battle' && (nativePaused || document.hidden || !!detailState || !$id('bt-menu').hidden || !$id('bt-switch-panel').hidden || !$id('bt-item-panel').hidden);
+  return appRoot.dataset.screen === 'battle' && (nativePaused || document.hidden || !!detailState || !$id('bt-menu').hidden || !$id('bt-report').hidden || !$id('bt-switch-panel').hidden || !$id('bt-item-panel').hidden);
 }
 function resumeBattleAuto() {
   if (!game || !game.auto || !game.battle || game.battle.status !== 'active' || anim || resultOpen || isBattlePaused()) return;
@@ -18457,15 +19029,46 @@ function resumeBattleAuto() {
 }
 function closeBattleMenu() {
   $id('bt-menu').hidden = true;
+  $id('bt-report').hidden = true;
+  $id('bt-forfeit-confirm').hidden = true;
   $id('bt-menu-open').setAttribute('aria-expanded', 'false');
   $id('bt-menu-open').focus({ preventScroll: true });
   resumeBattleAuto();
+}
+function renderBattleReport() {
+  const b = game.battle;
+  if (!b) return;
+  const view = bview || b;
+  const p = view.player.team[view.player.active];
+  const e = view.enemy.team[view.enemy.active];
+  const unitBtn = (u, side) => u ? `<button type="button" class="bt-report-unit ${side}" data-detail="battle-unit:${side}" data-detail-open="1"><span class="bru-side">${side === 'player' ? '我方' : '对手'}</span><b>${escHtml(SP[u.species].name)}</b><i>Lv ${u.level} · 生命 ${u.hp}/${u.maxHp}</i></button>` : '';
+  const log = b.log && b.log.length ? b.log : ['战斗刚刚开始，等待第一次行动'];
+  $id('bt-report-body').innerHTML = `<div class="btr-summary"><span>${escHtml(b.name || '战斗')}</span><b>第 ${b.round || 1} 回合</b><i>${b.status === 'active' ? '进行中 · 自动战斗已暂停' : b.status === 'won' ? '已胜利' : '已结束'}</i></div>
+    <div class="btr-units">${unitBtn(p, 'player')}${unitBtn(e, 'enemy')}</div>
+    <p class="fine btr-hint">点按对象查看完整状态；完整日志在下方滚动，返回后仍在暂停菜单。</p>
+    <ol class="bt-report-log">${log.map((line) => `<li>${escHtml(line)}</li>`).join('')}</ol>`;
+  paintEmblems($id('bt-report-body'));
+  paintIcons($id('bt-report-body'));
+}
+function openBattleReport() {
+  if (!game.battle) return;
+  clearAutoTimer();
+  renderBattleReport();
+  $id('bt-menu').hidden = true;
+  $id('bt-report').hidden = false;
+  $id('bt-report-close').focus({ preventScroll: true });
+}
+function closeBattleReport() {
+  $id('bt-report').hidden = true;
+  $id('bt-menu').hidden = false;
+  $id('bt-open-report').focus({ preventScroll: true });
 }
 function openBattleMenu() {
   if (!game.battle || resultOpen) return;
   clearAutoTimer();
   $id('bt-forfeit').disabled = game.battle.status !== 'active';
-  $id('bt-menu-log').innerHTML = game.battle.log.slice(-30).map(line => '<li>' + escHtml(line) + '</li>').join('');
+  $id('bt-forfeit-confirm').hidden = true;
+  $id('bt-report').hidden = true;
   $id('bt-menu').hidden = false;
   $id('bt-menu-open').setAttribute('aria-expanded', 'true');
   $id('bt-menu-resume').focus({ preventScroll: true });
@@ -18499,6 +19102,8 @@ function syncBattleGeometry() {
 function enterBattle() {
   clearAutoTimer();
   $id('bt-menu').hidden = true;
+  $id('bt-report').hidden = true;
+  $id('bt-forfeit-confirm').hidden = true;
   $id('bt-menu-open').setAttribute('aria-expanded', 'false');
   anim = null;
   resultOpen = false;
@@ -18629,7 +19234,7 @@ function applyEventFx(ev) {
       bfx.rings.push({ x: pos.x, y: pos.y, r0: pos.r * 0.7, r1: pos.r * 1.62, color: ev.el ? EL[ev.el].color : '#20242a', t0: t, life: 440, lw: ev.crit ? 6 : 4 });
       const sname = ev.skill || '攻击';
       if (ev.crit) {
-        bfx.shake = { t0: t, dur: 300, amp: 8 };
+        bfx.shake = null;
         bfx.floats.push({ x: pos.x, y: pos.y - pos.r - 24, text: `暴击 ${sname} -${ev.amount}`, color: '#c98a00', size: 21, bold: true, t0: t, life: 980 });
       } else if (ev.tm > 1) {
         bfx.floats.push({ x: pos.x, y: pos.y - pos.r - 22, text: `效果绝佳 ${sname} -${ev.amount}`, color: '#e2402f', size: 19, bold: true, t0: t, life: 960 });
@@ -19516,7 +20121,7 @@ function openDetail(key, anchor, opts = {}) {
 }
 function closeDetail() {
   detailState = null;
-  suppressClickUntil = 0;
+  suppressNextClick = false;
   clearTimeout(hoverCloseTimer);
   const card = $id('detail-card');
   if (card) {
@@ -19539,6 +20144,7 @@ function bindDetailInteractions() {
     }
   };
   appRoot.addEventListener('pointerdown', (e) => {
+    suppressNextClick = false;
     lastPointerDownAt = Date.now();
     clearTimeout(hoverTimer);
     if (e.pointerType === 'mouse' && e.button !== 0) return;
@@ -19559,7 +20165,7 @@ function bindDetailInteractions() {
         return;
       }
       st.fired = true;
-      suppressClickUntil = Date.now() + 1200;
+      suppressNextClick = true;
       openDetail(el.dataset.detail, el, { source: 'longpress' });
     }, 450);
   }, true);
@@ -19573,7 +20179,6 @@ function bindDetailInteractions() {
     if (!lpState) return;
     if (e && e.pointerId != null && lpState.pointerId != null && e.pointerId !== lpState.pointerId) return;
     clearTimeout(lpState.timer);
-    if (lpState.fired) suppressClickUntil = Math.max(suppressClickUntil, Date.now() + 450);
     lpState = null;
   };
   appRoot.addEventListener('pointerup', endLp, true);
@@ -19616,14 +20221,11 @@ function bindDetailInteractions() {
     }
   }, true);
   document.addEventListener('click', (e) => {
-    if (Date.now() < suppressClickUntil) {
-      const el = detailTarget(e.target);
-      if (el) {
-        e.preventDefault();
-        e.stopPropagation();
-        suppressClickUntil = 0;
-        return;
-      }
+    if (suppressNextClick) {
+      suppressNextClick = false;
+      e.preventDefault();
+      e.stopPropagation();
+      return;
     }
     if (e.target.closest && e.target.closest('#detail-card')) {
       const inner = detailTarget(e.target);
@@ -19710,8 +20312,9 @@ function bindEvents() {
       }
       return undefined;
     }
+    if (e.target.id === 'summon-result-layer') { sfx('cancel'); closeSummonResult(); return undefined; }
     const tabBtn = e.target.closest('#tabbar button[data-tab]');
-    if (tabBtn) return switchTab(tabBtn.dataset.tab);
+    if (tabBtn) return openTabOrModal(tabBtn.dataset.tab);
     const actEl = e.target.closest('[data-act]');
     if (actEl && !actEl.disabled) {
       const act = actEl.dataset.act;
@@ -19824,6 +20427,7 @@ function bindEvents() {
   $id('ending').addEventListener('click', (e) => {
     if (e.target.id === 'ending') closeEnding(true);
   });
+  $id('shop-modal').addEventListener('click', (e) => { if (e.target.id === 'shop-modal') closeShopModal(); });
   $id('btn-wild-sheet-close').addEventListener('click', closeWildSheet);
   $id('wild-sheet').addEventListener('click', (e) => {
     if (e.target.id === 'wild-sheet') closeWildSheet();
@@ -19859,11 +20463,23 @@ function bindEvents() {
   $id('bt-menu-close').addEventListener('click', closeBattleMenu);
   $id('bt-menu-resume').addEventListener('click', closeBattleMenu);
   $id('bt-menu').addEventListener('click', e => { if (e.target.id === 'bt-menu') closeBattleMenu(); });
+  $id('bt-open-report').addEventListener('click', openBattleReport);
+  $id('bt-report-close').addEventListener('click', closeBattleReport);
+  $id('bt-report').addEventListener('click', e => { if (e.target.id === 'bt-report') closeBattleReport(); });
   $id('bt-skip').addEventListener('click', () => { closeBattleMenu(); skipAnimNow(); });
   $id('bt-forfeit').addEventListener('click', () => {
     if (!game.battle || game.battle.status !== 'active' || resultOpen) return;
-    if (!window.confirm('认输并结束本场战斗？')) return;
+    $id('bt-forfeit-confirm').hidden = false;
+    $id('bt-forfeit-no').focus({ preventScroll: true });
+  });
+  $id('bt-forfeit-no').addEventListener('click', () => {
+    $id('bt-forfeit-confirm').hidden = true;
+    $id('bt-forfeit').focus({ preventScroll: true });
+  });
+  $id('bt-forfeit-yes').addEventListener('click', () => {
+    if (!game.battle || game.battle.status !== 'active' || resultOpen) return;
     $id('bt-menu').hidden = true;
+    $id('bt-forfeit-confirm').hidden = true;
     autoOff();
     anim = null;
     const ev = M.forfeitBattle(game);
@@ -19899,9 +20515,20 @@ function bindEvents() {
   // 键盘
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      if (!$id('bt-menu').hidden) { closeBattleMenu(); return; }
       if (!$id('detail-card').hidden) {
         closeDetail();
+        return;
+      }
+      const srl = $id('summon-result-layer');
+      if (srl && !srl.hidden) { closeSummonResult(); return; }
+      if (!$id('bt-report').hidden) { closeBattleReport(); return; }
+      if (!$id('bt-menu').hidden) {
+        if (!$id('bt-forfeit-confirm').hidden) { $id('bt-forfeit-confirm').hidden = true; return; }
+        closeBattleMenu();
+        return;
+      }
+      if ($id('shop-modal') && !$id('shop-modal').hidden) {
+        closeShopModal();
         return;
       }
       if ($id('wild-sheet') && !$id('wild-sheet').hidden) {

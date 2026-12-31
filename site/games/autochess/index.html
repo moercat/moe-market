@@ -3,6 +3,7 @@
 <head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><script src="../../game-host.js"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="moe-safe-area" content="content">
   <meta name="theme-color" content="#f2efe6">
   <title>小小棋阵 · 横屏 8 人自走棋</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f2efe6'/%3E%3Ccircle cx='20' cy='40' r='11' fill='%231f74c8' stroke='%2320242a' stroke-width='3'/%3E%3Cpath d='M40 20l12 22H28z' fill='%23e2402f' stroke='%2320242a' stroke-width='3' stroke-linejoin='round'/%3E%3Crect x='36' y='36' width='18' height='18' rx='4' fill='%23f0b322' stroke='%2320242a' stroke-width='3'/%3E%3C/svg%3E">
@@ -1415,6 +1416,419 @@ html[data-safe-area="1"] { --safe-top: env(safe-area-inset-top, 0px); --safe-rig
 .ending-char { border: none; background: var(--paper); }
 #shopbar.collapsed .lock-state { display: none !important; }
 .p-chip { cursor: pointer; }
+
+
+/* First glance: board, current resources and the next action. Details are requested. */
+#topbar { gap: 10px; height: 36px; padding: 0 10px; border-bottom: 1px solid var(--line); }
+.tb-round { margin-right: auto; }
+.player-life { min-height: 30px; border: 0; background: none; padding: 0 8px; font-size: 11px; font-weight: 800; }
+.header-popover { flex: none; }
+.header-popover > summary { list-style: none; cursor: pointer; padding: 8px 10px; min-height: 32px; font-size: 10px; font-weight: 800; }
+.header-popover > summary::-webkit-details-marker { display: none; }
+.ranking-popover > .tb-players, .board-menu > .tb-right {
+  position: absolute; right: 6px; top: 38px; z-index: 15; width: 182px;
+  flex-direction: column; align-items: stretch; gap: 5px; padding: 10px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 26px rgba(32,36,42,.18);
+}
+.ranking-popover .p-chip { height: 31px; justify-content: space-between; padding: 2px 8px; }
+.ranking-popover .p-chip .p-ava { width: 22px; height: 22px; font-size: 10px; }
+.ranking-popover .p-chip .p-bar { flex: 1; margin: 0 6px; }
+.board-menu .hud-chip { min-height: 32px; border: 0; background: none; text-align: left; font-size: 11px; }
+#left, #right { top: 40px; height: 344px; }
+#center { top: 40px; }
+.prep-tool { flex: 0 0 auto; border-bottom: 1px solid var(--line); }
+.prep-tool > summary { display: flex; align-items: center; gap: 4px; cursor: pointer; min-height: 35px; padding: 3px 1px; font-weight: 800; }
+.prep-tool > summary > em { font-style: normal; font-size: 8px; color: var(--ink2); font-weight: 500; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.tool-content { max-height: 190px; overflow-y: auto; padding: 4px 0 8px; }
+.tool-content .bonds { max-height: none; height: auto; overflow: visible; }
+#right .opp-meta .om-desc { display: none; }
+#right .opp-card { min-height: 44px; margin-bottom: 6px; }
+#frame.battle #left, #frame.battle #right, #frame.battle #shopbar, #frame.battle #prep-overview, #frame.battle #gold-break, #frame.battle #battle-legend { display: none !important; }
+#frame.battle #center { left: 50%; top: 40px; transform: translateX(-50%) scale(1.2); transform-origin: top center; }
+#frame.battle #ranking-popover, #frame.battle #tb-life { display: none; }
+.combat-tools { position: absolute; left: 50%; bottom: 5px; transform: translateX(-50%); z-index: 6; }
+.combat-tools .battle-ctl { display: flex; gap: 8px; }
+.combat-tools .ctl-btn { min-height: 34px; min-width: 72px; padding: 0 10px; background: var(--card); }
+.combat-ranking { position: absolute; top: 44px; bottom: 44px; right: 5px; width: 76px; display: flex; flex-direction: column; gap: 5px; z-index: 4; }
+.combat-ranking .p-chip { min-height: 30px; height: 30px; padding: 1px 4px; border: 0; border-radius: 5px; background: transparent; }
+.combat-ranking .p-chip.me { background: #fff5d7; }
+.combat-ranking .p-chip .p-ava { width: 22px; height: 22px; font-size: 10px; }
+.combat-ranking .p-chip .p-bar { width: 18px; }
+.combat-ranking .p-chip .p-hp { font-size: 10px; }
+.combat-bonds { position: absolute; left: 5px; top: 50px; width: 76px; display: flex; flex-direction: column; gap: 6px; z-index: 4; }
+.combat-bond { display: flex; justify-content: space-between; gap: 4px; min-height: 30px; padding: 2px 3px; border: 0; background: transparent; font-size: 10px; }
+.lobby-config { font-size: 10px; }
+.lobby-config > summary { cursor: pointer; padding: 8px 0; font-weight: 700; color: var(--ink2); }
+.lobby-config-body { display: flex; flex-direction: column; gap: 7px; padding: 5px 0; }
+.lobby-nav { display: flex; gap: 8px; align-items: center; justify-content: flex-end; overflow: visible; }
+.lobby-nav > .btn, .hall-more > summary { min-width: 76px; min-height: 34px; }
+.hall-more { position: relative; }
+.hall-more > summary { display: grid; place-items: center; cursor: pointer; font-weight: 800; list-style: none; }
+.hall-more-list { position: absolute; bottom: 39px; right: 0; width: 180px; display: flex; flex-direction: column; gap: 4px; padding: 8px; background: var(--card); box-shadow: 0 6px 28px rgba(32,36,42,.2); border: 1px solid var(--line); border-radius: 10px; z-index: 30; }
+.hall-more-list .btn { min-height: 34px; text-align: left; }
+.sheet-story, .sheet-ending { height: auto; max-height: 350px; }
+.sheet-story .story-body, .sheet-ending .ending-body { flex: 0 1 auto; }
+
+/* ======================================================================
+   2.2.0 hierarchy-v2：完整棋盘场景 + 轻量边缘状态 + 商品/棋子辨识
+   布局：准备展开（顶栏 26 / 商品层 28-124 / 棋盘 145-699,126-386 / 左右窄栏 104）
+         准备收起（棋盘放大 110-710,40-322 / 底部摘要 + 右下展开入口）
+         战斗（棋盘放大 110-730,44-335 / 左羁绊 右玩家生命 / 右下速度·跳过）
+   ====================================================================== */
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+html[data-safe-area="1"] {
+  --safe-top: env(safe-area-inset-top, 0px); --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px); --safe-left: env(safe-area-inset-left, 0px);
+}
+#viewport { padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left); }
+#frame { --safe-top: 0px; --safe-right: 0px; --safe-bottom: 0px; --safe-left: 0px; }
+
+/* ---------- 顶栏：回合 · 金币 · 人口 · 阶段 · 菜单 ---------- */
+#topbar { position: absolute; left: 0; top: 0; width: 844px; height: 26px; z-index: 14; display: flex; align-items: center; gap: 4px; padding: 0 6px; background: var(--card); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 3px; flex: none; }
+.brand-mark { width: 14px; height: 14px; border-radius: 4px; }
+.brand b { font-size: 9.5px; letter-spacing: 0.3px; }
+.tb-round { flex: none; height: 18px; line-height: 14px; max-width: 116px; padding: 1px 6px; font-size: 8.6px; border-width: 1px; }
+.prep-timer { flex: none; height: 18px; line-height: 14px; padding: 1px 5px; font-size: 8.2px; }
+.tb-eco { flex: none; display: flex; align-items: center; gap: 6px; }
+.tb-eco .eco-row { height: 18px; display: flex; align-items: center; gap: 2px; font-size: 8px; }
+.tb-eco .eco-tag { width: auto; font-size: 7.2px; }
+.tb-eco .eco-row b { font-size: 10px; }
+.tb-eco .gold-row b { font-size: 12px; }
+.tb-eco #gold-sub, .tb-eco #streak-sub { display: none; }
+.tb-eco .xp-mini { width: 24px; height: 4px; flex: none; }
+.tb-eco #xp-sub { font-size: 7.2px; margin-left: 0; }
+.player-life { flex: none; height: 22px; min-height: 22px; padding: 0 6px; border-radius: 999px; background: rgba(240, 179, 34, 0.18); font-size: 8px; font-weight: 800; white-space: nowrap; }
+#topbar .tip-row { flex: 1 1 90px; min-width: 34px; height: 18px; display: flex; align-items: center; gap: 4px; overflow: hidden; }
+#topbar .tip { flex: 1 1 30px; min-width: 0; height: 18px; line-height: 18px; padding: 0; font-size: 7.4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#topbar .lock-state { flex: none; height: 16px; line-height: 14px; padding: 0 4px; font-size: 6.8px; }
+#topbar .collapsed-info { flex: 1; min-width: 0; font-size: 7.2px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#topbar .shop-odds { flex: none; display: flex; align-items: center; gap: 1px; font-size: 6px; white-space: nowrap; }
+#topbar .shop-odds b { font-size: 6px; }
+#topbar .shop-odds i { font-size: 5.8px; padding: 0 2px; border-width: 0.8px; border-radius: 3px; }
+#topbar .shop-odds .ind-odds, #topbar .shop-odds .ind-o { font-size: 5.6px; }
+.board-menu { flex: none; }
+.board-menu > summary { display: flex; align-items: center; height: 22px; min-height: 22px; padding: 0 6px; font-size: 8.4px; border-radius: 6px; background: rgba(32, 36, 42, 0.06); list-style: none; cursor: pointer; }
+.board-menu > summary::-webkit-details-marker { display: none; }
+.board-menu > .tb-right { position: absolute; right: 6px; top: 28px; width: 176px; display: flex; flex-direction: column; gap: 4px; padding: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 9px; box-shadow: 0 8px 22px rgba(32, 36, 42, 0.18); z-index: 40; }
+.board-menu .hud-chip { min-height: 30px; height: 30px; padding: 0 8px; border: 0; border-radius: 7px; background: rgba(32, 36, 42, 0.05); font-size: 9px; text-align: left; }
+.gold-break { left: 8px; top: 30px; width: 282px; z-index: 45; border: 1px solid var(--line); box-shadow: 0 8px 22px rgba(32, 36, 42, 0.18); }
+
+/* ---------- 侧栏与棋盘：准备展开 / 收起 / 战斗 ---------- */
+.panel { padding: 0; border: none; background: transparent; border-radius: 0; }
+#center { position: absolute; z-index: 3; left: 145px; top: 126px; width: 554px; height: 260px; }
+#cv { display: block; width: 554px; height: 260px; border-radius: 0; touch-action: none; }
+#left { left: 6px; top: 126px; width: 104px; height: 260px; z-index: 5; display: flex; flex-direction: column; gap: 3px; overflow: visible; }
+#right { left: 734px; top: 126px; width: 104px; height: 260px; z-index: 5; display: flex; flex-direction: column; gap: 2px; overflow: hidden; }
+
+#frame.prep-open #center { left: 145px; top: 126px; width: 554px; height: 260px; }
+#frame.prep-open #cv { width: 554px; height: 260px; }
+#frame.prep-open #left { left: 6px; top: 126px; width: 104px; height: 260px; }
+#frame.prep-open #right { left: 734px; top: 126px; width: 104px; height: 260px; }
+
+#frame.prep-collapsed #center { left: 110px; top: 40px; width: 600px; height: 282px; }
+#frame.prep-collapsed #cv { width: 600px; height: 282px; }
+#frame.prep-collapsed #left { left: 6px; top: 40px; width: 94px; height: 288px; }
+#frame.prep-collapsed #right { left: 734px; top: 40px; width: 104px; height: 288px; }
+
+/* ---------- 左侧：窄羁绊摘要 + 选中对象操作 + 主操作 ---------- */
+.left-bonds { position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 2px; padding: 2px 3px; background: rgba(251, 250, 245, 0.66); border-radius: 7px; overflow: hidden; }
+.bonds-head { flex: none; display: flex; align-items: baseline; justify-content: space-between; gap: 2px; height: 12px; padding: 0 1px; }
+.bonds-head span { font-size: 7.8px; font-weight: 800; color: var(--ink); }
+.bonds-head em { font-style: normal; font-size: 6.2px; color: var(--ink2); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#btn-bonds-all { flex: none; height: 30px; min-height: 30px; width: 100%; padding: 0 4px; border: none; border-radius: 5px; background: rgba(32, 36, 42, 0.06); font-size: 7.6px; font-weight: 800; text-align: center; color: var(--ink); }
+.bonds { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 1px; overflow: hidden; }
+.bond { width: 100%; height: 15px; min-height: 15px; padding: 0 2px; gap: 2px; border: none; border-radius: 4px; background: transparent; font-size: 7.5px; opacity: 0.7; }
+.bond canvas { width: 11px !important; height: 11px !important; flex: none; }
+.bond.on { opacity: 1; border: none; background: #f3ecd8; }
+.bond.t2 { background: #fbe7c4; } .bond.t3 { background: #f9d9d0; }
+.bond .b-name { width: 27px; font-size: 7.5px; flex: none; white-space: nowrap; }
+.bond .b-count { width: 8px; font-size: 7px; flex: none; text-align: right; }
+.bond .b-tiers { display: flex; gap: 1px; flex: none; }
+.bond .b-tiers i { width: 10px; height: 10px; line-height: 9px; font-size: 6.2px; border-radius: 2px; }
+.bond .b-desc { display: none; }
+.bond.unowned { display: none; }
+.bonds-empty { font-size: 7px; line-height: 1.35; color: var(--ink2); padding: 1px 0; border: none; background: transparent; }
+.bonds:not(.show-all) .bonds-empty[hidden] { display: none !important; }
+.bonds.show-all { position: absolute; left: 0; top: 44px; width: 188px; height: auto; flex: none; display: flex; flex-direction: column; gap: 1px; padding: 5px 6px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 22px rgba(32, 36, 42, 0.18); z-index: 35; overflow: visible; }
+.bonds.show-all .bond, .bonds.show-all .bond.unowned { display: flex; height: 17px; min-height: 17px; }
+.bonds.show-all .bond .b-desc { display: block; flex: 1; min-width: 0; font-size: 6.8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bonds.show-all .bonds-empty { display: none !important; }
+
+#left.has-sel .left-bonds { display: none; }
+#sel-panel { flex: 0 0 auto; max-height: 36px; margin: 0; padding: 1px 2px; border: none; overflow: hidden; font-size: 7.4px; line-height: 1.34; }
+#left.has-sel #sel-panel { flex: 1 1 auto; max-height: none; padding: 3px 4px; background: rgba(251, 250, 245, 0.78); border-radius: 7px; }
+.sel-empty { font-size: 7.4px; line-height: 1.35; color: var(--ink2); border: none; background: transparent; }
+.sel-head { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin-bottom: 2px; }
+.sel-head b { font-size: 10px; }
+.sel-head .tag { font-size: 6.2px; padding: 0 3px; border-width: 1px; }
+.sel-role { font-size: 6.8px; line-height: 1.3; margin-bottom: 2px; white-space: normal; }
+.sel-skill { font-size: 6.8px; line-height: 1.3; margin-bottom: 2px; }
+.sel-skill .dim { display: none; }
+.sel-awake { display: none; }
+.sel-items { display: flex; flex-wrap: wrap; gap: 2px; max-height: 22px; margin-bottom: 2px; overflow: hidden; }
+.sel-item { font-size: 6.4px; padding: 0 2px; border-width: 1px; }
+.sel-panel .sel-actions, .sel-actions { position: static; display: flex; gap: 3px; margin-top: 2px; padding: 0; background: transparent; }
+.sel-panel .sel-actions button.sel-toggle, .sel-panel .sel-actions button.sell { flex: 1 1 0; height: 44px; min-height: 44px; padding: 0 2px; display: flex; align-items: center; justify-content: center; border: 1.2px solid var(--ink); border-radius: 7px; font-size: 7.6px; font-weight: 800; line-height: 1.15; white-space: normal; box-shadow: none; }
+.sel-panel .sel-actions .equip-hint { flex: 1; height: 44px; min-height: 44px; border: 1.2px solid var(--ink); border-radius: 7px; font-size: 8px; font-weight: 800; background: #fff4d2; }
+
+.left-btns { flex: none; margin-top: 0; display: flex; flex-direction: column; gap: 3px; }
+.mini-row { display: flex; gap: 3px; }
+.mini-row .mini-btn { flex: 1 1 0; height: 30px; min-height: 30px; padding: 0 2px; border: 1px solid var(--line2); border-radius: 6px; background: rgba(251, 250, 245, 0.7); font-size: 7.2px; font-weight: 800; white-space: nowrap; box-shadow: none; }
+#btn-fight.fight-btn { height: 44px; min-height: 44px; width: 100%; padding: 0 4px; border-width: 1.2px; border-radius: 8px; font-size: 11.5px; letter-spacing: 0.5px; box-shadow: 1.2px 1.2px 0 var(--ink); white-space: nowrap; }
+
+/* ---------- 右侧：玩家生命排名 + 精简装备/强化 ---------- */
+#opp-card.opp-card { flex: none; height: 44px; min-height: 44px; margin: 0; padding: 2px 4px; display: flex; flex-direction: column; justify-content: center; gap: 1px; border: none; border-radius: 6px; background: rgba(251, 250, 245, 0.72); }
+.opp-line { display: flex; align-items: center; gap: 3px; min-height: 0; padding: 0; margin: 0; border: none; background: transparent; }
+.opp-tag { font-size: 6.4px; padding: 0 3px; border-radius: 3px; }
+.opp-line b { font-size: 8.4px; }
+#opp-meta.opp-meta { display: flex; align-items: center; gap: 2px; height: 11px; min-height: 0; margin: 0; font-size: 6.4px; white-space: nowrap; overflow: hidden; }
+#opp-meta .om-persona, #opp-meta .om-theme { font-size: 5.9px; padding: 0 3px; border-width: 1px; flex: none; }
+#opp-meta .om-desc, #opp-meta .om-diff { display: none; }
+#opp-meta .om-ai { display: none; }
+#opp-meta .om-hp, #opp-meta .om-lv, #opp-meta .om-streak { font-size: 6.2px; flex: none; }
+#opp-meta .om-lv { margin-left: 0; }
+.side-rank-head { flex: none; height: 12px; display: flex; align-items: baseline; justify-content: space-between; padding: 0 2px; font-size: 7.2px; font-weight: 800; color: var(--ink2); }
+.side-rank-head em { font-style: normal; font-weight: 600; font-size: 6px; }
+.side-players { flex: none; width: 100%; display: flex; flex-direction: column; align-items: stretch; gap: 1px; min-width: 0; }
+.side-players .p-chip { position: relative; width: 100%; height: 15px; min-height: 15px; padding: 0 3px; gap: 3px; border: none; border-radius: 4px; background: rgba(251, 250, 245, 0.62); flex: none; justify-content: flex-start; }
+.side-players .p-chip.me { background: #fff3cf; box-shadow: none; border-width: 0; }
+.side-players .p-chip.opp { background: #fbe3df; box-shadow: none; }
+.side-players .p-chip.dead { opacity: 0.4; }
+.side-players .p-ava { width: 11px; height: 11px; flex: none; border-radius: 3px; color: #fff; font-size: 6.2px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; border: none; }
+.side-players .p-bar { flex: 1 1 auto; width: auto; height: 4px; min-width: 8px; border-radius: 2px; background: rgba(32, 36, 42, 0.16); overflow: hidden; }
+.side-players .p-bar i { display: block; height: 100%; background: var(--green); }
+.side-players .p-chip.low .p-bar i { background: var(--orange); }
+.side-players .p-chip.crit .p-bar i { background: var(--red); }
+.side-players .p-hp { flex: none; width: 16px; font-size: 7px; font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
+.side-tools { flex: none; margin-top: auto; display: flex; flex-direction: column; gap: 2px; }
+.side-tool { border: none; padding: 0; }
+.tool-head { display: flex; align-items: center; gap: 3px; height: 13px; padding: 0 1px; font-size: 7px; font-weight: 800; color: var(--ink2); }
+.tool-head em { flex: 1; min-width: 0; font-style: normal; font-weight: 600; font-size: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.side-info.mini-info { flex: none; width: 16px; height: 16px; min-height: 0; padding: 0; border: 1px solid var(--line2); border-radius: 50%; background: var(--card); font-size: 6.8px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+.side-tool .tool-content { max-height: none; overflow: visible; padding: 0; }
+.bag { display: flex; flex-wrap: nowrap; gap: 2px; height: 22px; min-height: 22px; max-height: 22px; padding: 0; overflow: hidden; align-content: flex-start; }
+.bag-chip { width: 20px; height: 20px; min-width: 20px; padding: 0; border-width: 1px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; }
+.bag-chip canvas { width: 16px !important; height: 16px !important; }
+.bag-tier { display: none; }
+.bag .bag-empty { font-size: 6.4px; line-height: 1.25; color: var(--ink2); padding: 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reforge-btn { flex: none; height: 20px; padding: 0 3px; border-width: 1px; border-radius: 4px; font-size: 6.2px; white-space: nowrap; }
+.augs { display: flex; flex-wrap: nowrap; gap: 2px; height: 18px; max-height: 18px; min-height: 18px; overflow: hidden; }
+.aug-chip { flex: none; max-width: 100%; font-size: 6.2px; padding: 1px 3px; border-width: 1px; border-radius: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.aug-chip .tier-sym { font-size: 5.8px; }
+
+/* ---------- 商店展开层：商品与棋盘/备战席共存 ---------- */
+#frame.prep-open #shopbar { display: grid; position: absolute; left: 104px; top: 28px; width: 734px; height: 96px; z-index: 6; padding: 4px 5px; grid-template-columns: minmax(0, 1fr) 58px 48px; grid-template-rows: 1fr 1fr; column-gap: 4px; row-gap: 4px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; box-shadow: none; overflow: visible; }
+#frame.prep-open #shop-row { display: contents; }
+#frame.prep-open #shop { grid-column: 1; grid-row: 1 / 3; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; height: 88px; min-height: 0; pointer-events: auto; }
+#frame.prep-open .shop-side { grid-column: 2; grid-row: 1 / 3; width: 58px; height: 88px; min-height: 0; display: flex; flex-direction: column; gap: 2px; }
+.shop-gold { flex: none; height: 16px; display: flex; align-items: center; justify-content: space-between; padding: 0 2px; font-size: 6.6px; font-weight: 700; color: var(--ink2); }
+.shop-gold b { font-size: 10.5px; color: #a36a00; font-variant-numeric: tabular-nums; }
+.shop-side .side-btn { flex: 1 1 0; min-height: 0; padding: 0 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; border: 1px solid var(--line2); border-radius: 5px; background: var(--paper); box-shadow: none; }
+.shop-side .side-btn b { font-size: 8px; white-space: nowrap; }
+.shop-side .side-btn span { font-size: 5.8px; white-space: nowrap; overflow: hidden; margin-top: 0; }
+.shop-side .side-btn.refresh { background: #e8f1fc; }
+#btn-shop-toggle { grid-column: 3; grid-row: 1; position: static; width: 48px; height: 36px; min-height: 36px; align-self: center; justify-self: center; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; border: 1px solid var(--line2); border-radius: 6px; background: var(--paper); box-shadow: none; z-index: 2; }
+#btn-shop-toggle .toggle-ico { font-size: 9px; line-height: 1; }
+#btn-shop-toggle .toggle-txt { font-size: 7px; line-height: 1.05; }
+#btn-lock { grid-column: 3; grid-row: 2; position: static; width: 48px; height: 36px; min-height: 36px; align-self: center; justify-self: center; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; border: 1px solid var(--line2); border-radius: 6px; background: var(--paper); box-shadow: none; font-size: 7px; }
+#btn-lock .lk-ico { font-size: 10px; line-height: 1; }
+#btn-lock .lk-txt { font-size: 6.8px; line-height: 1.05; }
+#btn-lock.on { background: var(--gold); box-shadow: none; }
+#frame.prep-open .shop-card { position: relative; border: 1.1px solid var(--ink); border-radius: 7px; padding: 4px 4px 3px; display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 2px; text-align: left; overflow: hidden; min-width: 0; background: var(--paper); }
+.shop-card .sc-top { display: flex; align-items: center; gap: 3px; padding-right: 17px; }
+.shop-card .sc-name { font-size: 9.8px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shop-card .sc-bonds { display: flex; align-items: center; gap: 2px; font-size: 6.8px; margin-top: 0; white-space: nowrap; overflow: hidden; }
+.shop-card .sc-tier { font-size: 6px; line-height: 10px; padding: 0 2px; }
+.sc-bondtxt { font-size: 6.6px; color: var(--ink2); overflow: hidden; text-overflow: ellipsis; }
+.shop-card .sc-coin { position: absolute; right: 2px; top: 2px; min-width: 16px; width: 16px; height: 16px; padding: 0; line-height: 13px; font-size: 9px; border-width: 1px; }
+.shop-card .sc-pool { position: absolute; right: 3px; top: 19px; font-size: 6px; line-height: 9px; padding: 0 2px; }
+.shop-card .sc-pair, .shop-card .sc-comb, .shop-card .sc-block { position: absolute; bottom: 2px; font-size: 6.2px; padding: 0 3px; border-width: 0.8px; }
+.shop-card .sc-pair { left: 2px; } .shop-card .sc-comb, .shop-card .sc-block { right: 2px; left: auto; }
+
+/* 收起商店：棋盘放大 + 底部摘要 + 右下展开入口 */
+#frame.prep-collapsed #shopbar, #frame.prep-collapsed #shopbar.collapsed { display: flex; position: absolute; left: 734px; top: 340px; width: 104px; height: 44px; padding: 3px; align-items: center; justify-content: center; background: var(--card); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+#frame.prep-collapsed #shop-row, #frame.prep-collapsed #btn-lock { display: none !important; }
+#frame.prep-collapsed #btn-shop-toggle, #frame.prep-collapsed #shopbar.collapsed .shop-toggle { position: static; width: 96px; height: 36px; min-height: 36px; min-width: 0; padding: 0 6px; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 3px; border: 1px solid var(--line2); border-radius: 6px; background: var(--paper); box-shadow: none; }
+#frame.prep-collapsed #btn-shop-toggle .toggle-ico { font-size: 9px; }
+#frame.prep-collapsed #btn-shop-toggle .toggle-txt { font-size: 8.2px; }
+#prep-overview { position: absolute; left: 110px; top: 340px; width: 618px; height: 42px; z-index: 4; display: grid; grid-template-columns: 1.15fr 1fr 1.2fr; gap: 6px; align-items: center; padding: 2px 6px; background: rgba(233, 229, 217, 0.55); border: none; border-radius: 7px; overflow: hidden; }
+#prep-overview[hidden] { display: none !important; }
+.ov-sec { height: 36px; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 1px; overflow: hidden; padding: 0; border: none; }
+.ov-tag { font-size: 6.8px; font-weight: 800; color: var(--ink2); }
+.ov-units { display: flex; flex-wrap: wrap; gap: 2px; max-height: 22px; overflow: hidden; }
+.ov-unit { font-size: 6.8px; line-height: 11px; padding: 0 3px; border: none; border-radius: 3px; background: rgba(251, 250, 245, 0.8); white-space: nowrap; }
+.ov-opp b { font-size: 8.2px; }
+.ov-opp em { font-style: normal; font-size: 6.6px; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* 商店收起/展开时隐藏/停用无关项 */
+#frame.prep-open .prep-overview { display: none !important; }
+#frame.battle #shopbar, #frame.battle #prep-overview, #frame.battle #gold-break,
+#frame.drafting #shopbar, #frame.drafting #prep-overview { display: none !important; }
+
+/* ---------- 战斗：棋盘展开 + 两侧窄摘要 + 右下速度/跳过 ---------- */
+#frame.battle #left, #frame.battle #right { display: flex !important; }
+#frame.battle #left { left: 4px !important; top: 38px !important; width: 96px !important; height: 296px !important; }
+#frame.battle #right { left: 744px !important; top: 38px !important; width: 94px !important; height: 296px !important; }
+#frame.battle #center { left: 110px !important; top: 44px !important; width: 620px !important; height: 291px !important; transform: none !important; }
+#frame.battle #cv { width: 620px !important; height: 291px !important; }
+#frame.battle #left .left-btns, #frame.battle #sel-panel, #frame.battle #right .opp-card, #frame.battle #right .side-tools, #frame.battle #right .side-rank-head em { display: none !important; }
+#frame.battle #left .left-bonds { flex: 1 1 auto; background: rgba(251, 250, 245, 0.55); padding: 3px; }
+#frame.battle .side-rank-head { height: 18px; font-size: 8.4px; }
+#frame.battle .side-players { flex: 0 0 auto; gap: 2px; }
+#frame.battle .side-players .p-chip { height: 26px; min-height: 26px; padding: 0 4px; gap: 4px; border-radius: 5px; }
+#frame.battle .side-players .p-ava { width: 20px; height: 20px; font-size: 9.5px; border-radius: 50%; }
+#frame.battle .side-players .p-bar { height: 5px; }
+#frame.battle .side-players .p-hp { width: 20px; font-size: 9px; }
+#frame.battle #battle-legend { display: flex !important; position: absolute; left: 4px; top: auto; bottom: 4px; max-width: 178px; padding: 2px 3px; gap: 1px; font-size: 6.2px; background: rgba(251, 250, 245, 0.84); border: none; border-radius: 5px; }
+#frame.battle .skill-cast { top: 4px; }
+.combat-tools { position: absolute; right: 6px; bottom: 6px; left: auto; transform: none; z-index: 9; }
+.combat-tools .battle-ctl { display: flex; gap: 8px; }
+.combat-tools .ctl-btn { height: 36px; min-height: 36px; min-width: 86px; padding: 0 10px; border: 1.2px solid var(--ink); border-radius: 8px; background: var(--card); color: var(--ink); font-size: 10px; font-weight: 800; box-shadow: none; }
+.combat-tools .ctl-btn.skip { background: var(--ink); color: #fff; border-color: var(--ink); }
+#frame.battle #ranking-popover { display: none; }
+
+/* ---------- 大厅主视觉 ---------- */
+.lobby-left .lobby-visual { flex: none; position: relative; height: 128px; border-radius: 10px; overflow: hidden; background: transparent; }
+#lobby-art { display: block; width: 530px; height: 128px; border-radius: 10px; }
+.lobby-visual-cap { display: none; }
+
+/* ---------- 弹窗：短内容随内容收缩，长内容仅在正文区滚动 ---------- */
+.sheet { height: auto; }
+.sheet-lg { height: 374px; }
+.sheet-mid { width: auto; min-width: 420px; max-width: 620px; max-height: calc(100% - 4px); }
+.sheet-draft { width: 760px; max-width: calc(100% - 8px); }
+.sheet-round { width: auto; min-width: 420px; max-width: 640px; max-height: 336px; }
+.sheet-info, .sheet-unit, .sheet-guide, .sheet-story, .sheet-ending { max-height: calc(100% - 4px); }
+.sheet-actions .btn { min-height: 34px; height: 34px; }
+.sheet-actions .btn.primary { min-height: 42px; height: 42px; }
+.sheet-actions .btn.sm { min-height: 32px; height: 32px; }
+.sel-panel .sel-actions .sel-toggle, .sel-panel .sel-actions .sell { border-color: var(--ink); }
+#sel-panel:not(.has-sel) .sel-empty, .sel-empty.compact { font-size: 7px; line-height: 1.28; }
+#left:not(.has-sel) #sel-panel { max-height: 34px; padding: 0 1px; }
+.lobby-left .lobby-ai { flex: none; }
+.lobby-left .lobby-config { flex: none; position: relative; z-index: 2; }
+.lobby-config > summary { padding: 3px 0; font-size: 8.4px; }
+.lobby-config:not([open]) .lobby-config-body { display: none; }
+.lobby-config[open] .lobby-config-body { position: absolute; left: 0; top: 100%; width: 100%; padding: 5px 7px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 22px rgba(32,36,42,.18); z-index: 25; }
+.lobby-nav .btn { flex: 0 0 auto; min-width: 68px; padding: 0 6px; }
+.coach-bubble { top: 132px; bottom: auto; width: 430px; padding: 4px 8px 4px 10px; gap: 6px; pointer-events: none; }
+.coach-bubble .coach-skip { pointer-events: auto; }
+.coach-hint { display: none; }
+#frame.prep-collapsed .coach-bubble { top: 48px; }
+
+#board-menu.tb-menu { flex: none; display: flex; align-items: center; gap: 2px; }
+#board-menu .hud-chip { height: 22px; min-height: 22px; padding: 0 4px; border: none; border-radius: 5px; background: rgba(32,36,42,.06); font-size: 7.4px; font-weight: 800; white-space: nowrap; }
+#topbar .tip-row { flex: 1 1 60px; min-width: 24px; }
+#topbar .shop-odds .ind-odds { display: none; }
+#btn-sound { min-width: 22px; padding: 0 3px !important; }
+#topbar .shop-odds i, #topbar .shop-odds .ind-o, #topbar .shop-odds .ind-odds { display: none; }
+#topbar .shop-odds b { font-size: 6.8px; color: var(--ink2); }
+
+/* ======================================================================
+   2.2.0 反馈修订：商店改为不挤压底层布局的浮层抽屉 + 消除布局抖动
+   静态准备/战斗棋盘与两侧栏位置、尺寸完全固定；商店仅在 y28-154 浮层出现。
+   ====================================================================== */
+#frame #center, #frame.prep-open #center, #frame.prep-collapsed #center, #frame.battle #center,
+#frame.drafting #center { left: 110px !important; top: 40px !important; width: 600px !important; height: 282px !important; transform: none !important; }
+#frame #cv, #frame.prep-open #cv, #frame.prep-collapsed #cv, #frame.battle #cv, #frame.drafting #cv { width: 600px !important; height: 282px !important; }
+#frame #left, #frame.prep-open #left, #frame.prep-collapsed #left, #frame.battle #left, #frame.drafting #left { left: 6px !important; top: 40px !important; width: 94px !important; height: 290px !important; display: flex !important; }
+#frame #right, #frame.prep-open #right, #frame.prep-collapsed #right, #frame.battle #right, #frame.drafting #right { left: 734px !important; top: 40px !important; width: 104px !important; height: 290px !important; display: flex !important; }
+
+/* 商店浮层：固定头部工具 + 单层内容区；不改底层任何 bbox */
+#frame #shopbar, #frame.prep-open #shopbar, #frame.prep-collapsed #shopbar { display: none; }
+#frame.prep-open #shopbar { display: flex; position: absolute; left: 110px; top: 28px; width: 600px; height: 126px; z-index: 12; flex-direction: column; gap: 3px; padding: 4px 5px; grid-template-columns: none; grid-template-rows: none; background: var(--card); border: 1px solid var(--line2); border-radius: 10px; box-shadow: 0 8px 22px rgba(32, 36, 42, 0.18); overflow: hidden; }
+#frame.drafting #shopbar, #frame.battle #shopbar, #frame[data-shop="none"] #shopbar { display: none !important; }
+#shopbar .shop-head { flex: none; height: 34px; display: flex; align-items: center; gap: 5px; }
+#shopbar .shop-gold { flex: none; width: 54px; height: 28px; display: flex; align-items: center; justify-content: space-between; padding: 0 4px; border-radius: 6px; background: rgba(240, 179, 34, 0.14); font-size: 7.6px; font-weight: 700; color: var(--ink2); }
+#shopbar .shop-gold b { font-size: 13px; color: #a36a00; }
+#frame.prep-open .shop-side { flex: none; width: auto; height: 32px; display: flex; flex-direction: row; align-items: center; gap: 4px; }
+#frame.prep-open .shop-side .side-btn { flex: 0 0 auto; height: 32px; min-height: 32px; padding: 0 7px; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 4px; border: 1px solid var(--line2); border-radius: 6px; background: var(--paper); box-shadow: none; }
+#frame.prep-open .shop-side .side-btn b { font-size: 8.6px; white-space: nowrap; }
+#frame.prep-open .shop-side .side-btn span { font-size: 6.6px; white-space: nowrap; overflow: visible; }
+#frame.prep-open #btn-lock, #frame #btn-lock { grid-column: auto; grid-row: auto; position: static !important; flex: none; width: 56px; height: 32px; min-height: 32px; padding: 0 5px; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 3px; border: 1px solid var(--line2); border-radius: 6px; background: var(--paper); box-shadow: none; font-size: 8px; }
+#btn-lock .lk-ico { font-size: 11px; } #btn-lock .lk-txt { font-size: 8px; }
+#btn-shop-close { flex: none; width: 56px; height: 32px; min-height: 32px; padding: 0 5px; display: flex; align-items: center; justify-content: center; gap: 3px; border: 1px solid var(--line2); border-radius: 6px; background: var(--paper); font-size: 8px; font-weight: 800; box-shadow: none; }
+#btn-shop-close .toggle-ico { font-size: 9px; }
+#shopbar .shop-content { flex: 1 1 auto; min-height: 0; overflow-x: auto; overflow-y: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+#frame.prep-open #shop { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; height: 78px; min-height: 0; width: 100%; }
+#frame.prep-open .shop-card { padding: 3px 4px 2px; justify-content: center; gap: 1px; border-radius: 7px; }
+#frame.prep-open .shop-card .sc-top canvas { width: 24px !important; height: 24px !important; }
+#frame.prep-open .shop-card .sc-name { font-size: 9.6px; }
+#frame.prep-open .shop-card .sc-bonds { font-size: 6.4px; }
+
+/* 收起只隐藏浮层；右下按钮固定位置，展开/收起不移动任何底层控件 */
+#btn-shop-toggle, #frame.prep-collapsed #btn-shop-toggle, #frame #btn-shop-toggle { position: absolute; left: 734px; top: 340px; width: 104px; height: 36px; min-height: 36px; min-width: 0; padding: 0 6px; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 3px; border: 1px solid var(--line2); border-radius: 7px; background: var(--card); box-shadow: none; z-index: 12; }
+#btn-shop-toggle .toggle-ico { font-size: 9px; } #btn-shop-toggle .toggle-txt { font-size: 8.4px; font-weight: 800; }
+#btn-shop-toggle[hidden] { display: none !important; }
+
+/* 底部摘要条在准备阶段常驻固定位置（商店开关不改变它） */
+#prep-overview, #frame.prep-open #prep-overview { position: absolute; left: 110px; top: 340px; width: 618px; height: 42px; z-index: 5; display: grid !important; grid-template-columns: 1.15fr 1fr 1.2fr; gap: 6px; align-items: center; padding: 2px 6px; background: rgba(233, 229, 217, 0.55); border: none; border-radius: 7px; overflow: hidden; }
+#prep-overview[hidden] { display: none !important; }
+
+/* 战斗：隐藏准备操作与商店入口，但棋盘/左右摘要栏位置尺寸保持不变 */
+#frame.battle #left .left-btns, #frame.battle #sel-panel, #frame.battle #right .opp-card, #frame.battle #right .side-tools, #frame.battle #right .side-rank-head em { display: none !important; }
+#frame.battle #prep-overview, #frame.battle #btn-shop-toggle, #frame.drafting #prep-overview, #frame.drafting #btn-shop-toggle { display: none !important; }
+#frame.battle #left .left-bonds { flex: 1 1 auto; background: rgba(251, 250, 245, 0.55); padding: 3px; }
+#frame.battle .side-rank-head { height: 18px; font-size: 8.4px; }
+#frame.battle .side-players { flex: 0 0 auto; gap: 2px; }
+#frame.battle .side-players .p-chip { height: 26px; min-height: 26px; padding: 0 4px; gap: 4px; border-radius: 5px; }
+#frame.battle .side-players .p-ava { width: 20px; height: 20px; font-size: 9.5px; border-radius: 50%; }
+#frame.battle .side-players .p-bar { height: 5px; }
+#frame.battle .side-players .p-hp { width: 20px; font-size: 9px; }
+#frame.battle #battle-legend { display: flex !important; position: absolute; left: 4px; top: auto; bottom: 4px; max-width: 178px; padding: 2px 3px; gap: 1px; font-size: 6.2px; background: rgba(251, 250, 245, 0.84); border: none; border-radius: 5px; }
+.combat-tools { position: absolute; right: 6px; bottom: 6px; left: auto; transform: none; z-index: 9; }
+.combat-tools .battle-ctl { display: flex; gap: 8px; }
+.combat-tools .ctl-btn { height: 36px; min-height: 36px; min-width: 86px; padding: 0 10px; border: 1.2px solid var(--ink); border-radius: 8px; background: var(--card); color: var(--ink); font-size: 10px; font-weight: 800; box-shadow: none; }
+.combat-tools .ctl-btn.skip { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+/* 反馈修订：按压只用固定尺寸轻微缩放/颜色，不位移不推挤相邻控件；hover 不改尺寸 */
+.shop-card:hover { background: #fff8e6; }
+.btn, .shop-card, .mode-card, .tac-chip, .mini-btn, .side-btn, .shop-toggle, .lock-btn, .close-x, .fight-btn, .ctl-btn { transition: background-color 0.12s ease, opacity 0.12s ease, transform 0.08s ease; }
+.btn:active, .shop-card:active, .mode-card:active, .tac-chip:active, .mini-btn:active, .side-btn:active, .shop-toggle:active, .lock-btn:active, .close-x:active, .fight-btn:active, .ctl-btn:active, #btn-shop-close:active, .sel-actions button:active { transform: scale(0.975) !important; box-shadow: none !important; translate: none !important; }
+.coach-bubble { top: 160px; }
+
+/* 展开内容使用浮层，不推挤正在操作的控件 */
+.dp-entry { position: relative; }
+.dp-entry.open .dp-detail { position: absolute; left: 16px; right: 0; top: 100%; z-index: 6; margin: 0; background: #fffdf5; box-shadow: 0 5px 16px rgba(32, 36, 42, 0.18); border: 1px solid var(--line2); }
+.res-more { position: relative; }
+.res-more[open] .res-more-body { position: absolute; left: 0; right: 0; top: 100%; z-index: 9; background: var(--card); border: 1px solid var(--line); border-radius: 7px; padding: 5px 6px; box-shadow: 0 6px 18px rgba(32, 36, 42, 0.18); }
+#frame #shopbar.collapsed, #frame.prep-collapsed #shopbar.collapsed { display: none !important; }
+/* 选中/当前状态：允许 1.5px 上浮 + 140ms 柔和过渡；hover 不抬起；减少动效关闭 */
+.mode-card.on, .tac-chip.on, .bag-chip.on, .shop-card.pair, .draft-card:hover, .aug-card:hover { transform: translateY(-1.5px); transition: transform 0.14s ease, background-color 0.14s ease; }
+html[data-reduce-motion="1"] .mode-card.on, html[data-reduce-motion="1"] .tac-chip.on, html[data-reduce-motion="1"] .bag-chip.on, html[data-reduce-motion="1"] .shop-card.pair, html[data-reduce-motion="1"] .draft-card:hover, html[data-reduce-motion="1"] .aug-card:hover { transform: none !important; }
+#frame #left, #frame.prep-open #left, #frame.prep-collapsed #left, #frame.battle #left, #frame.drafting #left { width: 100px !important; }
+#left.has-sel #sel-panel { padding: 2px 2px; }
+#left.has-sel .sel-actions { gap: 2px; }
+#frame.prep-open .shop-card { justify-content: flex-start; }
+.lobby-quip { flex: none; font-size: 8px; line-height: 1.35; color: var(--ink2); padding: 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 选中对象操作层：浮在左栏下方，不隐藏羁绊摘要、不移动底部按钮 */
+#left.has-sel .left-bonds { display: flex; }
+#left.has-sel #sel-panel { position: absolute; left: 0; top: 104px; width: 100px; height: 146px; max-height: none; z-index: 8; padding: 3px 3px; background: var(--card); border: 1px solid var(--line2); border-radius: 7px; box-shadow: 0 6px 18px rgba(32, 36, 42, 0.18); overflow: hidden; }
+#left.has-sel .sel-awake { display: none; }
+#left.has-sel #sel-panel { top: 102px; height: 132px; }
+#left.has-sel #sel-panel { top: 102px; height: 110px; }
+#left.has-sel .sel-head { margin-bottom: 0; }
+#left.has-sel .sel-role { margin-bottom: 1px; }
+#left.has-sel .sel-skill { margin-bottom: 1px; }
+#left.has-sel .sel-actions { margin-top: 1px; }
+/* 10 选秀：候选列表单层滚动 + 当前对象主视觉预览 */
+#m-draft .sheet-draft { width: 760px; max-width: calc(100% - 8px); max-height: calc(100% - 4px); }
+#m-draft .draft-body { overflow: hidden !important; display: flex; min-height: 0; }
+.draft-wrap { flex: 1; min-width: 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 196px; gap: 8px; }
+.draft-list { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-right: 3px; }
+.draft-preview { min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 7px 8px; background: var(--paper); border-radius: 8px; text-align: center; overflow: hidden; }
+.draft-preview .dp-kicker { font-size: 7.4px; font-weight: 800; color: var(--ink2); letter-spacing: 0.4px; }
+.draft-preview .dp-ico { margin-top: 2px; }
+.draft-preview .dp-name { font-size: 14px; }
+.draft-preview .dp-desc { margin: 0; font-size: 9px; line-height: 1.45; color: var(--ink); }
+.draft-preview .fine { text-align: left; margin-top: auto; font-size: 7.6px; }
+.cx-search { height: 26px; min-height: 26px; width: 150px; padding: 0 7px; border: 1px solid var(--line2); border-radius: 6px; background: var(--paper); font: inherit; font-size: 8.4px; color: var(--ink); user-select: text; -webkit-user-select: text; flex: none; }
 </style>
 </head>
 <body>
@@ -1424,35 +1838,47 @@ html[data-safe-area="1"] { --safe-top: env(safe-area-inset-top, 0px); --safe-rig
       <header id="topbar">
         <div class="brand"><span class="brand-mark" aria-hidden="true"></span><b>小小棋阵</b></div>
         <div id="tb-round" class="tb-round">第 1 回合</div>
-        <span id="prep-timer" class="prep-timer" hidden title="备战倒计时：倒计时结束自动开战（可在设置里调整为不限/30/20/12 秒）"></span>
-        <div id="tb-players" class="tb-players" aria-label="8 位棋手生命"></div>
-        <div class="tb-right">
-          <button class="hud-chip" data-act="codex" type="button">图鉴</button>
-          <button class="hud-chip" data-act="ach" type="button">成就</button>
-          <button class="hud-chip" data-act="pass" type="button">通行证</button>
-          <button class="hud-chip" data-act="sound" id="btn-sound" type="button">♪ 开</button>
-          <button class="hud-chip" data-act="title" type="button">标题</button>
-        </div>
-      </header>
-
-      <aside id="left" class="panel" aria-label="经济与操作">
-        <div class="eco-box">
+        <div class="tb-eco" aria-label="经济与人口">
           <div class="eco-row gold-row" id="gold-row" data-act="gold-detail" role="button" tabindex="0" title="点击展开/收起下回合经济收入明细"><span class="eco-tag">金币</span><b id="gold-num">10</b><span class="eco-sub" id="gold-sub">利息 +0</span><span class="gold-caret">▾</span></div>
           <div class="eco-row"><span class="eco-tag">等级</span><b id="lvl-num">2</b><div class="xp-mini"><i id="xp-bar-fill"></i></div><span class="eco-sub" id="xp-sub">0/2</span></div>
           <div class="eco-row"><span class="eco-tag">人口</span><b id="pop-num">0/2</b><span class="eco-sub" id="streak-sub">无连胜</span></div>
         </div>
+        <span id="prep-timer" class="prep-timer" hidden title="备战倒计时：倒计时结束自动开战（可在设置里调整为不限/30/20/12 秒）"></span>
+        <button id="tb-life" class="player-life" data-act="info" data-kind="player" data-id="0" type="button" aria-label="我方棋手状态"></button>
+        <div class="tip-row">
+          <span id="shop-lock-state" class="lock-state" hidden title="商店已锁定：下回合不会自动刷新，保留同样牌与价格；点「已锁定」解锁后下回合恢复刷新">🔒 商店已锁定</span>
+          <div id="tip" class="tip"></div>
+          <span id="shop-collapsed-info" class="collapsed-info" hidden></span>
+          <span id="shop-odds" class="shop-odds" title="当前等级各费用刷新概率"></span>
+        </div>
+        <div id="board-menu" class="tb-menu" role="group" aria-label="对局菜单">
+          <button class="hud-chip" data-act="codex" type="button" title="图鉴">图鉴</button>
+          <button class="hud-chip" data-act="ach" type="button" title="成就">成就</button>
+          <button class="hud-chip" data-act="pass" type="button" title="通行证">通行证</button>
+          <button class="hud-chip" data-act="sound" id="btn-sound" type="button" title="音效开关">♪</button>
+          <button class="hud-chip" data-act="title" type="button" title="返回标题">标题</button>
+          <button class="hud-chip" data-act="settings" type="button" title="设置">设置</button>
+        </div>
+      </header>
+
+      <aside id="left" class="panel" aria-label="羁绊摘要与操作">
+        <div class="left-bonds">
+          <div class="bonds-head"><span>羁绊</span><em id="bond-sub">上阵人数</em></div>
+          <button id="btn-bonds-all" class="text-toggle" data-act="toggle-bonds" type="button" aria-expanded="false">全部 10 ▾</button>
+          <div id="bonds" class="bonds"></div>
+        </div>
+        <div id="sel-panel" class="sel-panel"></div>
         <div class="left-btns">
+          <div class="mini-row">
+            <button class="mini-btn" data-act="auto" id="btn-auto" type="button" title="按战力+羁绊自动上阵最佳阵容">一键上阵</button>
+            <button class="mini-btn" data-act="emote" id="btn-emote" type="button" title="发送已解锁表情">表情</button>
+          </div>
           <button id="btn-fight" class="fight-btn" data-act="fight" type="button">开战 ▶</button>
           <div id="battle-ctl" class="battle-ctl" hidden>
             <button id="btn-speed" class="ctl-btn" data-act="speed" type="button">1× 速度</button>
             <button id="btn-skip" class="ctl-btn skip" data-act="skip" type="button">跳过 ⏭</button>
           </div>
-          <div class="mini-row">
-            <button class="mini-btn" data-act="auto" id="btn-auto" type="button" title="按战力+羁绊自动上阵最佳阵容">一键上阵</button>
-            <button class="mini-btn" data-act="emote" id="btn-emote" type="button" title="发送已解锁表情">表情</button>
-          </div>
         </div>
-        <div id="sel-panel" class="sel-panel"></div>
       </aside>
 
       <section id="center" aria-label="棋盘">
@@ -1462,37 +1888,39 @@ html[data-safe-area="1"] { --safe-top: env(safe-area-inset-top, 0px); --safe-rig
         <div id="shop-tip" class="shop-tip" hidden></div>
       </section>
 
-      <aside id="right" class="panel" aria-label="羁绊、装备与符文">
+      <aside id="right" class="panel" aria-label="玩家生命排名与工具">
         <div class="opp-card" id="opp-card" data-act="info" data-kind="opponent" data-id="next" role="button" tabindex="0" title="点击/长按对手本体查看完整详情（性格/难度/阵容/羁绊）">
           <div class="opp-line"><span class="opp-tag" id="opp-tag">下一战</span><b id="opp-name">—</b></div>
           <div class="opp-meta" id="opp-meta"></div>
         </div>
-        <div class="sec-title"><span>羁绊</span><em id="bond-sub">上阵 2/4/6 激活</em><button id="btn-bonds-all" class="text-toggle" data-act="toggle-bonds" type="button" aria-expanded="false" title="展开/收起全部 10 条羁绊（未拥有默认收起）">全部 10 ▾</button></div>
-        <div id="bonds" class="bonds"></div>
-        <div class="sec-title"><span>装备背包</span><em id="bag-sub">点装备再点棋子</em><button class="mini-info" data-act="info" data-kind="items" type="button" title="查看全部装备完整说明">?</button></div>
-        <div id="bag" class="bag"></div>
-        <div class="sec-title"><span>强化符文</span><em id="aug-sub">第 2/7/12/17 回合</em></div>
-        <div id="augs" class="augs"></div>
+        <div class="side-rank-head"><span>棋手生命</span><em>点按查看</em></div>
+        <div id="tb-players" class="tb-players side-players" aria-label="8 位棋手生命"></div>
+        <div class="side-tools">
+          <div class="prep-tool side-tool"><div class="tool-head"><span>装备</span><em id="bag-sub">背包</em><button class="mini-info side-info" data-act="info" data-kind="items" type="button" title="装备图鉴完整说明">?</button></div><div class="tool-content"><div id="bag" class="bag"></div></div></div>
+          <div class="prep-tool side-tool"><div class="tool-head"><span>强化</span><em id="aug-sub">本局强化</em></div><div class="tool-content"><div id="augs" class="augs"></div></div></div>
+        </div>
       </aside>
 
       <footer id="shopbar" aria-label="商店">
-        <button id="btn-shop-toggle" class="shop-toggle" data-act="toggle-shop" type="button" aria-expanded="true" aria-controls="shop" title="收起/展开商店（快捷键 T）：收起后可完整查看棋盘、备战席与对手摘要；再展开连续买棋"><span class="toggle-ico" aria-hidden="true">▾</span><span class="toggle-txt">收起</span></button>
-        <div class="tip-row">
-          <span id="shop-lock-state" class="lock-state" hidden title="商店已锁定：下回合不会自动刷新，保留同样牌与价格；点「已锁定」解锁后下回合恢复刷新">🔒 商店已锁定</span>
-          <div id="tip" class="tip"></div>
-          <span id="shop-collapsed-info" class="collapsed-info" hidden></span>
-          <span id="shop-odds" class="shop-odds" title="当前等级各费用刷新概率"></span>
-        </div>
-        <div class="shop-row" id="shop-row">
-          <div id="shop" class="shop"></div>
+        <div class="shop-head">
+          <div class="shop-gold" title="当前金币"><span>金币</span><b id="shop-gold-num">10</b></div>
           <div class="shop-side">
             <button id="btn-xp" class="side-btn" data-act="xp" type="button"><b>买经验 +4</b><span id="xp-btn-sub">4 金 · 升人口</span></button>
             <button id="btn-refresh" class="side-btn refresh" data-act="refresh" type="button"><b>刷新</b><span id="refresh-btn-sub">2 金 · 换 5 张</span></button>
           </div>
+          <button id="btn-lock" class="lock-btn" data-act="lock-shop" type="button" aria-pressed="false" title="锁定商店（0 金）：下回合开始时保留这 5 张牌与价格（手动刷新或升级会解除）"><span class="lk-ico" aria-hidden="true">🔓</span><span class="lk-txt">锁定</span></button>
+          <button id="btn-shop-close" class="shop-close-btn" data-act="toggle-shop" type="button" title="收起商店（T）：连续购买/刷新/锁定保留，底层棋盘与按钮位置不变"><span class="toggle-ico" aria-hidden="true">▾</span><span>收起</span></button>
         </div>
-        <button id="btn-lock" class="lock-btn" data-act="lock-shop" type="button" aria-pressed="false" title="锁定商店（0 金）：下回合开始时保留这 5 张牌与价格（手动刷新或升级会解除）"><span class="lk-ico" aria-hidden="true">🔓</span><span class="lk-txt">锁定</span></button>
+        <div class="shop-content" id="shop-row">
+          <div id="shop" class="shop"></div>
+        </div>
       </footer>
+      <button id="btn-shop-toggle" class="shop-toggle" data-act="toggle-shop" type="button" aria-expanded="true" aria-controls="shop" title="收起/展开商店（快捷键 T）：浮层不改变棋盘、备战席与两侧摘要的位置"><span class="toggle-ico" aria-hidden="true">▾</span><span class="toggle-txt">收起商店</span></button>
       <div id="prep-overview" class="prep-overview" hidden aria-label="收起商店后的阵容、备战席与对手摘要"></div>
+
+      <div id="combat-bonds" class="combat-bonds" hidden aria-label="本局已激活羁绊"></div>
+      <div id="combat-ranking" class="combat-ranking" hidden aria-label="对局玩家排名"></div>
+      <div id="combat-tools" class="combat-tools" hidden aria-label="战斗控制"></div>
 
       <div id="gold-break" class="gold-break" hidden></div>
 
@@ -1501,8 +1929,8 @@ html[data-safe-area="1"] { --safe-top: env(safe-area-inset-top, 0px); --safe-rig
       <section id="m-guide" class="modal" hidden aria-label="新手引导"><div class="sheet sheet-guide" id="guide-sheet"></div></section>
       <section id="m-augment" class="modal" hidden aria-label="强化符文三选一"><div class="sheet sheet-mid" id="augment-sheet"></div></section>
       <section id="m-encounter" class="modal" hidden aria-label="奇遇事件"><div class="sheet sheet-mid" id="encounter-sheet"></div></section>
-      <section id="m-draft" class="modal" hidden aria-label="装备选秀"><div class="sheet sheet-mid" id="draft-sheet"></div></section>
-      <section id="m-round" class="modal" hidden aria-label="回合结算"><div class="sheet sheet-mid" id="round-sheet"></div></section>
+      <section id="m-draft" class="modal" hidden aria-label="装备选秀"><div class="sheet sheet-mid sheet-draft" id="draft-sheet"></div></section>
+      <section id="m-round" class="modal" hidden aria-label="回合结算"><div class="sheet sheet-mid sheet-round" id="round-sheet"></div></section>
       <section id="m-result" class="modal" hidden aria-label="对局结算"><div class="sheet sheet-result" id="result-sheet"></div></section>
       <section id="m-ending" class="modal" hidden aria-label="里程碑结局卡"><div class="sheet sheet-ending" id="ending-sheet"></div></section>
       <section id="m-story" class="modal" hidden aria-label="开场故事与角色"><div class="sheet sheet-story" id="story-sheet"></div></section>
@@ -5883,9 +6311,11 @@ function drawBoardBackdrop(ctx, skin) {
   }
   ctx.restore();
 }
-function drawBoardBorder(ctx, skin) {
+function drawBoardBorder(ctx, skin, phase) {
   const col = skin.frame || PAL.ink; const pat = skin.pattern || 'linen';
   ctx.save();
+  // 层级 v2：弱化常规棋盘外框（战斗阶段进一步减退，把注意力留给棋子与演出）
+  ctx.globalAlpha = phase === 'battle' ? 0.4 : 0.62;
   if (Array.isArray(skin.gradient)) {
     // 彩阶渐变描边（见习旗手 Lv4 专属棋盘「星穹战旗」）
     const g = ctx.createLinearGradient(0, 0, CW, CH);
@@ -5953,7 +6383,7 @@ function drawScene(ctx, view) {
     rr(ctx, r.x, r.y, r.w, r.h, 6);
     ctx.fillStyle = enemy ? skin.enemy : ((gx + gy) % 2 ? skin.cellA : skin.cellB);
     ctx.fill();
-    ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(32,36,42,0.13)'; ctx.stroke();
+    ctx.lineWidth = 0.8; ctx.strokeStyle = `rgba(32,36,42,${view.phase === 'battle' ? 0.05 : 0.085})`; ctx.stroke();
   }
   // 中线
   const midY = LAYOUT.board.y0 + 4 * (LAYOUT.board.ch + LAYOUT.board.gy) - LAYOUT.board.gy / 2 - 0.5;
@@ -5975,7 +6405,7 @@ function drawScene(ctx, view) {
   ctx.fillText('备战席', 44, 247);
   ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(92,101,112,0.85)';
   ctx.fillText(view.hint || '', 542, 247);
-  drawBoardBorder(ctx, skin);
+  drawBoardBorder(ctx, skin, view.phase);
   drawStageBadge(ctx, view);
 
   if (view.phase === 'battle' && view.battle) drawBattle(ctx, view, skin);
@@ -5994,17 +6424,17 @@ function drawScene(ctx, view) {
     ctx.fillText(e.glyph, 0, 0);
     ctx.restore();
   }
-  // 顶部压制横幅
-  if (view.banner && view.banner.t < view.banner.life) {
-    const b = view.banner, p = b.t / b.life;
-    const a = view.reduced ? 1 : (p < 0.12 ? p / 0.12 : p > 0.82 ? (1 - p) / 0.18 : 1);
+  // 阶段短播报：贴在画面上缘的紧凑短条，不长时间盖住中央战场/演出区
+  if (view.banner && view.banner.t < Math.min(view.banner.life, 1.2)) {
+    const life = Math.min(view.banner.life, 1.2); const b = view.banner, p = b.t / life;
+    const a = view.reduced ? 1 : (p < 0.12 ? p / 0.12 : p > 0.78 ? (1 - p) / 0.22 : 1);
     ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, a));
-    const w = 210, h = 40, x = (CW - w) / 2, y = 94;
-    if (!view.reduced) { rr(ctx, x, y + 2, w, h, 12); ctx.fillStyle = 'rgba(32,36,42,0.25)'; ctx.fill(); }
-    rr(ctx, x, y, w, h, 12); ctx.fillStyle = b.color || PAL.ink; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = PAL.ink; ctx.stroke();
+    const w = 196, h = 28, x = (CW - w) / 2, y = 7;
+    if (!view.reduced) { rr(ctx, x, y + 1.5, w, h, 9); ctx.fillStyle = 'rgba(32,36,42,0.18)'; ctx.fill(); }
+    rr(ctx, x, y, w, h, 9); ctx.fillStyle = b.color || PAL.ink; ctx.fill(); ctx.lineWidth = 1.3; ctx.strokeStyle = PAL.ink; ctx.stroke();
     ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.font = `800 16px ${FONT}`; ctx.fillText(b.text, CW / 2, y + 15);
-    ctx.font = `600 9.5px ${FONT}`; ctx.globalAlpha *= 0.9; ctx.fillText(b.sub || '', CW / 2, y + 30);
+    ctx.font = `800 12px ${FONT}`; ctx.fillText(b.text, CW / 2, y + 11);
+    if (b.sub) { ctx.font = `600 7.5px ${FONT}`; ctx.globalAlpha *= 0.92; ctx.fillText(b.sub, CW / 2, y + 21); }
     ctx.restore();
   }
 }
@@ -6241,15 +6671,78 @@ function drawBattle(ctx, view, skin) {
     const a = p < 0.12 ? p / 0.12 : p > 0.75 ? (1 - p) / 0.25 : 1;
     const sc = p < 0.18 ? 0.72 + 0.28 * (p / 0.18) : 1;
     ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, a));
-    ctx.translate(CW / 2, 138); ctx.scale(sc, sc);
-    const w = 132, h = 40;
-    rr(ctx, -w / 2 + 2, -h / 2 + 3, w, h, 11); ctx.fillStyle = 'rgba(32,36,42,0.28)'; ctx.fill();
-    rr(ctx, -w / 2, -h / 2, w, h, 11); ctx.fillStyle = bc.color || '#c78a10'; ctx.fill(); ctx.lineWidth = 2.2; ctx.strokeStyle = PAL.ink; ctx.stroke();
+    ctx.translate(CW / 2, 78); ctx.scale(sc, sc);
+    const w = 118, h = 30;
+    rr(ctx, -w / 2 + 1.5, -h / 2 + 2, w, h, 9); ctx.fillStyle = 'rgba(32,36,42,0.22)'; ctx.fill();
+    rr(ctx, -w / 2, -h / 2, w, h, 9); ctx.fillStyle = bc.color || '#c78a10'; ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = PAL.ink; ctx.stroke();
     ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.font = `900 20px ${FONT}`; ctx.strokeStyle = 'rgba(32,36,42,0.55)'; ctx.lineWidth = 3; ctx.strokeText(bc.text, 0, -6); ctx.fillText(bc.text, 0, -6);
-    ctx.font = `700 8.5px ${FONT}`; ctx.fillText(bc.sub || '', 0, 12);
+    ctx.font = `900 15px ${FONT}`; ctx.strokeStyle = 'rgba(32,36,42,0.5)'; ctx.lineWidth = 2.4; ctx.strokeText(bc.text, 0, -4); ctx.fillText(bc.text, 0, -4);
+    ctx.font = `700 7.5px ${FONT}`; ctx.fillText(bc.sub || '', 0, 9);
     ctx.restore();
   }
+}
+
+
+// ---------- 大厅主视觉：棋盘 + 棋手预告（程序化绘制，随所选棋盘皮肤/棋手变色） ----------
+function drawLobbyArt(canvas, opts = {}) {
+  if (!canvas) return;
+  const dpr = Math.min(2, (typeof window !== 'undefined' && window.devicePixelRatio) || 1);
+  const W = 530, H = 128;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const skin = boardDef(opts.boardId) || BOARDS.paper;
+  const tac = opts.tactician || {};
+  ctx.clearRect(0, 0, W, H);
+  // 纸面皮肤底 + 轻纹理
+  if (Array.isArray(skin.gradient)) {
+    const g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, '#f8eef3'); g.addColorStop(0.5, '#f3f0e9'); g.addColorStop(1, '#eef1f8');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  } else { ctx.fillStyle = skin.bg || PAL.paper; ctx.fillRect(0, 0, W, H); }
+  ctx.save(); ctx.globalAlpha = 0.55;
+  // 左侧：棋手旗徽与熟练度色带
+  const tc = tac.color || '#e2402f';
+  ctx.fillStyle = hexA(tc, 0.16);
+  ctx.beginPath(); ctx.arc(64, 60, 34, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = tc; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(64, 60, 34, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = tc; ctx.beginPath(); ctx.arc(64, 60, 21, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = `900 24px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(String(tac.name || '棋').slice(0, 1), 64, 62);
+  ctx.fillStyle = PAL.ink; ctx.textAlign = 'left'; ctx.font = `900 20px ${FONT}`; ctx.fillText(tac.name || '小小棋阵', 116, 46);
+  ctx.font = `700 9.5px ${FONT}`; ctx.fillStyle = PAL.inkSoft; ctx.fillText(tac.desc ? String(tac.desc).slice(0, 24) : '招募 · 布阵 · 自动对战', 116, 64);
+  ctx.fillStyle = tc; ctx.globalAlpha = 0.85; rr(ctx, 116, 78, 132, 4, 2); ctx.fill();
+  ctx.restore();
+  // 右侧：斜视棋盘 + 双方棋子剪影
+  const bx = 282, by = 5, cw = 34, ch = 11, gx = 3, gy = 2.2;
+  ctx.save();
+  ctx.translate(0, 0);
+  ctx.fillStyle = 'rgba(32,36,42,0.10)'; ctx.beginPath(); ctx.ellipse(430, 122, 112, 6, 0, 0, Math.PI * 2); ctx.fill();
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 6; c++) {
+    const x = bx + c * (cw + gx) + r * 2.2, y = by + r * (ch + gy);
+    const enemy = r < 4;
+    ctx.beginPath(); rr(ctx, x, y, cw, ch, 3);
+    ctx.fillStyle = enemy ? skin.enemy : ((r + c) % 2 ? skin.cellA : skin.cellB);
+    ctx.globalAlpha = 0.9; ctx.fill();
+    ctx.globalAlpha = 0.35; ctx.lineWidth = 0.7; ctx.strokeStyle = 'rgba(32,36,42,0.25)'; ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  const ally = [['shield', 1, 5], ['knight', 2, 4], ['archer', 4, 5], ['wizard', 3, 6], ['assassin', 0, 7]];
+  ally.forEach(([id, c, r]) => {
+    if (!UNITS[id]) return;
+    const cx = bx + c * (cw + gx) + r * 2.2 + cw / 2, cy = by + r * (ch + gy) + ch / 2 - 2;
+    drawToken(ctx, cx, cy, UNITS[id], { r: 7.4, star: 1 });
+  });
+  const foes = [['brute', 2, 1], ['archer', 3, 2], ['wisp', 4, 0]];
+  foes.forEach(([id, c, r]) => {
+    if (!UNITS[id]) return;
+    const cx = bx + c * (cw + gx) + r * 2.2 + cw / 2, cy = by + r * (ch + gy) + ch / 2 - 2;
+    drawToken(ctx, cx, cy, UNITS[id], { r: 6.8, alpha: 0.6, ghost: true, star: 1 });
+  });
+  ctx.restore();
+  // 轻边框（弱化）
+  ctx.save(); ctx.globalAlpha = 0.35; ctx.strokeStyle = skin.accent || PAL.ink; ctx.lineWidth = 1; rr(ctx, 1, 1, W - 2, H - 2, 8); ctx.stroke(); ctx.restore();
 }
 
 // ---------- src/main.js ----------
@@ -6302,6 +6795,7 @@ let endingQueue = [], endingSummary = null, endingCurrent = null;
 let coachStep = -1;
 let goldDetailOpen = false;
 let shopOpen = true, bondsExpanded = false;
+let homeConfigOpen = false;
 let guideFromSettings = false, settingsScrollMem = 0;
 let achScrollMem = 0, passScrollMem = 0;
 let titleSubScroll = { custom: 0, records: 0 };
@@ -6317,18 +6811,24 @@ function loadRunRaw() { try { return localStorage.getItem(RUN_KEY); } catch { re
 function saveRun() { if (!game) return; const raw = serializeRun(game); try { if (raw && game.phase === 'prep') { localStorage.setItem(RUN_KEY, raw); savedRunRaw = raw; } else if (game.phase === 'battle' || game.phase === 'roundEnd') { /* 战斗/结算瞬间不写，进入下一回合备战再写 */ } } catch { /* ignore */ } }
 function clearRun() { savedRunRaw = null; try { localStorage.removeItem(RUN_KEY); } catch { /* ignore */ } }
 
-// ---------- 画面缩放 + 安全区（opt-in：html[data-safe-area="1"] 时消费 --safe-*；背景铺满，#viewport 内边距给舞台避让） ----------
+// ---------- 画面缩放 + 安全区（meta moe-safe-area=content；--safe-* 由 #viewport 单层消费，背景铺满窗口） ----------
 function safeInsets() {
   try {
     const cs = getComputedStyle(els.viewport || frameEl);
     return { top: parseFloat(cs.paddingTop) || 0, right: parseFloat(cs.paddingRight) || 0, bottom: parseFloat(cs.paddingBottom) || 0, left: parseFloat(cs.paddingLeft) || 0 };
   } catch { return { top: 0, right: 0, bottom: 0, left: 0 }; }
 }
+function safeVarSum(side) {
+  try { const v = getComputedStyle(document.documentElement).getPropertyValue('--safe-' + side).trim(); return parseFloat(v) || 0; } catch { return 0; }
+}
 function fitFrame() {
   const ins = safeInsets();
-  const aw = Math.max(1, window.innerWidth - ins.left - ins.right), ah = Math.max(1, window.innerHeight - ins.top - ins.bottom);
+  // 若宿主直接写入 --safe-* 而样式尚未刷新，按变量兜底（仍由 #viewport 单层消费）
+  const top = Math.max(ins.top, safeVarSum('top')), right = Math.max(ins.right, safeVarSum('right')), bottom = Math.max(ins.bottom, safeVarSum('bottom')), left = Math.max(ins.left, safeVarSum('left'));
+  const aw = Math.max(1, window.innerWidth - left - right), ah = Math.max(1, window.innerHeight - top - bottom);
   const s = Math.min(aw / 844, ah / 390);
   frameEl.style.transform = `scale(${s})`;
+  frameEl.style.left = '0px'; frameEl.style.top = '0px';
   try { frameEl.dataset.safeArea = document.documentElement.dataset.safeArea === '1' ? '1' : '0'; } catch { /* ignore */ }
 }
 function setSafeArea(on) {
@@ -6338,7 +6838,10 @@ function setSafeArea(on) {
   fitFrame(); renderAll();
   return next;
 }
+let safeRaf = 0;
 window.addEventListener('resize', () => { fitFrame(); renderCoach(); });
+window.addEventListener('orientationchange', () => { fitFrame(); setTimeout(() => { fitFrame(); renderCoach(); }, 120); });
+window.addEventListener('moe-safe-area-change', () => { if (safeRaf) return; safeRaf = requestAnimationFrame(() => { safeRaf = 0; fitFrame(); renderCoach(); if (game) renderAll(); }); });
 
 // ---------- 1.9.0 减少动效（三态 auto/on/off + 跟随系统 prefers-reduced-motion） ----------
 const motionMedia = (() => { try { return window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null; } catch { return null; } })();
@@ -6589,6 +7092,7 @@ function hideModal(name) { if (modEls[name]) modEls[name].hidden = true; }
 function hideAllModals() { for (const k of Object.keys(modEls)) modEls[k].hidden = true; }
 function hideOverlays() { for (const k of OVERLAYS) modEls[k].hidden = true; }
 function anyBlocking() { return BLOCKING.some((k) => !modEls[k].hidden); }
+function anyReading() { return OVERLAYS.some((k) => !modEls[k].hidden); }
 function isModalOpen(name) { return !modEls[name].hidden; }
 
 // ---------- 画布小工具 ----------
@@ -6604,7 +7108,7 @@ function renderTopbar() {
   const me = game ? game.players[0] : null;
   if (!game) {
     els.tbRound.textContent = '8 人自走棋 · 长线通行证'; els.tbRound.className = 'tb-round';
-    els.tbPlayers.innerHTML = ''; els.btnSound.textContent = meta.settings.sfxOn ? '♪ 开' : '♪ 关';
+    els.tbPlayers.innerHTML = ''; $id('tb-life').textContent = ''; els.btnSound.textContent = meta.settings.sfxOn ? '♪ 开' : '♪ 关';
     return;
   }
   const stage = game.stageType === 'pve' ? '野怪' : game.stageType === 'draft' ? '选秀' : '对战';
@@ -6623,6 +7127,7 @@ function renderTopbar() {
     const ava = p.isHuman ? '你' : String(p.name || '?').slice(0, 1);
     return `<div class="${cls.join(' ')}" data-chip="${p.id}" data-persona="${p.isHuman ? '' : p.profile.persona}" data-hp="${p.alive ? p.hp : 0}" data-act="info" data-kind="player" data-id="${p.id}" role="button" tabindex="0" aria-label="${escHtml(title)}" title="${title}"><span class="p-ava" style="background:${col}">${ava}</span><span class="p-bar"><i style="width:${p.alive ? pct : 0}%"></i></span><span class="p-hp">${p.alive ? p.hp : '—'}</span></div>`;
   }).join('');
+  $id('tb-life').textContent = `我方 ${me.hp} ♥`;
   els.btnSound.textContent = meta.settings.sfxOn ? '♪ 开' : '♪ 关';
 }
 
@@ -6663,6 +7168,7 @@ function renderLeft() {
   const me = game.players[0];
   const bd = incomeBreakdown(game, me);
   els.goldNum.textContent = me.gold;
+  const shopGold = $id('shop-gold-num'); if (shopGold) shopGold.textContent = me.gold;
   els.goldSub.textContent = `利息+${interestOf(me.gold, interestCap(game, me))} 共+${bd.total}`;
   els.goldSub.title = `下回合收入：基础 ${bd.base} + 胜利 ${bd.win} + 连胜/连败 ${bd.streak} + 利息 ${bd.interest} + 加成 ${bd.bonus} = ${bd.total}`;
   els.lvlNum.textContent = me.level;
@@ -6722,14 +7228,18 @@ function renderLeft() {
 
 function renderSel() {
   const me = game ? game.players[0] : null;
-  if (!me) { els.selPanel.innerHTML = ''; return; }
+  const leftEl = $id('left');
+  const syncLeft = (has) => { if (leftEl) leftEl.classList.toggle('has-sel', !!has); };
+  if (!me) { els.selPanel.innerHTML = ''; syncLeft(false); return; }
   if (itemSel >= 0 && me.items[itemSel]) {
     const it = itemDef(me.items[itemSel]);
+    syncLeft(false);
     els.selPanel.innerHTML = `<div class="sel-empty compact"><b style="color:var(--ink)">已选装备：${it.name}</b><br>点棋盘/备战席棋子装备 · 再点取消</div><div class="sel-actions"><button class="equip-hint" data-act="cancel-item" type="button">取消装备</button></div>`;
     return;
   }
   const u = selected ? unitAt(me, selected) : null;
   if (!u) {
+    syncLeft(false);
     // 精简摘要：只保留当前有效下一步；完整操作教学在首次引导 / 图鉴规则 / 设置里按需查阅
     let hint = '';
     if (game.phase === 'battle') hint = '自动战斗中：可切速度或跳过；长按棋子看详情。';
@@ -6741,6 +7251,7 @@ function renderSel() {
     els.selPanel.innerHTML = `<div class="sel-empty compact">${hint}</div>`;
     return;
   }
+  syncLeft(true);
   const def = UNITS[u.id]; const gain = sellValue(u);
   const onBoard = selected.zone === 'board';
   const posTxt = onBoard ? `棋盘·第 ${Math.floor(selected.idx / COLS) + 1} 排 #${selected.idx + 1}` : `备战席 #${selected.idx + 1}`;
@@ -6836,7 +7347,7 @@ function toggleShop(force) {
   if (!shopInteractive()) return false;
   shopOpen = force == null ? !shopOpen : !!force;
   sfx('click');
-  renderShop(); renderPrepOverview(); updateCoach();
+  renderAll();
   return shopOpen;
 }
 function renderShop() {
@@ -6853,7 +7364,7 @@ function renderShop() {
   if (els.btnShopToggle) {
     els.btnShopToggle.hidden = !prep;
     els.btnShopToggle.disabled = !prep;
-    els.btnShopToggle.innerHTML = expanded ? '<span class="toggle-ico" aria-hidden="true">▾</span><span class="toggle-txt">收起</span>' : '<span class="toggle-ico" aria-hidden="true">▴</span><span class="toggle-txt">展开商店</span>';
+    els.btnShopToggle.innerHTML = expanded ? '<span class="toggle-ico" aria-hidden="true">▾</span><span class="toggle-txt">收起商店</span>' : '<span class="toggle-ico" aria-hidden="true">▴</span><span class="toggle-txt">展开商店</span>';
     els.btnShopToggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
     els.btnShopToggle.title = expanded ? '收起商店（T）：查看完整棋盘、备战席与对手摘要；商品与锁定保留' : '展开商店（T）：连续买棋、刷新、锁定、买经验';
   }
@@ -6916,7 +7427,8 @@ function renderShop() {
 // 收起商店后的摘要条：我方阵容 / 备战席 / 对手或回合信息（替代被收起的商店区域，保持棋盘完整可见）
 function renderPrepOverview() {
   if (!els.prepOverview) return;
-  const show = !!(game && shopInteractive() && !shopOpen);
+  // 底部摘要条在准备阶段常驻（固定几何，不随商店开关出现/消失，避免底层控件跳位）
+  const show = !!(game && game.phase === 'prep' && !game.over && !(playback && !playback.finished) && game.stageType !== 'draft');
   els.prepOverview.hidden = !show;
   if (!show) { els.prepOverview.innerHTML = ''; return; }
   const me = game.players[0];
@@ -7069,12 +7581,12 @@ function finishPlayback() {
   const st = me ? me.streak : 0;
   if (pl && pl.win) {
     const streakTxt = st >= 2 ? ` · ${st}连胜！` : '';
-    showBanner(st >= 2 ? `${st} 连胜！胜利！` : '胜利！', (pl.oppName || '') + streakTxt, '#2f9e5b', 1.55);
+    showBanner(st >= 2 ? `${st} 连胜！胜利！` : '胜利！', (pl.oppName || '') + streakTxt, '#2f9e5b', 1.15);
     popFx('胜利 +' + (rep.itemsGained ? rep.itemsGained.length : 0) + ' 装备', 'win', 421, 150);
-  } else if (pl && pl.draw) { showBanner('平局', pl.oppName || '', '#5c6570', 1.5); popFx('平局', 'info', 421, 150); }
+  } else if (pl && pl.draw) { showBanner('平局', pl.oppName || '', '#5c6570', 1.1); popFx('平局', 'info', 421, 150); }
   else if (pl) {
     const streakTxt = st <= -2 ? ` · ${-st}连败` : '';
-    showBanner(st <= -2 ? `${-st} 连败…` : '惜败…', (pl.oppName || '') + streakTxt, '#e2402f', 1.55);
+    showBanner(st <= -2 ? `${-st} 连败…` : '惜败…', (pl.oppName || '') + streakTxt, '#e2402f', 1.15);
     popFx('落败 -' + (pl.dmgTaken || 0) + ' 生命', 'lose', 421, 150);
   }
   // AI 淘汰播报
@@ -7164,12 +7676,37 @@ function renderBattleLegend() {
 }
 
 // ---------- 总渲染 ----------
+function renderCombatFocus(battle) {
+  const tools = $id('combat-tools'), ranking = $id('combat-ranking'), bonds = $id('combat-bonds');
+  tools.hidden = !battle; ranking.hidden = true; bonds.hidden = true;
+  const parent = battle ? tools : document.querySelector('#left .left-btns');
+  if (parent && els.battleCtl.parentElement !== parent) parent.appendChild(els.battleCtl);
+  ranking.innerHTML = ''; bonds.innerHTML = '';
+  if (battle && game) {
+    // 战斗阶段：两侧保留窄摘要（左羁绊 / 右玩家生命），收起采购与布阵工具
+    const leftEl = $id('left'); if (leftEl) leftEl.classList.add('battle-side');
+    const rightEl = $id('right'); if (rightEl) rightEl.classList.add('battle-side');
+  } else {
+    const leftEl = $id('left'); if (leftEl) leftEl.classList.remove('battle-side');
+    const rightEl = $id('right'); if (rightEl) rightEl.classList.remove('battle-side');
+  }
+  document.querySelectorAll('.header-popover[open]').forEach((d) => { d.open = false; });
+}
+
 function renderAll() {
   frameEl.dataset.screen = screen; appEl.dataset.screen = screen;
   renderTopbar(); renderLeft(); renderRight(); renderShop(); renderPrepOverview();
-  const battle = game && (game.phase === 'battle' || battleActive());
-  frameEl.classList.toggle('battle', !!battle);
+  // 布局状态：准备展开/收起、战斗展开观战空间
+  const battle = !!(game && (game.phase === 'battle' || battleActive()));
+  const prep = !!(game && game.phase === 'prep' && !battle && !game.over);
+  const expanded = !!(prep && shopInteractive() && shopOpen);
+  frameEl.classList.toggle('battle', battle);
+  frameEl.classList.toggle('prep-open', expanded);
+  frameEl.classList.toggle('prep-collapsed', prep && !expanded);
+  frameEl.dataset.shop = battle ? 'battle' : expanded ? 'open' : prep ? 'collapsed' : 'none';
+  renderCombatFocus(battle);
   frameEl.classList.toggle('drafting', !!(game && game.stageType === 'draft' && game.phase === 'prep' && !battleActive()));
+  frameEl.classList.toggle('in-battle', battleActive());
   renderBattleLegend();
   drawCanvas();
   updateCoach();
@@ -7285,7 +7822,7 @@ function renderTitle(skipCapture) {
   const bestLine = MODE_IDS.filter((m) => meta.best[m]).map((m) => `${MODES[m].short} #${meta.best[m].rank}`).join(' · ') || '暂无';
   sheetEls.title.innerHTML = `
     <header class="lobby-head">
-      <div class="t-logo"><span class="mark"></span><div><h1>小小棋阵</h1><p>8 人自走棋 · 30+10 棋子 · 10 羁绊 · 14+10 装备 · AI 性格 · 棋手熟练度 · 周挑战</p></div></div>
+      <div class="t-logo"><span class="mark"></span><div><h1>小小棋阵</h1><p>招募 · 布阵 · 自动对战</p></div></div>
       <div class="t-prog">
         ${curTitle ? `<div class="t-title-chip" title="当前佩戴称号">称号·${curTitle}</div>` : ''}
         <div class="t-pts">棋魂 <b>${meta.points}</b></div>
@@ -7295,10 +7832,14 @@ function renderTitle(skipCapture) {
     <div class="lobby-home" ${titlePage === 'home' ? '' : 'hidden'}>
       <div class="lobby-main">
         <section class="lobby-left">
+          <div class="lobby-visual" aria-label="棋盘与棋手主视觉">
+            <canvas id="lobby-art"></canvas>
+            <div class="lobby-visual-cap"><b>${TACTICIANS[meta.selected.tactician].name}</b><span>${TACTICIANS[meta.selected.tactician].desc}</span><em>${TACTICIANS[meta.selected.tactician].name}熟练度 Lv.${masteryOf(meta, meta.selected.tactician).level} · ${boardDef(meta.selected.board).name}</em></div>
+          </div>
           <div class="mode-list">${modeHtml}</div>
           <div class="mode-desc" id="mode-desc">${desc}</div>
-          ${extSecHtml}
-          <div class="mode-facts">${facts.map(([k, v]) => `<div class="fact"><span>${k}</span><b>${v}</b></div>`).join('')}</div>
+          <div class="lobby-ai">${extSecHtml}</div>
+          <details class="lobby-config" ${homeConfigOpen ? 'open' : ''}><summary>进阶配置 · 模式数值 / 扩展包说明</summary><div class="lobby-config-body"><div class="mode-facts">${facts.map(([k, v]) => `<div class="fact"><span>${k}</span><b>${v}</b></div>`).join('')}</div><p class="fine">扩展包「战术拓展」（10 棋子 / 10 装备）状态：${extLabel}；可在「棋手棋盘」子页或设置中开关。以上为当前模式的完整经济与规则参数。</p></div></details>
         </section>
         <aside class="lobby-right">
           <div class="t-title-actions lobby-actions">
@@ -7308,24 +7849,16 @@ function renderTitle(skipCapture) {
               <button class="btn" data-act="guide" type="button">新手引导</button>
             </div>
           </div>
+          <div class="lobby-quip" title="棋阵夜赛角色台词">阿栀：「落子无悔，开战吧！」 · 陆伯：「先看牌池，再谈胜负。」</div>
           <div class="lobby-card">
             <div class="t-sec"><span>最近战绩</span><em>${L.games} 局 · 前四 ${L.top4} · 冠军 ${L.wins}</em></div>
             <div class="t-rec">${recHtml || emptyHtml}</div>
-            <div class="lobby-quip" title="${characterOf('host').name} · ${characterOf('host').role}"><b>${characterOf('host').name}</b>「${characterOf('host').quip}」<span>${characterOf('veteran').name}：「${characterOf('veteran').quip}」</span></div>
-            <div class="t-stats-line">图鉴 ${usedCount}/${UNIT_IDS.length} 种棋子已使用 · 扩展包${!extOk ? '未解锁' : extOn ? '已启用' : '未启用'} · 最佳：${bestLine}</div>
           </div>
         </aside>
       </div>
-      <nav class="lobby-nav" aria-label="大厅入口">
-        <button class="btn" data-act="codex" type="button">图鉴</button>
-        <button class="btn" data-act="ach" type="button">成就 ${Object.keys(meta.ach).length}/${ACHIEVEMENTS.length}</button>
-        <button class="btn" data-act="pass" type="button">通行证</button>
-        <button class="btn" data-act="tpage" data-page="custom" type="button">棋手棋盘</button>
-        <button class="btn" data-act="weekly-page" type="button">周挑战·剩${wkAll.daysLeft}天</button>
-        <button class="btn" data-act="tpage" data-page="records" type="button">战绩</button>
-        <button class="btn" data-act="settings" type="button">设置</button>
-        <button class="btn" data-act="rules" type="button">规则</button>
-      </nav>
+      <nav class="lobby-nav" aria-label="大厅入口"><button class="btn" data-act="codex" type="button">图鉴</button>
+<button class="btn" data-act="tpage" data-page="custom" type="button">棋手棋盘</button>
+<button class="btn" data-act="tpage" data-page="records" type="button">战绩</button><button class="btn" data-act="ach" type="button">成就 ${Object.keys(meta.ach).length}/${ACHIEVEMENTS.length}</button><button class="btn" data-act="pass" type="button">通行证</button><button class="btn" data-act="weekly-page" type="button">周挑战·剩${wkAll.daysLeft}天</button><button class="btn" data-act="settings" type="button">设置</button><button class="btn" data-act="rules" type="button">规则</button></nav>
     </div>
     <section class="t-subpage" data-tpage="custom" ${titlePage === 'custom' ? '' : 'hidden'}>
       <header class="t-sub-head"><button class="btn sm" data-act="tpage" data-page="home" type="button">← 返回大厅</button><b>棋手 / 熟练度 / 棋盘 / 表情</b><span class="t-stats-line">累计棋魂解锁 · 熟练度永久累计不重置 · AI 性格与扩展包可在上方选择</span></header>
@@ -7363,6 +7896,8 @@ function renderTitle(skipCapture) {
       </footer>
     </section>`;
   paintCanvases(sheetEls.title);
+  const lobbyArt = $id('lobby-art');
+  if (lobbyArt) drawLobbyArt(lobbyArt, { boardId: meta.selected.board, tactician: TACTICIANS[meta.selected.tactician] });
   if (titlePage !== 'home') {
     const subBody = sheetEls.title.querySelector(`.t-subpage[data-tpage="${titlePage}"] .t-sub-body`);
     if (subBody) subBody.scrollTop = titleSubScroll[titlePage] || 0;
@@ -7504,6 +8039,7 @@ function renderCoach() {
   const boxes = [];
   for (const key of step.target) for (const sel of (COACH_TARGETS[key] || [])) {
     const el = document.querySelector(sel); if (!el) continue;
+    const folded = el.closest('details'); if (folded) folded.open = true;
     const r = el.getBoundingClientRect();
     boxes.push(`<div class="coach-hl" style="left:${((r.left - fr.left) / scale).toFixed(1)}px;top:${((r.top - fr.top) / scale).toFixed(1)}px;width:${(r.width / scale).toFixed(1)}px;height:${(r.height / scale).toFixed(1)}px"></div>`);
   }
@@ -7597,7 +8133,7 @@ function startNewGame(mode, opts = {}) {
   endingQueue = []; endingCurrent = null; coachStep = -1;
   hideAllModals();
   playBgm('battle');
-  showBanner(MODES[mode].name, `第 1 回合 · ${game.stageType === 'pve' ? '野怪 · ' + game.pve.name : ''}`, '#20242a', 1.6);
+  showBanner(MODES[mode].name, `第 1 回合 · ${game.stageType === 'pve' ? '野怪 · ' + game.pve.name : ''}`, '#20242a', 1.1);
   afterEnterPrep();
 }
 function afterEnterPrep() {
@@ -7694,7 +8230,7 @@ function tryFight() {
   if (game.stageType === 'draft') { openDraftFlow(); return; }
   const r = startBattle(game);
   if (!r.ok) { sfx('error'); toast(r.msg, 'warn'); return; }
-  showBanner('开战！', r.battle ? r.battle.oppName : '', '#20242a', 1.05);
+  showBanner('开战！', r.battle ? r.battle.oppName : '', '#20242a', 0.85);
   popFx('开战！', 'fight', 72, 195);
   roundReport = r.report;
   startPlayback(r.battle, r.report);
@@ -7758,7 +8294,7 @@ function doContinue() {
   popFx(`+${bd.total} 金`, 'gold', 70, 64);
   if (prevInterest > 0) popFx(`利息 +${prevInterest}`, 'gold', 70, 104);
   if (bd.streak > 0) popFx(`${prevStreak > 0 ? '连胜' : '连败'} +${bd.streak}`, prevStreak < 0 ? 'lose' : 'win', 70, 144);
-  if (!game.pendingEncounter) showBanner(`第 ${game.round} 回合 · +${bd.total} 金`, parts.length ? parts.join(' · ') : `基础收入 +${bd.base}`, '#c78a10', 1.5);
+  if (!game.pendingEncounter) showBanner(`第 ${game.round} 回合 · +${bd.total} 金`, parts.length ? parts.join(' · ') : `基础收入 +${bd.base}`, '#c78a10', 1.1);
   if (prevStreak >= 3 || prevStreak <= -3) toast(`${Math.abs(prevStreak)}${prevStreak > 0 ? '连胜' : '连败'}：每回合额外 +${Math.abs(prevStreak) >= 5 ? 2 : 1} 金（已计入）`, 'good');
 }
 function tryAuto() {
@@ -7857,6 +8393,22 @@ function pickEncounterAndClose(idx) {
   toast(`奇遇·${r.name}（${ti.symbol}${ti.name}阶 · ${r.label}）：${r.result}`, 'good');
   renderAll(); saveRun();
 }
+function draftPreviewHtml(it) {
+  if (!it) return '<div class="dp-empty">本轮没有可选装备</div>';
+  const x = itemDef(it); const tier = itemTierOf(it); const ti = tierInfo(tier);
+  return `<div class="dp-kicker">当前预览 · 点击左侧卡片即选取</div><div class="dp-ico"><canvas data-glyph="${x.glyph}" data-color="#fff" data-bg="${x.color}" data-size="46"></canvas></div><div class="dp-tier">${tierBadge(tier)}</div><b class="dp-name">${x.name}</b><p class="dp-desc">${x.desc}</p><p class="fine">等阶：${ti.name}·${ti.label}；长按卡片只读完整说明、松手不选取；按当前血量顺位每人 1 件，已领取只结算一次。</p>`;
+}
+function updateDraftPreview(idx) {
+  const d = game && game.draft; if (!d || !d.items || !d.items[idx]) return;
+  const el = $id('draft-preview'); if (!el) return;
+  el.innerHTML = draftPreviewHtml(d.items[idx]); paintCanvases(el);
+}
+if (sheetEls.draft) {
+  const onPrev = (ev) => { const card = ev.target.closest && ev.target.closest('.draft-card[data-idx]'); if (card) updateDraftPreview(Number(card.dataset.idx)); };
+  sheetEls.draft.addEventListener('pointerover', onPrev);
+  sheetEls.draft.addEventListener('pointerdown', onPrev, true);
+  sheetEls.draft.addEventListener('focusin', onPrev);
+}
 function showDraftModal(d) {
   const orderHtml = d.orderNames.map((n, i) => i === d.myTurn ? `<b style="color:var(--red)">${n}（你）</b>` : n).join(' → ');
   const th = d.theme || DRAFT_THEMES[0];
@@ -7870,7 +8422,7 @@ function showDraftModal(d) {
       <div class="order-line draft-turn" id="draft-turn"><b>当前选择权：第 ${d.myTurn + 1} 位（共 ${d.orderNames.length} 人）</b> · 按血量从低到高依次挑选 1 件；已领取只结算一次，长按卡片只读说明、松手不选择</div>
       <div class="order-line">选秀顺序：${orderHtml}${d.prePicks.length ? ` · 你之前已被选走：${d.prePicks.map((p) => `${p.name} 拿走 ${itemDef(p.item).name}（${tierInfo(itemTierOf(p.item)).name}阶）`).join('、')}` : ''}</div>
     </div>
-    <div class="sheet-body draft-body"><div class="draft-cards">${d.items.map((it, i) => { const x = itemDef(it); const tier = itemTierOf(it); const ti = tierInfo(tier); return `<button class="draft-card tier-${tier} ${isHighTier(tier) ? 'high-tier' : ''}" style="border-color:${ti.color};box-shadow:1.5px 1.5px 0 ${isHighTier(tier) ? ti.color : 'var(--ink)'}" data-act="pick-draft" data-idx="${i}" data-tier="${tier}" data-info-kind="item" data-info-id="${it}" type="button"><span class="draft-tierrow">${tierBadge(tier)}</span><canvas data-glyph="${x.glyph}" data-color="#fff" data-bg="${x.color}" data-size="28"></canvas><b>${x.name}</b><span>${x.desc}</span></button>`; }).join('')}</div></div>
+    <div class="sheet-body draft-body"><div class="draft-wrap"><div class="draft-list"><div class="draft-cards">${d.items.map((it, i) => { const x = itemDef(it); const tier = itemTierOf(it); const ti = tierInfo(tier); return `<button class="draft-card tier-${tier} ${isHighTier(tier) ? 'high-tier' : ''}" style="border-color:${ti.color};box-shadow:1.5px 1.5px 0 ${isHighTier(tier) ? ti.color : 'var(--ink)'}" data-act="pick-draft" data-idx="${i}" data-tier="${tier}" data-info-kind="item" data-info-id="${it}" type="button"><span class="draft-tierrow">${tierBadge(tier)}</span><canvas data-glyph="${x.glyph}" data-color="#fff" data-bg="${x.color}" data-size="28"></canvas><b>${x.name}</b><span>${x.desc}</span></button>`; }).join('')}</div></div><aside class="draft-preview" id="draft-preview" aria-live="polite">${draftPreviewHtml(d.items[0])}</aside></div></div>
     <div class="sheet-actions draft-foot"><span class="fine grow">你先挑 1 件，剩下依次分给血量更高的棋手；选完本轮结束。装备等阶：白/绿/蓝/紫/金/红/彩（高阶附带额外词条）。</span><button class="btn sm" data-act="close-overlay" data-modal="draft" type="button">稍后选秀</button></div>`;
   paintCanvases(sheetEls.draft);
   showModal('draft');
@@ -8110,34 +8662,39 @@ function renderCodex(resetScroll) {
   if (codexTab === 'units') {
     const used = meta.life.used || {};
     const cnt = Object.keys(used).filter((id) => UNITS[id]).length;
-    const uiF = codexUI.units;
+    const uiF = codexUI.units; const uq = (uiF.q || '').trim().toLowerCase();
     const allU = UNIT_IDS.slice().sort((a, b) => UNITS[a].cost - UNITS[b].cost);
-    const uList = allU.filter((id) => (!uiF.cost || UNITS[id].cost === uiF.cost) && (!uiF.used || used[id]));
+    const uMatch = (id) => !uq || `${UNITS[id].name} ${UNITS[id].skillName} ${UNITS[id].desc} ${UNITS[id].bonds.map((b) => BONDS[b].name).join(' ')}`.toLowerCase().includes(uq);
+    const uList = allU.filter((id) => (!uiF.cost || UNITS[id].cost === uiF.cost) && (!uiF.used || used[id]) && uMatch(id));
     const uR = codexPageOf('units', uList.length);
-    const uFilters = `<div class="cx-filters" data-filter="units"><span class="cxf-label">筛选</span>${[0, 1, 2, 3, 4, 5].map((c) => `<button class="cx-filter ${uiF.cost === c ? 'on' : ''}" data-act="codex-filter-cost" data-cost="${c}" type="button">${c ? c + ' 费' : '全部费用'}</button>`).join('')}<button class="cx-filter ${uiF.used ? 'on' : ''}" data-act="codex-filter-used" type="button">${uiF.used ? '✓ ' : ''}仅已使用</button><span class="cx-f-count">${uList.length}/${allU.length} 枚</span></div>`;
+    const uFilters = `<div class="cx-filters" data-filter="units"><input class="cx-search" data-codex-search="units" type="search" placeholder="搜索棋子 / 技能 / 羁绊" aria-label="搜索棋子" value="${escHtml(uiF.q || '')}"><span class="cxf-label">筛选</span>${[0, 1, 2, 3, 4, 5].map((c) => `<button class="cx-filter ${uiF.cost === c ? 'on' : ''}" data-act="codex-filter-cost" data-cost="${c}" type="button">${c ? c + ' 费' : '全部费用'}</button>`).join('')}<button class="cx-filter ${uiF.used ? 'on' : ''}" data-act="codex-filter-used" type="button">${uiF.used ? '✓ ' : ''}仅已使用</button><span class="cx-f-count">${uList.length}/${allU.length} 枚</span></div>`;
     body = `<p class="sub" style="margin-bottom:5px">已使用 ${cnt}/${UNIT_IDS.length} 种棋子（在棋盘上阵过即点亮）。费用底色等阶：白(1费)<绿(2费)<蓝(3费)<紫(4费)<金(5费)；每个商店棋子还会按费用概率附带「个体等阶/闪卡」（白/绿/蓝/紫/金/红/彩，红/彩极稀有，越高属性与 3 星觉醒越强）。数值为 1 星基础值（不含个体加成，攻击已含全局战斗系数）。</p>${uFilters}<div class="cx-grid">${uList.map((id, idx) => {
       const d = UNITS[id]; const ok = !!used[id]; const role = UNIT_ROLES[id]; const ct = unitTierOf(id); const ti = tierInfo(ct);
       return `<div class="cx-unit tier-${ct}" ${uR.has(idx) ? '' : 'hidden'} style="border-color:${ti.color}" data-act="info" data-kind="unit" data-id="${id}" role="button" tabindex="0"><canvas data-unit="${id}" data-size="36" data-cost-tier="${ct}"></canvas><div class="grow"><div class="cu-top"><b>${d.name}</b><span class="cu-cost tier-${ct}" style="background:${ti.shade};color:${ti.color};border-color:${ti.color}">${ti.symbol}${ti.name}·${d.cost}费</span><span class="cu-role-tag">${role.role}</span>${ok ? '<span class="cu-used">已使用</span>' : ''}<span class="cu-bonds">${bondNames(id)}</span></div><div class="cu-stat">等阶：${ti.name}·${ti.label} · 生命 ${Math.round(d.hp)} · 攻击 ${Math.round(d.atk * ATK_SCALE)} · 攻速 ${d.as} · 护甲 ${d.armor} · 射程 ${d.range} · 法力 ${d.mana}${d.jump ? ' · 开局跃后排' : ''}</div><div class="cu-target">定位：${role.role} — ${role.target}</div><div class="cu-desc"><b>${d.skillName}</b>（法力 ${d.mana}）：${d.desc}</div><div class="cu-values">数值：${skillDetail(id, { star: 1 }).values}</div><div class="cu-indodds">个体等阶概率：${TIER_IDS.map((t) => `${tierInfo(t).symbol}${tierInfo(t).name}${UNIT_IND_ODDS[d.cost][t]}%`).join(' / ')}</div>${awakeningOf(id) ? `<div class="cu-awake"><b>★3 觉醒 · ${awakeningOf(id).name}</b>：${awakeningOf(id).desc}</div>` : ''}</div></div>`;
     }).join('')}</div>${uList.length ? codexPager('units', uR) : '<div class="t-empty">没有符合筛选的棋子：可切换费用或取消「仅已使用」。</div>'}${(() => { const extTxt = extPackUnlocked(meta) ? (extPackActive(meta) ? '已解锁 · 当前对局启用（卡池/商店/选秀可出）' : '已解锁 · 未启用（可在设置/大厅开启）') : `未解锁：通行证 Lv.5（${EXT_UNLOCK_POINTS} 棋魂）或 ${EXT_UNLOCK_ACH} 个成就解锁后进入卡池`; return `<div class="ext-sec" data-ext-sec="units"><div class="ext-head"><b>扩展包 · 战术拓展棋子 ${EXT_UNIT_IDS.length} 枚</b><span>${extTxt}</span></div><div class="cx-grid">${EXT_UNIT_IDS.map((id) => { const d = UNITS[id]; const role = UNIT_ROLES[id]; const ct = unitTierOf(id); const ti = tierInfo(ct); const used = meta.life.used || {}; const ok = !!used[id]; return `<div class="cx-xunit tier-${ct}" style="border-color:${ti.color}" data-act="info" data-kind="unit" data-id="${id}" role="button" tabindex="0"><canvas data-unit="${id}" data-size="36" data-cost-tier="${ct}"></canvas><div class="grow"><div class="cu-top"><b>${d.name}</b><span class="cu-cost tier-${ct}" style="background:${ti.shade};color:${ti.color};border-color:${ti.color}">${ti.symbol}${ti.name}·${d.cost}费</span><span class="cu-role-tag">${role.role}</span><span class="cu-ext-tag">扩展包</span>${ok ? '<span class="cu-used">已使用</span>' : ''}<span class="cu-bonds">${bondNames(id)}</span></div><div class="cu-stat">等阶：${ti.name}·${ti.label} · 生命 ${Math.round(d.hp)} · 攻击 ${Math.round(d.atk * ATK_SCALE)} · 攻速 ${d.as} · 护甲 ${d.armor} · 射程 ${d.range} · 法力 ${d.mana}${d.jump ? ' · 开局跃后排' : ''}</div><div class="cu-target">定位：${role.role} — ${role.target}</div><div class="cu-desc"><b>${d.skillName}</b>（法力 ${d.mana}）：${d.desc}</div><div class="cu-values">数值：${skillDetail(id, { star: 1 }).values}</div><div class="cu-indodds">个体等阶概率：${TIER_IDS.map((t) => `${tierInfo(t).symbol}${tierInfo(t).name}${UNIT_IND_ODDS[d.cost][t]}%`).join(' / ')}</div>${awakeningOf(id) ? `<div class="cu-awake"><b>★3 觉醒 · ${awakeningOf(id).name}</b>：${awakeningOf(id).desc}</div>` : ''}</div></div>`; }).join('')}</div></div>`; })()}`;
   } else if (codexTab === 'bonds') {
-    body = BOND_IDS.map((b) => { const x = BONDS[b]; const members = UNIT_IDS.filter((id) => UNITS[id].bonds.includes(b)).sort((p, q) => UNITS[p].cost - UNITS[q].cost);
+    const bq = (codexUI.bonds.q || '').trim().toLowerCase();
+    const bList = BOND_IDS.filter((b) => !bq || `${BONDS[b].name} ${BONDS[b].kind} ${BONDS[b].tierDesc.join(' ')} ${UNIT_IDS.filter((id) => UNITS[id].bonds.includes(b)).map((id) => UNITS[id].name).join(' ')}`.toLowerCase().includes(bq));
+    body = `<div class="cx-filters"><input class="cx-search" data-codex-search="bonds" type="search" placeholder="搜索羁绊 / 成员" aria-label="搜索羁绊" value="${escHtml(codexUI.bonds.q || '')}"><span class="cx-f-count">${bList.length}/${BOND_IDS.length} 条</span></div>` + (bList.map((b) => { const x = BONDS[b]; const members = UNIT_IDS.filter((id) => UNITS[id].bonds.includes(b)).sort((p, q) => UNITS[p].cost - UNITS[q].cost);
       return `<div class="cx-row" data-act="info" data-kind="bond" data-id="${b}" role="button" tabindex="0"><canvas data-glyph="${x.glyph}" data-color="#fff" data-bg="${x.color}" data-size="30"></canvas><div class="grow"><b class="t" style="color:${x.color}">${x.name}</b> <span class="dim">${x.kind} · 上阵 ${x.tiers.join('/')} 名不同棋子激活（同名只算 1 个）</span><p><b>2 人</b>：${x.tierDesc[0]}<br><b>4 人</b>：${x.tierDesc[1]}<br><b>6 人</b>：${x.tierDesc[2]}</p><p class="dim">成员：${members.map((id) => `${UNITS[id].name}(${UNITS[id].cost})`).join('、')}</p></div></div>`;
-    }).join('');
+    }).join('') || '<div class="t-empty">没有匹配的羁绊：调整关键词后重试。</div>');
   } else if (codexTab === 'items') {
     const extTxt = extPackUnlocked(meta) ? (extPackActive(meta) ? '已解锁 · 当前对局启用（掉落/选秀/盲盒可出）' : '已解锁 · 未启用（可在设置/大厅开启）') : `未解锁：通行证 Lv.5（${EXT_UNLOCK_POINTS} 棋魂）或 ${EXT_UNLOCK_ACH} 个成就`;
-    const iList = ITEM_IDS.slice().sort((a, b) => tierRank(itemTierOf(a)) - tierRank(itemTierOf(b)));
+    const iq = (codexUI.items.q || '').trim().toLowerCase();
+    const iList = ITEM_IDS.slice().sort((a, b) => tierRank(itemTierOf(a)) - tierRank(itemTierOf(b))).filter((id) => !iq || `${itemDef(id).name} ${itemDef(id).desc}`.toLowerCase().includes(iq));
     const iR = codexPageOf('items', iList.length);
-    body = `<p class="sub" style="margin-bottom:5px">野怪回合胜利与选秀回合获得装备（14 件基础 + ${EXT_ITEM_IDS.length} 件扩展包，按 白/绿/蓝/紫/金/红/彩 七阶：高阶词条更多更强；掉落权重 白32/绿26/蓝20/紫13/金6/红2.2/彩0.8，选秀主题优先并按等阶展示）；点背包里的装备再点棋子穿戴，每个棋子最多 3 件，同名可叠加。</p><div class="cx-grid">${iList.map((id, idx) => { const x = itemDef(id); const tier = itemTierOf(id); const ti = tierInfo(tier); return `<div class="cx-item tier-${tier}" ${iR.has(idx) ? '' : 'hidden'} style="border-color:${ti.color}" data-act="info" data-kind="item" data-id="${id}" role="button" tabindex="0"><canvas data-glyph="${x.glyph}" data-color="#fff" data-bg="${x.color}" data-size="28"></canvas><div>${tierBadge(tier)}<b>${x.name}</b><p>${x.desc}</p></div></div>`; }).join('')}</div>${codexPager('items', iR)}<div class="ext-sec" data-ext-sec="items"><div class="ext-head"><b>扩展包 · 战术拓展装备 ${EXT_ITEM_IDS.length} 件（白→彩七阶，独特机制）</b><span>${extTxt}</span></div><div class="cx-grid">${EXT_ITEM_IDS.slice().sort((a, b) => tierRank(itemTierOf(a)) - tierRank(itemTierOf(b))).map((id) => { const x = itemDef(id); const tier = itemTierOf(id); const ti = tierInfo(tier); return `<div class="cx-xitem tier-${tier}" style="border-color:${ti.color}" data-act="info" data-kind="item" data-id="${id}" role="button" tabindex="0"><canvas data-glyph="${x.glyph}" data-color="#fff" data-bg="${x.color}" data-size="28"></canvas><div>${tierBadge(tier)}<b>${x.name}</b> <span class="cu-ext-tag">扩展包</span><p>${x.desc}</p></div></div>`; }).join('')}</div></div>`;
+    body = `<p class="sub" style="margin-bottom:5px">野怪回合胜利与选秀回合获得装备（14 件基础 + ${EXT_ITEM_IDS.length} 件扩展包，按 白/绿/蓝/紫/金/红/彩 七阶：高阶词条更多更强；掉落权重 白32/绿26/蓝20/紫13/金6/红2.2/彩0.8，选秀主题优先并按等阶展示）；点背包里的装备再点棋子穿戴，每个棋子最多 3 件，同名可叠加。</p><div class="cx-filters"><input class="cx-search" data-codex-search="items" type="search" placeholder="搜索装备 / 效果" aria-label="搜索装备" value="${escHtml(codexUI.items.q || '')}"><span class="cx-f-count">${iList.length}/${ITEM_IDS.length} 件</span></div><div class="cx-grid">${iList.map((id, idx) => { const x = itemDef(id); const tier = itemTierOf(id); const ti = tierInfo(tier); return `<div class="cx-item tier-${tier}" ${iR.has(idx) ? '' : 'hidden'} style="border-color:${ti.color}" data-act="info" data-kind="item" data-id="${id}" role="button" tabindex="0"><canvas data-glyph="${x.glyph}" data-color="#fff" data-bg="${x.color}" data-size="28"></canvas><div>${tierBadge(tier)}<b>${x.name}</b><p>${x.desc}</p></div></div>`; }).join('')}</div>${codexPager('items', iR)}<div class="ext-sec" data-ext-sec="items"><div class="ext-head"><b>扩展包 · 战术拓展装备 ${EXT_ITEM_IDS.length} 件（白→彩七阶，独特机制）</b><span>${extTxt}</span></div><div class="cx-grid">${EXT_ITEM_IDS.slice().sort((a, b) => tierRank(itemTierOf(a)) - tierRank(itemTierOf(b))).map((id) => { const x = itemDef(id); const tier = itemTierOf(id); const ti = tierInfo(tier); return `<div class="cx-xitem tier-${tier}" style="border-color:${ti.color}" data-act="info" data-kind="item" data-id="${id}" role="button" tabindex="0"><canvas data-glyph="${x.glyph}" data-color="#fff" data-bg="${x.color}" data-size="28"></canvas><div>${tierBadge(tier)}<b>${x.name}</b> <span class="cu-ext-tag">扩展包</span><p>${x.desc}</p></div></div>`; }).join('')}</div></div>`;
   } else if (codexTab === 'augments') {
-    const aList = AUGMENT_IDS.slice().sort((a, b) => tierRank(augmentTierOf(a)) - tierRank(augmentTierOf(b)));
+    const aq = (codexUI.augments.q || '').trim().toLowerCase();
+    const aList = AUGMENT_IDS.slice().sort((a, b) => tierRank(augmentTierOf(a)) - tierRank(augmentTierOf(b))).filter((id) => !aq || `${AUGMENTS[id].name} ${AUGMENTS[id].desc} ${AUGMENTS[id].tag}`.toLowerCase().includes(aq));
     const aR = codexPageOf('augments', aList.length);
-    body = `<p class="sub" style="margin-bottom:5px">第 ${AUG_ROUNDS.join(' / ')} 回合开始时三选一（每回合可重随 1 次），每个符文一局只能获得一次，效果持续整局；19 种基础符文 + 14 种棋手熟练度专属符文（Lv2 开局三选一 / Lv5 终极开局自动获得）统一分 7 阶：${TIER_IDS.map((t) => `${tierInfo(t).symbol}${tierInfo(t).name}${baseOdds[t]}%`).join(' / ')}（白/绿/蓝/紫/金/红/彩，阶段越后高阶权重越高，连续未出金+或连败累积幸运；红/彩为构筑核心独特规则）。</p><div class="cx-grid">${aList.map((id, idx) => { const x = AUGMENTS[id]; const tier = augmentTierOf(id); const ti = tierInfo(tier); return `<div class="cx-item tier-${tier}" ${aR.has(idx) ? '' : 'hidden'} style="border-color:${ti.color}" data-act="info" data-kind="augment" data-id="${id}" role="button" tabindex="0"><canvas data-glyph="${x.glyph}" data-color="#fff" data-bg="${x.color}" data-size="26"></canvas><div>${tierBadge(tier)}<b>${x.name}</b> <span class="cu-cost" style="font-size:8px;background:var(--paper);border:1px solid var(--line2);border-radius:999px;padding:0 4px">${x.tag}</span><p>${x.desc}</p></div></div>`; }).join('')}</div>${codexPager('augments', aR)}`;
+    body = `<p class="sub" style="margin-bottom:5px">第 ${AUG_ROUNDS.join(' / ')} 回合开始时三选一（每回合可重随 1 次），每个符文一局只能获得一次，效果持续整局；19 种基础符文 + 14 种棋手熟练度专属符文（Lv2 开局三选一 / Lv5 终极开局自动获得）统一分 7 阶：${TIER_IDS.map((t) => `${tierInfo(t).symbol}${tierInfo(t).name}${baseOdds[t]}%`).join(' / ')}（白/绿/蓝/紫/金/红/彩，阶段越后高阶权重越高，连续未出金+或连败累积幸运；红/彩为构筑核心独特规则）。</p><div class="cx-filters"><input class="cx-search" data-codex-search="augments" type="search" placeholder="搜索符文 / 效果" aria-label="搜索符文" value="${escHtml(codexUI.augments.q || '')}"><span class="cx-f-count">${aList.length}/${AUGMENT_IDS.length} 个</span></div><div class="cx-grid">${aList.map((id, idx) => { const x = AUGMENTS[id]; const tier = augmentTierOf(id); const ti = tierInfo(tier); return `<div class="cx-item tier-${tier}" ${aR.has(idx) ? '' : 'hidden'} style="border-color:${ti.color}" data-act="info" data-kind="augment" data-id="${id}" role="button" tabindex="0"><canvas data-glyph="${x.glyph}" data-color="#fff" data-bg="${x.color}" data-size="26"></canvas><div>${tierBadge(tier)}<b>${x.name}</b> <span class="cu-cost" style="font-size:8px;background:var(--paper);border:1px solid var(--line2);border-radius:999px;padding:0 4px">${x.tag}</span><p>${x.desc}</p></div></div>`; }).join('')}</div>${codexPager('augments', aR)}`;
   } else {
     body = `<ul class="cx-rules">
       <li><b>8 人共享卡池</b>：你与 7 位 AI 从同一卡池抽牌（1 费 22 张 ×6、2 费 18 张 ×6、3 费 14 张 ×6、4 费 10 张 ×6、5 费 6 张 ×6 = 420 张），买走与出售都会改变卡池；被淘汰的棋手会把棋子退回卡池。</li>
       <li><b>回合结构</b>：野怪回合 ${PVE_ROUNDS.slice(0, 5).join('/')}…（每波有不同主题与奖励）；选秀回合 ${DRAFT_ROUNDS.slice(0, 5).join('/')}…（兵器库/法师塔/守护殿堂/迅捷林轮换）；其余为玩家对战。第 ${AUG_ROUNDS.join('/')} 回合三选一强化符文。</li>
       <li><b>经济</b>：每回合基础收入 + 胜利 +1 + 利息（每 10 金 +1，上限 5，复利存折/储备金/财源滚滚可提高）+ 连胜/连败（3 场 +1、5 场 +2）+ 符文/棋手加成；刷新 2 金，买经验 4 金 +4 经验。点击左上角金币栏查看明细。</li>
-      <li><b>商店与页面动线</b>：准备阶段商店可展开/收起（按钮或键盘 T）：收起后显示阵容/备战席/对手摘要，完整棋盘与备战席不被遮挡；展开后连续买棋/刷新/锁定/买经验不自动关闭，锁定与商品保留；长按商品只读效果、松手不购买。金币/刷新/锁定/买经验集中在商店，两侧只留资源、选中操作与羁绊摘要（默认只显示已拥有羁绊，点「全部 10」展开）；棋子血条跟随棋子本体（绿/黄/红=健康度，蓝/红底座与「我/敌」标签区分阵营），玩家生命跟随顶栏头像。长按/右键/双击本体或按 D 查看详情，不另放重复「详情」按钮；弹窗固定头尾仅正文单层滚动，返回保留页签/分页/滚动/选中/锁定。</li>
+      <li><b>商店与页面动线</b>：准备阶段商店是覆盖棋盘上半部的浮层抽屉（右下按钮/头部收起或键盘 T），打开/关闭不移动棋盘、备战席、左右摘要与底部按钮；固定头部为金币/买经验/刷新/锁定/收起，内容区单层滚动 5 张商品，连续买棋/刷新/锁定不自动关闭，锁定与商品保留；商品本体即购买入口，长按只读效果、松手不购买且下一次普通点击仍可购买。战斗/选秀阶段自动隐去商店与布阵工具，战斗保留左侧窄羁绊与右侧玩家生命摘要、棋盘位置不变，右下提供速度/跳过（深底白字高对比）；单人战斗中打开详情/说明等阅读层会暂停回放，关闭后按原速度继续。两侧只留轻量摘要（默认只显示已拥有羁绊，点「全部 10」浮层展开不推挤按钮）；棋子血条跟随棋子本体（绿/黄/红=健康度，蓝/红底座与「我/敌」标签区分阵营），玩家生命跟随头像。长按/右键/双击本体或按 D 查看详情，不另放重复「详情」按钮；弹窗固定头尾仅正文单层滚动，返回保留页签/分页/滚动/选中/锁定；选中/当前态允许 1–2px 柔和上浮，减少动效下关闭。</li>
       <li><b>商店锁定</b>：按剩余卡池张数加权抽取，卡牌显示费用、羁绊摘要与卡池余量；商店右侧「锁定」按钮（0 金，≥44px）可保留当前 5 张牌与价格到下回合（HUD 显示「商店已锁定」）；被锁回合开始不会自动刷新，新回合可继续锁定或解锁（解锁后下回合恢复刷新）；手动刷新或升级会解除；卡牌可选概率显示在商店上方。</li>
       <li><b>通用七阶等阶</b>：白 &lt; 绿 &lt; 蓝 &lt; 紫 &lt; 金 &lt; 红 &lt; 彩（金/红/彩极稀有）。棋子费用底色 1费白/2费绿/3费蓝/4费紫/5费金；商店每张棋子还附带按费用概率的「个体等阶/闪卡」（白 62%…金 0.8%…彩 0.02% 起，高费更高；个体越高属性与 3 星觉醒越强；购买/合成保留最高个体）。强化符文/装备/选秀/奇遇选项全部标等阶；金/红/彩揭示有横幅+粒子+专属音效。</li>
       <li><b>符文三选一与重随</b>：按等阶权重抽取（${TIER_IDS.map((t) => `${tierInfo(t).symbol}${tierInfo(t).name}${baseOdds[t]}%`).join(' / ')}），第 2/7/12/17 回合（后期高阶权重上移）；每回合可重随 1 次；连续未出金+或 2 连败以上累积幸运提高高阶权重；彩阶金币雨·星辉（每回合首刷免费）、红阶储备金·神话（存款转攻击）为构筑核心独特规则。</li>
@@ -8151,7 +8708,7 @@ function renderCodex(resetScroll) {
       <li><b>长线</b>：棋魂积分累计不重置 → 通行证 30 级解锁 7 棋手 / 5 棋盘 / 12 表情 / 8 称号；棋手熟练度 Lv1–5（每局按名次 +60/+45/+36/+28/+20/+15/+11/+8 经验，累计门槛 0/60/180/400/750）：Lv2 专属强化进入开局三选一池、Lv3 专属装备进入该棋手装备池（选秀/野怪掉落）、Lv4 专属称号+专属棋盘（见习旗手为彩阶渐变）、Lv5 金/红/彩阶终极强化开局自动获得（带条件）；29 个成就（含「精打细算」）；每日挑战（日期种子 + 当日变体，首通 +20 棋魂）；每周固定种子挑战（ISO 周固定种子 + 6 种周变体 × 6 种数值/羁绊规则修正，前四 +20 棋魂与周专属称号，首次吃鸡再 +15，记录历史 5 周）；最近 10 局战绩与各模式最佳名次。</li>
       <li><b>对手 AI 性格</b>：大厅 / 设置可在开局前选择 4 档：<b>经典轮换</b>（默认，7 位对手各用原有性格，保持旧版行为与基线）、<b>抢牌</b>（对手优先抢你已有/需要的同名棋子与核心装备，卡你升星；初始可用）、<b>转型</b>（每回合按来牌与强化果断换阵容/羁绊并卖掉散牌重建；解锁：成就「十局老手」）、<b>针对</b>（读取你阵容物理/法术占比与跃后排/远程数量，补前排减伤或秘术护盾并调整站位/装备；解锁：成就「排位强者」）。战绩、结算、周挑战记录与对手面板均标明本局 AI 性格与难度。</li>
       <li><b>扩展包 · 战术拓展</b>：累计棋魂达 200（通行证 Lv.5）或获得 6 个成就解锁；旧档默认不启用，可在设置/棋手棋盘页手动开关。启用后新增 10 个棋子（1–5 费各 2 个，10 条羁绊各 +2 名成员；新机制：复仇叠层、护盾爆破、新召唤晶灵、羁绊联动）与 10 件新装备（覆盖白/绿/蓝/紫/金/红/彩七阶：首次阵亡复活、羁绊计数 +1、利息上限 +1、反伤、连击、施法回蓝、技能后必暴等），进入本局卡池/商店/掉落/选秀/盲盒池；未启用时与旧版 30 棋子 / 14 装备池完全一致。</li>
-      <li><b>存档</b>：<code>localStorage</code> 键 <code>${SAVE_KEY}</code>（设置 / 解锁 / 成就 / 战绩）与 <code>${RUN_KEY}</code>（未完成对局，标题页可继续；仅当前 2.1.0 schema）。</li>
+      <li><b>存档</b>：<code>localStorage</code> 键 <code>${SAVE_KEY}</code>（设置 / 解锁 / 成就 / 战绩）与 <code>${RUN_KEY}</code>（未完成对局，标题页可继续；仅当前 2.2.0 schema）。</li>
     </ul>`;
   }
   const tabHint = { units: '棋子图鉴：按费用/等阶排序，点击条目查看完整详情', bonds: '羁绊图鉴：2/4/6 档与成员，点击条目查看完整详情', items: '装备图鉴：白/绿/蓝/紫/金/红/彩七阶，点击条目查看完整详情', augments: '强化符文图鉴：七阶概率/权重/构筑核心', rules: '规则手册：卡池/经济/升星/符文/奇遇/战斗/操作/存档' }[codexTab] || '';
@@ -8212,6 +8769,15 @@ function refreshSettingsAudioDom() {
 }
 document.addEventListener('input', (ev) => {
   const t = ev.target; if (!t || !t.dataset) return;
+  if (t.dataset.codexSearch) {
+    const ui = codexUI[codexTab] || (codexUI[codexTab] = { page: 1, scroll: 0 });
+    ui.q = t.value; ui.page = 1; ui.scroll = 0;
+    const pos = t.selectionStart || t.value.length;
+    renderCodex(true);
+    const el2 = document.querySelector(`#codex-sheet [data-codex-search="${codexTab}"]`);
+    if (el2) { el2.focus(); try { el2.setSelectionRange(pos, pos); } catch { /* ignore */ } }
+    return;
+  }
   if (t.id === 'save-import-text') { importText = t.value; return; }
   if (!t.dataset.audioRange) return;
   const key = t.dataset.audioRange; if (key !== 'musicVol' && key !== 'sfxVol') return;
@@ -8229,7 +8795,7 @@ function openSettings(keepScroll) {
   sheetEls.settings.innerHTML = `
     <div class="sheet-head">
       <button class="close-x" data-act="close-overlay" data-modal="settings" type="button" aria-label="关闭">×</button>
-      <p class="eyebrow">设置与数据 · 2.1.0</p><h2 style="margin-bottom:2px">设置</h2>
+      <p class="eyebrow">设置与数据 · 2.2.0</p><h2 style="margin-bottom:2px">设置</h2>
     </div>
     <div class="sheet-body set-body">
       <div class="set-row audio-row" data-audio="music"><b>音乐 BGM</b><span class="sub2">三层 WebAudio 合成：大厅 / 对局 / 结算；页面隐藏自动暂停</span><div class="seg"><button class="${s.musicOn ? 'on' : ''}" data-act="set-music" data-v="1" type="button">开</button><button class="${s.musicOn ? '' : 'on'}" data-act="set-music" data-v="0" type="button">关</button></div></div>
@@ -8245,7 +8811,7 @@ function openSettings(keepScroll) {
       <div class="set-row"><b>开场与角色</b><span class="sub2">回看开场目标、${CHARACTERS.length} 位角色与首局三步渐进引导（不重置进度）</span><button class="btn sm" data-act="story-open" type="button">回看开场</button></div>
       <div class="set-row save-row" data-save-row="export"><b>导出存档</b><span class="sub2">生成 JSON（局外进度 + 未完成对局${savedRunRaw ? '· 当前有可续玩对局' : ''}），可复制文本或下载 .json 文件；含全部设置/解锁/战绩/成就/叙事与引导状态</span><div class="save-actions"><button class="btn sm" data-act="export-save" type="button">生成导出 JSON</button><button class="btn sm" data-act="download-save" type="button">下载 .json</button></div></div>
       ${exp ? `<div class="save-box" data-save-export-box><textarea id="save-export-text" class="save-textarea" readonly spellcheck="false" aria-label="导出存档 JSON">${escHtml(exp)}</textarea><div class="save-btn-row"><button class="btn sm" data-act="copy-save" type="button">复制存档</button><span class="save-hint" id="save-export-msg">已生成 · ${(new Blob([exp]).size / 1024).toFixed(1)} KB · 可复制或下载</span></div></div>` : ''}
-      <div class="set-row save-row" data-save-row="import"><b>导入存档</b><span class="sub2">粘贴存档 JSON 后校验：仅接受 2.1.0 当前导出格式（format version 2）；损坏/非本游戏/旧版/未来版本拒绝；覆盖当前进度需二次确认</span><div class="save-actions"><button class="btn sm ${importConfirm ? 'gold' : ''}" data-act="import-save" id="btn-import-save" type="button">${importConfirm ? '再点一次确认导入' : '导入存档'}</button></div></div>
+      <div class="set-row save-row" data-save-row="import"><b>导入存档</b><span class="sub2">粘贴存档 JSON 后校验：仅接受 2.2.0 当前导出格式（format version 2）；损坏/非本游戏/旧版/未来版本拒绝；覆盖当前进度需二次确认</span><div class="save-actions"><button class="btn sm ${importConfirm ? 'gold' : ''}" data-act="import-save" id="btn-import-save" type="button">${importConfirm ? '再点一次确认导入' : '导入存档'}</button></div></div>
       <div class="save-box" data-save-import-box><textarea id="save-import-text" class="save-textarea" spellcheck="false" aria-label="粘贴导入存档 JSON" placeholder="在此粘贴存档 JSON…">${escHtml(importText)}</textarea><div class="save-btn-row"><span class="save-hint ${importConfirm ? 'warn' : (importMsg.startsWith('导入失败') ? 'bad' : '')}" id="save-import-msg">${escHtml(importMsg || (importConfirm ? '即将覆盖当前进度与未完成对局，请再点一次确认' : '尚未导入：先粘贴 JSON，再点「导入存档」'))}</span></div></div>
       <div class="set-row"><b>本地数据</b><span class="sub2">对局 ${L.games} 局 · 冠军 ${L.wins} 次 · 棋魂 ${meta.points} · 成就 ${Object.keys(meta.ach).length}/${ACHIEVEMENTS.length} · 战绩 ${meta.records.length}/10</span><button class="btn sm" data-act="reset-save" id="btn-reset" type="button">${saveConfirm ? '再点一次确认清空' : '清空存档'}</button></div>
       <p class="fine">存档写在 localStorage：<code>${SAVE_KEY}</code>（设置 / 解锁 / 战绩 / 成就 / 叙事与引导状态）与 <code>${RUN_KEY}</code>（未完成对局，可中断续玩）。音乐默认 60 / 音效默认 80 / 减少动效默认跟随系统；清空存档保留音频与减少动效设置。</p>
@@ -8476,7 +9042,7 @@ function handleAct(act, el) {
 }
 // ---------- 统一交互：长按 450ms / 右键 / 悬停查看完整说明 ----------
 // 一次手势只有一个结果：长按触发后吞掉之后紧邻的 click（不论按住多久）；移动超阈值/pointercancel/多指/失焦/切后台都会取消候选手势。
-let lpState = null, canvasLp = null, canvasLpFired = false, suppressClickUntil = 0, swallowClick = false;
+let lpState = null, canvasLp = null, canvasLpFired = false, swallowClick = false;
 function infoForEl(el) {
   if (!el || !el.dataset) return;
   const kind = el.dataset.infoKind || el.dataset.kind, id = el.dataset.infoId || el.dataset.id;
@@ -8484,11 +9050,12 @@ function infoForEl(el) {
 }
 function cancelLp() { if (lpState && lpState.timer) clearTimeout(lpState.timer); lpState = null; }
 function armSwallowClick() {
+  // 只吞掉本次手势在 pointerup 后同步派发的 click；下一次独立 pointerdown 会立刻清空候选，
+  // 不依赖时间窗口，避免长按松手后的下一次普通点击被误吞。
   swallowClick = true;
-  // click 在 pointerup 之后同步派发；短兜底防止非按钮元素长按后吞掉下一次无关点击
-  setTimeout(() => { swallowClick = false; }, 90);
 }
 document.addEventListener('pointerdown', (ev) => {
+  if (swallowClick) swallowClick = false; // 新的一次独立手势开始，前一次长按不得再影响它
   if (lpState) cancelLp();
   if (ev.pointerType === 'mouse' && ev.button !== 0) return;
   if (ev.isPrimary === false) return; // 多指：只允许主指针开始长按
@@ -8498,7 +9065,6 @@ document.addEventListener('pointerdown', (ev) => {
   st.timer = setTimeout(() => {
     if (lpState !== st) return;
     st.fired = true; st.timer = 0;
-    suppressClickUntil = Date.now() + 120;
     infoForEl(el); hideShopTip();
   }, 450);
   lpState = st;
@@ -8623,7 +9189,7 @@ cvEl.addEventListener('contextmenu', (ev) => {
 });
 
 document.addEventListener('click', (ev) => {
-  if (swallowClick || Date.now() < suppressClickUntil) { swallowClick = false; ev.preventDefault(); ev.stopPropagation(); return; }
+  if (swallowClick) { swallowClick = false; ev.preventDefault(); ev.stopPropagation(); return; }
   const el = ev.target.closest('[data-act]');
   if (!el || el.disabled) {
     // 点遮罩关闭最上层浮层（overlay / 引导）；全屏标题大厅与进行中的三选一不点遮罩误关
@@ -8663,7 +9229,7 @@ cvEl.addEventListener('pointerdown', (ev) => {
       if (u0) {
         if (canvasLp && canvasLp.timer) clearTimeout(canvasLp.timer);
         canvasLpFired = false;
-        canvasLp = { sx: ev.clientX, sy: ev.clientY, pid: ev.pointerId, timer: setTimeout(() => { canvasLp = null; canvasLpFired = true; suppressClickUntil = Date.now() + 180; hideShopTip(); openInfo('unit', u0.id); }, 450) };
+        canvasLp = { sx: ev.clientX, sy: ev.clientY, pid: ev.pointerId, timer: setTimeout(() => { canvasLp = null; canvasLpFired = true; hideShopTip(); openInfo('unit', u0.id); }, 450) };
       }
     }
     return;
@@ -8677,7 +9243,7 @@ cvEl.addEventListener('pointerdown', (ev) => {
   if (hitU) {
     if (canvasLp && canvasLp.timer) clearTimeout(canvasLp.timer);
     canvasLpFired = false;
-    canvasLp = { sx: ev.clientX, sy: ev.clientY, pid: ev.pointerId, timer: setTimeout(() => { canvasLp = null; canvasLpFired = true; suppressClickUntil = Date.now() + 180; hideShopTip(); if (drag) drag.longPressed = true; openInfo('unit', hitU.id); }, 450) };
+    canvasLp = { sx: ev.clientX, sy: ev.clientY, pid: ev.pointerId, timer: setTimeout(() => { canvasLp = null; canvasLpFired = true; hideShopTip(); if (drag) drag.longPressed = true; openInfo('unit', hitU.id); }, 450) };
   }
   if (itemSel >= 0) {
     if (loc && unitAt(me, loc)) { tryEquipOn(loc); }
@@ -8799,7 +9365,8 @@ window.addEventListener('keydown', (ev) => {
 function frame(ts) {
   const dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000)); lastTs = ts;
   // 单人战斗：阻塞阅读（详情/说明/选择弹窗）暂停回放，关闭后按原速度恢复；准备倒计时同样在阻塞时暂停
-  if (playback && !playback.finished && !anyBlocking()) { advancePlayback(dt); }
+  // 单人实时战斗：阻塞阅读（详情/说明/图鉴等）或决策弹窗打开时暂停模拟，关闭恢复原速度
+  if (playback && !playback.finished && !anyBlocking() && !anyReading()) { advancePlayback(dt); }
   // 备战倒计时（可调 不限/30/20/12 秒）：归零自动开战；弹窗/选秀时暂停
   if (screen === 'game' && game && game.phase === 'prep' && meta.settings.prepTime > 0 && prepLeft > 0 && !anyBlocking() && !(playback && !playback.finished) && game.stageType !== 'draft' && !game.over) {
     prepLeft = Math.max(0, prepLeft - dt);
@@ -8864,6 +9431,19 @@ function boot() {
   requestAnimationFrame((ts) => { lastTs = ts; requestAnimationFrame(frame); });
 }
 boot();
+
+
+document.addEventListener('toggle', (e) => {
+  const d = e.target;
+  if (!(d instanceof HTMLDetailsElement)) return;
+  if (d.classList.contains('lobby-config')) homeConfigOpen = d.open;
+  if (d.open && d.classList.contains('prep-tool')) document.querySelectorAll('.prep-tool[open]').forEach((other) => { if (other !== d) other.open = false; });
+}, true);
+window.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || OVERLAYS.some((name) => !modEls[name].hidden)) return;
+  const open = document.querySelector('.header-popover[open], .hall-more[open]');
+  if (open) { open.open = false; e.preventDefault(); e.stopImmediatePropagation(); }
+}, true);
 
 })();
 </script>

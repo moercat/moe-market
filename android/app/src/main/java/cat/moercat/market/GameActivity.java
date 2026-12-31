@@ -56,26 +56,7 @@ public final class GameActivity extends Activity {
             root.setOnApplyWindowInsetsListener((view, insets) -> {
                 // Games opt in to content insets after their HUD supports all four edges.
                 // Existing games retain their previous viewport until individually adapted.
-                if (Build.VERSION.SDK_INT >= 30) {
-                    android.graphics.Insets cut = insets.getInsets(WindowInsets.Type.displayCutout());
-                    view.setPadding(contentSafeArea ? 0 : cut.left, 0, contentSafeArea ? 0 : cut.right, 0);
-                    safeLeft = contentSafeArea ? cut.left : 0;
-                    safeRight = contentSafeArea ? cut.right : 0;
-                    safeTop = cut.top;
-                    safeBottom = cut.bottom;
-                } else if (contentSafeArea && Build.VERSION.SDK_INT >= 28 && insets.getDisplayCutout() != null) {
-                    android.view.DisplayCutout cut = insets.getDisplayCutout();
-                    view.setPadding(0, 0, 0, 0);
-                    safeLeft = cut.getSafeInsetLeft(); safeRight = cut.getSafeInsetRight();
-                    safeTop = cut.getSafeInsetTop(); safeBottom = cut.getSafeInsetBottom();
-                } else {
-                    view.setPadding(0, 0, 0, 0);
-                    safeTop = 0;
-                    safeBottom = 0;
-                    safeLeft = 0;
-                    safeRight = 0;
-                }
-                applySafeArea();
+                applyInsets(view, insets);
                 return insets;
             });
             if (Build.VERSION.SDK_INT >= 30) getWindow().setDecorFitsSystemWindows(false);
@@ -122,6 +103,30 @@ public final class GameActivity extends Activity {
         }
     }
     @Override public void onWindowFocusChanged(boolean hasFocus) {super.onWindowFocusChanged(hasFocus);if(hasFocus)hideSystemBars();}
+    private void applyInsets(View view, WindowInsets insets) {
+        int left = 0, top = 0, right = 0, bottom = 0;
+        if (Build.VERSION.SDK_INT >= 30) {
+            android.graphics.Insets cut = insets.getInsets(WindowInsets.Type.displayCutout());
+            left = cut.left; top = cut.top; right = cut.right; bottom = cut.bottom;
+        } else if (Build.VERSION.SDK_INT >= 28) {
+            android.view.DisplayCutout cut = insets.getDisplayCutout();
+            if (cut != null) {
+                left = cut.getSafeInsetLeft(); top = cut.getSafeInsetTop();
+                right = cut.getSafeInsetRight(); bottom = cut.getSafeInsetBottom();
+            }
+        }
+        if (contentSafeArea) {
+            // Opt-in games own the whole window: background fills the display and the page
+            // consumes all four insets once through --safe-* variables.
+            view.setPadding(0, 0, 0, 0);
+            safeLeft = left; safeRight = right; safeTop = top; safeBottom = bottom;
+        } else {
+            // Legacy games keep native left/right padding and only receive top/bottom vars.
+            view.setPadding(left, 0, right, 0);
+            safeLeft = 0; safeRight = 0; safeTop = top; safeBottom = bottom;
+        }
+        applySafeArea();
+    }
     private void applySafeArea() {
         if (web == null) return;
         web.evaluateJavascript("(function(){var s=document.documentElement&&document.documentElement.style;if(!s)return;var d=window.devicePixelRatio||1;var a=["+safeTop+","+safeRight+","+safeBottom+","+safeLeft+"];['top','right','bottom','left'].forEach(function(k,i){s.setProperty('--safe-'+k,(a[i]/d)+'px');});window.dispatchEvent(new Event('moe-safe-area-change'));})()", null);

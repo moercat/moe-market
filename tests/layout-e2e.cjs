@@ -9,6 +9,25 @@ const catalog=JSON.parse(fs.readFileSync(path.join(root,'data/catalog.json'),'ut
 const games=JSON.parse(fs.readFileSync(path.join(root,'site/games/manifest.json'),'utf8')).games;
 const results=[];
 async function longPress(page,locator,ms=600){await locator.scrollIntoViewIfNeeded();const box=await locator.boundingBox();await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await page.waitForTimeout(ms);await page.mouse.up();await page.waitForTimeout(80);}
+async function snapRects(page,selectors){
+  return page.evaluate(selectors=>{
+    const out={};
+    for(const sel of selectors){
+      out[sel]=[...document.querySelectorAll(sel)].filter(el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return r.width>1&&r.height>1&&s.visibility!=='hidden'&&s.display!=='none';}).slice(0,12).map(el=>{const r=el.getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(v=>Math.round(v*10)/10);});
+    }
+    return out;
+  },selectors);
+}
+function assertRectsStable(before,after,label,tolerance=1){
+  assert.deepEqual(Object.keys(before),Object.keys(after));
+  for(const sel of Object.keys(before)){
+    assert.equal(before[sel].length,after[sel].length,`${label}: visible count changed for ${sel}`);
+    for(let i=0;i<before[sel].length;i++)for(let j=0;j<4;j++){
+      assert.ok(Math.abs(before[sel][i][j]-after[sel][i][j])<=tolerance,`${label}: ${sel}[${i}] moved/changed ${JSON.stringify(before[sel][i])} -> ${JSON.stringify(after[sel][i])}`);
+    }
+  }
+}
+const OVERLAY_UNDERLAY=['.topbar','.mobile-brand','#desktop-nav .nav-item','.mobile-nav .nav-item','.page-head','.market-search','.sort-control select','.result-count','.market-category','.app-card','.tile-icon-wrap','.account-links','.account-links a','.source-panel','.source-panel .button-row .soft-button','.back-link','.detail-hero','.detail-actions .play-button','.detail-stats','.version-stat','.panel','.detail-grid'];
 (async()=>{
  const browser=await chromium.launch({headless:true,...(fs.existsSync(chrome)?{executablePath:chrome}:{})});
  try{
@@ -41,6 +60,17 @@ async function longPress(page,locator,ms=600){await locator.scrollIntoViewIfNeed
    assert.ok(ui.selectH>=30&&ui.selectH<=36&&ui.sortWrapH>=44,JSON.stringify({width,height,ui}));
    assert.ok(ui.category&&ui.category.hitH>=44&&ui.category.visualH>=30&&ui.category.visualH<=36,JSON.stringify({width,height,ui}));
    assert.ok(ui.scrollPadBottom>=16,JSON.stringify({width,height,ui}));
+   const noMotion=await page.evaluate(()=>['.app-tile','.market-category','.market-category.active','.soft-button','.primary-button','.download-pill'].map(sel=>{const el=document.querySelector(sel);if(!el)return null;const s=getComputedStyle(el);return {sel,transform:s.transform,transition:s.transitionProperty};}).filter(Boolean));
+   for(const item of noMotion){
+    const liftOnly=item.transform==='none'||item.transform==='matrix(1, 0, 0, 1, 0, -1)';
+    assert.ok(liftOnly,`${width}x${height} ${item.sel} only allows 1px selected lift, got ${item.transform}`);
+    assert.ok(!/(width|height|margin|padding)/.test(item.transition),`${width}x${height} ${item.sel} transition must not animate layout: ${item.transition}`);
+   }
+   await page.locator('.app-tile').first().scrollIntoViewIfNeeded();await page.waitForTimeout(40);
+   const tileHover=await page.evaluate(()=>{const el=document.querySelector('.app-tile');const r=el.getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(v=>Math.round(v*10)/10);});
+   await page.locator('.app-tile').first().hover();await page.waitForTimeout(80);
+   const tileHoverAfter=await page.evaluate(()=>{const r=document.querySelector('.app-tile').getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(v=>Math.round(v*10)/10);});
+   assert.deepEqual(tileHoverAfter,tileHover,`${width}x${height} hover has no bounding-box shift`);
    if(width<700||height<520){
     const headBefore=await page.locator('.page-head').boundingBox();
     await page.locator('.page-scroll').evaluate(el=>el.scrollTop=260);await page.waitForTimeout(60);
@@ -58,7 +88,12 @@ async function longPress(page,locator,ms=600){await locator.scrollIntoViewIfNeed
    // version history is a contextual layer: not laid out on the detail page; opened from the version stat
    assert.equal(await page.locator('main .release-item').count(),0);
    assert.equal(await page.locator('main .release-row').count(),0);
+   await page.locator('.version-stat').scrollIntoViewIfNeeded();await page.waitForTimeout(60);
+   const detailBefore=await snapRects(page,OVERLAY_UNDERLAY);
    await page.locator('.version-stat').click();await page.waitForSelector('#releases-dialog[open]');await page.waitForTimeout(260);
+   const detailOpen=await snapRects(page,OVERLAY_UNDERLAY);
+   assertRectsStable(detailBefore,detailOpen,`${width}x${height} releases dialog open underlay`);
+   await page.screenshot({path:path.join(root,`artifacts/no-reflow-releases-${width}x${height}.png`)});
    const releases=await page.evaluate(()=>{const d=document.querySelector('#releases-dialog'),b=d.querySelector('.dialog-body'),h=d.querySelector('.dialog-heading').getBoundingClientRect(),f=d.querySelector('.dialog-footer button').getBoundingClientRect(),r=d.getBoundingClientRect();return {count:d.querySelectorAll('.release-item').length,inside:r.left>=-0.5&&r.right<=innerWidth+0.5&&r.top>=-0.5&&r.bottom<=innerHeight+0.5,headFixed:h.top>=r.top-1,footFixed:f.bottom<=r.bottom+1,btnH:Math.round(f.height),scrollable:b.scrollHeight>b.clientHeight,text:d.innerText};});
    assert.ok(releases.count>=2,JSON.stringify(releases));assert.ok(releases.inside&&releases.headFixed&&releases.footFixed&&releases.btnH>=40&&releases.btnH<=44,JSON.stringify(releases));assert.match(releases.text,/正式版/);
    const rv=await page.evaluate(()=>{const ps=getComputedStyle,item=document.querySelector('#releases-dialog .release-item'),row=document.querySelector('#releases-dialog .release-row-top'),toggle=document.querySelector('#releases-dialog .notes-toggle'),tb=ps(toggle,'::before');return {itemBorder:parseFloat(ps(item).borderLeftWidth),itemRadius:ps(item).borderRadius,itemBg:ps(item).backgroundColor,toggleH:parseFloat(tb.height),toggleHit:Math.round(toggle.getBoundingClientRect().height),rowWidth:Math.round(row.getBoundingClientRect().width),dialogW:Math.round(document.querySelector('#releases-dialog').getBoundingClientRect().width)};});
@@ -66,26 +101,40 @@ async function longPress(page,locator,ms=600){await locator.scrollIntoViewIfNeed
    const notesToggle=page.locator('#releases-dialog .notes-toggle').first();
    if(await notesToggle.count()){const beforeNotes=await notesToggle.getAttribute('aria-expanded');await notesToggle.click();await page.waitForTimeout(60);assert.notEqual(await notesToggle.getAttribute('aria-expanded'),beforeNotes);}
    await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.querySelector('#releases-dialog').open);
+   assertRectsStable(detailBefore,await snapRects(page,OVERLAY_UNDERLAY),`${width}x${height} releases dialog close underlay`);
    assert.match(await page.locator('h1').innerText(),/模拟地铁/);
    // games library tiles launch directly; long press shows the introduction sheet without navigating
    await page.goto(base+'/#games');await page.waitForSelector('.app-card');assert.equal(await page.locator('.app-card').count(),games.length);assert.equal(await page.locator('.play-button').count(),0);
    assert.equal(await page.locator('.app-card[data-action="play"]').count(),games.length);
+   await page.locator('.app-card[data-action="play"]').first().scrollIntoViewIfNeeded();await page.waitForTimeout(60);
+   const gamesBefore=await snapRects(page,OVERLAY_UNDERLAY);
    await longPress(page,page.locator('.app-card[data-action="play"]').first());
    await page.waitForSelector('#sheet-dialog[open]');await page.waitForTimeout(260);
+   assertRectsStable(gamesBefore,await snapRects(page,OVERLAY_UNDERLAY),`${width}x${height} game intro sheet open underlay`);
+   await page.screenshot({path:path.join(root,`artifacts/no-reflow-sheet-${width}x${height}.png`)});
    const intro=await page.evaluate(()=>{const d=document.querySelector('#sheet-dialog'),r=d.getBoundingClientRect(),h=d.querySelector('.dialog-heading').getBoundingClientRect(),f=d.querySelector('.dialog-footer').getBoundingClientRect();return {text:d.innerText,inside:r.left>=-0.5&&r.right<=innerWidth+0.5&&r.top>=-0.5&&r.bottom<=innerHeight+0.5,headFixed:h.top>=r.top-1,footFixed:f.bottom<=r.bottom+1};});
    assert.ok(intro.inside&&intro.headFixed&&intro.footFixed,JSON.stringify(intro));assert.match(intro.text,/存档规则/);
    assert.equal(await page.evaluate(()=>{const ps=getComputedStyle,n=document.querySelector('#sheet-body .sheet-note');return parseFloat(ps(n).borderTopWidth)+parseFloat(ps(n).borderLeftWidth);}),0,'tips use plain text or light fill, never a bordered box');
    assert.equal(new URL(page.url()).hash,'#games');
    await page.locator('#sheet-dialog [data-action="close-sheet"]').first().click();
+   await page.waitForFunction(()=>!document.querySelector('#sheet-dialog').open);
+   assertRectsStable(gamesBefore,await snapRects(page,OVERLAY_UNDERLAY),`${width}x${height} game intro sheet close underlay`);
    // settings/source dialog: fixed head/footer, single scrolling body
-   await page.goto(base+'/#sources');await page.waitForSelector('.account-links');await page.getByRole('button',{name:'设置地址'}).click();await page.waitForSelector('#settings-dialog[open]');await page.waitForTimeout(260);
+   await page.goto(base+'/#sources');await page.waitForSelector('.account-links');
+   const sourceButton=page.getByRole('button',{name:'设置地址'});
+   await sourceButton.scrollIntoViewIfNeeded();await page.waitForTimeout(60);
+   const sourcesBefore=await snapRects(page,OVERLAY_UNDERLAY);
+   await sourceButton.click();await page.waitForSelector('#settings-dialog[open]');await page.waitForTimeout(260);
+   assertRectsStable(sourcesBefore,await snapRects(page,OVERLAY_UNDERLAY),`${width}x${height} source dialog open underlay`);
+   await page.screenshot({path:path.join(root,`artifacts/no-reflow-source-${width}x${height}.png`)});
    const dlg=await page.evaluate(()=>{const d=document.querySelector('#settings-dialog'),b=d.querySelector('.dialog-body'),f=d.querySelector('.dialog-footer button').getBoundingClientRect(),h=d.querySelector('.dialog-heading').getBoundingClientRect(),r=d.getBoundingClientRect();return {inside:r.left>=-0.5&&r.right<=innerWidth+0.5&&r.top>=-0.5&&r.bottom<=innerHeight+0.5,btn:[Math.round(f.width),Math.round(f.height)],headFixed:h.top>=r.top-1,footFixed:f.bottom<=r.bottom+1,title:d.querySelector('.dialog-heading h2').textContent};});
    assert.ok(dlg.inside,JSON.stringify(dlg));assert.ok(dlg.btn[1]>=40&&dlg.btn[1]<=44&&dlg.headFixed&&dlg.footFixed&&dlg.title==='应用源',JSON.stringify(dlg));
    const sv=await page.evaluate(()=>{const ps=getComputedStyle,d=document.querySelector('#settings-dialog'),row=d.querySelector('.source-row'),btns=[...row.querySelectorAll('.soft-button')],body=d.querySelector('.dialog-body').getBoundingClientRect(),input=d.querySelector('#source-url'),state=d.querySelector('#source-current'),details=d.querySelector('#source-details');return {rowW:Math.round(row.getBoundingClientRect().width),btnWidths:btns.map(b=>Math.round(b.getBoundingClientRect().width)),auxH:btns.map(b=>parseFloat(ps(b,'::before').height)),auxHit:btns.map(b=>Math.round(b.getBoundingClientRect().height)),inputH:Math.round(input.getBoundingClientRect().height),stateBorder:parseFloat(ps(state).borderTopWidth),detailsBorder:parseFloat(ps(details).borderTopWidth),introBorder:parseFloat(ps(d.querySelector('.dialog-intro')).borderTopWidth)};});
    assert.ok(sv.btnWidths.every(w=>w<=Math.min(180,sv.rowW*0.5)),JSON.stringify({width,height,sv}),'source choices hug their text instead of stretching across the row');
    assert.ok(sv.auxH.every(h=>h>=30&&h<=36)&&sv.auxHit.every(h=>h>=44),JSON.stringify({width,height,sv}));assert.ok(sv.inputH>=40&&sv.inputH<=44,JSON.stringify({width,height,sv}));
    assert.equal(sv.stateBorder,0);assert.equal(sv.detailsBorder,0);assert.equal(sv.introBorder,0);
-   await page.keyboard.press('Escape');
+   await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.querySelector('#settings-dialog').open);
+   assertRectsStable(sourcesBefore,await snapRects(page,OVERLAY_UNDERLAY),`${width}x${height} source dialog close underlay`);
    for(const route of ['discover','games','favorites','sources','settings','installed','downloads','updates']){
     await page.evaluate(r=>{location.hash=r;},route);await page.waitForTimeout(80);
     const ok=await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.documentElement.scrollHeight<=innerHeight&&!!document.querySelector('.page-scroll')&&document.querySelector('.page-scroll').clientHeight>=50);

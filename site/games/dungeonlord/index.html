@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
   <meta name="theme-color" content="#f2efe6">
+  <meta name="moe-safe-area" content="content">
   <title>地下城领主 · 横屏反向经营防守</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f2efe6'/%3E%3Cpath d='M32 8 53 20v24L32 56 11 44V20Z' fill='none' stroke='%2320242a' stroke-width='5' stroke-linejoin='round'/%3E%3Cpath d='M32 20 42 26v12l-10 6-10-6V26Z' fill='%238657c9' stroke='%2320242a' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
   <style>
 :root {
-  --safe-top: env(safe-area-inset-top, 0px);
   --paper: #f2efe6;
   --paper-deep: #e6e1d3;
   --card: #fbfaf5;
@@ -77,9 +77,9 @@ kbd {
   font-weight: 800;
   padding: 6px 12px;
   box-shadow: 2.5px 2.5px 0 rgba(32, 36, 42, 0.28);
-  transition: transform 0.08s ease;
+  transition: filter 0.08s ease, background-color 0.08s ease;
 }
-.primary:active:not(:disabled) { transform: translate(1.5px, 1.5px); box-shadow: 1px 1px 0 rgba(32, 36, 42, 0.28); }
+.primary:active:not(:disabled) { filter: brightness(0.86); }
 .ghost {
   border: 1.5px solid var(--ink);
   border-radius: 10px;
@@ -89,7 +89,7 @@ kbd {
   padding: 5px 11px;
   box-shadow: 1.5px 1.5px 0 var(--ink);
 }
-.ghost:active:not(:disabled) { transform: translate(1px, 1px); box-shadow: 0.5px 0.5px 0 var(--ink); }
+.ghost:active:not(:disabled) { background: rgba(32, 36, 42, 0.08); }
 .small-btn { font-size: 10.5px; padding: 3px 9px; border-radius: 999px; }
 .ghost.danger { color: var(--red); border-color: var(--red); box-shadow: 1.5px 1.5px 0 var(--red); }
 
@@ -103,7 +103,7 @@ kbd {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: calc(10px + var(--safe-top)) 14px 10px;
+  padding: 10px 14px;
   background-color: var(--paper);
   background-image:
     radial-gradient(circle at 18% 12%, rgba(134, 87, 201, 0.10), transparent 34%),
@@ -164,7 +164,7 @@ kbd {
   border: 1.5px solid var(--ink);
   border-radius: 11px;
   box-shadow: 2px 2px 0 var(--ink);
-  transition: transform 0.08s ease;
+  transition: filter 0.08s ease, background-color 0.08s ease;
 }
 .mode-card::before, .map-card::before {
   content: "";
@@ -176,7 +176,7 @@ kbd {
   border-radius: 0 3px 3px 0;
   background: var(--c, var(--purple));
 }
-.mode-card:active, .map-card:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+.mode-card:active, .map-card:active { filter: brightness(0.92); }
 .mode-card .mc-top, .map-card .mc-top { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
 .mode-card b, .map-card b { font-size: 13.5px; font-weight: 900; }
 .mode-card em, .map-card em { font-style: normal; font-size: 9px; font-weight: 800; color: var(--c, var(--purple)); letter-spacing: 0.04em; }
@@ -215,7 +215,7 @@ kbd {
 }
 .link-btn b { font-size: 11.5px; font-weight: 900; }
 .link-btn small { font-size: 9px; color: var(--soft); font-family: var(--mono); }
-.link-btn:active { transform: translate(1px, 1px); box-shadow: 0.5px 0.5px 0 var(--ink); }
+.link-btn:active { filter: brightness(0.92); }
 .menu-record { flex: 1 1 auto; min-height: 0; font-size: 9px; line-height: 1.45; color: var(--soft); overflow: hidden; }
 
 /* ============================================================
@@ -225,7 +225,6 @@ kbd {
 .game {
   position: absolute;
   inset: 0;
-  padding-top: var(--safe-top);
   box-sizing: border-box;
   display: grid;
   grid-template-columns: 62% 38%;
@@ -274,7 +273,7 @@ kbd {
   line-height: 1.25;
   box-shadow: 1.2px 1.2px 0 var(--ink);
 }
-.mini-btn:active { transform: translate(1px, 1px); box-shadow: 0.3px 0.3px 0 var(--ink); }
+.mini-btn:active { background: rgba(32, 36, 42, 0.1); }
 .mini-btn.on { background: var(--ink); color: var(--paper); }
 
 .p-core { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; }
@@ -417,7 +416,7 @@ kbd {
 .room-btn b em { font-size: 9px; color: var(--c, var(--ink)); opacity: 1; }
 .room-btn small { font-size: 7.6px; line-height: 1.2; color: var(--soft); font-weight: 600; display: block; width: 100%; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .room-btn b { max-width: 100%; }
-.room-btn:active:not(:disabled) { transform: translate(1px, 1px); box-shadow: 0.5px 0.5px 0 var(--c, var(--ink)); }
+.room-btn:active:not(:disabled) { filter: brightness(0.92); }
 
 .battle-info { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 5px; }
 .battle-info div {
@@ -467,7 +466,7 @@ kbd {
 }
 .skill-btn.ready { background: #fff; }
 .skill-btn.ready i { background: var(--c, var(--purple)); }
-.skill-btn:active:not(:disabled) { transform: translate(1px, 1px); box-shadow: 0.5px 0.5px 0 var(--ink); }
+.skill-btn:active:not(:disabled) { filter: brightness(0.9); }
 .skill-btn .cdbar {
   position: absolute;
   left: 0; bottom: 0;
@@ -510,7 +509,7 @@ kbd {
   padding: 4px 0;
 }
 .p-speed button.on { background: var(--ink); color: var(--paper); }
-.p-speed button:active { transform: translate(1px, 1px); box-shadow: 0.5px 0.5px 0 var(--ink); }
+.p-speed button:active { filter: brightness(0.92); }
 
 /* ============================================================
    弹窗
@@ -541,8 +540,8 @@ kbd {
   -webkit-overflow-scrolling: touch;
 }
 @keyframes card-in {
-  from { opacity: 0; transform: translateY(8px) scale(0.97); }
-  to { opacity: 1; transform: none; }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 .eyebrow { margin: 0 0 2px; font-size: 10px; font-weight: 800; letter-spacing: 0.14em; color: var(--soft); }
 .card h2 { font-size: 19px; font-weight: 900; line-height: 1.2; margin-bottom: 7px; }
@@ -597,9 +596,9 @@ kbd {
   border-radius: 13px;
   box-shadow: 3px 3px 0 var(--ink);
   min-height: 142px;
-  transition: transform 0.08s ease;
+  transition: filter 0.08s ease, background-color 0.08s ease;
 }
-.talent-card:active { transform: translate(1.5px, 1.5px); box-shadow: 1px 1px 0 var(--ink); }
+.talent-card:active { filter: brightness(0.93); }
 .talent-card .tc-top { display: flex; align-items: center; gap: 7px; width: 100%; }
 .talent-card .tc-ico {
   flex: 0 0 auto;
@@ -759,7 +758,7 @@ kbd {
   z-index: 25;
   left: 31%;
   top: 14px;
-  transform: translate(-50%, -8px);
+  transform: translate(-50%, 0);
   padding: 4px 12px;
   border-radius: 999px;
   background: var(--ink);
@@ -768,7 +767,7 @@ kbd {
   font-weight: 800;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.18s ease, transform 0.18s ease;
+  transition: opacity 0.18s ease;
   white-space: nowrap;
   max-width: 56%;
   overflow: hidden;
@@ -1084,7 +1083,7 @@ kbd {
 .p-skills .skill-btn small { font-size: 8.2px; overflow: hidden; text-overflow: ellipsis; }
 .p-skills .skill-btn i { font-size: 8.2px; padding: 1px 4px; }
 .skill-btn.sk-rage { --c: var(--red); }
-.skill-btn.sk-rage.ready { background: #fff1ec; box-shadow: 0 0 0 2px rgba(226, 64, 47, .26), 1.8px 1.8px 0 var(--ink); animation: rage-pulse 0.9s ease-in-out infinite; }
+.skill-btn.sk-rage.ready { background: #fff1ec; box-shadow: 0 0 0 2px rgba(226, 64, 47, .26), 1.8px 1.8px 0 var(--ink);  }
 .skill-btn.sk-rage.ready i { background: var(--red); }
 .skill-btn.sk-rage.active { background: #ffe0d6; }
 .skill-btn.sk-rage.active i { background: var(--red); }
@@ -1108,7 +1107,7 @@ kbd {
   background: var(--card); border: 2px solid var(--ink); border-radius: 12px;
   box-shadow: 3px 3px 0 var(--ink); pointer-events: none; animation: ms-pop 0.26s ease-out;
 }
-@keyframes ms-pop { 0% { transform: translate(-50%, -50%) scale(0.78); opacity: 0; } 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+@keyframes ms-pop { 0% { opacity: 0; } 100% { opacity: 1; } }
 .milestone .ms-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; border-bottom: 1.5px dashed var(--line); padding-bottom: 2px; margin-bottom: 3px; }
 .milestone .ms-head b { font-size: 11px; font-weight: 900; color: var(--ink); }
 .milestone .ms-head span { font-size: 7.6px; font-weight: 800; color: var(--soft); }
@@ -1124,10 +1123,10 @@ kbd {
   padding: 9px 10px; min-width: 0; text-align: left;
   border: 2px solid var(--ink); border-radius: 13px; background: var(--card);
   box-shadow: 2.5px 2.5px 0 var(--ink); border-top: 5px solid var(--c, var(--purple));
-  transition: transform 0.08s ease;
+  transition: filter 0.08s ease, background-color 0.08s ease;
 }
-.law-card:hover:not(:disabled) { transform: translateY(-2px); background: #fffdf6; }
-.law-card:active:not(:disabled) { transform: translate(1.5px, 1.5px); box-shadow: 1px 1px 0 var(--ink); }
+.law-card:hover:not(:disabled) { background: #fffdf6; transform: translateY(-2px); transition: transform 0.16s ease, background-color 0.16s ease; }
+.law-card:active:not(:disabled) { filter: brightness(0.93); }
 .law-card .lc-top { display: flex; align-items: center; gap: 7px; width: 100%; }
 .law-card .lc-ico {
   width: 28px; height: 28px; flex: 0 0 auto; display: grid; place-items: center;
@@ -1276,10 +1275,10 @@ html, body {
 body { position: fixed; inset: 0; }
 #app { position: fixed; inset: 0; overflow: hidden; }
 [data-screen="menu"] .menu, [data-screen="game"] .game { animation: screen-in 0.18s ease-out; }
-@keyframes screen-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes screen-in { from { opacity: 0; } to { opacity: 1; } }
 
 /* ---------- 大厅：一屏手游首页 ---------- */
-.menu { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 6px; padding: calc(7px + var(--safe-top)) 10px 8px; overflow: hidden; }
+.menu { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 6px; padding: 7px 10px 8px; overflow: hidden; }
 .menu-head { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 34px; }
 .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .brand-mark { width: 28px; height: 28px; }
@@ -1339,7 +1338,7 @@ body { position: fixed; inset: 0; }
 .link-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; min-height: 44px; padding: 3px 1px; background: var(--card); border: 1.5px solid var(--ink); border-radius: 10px; box-shadow: 1.5px 1.5px 0 var(--ink); }
 .link-btn b { font-size: 10.5px; font-weight: 900; white-space: nowrap; }
 .link-btn small { font-size: 8px; color: var(--soft); font-family: var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.link-btn:active { transform: translate(1px, 1px); box-shadow: 0.5px 0.5px 0 var(--ink); }
+.link-btn:active { filter: brightness(0.92); }
 .menu-lord { flex: 0 0 auto; display: flex; align-items: center; gap: 4px; min-height: 28px; padding: 2px 5px; border: 1px solid var(--line); border-radius: 8px; background: rgba(242, 239, 230, 0.72); font-size: 8.6px; font-weight: 700; color: var(--soft); min-width: 0; }
 .menu-lord .lord-info { white-space: nowrap; }
 .menu-lord .lord-info b { color: var(--purple); font-family: var(--mono); font-size: 10px; }
@@ -1419,7 +1418,7 @@ body { position: fixed; inset: 0; }
 /* 分页条（固定底部） */
 .pager { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 5px; padding-top: 5px; border-top: 1px dashed var(--line); }
 .pager-btn { min-height: 44px; min-width: 76px; padding: 4px 10px; border-radius: 9px; border: 1.5px solid var(--ink); background: var(--card); font-size: 10px; font-weight: 800; box-shadow: 1.5px 1.5px 0 var(--ink); }
-.pager-btn:active:not(:disabled) { transform: translate(1px, 1px); box-shadow: 0.5px 0.5px 0 var(--ink); }
+.pager-btn:active:not(:disabled) { filter: brightness(0.92); }
 .pager-dots { display: inline-flex; gap: 4px; }
 .pager-dots .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
 .pager-dots .dot.on { background: var(--purple); }
@@ -1471,7 +1470,7 @@ body { position: fixed; inset: 0; }
 
 /* ---------- 小屏横屏 667×360 ---------- */
 @media (max-height: 378px), (max-width: 700px) {
-  .menu { padding: calc(5px + var(--safe-top)) 8px 6px; gap: 4px; }
+  .menu { padding: 5px 8px 6px; gap: 4px; }
   .menu-head { min-height: 30px; gap: 6px; }
   .brand-mark { width: 23px; height: 23px; border-radius: 7px; }
   .brand h1 { font-size: 16.5px; }
@@ -1577,7 +1576,7 @@ body { position: fixed; inset: 0; }
 .bp-item { position: relative; display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 5px 7px; border: 1.5px solid var(--ink); border-radius: 10px; background: var(--card); box-shadow: 1.5px 1.5px 0 var(--ink); }
 .bp-item.tier-gold { border-color: #d99a1a; }
 .bp-item.tier-red { border-color: #e2402f; }
-.bp-item.tier-rainbow { border: 2px solid transparent; background: linear-gradient(var(--card), var(--card)) padding-box, linear-gradient(100deg, #e2402f, #e8a417, #2f9e5b, #1f74c8, #8657c9, #c026d3, #e2402f) border-box; background-size: 100% 100%, 300% 100%; animation: rainbow-border 4s linear infinite; }
+.bp-item.tier-rainbow { border: 2px solid transparent; background: linear-gradient(var(--card), var(--card)) padding-box, linear-gradient(100deg, #e2402f, #e8a417, #2f9e5b, #1f74c8, #8657c9, #c026d3, #e2402f) border-box; background-size: 100% 100%, 300% 100%; }
 @keyframes rainbow-border { 0% { background-position: 0 0, 0% 50%; } 100% { background-position: 0 0, 300% 50%; } }
 .bp-item.owned { background: #f1f8ef; }
 .bp-head { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; min-width: 0; }
@@ -1719,7 +1718,6 @@ body { position: fixed; inset: 0; }
 .ob-ring {
   position: absolute; z-index: 13; pointer-events: none; border: 2.5px solid #ffd84a; border-radius: 9px;
   box-shadow: 0 0 0 2px rgba(32, 36, 42, 0.55), 0 0 14px rgba(255, 216, 74, 0.65);
-  animation: ob-pulse 1.1s ease-in-out infinite;
 }
 .ob-ring[hidden] { display: none !important; }
 @keyframes ob-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
@@ -1910,7 +1908,7 @@ html.reduce-motion .onboarding .ob-ring { animation: none !important; }
   background: rgba(251, 250, 245, 0.94); color: var(--ink);
   font-size: 10px; font-weight: 900; box-shadow: 1.5px 1.5px 0 var(--ink);
 }
-.stage-menu-btn:active { transform: translate(1px, 1px); box-shadow: .5px .5px 0 var(--ink); }
+.stage-menu-btn:active { background: rgba(32, 36, 42, 0.1); }
 @media (max-height: 378px), (max-width: 700px) {
   .stage-menu-btn { min-height: 28px; padding: 2px 6px; font-size: 9px; }
 }
@@ -2075,6 +2073,197 @@ html.reduce-motion .onboarding .ob-ring { animation: none !important; }
 }
 /* 局内信息层：战斗只留当前任务（意图 / 伤害摘要 / 选中对象），其余进「报」战报 */
 .p-preview[hidden], .p-skills[hidden] { display: none !important; }
+
+
+/* ============================================================
+   v2.2.0 hierarchy-v2：配置分层 / 建设目录阶段切换 / 皮肤预览确认 /
+   图鉴查询 / 内容收缩 / 触控与顶栏尺寸 / 阅读可选词
+   ============================================================ */
+/* 01 大厅：主模式突出；地图/契约/幕作为可收放高级规则层；收起时只显示当前配置摘要 */
+.menu-left { overflow: hidden; position: relative; }
+.config-summary {
+  flex: 0 0 auto; display: flex; flex-direction: column; gap: 2px;
+  padding: 5px 7px; border-radius: 9px; background: rgba(242, 239, 230, 0.55);
+  font-size: 9px; line-height: 1.35; color: var(--soft); min-width: 0;
+}
+.config-summary b { color: var(--ink); font-size: 10.5px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.config-summary span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.config-toggle {
+  flex: 0 0 auto; width: 100%; min-height: 36px; padding: 4px 8px; font-size: 10px; font-weight: 800;
+  border: 1px solid var(--line); border-radius: 9px; background: rgba(251, 250, 245, 0.62); box-shadow: none;
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+}
+.config-toggle[aria-expanded="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.config-layer {
+  position: absolute; inset: 0; z-index: 6; overflow-y: auto; overscroll-behavior: contain;
+  display: flex; flex-direction: column; gap: 4px; padding: 8px 8px 8px;
+  border-radius: 12px; background: rgba(251, 250, 245, 0.98);
+  box-shadow: 0 0 0 1.5px var(--line), 0 6px 18px rgba(32, 36, 42, 0.14);
+  animation: modal-in 0.12s ease-out;
+}
+.config-layer-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.config-layer-head b { font-size: 9.6px; font-weight: 900; }
+.config-layer-head .small-btn { min-height: 28px; padding: 1px 8px; font-size: 9px; box-shadow: none; }
+.config-row { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.config-label { font-size: 7.6px; line-height: 1.15; font-weight: 900; letter-spacing: 0.06em; color: var(--soft); }
+.config-layer .map-list { flex: 0 0 auto; display: grid; grid-template-columns: 1fr; grid-auto-rows: auto; gap: 2px; min-height: 0; }
+.config-layer .map-card { min-height: 32px; padding: 1px 6px 1px 8px; border: 1px solid var(--line); border-radius: 7px; box-shadow: none; justify-content: center; }
+.config-layer .map-card.on { border-color: var(--ink); }
+.config-layer .map-card small { display: none; }
+.config-layer .map-card b { font-size: 9.8px; }
+.config-layer .map-card em, .config-layer .map-card .best { font-size: 7.2px; line-height: 1.1; }
+.config-layer .contract-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; }
+.config-layer .contract-btn { min-height: 34px; padding: 1px 3px; border: 1px solid var(--line); border-radius: 7px; box-shadow: none; }
+.config-layer .contract-btn.on { border-color: var(--ink); }
+.act-list { display: inline-flex; align-items: center; gap: 4px; }
+.act-btn {
+  min-height: 44px; min-width: 44px; padding: 1px 7px; display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+  border: 1.5px solid var(--ink); border-radius: 8px; background: var(--card); color: var(--ink);
+  font-size: 9px; font-weight: 900; line-height: 1.05; white-space: nowrap; box-shadow: none;
+}
+.act-btn.on { background: var(--ink); color: var(--paper); }
+.act-btn em { font-style: normal; font-size: 7.2px; font-weight: 800; color: var(--soft); }
+.act-btn.on em { color: #cfcbbf; }
+@media (max-height: 378px), (max-width: 700px) {
+  .config-summary { padding: 3px 5px; font-size: 8px; }
+  .config-summary b { font-size: 9.4px; }
+  .config-toggle { min-height: 36px; font-size: 9px; padding: 3px 6px; }
+  .config-layer { padding: 3px 4px 4px; gap: 3px; }
+  .config-layer .map-card { min-height: 30px; padding: 1px 5px 1px 7px; }
+  .config-layer .map-card b { font-size: 9.2px; }
+  .config-layer .contract-btn { min-height: 32px; font-size: 8px; }
+  .config-layer-head .small-btn { min-height: 26px; }
+}
+@media (max-width: 520px) {
+  .config-layer .contract-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* 入口与主操作分开：轻边框弱底色，保留 44px 触控 */
+.menu-links .link-btn { border: 1px solid var(--line); box-shadow: none; background: rgba(251, 250, 245, 0.62); }
+.menu-links .link-btn:active { filter: brightness(0.94); }
+
+/* 图鉴查询（分类内搜索 + 空态） */
+.codex-tools { display: flex; align-items: center; gap: 4px; margin: 0 0 4px; flex: 0 0 auto; }
+.codex-search {
+  flex: 1 1 auto; min-width: 0; min-height: 36px; padding: 4px 9px; border-radius: 9px;
+  border: 1px solid var(--line); background: #fff; color: var(--ink);
+  font: 700 11px var(--font); user-select: text; -webkit-user-select: text;
+}
+.codex-search:focus { outline: 2px solid var(--purple); outline-offset: 1px; }
+.codex-tools .small-btn { min-height: 36px; padding: 4px 10px; font-size: 10px; box-shadow: none; }
+.codex-empty { grid-column: 1 / -1; padding: 16px 10px; text-align: center; font-size: 10.5px; font-weight: 700; color: var(--soft); background: rgba(242, 239, 230, 0.5); border-radius: 10px; }
+@media (max-height: 378px), (max-width: 700px) {
+  .codex-search { min-height: 34px; font-size: 10px; padding: 3px 7px; }
+  .codex-tools .small-btn { min-height: 34px; padding: 3px 8px; font-size: 9px; }
+  .codex-tools { margin-bottom: 3px; }
+}
+
+/* 列表管理页（研究/图鉴/成就）保持稳定页框，列表内容单层滚动；短窗/详情/决策/结果按内容收缩 */
+.card-codex, .card-research, .card-ach { height: calc(100% - 2px); max-height: calc(100% - 2px); }
+
+/* 04 皮肤：候选列表 + 主视觉预览 + 装备确认 */
+.card-skins { width: min(680px, 100%); }
+.skins-layout { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); gap: 6px; overflow: visible; padding: 1px; min-height: 0; }
+.skins-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; align-content: start; overflow: visible; padding-right: 0; }
+.skin-card { min-height: 44px; padding: 3px 5px; gap: 5px; border: 1px solid var(--line); border-radius: 9px; box-shadow: none; background: rgba(251, 250, 245, 0.68); overflow: hidden; }
+.skin-card .skin-swatch { width: 24px; height: 24px; border-radius: 6px; }
+.skin-card .skin-info { min-width: 0; }
+.skin-card .skin-info b { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; font-size: 9.4px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.skin-card .skin-info small { display: none; }
+.skin-card .skin-act { font-size: 7.4px; white-space: nowrap; }
+.skin-card.sel { outline: 2px solid var(--purple); background: #fffdf6; }
+.skin-card.on { outline: 1.5px solid var(--gold); }
+.skin-card.locked { opacity: 0.72; }
+.skin-preview { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; padding: 7px 6px; border-radius: 10px; background: rgba(242, 239, 230, 0.5); min-width: 0; min-height: 188px; }
+.skin-preview .sp-orb { width: 66px; height: 66px; border-radius: 50%; background: radial-gradient(circle at 40% 36%, #fff 0 10%, var(--sc, #444) 36%, #10151c 100%); box-shadow: inset 0 0 0 5px var(--sa, #888), 0 5px 12px rgba(0, 0, 0, 0.22); flex: 0 0 auto; }
+.skin-preview b { font-size: 12px; font-weight: 900; display: flex; align-items: center; gap: 4px; justify-content: center; flex-wrap: wrap; }
+.skin-preview small { font-size: 8.8px; line-height: 1.35; color: var(--soft); font-weight: 700; }
+.skin-preview .sp-state { font-size: 9px; font-weight: 900; color: var(--purple); }
+.skin-preview .sp-state.locked { color: var(--faint); }
+.skin-preview .sp-state.equipped { color: var(--green); }
+.card-skins .card-foot { flex-wrap: wrap; align-items: center; }
+.card-skins .card-foot .fine { flex: 1 1 100%; }
+#btn-skin-equip { min-height: 44px; flex: 0 1 auto; min-width: 120px; }
+#btn-skins-back { min-height: 36px; }
+@media (max-height: 378px), (max-width: 700px) {
+  .skins-layout { gap: 4px; }
+  .skins-list { gap: 3px; }
+  .skin-card { min-height: 44px; padding: 2px 4px; gap: 3px; }
+  .skin-card .skin-swatch { width: 20px; height: 20px; }
+  .skin-card .skin-info b { font-size: 8.8px; }
+  .skin-card .skin-act { display: none; }
+  .skin-preview { padding: 4px 4px; gap: 2px; min-height: 188px; }
+  .skin-preview .sp-orb { width: 46px; height: 46px; }
+  .skin-preview b { font-size: 10.5px; }
+  .skin-preview small { font-size: 8px; }
+}
+@media (max-width: 520px) and (min-height: 500px) {
+  .skins-layout { grid-template-columns: 1fr; }
+  .skins-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .skin-card .skin-info small { display: none; }
+  .skin-preview { order: -1; min-height: 0; padding: 6px; }
+  .skin-preview .sp-orb { width: 44px; height: 44px; }
+}
+
+/* 07 准备：建设目录在准备阶段可见（未选格显示目录概览，选空地显示可建操作）；入侵阶段收起 */
+.build-catalog { display: flex; flex-direction: column; gap: 3px; margin-top: 4px; padding: 4px 6px; border-radius: 8px; background: rgba(242, 239, 230, 0.5); }
+.build-catalog > b { font-size: 9.4px; font-weight: 900; color: var(--ink); }
+.catalog-chips { display: flex; flex-wrap: wrap; gap: 3px; }
+.catalog-chip { display: inline-flex; align-items: center; gap: 3px; padding: 1px 5px; border-radius: 999px; background: rgba(251, 250, 245, 0.85); font-size: 9px; font-weight: 800; color: var(--ink); line-height: 1.45; white-space: nowrap; cursor: default; }
+.catalog-chip em { font-style: normal; font-family: var(--mono); color: var(--soft); font-size: 8.4px; }
+#game[data-phase="battle"] .build-catalog, #game[data-phase="battle"] .room-grid { display: none !important; }
+
+/* 顶栏图标底座 28–32，不缩到 24；小横屏收紧间距保证 4 个入口不溢出 */
+.mini-btn { min-width: 30px; }
+@media (max-height: 378px), (max-width: 700px) {
+  .p-top { gap: 2px; }
+  .p-top .chip { font-size: 8.4px; padding: 1px 3px; gap: 2px; }
+  .p-top .mini-btn { min-width: 28px; min-height: 28px; padding: 1px 3px; }
+}
+@media (max-width: 520px) {
+  .p-top .mini-btn { min-width: 28px; min-height: 28px; padding: 2px 4px; }
+}
+
+/* 波次短摘要：内容决定高度；完整统计另开详细视图 */
+.card-report { width: min(560px, 100%); height: auto; max-height: calc(100% - 4px); }
+.card-report.compact { width: min(500px, 100%); }
+.wr-headline { font-size: 11.5px; font-weight: 900; color: var(--ink); line-height: 1.4; }
+.wr-risk { font-size: 9.8px; font-weight: 700; line-height: 1.4; color: var(--soft); }
+.wr-risk b.bad { color: var(--red); }
+.wr-risk b.good { color: var(--green); }
+
+/* 10/16 正文阅读可选中词、可滚动，不误触业务动作 */
+.opening-body, .opening-body *, .guide-body, .guide-body *, .ending-body, .ending-body * { user-select: text; -webkit-user-select: text; }
+.card-opening, .card-ending { height: auto; }
+
+/* 顶栏窄屏固定两行网格：chip 文本变化不引起换行/高度跳变（宽度 <=520） */
+@media (max-width: 520px) {
+  .p-top {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 28px;
+    gap: 2px; align-items: stretch; min-height: 58px;
+  }
+  .p-top .spacer { display: none; }
+  .p-top .chip { min-width: 0; overflow: hidden; text-overflow: ellipsis; justify-content: center; padding: 0 3px; font-size: 8.2px; }
+  .p-top #hud-wave { grid-column: span 2; }
+  .p-top .mini-btn { width: 100%; min-width: 0; min-height: 28px; padding: 0 2px; }
+}
+
+/* 图鉴「清除」按钮固定占位，输入内容变化不推动搜索框宽度 */
+.codex-tools .small-btn { width: 44px; flex: 0 0 44px; padding: 4px 0; text-align: center; }
+.codex-tools .small-btn:disabled { opacity: 0.35; }
+
+/* 所有按压/悬停反馈只用颜色/透明度/滤镜，不移动或改变控件尺寸 */
+button, .mode-card, .map-card, .law-card, .talent-card, .skin-card, .codex-item, .res-item, .ach-item, .bp-item, .lord-node { transition: filter 0.08s ease, background-color 0.08s ease, opacity 0.08s ease; }
+
+/* 选中/当前项允许 1–2px 柔和上浮（仅 transform，不触发 reflow；不循环） */
+.mode-card.on, .map-card.on { transform: translateY(-1.5px); transition: transform 0.16s ease, background-color 0.16s ease; }
+.skin-card.sel { transform: translateY(-1.5px); }
+
+/* 大厅摘要固定占位高度：选择地图/契约/研究后摘要文本变化不推动「开始/继续」与链接按钮位置 */
+.start-summary { height: 60px; max-height: 60px; }
+@media (max-height: 378px), (max-width: 700px) {
+  .start-summary { height: 50px; max-height: 50px; }
+}
 </style>
 </head>
 <body>
@@ -2147,7 +2336,7 @@ html.reduce-motion .onboarding .ob-ring { animation: none !important; }
       <div class="brand">
         <span class="brand-mark" aria-hidden="true"></span>
         <div>
-          <h1>地下城领主 <small class="ver">v2.1.0 · 深渊之下</small></h1>
+          <h1>地下城领主 <small class="ver">v2.2.0 · 深渊之下</small></h1>
           <small>你是地下城：挖通道 + 建房间，凑相邻协同、迎战 12 种冒险者，守住核心撑过 24 波并深入第二幕 12 波</small>
         </div>
       </div>
@@ -2159,10 +2348,25 @@ html.reduce-motion .onboarding .ob-ring { animation: none !important; }
     </header>
     <div class="menu-body">
       <section class="menu-left">
-        <h2 class="menu-label"><span>1</span>模式 · 地牢<span id="act-list" class="act-list" role="group" aria-label="战役幕选择" hidden></span></h2>
+        <h2 class="menu-label"><span>1</span>领主战役 · 模式</h2>
         <div id="mode-list" class="mode-list"></div>
-        <div id="map-list" class="map-list"></div>
-        <div id="contract-list" class="contract-list" role="group" aria-label="契约难度"></div>
+        <div id="config-summary" class="config-summary"></div>
+        <button id="btn-config-toggle" class="ghost config-toggle" type="button" aria-expanded="false" aria-controls="config-layer">地图与契约 · 展开配置 ▾</button>
+        <div id="config-layer" class="config-layer" hidden>
+          <div class="config-layer-head"><b>地图与附加规则</b><button id="btn-config-close" class="ghost small-btn" type="button">收起</button></div>
+          <div id="act-wrap" class="config-row" hidden>
+            <span class="config-label">战役幕</span>
+            <span id="act-list" class="act-list" role="group" aria-label="战役幕选择" hidden></span>
+          </div>
+          <div class="config-row">
+            <span class="config-label">地牢地图</span>
+            <div id="map-list" class="map-list"></div>
+          </div>
+          <div class="config-row">
+            <span class="config-label">契约难度（附加规则）</span>
+            <div id="contract-list" class="contract-list" role="group" aria-label="契约难度"></div>
+          </div>
+        </div>
       </section>
       <section class="menu-right">
         <div id="start-summary" class="start-summary"></div>
@@ -2308,6 +2512,10 @@ html.reduce-motion .onboarding .ob-ring { animation: none !important; }
         <button id="btn-codex-close" class="ghost small-btn" type="button">关闭</button>
       </div>
       <div id="codex-tabs" class="tabs card-head" role="tablist"></div>
+      <div class="codex-tools card-head">
+        <input id="codex-search" class="codex-search" type="search" placeholder="搜索当前分类：名称 / 关键词" aria-label="搜索图鉴当前分类" autocomplete="off">
+        <button id="btn-codex-clear" class="ghost small-btn" type="button" disabled>清除</button>
+      </div>
       <div id="tier-legend" class="tier-legend card-head"></div>
       <div id="codex-ms" class="codex-ms card-head"></div>
       <div id="codex-list" class="codex-list card-content"></div>
@@ -2358,10 +2566,14 @@ html.reduce-motion .onboarding .ob-ring { animation: none !important; }
         </div>
         <button id="btn-skins-close" class="ghost small-btn" type="button">关闭</button>
       </div>
-      <div id="skins-list" class="skins-list card-content"></div>
+      <div class="skins-layout card-content">
+        <div id="skins-list" class="skins-list"></div>
+        <div id="skin-preview" class="skin-preview" aria-live="polite"></div>
+      </div>
       <div class="actions card-foot">
-        <span class="fine" id="skins-hint">提升领主等级解锁更多核心配色；对局内核心与护盾环同步换色。</span>
-        <button id="btn-skins-back" class="primary" type="button">返回大厅</button>
+        <span class="fine" id="skins-hint">选中仅预览；点「装备此皮肤」后对局内核心与护盾环同步换色。</span>
+        <button id="btn-skin-equip" class="primary" type="button">装备此皮肤</button>
+        <button id="btn-skins-back" class="ghost" type="button">返回大厅</button>
       </div>
     </div>
   </section>
@@ -2371,7 +2583,7 @@ html.reduce-motion .onboarding .ob-ring { animation: none !important; }
       <div class="codex-head card-head">
         <div>
           <p class="eyebrow">游戏设置</p>
-          <h2 id="settings-title">设置 <small>v2.1.0</small></h2>
+          <h2 id="settings-title">设置 <small>v2.2.0</small></h2>
         </div>
         <button id="btn-settings-close" class="ghost small-btn" type="button">关闭</button>
       </div>
@@ -2395,7 +2607,23 @@ html.reduce-motion .onboarding .ob-ring { animation: none !important; }
       <div id="wr-body" class="card-content wr-body"></div>
       <div class="actions card-foot">
         <span class="fine" id="wr-hint"></span>
+        <button id="btn-wr-detail" class="ghost" type="button">详细战报</button>
         <button id="btn-wr-continue" class="primary" type="button">继续 ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 完整战报独立内容页：从波次短摘要进入；固定头尾，正文单层滚动，只读不重复发收入 -->
+  <section id="wave-report-detail" class="modal page-carrier" data-carrier="page" hidden aria-labelledby="wrd-title">
+    <div class="card card-report">
+      <div class="sheet-head card-head">
+        <div><p class="eyebrow" id="wrd-eyebrow">完整战报</p><h2 id="wrd-title">详细统计</h2></div>
+        <button id="btn-wrd-close" class="ghost small-btn" type="button">关闭</button>
+      </div>
+      <div id="wrd-body" class="card-content wr-body"></div>
+      <div class="actions card-foot">
+        <span class="fine" id="wrd-hint"></span>
+        <button id="btn-wrd-continue" class="primary" type="button">继续 ▶</button>
       </div>
     </div>
   </section>
@@ -11754,7 +11982,12 @@ const ui = {
   // 大厅
   modeList: el('mode-list'),
   actList: el('act-list'),
+  actWrap: el('act-wrap'),
   mapList: el('map-list'),
+  configSummary: el('config-summary'),
+  configToggle: el('btn-config-toggle'),
+  configLayer: el('config-layer'),
+  configClose: el('btn-config-close'),
   startSummary: el('start-summary'),
   btnStart: el('btn-start'),
   btnContinue: el('btn-continue'),
@@ -11874,6 +12107,8 @@ const ui = {
   codex: el('codex'),
   codexCount: el('codex-count'),
   codexTabs: el('codex-tabs'),
+  codexSearch: el('codex-search'),
+  btnCodexClear: el('btn-codex-clear'),
   codexList: el('codex-list'),
   btnCodexClose: el('btn-codex-close'),
   research: el('research'),
@@ -11890,6 +12125,9 @@ const ui = {
   skins: el('skins'),
   skinsCount: el('skins-count'),
   skinsList: el('skins-list'),
+  skinPreview: el('skin-preview'),
+  skinsHint: el('skins-hint'),
+  btnSkinEquip: el('btn-skin-equip'),
   btnSkinsClose: el('btn-skins-close'),
   btnSkinsBack: el('btn-skins-back'),
   settings: el('settings'),
@@ -11911,7 +12149,14 @@ const ui = {
   wrBody: el('wr-body'),
   wrHint: el('wr-hint'),
   btnWrClose: el('btn-wr-close'),
+  btnWrDetail: el('btn-wr-detail'),
   btnWrContinue: el('btn-wr-continue'),
+  wrdEyebrow: el('wrd-eyebrow'),
+  wrdTitle: el('wrd-title'),
+  wrdBody: el('wrd-body'),
+  wrdHint: el('wrd-hint'),
+  btnWrdClose: el('btn-wrd-close'),
+  btnWrdContinue: el('btn-wrd-continue'),
   gameMenu: el('game-menu'),
   gmBody: el('gm-body'),
   btnGmResume: el('btn-gm-resume'),
@@ -11921,7 +12166,7 @@ const ui = {
   btnGmExit: el('btn-gm-exit'),
 };
 
-const MODALS = { opening: ui.opening, guide: ui.guide, ending: ui.ending, talent: ui.talent, law: ui.law, result: ui.result, codex: ui.codex, research: ui.research, ach: ui.ach, skins: ui.skins, settings: ui.settings, 'wave-report': ui.waveReport, 'game-menu': ui.gameMenu };
+const MODALS = { opening: ui.opening, guide: ui.guide, ending: ui.ending, talent: ui.talent, law: ui.law, result: ui.result, codex: ui.codex, research: ui.research, ach: ui.ach, skins: ui.skins, settings: ui.settings, 'wave-report': ui.waveReport, 'wave-report-detail': el('wave-report-detail'), 'game-menu': ui.gameMenu };
 
 // 图标库：房间 / 怪物 / 冒险者 / 词条 / 联动 / 天赋 / 研究 / 成就 / 意图全部独立绘制
 const ICON_PATHS = {
@@ -12207,6 +12452,8 @@ const uiState = {
   resTab: 'overview',
   confirmSell: -1,
   skinPreview: '',
+  configOpen: false,
+  codexQuery: '',
   pageReturn: '',
   modalOrigin: '',
 };
@@ -13244,10 +13491,17 @@ function dmgRowsHTML(dmg) {
     : '<p class="fine">尚无伤害记录</p>';
   return { total: bd.total, html: rows };
 }
+let wrReportCtx = null;
+function setWaveReportCardClass(cls) {
+  const card = ui.waveReport && ui.waveReport.querySelector('.card');
+  if (card) card.classList.toggle('compact', cls === 'compact');
+}
 function showWaveReport(report, live) {
   if (!ui.waveReport || !report) return;
-  const d = dmgRowsHTML(report.dmg);
+  wrReportCtx = report;
   if (live) {
+    setWaveReportCardClass('full');
+    const d = dmgRowsHTML(report.dmg);
     const itTxt = Object.keys(report.intents).length ? Object.entries(report.intents).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k}×${v}`).join(' · ') : '暂无（等待入场或敌人已清除）';
     ui.wrEyebrow.textContent = `战斗战报 · 第 ${report.wave} 波进行中`;
     ui.wrTitle.textContent = `第 ${report.wave} 波 · 实时战况`;
@@ -13259,29 +13513,64 @@ function showWaveReport(report, live) {
       <div class="wr-sec"><h3>当前冒险者意图</h3><p>${itTxt}</p>${report.bosses.length ? `<p><span class="wr-badge">首领</span> ${report.bosses.join('、')}</p>` : ''}</div>
       <div class="wr-sec"><h3>累计伤害构成（总计 ${d.total}）</h3>${d.html}</div>
       <div class="wr-sec"><h3>领主技能</h3><p>落雷 ${report.lightningCd > 0 ? `冷却 ${report.lightningCd.toFixed(1)}s` : '就绪'} · 修复 ${report.repairCd > 0 ? `冷却 ${report.repairCd.toFixed(1)}s` : '就绪'} · 暴怒 ${report.rageT > 0 ? `狂暴中 ${report.rageT.toFixed(1)}s` : `${report.rage}%`}${report.ult ? ` · 终极技 ${report.ultCd > 0 ? `冷却 ${report.ultCd.toFixed(1)}s` : '就绪'}` : ''}</p></div>
-      <p class="fine">战报打开期间战斗暂停；关闭后回到原速度，不改动任何资源。</p>`;
+      <p class="fine">战报打开期间战斗暂停（模拟与冷却冻结）；关闭后回到原速度，不改动任何资源。</p>`;
     ui.wrHint.textContent = `第 ${report.wave} 波进行中`;
+    if (ui.btnWrDetail) ui.btnWrDetail.hidden = true;
     if (ui.btnWrContinue) ui.btnWrContinue.textContent = '返回战斗 ▶';
     showModal('wave-report', { resetScroll: true });
     sfx('click');
     return;
   }
+  // 13 波次短摘要：只展示本波损失风险、核心与主要收入；完整统计另开详细视图
+  setWaveReportCardClass('compact');
   const leakTxt = report.leak > 0 ? `-${report.leak}` : '0';
-  const chestTxt = report.chest ? `<div class="wr-sec"><h3>每 ${LAW_EVERY} 波小结算宝箱</h3><p><span class="wr-badge">${tierBadge(report.chest.tier)}</span> ${chestLabel(report.chest.tier, report.chest.reward)}</p></div>` : '';
   ui.wrEyebrow.textContent = `波次战报 · 第 ${report.wave} 波击退`;
   ui.wrTitle.textContent = `第 ${report.wave} 波 · 击退！`;
-  ui.wrBody.innerHTML = `<div class="wr-grid">
-    <div><span>本波击杀</span><b>${report.kills}</b></div>
-    <div><span>本波金币</span><b class="up">+${report.bonusGold}</b></div>
-    <div><span>灵魂</span><b class="up">+${report.bonusSoul}</b></div>
-    <div><span>核心生命</span><b class="${report.leak > 0 ? 'down' : ''}">${report.core}/${report.coreMax}</b></div></div>
-    <div class="wr-sec"><h3>本波资源与影响</h3><p>击退奖励：+${report.bonusGold} 金 · +${report.bonusSoul} 魂${report.regen ? ` · 核心回复 +${report.regen}` : ''} · 漏怪伤害 ${leakTxt} · 最高连击 ×${report.maxCombo || 0}${report.topRoom && report.topRoomKills ? ` · 本波击杀最多：${roomKillLabel(report.topRoom)} ×${report.topRoomKills}` : ''}。${report.talent ? ' 下一步：天赋三选一。' : report.law ? ' 下一步：地牢法则三选一。' : ''}</p></div>
+  ui.wrBody.innerHTML = `<div class="wr-summary">
+    <div class="wr-grid">
+      <div><span>本波击杀</span><b>${report.kills}</b></div>
+      <div><span>金币</span><b class="up">+${report.bonusGold}</b></div>
+      <div><span>灵魂</span><b class="up">+${report.bonusSoul}</b></div>
+      <div><span>核心生命</span><b class="${report.leak > 0 ? 'down' : ''}">${report.core}/${report.coreMax}</b></div>
+    </div>
+    <p class="wr-risk">漏怪损失风险：核心 <b class="${report.leak > 0 ? 'bad' : 'good'}">${leakTxt}</b> · 最高连击 ×${report.maxCombo || 0}${report.regen ? ` · 核心回复 +${report.regen}` : ''}${report.talent ? ' · 下一步：天赋三选一' : report.law ? ' · 下一步：地牢法则三选一' : ' · 下一步：准备布置'}</p>
+    <p class="wr-headline">击退收入已一次性计入（不会重复发放）；伤害明细与房间统计在「详细战报」。</p>
+  </div>`;
+  ui.wrHint.textContent = '收入已发放一次 · 短摘要不挡下一步';
+  if (ui.btnWrDetail) ui.btnWrDetail.hidden = false;
+  if (ui.btnWrContinue) ui.btnWrContinue.textContent = '继续 ▶';
+  showModal('wave-report', { resetScroll: true });
+}
+function showWaveReportDetail(report) {
+  const r = report || wrReportCtx;
+  if (!r || !ui.wrdBody) return;
+  const d = dmgRowsHTML(r.dmg);
+  const leakTxt = r.leak > 0 ? `-${r.leak}` : '0';
+  const chestTxt = r.chest ? `<div class="wr-sec"><h3>每 ${LAW_EVERY} 波小结算宝箱</h3><p><span class="wr-badge">${tierBadge(r.chest.tier)}</span> ${chestLabel(r.chest.tier, r.chest.reward)}</p></div>` : '';
+  ui.wrdEyebrow.textContent = `完整战报 · 第 ${r.wave} 波击退`;
+  ui.wrdTitle.textContent = `第 ${r.wave} 波 · 详细统计`;
+  ui.wrdBody.innerHTML = `<div class="wr-grid">
+    <div><span>本波击杀</span><b>${r.kills}</b></div>
+    <div><span>本波金币</span><b class="up">+${r.bonusGold}</b></div>
+    <div><span>灵魂</span><b class="up">+${r.bonusSoul}</b></div>
+    <div><span>核心生命</span><b class="${r.leak > 0 ? 'down' : ''}">${r.core}/${r.coreMax}</b></div></div>
+    <div class="wr-sec"><h3>本波资源与影响</h3><p>击退奖励：+${r.bonusGold} 金 · +${r.bonusSoul} 魂${r.regen ? ` · 核心回复 +${r.regen}` : ''} · 漏怪伤害 ${leakTxt} · 最高连击 ×${r.maxCombo || 0}${r.topRoom && r.topRoomKills ? ` · 本波击杀最多：${roomKillLabel(r.topRoom)} ×${r.topRoomKills}` : ''}。${r.talent ? ' 下一步：天赋三选一。' : r.law ? ' 下一步：地牢法则三选一。' : ''}</p></div>
     ${chestTxt}
     <div class="wr-sec"><h3>本波伤害构成（总计 ${d.total}）</h3>${d.html}</div>
     <p class="fine">以上收入已在击退时一次性计入，战报只读，不会重复发放。</p>`;
-  ui.wrHint.textContent = `本波奖励已发放 · 点击继续回到准备`;
-  if (ui.btnWrContinue) ui.btnWrContinue.textContent = '继续 ▶';
-  showModal('wave-report', { resetScroll: true });
+  ui.wrdHint.textContent = '本波奖励已发放 · 关闭返回准备';
+  if (ui.btnWrdContinue) ui.btnWrdContinue.textContent = '继续 ▶';
+  showModal('wave-report-detail', { resetScroll: true });
+  sfx('click');
+}
+function closeWaveReportDetail() {
+  if (modal !== 'wave-report-detail') return;
+  hideModal();
+  sfx('click');
+  if (screen === 'game' && game) {
+    if (game.phase === 'prep' && game.lawPending) showLawModal();
+    else if (game.phase === 'talent') showTalentModal();
+  }
 }
 function closeWaveReport() {
   if (modal !== 'wave-report') return;
@@ -13637,7 +13926,7 @@ function detailContent(kind, id) {
     return {
       eyebrow: `核心皮肤 · ${tierName(s.tier)}阶${tierInfo(s.tier).label} · ${unlocked ? '已解锁' : '未解锁'}`,
       title: s.name,
-      html: `<div class="dt-grid">${DT('等阶', `${tierBadge(s.tier)} ${tierInfo(s.tier).label}`)}${DT('解锁条件', unlocked ? `已解锁（${how}）` : how)}${DT('当前状态', profile.skin === s.id ? '使用中' : unlocked ? '可装备（点按卡片切换）' : '未解锁')}${DT('配色', `核心 ${s.core} · 护盾/强调 ${s.accent}`)}</div>
+      html: `<div class="dt-grid">${DT('等阶', `${tierBadge(s.tier)} ${tierInfo(s.tier).label}`)}${DT('解锁条件', unlocked ? `已解锁（${how}）` : how)}${DT('当前状态', profile.skin === s.id ? '当前装备' : unlocked ? '可预览，确认后装备' : '未解锁（可在皮肤页选中查看条件）')}${DT('配色', `核心 ${s.core} · 护盾/强调 ${s.accent}`)}</div>
         <div class="dt-sec"><h3>适用位置</h3><p>对局内核心宝石、护盾环与核心选中颜色同步换色；不改变数值。</p></div>`,
     };
   }
@@ -13707,19 +13996,42 @@ function closeDetail() {
 }
 
 // 通用触屏长按（450ms，移动 > 8px / 滚动 / pointercancel / 失焦 / 多指均取消）+ 右键 + 本体焦点单击查看
+// 长按只抑制「当前这一次」手势松手后的 click；下一次独立 pointerdown 立即解除抑制，不会吞掉下一次点按。
 let lpTimer = 0;
 let lpStart = null;
 let lpEl = null;
 let lpPointerId = null;
 let lpFired = false;
+let lpSwallow = null;
 
+function clearClickSwallow() {
+  if (lpSwallow) {
+    document.removeEventListener('click', lpSwallow, true);
+    lpSwallow = null;
+  }
+}
 function cancelLongPress() {
   if (lpTimer) { clearTimeout(lpTimer); lpTimer = 0; }
   lpEl = null;
   lpPointerId = null;
 }
+function armClickSwallow() {
+  clearClickSwallow();
+  lpSwallow = (ev) => {
+    ev.stopPropagation();
+    ev.preventDefault();
+    clearClickSwallow();
+    lpFired = false;
+  };
+  document.addEventListener('click', lpSwallow, true);
+  // 某些手势不产生 click（拖动/取消）：短暂兜底移除，下一次 pointerdown 也会立即清除
+  setTimeout(clearClickSwallow, 420);
+}
 function bindDetailTriggers() {
   document.addEventListener('pointerdown', (e) => {
+    // 新手势开始：上一手势的长按抑制立即作废，保证下一次独立点按正常
+    clearClickSwallow();
+    lpFired = false;
     const el = e.target.closest && e.target.closest('[data-detail]');
     if (!el) return;
     if (e.button != null && e.button !== 0) return;
@@ -13728,20 +14040,15 @@ function bindDetailTriggers() {
     cancelLongPress();
     lpEl = el;
     lpPointerId = e.pointerId;
-    lpFired = false;
     lpStart = { x: e.clientX, y: e.clientY };
     lpTimer = setTimeout(() => {
       lpTimer = 0;
       if (!lpEl) return;
       lpFired = true;
-      openDetailKey(lpEl.dataset.detail);
-      // 长按松手后吞掉本次 click，不再执行原操作（如建造 / 施法 / 领取）
-      const swallow = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
-      document.addEventListener('click', swallow, { capture: true, once: true });
-      setTimeout(() => {
-        document.removeEventListener('click', swallow, { capture: true });
-        lpFired = false;
-      }, 650);
+      const key = lpEl.dataset.detail;
+      lpEl = null;
+      if (openDetailKey(key)) armClickSwallow();
+      else lpFired = false;
     }, 450);
   }, true);
   document.addEventListener('pointermove', (e) => {
@@ -13749,22 +14056,26 @@ function bindDetailTriggers() {
     if (lpPointerId != null && e.pointerId !== lpPointerId) { cancelLongPress(); return; }
     if (Math.hypot(e.clientX - lpStart.x, e.clientY - lpStart.y) > 8) cancelLongPress();
   }, true);
-  document.addEventListener('pointerup', (e) => { if (lpPointerId == null || e.pointerId === lpPointerId) cancelLongPress(); }, true);
-  document.addEventListener('pointercancel', () => cancelLongPress(), true);
+  document.addEventListener('pointerup', (e) => {
+    if (lpPointerId == null || e.pointerId === lpPointerId) cancelLongPress();
+  }, true);
+  document.addEventListener('pointercancel', () => { cancelLongPress(); clearClickSwallow(); lpFired = false; }, true);
   document.addEventListener('scroll', () => cancelLongPress(), true);
-  window.addEventListener('blur', () => cancelLongPress());
-  document.addEventListener('visibilitychange', () => { if (document.hidden) cancelLongPress(); });
+  window.addEventListener('blur', () => { cancelLongPress(); clearClickSwallow(); lpFired = false; });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelLongPress(); clearClickSwallow(); lpFired = false; } });
   document.addEventListener('contextmenu', (e) => {
     const el = e.target.closest && e.target.closest('[data-detail]');
     if (!el) return;
     e.preventDefault();
     cancelLongPress();
+    clearClickSwallow();
+    lpFired = false;
     openDetailKey(el.dataset.detail);
   });
   document.addEventListener('click', (e) => {
+    if (lpFired) { lpFired = false; clearClickSwallow(); return; }
     const el = e.target.closest && e.target.closest('[data-detail-click]');
-    if (el && !lpFired && !(e.target.closest && e.target.closest('button') && !e.target.closest('[data-detail-click]'))) openDetailKey(el.dataset.detailClick || el.dataset.detail);
-    lpFired = false;
+    if (el && !(e.target.closest && e.target.closest('button') && !e.target.closest('[data-detail-click]'))) openDetailKey(el.dataset.detailClick || el.dataset.detail);
   });
   // 键盘 / 辅助功能等价入口：本体焦点上 Enter / Space 打开只读详情
   document.addEventListener('keydown', (e) => {
@@ -13843,10 +14154,18 @@ function guidePrev() {
 function finishGuide() {
   if (profile && profile.story) profile.story.guideSeen = true;
   saveProfile();
+  const ret = uiState.pageReturn;
   hideModal();
-  if (uiState.pageReturn === 'game-menu' && screen === 'game' && game && game.phase !== 'over') {
+  if (ret === 'game-menu' && screen === 'game' && game && game.phase !== 'over') {
     uiState.pageReturn = '';
     showGameMenu();
+    return;
+  }
+  if (ret === 'settings') {
+    uiState.pageReturn = '';
+    renderSettings();
+    showModal('settings');
+    sfx('click');
     return;
   }
   uiState.pageReturn = '';
@@ -13956,13 +14275,15 @@ function renderMenu() {
     </button>`;
   }).join('');
 
-  // 幕切换（仅战役且第一幕通关后显示）
+  // 幕切换（仅战役且第一幕通关后显示；位于「地图与附加规则」层内）
   if (ui.actList) {
     if (uiState.mode === 'campaign' && act2Ok) {
       ui.actList.hidden = false;
+      if (ui.actWrap) ui.actWrap.hidden = false;
       ui.actList.innerHTML = `<button class="act-btn${act === 1 ? ' on' : ''}" type="button" data-act="1" aria-pressed="${act === 1}">第一幕<em>24波</em></button><button class="act-btn${act === 2 ? ' on' : ''}" type="button" data-act="2" aria-pressed="${act === 2}">第二幕<em>12波</em></button>`;
     } else {
       ui.actList.hidden = true;
+      if (ui.actWrap) ui.actWrap.hidden = true;
       ui.actList.innerHTML = '';
     }
   }
@@ -14033,6 +14354,22 @@ function renderMenu() {
   }
   ui.startSummary.innerHTML = summary;
   ui.btnStart.textContent = uiState.mode === 'campaign' ? (act === 2 ? '开始第二幕 ▶' : '开始战役 ▶') : uiState.mode === 'daily' ? '开始每日挑战 ▶' : '开始无尽模式 ▶';
+
+  // 01 大厅：当前配置摘要 + 高级规则层（地图 / 幕 / 契约默认收起，选择状态保留）
+  const cfgMapName = MAPS[uiState.map].name;
+  const cfgActTxt = uiState.mode === 'campaign' && act === 2 ? '第二幕 · ' : '';
+  const cfgContractTxt = ct > 0 ? `契约${ROMAN[ct]} ${CONTRACT_MAP[ct].name}` : '无契约';
+  if (ui.configSummary) {
+    ui.configSummary.innerHTML = `<b>当前领主战役 · ${modeName}</b>
+      <span>${cfgActTxt}${cfgMapName} · ${MAPS[uiState.map].theme} · ${cfgContractTxt}</span>
+      <span>${uiState.mode === 'daily' ? '每日挑战固定地图与规则' : '地图与契约在下方「展开配置」中分层调整'}</span>`;
+    ui.configSummary.hidden = false;
+  }
+  if (ui.configLayer) ui.configLayer.hidden = !uiState.configOpen;
+  if (ui.configToggle) {
+    ui.configToggle.setAttribute('aria-expanded', String(!!uiState.configOpen));
+    ui.configToggle.textContent = uiState.configOpen ? '收起地图与契约 ▴' : '地图与契约 · 展开配置 ▾';
+  }
 
   // 继续上次
   const saved = loadSavedRun();
@@ -14925,6 +15262,20 @@ function codexEntry(tab, id, seen, pageHidden) {
     <div class="ci-more"><div class="ci-stat-line">${stat}</div>${more}</div></div>`;
 }
 
+function codexEntryName(tab, id) {
+  if (tab === 'rooms') return id === 'core' ? '核心' : ((roomDetail(id) || {}).name || id);
+  if (tab === 'monsters') return ((MONSTERS[id] || {}).name || id);
+  if (tab === 'advs') return ((CLASSES[id] || {}).name || id);
+  if (tab === 'affixes') return ((AFFIX_MAP[id] || {}).name || id);
+  if (tab === 'talents') return ((TALENT_MAP[id] || {}).name || id);
+  if (tab === 'synergies') return ((synergyDetail(id) || {}).name || id);
+  return id;
+}
+function codexMatches(tab, id, q) {
+  if (!q) return true;
+  const hay = `${codexEntryName(tab, id)} ${id}`.toLowerCase();
+  return q.toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay.includes(w));
+}
 function renderCodex(opts = {}) {
   const keep = !!opts.keepScroll;
   const keepTop = keep && ui.codexList ? ui.codexList.scrollTop : 0;
@@ -14932,6 +15283,8 @@ function renderCodex(opts = {}) {
   const tab = uiState.codexTab;
   const idsByTab = {};
   for (const t of CODEX_TABS) idsByTab[t.id] = codexTabIds(t.id);
+  if (ui.codexSearch && ui.codexSearch.value !== (uiState.codexQuery || '')) ui.codexSearch.value = uiState.codexQuery || '';
+  if (ui.btnCodexClear) ui.btnCodexClear.disabled = !(uiState.codexQuery || '');
   let unlocked = 0;
   let total = 0;
   for (const k of Object.keys(idsByTab)) {
@@ -14957,12 +15310,18 @@ function renderCodex(opts = {}) {
       return `<span class="ms-chip info${st.claimed ? ' done' : ''}" data-claim-ms="${tab}:${pct}" title="${st.label} · 里程碑 ${pct}%（需 ${st.need}/${st.total} 条）">${inner}</span>`;
     }).join('');
   }
-  const pg = paginate(idsByTab[tab], uiState.codexPage, UI_PAGE_SIZES.codex);
+  const q = (uiState.codexQuery || '').trim();
+  const listIds = q ? idsByTab[tab].filter((id) => codexMatches(tab, id, q)) : idsByTab[tab];
+  const pg = paginate(listIds, uiState.codexPage, UI_PAGE_SIZES.codex);
   uiState.codexPage = pg.page;
   const pageIds = new Set(pg.items);
-  ui.codexList.innerHTML = idsByTab[tab].map((id) => codexEntry(tab, id, !!merged[tab][id], !pageIds.has(id))).join('');
   const tabName = (CODEX_TABS.find((t) => t.id === tab) || {}).name || '';
-  if (ui.codexPager) ui.codexPager.innerHTML = pagerHTML(pg.page, pg.pages, `${tabName} ${pg.total} 条`);
+  if (q && !listIds.length) {
+    ui.codexList.innerHTML = `<div class="codex-empty" role="status">当前分类「${tabName}」没有匹配「${escHtml(q)}」的条目。<br>可清除搜索或切换分类查看全部 ${idsByTab[tab].length} 条。</div>`;
+  } else {
+    ui.codexList.innerHTML = listIds.map((id) => codexEntry(tab, id, !!merged[tab][id], !pageIds.has(id))).join('');
+  }
+  if (ui.codexPager) ui.codexPager.innerHTML = pagerHTML(pg.page, pg.pages, q ? `${tabName} 匹配 ${listIds.length} 条 · 共 ${idsByTab[tab].length} 条` : `${tabName} ${pg.total} 条`);
   const legend = el('tier-legend');
   if (legend) legend.innerHTML = tierLegendHTML();
   if (keep) ui.codexList.scrollTop = keepTop; else resetContentScroll(ui.codexList);
@@ -14972,6 +15331,26 @@ function openCodex() {
   showModal('codex');
   sfx('click');
 }
+if (ui.codexSearch) {
+  ui.codexSearch.addEventListener('input', () => {
+    uiState.codexQuery = ui.codexSearch.value || '';
+    uiState.codexPage = 1;
+    uiState.codexOpen = '';
+    renderCodex();
+  });
+  ui.codexSearch.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === 'Escape') e.stopPropagation();
+  });
+}
+if (ui.btnCodexClear) ui.btnCodexClear.addEventListener('click', () => {
+  unlockAudio();
+  uiState.codexQuery = '';
+  uiState.codexPage = 1;
+  uiState.codexOpen = '';
+  if (ui.codexSearch) ui.codexSearch.value = '';
+  renderCodex();
+  sfx('cancel');
+});
 
 // ---------- 成就 ----------
 
@@ -15015,47 +15394,94 @@ function openAch() {
 
 // ---------- 皮肤 / 设置 ----------
 
+function skinHowText(s) {
+  return s.extra ? s.extra : s.lv <= 1 ? '初始皮肤' : `领主 Lv${s.lv} 解锁`;
+}
 function renderSkins(opts = {}) {
   const keep = !!opts.keepScroll;
   const keepTop = keep && ui.skinsList ? ui.skinsList.scrollTop : 0;
   const li = lordInfo(profile);
   const cur = SKIN_MAP[profile.skin] || SKIN_MAP.obsidian;
-  if (ui.skinsCount) ui.skinsCount.textContent = `${li.skins.length}/${SKINS.length} 已解锁`;
+  // 预览对象：默认为当前装备；仅本地预览，不写入档案
+  let prevId = uiState.skinPreview && SKIN_MAP[uiState.skinPreview] ? uiState.skinPreview : cur.id;
+  if (opts.resetPreview) prevId = cur.id;
+  uiState.skinPreview = prevId;
+  const prev = SKIN_MAP[prevId];
+  const prevUnlocked = li.skins.some((x) => x.id === prev.id);
+  if (ui.skinsCount) ui.skinsCount.textContent = `${li.skins.length}/${SKINS.length} 已解锁 · 当前「${cur.name}」`;
   if (ui.skinsList) {
     ui.skinsList.innerHTML = SKINS.map((s) => {
       const unlocked = li.skins.some((x) => x.id === s.id);
       const on = s.id === cur.id;
-      const how = s.extra ? s.extra : s.lv <= 1 ? '初始皮肤' : `领主 Lv${s.lv} 解锁`;
-      return `<button type="button" class="skin-card${on ? ' on' : ''}${unlocked ? '' : ' locked'}" data-pick-skin="${s.id}" data-detail="skin:${s.id}" ${unlocked ? '' : 'data-locked="1"'} aria-label="${s.name}${unlocked ? '：点击装备' : '：未解锁，点击查看解锁条件'}" style="--sc:${s.core};--sa:${s.accent}">
+      const sel = s.id === prevId;
+      const how = skinHowText(s);
+      return `<button type="button" class="skin-card${on ? ' on' : ''}${sel ? ' sel' : ''}${unlocked ? '' : ' locked'}" data-pick-skin="${s.id}" data-detail="skin:${s.id}" ${unlocked ? '' : 'data-locked="1"'} aria-pressed="${sel}" aria-label="${s.name}${unlocked ? '：选中预览' : '：未解锁，选中查看解锁条件'}" style="--sc:${s.core};--sa:${s.accent}">
         <span class="skin-swatch"><i></i><em></em></span>
         <span class="skin-info"><b>${s.name}${on ? ' · 使用中' : ''} ${tierBadge(s.tier || 'white')}</b><small>${unlocked ? how : `未解锁：${how}`}</small></span>
-        <span class="skin-act">${on ? '当前' : unlocked ? '使用' : '未解锁'}</span>
+        <span class="skin-act">${on ? '当前' : unlocked ? '预览' : '未解锁'}</span>
       </button>`;
     }).join('');
     if (keep) ui.skinsList.scrollTop = keepTop; else resetContentScroll(ui.skinsList);
   }
+  if (ui.skinPreview) {
+    const stateTxt = profile.skin === prev.id ? '当前装备中' : prevUnlocked ? '可装备' : '未解锁';
+    const stateCls = profile.skin === prev.id ? 'equipped' : prevUnlocked ? '' : 'locked';
+    ui.skinPreview.innerHTML = `<div class="sp-orb" style="--sc:${prev.core};--sa:${prev.accent}" aria-hidden="true"></div>
+      <b>${prev.name} ${tierBadge(prev.tier || 'white')}</b>
+      <span class="sp-state ${stateCls}" data-skin-state="${stateCls || 'ready'}">${stateTxt}</span>
+      <small>${prevUnlocked ? skinHowText(prev) : `解锁条件：${skinHowText(prev)}`}</small>
+      <small>核心 ${prev.core} · 护盾/强调 ${prev.accent} · 仅换配色不改数值</small>`;
+  }
+  if (ui.btnSkinEquip) {
+    ui.btnSkinEquip.disabled = !prevUnlocked || profile.skin === prev.id;
+    ui.btnSkinEquip.textContent = profile.skin === prev.id ? '当前使用中' : prevUnlocked ? `装备「${prev.name}」` : `未解锁 · ${skinHowText(prev)}`;
+  }
+  if (ui.skinsHint) ui.skinsHint.textContent = prevUnlocked
+    ? (profile.skin === prev.id ? '此为当前装备皮肤；选择其他候选项仅预览，点「装备」后才生效。' : '预览不会自动替换当前皮肤；点「装备」确认后同步到局内核心与护盾环。')
+    : `「${prev.name}」尚未解锁：${skinHowText(prev)}；返回或取消不会改变当前皮肤。`;
 }
 function openSkins() {
+  uiState.skinPreview = profile.skin;
   renderSkins({ keepScroll: true });
   showModal('skins');
   sfx('click');
 }
-function pickSkin(id) {
+function selectSkinPreview(id) {
   const li = lordInfo(profile);
   const s = SKIN_MAP[id];
-  if (!s) return;
+  if (!s) return false;
+  uiState.skinPreview = id;
+  renderSkins({ keepScroll: true });
+  if (!li.skins.some((x) => x.id === id)) {
+    toast(`解锁皮肤「${s.name}」：${skinHowText(s)}`);
+    sfx('deny');
+  } else {
+    sfx('select');
+  }
+  return true;
+}
+function equipSkin(id) {
+  const li = lordInfo(profile);
+  const s = SKIN_MAP[id];
+  if (!s) return false;
   if (!li.skins.some((x) => x.id === id)) {
     toast(s.extra ? `解锁皮肤「${s.name}」：${s.extra}` : `领主等级 ${s.lv} 解锁皮肤「${s.name}」`);
     sfx('deny');
-    return;
+    return false;
   }
   profile.skin = id;
+  uiState.skinPreview = id;
   saveProfile();
   fx.skin = s;
   sfx('click');
   toast(`已切换皮肤：${s.name}`);
   renderSkins({ keepScroll: true });
   renderMenu();
+  return true;
+}
+function pickSkin(id) {
+  // 保留旧入口语义：显式装备；预览走 selectSkinPreview
+  return equipSkin(id);
 }
 let settingsState = { tab: 'audio', panel: '', exportText: '', importText: '', importMsg: '', pending: null, importDiff: '' };
 function escHtml(s) {
@@ -15088,7 +15514,7 @@ function renderSettings(opts = {}) {
         ${volRow('music', '音乐', st.musicOn, st.musicVol)}
         ${volRow('sfx', '音效', st.sfxOn, st.sfxVol)}
       </div>
-      <div class="set-item set-compact"><b>当前版本</b><small>地下城领主 v2.1.0 · 20 协同/12 冒险者/第二幕 + 三层 BGM · 7 阶通用等阶</small></div>
+      <div class="set-item set-compact"><b>当前版本</b><small>地下城领主 v2.2.0 · 20 协同/12 冒险者/第二幕 + 三层 BGM · 7 阶通用等阶</small></div>
       <div class="set-item set-compact"><b>档案进度</b><small>领主 Lv${li.lv} · 魔晶 ${profile.crystals} · 研究 ${researchTotal(profile)}/${MAX_RESEARCH_LEVEL} · 蓝图 ${blueprintCount(profile)}/${BLUEPRINTS.length} · 领主点数 ${lordPointsInfo(profile).free}/${lordPointsInfo(profile).total} · 成就 ${ACHIEVEMENTS.filter((a) => profile.achievements[a.id]).length}/${ACHIEVEMENTS.length} · ${workshopLine(profile).name}：「${workshopLine(profile).text}」</small></div>
       <div class="set-item set-compact"><b>操作与界面</b><small>落雷 L · 修复 R · 暴怒 E · 终极技 Q · 空格开门/暂停；长按/右键看详情。整页固定不滚动，仅内容区单层滚动。</small></div>
     </div>`;
@@ -15368,13 +15794,11 @@ function coachTip(g) {
   if (!g || g.phase !== 'prep') return '';
   for (const a of g.advs) if (a.alive) return '';
   const rc = roomCounts(g);
-  if (rc.total === 0) return '① 点岩层挖掘 → ② 点空地建房间（推荐：巢穴 + 陷阱房）';
-  if (!rc.byType.nest) return '还没有巢穴：没有怪物拦路，冒险者会直奔核心！点空地建「巢穴」';
-  if (!rc.byType.trap) return '再建一座「陷阱房」放在必经竖井上，冒险者踩中会掉血';
-  if (g.wave === 0) return '布防完成？点右下角「开门迎客」开始第 1 波，留意战前「此行目的」';
-  if (activeSynergies(g).list.length === 0 && rc.total >= 2) return '试试上下左右相邻：陷阱+祭坛=毒雾走廊，监狱+刑房=严刑逼供，传送阵+巢穴=恶魔召唤';
-  if (g.core.hp < g.core.maxHp) return '核心受损：点「修复核心」或升级核心，再开门迎客';
-  return '准备就绪：升级关键房间、补建联动，或直接开门迎客';
+  if (rc.total === 0) return '准备阶段：点格查看可挖岩层 / 可建空地';
+  if (!rc.byType.nest) return '尚无巢穴：当前没有怪物拦路，冒险者会直奔核心';
+  if (g.core.hp < g.core.maxHp) return `核心受损 ${g.core.hp}/${g.core.maxHp}：可修复或升级核心后再开门`;
+  if (g.wave === 0) return '准备就绪：点右下角「开门迎客」开始第 1 波';
+  return `准备就绪：第 ${g.wave + 1} 波待命，可直接开门迎客`;
 }
 
 function previewHTML(g) {
@@ -15474,6 +15898,19 @@ function battleAdvHTML(g, a) {
   </div>`;
 }
 
+function buildCatalogHTML(g) {
+  if (!g || g.phase !== 'prep') return '';
+  const rc = roomCounts(g);
+  const items = unlockedRoomTypes(g).map((id) => {
+    const def = ROOMS[id];
+    const cost = roomCost(g, id);
+    const lim = ROOM_TYPE_LIMIT[id];
+    const full = lim && (rc.byType[id] || 0) >= lim;
+    return `<span class="catalog-chip" data-detail="room:${id}" title="${def.name}：${def.short} · 长按查看完整说明">${def.name}<em>${cost}</em>${full ? '<em>已满</em>' : ''}</span>`;
+  }).join('');
+  return `<div class="build-catalog" data-catalog="prep"><b>建设目录 · ${rc.total}/${maxRooms(g)} 房间（选空地建造，长按看说明）</b><div class="catalog-chips">${items}</div></div>`;
+}
+
 function contextHTML(g) {
   const sel = uiState.sel;
   const rc = roomCounts(g);
@@ -15487,12 +15924,13 @@ function contextHTML(g) {
     return `<div class="ctx-empty">
       <p class="ctx-tip">点岩层挖掘（${digCost(g)} 金），点空地建房，点房间升级/拆除。</p>
       <p class="ctx-tip">房间 <b>${rc.total}/${maxRooms(g)}</b>${blueprintCount(profile) ? ` · 蓝图 ${blueprintCount(profile)}/${BLUEPRINTS.length}` : ''}</p>
+      ${buildCatalogHTML(g)}
       ${chips}
       ${ultRow}
     </div>`;
   };
   if (g.phase === 'over') {
-    return `<div class="ctx-empty"><p class="ctx-tip">对局已结束，结算写入档案。</p><p class="ctx-coach">${g.result === 'won' ? '胜利！可以在大厅用魔晶升级研究、用声望解锁皮肤。' : '提示：留意冒险者头顶意图；法师/圣骑士会封印祭坛，用陷阱与监狱联动拖住他们，法则与暴怒可扭转战局。'}</p></div>`;
+    return `<div class="ctx-empty"><p class="ctx-tip">对局已结束，结算写入档案。</p><p class="ctx-coach">${g.result === 'won' ? '本局胜利，结算奖励已发放一次。' : '核心被毁，本局结束；战报与统计可在结算页查看。'}</p></div>`;
   }
   if (g.phase === 'battle') {
     const advs = g.advs.filter((a) => a.alive).length;
@@ -15664,6 +16102,10 @@ function computeNeighborHighlights(g) {
 function syncPanel(force) {
   const g = game;
   if (!g) return;
+  if (ui.game) {
+    const ph = g.phase === 'battle' ? 'battle' : g.phase === 'prep' ? 'prep' : g.phase;
+    if (ui.game.dataset.phase !== ph) ui.game.dataset.phase = ph;
+  }
   // 顶部状态
   const waveTxt = g.mode === 'campaign' ? `波次 ${g.wave}/${actWaves(g.act || 1)}` : g.mode === 'daily' ? `波次 ${g.wave}/15` : `波次 ${g.wave}`;
   setText(ui.hudWave, waveTxt);
@@ -16050,7 +16492,7 @@ function castUlt() {
 
 function startWaveNow() {
   if (!game || game.phase !== 'prep') return false;
-  if (modal === 'wave-report') hideModal();
+  if (modal === 'wave-report' || modal === 'wave-report-detail') hideModal();
   if (game.lawPending) {
     toast('先选择一条地牢法则');
     sfx('deny');
@@ -16167,6 +16609,7 @@ canvas.addEventListener('pointerdown', (e) => {
   const idx = hitCell(p.x, p.y);
   cancelLongPress();
   cancelCvPress();
+  clearClickSwallow();
   lpFired = false;
   const press = { x: e.clientX, y: e.clientY, idx, fired: false, moved: false, timer: 0, pointerId: e.pointerId };
   press.timer = setTimeout(() => {
@@ -16174,7 +16617,7 @@ canvas.addEventListener('pointerdown', (e) => {
     press.fired = true;
     lpFired = true;
     if (cellDetailAt(press.idx)) cvPress = null;
-    setTimeout(() => { lpFired = false; }, 650);
+    else lpFired = false;
   }, 450);
   cvPress = press;
 });
@@ -16204,9 +16647,9 @@ canvas.addEventListener('pointerup', (e) => {
   if (press.fired || press.moved || lpFired) return;
   if (screen === 'game' && game && modal == null && !uiState.detailOpen && press.idx >= 0) onCellTap(press.idx);
 });
-canvas.addEventListener('pointercancel', () => cancelCvPress());
-canvas.addEventListener('lostpointercapture', () => cancelCvPress());
-window.addEventListener('blur', () => cancelCvPress());
+canvas.addEventListener('pointercancel', () => { cancelCvPress(); lpFired = false; });
+canvas.addEventListener('lostpointercapture', () => { cancelCvPress(); lpFired = false; });
+window.addEventListener('blur', () => { cancelCvPress(); lpFired = false; });
 document.addEventListener('visibilitychange', () => { if (document.hidden) cancelCvPress(); });
 document.addEventListener('scroll', () => cancelCvPress(), true);
 canvas.addEventListener('contextmenu', (e) => {
@@ -16231,6 +16674,18 @@ if (ui.actList) ui.actList.addEventListener('click', (e) => {
 ui.mapList.addEventListener('click', (e) => {
   const b = e.target.closest('[data-map]');
   if (b && !b.disabled) menuPickMap(b.dataset.map);
+});
+if (ui.configToggle) ui.configToggle.addEventListener('click', () => {
+  unlockAudio();
+  uiState.configOpen = !uiState.configOpen;
+  sfx('click');
+  renderMenu();
+});
+if (ui.configClose) ui.configClose.addEventListener('click', () => {
+  unlockAudio();
+  uiState.configOpen = false;
+  sfx('cancel');
+  renderMenu();
 });
 ui.btnStart.addEventListener('click', () => {
   unlockAudio();
@@ -16381,7 +16836,10 @@ if (ui.btnResNext) ui.btnResNext.addEventListener('click', () => {
   sfx('confirm');
   startRun('campaign', 'abyss');
 });
+if (ui.btnWrDetail) ui.btnWrDetail.addEventListener('click', () => { unlockAudio(); showWaveReportDetail(wrReportCtx); });
 if (ui.btnWrClose) ui.btnWrClose.addEventListener('click', () => { unlockAudio(); closeWaveReport(); });
+if (ui.btnWrdClose) ui.btnWrdClose.addEventListener('click', () => { unlockAudio(); closeWaveReportDetail(); });
+if (ui.btnWrdContinue) ui.btnWrdContinue.addEventListener('click', () => { unlockAudio(); closeWaveReportDetail(); });
 if (ui.btnWrContinue) ui.btnWrContinue.addEventListener('click', () => { unlockAudio(); closeWaveReport(); });
 if (ui.btnGameMenu) ui.btnGameMenu.addEventListener('click', (e) => {
   e.stopPropagation();
@@ -16415,6 +16873,8 @@ ui.codexTabs.addEventListener('click', (e) => {
   uiState.codexTab = b.dataset.tab;
   uiState.codexPage = 1;
   uiState.codexOpen = '';
+  uiState.codexQuery = '';
+  if (ui.codexSearch) ui.codexSearch.value = '';
   sfx('click');
   renderCodex();
 });
@@ -16459,7 +16919,7 @@ if (ui.researchPager) ui.researchPager.addEventListener('click', (e) => {
       saveProfile();
       sfx('upgrade');
       toast(`已重置领主节点，返还 ${lordPointsInfo(profile).free} 点（−${LORD_RESET_COST} 结晶）`);
-      renderResearch();
+      renderResearch({ keepScroll: true });
       renderMenu();
     } else { toast('没有可重置的节点或结晶不足'); sfx('deny'); }
     return;
@@ -16481,10 +16941,16 @@ if (ui.achPager) ui.achPager.addEventListener('click', (e) => {
   renderAch();
 });
 if (ui.skinsList) ui.skinsList.addEventListener('click', (e) => {
+  if (lpFired) return;
   const b = e.target.closest('button[data-pick-skin]');
   if (!b || b.disabled) return;
   unlockAudio();
-  pickSkin(b.dataset.pickSkin);
+  selectSkinPreview(b.dataset.pickSkin);
+});
+if (ui.btnSkinEquip) ui.btnSkinEquip.addEventListener('click', () => {
+  if (!uiState.skinPreview) return;
+  unlockAudio();
+  equipSkin(uiState.skinPreview);
 });
 if (ui.setSound) ui.setSound.addEventListener('click', () => {
   unlockAudio();
@@ -16546,7 +17012,7 @@ if (ui.settingsBody) {
     updateAudioDom();
   });
 }
-if (ui.setGuide) ui.setGuide.addEventListener('click', () => { unlockAudio(); sfx('click'); openGuide(true); });
+if (ui.setGuide) ui.setGuide.addEventListener('click', () => { unlockAudio(); uiState.pageReturn = 'settings'; sfx('click'); openGuide(true); });
 ui.researchList.addEventListener('click', (e) => {
   const buy = e.target.closest('button[data-buy]');
   if (buy && !buy.disabled) {
@@ -16554,7 +17020,7 @@ ui.researchList.addEventListener('click', (e) => {
     if (buyResearch(profile, buy.dataset.buy)) {
       saveProfile();
       sfx('upgrade');
-      renderResearch();
+      renderResearch({ keepScroll: true });
       renderMenu();
     } else { toast('魔晶不足'); sfx('deny'); }
     return;
@@ -16567,7 +17033,7 @@ ui.researchList.addEventListener('click', (e) => {
     const bp = BLUEPRINT_MAP[id];
     if (bp && unlockBlueprint(profile, id, { voucher })) {
       saveProfile();
-      renderResearch();
+      renderResearch({ keepScroll: true });
       renderMenu();
       if (isHighTier(bp.tier)) {
         showTierReveal(bp.tier, `${tierName(bp.tier)}阶蓝图 · ${bp.name} 解锁！`, `${bp.cat} · 已进入${bp.kind === 'ultimate' ? '局内终极技选择' : bp.kind === 'monster' ? '巢穴产怪池与图鉴' : '建造面板与图鉴'}`);
@@ -16592,7 +17058,7 @@ ui.researchList.addEventListener('click', (e) => {
       saveProfile();
       sfx('upgrade');
       toast(`已投入领主节点：${LORD_NODE_MAP[id].node.name}`);
-      renderResearch();
+      renderResearch({ keepScroll: true });
       renderMenu();
     } else {
       toast(canAllocateLordNode(profile, id).reason || '无法投入');
@@ -16607,7 +17073,7 @@ ui.researchList.addEventListener('click', (e) => {
       saveProfile();
       sfx('upgrade');
       toast(`已重置领主节点，返还 ${lordPointsInfo(profile).free} 点（−${LORD_RESET_COST} 结晶）`);
-      renderResearch();
+      renderResearch({ keepScroll: true });
       renderMenu();
     } else { toast('没有可重置的节点或结晶不足'); sfx('deny'); }
   }
@@ -16629,6 +17095,10 @@ window.addEventListener('keydown', (e) => {
   }
   if (modal === 'wave-report') {
     if (e.code === 'Enter' || e.code === 'Space' || e.code === 'Escape') { closeWaveReport(); e.preventDefault(); }
+    return;
+  }
+  if (modal === 'wave-report-detail') {
+    if (e.code === 'Enter' || e.code === 'Space' || e.code === 'Escape') { closeWaveReportDetail(); e.preventDefault(); }
     return;
   }
   if (modal === 'game-menu') {
@@ -16781,6 +17251,12 @@ window.__dungeon = {
   get lord() { return lordInfo(profile); },
   get settingsState() { return settingsState; },
   get reduceMotion() { return reduceMotionActive(); },
+  get clockFrozen() { return screen === 'game' && !!game && (uiState.detailOpen || (modal != null && modal !== 'talent' && modal !== 'result')); },
+  get configOpen() { return !!uiState.configOpen; },
+  toggleConfig(open) { uiState.configOpen = open == null ? !uiState.configOpen : !!open; renderMenu(); return uiState.configOpen; },
+  selectSkinPreview, equipSkin,
+  showWaveReportDetail,
+  get wrReportCtx() { return wrReportCtx; },
   exportSaveText() { return exportSave(profile, currentSavedRunRaw()); },
   parseSaveImport,
   get fixedSeed() { return fixedSeed; },
@@ -16820,7 +17296,7 @@ window.__dungeon = {
     const ok = allocateLordNode(profile, id);
     if (ok) {
       saveProfile();
-      if (modal === 'research') renderResearch();
+      if (modal === 'research') renderResearch({ keepScroll: true });
       renderMenu();
     }
     return ok;
@@ -16829,7 +17305,7 @@ window.__dungeon = {
     const ok = resetLordNodes(profile);
     if (ok) {
       saveProfile();
-      if (modal === 'research') renderResearch();
+      if (modal === 'research') renderResearch({ keepScroll: true });
       renderMenu();
     }
     return ok;

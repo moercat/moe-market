@@ -3,12 +3,16 @@
 <head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><script src="../../game-host.js"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="moe-safe-area" content="content">
   <meta name="theme-color" content="#f2efe6">
   <title>符文决斗 · 竖屏 1v1 肉鸽</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f2efe6'/%3E%3Cpath d='M32 10 50 26 32 54 14 26Z' fill='none' stroke='%2320242a' stroke-width='5' stroke-linejoin='round'/%3E%3Cpath d='M32 10v44M14 26h36' stroke='%23e2402f' stroke-width='4'/%3E%3C/svg%3E">
   <style>
 :root {
 --safe-top: env(safe-area-inset-top, 0px);
+--safe-right: env(safe-area-inset-right, 0px);
+--safe-bottom: env(safe-area-inset-bottom, 0px);
+--safe-left: env(safe-area-inset-left, 0px);
 --paper: #f2efe6;
 --paper-card: #fbfaf5;
 --paper-deep: #e7e1d1;
@@ -295,12 +299,12 @@ from { opacity: 1; }
 to { opacity: 0; }
 }
 @keyframes card-in {
-from { opacity: 0; transform: translateY(14px) scale(0.985); }
-to { opacity: 1; transform: none; }
+from { opacity: 0; }
+to { opacity: 1; }
 }
 @keyframes card-out {
-from { opacity: 1; transform: none; }
-to { opacity: 0; transform: translateY(10px) scale(0.99); }
+from { opacity: 1; }
+to { opacity: 0; }
 }
 .modal.lobby {
 padding: 0;
@@ -1897,14 +1901,14 @@ position: absolute;
 z-index: 6;
 pointer-events: none;
 border: 4px solid #e8a417;
-box-shadow: 0 0 0 5px rgba(232, 164, 23, 0.35), 0 0 0 9999px rgba(32, 36, 42, 0.2);
+box-shadow: 0 0 0 4px rgba(232, 164, 23, 0.30), 0 0 0 8px rgba(232, 164, 23, 0.12);
 animation: guidePulse 1.1s ease-in-out infinite alternate;
 }
 .guide-ring[data-target="skill"] { left: 141px; top: 708px; width: 108px; height: 108px; border-radius: 50%; }
 .guide-ring[data-target="intent"] { left: 204px; top: 58px; width: 180px; height: 74px; border-radius: 14px; }
 @keyframes guidePulse {
-from { box-shadow: 0 0 0 4px rgba(232, 164, 23, 0.3), 0 0 0 9999px rgba(32, 36, 42, 0.18); }
-to { box-shadow: 0 0 0 8px rgba(232, 164, 23, 0.5), 0 0 0 9999px rgba(32, 36, 42, 0.24); }
+from { box-shadow: 0 0 0 3px rgba(232, 164, 23, 0.26), 0 0 0 6px rgba(232, 164, 23, 0.10); }
+to { box-shadow: 0 0 0 5px rgba(232, 164, 23, 0.38), 0 0 0 10px rgba(232, 164, 23, 0.14); }
 }
 #class-mentor { max-width: 155px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .node-options {
@@ -2150,7 +2154,7 @@ html.reduce-motion .tier-particle,
 html.reduce-motion .guide-ring {
 animation: none !important;
 }
-html.reduce-motion .guide-ring { box-shadow: 0 0 0 5px rgba(232, 164, 23, 0.35), 0 0 0 9999px rgba(32, 36, 42, 0.2); }
+html.reduce-motion .guide-ring { box-shadow: 0 0 0 4px rgba(232, 164, 23, 0.30), 0 0 0 8px rgba(232, 164, 23, 0.12); }
 .rules-topics {
 flex: none;
 display: flex;
@@ -2303,6 +2307,331 @@ button.ghost:hover,
 .daily-mode-card h3 { font-size: 12.5px; margin-bottom: 2px; }
 .daily-mode-card p { font-size: 10.4px; line-height: 1.45; }
 .modal-info { z-index: 55; }
+.modal[data-surface="page"]:not(.lobby) {
+padding: 0; background: var(--paper); backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+.modal[data-surface="page"]:not(.lobby) > .card {
+width: 100%; max-width: none; height: 100%; max-height: 100%;
+border: 0; border-radius: 0; box-shadow: none;
+}
+.modal[data-surface="page"] > .card > .card-head { padding-top: 16px; }
+.modal[data-surface]:not([data-surface="page"]) { padding: 24px 18px; }
+.modal:not([data-surface="page"]) > .card {
+width: min(354px, 100%); height: auto; max-height: min(720px, 100%);
+border: 1px solid rgba(32, 36, 42, .22); border-radius: 16px;
+box-shadow: 0 12px 36px rgba(32, 36, 42, .18);
+}
+.modal[data-surface]:not([data-surface="page"]) > .card > .card-content {
+flex: 0 1 auto; min-height: 0; padding: 6px 14px 12px;
+}
+.modal[data-surface]:not([data-surface="page"]) .card-head { padding: 14px 14px 4px; }
+.modal[data-surface]:not([data-surface="page"]) .card-foot { padding: 8px 14px 12px; border: 0; gap: 8px; }
+.modal[data-surface="detail"] { background: rgba(24, 28, 34, .24); backdrop-filter: blur(2px); }
+.modal[data-surface="detail"] > .card { max-height: min(620px, 80%); }
+.modal[data-surface="detail"] .card h2 { font-size: 18px; }
+.modal[data-surface="detail"] .info-section, .modal[data-surface="detail"] .info-hero { width: auto; background: none; }
+.modal[data-surface="detail"] .card-foot .fine { margin: 0; font-size: 10px; }
+.modal[data-surface="confirm"] { z-index: 70; background: rgba(24, 28, 34, .35); }
+.modal[data-surface="confirm"] > .card { width: min(322px, 100%); }
+.modal[data-surface="confirm"] .card-content p { margin: 4px 0; font-size: 12px; line-height: 1.6; }
+.modal[data-surface="confirm"] .card h2 { font-size: 18px; }
+.modal[data-surface="actions"] > .card { max-width: 330px; }
+.modal[data-surface="actions"] .setting-list { gap: 4px; }
+.modal[data-surface="actions"] .setting-row { padding: 5px 0; }
+.modal[data-surface="actions"] .setting-row small { font-size: 10px; }
+.modal[data-surface="actions"] .pause-summary { margin-bottom: 8px; }
+.reward-context { padding: 4px 0 8px; font-size: 11px; }
+.reward-context summary, .save-source summary { cursor: pointer; color: var(--ink-soft); padding: 5px 0; }
+.reward-context[open] summary { margin-bottom: 4px; }
+.reward-content .reward-next { margin-bottom: 6px; }
+.save-source { font-size: 11px; }
+.save-source .save-text { margin-top: 4px; }
+.save-text { height: auto; min-height: 44px; max-height: 150px; line-height: 1.5; }
+.rule-extra { margin-top: 4px; font-size: 10.5px; }
+.rule-extra summary { cursor: pointer; color: var(--ink-soft); padding: 4px 0; }
+#pause-confirm-text { white-space: normal; }
+@media (max-height: 560px) and (orientation: landscape) {
+.modal[data-surface]:not([data-surface="page"]) { padding: 14px 18px; }
+}
+.info-disclosure { margin: 8px 0 4px; font-size: 11px; }
+.info-disclosure > summary { padding: 7px 0; cursor: pointer; color: var(--ink-soft); font-weight: 700; }
+.info-disclosure[open] > summary { margin-bottom: 3px; }
+.info-disclosure > .info-section { margin: 0; padding: 4px 0; }
+#app { background: var(--paper); }
+body { background: var(--paper); }
+#select .card-lobby { gap: 6px; }
+.class-hero {
+flex: none;
+display: flex;
+align-items: center;
+gap: 14px;
+min-height: 168px;
+padding: 12px 14px;
+border-radius: 20px;
+background: linear-gradient(145deg, #fbfaf5 0%, #f3eee1 100%);
+border: 1px solid rgba(32, 36, 42, 0.08);
+}
+.hero-emblem { flex: none; display: block; width: 96px !important; height: 96px !important; }
+.hero-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.hero-eyebrow { margin: 0; font-size: 9.2px; font-weight: 800; color: var(--ink-soft); letter-spacing: 0.02em; }
+.hero-awk { color: #8a5a06; }
+.hero-awk.on { color: #1b6b3a; }
+.hero-name { margin: 0; font-size: 26px; line-height: 1.08; font-weight: 900; }
+.class-hero .class-stats { font-size: 10px; line-height: 1.35; white-space: normal; color: var(--ink-soft); font-weight: 700; }
+.class-hero .class-skill { font-size: 10.4px; line-height: 1.4; white-space: normal; color: #1b4f86; font-weight: 700; }
+.class-hero .class-skill b { font-size: 9.4px; }
+.class-options { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+#select .class-card {
+min-height: 68px;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+gap: 2px;
+padding: 5px 2px 4px;
+text-align: center;
+border-width: 1.5px;
+border-radius: 13px;
+box-shadow: 1px 1px 0 rgba(32, 36, 42, 0.45);
+}
+#select .class-card .class-emblem { width: 32px !important; height: 32px !important; }
+#select .class-card .class-body { flex: none; align-items: center; gap: 0; }
+#select .class-card .class-body strong { font-size: 11.5px; line-height: 1.15; white-space: nowrap; }
+#select .class-card .class-body > small { font-size: 8.2px; font-weight: 700; color: var(--ink-soft); line-height: 1.15; white-space: nowrap; }
+#select .class-card kbd { display: none; }
+#select .class-card .class-awk-tag { display: none; }
+#select .class-card.selected { box-shadow: 2px 2px 0 var(--ink), 0 0 0 2px #e8a417 inset; }
+#select .class-card.selected::after { top: 2px; right: 2px; padding: 0 3px; font-size: 7px; }
+.class-head { align-items: center; }
+.class-head .contract-chip { min-height: 32px; padding: 0 8px; font-size: 10px; border-radius: 10px; box-shadow: 1px 1px 0 var(--ink); }
+#class-mentor { max-width: 135px; font-size: 8.4px; }
+.contract-row { display: flex; flex-direction: column; gap: 5px; margin-top: 2px; }
+.contract-fold { font-size: 9.8px; }
+.contract-fold > summary {
+cursor: pointer;
+min-height: 30px;
+display: flex;
+align-items: center;
+color: var(--ink-soft);
+font-size: 10px;
+font-weight: 800;
+padding: 2px 0;
+touch-action: manipulation;
+}
+.contract-fold[open] > summary { margin-bottom: 2px; }
+.contract-fold .info-lines { margin: 0 0 3px; padding-left: 15px; }
+.contract-fold .contract-rec { margin-top: 2px; }
+.contract-card .contract-act { align-self: flex-end; }
+.contract-card .shop-prereq { display: block; font-size: 9.6px; font-weight: 800; color: #a1261a; }
+.battle-tips {
+left: 12px;
+top: 640px;
+width: 366px;
+max-width: 366px;
+display: grid;
+grid-template-columns: minmax(0, 1fr) auto;
+column-gap: 8px;
+row-gap: 1px;
+padding: 4px 8px 5px;
+border: 0;
+border-radius: 13px;
+background: rgba(251, 250, 245, 0.94);
+box-shadow: none;
+pointer-events: auto;
+z-index: 5;
+}
+.battle-tips strong { grid-column: 1; grid-row: 1; margin: 0; font-size: 9.8px; line-height: 1.2; align-self: center; }
+.battle-tips .mini-btn { grid-column: 2; grid-row: 1; width: auto; min-height: 28px; min-width: 44px; padding: 0 8px; font-size: 9.4px; align-self: center; box-shadow: 1px 1px 0 var(--ink); }
+.battle-tips ul { grid-column: 1 / -1; grid-row: 2; margin: 0; padding-left: 13px; font-size: 9px; line-height: 1.28; }
+.battle-tips li { margin: 0; }
+.battle-guide { left: 12px; top: 640px; width: 366px; z-index: 7; pointer-events: none; }
+.guide-card {
+display: grid;
+grid-template-columns: minmax(0, 1fr) auto;
+grid-template-rows: auto 1fr;
+column-gap: 8px;
+row-gap: 2px;
+padding: 5px 8px 6px;
+border: 0;
+border-radius: 13px;
+background: rgba(251, 250, 245, 0.94);
+box-shadow: none;
+}
+.guide-top { grid-column: 1; grid-row: 1; justify-content: flex-start; gap: 5px; margin: 0; }
+.guide-tag { padding: 1px 6px; font-size: 8.4px; }
+.guide-skip { min-width: 44px; min-height: 28px !important; height: 28px; padding: 0 6px; font-size: 9px; box-shadow: 1px 1px 0 var(--ink); }
+.guide-text { grid-column: 1; grid-row: 2; margin: 0; font-size: 10px; line-height: 1.32; }
+.guide-next {
+grid-column: 2;
+grid-row: 1 / span 2;
+align-self: center;
+width: auto;
+min-height: 40px !important;
+padding: 0 10px;
+font-size: 10.4px;
+box-shadow: 1.5px 1.5px 0 var(--ink);
+}
+.guide-ring {
+border: 3px solid #e8a417;
+box-shadow: 0 0 0 4px rgba(232, 164, 23, 0.30), 0 0 0 8px rgba(232, 164, 23, 0.12);
+animation: none !important;
+}
+@keyframes guidePulseHalo {
+from { box-shadow: 0 0 0 3px rgba(232, 164, 23, 0.26), 0 0 0 6px rgba(232, 164, 23, 0.10); }
+to { box-shadow: 0 0 0 5px rgba(232, 164, 23, 0.38), 0 0 0 10px rgba(232, 164, 23, 0.14); }
+}
+html.reduce-motion .guide-ring { box-shadow: 0 0 0 4px rgba(232, 164, 23, 0.30), 0 0 0 8px rgba(232, 164, 23, 0.12) !important; }
+button.small-btn,
+button.mini-btn,
+.hud-btn,
+.tab,
+.pager-btn,
+.rules-topic-nav,
+.shop-btn,
+.shop-buy,
+.contract-act,
+.motion-btn,
+.title-chip,
+.guide-skip,
+.guide-next,
+.battle-tips .mini-btn,
+.vol-btn { position: relative; }
+button.small-btn::before,
+button.mini-btn::before,
+.hud-btn::before,
+.tab::before,
+.pager-btn::before,
+.rules-topic-nav::before,
+.shop-btn::before,
+.shop-buy::before,
+.contract-act::before,
+.motion-btn::before,
+.title-chip::before,
+.guide-skip::before,
+.guide-next::before,
+.battle-tips .mini-btn::before,
+.vol-btn::before {
+content: '';
+position: absolute;
+left: 0;
+right: 0;
+top: 50%;
+height: 44px;
+transform: translateY(-50%);
+background: transparent;
+}
+#node-shop > .card { width: min(354px, 100%); height: auto; max-height: min(720px, 100%); }
+#rules > .card { height: min(640px, 100%); max-height: min(640px, 100%); }
+#rules .rules-content { flex: 1 1 auto; min-height: 0; }
+.rule-counter { margin: 3px 0 0; padding: 4px 6px; border-radius: 8px; background: #f7f4ea; font-size: 10px; line-height: 1.4; color: #39454e; font-weight: 700; }
+.rule-extra { display: none; }
+.reward-context > summary { list-style: none; }
+.reward-context > summary::-webkit-details-marker { display: none; }
+.reward-context[open] #reward-build { display: none; }
+.reward-context:not([open]) #reward-build { display: none; }
+button.primary:active,
+button.ghost:active,
+.mini-btn:active,
+.hud-btn:active,
+.tab:active,
+.pager-btn:active,
+.shop-btn:active,
+.shop-buy:active,
+.contract-act:active,
+.daily-btn:active,
+.title-chip:active,
+.contract-chip:active,
+.vol-btn:active,
+.motion-btn:active,
+.class-card:active,
+.class-card:hover,
+.class-card:focus-visible,
+.blessing-card:active,
+.blessing-card:hover,
+.blessing-card:focus-visible,
+.awaken-card:active,
+.awaken-card:hover,
+.awaken-card:focus-visible,
+.origin-card:active,
+.origin-card:hover,
+.reward-card:active,
+.reward-card:hover,
+.reward-card:focus-visible,
+.node-card:active,
+.node-card:hover,
+.node-card:focus-visible,
+.event-option:active,
+.event-option:hover,
+.event-option:focus-visible,
+.elite-card:active,
+.elite-card:hover,
+.elite-card:focus-visible,
+.shop-card:active,
+.shop-card:hover,
+.title-chip:active,
+.title-chip:hover {
+transform: none !important;
+transition: background-color 0.1s ease, filter 0.1s ease, opacity 0.1s ease, border-color 0.1s ease !important;
+}
+button.primary:hover,
+button.ghost:hover,
+.card-head button:hover,
+.card-foot button:hover,
+.tab:hover,
+.mini-btn:hover,
+.hud-btn:hover,
+.pager-btn:hover,
+.rules-topic-nav:hover,
+.shop-btn:hover,
+.shop-buy:hover {
+transform: none !important;
+}
+button.primary:active,
+button.ghost:active,
+.mini-btn:active,
+.hud-btn:active,
+.tab:active,
+.pager-btn:active,
+.shop-btn:active,
+.shop-buy:active,
+.contract-act:active,
+.daily-btn:active,
+.title-chip:active,
+.contract-chip:active,
+.vol-btn:active,
+.motion-btn:active,
+.class-card:active,
+.blessing-card:active,
+.awaken-card:active,
+.origin-card:active,
+.reward-card:active,
+.node-card:active,
+.event-option:active,
+.elite-card:active,
+.shop-card:active {
+filter: brightness(0.93);
+opacity: 0.88;
+}
+@keyframes card-in {
+from { opacity: 0; }
+to { opacity: 1; }
+}
+@keyframes card-out {
+from { opacity: 1; }
+to { opacity: 0; }
+}
+.card,
+.modal.closing .card { animation-name: card-in; }
+.modal.closing .card { animation-name: card-out; }
+.modal { animation: overlay-in 0.14s ease both; }
+.class-card.selected,
+.tab.active,
+.title-chip.active,
+.contract-card.active,
+.shop-card.is-selected,
+.event-option.is-selected {
+transform: translateY(-1px);
+transition: transform 140ms ease, background-color 140ms ease, filter 140ms ease, opacity 140ms ease, border-color 140ms ease;
+}
 </style>
 </head>
 <body>
@@ -2331,12 +2660,12 @@ button.ghost:hover,
         </div>
         <div id="battle-tips" class="battle-tips" hidden>
           <strong>战斗速览（首次提示，可在主页/设置关闭）</strong>
-          <ul>
-            <li><b>主动技</b>：点下方大圆或按空格释放；长按技能/图标可看完整数值与觉醒。</li>
-            <li><b>状态</b>：血条下方显示灼烧/中毒/冻结/护盾等，点按或长按查看效果与剩余时间。</li>
-            <li><b>克制与狂暴</b>：看双方护甲/抗性；90 秒后进入狂暴，双方伤害每秒 +10%。</li>
-          </ul>
           <button id="btn-tips-close" class="mini-btn accent" type="button">知道了</button>
+          <ul>
+            <li><b>主动技</b>：点下方大圆 / 空格释放；长按看完整详情。</li>
+            <li><b>状态</b>：血条旁小标签显示异常，点按角色/对手看全部。</li>
+            <li><b>狂暴</b>：90 秒后双方伤害每秒 +10%；先看护甲与抗性。</li>
+          </ul>
         </div>
         <div id="battle-guide" class="battle-guide" hidden>
           <div class="guide-card">
@@ -2353,7 +2682,7 @@ button.ghost:hover,
     </div>
 
     <!-- 主菜单：竖屏手游大厅（一屏排布，无整页滚动） -->
-    <section id="select" class="modal lobby" aria-labelledby="select-title">
+    <section id="select" class="modal lobby" aria-labelledby="select-title" data-surface="page" role="region">
       <div class="card card-lobby">
         <header class="lobby-head">
           <div class="brand">
@@ -2385,10 +2714,11 @@ button.ghost:hover,
           <p id="daily-best" class="daily-best"></p>
         </div>
 
+        <div id="class-hero" class="class-hero" aria-live="polite"></div>
         <div class="class-head">
           <span class="section-title">选择职业</span>
           <button id="btn-contract" class="contract-chip" type="button" title="切换契约/飞升难度（规则型词缀）">契约：普通</button>
-          <span id="class-mentor" class="section-hint">点卡开局</span>
+          <span id="class-mentor" class="section-hint">点选职业，长按读能力</span>
         </div>
         <div id="class-options" class="class-options"></div>
 
@@ -2412,8 +2742,8 @@ button.ghost:hover,
       </div>
     </section>
 
-    <section id="origin" class="modal" hidden aria-labelledby="origin-title">
-      <div class="card card-full">
+    <section id="origin" class="modal" hidden aria-labelledby="origin-title" data-surface="choice" role="dialog" aria-modal="true">
+      <div class="card">
         <header class="card-head">
           <p class="eyebrow">星辉觉醒 · 开局职业觉醒二选一</p>
           <h2 id="origin-title">职业觉醒</h2>
@@ -2428,8 +2758,8 @@ button.ghost:hover,
       </div>
     </section>
 
-    <section id="blessing" class="modal" hidden aria-labelledby="blessing-title">
-      <div class="card card-full">
+    <section id="blessing" class="modal" hidden aria-labelledby="blessing-title" data-surface="choice" role="dialog" aria-modal="true">
+      <div class="card">
         <header class="card-head">
           <p class="eyebrow">开局二选一 · 初始祝福</p>
           <h2 id="blessing-title">初始祝福</h2>
@@ -2445,8 +2775,8 @@ button.ghost:hover,
       </div>
     </section>
 
-    <section id="awaken" class="modal" hidden aria-labelledby="awaken-title">
-      <div class="card card-full">
+    <section id="awaken" class="modal" hidden aria-labelledby="awaken-title" data-surface="choice" role="dialog" aria-modal="true">
+      <div class="card">
         <header class="card-head">
           <p class="eyebrow">段末奖励 · 主动技觉醒二选一</p>
           <h2 id="awaken-title">主动技觉醒</h2>
@@ -2461,8 +2791,8 @@ button.ghost:hover,
       </div>
     </section>
 
-    <section id="reward" class="modal" hidden aria-labelledby="reward-title">
-      <div class="card card-full">
+    <section id="reward" class="modal" hidden aria-labelledby="reward-title" data-surface="choice" role="dialog" aria-modal="true">
+      <div class="card">
         <header class="card-head">
           <p class="eyebrow">决斗胜利 · 三选一</p>
           <h2 id="reward-title">第 1 场胜利</h2>
@@ -2470,7 +2800,7 @@ button.ghost:hover,
           <p id="reward-last" class="reward-last"></p>
         </header>
         <div class="card-content reward-content">
-          <div id="reward-build" class="reward-build"></div>
+          <details class="reward-context" id="reward-context"><summary>查看本局构筑</summary><div id="reward-build" class="reward-build"></div></details>
           <p id="reward-hint" class="reward-hint"></p>
           <div id="reward-next" class="reward-next" role="button" tabindex="0" title="点击/长按查看对手详情"></div>
           <div id="reward-options" class="reward-options"></div>
@@ -2481,7 +2811,7 @@ button.ghost:hover,
       </div>
     </section>
 
-    <section id="over" class="modal" hidden aria-labelledby="over-title">
+    <section id="over" class="modal" hidden aria-labelledby="over-title" data-surface="page" role="region">
       <div class="card card-full card-small">
         <header class="card-head">
           <p id="over-eyebrow" class="eyebrow">决斗失败</p>
@@ -2525,7 +2855,7 @@ button.ghost:hover,
       </div>
     </section>
 
-    <section id="won" class="modal" hidden aria-labelledby="won-title">
+    <section id="won" class="modal" hidden aria-labelledby="won-title" data-surface="page" role="region">
       <div class="card card-full card-small">
         <header class="card-head">
           <p id="won-eyebrow" class="eyebrow">12 连胜 · 通关</p>
@@ -2569,7 +2899,7 @@ button.ghost:hover,
       </div>
     </section>
 
-    <section id="codex" class="modal" hidden aria-labelledby="codex-title">
+    <section id="codex" class="modal" hidden aria-labelledby="codex-title" data-surface="page" role="region">
       <div class="card card-full card-codex">
         <header class="card-head codex-head">
           <div>
@@ -2586,7 +2916,7 @@ button.ghost:hover,
       </div>
     </section>
 
-    <section id="shop" class="modal" hidden aria-labelledby="shop-title">
+    <section id="shop" class="modal" hidden aria-labelledby="shop-title" data-surface="page" role="region">
       <div class="card card-full card-small card-shop">
         <header class="card-head codex-head">
           <div>
@@ -2607,8 +2937,8 @@ button.ghost:hover,
       </div>
     </section>
 
-    <section id="contract" class="modal" hidden aria-labelledby="contract-title">
-      <div class="card card-full card-small">
+    <section id="contract" class="modal" hidden aria-labelledby="contract-title" data-surface="page" role="region">
+      <div class="card card-small">
         <header class="card-head codex-head">
           <div>
             <p class="eyebrow">每日 / 契约 · 模式配置页</p>
@@ -2631,8 +2961,8 @@ button.ghost:hover,
       </div>
     </section>
 
-    <section id="settings" class="modal" hidden aria-labelledby="settings-title">
-      <div class="card card-full card-small card-settings">
+    <section id="settings" class="modal" hidden aria-labelledby="settings-title" data-surface="page" role="region">
+      <div class="card card-small card-settings">
         <header class="card-head codex-head">
           <div>
             <p class="eyebrow">声音 · 无障碍 · 存档</p>
@@ -2676,7 +3006,6 @@ button.ghost:hover,
             <div class="setting-row">
               <div><strong>当前档案</strong><small id="setting-profile"></small></div>
             </div>
-            <div class="info-section"><b>界面说明</b><div>固定一屏设计：顶部标题栏与底部主操作栏固定不动，只有中间内容区可以滚动；整页不会上下滚动。图鉴、星辉、规则、结算统计均采用此结构。</div></div>
           </div>
         </div>
         <div id="settings-panel-access" class="card-content settings-panel" data-panel="access" hidden>
@@ -2703,7 +3032,7 @@ button.ghost:hover,
             <div class="info-section save-section">
               <b>导出存档</b>
               <div id="save-export-meta" class="save-meta"></div>
-              <textarea id="save-export-text" class="save-text" rows="3" readonly spellcheck="false" aria-label="导出存档 JSON 文本"></textarea>
+              <details class="save-source"><summary>查看备份文本</summary><textarea id="save-export-text" class="save-text" rows="2" readonly spellcheck="false" aria-label="导出存档 JSON 文本"></textarea></details>
               <div class="save-btn-row">
                 <button id="btn-save-copy" class="ghost small-btn" type="button">复制 JSON</button>
                 <button id="btn-save-download" class="ghost small-btn" type="button">下载 .json</button>
@@ -2713,7 +3042,7 @@ button.ghost:hover,
             <div class="info-section save-section">
               <b>导入存档</b>
               <div class="save-note">粘贴当前版本导出的 JSON。校验通过后需二次确认才会覆盖当前档案与对局；旧版或损坏存档会被拒绝。</div>
-              <textarea id="save-import-text" class="save-text" rows="3" placeholder="粘贴存档 JSON…" spellcheck="false" aria-label="导入存档 JSON 文本"></textarea>
+              <textarea id="save-import-text" class="save-text" rows="2" placeholder="粘贴存档 JSON…" spellcheck="false" aria-label="导入存档 JSON 文本"></textarea>
               <button id="btn-save-import" class="ghost small-btn save-wide" type="button">校验并导入</button>
               <div id="save-import-msg" class="save-msg" role="status"></div>
               <div id="save-import-confirm" class="save-confirm" hidden>
@@ -2744,8 +3073,8 @@ button.ghost:hover,
       </div>
     </section>
 
-    <section id="rules" class="modal" hidden aria-labelledby="rules-title">
-      <div class="card card-full card-small">
+    <section id="rules" class="modal" hidden aria-labelledby="rules-title" data-surface="help" role="dialog" aria-modal="true">
+      <div class="card card-small">
         <header class="card-head codex-head">
           <div>
             <p class="eyebrow">玩法 · 等阶 · 操作</p>
@@ -2769,8 +3098,8 @@ button.ghost:hover,
       </div>
     </section>
 
-    <section id="pause" class="modal" hidden aria-labelledby="pause-title">
-      <div class="card card-full card-small">
+    <section id="pause" class="modal" hidden aria-labelledby="pause-title" data-surface="actions" role="dialog" aria-modal="true">
+      <div class="card card-small">
         <header class="card-head">
           <p class="eyebrow">战斗已暂停</p>
           <h2 id="pause-title">暂停</h2>
@@ -2780,26 +3109,13 @@ button.ghost:hover,
           <div class="setting-list">
             <div id="pause-summary" class="pause-summary"></div>
             <div class="setting-row">
-              <div><strong>本局构筑</strong><small>符文 / 遗物 / 祝福 / 觉醒完整说明（暂停内页，返回仍停在暂停）</small></div>
+              <div><strong>本局构筑</strong><small>符文、遗物与觉醒</small></div>
               <button id="btn-pause-build" class="ghost small-btn" type="button">查看构筑</button>
             </div>
             <div class="setting-row">
-              <div><strong>规则说明</strong><small>玩法 / 等阶 / 操作主题页（返回后继续暂停）</small></div>
+              <div><strong>规则说明</strong><small>按主题查阅</small></div>
               <button id="btn-pause-rules" class="ghost small-btn" type="button">规则说明</button>
             </div>
-            <div class="setting-row">
-              <div><strong>音乐</strong><small>战斗 BGM 开关（音量与音效设置见大厅「设置」）</small></div>
-              <button id="btn-pause-music" class="ghost small-btn" type="button">音乐：开</button>
-            </div>
-            <div class="setting-row">
-              <div><strong>音效</strong><small>普攻 / 技能 / 等阶揭示音效开关</small></div>
-              <button id="btn-pause-sound" class="ghost small-btn" type="button">音效：开</button>
-            </div>
-            <div class="setting-row">
-              <div><strong>战斗提示</strong><small>首次进入战斗显示 3 条速览提示</small></div>
-              <button id="btn-pause-tips" class="ghost small-btn" type="button">战斗提示：开</button>
-            </div>
-            <div class="info-section"><b>操作提示</b><div>点底部大圆或空格释放主动技；点自动施放开关；点击/长按技能、符文、遗物、状态、对手看详情。Esc 继续。</div></div>
           </div>
         </div>
         <footer class="card-foot">
@@ -2809,19 +3125,24 @@ button.ghost:hover,
             <button id="btn-pause-restart" class="ghost" type="button">重开本局</button>
             <button id="btn-pause-menu" class="ghost" type="button">返回主菜单</button>
           </div>
-          <div id="pause-confirm" class="pause-confirm" hidden>
-            <p id="pause-confirm-text"></p>
-            <div class="actions actions-tight">
-              <button id="btn-pause-confirm-yes" class="primary small-btn" type="button">确认</button>
-              <button id="btn-pause-confirm-no" class="ghost small-btn" type="button">取消</button>
-            </div>
-          </div>
+
         </footer>
       </div>
     </section>
 
-    <section id="opening" class="modal modal-story" hidden aria-labelledby="opening-title">
-      <div class="card card-full card-small card-story">
+    <section id="pause-confirm" class="modal modal-confirm" data-surface="confirm" hidden role="alertdialog" aria-modal="true" aria-labelledby="pause-confirm-title" aria-describedby="pause-confirm-text">
+      <div class="card card-confirm">
+        <header class="card-head"><h2 id="pause-confirm-title">确认操作</h2></header>
+        <div class="card-content"><p id="pause-confirm-text"></p></div>
+        <footer class="card-foot"><div class="actions actions-pair">
+          <button id="btn-pause-confirm-no" class="ghost small-btn" type="button">取消</button>
+          <button id="btn-pause-confirm-yes" class="primary small-btn" type="button">确认</button>
+        </div></footer>
+      </div>
+    </section>
+
+    <section id="opening" class="modal modal-story" hidden aria-labelledby="opening-title" data-surface="notice" role="dialog" aria-modal="true">
+      <div class="card card-small card-story">
         <header class="card-head">
           <p id="opening-kicker" class="eyebrow">符文决斗 · 开场来信</p>
           <h2 id="opening-title">竞技场来信</h2>
@@ -2838,8 +3159,8 @@ button.ghost:hover,
       </div>
     </section>
 
-    <section id="ending" class="modal modal-story modal-ending" hidden aria-labelledby="ending-title">
-      <div class="card card-full card-small card-story">
+    <section id="ending" class="modal modal-story modal-ending" hidden aria-labelledby="ending-title" data-surface="notice" role="dialog" aria-modal="true">
+      <div class="card card-small card-story">
         <header class="card-head">
           <p id="ending-kicker" class="eyebrow">里程碑</p>
           <h2 id="ending-title">结局</h2>
@@ -2856,8 +3177,8 @@ button.ghost:hover,
       </div>
     </section>
 
-    <section id="guide-recap" class="modal modal-story" hidden aria-labelledby="guide-recap-title">
-      <div class="card card-full card-small card-story">
+    <section id="guide-recap" class="modal modal-story" hidden aria-labelledby="guide-recap-title" data-surface="help" role="dialog" aria-modal="true">
+      <div class="card card-small card-story">
         <header class="card-head codex-head">
           <div>
             <p class="eyebrow">规则说明 · 首局渐进引导回看</p>
@@ -2873,7 +3194,7 @@ button.ghost:hover,
     </section>
 
     <!-- 路线节点 / 设置与存档（减少动效三态 + 导出/导入/重置） -->
-    <section id="node" class="modal" hidden aria-labelledby="node-title">
+    <section id="node" class="modal" hidden aria-labelledby="node-title" data-surface="page" role="region">
       <div class="card card-full">
         <header class="card-head">
           <p class="eyebrow">路线节点 · 第 3/6/9 场后三选一</p>
@@ -2889,8 +3210,8 @@ button.ghost:hover,
       </div>
     </section>
 
-    <section id="node-event" class="modal" hidden aria-labelledby="node-event-title">
-      <div class="card card-full">
+    <section id="node-event" class="modal" hidden aria-labelledby="node-event-title" data-surface="choice" role="dialog" aria-modal="true">
+      <div class="card">
         <header class="card-head">
           <p class="eyebrow">事件节点 · 命运抉择</p>
           <h2 id="node-event-title">事件</h2>
@@ -2904,8 +3225,8 @@ button.ghost:hover,
       </div>
     </section>
 
-    <section id="node-shop" class="modal" hidden aria-labelledby="node-shop-title">
-      <div class="card card-full">
+    <section id="node-shop" class="modal" hidden aria-labelledby="node-shop-title" data-surface="choice" role="dialog" aria-modal="true">
+      <div class="card">
         <header class="card-head">
           <p class="eyebrow">商店 · 休整节点 · 花局内金币</p>
           <h2 id="node-shop-title">商店与休整</h2>
@@ -2922,8 +3243,8 @@ button.ghost:hover,
       </div>
     </section>
 
-    <section id="node-elite" class="modal" hidden aria-labelledby="node-elite-title">
-      <div class="card card-full">
+    <section id="node-elite" class="modal" hidden aria-labelledby="node-elite-title" data-surface="choice" role="dialog" aria-modal="true">
+      <div class="card">
         <header class="card-head">
           <p class="eyebrow">精英 · 宝箱节点 · 稳妥或冒险</p>
           <h2 id="node-elite-title">精英与宝箱</h2>
@@ -2938,8 +3259,8 @@ button.ghost:hover,
     </section>
 
     <!-- 战前情报：对手专属规则与应对提示（固定头尾 + 单层内容滚动） -->
-    <section id="foe-rule" class="modal modal-story" hidden aria-labelledby="foe-rule-title">
-      <div class="card card-full card-small card-rule">
+    <section id="foe-rule" class="modal modal-story" hidden aria-labelledby="foe-rule-title" data-surface="notice" role="dialog" aria-modal="true">
+      <div class="card card-small card-rule">
         <header class="card-head">
           <p class="eyebrow">战前情报 · 对手专属规则</p>
           <h2 id="foe-rule-title">对手规则</h2>
@@ -2953,7 +3274,7 @@ button.ghost:hover,
       </div>
     </section>
 
-    <section id="build" class="modal modal-info" hidden aria-labelledby="build-title">
+    <section id="build" class="modal modal-info" hidden aria-labelledby="build-title" data-surface="page" role="region">
       <div class="card card-full card-info">
         <header class="card-head codex-head">
           <div>
@@ -2964,13 +3285,13 @@ button.ghost:hover,
         </header>
         <div id="build-body" class="card-content build-page-list"></div>
         <footer class="card-foot">
-          <p class="fine">正文单层滚动 · 返回后仍停在暂停界面 · 战斗计时保持冻结</p>
+          <p class="fine">返回后仍保持暂停</p>
         </footer>
       </div>
     </section>
 
-    <section id="info" class="modal modal-info" hidden aria-labelledby="info-title">
-      <div class="card card-full card-info">
+    <section id="info" class="modal modal-info" hidden aria-labelledby="info-title" data-surface="detail" role="dialog" aria-modal="true">
+      <div class="card card-info">
         <header class="card-head codex-head">
           <div>
             <p id="info-eyebrow" class="eyebrow">详情</p>
@@ -2980,7 +3301,7 @@ button.ghost:hover,
         </header>
         <div id="info-body" class="info-body card-content"></div>
         <footer class="card-foot">
-          <p class="fine">点空白 / 关闭 / Esc 返回 · 长按或右键任意大图标也可打开详情卡 · 内容区可滚动，关闭固定</p>
+          <p class="fine">关闭后回到刚才的位置</p>
         </footer>
       </div>
     </section>
@@ -3675,7 +3996,7 @@ const ENDLESS_HP_GROWTH = 1.1; // 无尽第 13 层起每层对手生命 ×1.10
 const ENDLESS_ATK_GROWTH = 1.035; // 无尽每层对手攻击 ×1.035
 const ENEMY_HP_SCALE = 2.50;
 const ENEMY_ATK_SCALE = 1.335;
-const VERSION = '2.1.0';
+const VERSION = '2.2.0';
 const PROFILE_VERSION = 4;
 const PROFILE_KEY = 'rune-duel-profile-v2';
 const RUN_KEY = 'rune-duel-run-v2';
@@ -9481,8 +9802,21 @@ const st = f._st;
 if (!st) return 0;
 return st.resistShown || 0;
 }
+function shieldArcGeometry(isPlayer, r) {
+const facing = isPlayer ? -1 : 1;
+return {
+facing,
+radius: r + 10,
+start: facing < 0 ? -Math.PI * 0.88 : Math.PI * 0.12,
+end: facing < 0 ? -Math.PI * 0.12 : Math.PI * 0.88,
+edgeY: facing * (r + 10),
+labelOffsetY: facing * (r + 28),
+};
+}
 function drawShieldAura(ctx, f, x, y, r, clock, isPlayer, reduced = false) {
 if (!f) return;
+const geo = shieldArcGeometry(isPlayer, r);
+const facing = geo.facing;
 if (f.shieldWall > 0.02 || f.shield > 0.5) {
 const p = reduced ? 0.5 : 0.5 + 0.5 * Math.sin(clock * 5);
 const col = f.shieldWall > 0.02 ? PAL.blue : '#3a8fd0';
@@ -9491,15 +9825,22 @@ ctx.globalAlpha = 0.55 + 0.25 * p;
 ctx.strokeStyle = col;
 ctx.lineWidth = f.shieldWall > 0.02 ? 5 : 3;
 ctx.beginPath();
-ctx.arc(x, y, r + 10, -Math.PI * 0.88, -Math.PI * 0.12);
+ctx.arc(x, y, geo.radius, geo.start, geo.end);
 ctx.stroke();
+if (f.shieldWall > 0.02) {
+ctx.globalAlpha = 0.32 + 0.18 * p;
+ctx.lineWidth = 2;
+ctx.beginPath();
+ctx.arc(x, y, geo.radius + 5, geo.start + 0.16, geo.end - 0.16);
+ctx.stroke();
+}
 if (f.shield > 0.5) {
 ctx.globalAlpha = 0.85;
 ctx.fillStyle = col;
 ctx.font = `900 11px ${FONT}`;
 ctx.textAlign = 'center';
 ctx.textBaseline = 'middle';
-const labelY = y - r - 19;
+const labelY = y + geo.labelOffsetY;
 ctx.lineWidth = 3;
 ctx.strokeStyle = PAL.card;
 ctx.strokeText(`盾 ${Math.round(f.shield)}`, x, labelY);
@@ -9602,9 +9943,9 @@ ctx.font = `900 15px ${FONT}`;
 ctx.textAlign = 'center';
 ctx.lineWidth = 4;
 ctx.strokeStyle = PAL.card;
-ctx.strokeText(fx.cast.enemy.text, E.x + 86, E.y - 30 - (1 - Math.min(1, fx.cast.enemy.t)) * 6);
+ctx.strokeText(fx.cast.enemy.text, E.x + 86, E.y + 40 + (1 - Math.min(1, fx.cast.enemy.t)) * 6);
 ctx.fillStyle = eTint;
-ctx.fillText(fx.cast.enemy.text, E.x + 86, E.y - 30 - (1 - Math.min(1, fx.cast.enemy.t)) * 6);
+ctx.fillText(fx.cast.enemy.text, E.x + 86, E.y + 40 + (1 - Math.min(1, fx.cast.enemy.t)) * 6);
 ctx.restore();
 }
 const pShake = !reduced && fx.shake.player > 0 ? Math.sin(clock * 90) * fx.shake.player * 9 : 0;
@@ -9725,14 +10066,11 @@ const y = RB.y;
 const w = RB.w;
 const h = RB.h;
 ctx.save();
-ctx.fillStyle = 'rgba(32,36,42,0.12)';
-roundRect(ctx, x + 3, y + 3, w, h, 16);
+roundRect(ctx, x, y, w, h, 18);
+ctx.fillStyle = 'rgba(251,250,245,0.62)';
 ctx.fill();
-ctx.fillStyle = PAL.card;
-roundRect(ctx, x, y, w, h, 16);
-ctx.fill();
-ctx.strokeStyle = PAL.ink;
-ctx.lineWidth = 2;
+ctx.strokeStyle = 'rgba(32,36,42,0.08)';
+ctx.lineWidth = 1;
 ctx.stroke();
 const S = LAYOUT.runeSlot;
 for (let i = 0; i < 6; i++) {
@@ -9741,18 +10079,13 @@ const slot = p.runes[i];
 if (!slot) {
 ctx.save();
 roundRect(ctx, sx, S.y, S.w, S.h, 11);
-ctx.fillStyle = 'rgba(32,36,42,0.035)';
+ctx.fillStyle = 'rgba(32,36,42,0.028)';
 ctx.fill();
-ctx.setLineDash([4, 4]);
-ctx.strokeStyle = 'rgba(32,36,42,0.25)';
-ctx.lineWidth = 1.5;
-ctx.stroke();
-ctx.setLineDash([]);
-ctx.fillStyle = 'rgba(32,36,42,0.22)';
-ctx.font = `800 18px ${FONT}`;
+ctx.fillStyle = 'rgba(32,36,42,0.16)';
+ctx.font = `700 14px ${FONT}`;
 ctx.textAlign = 'center';
 ctx.textBaseline = 'middle';
-ctx.fillText('+', sx + S.w / 2, S.y + S.h / 2 - 1);
+ctx.fillText('+', sx + S.w / 2, S.y + S.h / 2 - 0.5);
 ctx.restore();
 continue;
 }
@@ -9765,8 +10098,8 @@ ctx.save();
 roundRect(ctx, sx, S.y, S.w, S.h, 11);
 ctx.fillStyle = td.rank > 0 ? td.bg : greater ? '#fbf1d6' : hexA(col, 0.13);
 ctx.fill();
-ctx.strokeStyle = td.rank > 0 ? td.color : greater ? '#c98a12' : PAL.ink;
-ctx.lineWidth = td.rank >= 4 ? 3 : td.rank > 0 ? 2.4 : greater ? 2.6 : 1.8;
+ctx.strokeStyle = td.rank > 0 ? td.color : greater ? '#c98a12' : hexA(col, 0.72);
+ctx.lineWidth = td.rank >= 4 ? 2.6 : td.rank > 0 ? 2.1 : greater ? 2.2 : 1.4;
 ctx.stroke();
 ctx.translate(sx + S.w / 2, S.y + S.h / 2 - 2);
 drawGlyph(ctx, slot.id, 12.5, col);
@@ -10556,7 +10889,7 @@ node.classList.remove('closing');
 node.hidden = true;
 }
 function anyOverlayOpen() {
-return !ui.info.hidden || !ui.codex.hidden || !ui.shop.hidden || !ui.contract.hidden || !ui.settings.hidden || !ui.rules.hidden || !ui.pause.hidden || !ui.opening.hidden || !ui.ending.hidden || !ui.guideRecap.hidden || !ui.foeRule.hidden || !ui.build.hidden;
+return !ui.pauseConfirm.hidden || !ui.info.hidden || !ui.codex.hidden || !ui.shop.hidden || !ui.contract.hidden || !ui.settings.hidden || !ui.rules.hidden || !ui.pause.hidden || !ui.opening.hidden || !ui.ending.hidden || !ui.guideRecap.hidden || !ui.foeRule.hidden || !ui.build.hidden;
 }
 function scrollContentToTop(node) {
 const content = node && node.querySelector('.card-content');
@@ -11182,7 +11515,10 @@ card.setAttribute('aria-pressed', on ? 'true' : 'false');
 });
 syncToggleLabels();
 updateBestLine();
-if (changed) sfx('click');
+if (changed) {
+buildClassHero();
+sfx('click');
+}
 return lastClassId;
 }
 function startClass(id) {
@@ -11330,8 +11666,8 @@ const sk = d.skill;
 let html = infoHeroHtml(d.glyph, d.color, d.type, d.blurb);
 html += `<div class="info-section"><b>基础属性</b><div>${d.stats}</div><div>${d.resist}</div></div>`;
 html += `<div class="info-section"><b>主动技 · ${sk.name} <span class="info-tag">冷却 ${sk.cd.toFixed(1)}s</span></b><div>${sk.summary}</div><ul class="info-lines">${sk.lines.map((l) => `<li>${l}</li>`).join('')}</ul></div>`;
-html += `<div class="info-section"><b>觉醒方向（第 4 / 8 场二选一）</b>${sk.upgrades.map((u) => `<div class="info-row">${iconHtml(u.glyph, u.color, 26, '#f6efdc')}<div class="info-row-body"><strong>${u.name} ${tierBadge(u.tier)}</strong><small>一阶：${u.lv1}</small><small>二阶：${u.lv2}</small></div></div>`).join('')}</div>`;
-html += `<div class="info-section"><b>来源 / 解锁</b><div>${d.source}</div></div>`;
+html += `<details class="info-disclosure"><summary>觉醒方向（第 4 / 8 场二选一）</summary><div class="info-section">${sk.upgrades.map((u) => `<div class="info-row">${iconHtml(u.glyph, u.color, 26, '#f6efdc')}<div class="info-row-body"><strong>${u.name} ${tierBadge(u.tier)}</strong><small>一阶：${u.lv1}</small><small>二阶：${u.lv2}</small></div></div>`).join('')}</div></details>`;
+html += `<details class="info-disclosure"><summary>来源 / 解锁</summary><div class="info-section"><div>${d.source}</div></div></details>`;
 return { title: `${d.name}`, eyebrow: '职业详情', html };
 }
 function payloadSkill(f) {
@@ -11341,9 +11677,9 @@ const c = CLASSES[f.cls];
 const active = d.awakeningList.length ? ` · 觉醒 ${d.awakeningList.map((a) => `${a.name} Lv${a.lv}`).join(' / ')}` : '';
 let html = infoHeroHtml(c.glyph, c.color, `${d.className} · ${d.role} · 主动技`, `当前冷却 ${d.cd.toFixed(1)} 秒（基础 ${d.baseCd} 秒）${active}`);
 html += `<div class="info-section"><b>完整效果</b><div>${d.summary}</div></div>`;
-html += `<div class="info-section"><b>当前数值与冷却明细</b><ul class="info-lines">${d.lines.map((l) => `<li>${l}</li>`).join('')}</ul></div>`;
-html += `<div class="info-section"><b>觉醒方向（第 4 / 8 场二选一）</b>${d.upgrades.map((u) => `<div class="info-row">${iconHtml(u.glyph, u.color, 28, '#f6efdc')}<div class="info-row-body"><strong>${u.name}${u.lv ? ` · 已觉醒 Lv${u.lv}` : ''} ${tierBadge(u.tier)}</strong><small>一阶：${u.lv1}</small><small>二阶：${u.lv2}</small></div></div>`).join('')}</div>`;
-html += `<div class="info-section"><b>来源 / 成长</b><div>${d.className}固定主动技；冷却随圣印与专注祝福降低；第 4/8 场觉醒改变效果与视觉。</div></div>`;
+html += `<details class="info-disclosure"><summary>当前数值与冷却明细</summary><div class="info-section"><ul class="info-lines">${d.lines.map((l) => `<li>${l}</li>`).join('')}</ul></div></details>`;
+html += `<details class="info-disclosure"><summary>觉醒方向（第 4 / 8 场二选一）</summary><div class="info-section">${d.upgrades.map((u) => `<div class="info-row">${iconHtml(u.glyph, u.color, 28, '#f6efdc')}<div class="info-row-body"><strong>${u.name}${u.lv ? ` · 已觉醒 Lv${u.lv}` : ''} ${tierBadge(u.tier)}</strong><small>一阶：${u.lv1}</small><small>二阶：${u.lv2}</small></div></div>`).join('')}</div></details>`;
+html += `<details class="info-disclosure"><summary>来源 / 成长</summary><div class="info-section"><div>${d.className}固定主动技；冷却随圣印与专注祝福降低；第 4/8 场觉醒改变效果与视觉。</div></div></details>`;
 return { title: `${d.name} · 主动技`, eyebrow: '主动技详情', html };
 }
 function payloadStatus() {
@@ -11360,7 +11696,7 @@ html += `<div class="info-row">${iconHtml(s.icon, s.color, 26, '#f6efdc')}<div c
 }
 html += `</div>`;
 }
-html += `<div class="info-section"><b>全部状态说明</b>${Object.entries(STATUS_DEFS).map(([id, d]) => `<div class="info-row">${iconHtml(d.icon, d.color, 22, '#f6efdc')}<div class="info-row-body"><strong>${d.name}<span class="info-tag">${d.kind === 'buff' ? '增益' : '减益'}</span></strong><small>${d.desc}</small></div></div>`).join('')}</div>`;
+html += `<details class="info-disclosure"><summary>全部状态说明</summary><div class="info-section">${Object.entries(STATUS_DEFS).map(([id, d]) => `<div class="info-row">${iconHtml(d.icon, d.color, 22, '#f6efdc')}<div class="info-row-body"><strong>${d.name}<span class="info-tag">${d.kind === 'buff' ? '增益' : '减益'}</span></strong><small>${d.desc}</small></div></div>`).join('')}</div></details>`;
 return { title: '状态说明', eyebrow: '状态 / 增益 / 减益', html };
 }
 function payloadRune(id, f, opt = null) {
@@ -11368,11 +11704,11 @@ const d = runeDetail(f || (game && game.player), id, opt);
 if (!d) return null;
 let html = infoHeroHtml(id, d.color, d.type, `${tierBadge(d.tier)} 当前：${d.owned ? `${d.currentGreater ? '大符文' : `Lv${d.currentStacks}`}（${d.currentUnits} 层）` : '尚未拥有'}`, 42);
 if (opt) html += `<div class="info-section"><b>本次等阶与概率</b><div>${d.tierEffect}</div><div>${tierChanceText(d.tier, opt.tierChance != null ? opt.tierChance : tierProbability(currentRoundForTier().round, d.tier), opt.tierPity)}</div></div>`;
-else html += `<div class="info-section"><b>等阶与概率</b><div>${d.tierEffect}</div><div class="muted">本局当前抽取概率：</div>${tierOddsRowHtml()}</div>`;
+else html += `<details class="info-disclosure"><summary>等阶与概率</summary><div class="info-section"><div>${d.tierEffect}</div><div class="muted">本局当前抽取概率：</div>${tierOddsRowHtml()}</div></details>`;
 html += `<div class="info-section"><b>当前效果</b><div>${d.owned ? d.currentEffect : '尚未拥有（获得后生效）'}</div></div>`;
 html += `<div class="info-section"><b>下一层 / 选择后</b><div>${d.nextText}</div><div>${d.mergeHint}</div></div>`;
-html += `<div class="info-section"><b>大符文（3 层合成）</b><div>${d.afterGreaterText}（${d.greaterEffect}；仍占 1 槽，数值 = 3 层 ×2）</div></div>`;
-html += `<div class="info-section"><b>来源 / 解锁</b><div>${d.source}</div></div>`;
+html += `<details class="info-disclosure"><summary>大符文（3 层合成）</summary><div class="info-section"><div>${d.afterGreaterText}（${d.greaterEffect}；仍占 1 槽，数值 = 3 层 ×2）</div></div></details>`;
+html += `<details class="info-disclosure"><summary>来源 / 解锁</summary><div class="info-section"><div>${d.source}</div></div></details>`;
 return { title: d.name, eyebrow: '符文详情', html };
 }
 function payloadRelic(id, opt = null) {
@@ -11380,10 +11716,10 @@ const d = relicDetail(id, opt);
 if (!d) return null;
 let html = infoHeroHtml(id, d.color, d.type, `${tierBadge(d.tier)} 唯一被动，不占符文槽`, 42, '#f6efdc');
 if (opt) html += `<div class="info-section"><b>本次等阶与概率</b><div>${d.tierEffect}</div><div>${tierChanceText(d.tier, opt.tierChance != null ? opt.tierChance : tierProbability(currentRoundForTier().round, d.tier), opt.tierPity)}</div></div>`;
-else html += `<div class="info-section"><b>等阶与概率</b><div>${d.tierEffect}</div><div class="muted">本局当前抽取概率：</div>${tierOddsRowHtml()}</div>`;
+else html += `<details class="info-disclosure"><summary>等阶与概率</summary><div class="info-section"><div>${d.tierEffect}</div><div class="muted">本局当前抽取概率：</div>${tierOddsRowHtml()}</div></details>`;
 html += `<div class="info-section"><b>触发条件</b><div>${d.trigger}</div></div>`;
 html += `<div class="info-section"><b>完整效果 / 数值</b><div>${d.effect}</div><div class="muted">${d.desc}；等阶会按倍率放大数值效果${tierRank(d.tier) >= 4 ? '并附额外词条' : ''}</div></div>`;
-html += `<div class="info-section"><b>来源 / 解锁</b><div>${d.source}</div></div>`;
+html += `<details class="info-disclosure"><summary>来源 / 解锁</summary><div class="info-section"><div>${d.source}</div></div></details>`;
 return { title: d.name, eyebrow: '遗物详情', html };
 }
 function payloadBlessing(opt) {
@@ -11393,12 +11729,12 @@ if (!d) return null;
 let html = infoHeroHtml(d.key, d.color, d.type, `${tierBadge(d.tier)} ${d.desc}`, 42);
 const poolN = Math.max(2, (game && game.blessPool && game.blessPool.length) || 10);
 const poolOdds = `初始祝福池 2 选 1：单个祝福出现概率约 ${probPct(Math.min(1, 2 / poolN))}（当前池共 ${poolN} 项，未解锁项不入池）`;
-html += `<div class="info-section"><b>等阶与概率</b><div>${d.tierEffect}</div><div class="muted">${poolOdds}</div></div>`;
+html += `<details class="info-disclosure"><summary>等阶与概率</summary><div class="info-section"><div>${d.tierEffect}</div><div class="muted">${poolOdds}</div></div></details>`;
 html += `<div class="info-section"><b>完整效果</b><ul class="info-lines">${d.lines.map((l) => `<li>${l}</li>`).join('')}</ul></div>`;
 if (d.rune) {
 html += `<div class="info-section"><b>符文层数与合成</b><div>当前：${d.rune.owned ? d.rune.currentEffect : '未拥有'}</div><div>${d.rune.mergeHint}</div><div>大符文：${d.rune.greaterEffect}</div></div>`;
 }
-html += `<div class="info-section"><b>来源 / 解锁</b><div>${d.source}</div></div>`;
+html += `<details class="info-disclosure"><summary>来源 / 解锁</summary><div class="info-section"><div>${d.source}</div></div></details>`;
 return { title: d.name, eyebrow: '初始祝福详情', html };
 }
 function statusMetaText(s) {
@@ -11423,7 +11759,7 @@ const sts = statusesOf(curF, game);
 html += `<div class="info-section"><b>当前状态（${sts.length}）</b>${statusListHtml(curF, game)}</div>`;
 html += `<div class="info-section"><b>基础属性（战斗实时）</b><div>生命 ${Math.ceil(curF.hp)}/${curF.maxHp} · 攻击 ${statsOf(curF).atk.toFixed(1)} · 攻速 ${statsOf(curF).speed.toFixed(2)} · 护甲 ${statsOf(curF).armor} · 暴击 ${Math.round(statsOf(curF).crit * 100)}% · 主动技冷却 ${Math.max(0, curF.cd).toFixed(1)}/${curF.cdMax.toFixed(1)}s</div></div>`;
 }
-html += `<div class="info-section"><b>来源 / 成长</b><div>每场胜利三选一 + 第 4/8 场觉醒 + 第 6/10 场保底（遗物或大符文）+ 第 3/6/9 场后路线节点。</div></div>`;
+html += `<details class="info-disclosure"><summary>来源 / 成长</summary><div class="info-section"><div>每场胜利三选一 + 第 4/8 场觉醒 + 第 6/10 场保底（遗物或大符文）+ 第 3/6/9 场后路线节点。</div></div></details>`;
 return { title: d.name, eyebrow: '当前构筑详情', html };
 }
 function payloadEnemy(def, live = false) {
@@ -11449,7 +11785,7 @@ if (live && game && game.enemy) {
 const sts = statusesOf(game.enemy, game);
 html += `<div class="info-section"><b>当前战斗状态（${sts.length}）</b><div>生命 ${Math.max(0, Math.ceil(game.enemy.hp))}/${game.enemy.maxHp} · 护盾 ${Math.round(game.enemy.shield || 0)} · 技能冷却 ${Math.max(0, game.enemy.cd).toFixed(1)}s</div>${statusListHtml(game.enemy, game)}</div>`;
 }
-html += `<div class="info-section"><b>来源 / 解锁</b><div>${d.source}</div></div>`;
+html += `<details class="info-disclosure"><summary>来源 / 解锁</summary><div class="info-section"><div>${d.source}</div></div></details>`;
 return { title: d.name, eyebrow: live ? '对手详情（战斗中）' : '对手详情', html };
 }
 function payloadEvent(ev) {
@@ -11474,7 +11810,7 @@ if (cur) {
 html += `<div class="info-section"><b>两条觉醒路线</b><ul class="info-lines"><li><b>${cur.name}</b> 一阶：${cur.lv1}</li><li><b>${cur.name}</b> 二阶：${cur.lv2}</li></ul></div>`;
 }
 if (sk) html += `<div class="info-section"><b>当前主动技 · ${sk.name} <span class="info-tag">冷却 ${sk.cd.toFixed(1)}s</span></b><div>${sk.summary}</div></div>`;
-html += `<div class="info-section"><b>来源 / 解锁</b><div>第 4 场胜利后觉醒一阶二选一；第 8 场胜利后可升二阶或转修另一方向。</div></div>`;
+html += `<details class="info-disclosure"><summary>来源 / 解锁</summary><div class="info-section"><div>第 4 场胜利后觉醒一阶二选一；第 8 场胜利后可升二阶或转修另一方向。</div></div></details>`;
 return { title: `觉醒 · ${opt.name}`, eyebrow: '主动技觉醒详情', html };
 }
 function payloadCombat() {
@@ -12086,13 +12422,30 @@ if (!Array.isArray(game.unlockedAchievements)) game.unlockedAchievements = [];
 for (const a of res.unlocked) if (!game.unlockedAchievements.includes(a.id)) game.unlockedAchievements.push(a.id);
 queueStoryMilestones();
 }
+let safeInsets = { top: 0, right: 0, bottom: 0, left: 0 };
+function readSafeInsets() {
+try {
+const cs = getComputedStyle(document.documentElement);
+const px = (name) => {
+const v = parseFloat(cs.getPropertyValue(name));
+return Number.isFinite(v) && v > 0 ? v : 0;
+};
+safeInsets = { top: px('--safe-top'), right: px('--safe-right'), bottom: px('--safe-bottom'), left: px('--safe-left') };
+} catch {
+safeInsets = { top: 0, right: 0, bottom: 0, left: 0 };
+}
+return safeInsets;
+}
 function render() {
 const vw = app.clientWidth || window.innerWidth;
 const vh = app.clientHeight || window.innerHeight;
 const dpr = Math.min(window.devicePixelRatio || 1, 2);
-const f = fitFrame(vw, vh, W, H);
-view = { scale: f.scale, offX: f.offX, offY: f.offY };
-ui.frame.style.transform = `translate(${f.offX}px, ${f.offY}px) scale(${f.scale})`;
+const saf = safeInsets;
+const availW = Math.max(120, vw - saf.left - saf.right);
+const availH = Math.max(120, vh - saf.top - saf.bottom);
+const f = fitFrame(availW, availH, W, H);
+view = { scale: f.scale, offX: saf.left + f.offX, offY: saf.top + f.offY };
+ui.frame.style.transform = `translate(${view.offX}px, ${view.offY}px) scale(${f.scale})`;
 const pw = Math.max(1, Math.round(W * f.scale * dpr));
 const ph = Math.max(1, Math.round(H * f.scale * dpr));
 if (canvas.width !== pw || canvas.height !== ph) {
@@ -12301,17 +12654,35 @@ btn.setAttribute('aria-pressed', lastClassId === id ? 'true' : 'false');
 btn.innerHTML =
 `<canvas class="class-emblem" aria-hidden="true"></canvas>` +
 `<span class="class-body">` +
-`<strong>${c.name} <small>${c.tagName} · ${classRole(id)}</small><span class="class-awk-tag${awkOn ? ' on' : ''}">觉醒·${awkOn ? '可选' : '未解锁'}</span></strong>` +
-`<span class="class-stats">生命 ${c.hp} · 攻击 ${c.atk} · 攻速 ${c.speed.toFixed(2)} · 护甲 ${c.armor} · 暴击 ${pct(c.crit)}</span>` +
-`<span class="class-skill"><b>${c.skill.name} ${c.skill.cd}s</b>${c.skill.desc.split('；')[0].replace(/^获得\s*/, '')}</span>` +
+`<strong>${c.name}</strong>` +
+`<small>${c.tagName} · ${classRole(id)}</small>` +
+`<span class="class-awk-tag${awkOn ? ' on' : ''}">觉醒·${awkOn ? '可选' : '未解锁'}</span>` +
 `</span>` +
 `<kbd>${i + 1}</kbd>`;
 btn.addEventListener('click', () => selectClass(id));
 bindLongPress(btn, () => payloadClass(id));
 btn.title = `${c.name}：点按选中（再点「开始决斗」进入祝福）· 职业觉醒${awkOn ? '已解锁（开局二选一）' : '未解锁（星辉商店解锁后开局可选）'} · 长按/右键查看完整属性与主动技详情`;
 ui.classOptions.appendChild(btn);
-paintIcon(btn.querySelector('canvas'), c.glyph, c.color, 38, '#f2efe6');
+paintIcon(btn.querySelector('canvas'), c.glyph, c.color, 32, '#f2efe6');
 });
+buildClassHero();
+}
+function buildClassHero() {
+const host = document.getElementById('class-hero');
+if (!host) return;
+const id = CLASSES[lastClassId] ? lastClassId : 'warrior';
+const c = CLASSES[id];
+const awkOn = classAwakeningUnlocked(profile, id);
+const role = classRole(id);
+host.innerHTML =
+`<canvas class="hero-emblem" aria-hidden="true"></canvas>` +
+`<div class="hero-body">` +
+`<p class="hero-eyebrow">已选职业 · ${c.tagName} · ${role} · <span class="hero-awk${awkOn ? ' on' : ''}">觉醒${awkOn ? '可选' : '未解锁'}</span></p>` +
+`<h2 class="hero-name">${c.name}</h2>` +
+`<p class="class-stats">生命 ${c.hp} · 攻击 ${c.atk} · 攻速 ${c.speed.toFixed(2)} · 护甲 ${c.armor} · 暴击 ${pct(c.crit)}</p>` +
+`<p class="class-skill"><b>${c.skill.name} ${c.skill.cd}s</b>${c.skill.desc.split('；')[0].replace(/^获得\s*/, '')}</p>` +
+`</div>`;
+paintIcon(host.querySelector('.hero-emblem'), c.glyph, c.color, 86, '#f2efe6');
 }
 function syncToggleLabels() {
 const done = ACHIEVEMENT_IDS.filter((id) => profile.achievements[id]).length;
@@ -12795,24 +13166,12 @@ ui.overScore.textContent = String(g.score);
 ui.overBest.textContent = bestTxt;
 ui.overNew.hidden = !g.newBest;
 const dailyTxt = g.mode === 'daily' && g.daily ? ` 今日最佳：${(dailyEntry(profile, g.daily.date) || {}).bestWins || g.wins} 胜。` : '';
-ui.overDetail.textContent = `败给「${enemyDef.name}」（${enemyDef.title}）${stage ? `，止步${stage.name}` : ''}。${dailyTxt}${starTxt}${contractTxt}${unlockTxt}${suggestTip(g)} ${resultLine(profile, false, contractTierNow)}`;
+ui.overDetail.textContent = `败给「${enemyDef.name}」（${enemyDef.title}）${stage ? `，止步${stage.name}` : ''}。${dailyTxt}${starTxt}${contractTxt}${unlockTxt}${resultLine(profile, false, contractTierNow)}`;
 }
 ui.overStats.innerHTML = statsContent;
 if (ui.overExtra) ui.overExtra.textContent = resultExtraText(g);
 showResultPage('over', 1);
 }
-}
-function suggestTip(g) {
-const p = g.player;
-const tips = [];
-if (!p.relics.some((r) => ['pendant', 'revive', 'belt'].includes(r)) && !p.runes.some((r) => r.id === 'leech' || r.id === 'bulwark' || r.id === 'thorns')) {
-tips.push('构筑里缺少续航：吸血 / 铁壁 / 荆棘或保命遗物能让你走得更远');
-} else if (p.runes.length >= 5 && !p.runes.some((r) => r.greater)) {
-tips.push('把同名符文叠到 3 层合成大符文，收益远高于铺新符文');
-} else {
-tips.push('留意下一场对手的抗性与特性，把觉醒主动技用对时机');
-}
-return `再试一次，或换个职业与构筑。提示：${tips[0]}。`;
 }
 const codexScrollByTab = {};
 function appendCodexLegend() {
@@ -13057,7 +13416,7 @@ const html =
 infoHeroHtml(opt.glyph, opt.color, `职业觉醒 · ${td.name}阶·${td.title}`, `${cls.name} · 开局二选一（本局全程生效）`, 42, td.bg) +
 `<div class="info-section"><b>等阶与机制</b><div>${tierBadge(opt.tier)} ${td.name}·${td.title}：${td.desc}</div><div>${opt.desc}</div></div>` +
 `<div class="info-section"><b>与主动技觉醒的区别</b><div>职业觉醒在开局选择，改变职业核心机制；第 4/8 场的主动技觉醒仍照常二选一强化主动技，两者可叠加。</div></div>` +
-`<div class="info-section"><b>来源 / 解锁</b><div>在星辉商店「觉醒」页解锁【${cls.name}觉醒】后，每局开局二选一。</div></div>`;
+`<details class="info-disclosure"><summary>来源 / 解锁</summary><div class="info-section"><div>在星辉商店「觉醒」页解锁【${cls.name}觉醒】后，每局开局二选一。</div></div></details>`;
 return { title: opt.name, eyebrow: '职业觉醒详情', html };
 }
 function buildOrigin() {
@@ -13178,9 +13537,8 @@ const actHtml = !unlocked
 card.innerHTML =
 `<strong>${c.name} ${tierBadge(c.tier)} <small>${c.title}</small></strong>` +
 `<small>${escHtml(c.desc)}</small>` +
-rulesHtml +
-`<small class="contract-rec">独立记录：最佳 ${rec.bestWins} 胜 / ${rec.bestScore} 分 · 通关 ${rec.clears} 次 · 通关星辉 +${c.clearBonus}</small>` +
-actHtml;
+`<div class="contract-row"><details class="contract-fold"><summary>规则与记录（按需展开）</summary>${rulesHtml}<small class="contract-rec">独立记录：最佳 ${rec.bestWins} 胜 / ${rec.bestScore} 分 · 通关 ${rec.clears} 次 · 通关星辉 +${c.clearBonus}</small></details>` +
+`${actHtml}</div>`;
 const btn = card.querySelector('.contract-act');
 if (btn) {
 btn.addEventListener('click', () => {
@@ -14006,7 +14364,7 @@ ui.foeRuleBody.innerHTML =
 `<div class="rule-list">` +
 rules.map((r) => `<div class="rule-item" data-rule="${r.id}"><div class="rule-head">${iconHtml(r.glyph || 'insight', r.color || '#e2402f', 22, '#f6efdc')}<strong>${escHtml(r.name)}</strong><span class="rule-type-tag">规则</span></div><div class="rule-desc">${escHtml(r.desc)}</div><div class="rule-counter">应对：${escHtml(r.counter)}</div></div>`).join('') +
 `</div>` +
-`<p class="fine">${def.trait ? escHtml(def.trait) : ''} 战前可点「对手详情」或图鉴回看；规则会在战斗中真实生效。</p>`;
+`<p class="fine">${def.trait ? escHtml(def.trait) : ''} 战斗中可点按对手或从图鉴回看。</p>`;
 paintInside(ui.foeRuleBody);
 ui.foeRuleBody.querySelectorAll('.rule-item').forEach((node) => {
 const id = node.dataset.rule;
@@ -14210,7 +14568,7 @@ ui.settings.addEventListener('pointerdown', (e) => {
 if (e.target === ui.settings) closeSettings();
 });
 ui.btnSettingMusic.addEventListener('click', () => toggleMusic());
-ui.btnPauseMusic.addEventListener('click', () => toggleMusic());
+if (ui.btnPauseMusic) ui.btnPauseMusic.addEventListener('click', () => toggleMusic());
 ui.btnSettingSfx.addEventListener('click', () => toggleSfx());
 ui.btnSettingMusicMinus.addEventListener('click', () => changeVolume('music', -10));
 ui.btnSettingMusicPlus.addEventListener('click', () => changeVolume('music', 10));
@@ -14235,15 +14593,16 @@ ui.pauseConfirmText.textContent = action === 'restart'
 ? '确认重开本局？当前这场战斗与本次构筑将从头开始（未结算的进度不保留）。'
 : '确认结束本局并返回主大厅？当前未完成的对局进度将不保留，长期档案与已解锁内容不受影响。';
 }
-ui.pauseConfirm.hidden = false;
+showOverlay(ui.pauseConfirm);
 sfx('click');
 }
 function hidePauseConfirm() {
 pauseConfirmAction = null;
-if (ui.pauseConfirm) ui.pauseConfirm.hidden = true;
+if (ui.pauseConfirm) forceHideOverlay(ui.pauseConfirm);
 }
 ui.btnPauseRestart.addEventListener('click', () => showPauseConfirm('restart'));
 ui.btnPauseMenu.addEventListener('click', () => showPauseConfirm('menu'));
+ui.pauseConfirm.addEventListener('pointerdown', (e) => { if (e.target === ui.pauseConfirm) hidePauseConfirm(); });
 if (ui.btnPauseConfirmNo) ui.btnPauseConfirmNo.addEventListener('click', () => { hidePauseConfirm(); sfx('cancel'); });
 if (ui.btnPauseConfirmYes) {
 ui.btnPauseConfirmYes.addEventListener('click', () => {
@@ -14261,8 +14620,8 @@ sfx('click');
 }
 if (ui.btnPauseBuild) ui.btnPauseBuild.addEventListener('click', () => openBuildPage());
 if (ui.btnPauseRules) ui.btnPauseRules.addEventListener('click', () => { sfx('click'); openRules(true); });
-ui.btnPauseSound.addEventListener('click', () => toggleSound());
-ui.btnPauseTips.addEventListener('click', () => toggleTips());
+if (ui.btnPauseSound) ui.btnPauseSound.addEventListener('click', () => toggleSound());
+if (ui.btnPauseTips) ui.btnPauseTips.addEventListener('click', () => toggleTips());
 ui.pause.addEventListener('pointerdown', (e) => {
 if (e.target === ui.pause) closePause();
 });
@@ -14294,6 +14653,14 @@ ui.btnEndingSkip.addEventListener('click', () => closeEnding(true));
 ui.ending.addEventListener('pointerdown', (e) => {
 if (e.target === ui.ending) closeEnding(true);
 });
+const rewardContext = document.getElementById('reward-context');
+if (rewardContext) {
+rewardContext.querySelector('summary').addEventListener('click', (e) => {
+e.preventDefault();
+rewardContext.open = false;
+if (game && game.player) showPayload(payloadBuild(game.player));
+});
+}
 ui.btnNodeEventBack.addEventListener('click', () => backNode());
 ui.btnNodeRest.addEventListener('click', () => doNodeRest());
 if (ui.btnNodeShopBack) ui.btnNodeShopBack.addEventListener('click', () => backNode());
@@ -14336,6 +14703,15 @@ sfx('click');
 }
 window.addEventListener('keydown', (e) => {
 if (e.metaKey || e.ctrlKey || e.altKey) return;
+if (!ui.pauseConfirm.hidden) {
+if (e.code === 'Escape') { hidePauseConfirm(); e.preventDefault(); }
+return;
+}
+if (!ui.info.hidden) {
+if (e.code === 'Escape') closeInfo();
+return;
+}
+if (e.target instanceof HTMLElement && e.target.matches('textarea,input,[contenteditable="true"]') && e.code !== 'Escape') return;
 if (!ui.foeRule.hidden) {
 if (e.code === 'Escape' || e.code === 'Enter' || e.code === 'Space') closeFoeRule();
 return;
@@ -14592,6 +14968,9 @@ return lastRevealInfo;
 get view() {
 return view;
 },
+get safeArea() {
+return { ...safeInsets };
+},
 get version() {
 return VERSION;
 },
@@ -14827,6 +15206,13 @@ syncUI(true);
 refreshMusic();
 syncMotionUI();
 if (!bootResumed && (!profile.story || !profile.story.openingSeen)) openOpening(false);
+readSafeInsets();
+window.addEventListener('resize', readSafeInsets);
+window.addEventListener('orientationchange', () => setTimeout(readSafeInsets, 80));
+window.addEventListener('moe-safe-area-change', () => {
+readSafeInsets();
+render();
+});
 requestAnimationFrame(frame);
 
 

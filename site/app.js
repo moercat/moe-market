@@ -209,7 +209,12 @@
   function miniFor(app) {return app && state.miniGames.find(game=>game.id===app.id);}
   function playButton(game) {return `<button class="play-button" data-action="play" data-game="${esc(game.id)}">${icon('puzzle')}开始游戏</button>`;}
   function pageLayout(head, body) {return `<header class="page-head"><div class="page-inner">${head}</div></header><section class="page-scroll" tabindex="0" aria-label="内容区域"><div class="page-inner">${body}</div></section>`;}
-  function showDialog(dialog) {dialog.dataset.openedAt=String(Date.now());dialog.showModal();}
+  function showDialog(dialog) {
+    if(dialog.open) return;
+    dialog._returnFocus=document.activeElement instanceof HTMLElement?document.activeElement:null;
+    dialog.dataset.openedAt=String(Date.now());
+    dialog.showModal();
+  }
   function confirmAction(title,description,label,operation) {
     const dialog=$('#confirm-dialog');dialog.querySelector('h2').textContent=title;dialog.querySelector('p').textContent=description;
     const button=$('#confirm-delete');button.textContent=label;
@@ -300,8 +305,8 @@
       :favoritesOnly?`<div class="list-toolbar"><span class="collection-count">${filteredApps(key).length} 款收藏</span>${sorting}</div>`
       :`<div class="list-toolbar"><div class="market-categories">${['全部',...categories].map(c=>`<button class="market-category ${ls.filter===c?'active':''}" data-action="filter" data-filter="${esc(c)}" aria-pressed="${ls.filter===c}">${esc(c)}</button>`).join('')}</div>${sorting}</div>`;
     const searchRow=`<div class="market-search-row"><label class="market-search">${icon('search')}<input id="app-search" type="search" placeholder="${gamesOnly?'查找小游戏':'查找应用'}" aria-label="搜索应用" value="${esc(ls.search)}"><button class="market-search-clear" data-action="clear-search" aria-label="清除搜索" ${ls.search?'':'hidden'}>${icon('close')}</button></label></div>`;
-    const resultCount=`<div id="result-count" class="result-count" aria-live="polite" ${ls.search?'':'hidden'}>找到 ${filteredApps(key).length} 款</div>`;
-    const recent=gamesOnly ? recentGamesMarkup(!!ls.search.trim()) : '';
+    const resultCount=`<div id="result-count" class="result-count" aria-live="polite">${ls.search?`找到 ${filteredApps(key).length} 款`:`共 ${filteredApps(key).length} 款`}</div>`;
+    const recent=gamesOnly ? recentGamesMarkup(false) : '';
     const note=gamesOnly?'<div class="mini-note">点按游戏开始，长按查看介绍。小游戏存档独立保存在喵仓中，与独立安装的 App 分开。</div>':'';
     const body=`${searchRow}${toolbar}${resultCount}${selfBanner()}${warning()}${recent}${note}<div id="app-grid" class="app-grid">${cardsMarkup(key)}</div>`;
     return pageLayout(heading, body);
@@ -340,7 +345,7 @@
       <div class="detail-grid">
         <section class="panel"><h2>关于这款应用</h2><p>${esc(app.description)}</p>${(app.features||[]).map(f=>`<div class="feature"><span>${icon(f.icon)}</span><div><h3>${esc(f.title)}</h3><p>${esc(f.description)}</p></div></div>`).join('')}
           <div class="source-links"><a class="source-link" href="https://github.com/${esc(app.repo)}" target="_blank" rel="noopener">${icon('github')}查看源代码 ${icon('arrow-up-right')}</a>${r?.sourceArchive?`<a class="source-link" href="${esc(resolveURL(r.sourceArchive))}">${icon('code')}下载此版本源码</a>`:''}</div></section>
-        <section class="panel"><div class="release-heading"><h2>版本动态</h2><span>${r?(r.channel==='preview'?'测试版':'正式版'):'敬请期待'}</span></div>${r?`<div class="release-tag">v${esc(r.version)} <small>${date(r.publishedAt)}</small></div><ul class="notes">${(r.notes&&r.notes.length?r.notes:['此版本未提供更新说明。']).map(n=>`<li>${esc(n)}</li>`).join('')}</ul><div class="release-notice">${r.source==='local'?'本地构建导入。版本号与日期读取自安装包，不代表当前源码的全部改动。':'此安装包来自维护者的 GitHub Release。'}</div><dl class="info-rows"><dt>包名</dt><dd>${esc(r.packageName)}</dd><dt>版本代码</dt><dd>${r.versionCode}</dd><dt>CPU 架构</dt><dd>${esc((r.abis||[]).join(' / ')||'通用')}</dd><dt>发布来源</dt><dd>${r.source==='local'?'本地安装包':'GitHub Releases'}</dd></dl><div class="hash-line">SHA-256<br>${esc(r.sha256)}${r.signerSha256?`<br><br>签名证书 SHA-256<br>${esc(r.signerSha256)}`:''}</div>`:`<p>这个项目已加入仓库，Android 安装包还在准备中。</p><div class="release-notice">维护者导入安装包后，刷新应用列表即可下载。</div>`}</section>
+        <section class="panel"><div class="release-heading"><h2>版本与更新</h2><span>${r?(r.channel==='preview'?'测试版':'正式版'):'敬请期待'}</span></div>${r?`<div class="release-tag">v${esc(r.version)} <small>${date(r.publishedAt)} · ${size(r.size)}</small></div><details class="detail-disclosure" id="detail-notes"><summary>查看 v${esc(r.version)} 变更说明（${(r.notes&&r.notes.length?r.notes:['此版本未提供更新说明。']).length} 条）</summary><ul class="notes">${(r.notes&&r.notes.length?r.notes:['此版本未提供更新说明。']).map(n=>`<li>${esc(n)}</li>`).join('')}</ul></details><div class="release-notice">${r.source==='local'?'本地构建导入。版本号与日期读取自安装包，不代表当前源码的全部改动。':'此安装包来自维护者的 GitHub Release。'}</div><details class="detail-disclosure" id="detail-package-info"><summary>安装包与来源信息</summary><dl class="info-rows"><dt>包名</dt><dd>${esc(r.packageName)}</dd><dt>版本代码</dt><dd>${r.versionCode}</dd><dt>CPU 架构</dt><dd>${esc((r.abis||[]).join(' / ')||'通用')}</dd><dt>发布来源</dt><dd>${r.source==='local'?'本地安装包':'GitHub Releases'}</dd></dl><div class="hash-line">SHA-256<br>${esc(r.sha256)}${r.signerSha256?`<br><br>签名证书 SHA-256<br>${esc(r.signerSha256)}`:''}</div></details>`:`<p>这个项目已加入仓库，Android 安装包还在准备中。</p><div class="release-notice">维护者导入安装包后，刷新应用列表即可下载。</div>`}</section>
       </div>`);
   }
   function renderDownloads() {
@@ -390,8 +395,8 @@
     const d=downloadFor(release); if(!d) return '';
     if(!['pending','running','paused','verifying','ready'].includes(d.status)) return '';
     const pct=d.total>0?Math.min(100,100*d.bytes/d.total):0;
-    if(d.status==='ready') return `<div class="update-task"><span>安装包已下载并通过校验，可安装</span></div>`;
-    return `<div class="update-task"><span>${d.status==='verifying'?'正在校验安装包':d.status==='paused'?'下载已暂停':'正在下载'} ${Math.round(pct)}%</span><div class="progress-track"><span style="width:${pct}%"></span></div></div>`;
+    if(d.status==='ready') return `<div class="update-task"><span>安装包已下载并通过校验，可安装</span><a class="update-task-link" href="#downloads">下载管理</a></div>`;
+    return `<div class="update-task"><span>${d.status==='verifying'?'正在校验安装包':d.status==='paused'?'下载已暂停':'正在下载'} ${Math.round(pct)}%</span><a class="update-task-link" href="#downloads">查看任务</a><div class="progress-track"><span style="width:${pct}%"></span></div></div>`;
   }
   function renderUpdates() {
     const heading=`<div class="market-heading"><div><h1 class="page-title">更新中心${updateCount()?`<span class="title-count">${updateCount()}</span>`:''}</h1><p class="page-subtitle">把常用的应用，保持在最新状态。</p></div></div>`;
@@ -439,21 +444,29 @@
     const completed=state.downloads.filter(d=>['ready','failed','missing'].includes(d.status));
     const completedBytes=completed.filter(d=>d.status==='ready').reduce((sum,d)=>sum+(Number(d.size)||0),0);
     const self=selfUpdate();
-    const heading=`<div class="market-heading"><div><h1>设置</h1><p>下载偏好、缓存与更新。</p></div></div>`;
+    const heading=`<div class="market-heading"><div><h1>设置</h1><p>下载偏好、缓存、外观与更新。</p></div></div>`;
     return pageLayout(heading, `<button class="back-link settings-back" data-action="back">${icon('arrow-left')}返回我的</button>${warning()}
-      <section class="settings-section settings-panel"><h2>下载与存储</h2>
+      <section class="settings-section settings-panel" data-settings-group="download"><h2>下载</h2>
         <label class="preference-row"><span><b>仅在 Wi-Fi 下下载</b><small>对新建和重试的 APK 下载任务生效</small></span><input id="wifi-only" type="checkbox" role="switch" ${state.preferences.wifiOnly?'checked':''} ${native?'':'disabled'}></label>
         ${!native?'<p class="field-note">此设置在 Android 客户端使用。</p>':''}
+      </section>
+      <section class="settings-section settings-panel" data-settings-group="storage"><h2>存储</h2>
         <dl class="info-rows storage-rows"><dt>可用存储</dt><dd>${state.availableBytes==null?'Android 客户端可查看':size(state.availableBytes)}</dd><dt>安装包缓存</dt><dd>${completed.length?`${completed.length} 个任务${completedBytes?` · 已下载 ${size(completedBytes)}`:''}`:'暂无缓存'}</dd><dt>下载任务</dt><dd>${state.downloads.length} 条</dd></dl>
         <div class="button-row"><button class="soft-button danger-soft" data-action="clear-downloads" ${!native||!completed.length?'disabled':''}>${icon('trash')}清理下载缓存</button></div>
         <p class="field-note">清理前会再次确认。只删除已完成、失败和失效的安装包与记录，不中断进行中的下载，也不影响已安装应用和小游戏存档。</p>
       </section>
-      <section class="settings-section settings-panel"><h2>更新与应用源</h2>
+      <section class="settings-section settings-panel" data-settings-group="appearance"><h2>外观</h2>
+        <dl class="info-rows storage-rows"><dt>主题</dt><dd>浅色</dd><dt>文字</dt><dd>跟随系统字号</dd><dt>动效</dt><dd>跟随系统“减少动效”设置</dd></dl>
+      </section>
+      <section class="settings-section settings-panel" data-settings-group="updates"><h2>更新与应用源</h2>
         <p>${self?`发现喵仓新版本 v${esc(self.update.release.version)}（当前 v${esc(self.update.current.installed.version)}）。`:'同步应用源，检查喵仓自身与已安装应用的新版本。'}</p>
         <div class="button-row">${self?`<button class="primary-button" data-action="open-self-update">${icon('refresh')}查看喵仓更新</button>`:''}<button class="${self?'soft-button':'primary-button'}" data-action="check-updates">${icon('refresh')}检查更新</button><button class="soft-button" data-action="settings">${icon('source')}切换应用源</button></div>
         <p class="field-note">当前应用源：${esc(sourceName(state.source||'内置应用目录'))} · ${state.connected?'已连接':'离线目录'} · ${esc(state.source||'内置应用目录')}</p>
       </section>
-      <p class="about-plain">喵仓 ${esc(state.self?.version||'网页版')} · moercat 的个人应用小集。无需账号，不含统计 SDK。小游戏数据保存在本机，卸载喵仓会清除其本地数据。</p>`);
+      <section class="settings-section settings-panel" data-settings-group="about"><h2>关于</h2>
+        <dl class="info-rows storage-rows"><dt>当前版本</dt><dd>喵仓 ${esc(state.self?.version||'网页版')}</dd><dt>客户端</dt><dd>${native?'Android 客户端':'网页版'}</dd><dt>隐私</dt><dd>无需账号，不含统计 SDK</dd></dl>
+        <p class="about-plain">喵仓 ${esc(state.self?.version||'网页版')} · moercat 的个人应用小集。小游戏数据保存在本机，卸载喵仓会清除其本地数据。</p>
+      </section>`);
   }
   function renderSources() {
     const installedCount=allInstalledEntries().length;
@@ -497,7 +510,12 @@
     const scroller=$('.page-scroll');
     if(scroller){
       scroller.scrollTop=scrollPositions.get(page)||0;
-      scroller.addEventListener('scroll',()=>{scrollPositions.set(page,scroller.scrollTop);persistScroll();},{passive:true});
+      scroller.addEventListener('scroll',()=>{
+        // A removed page can still deliver one queued scroll event with scrollTop 0;
+        // never let that stale event overwrite the saved position of its route.
+        if(!scroller.isConnected||route()!==page)return;
+        scrollPositions.set(page,scroller.scrollTop);persistScroll();
+      },{passive:true});
     }
     bindPageListeners(page);
   }
@@ -509,9 +527,8 @@
         ls.search=event.target.value;persistUi();
         $('#app-grid').innerHTML=cardsMarkup(key);
         const count=filteredApps(key).length, rc=$('#result-count');
-        if(rc){rc.textContent=`找到 ${count} 款`;rc.hidden=!ls.search;}
+        if(rc){rc.textContent=ls.search?`找到 ${count} 款`:`共 ${count} 款`;}
         const clear=$('.market-search-clear');if(clear)clear.hidden=!ls.search;
-        const rec=$('.recent-section');if(rec)rec.hidden=!!ls.search.trim();
       });
       $('#app-sort')?.addEventListener('change',event=>{ls.sort=event.target.value;persistUi();$('#app-grid').innerHTML=cardsMarkup(key);});
     }
@@ -628,7 +645,7 @@
     const app=allInstalledEntries().find(entry=>entry.app.id===appId&&entry.current.packageName===packageName)?.app||appById(appId);
     if(!app) return;
     const body=`<div class="sheet-entity"><img class="app-icon" src="${esc(app.icon)}" alt="" draggable="false"><div><h3>${esc(app.name)}</h3><p>v${esc(version)} · ${esc(status||'')}</p><small>${esc(packageName)}</small></div></div><dl class="info-rows"><dt>包名</dt><dd>${esc(packageName)}</dd><dt>实际版本</dt><dd>v${esc(version)}</dd><dt>状态</dt><dd>${esc(status||'')}</dd></dl><p class="sheet-note">点按条目查看详情；此处提供打开应用与管理下载任务。</p>`;
-    const footer=`<button class="soft-button" data-action="close-sheet">关闭</button><a class="soft-button" href="#downloads" data-action="goto-downloads" data-sheet="1">下载任务</a><button class="primary-button" data-action="open" data-package="${esc(packageName)}" data-sheet="1">${icon('arrow-up-right')}打开应用</button>`;
+    const footer=`<button class="soft-button" data-action="close-sheet">关闭</button><button class="soft-button danger-soft" data-action="uninstall" data-package="${esc(packageName)}" data-sheet="1">卸载</button><a class="soft-button" href="#downloads" data-action="goto-downloads" data-sheet="1">下载任务</a><button class="primary-button" data-action="open" data-package="${esc(packageName)}" data-sheet="1">${icon('arrow-up-right')}打开应用</button>`;
     openSheet({iconName:'phone',title:'管理已安装应用',body,footer});
   }
   function openReleases(appId, keepScroll=false) {
@@ -658,11 +675,21 @@
   }
   function openSelfUpdate() {
     const self=selfUpdate();if(!self) return;
-    const release=self.update.release, installed=self.update.current.installed;
+    const release=self.update.release, installed=self.update.current.installed, download=downloadFor(release);
     selfUpdateApp=self.app.id;
     const dialog=$('#self-update-dialog');
+    const notes=release.notes&&release.notes.length?release.notes:['此版本未提供更新说明。'];
+    const keyNotes=notes.length>3?notes.slice(0,3):notes, moreNotes=notes.length>3?notes.slice(3):[];
+    let taskMarkup='';
+    if(download&&['pending','running','paused','verifying','ready'].includes(download.status)){
+      const pct=download.total>0?Math.min(100,100*download.bytes/download.total):0;
+      taskMarkup=download.status==='ready'?`<div class="update-task"><span>安装包已下载并通过校验，可前往下载管理安装</span></div>`:`<div class="update-task"><span>${download.status==='verifying'?'正在校验安装包':download.status==='paused'?'下载已暂停':'正在下载'} ${Math.round(pct)}%</span><div class="progress-track"><span style="width:${pct}%"></span></div></div>`;
+    }
+    const queued=!!download&&['pending','running','paused','verifying','ready'].includes(download.status);
     $('#self-update-title').textContent='更新喵仓';
-    $('#self-update-body').innerHTML=`<div class="sheet-entity"><img class="app-icon" src="assets/brand.svg" alt=""><div><h3>喵仓客户端</h3><p>当前 v${esc(installed.version)} → 目标 v${esc(release.version)}</p></div></div><dl class="info-rows"><dt>版本代码</dt><dd>${release.versionCode}</dd><dt>安装包大小</dt><dd>${size(release.size)}</dd><dt>系统要求</dt><dd>Android ${androidVersion(release.minSdk)}+</dd><dt>发布通道</dt><dd>${release.channel==='preview'?'测试版':'正式版'}</dd></dl><div class="release-notice">自身更新与普通应用分开处理：下载并校验后交给系统安装器覆盖安装。取消可继续使用当前版本。</div><h3 class="dialog-subtitle">本次变更</h3><ul class="notes">${(release.notes&&release.notes.length?release.notes:['此版本未提供更新说明。']).map(n=>`<li>${esc(n)}</li>`).join('')}</ul><div id="self-update-error" class="form-error" role="alert">${esc(state.syncError||'')}</div>`;
+    $('#self-update-body').innerHTML=`<div class="sheet-entity"><img class="app-icon" src="assets/brand.svg" alt=""><div><h3>喵仓客户端</h3><p>当前 v${esc(installed.version)} → 目标 v${esc(release.version)}</p></div></div><dl class="info-rows"><dt>版本代码</dt><dd>${release.versionCode}</dd><dt>安装包大小</dt><dd>${size(release.size)}</dd><dt>系统要求</dt><dd>Android ${androidVersion(release.minSdk)}+</dd><dt>发布通道</dt><dd>${release.channel==='preview'?'测试版':'正式版'}</dd></dl>${taskMarkup}<div class="release-notice">自身更新与普通应用分开处理：下载并校验后交给系统安装器覆盖安装。取消可继续使用当前版本。</div><h3 class="dialog-subtitle">本次变更</h3><ul class="notes">${keyNotes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>${moreNotes.length?`<details class="detail-disclosure"><summary>展开完整日志（另有 ${moreNotes.length} 条）</summary><ul class="notes">${moreNotes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></details>`:''}<div id="self-update-error" class="form-error" role="alert">${esc(state.syncError||'')}</div>`;
+    const action=dialog.querySelector('[data-action="self-download"]');
+    if(action) action.textContent=queued?'查看下载任务':'下载更新';
     const scroller=$('#self-update-body');if(scroller)scroller.scrollTop=0;
     showDialog(dialog);
   }
@@ -746,6 +773,12 @@
       case 'open-self-update': openSelfUpdate();break;
       case 'close-self-update': $('#self-update-dialog').close();break;
       case 'self-download': {
+        const self=selfUpdate();if(!self) throw new Error('喵仓已是最新版本。');
+        const existing=downloadFor(self.update.release);
+        if(existing&&['pending','running','paused','verifying','ready'].includes(existing.status)){
+          $('#self-update-dialog').close();await pullState();render();
+          location.hash='downloads';break;
+        }
         const errorEl=$('#self-update-error');if(errorEl)errorEl.textContent='';
         button.disabled=true;
         try{await call('updateSelf');$('#self-update-dialog').close();await pullState();render();toast('已加入下载队列');location.hash='downloads';}
@@ -828,6 +861,7 @@
       }
       case 'install': await call('install',{downloadId:Number(button.dataset.download)});await pullState();render();toast('正在校验安装包，完成后打开系统安装器');break;
       case 'open': await call('open',{packageName:button.dataset.package});if(button.dataset.sheet)$('#sheet-dialog')?.close();break;
+      case 'uninstall': await call('uninstall',{packageName:button.dataset.package});$('#sheet-dialog')?.close();toast('请在系统确认框中完成卸载');break;
       case 'delete': {
         const id=Number(button.dataset.download), d=state.downloads.find(item=>item.downloadId===id);
         const active=d&&['pending','running','paused','verifying'].includes(d.status);
@@ -842,8 +876,11 @@
     }
   }
   // Long press: one gesture produces one result. Moving, scrolling, cancelling or
-  // losing focus clears the candidate; a successful long press swallows the click.
-  let press=null, suppressClick=null, suppressAt=0;
+  // losing focus clears the candidate; a successful long press swallows only the
+  // click of that gesture. The next independent pointerdown clears the guard so
+  // the following tap is never eaten.
+  let press=null, suppressClick=null, lastLongPress=null;
+  const activePointers=new Set();
   function cancelPress() {
     if(!press)return;
     clearTimeout(press.timer);
@@ -852,7 +889,9 @@
   }
   function fireLongPress(target) {
     const now=Date.now();
-    suppressClick=target;suppressAt=now;
+    if(lastLongPress&&lastLongPress.target===target&&now-lastLongPress.at<700)return;
+    lastLongPress={target,at:now};
+    suppressClick=target;
     target.classList.remove('pressing');
     const type=target.dataset.longpress;
     if(type==='app') longPressApp(target.dataset.app);
@@ -861,7 +900,11 @@
     else if(type==='download') enterSelection(Number(target.dataset.download));
   }
   document.addEventListener('pointerdown',event=>{
+    suppressClick=null;
+    lastLongPress=null;
     if(event.pointerType==='mouse'&&event.button!==0)return;
+    activePointers.add(event.pointerId);
+    if(activePointers.size>1){cancelPress();return;}
     const target=event.target.closest('[data-longpress]');
     if(!target||event.target.closest('button,input,select,label,textarea'))return;
     if(press)cancelPress();
@@ -871,13 +914,16 @@
     target.classList.add('pressing');
   },{passive:true});
   document.addEventListener('pointermove',event=>{
+    if(activePointers.size>1){cancelPress();return;}
     if(!press)return;
     if(Math.hypot(event.clientX-press.x,event.clientY-press.y)>10)cancelPress();
   },{passive:true});
-  document.addEventListener('pointerup',()=>{cancelPress();},{passive:true});
-  document.addEventListener('pointercancel',()=>{cancelPress();},{passive:true});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelPress();});
-  window.addEventListener('blur',()=>cancelPress());
+  document.addEventListener('pointerup',event=>{activePointers.delete(event.pointerId);cancelPress();},{passive:true});
+  document.addEventListener('pointercancel',event=>{activePointers.delete(event.pointerId);suppressClick=null;cancelPress();},{passive:true});
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){suppressClick=null;activePointers.clear();cancelPress();}
+  });
+  window.addEventListener('blur',()=>{suppressClick=null;activePointers.clear();cancelPress();});
   window.addEventListener('scroll',()=>cancelPress(),true);
   document.addEventListener('contextmenu',event=>{
     const target=event.target.closest('[data-longpress]');
@@ -886,10 +932,8 @@
   });
   document.addEventListener('click',async event=>{
     if(suppressClick){
-      const active=Date.now()-suppressAt<1200;
-      const match=event.target===suppressClick||suppressClick.contains(event.target)||event.target.closest('[data-longpress]')===suppressClick;
-      if(active&&match){event.preventDefault();event.stopPropagation();suppressClick=null;return;}
       suppressClick=null;
+      event.preventDefault();event.stopImmediatePropagation();return;
     }
     const button=event.target.closest('[data-action]');
     if(button){event.preventDefault();try{await handleAction(button);}catch(error){toast(error.message);}return;}
@@ -898,6 +942,10 @@
   },true);
   for(const dialog of document.querySelectorAll('dialog')){
     dialog.addEventListener('click',event=>{if(event.target===dialog){if(Date.now()-Number(dialog.dataset.openedAt||0)<300)return;const rect=dialog.getBoundingClientRect();const inside=event.clientX>=rect.left&&event.clientX<=rect.right&&event.clientY>=rect.top&&event.clientY<=rect.bottom;if(!inside)dialog.close();}});
+    dialog.addEventListener('close',()=>{
+      const target=dialog._returnFocus;dialog._returnFocus=null;
+      if(target&&target.isConnected&&!target.disabled&&typeof target.focus==='function')target.focus({preventScroll:true});
+    });
   }
   document.addEventListener('error',event=>{const img=event.target;if(img instanceof HTMLImageElement&&!img.dataset.fallback){img.dataset.fallback='true';img.src='assets/brand.svg';}},true);
   document.addEventListener('keydown',e=>{

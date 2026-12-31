@@ -33,3 +33,9 @@
 - **喵仓普通页面**：`MainActivity` 的根 `FrameLayout` 继续按 `systemBars() | displayCutout()` 与 IME 做 padding 并消费 inset；`site/app.js` 在原生环境把 `--safe-*` 内联设为 `0px`，`site/app.css` 的所有安全区 padding 改用 `var(--safe-*)`，避免 WebView 再消费一次同一份 inset。网页版仍默认 `env(safe-area-inset-*)`，可用 `--safe-*` 覆盖验收。
 - **网页播放器**：`site/player.css` 顶栏与暂停卡片消费 `--safe-top/right/bottom/left`，`site/game-host.js` 不注入安全区变量，避免与游戏自身或容器重复。独立复刻 APK 的外壳仍需各自核对，喵仓宿主改动不会自动修复它们。
 
+## 1.0.36 安全区复核（2026-12-31）
+
+- **宿主**：`GameActivity.applyInsets()` 明确两条分支——opt-in（`safeArea: "content"`）根视图 padding 0、铺满窗口，四边 `--safe-*` 由 `applySafeArea()` 按 `devicePixelRatio` 换算后写入并派发 `moe-safe-area-change`；legacy 根视图保留 displayCutout 左右 padding，仅注入顶/底变量；API 28–29 也按同一规则保留 legacy 左右 padding。游戏加载仍走独立 HTTPS 虚拟域名 `<id>.games.appassets.androidplatform.net`，不走 `file://`/`content://`。
+- **协议链路**：`tools/sync-mini-games.py` 的 `safe_area_policy()` 检测 `<meta name="moe-safe-area" content="content">`（属性顺序无关）并写入 manifest `safeArea: "content"`；当前内置 `site/games` 中全部 11 款已声明 `moe-safe-area=content` 并通过清单/HTML 哈希与 `--safe-top/right/bottom/left` 存在性断言（legacy 0 款）。
+- **普通页面与网页播放器**：`MainActivity` 根 `FrameLayout` 继续统一消费 `systemBars() | displayCutout()` 与 IME；`site/app.js` 在原生环境清零 `--safe-*`；`site/player.html` 改为全屏 iframe + 右上角紧凑悬浮暂停，`player.css` 仅由悬浮暂停按钮与暂停卡片单层消费四边安全区；`game-host.js` 不注入安全区变量。`tests/test_safe_area.py` 固化上述契约；真机挖孔/手势条/横竖屏/旋转复核仍待设备。
+
