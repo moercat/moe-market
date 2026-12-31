@@ -17,7 +17,7 @@
       <a class="brand" href="#discover"><img src="assets/brand.svg" alt=""><span>喵仓<small>MOERCAT APPS</small></span></a>
       <span class="nav-label">我的应用小集</span>
       <nav id="desktop-nav" aria-label="主导航"></nav>
-      <div class="sidebar-bottom"><div class="owner-avatar">m<span></span></div><div><b>moercat</b><small>独立开发，持续打磨</small></div><button class="icon-button" data-action="settings" aria-label="设置" data-icon="settings"></button></div>
+      <div class="sidebar-bottom"><div class="owner-avatar">m<span></span></div><div><b>moercat</b><small>独立开发，持续打磨</small></div><button class="icon-button" data-action="settings" aria-label="设置应用源" data-icon="settings"></button></div>
     </aside>
     <div class="workspace">
       <header class="topbar">
@@ -30,18 +30,43 @@
     </div>
   </div>
   <nav id="mobile-nav" class="mobile-nav" aria-label="底部导航"></nav>
+
   <dialog id="settings-dialog" aria-labelledby="settings-title">
-    <div class="dialog-heading"><span class="dialog-icon" data-icon="source"></span><button class="icon-button" data-action="close-settings" aria-label="关闭" data-icon="close"></button></div>
+    <div class="dialog-heading"><span class="dialog-icon" data-icon="source"></span><h2 id="settings-title">应用源</h2><button class="icon-button" data-action="close-settings" aria-label="关闭" data-icon="close"></button></div>
     <div class="dialog-body">
-      <span class="eyebrow">YOUR APP SOURCE</span><h2 id="settings-title">连接你的应用仓库</h2>
-      <p>填入喵仓下载站的网址，手机就能收到你新发布的安装包。当前应用列表会保存在手机上。</p>
-      <div class="source-row"><button type="button" class="soft-button" data-action="choose-source" data-source="https://124.220.71.133/moe-market">腾讯云</button><button type="button" class="soft-button" data-action="choose-source" data-source="https://moercat.github.io/moe-market">GitHub</button></div>
-      <form id="source-form"><label for="source-url">下载站地址</label><input id="source-url" type="url" inputmode="url" required placeholder="https://apps.example.com" autocomplete="url"><small>支持 HTTPS；同一 Wi-Fi 下也可以使用局域网 HTTP 地址。</small><div id="source-error" class="form-error" role="alert"></div></form>
+      <p class="dialog-intro">选择常用应用源，或填写自己的下载站地址。切换或同步失败时会保留原应用源与已加载的应用目录。</p>
+      <div class="source-state" id="source-current"><span class="source-state-icon" data-icon="source"></span><div><b id="source-current-name">当前应用源</b><small id="source-current-url"></small><small id="source-current-status" class="source-status"></small></div></div>
+      <details class="source-details" id="source-details" hidden><summary>查看同步失败详情</summary><p id="source-details-text" class="form-error"></p></details>
+      <div class="source-row"><button type="button" class="soft-button" data-action="choose-source" data-source="https://124.220.71.133/moe-market" aria-pressed="false">腾讯云</button><button type="button" class="soft-button" data-action="choose-source" data-source="https://moercat.github.io/moe-market" aria-pressed="false">GitHub</button></div>
+      <form id="source-form"><label for="source-url">自定义下载站地址</label><input id="source-url" type="url" inputmode="url" required placeholder="https://apps.example.com" autocomplete="url"><small>支持 HTTPS；同一 Wi-Fi 下也可以使用局域网 HTTP 地址。输入内容在失败后保留。</small><div id="source-error" class="form-error" role="alert"></div></form>
       <div class="source-meta"><span>客户端</span><b id="client-version">喵仓 Android / Web</b><span>仓库维护者</span><b>moercat</b><span>隐私</span><b>无需账号，不含统计 SDK</b></div>
     </div>
-    <div class="dialog-footer"><button class="primary-button full" type="submit" form="source-form">保存并同步 <span data-icon="arrow-right"></span></button></div>
+    <div class="dialog-footer"><button class="primary-button full" type="submit" form="source-form" id="source-save">保存并同步 <span data-icon="arrow-right"></span></button></div>
   </dialog>
-  <dialog id="confirm-dialog"><h2>删除下载文件？</h2><p>将清除此安装包和下载记录，已安装的应用会保留。</p><div class="dialog-actions"><button class="soft-button" data-action="cancel-delete">保留</button><button class="primary-button" id="confirm-delete">删除文件</button></div></dialog>
+
+  <dialog id="releases-dialog" class="drawer-dialog" aria-labelledby="releases-title">
+    <div class="dialog-heading"><span class="dialog-icon" data-icon="time"></span><h2 id="releases-title">版本历史</h2><button class="icon-button" data-action="close-releases" aria-label="关闭版本历史" data-icon="close"></button></div>
+    <div class="dialog-body" id="releases-body"></div>
+    <div class="dialog-footer"><button class="soft-button full" type="button" data-action="close-releases">关闭</button></div>
+  </dialog>
+
+  <dialog id="self-update-dialog" aria-labelledby="self-update-title">
+    <div class="dialog-heading"><span class="dialog-icon" data-icon="refresh"></span><h2 id="self-update-title">更新喵仓</h2><button class="icon-button" data-action="close-self-update" aria-label="关闭自身更新" data-icon="close"></button></div>
+    <div class="dialog-body" id="self-update-body"></div>
+    <div class="dialog-footer"><div class="dialog-actions"><button class="soft-button" type="button" data-action="close-self-update">稍后</button><button class="primary-button" type="button" data-action="self-download">下载更新</button></div></div>
+  </dialog>
+
+  <dialog id="sheet-dialog" aria-labelledby="sheet-title">
+    <div class="dialog-heading"><span class="dialog-icon"></span><h2 id="sheet-title">详情</h2><button class="icon-button" data-action="close-sheet" aria-label="关闭" data-icon="close"></button></div>
+    <div class="dialog-body" id="sheet-body"></div>
+    <div class="dialog-footer"><div class="dialog-actions" id="sheet-footer"></div></div>
+  </dialog>
+
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title">
+    <div class="dialog-heading"><span class="dialog-icon warning" data-icon="info"></span><h2 id="confirm-title">删除下载文件？</h2></div>
+    <div class="dialog-body"><p>将清除此安装包和下载记录，已安装的应用会保留。</p></div>
+    <div class="dialog-footer"><div class="dialog-actions"><button class="soft-button" data-action="cancel-delete">保留</button><button class="primary-button danger-button" id="confirm-delete">删除文件</button></div></div>
+  </dialog>
   <div id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

@@ -22,7 +22,11 @@
   --font: "Avenir Next", "Helvetica Neue", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
   --hand-h: 148px;
   --top-h: 30px;
-  --safe-top: env(safe-area-inset-top, 0px);
+  /* 安全区 opt-in：默认 0；?safearea=1 或宿主显式开启后由 JS 写入 --safe-* 设计坐标 */
+  --safe-top: 0px;
+  --safe-right: 0px;
+  --safe-bottom: 0px;
+  --safe-left: 0px;
 }
 
 * {
@@ -97,7 +101,7 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: var(--safe-top) 10px 0;
+  padding: var(--safe-top) calc(10px + var(--safe-right)) 0 calc(10px + var(--safe-left));
   background: rgba(251, 250, 245, 0.94);
   border-bottom: 1.5px solid var(--ink);
   font-size: 11.5px;
@@ -231,8 +235,8 @@ button {
 
 .map-legend {
   position: absolute;
-  right: 14px;
-  bottom: 8px;
+  right: calc(14px + var(--safe-right));
+  bottom: calc(8px + var(--safe-bottom));
   z-index: 4;
   display: flex;
   align-items: center;
@@ -269,9 +273,9 @@ button {
 
 .hand-area {
   position: absolute;
-  left: 0;
-  right: 116px;
-  bottom: 0;
+  left: var(--safe-left);
+  right: calc(116px + var(--safe-right));
+  bottom: var(--safe-bottom);
   height: var(--hand-h);
   z-index: 5;
   display: flex;
@@ -339,8 +343,8 @@ button {
 
 .end-turn {
   position: absolute;
-  right: 10px;
-  bottom: 10px;
+  right: calc(10px + var(--safe-right));
+  bottom: calc(10px + var(--safe-bottom));
   z-index: 6;
   width: 100px;
   height: calc(var(--hand-h) - 20px);
@@ -395,7 +399,7 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 10px;
+  padding: calc(10px + var(--safe-top)) calc(10px + var(--safe-right)) calc(10px + var(--safe-bottom)) calc(10px + var(--safe-left));
   background: rgba(242, 239, 230, 0.72);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
@@ -685,7 +689,7 @@ button.ghost:disabled {
 /* ---------- 奖励 ---------- */
 
 .sheet-reward {
-  width: min(580px, 100%);
+  width: min(650px, 100%);
   text-align: center;
 }
 
@@ -2986,9 +2990,9 @@ button.tb-pile:hover {
   line-height: 1.55;
 }
 .reward-odds-line b { color: var(--ink); }
-.reward-options { margin: 8px 0 6px; gap: 10px; }
-.reward-slot { display: flex; flex-direction: column; align-items: center; gap: 5px; }
-.reward-card { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 126px; }
+.reward-options { margin: 8px 0 6px; gap: 14px; }
+.reward-slot { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.reward-card { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 136px; }
 .reward-card canvas { display: block; }
 .reward-tier-row { display: inline-flex; align-items: center; justify-content: center; gap: 3px; white-space: nowrap; }
 .reward-prob { font-style: normal; font-size: 9px; font-weight: 800; color: var(--ink-soft); white-space: nowrap; }
@@ -3184,7 +3188,7 @@ button.tb-pile:hover {
 }
 
 .modal {
-  padding: 8px;
+  padding: calc(8px + var(--safe-top)) calc(8px + var(--safe-right)) calc(8px + var(--safe-bottom)) calc(8px + var(--safe-left));
 }
 
 .modal .sheet {
@@ -3328,7 +3332,7 @@ button.ghost {
 
 .topbar {
   height: calc(var(--top-h) + var(--safe-top));
-  padding: var(--safe-top) 8px 0;
+  padding: var(--safe-top) calc(8px + var(--safe-right)) 0 calc(8px + var(--safe-left));
   gap: 6px;
 }
 
@@ -4761,7 +4765,7 @@ button.tb-pile {
 .guide-card {
   position: absolute;
   left: 50%;
-  top: 50px;
+  top: calc(50px + var(--safe-top));
   transform: translateX(-50%);
   display: flex;
   align-items: center;
@@ -5231,6 +5235,659 @@ html.reduce-motion .reveal-sparks,
 .reveal-banner.reveal-static .reveal-sparks {
   display: none !important;
 }
+
+
+/* ============================================================
+   2.1.0 逐页动线：安全区 opt-in / 牌组筛选 / 无可用操作状态
+   ============================================================ */
+/* 背景与画布始终铺满 844×390；opt-in 时仅 HUD/正文避让 --safe-* */
+#app.safe-area,
+#app.safe-area #stage {
+  /* 画布不缩进；避让由各 HUD/容器读取 --safe-* 完成 */
+  background-color: var(--paper);
+}
+
+.deck-filter { margin: 0 0 6px; }
+.deck-filter .filter-btn { min-height: 34px; }
+.deck-filter-count {
+  margin-left: auto;
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+/* 无可用操作 / 资源不足：仍可查看说明，视觉弱化但不拦截长按与点击 */
+button[aria-disabled="true"],
+button.is-disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+}
+.shop-card.is-disabled,
+.shop-item.is-disabled,
+.pick-card.is-disabled,
+.event-opt.is-disabled,
+.camp-opt.is-disabled {
+  filter: saturate(0.6);
+}
+.price-pill.poor {
+  background: #fdebe7;
+  color: #a02c3a;
+  border-color: #e8a59c;
+}
+
+/* 关闭详情后恢复本体焦点；手牌选中/聚焦不被相邻卡遮挡 */
+.hand-slot:focus-within {
+  z-index: 4;
+}
+.hand-card.selected,
+.hand-card:focus-visible {
+  z-index: 4;
+}
+
+
+/* ============================================================
+   2.1.0 视觉反馈收敛：少框、贴合内容、同组对齐、无边框提示、留白
+   依据 PRODUCT_PAGE_FLOWS.md「按钮过大是独立问题」：
+   主操作 40–44 / 辅助 30–36 / 回合选择 36–40 / 顶栏底座 28–32；
+   卡牌保留辨认尺寸；说明提示不加边框。
+   ============================================================ */
+:root {
+  --btn-main-h: 42px;
+  --btn-aux-h: 34px;
+  --btn-hud-h: 30px;
+}
+
+/* ---- 顶栏：底座 28–32，图形保持可辨 ---- */
+.hud-chip {
+  min-height: var(--btn-hud-h);
+  padding: 0 9px;
+  font-size: 10.5px;
+  border-radius: 9px;
+  box-shadow: 1.2px 1.2px 0 var(--ink);
+}
+.sound-chip {
+  min-width: var(--btn-hud-h);
+  width: var(--btn-hud-h);
+  padding: 0;
+  font-size: 13px;
+}
+button.tb-pile {
+  min-height: var(--btn-hud-h);
+  font-size: 10.5px;
+}
+.potion {
+  width: 27px;
+  height: 27px;
+  font-size: 11.5px;
+}
+.tb-stat {
+  font-size: 11px;
+}
+
+/* ---- 主操作 40–44px，按文字与内边距确定宽度 ---- */
+button.primary,
+.home-start {
+  min-height: var(--btn-main-h) !important;
+  height: auto;
+  padding: 6px 16px !important;
+  font-size: 12.5px;
+  border-radius: 12px;
+  box-shadow: 2.5px 2.5px 0 rgba(32, 36, 42, 0.28);
+}
+.home-start {
+  width: fit-content;
+  max-width: 100%;
+  align-self: flex-start;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 0 18px !important;
+  margin-top: 0;
+}
+.home-start span {
+  font-size: 16px;
+  letter-spacing: 0.03em;
+  line-height: 1.1;
+}
+.home-start small {
+  font-size: 9.5px;
+  line-height: 1.2;
+}
+.sheet-foot button.primary,
+.result-foot .primary {
+  min-height: var(--btn-main-h) !important;
+  padding: 5px 14px;
+  font-size: 11.5px;
+}
+.daily-box .primary {
+  min-height: var(--btn-main-h) !important;
+  margin-left: auto;
+  padding: 5px 14px;
+}
+
+/* ---- 辅助操作 30–36px：轻量描边/浅底，不撑满整行 ---- */
+button.ghost,
+.sheet-foot button.ghost,
+.sub-foot button.ghost,
+.result-foot .ghost,
+.sheet-top button.ghost,
+.sub-back,
+.pager-btn,
+.tab-btn,
+.filter-btn,
+.audio-toggle,
+.audio-step,
+.seg-btn,
+.save-btn,
+.skin-chip,
+.link-btn,
+.tower-buy,
+.tower-pill,
+.pile-chip {
+  min-height: var(--btn-aux-h) !important;
+  height: auto;
+  padding: 4px 10px !important;
+  font-size: 10.5px;
+  border-radius: 9px;
+  box-shadow: 1.2px 1.2px 0 rgba(32, 36, 42, 0.22);
+}
+.sheet-top button.ghost,
+.sub-back {
+  min-height: 32px !important;
+  padding: 3px 10px !important;
+}
+.sub-back {
+  font-size: 10.5px;
+}
+.tab-btn,
+.filter-btn {
+  min-width: 0;
+  padding: 4px 11px !important;
+  white-space: nowrap;
+}
+.tab-btn {
+  flex: 0 0 auto;
+}
+.sheet-tabs .tab-btn {
+  flex: 1 1 0;
+  padding: 4px 6px !important;
+  font-size: 10px;
+}
+.audio-toggle,
+.seg-btn,
+.save-btn {
+  min-height: 36px !important;
+  padding: 0 10px !important;
+}
+.audio-step {
+  min-width: 36px !important;
+  width: 36px !important;
+  height: 36px !important;
+  padding: 0 !important;
+  font-size: 15px;
+}
+.audio-toggle {
+  min-width: 62px;
+}
+.seg-btn {
+  min-width: 48px;
+}
+.settings-row > .audio-ctl,
+.settings-row > .seg-ctl,
+.settings-row > .save-ctl {
+  gap: 6px;
+}
+.sound-chip {
+  min-width: var(--btn-hud-h) !important;
+  width: var(--btn-hud-h) !important;
+  padding: 0 !important;
+}
+.pager-btn {
+  min-height: 32px !important;
+  padding: 3px 10px !important;
+}
+.filter-row {
+  gap: 6px;
+}
+.tower-pill-row {
+  gap: 6px;
+}
+.skin-chip {
+  min-height: 30px !important;
+  padding: 3px 8px !important;
+}
+
+/* ---- 牌桌主操作：结束回合 40–44px，不再占据整列 ---- */
+.end-turn {
+  right: calc(10px + var(--safe-right));
+  bottom: calc(10px + var(--safe-bottom));
+  width: auto;
+  min-width: 106px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  line-height: 1.15;
+  letter-spacing: 0.03em;
+  flex-direction: column;
+  gap: 1px;
+  box-shadow: 2.5px 2.5px 0 rgba(32, 36, 42, 0.25);
+}
+.end-turn small {
+  font-size: 9px;
+  letter-spacing: 0.01em;
+}
+.hand-area {
+  right: calc(132px + var(--safe-right));
+}
+
+/* ---- 主菜单：减少砖块与厚重阴影，留白优先 ---- */
+.sheet-select {
+  padding: 12px 16px;
+}
+.home-page {
+  gap: 18px;
+}
+.home-left {
+  gap: 10px;
+  padding: 4px 6px 4px 2px;
+}
+.home-logo {
+  font-size: 34px;
+  gap: 9px;
+}
+.brand-mark.big {
+  width: 26px;
+  height: 30px;
+}
+.home-tag {
+  font-size: 11px;
+  line-height: 1.5;
+  max-width: 390px;
+}
+.home-chips {
+  gap: 4px;
+}
+.home-secondary {
+  gap: 6px;
+  height: auto;
+  max-height: none;
+  grid-auto-rows: auto;
+  align-content: center;
+}
+.home-tile,
+.home-tile.daily,
+.home-tile.tower {
+  min-height: 40px;
+  padding: 4px 9px;
+  border: 0;
+  border-radius: 9px;
+  background: rgba(32, 36, 42, 0.04);
+  box-shadow: none;
+  gap: 0;
+}
+.home-tile.daily {
+  background: rgba(199, 138, 16, 0.11);
+}
+.home-tile.tower {
+  background: rgba(31, 116, 200, 0.09);
+}
+.home-tile:hover,
+.home-tile:focus-visible {
+  background: rgba(32, 36, 42, 0.075);
+  transform: none;
+  box-shadow: none;
+}
+.home-tile:active {
+  transform: none;
+  box-shadow: none;
+  background: rgba(32, 36, 42, 0.1);
+}
+.home-tile b {
+  font-size: 12px;
+  padding-right: 56px;
+}
+.home-tile small {
+  font-size: 9px;
+  line-height: 1.25;
+  padding-right: 56px;
+}
+.home-tile em,
+.home-tile.tower em {
+  top: 50%;
+  transform: translateY(-50%);
+  right: 8px;
+  font-size: 8.5px;
+  color: #8a5c00;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  border-radius: 0;
+}
+
+/* ---- 提示/说明去边框：纯文本或轻量底色，按内容贴合 ---- */
+.sheet .sub,
+.sheet .fine,
+.menu-help,
+.rule-note,
+.comp-note,
+.daily-desc,
+.daily-rec,
+.gate-card small,
+.result-quote,
+.result-dust,
+.event-result,
+.new-ach,
+.save-notice,
+.tower-notice,
+.settings-row small,
+.tower-item-desc,
+.story-epilogue {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.help-sec {
+  padding: 2px 0 6px;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.help-sec h3 {
+  margin: 0 0 3px;
+  font-size: 12px;
+}
+.help-sec p {
+  line-height: 1.55;
+}
+.help-body {
+  gap: 8px;
+}
+.settings-row {
+  padding: 5px 2px;
+  margin-bottom: 3px;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+  gap: 12px;
+}
+.settings-row b {
+  font-size: 11.5px;
+}
+.settings-row small {
+  font-size: 9.5px;
+  line-height: 1.35;
+}
+.asc-box,
+.bonus-box {
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none;
+  padding: 2px 2px 3px;
+  gap: 2px 6px;
+}
+.select-controls {
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.daily-box {
+  padding: 0 2px;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+  gap: 4px 10px;
+}
+.daily-rules {
+  margin-top: 8px;
+}
+.daily-rule-grid {
+  gap: 4px 10px;
+  margin-top: 3px;
+}
+.daily-rule {
+  padding: 3px 0;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+}
+.daily-rule.active {
+  padding: 3px 6px;
+  border-radius: 7px;
+  background: rgba(199, 138, 16, 0.1) !important;
+}
+.stats-grid {
+  gap: 4px 10px;
+}
+.stat-card {
+  padding: 2px 3px;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+}
+.stat-line {
+  padding: 3px 2px;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+}
+.stats-list {
+  gap: 0;
+}
+.result-stats {
+  gap: 4px;
+  margin: 7px 0 5px;
+}
+.result-stats div {
+  padding: 2px 4px;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+}
+.result-quote {
+  margin: 3px 0 5px;
+  padding: 5px 8px;
+  border-left: 0 !important;
+  border-radius: 8px;
+  background: rgba(32, 36, 42, 0.035) !important;
+}
+.result-dust {
+  margin: 4px 0 5px;
+  padding: 5px 8px;
+  border: 0 !important;
+  border-radius: 8px;
+  background: rgba(199, 138, 16, 0.09) !important;
+}
+.event-result {
+  padding: 6px 8px;
+  margin-bottom: 7px;
+  border: 0 !important;
+  border-radius: 8px;
+  background: rgba(32, 36, 42, 0.035) !important;
+}
+.event-text {
+  margin: 4px 0 8px;
+  font-size: 12px;
+  line-height: 1.55;
+}
+.new-ach,
+.save-notice,
+.tower-notice {
+  padding: 4px 7px;
+  border: 0 !important;
+  border-radius: 7px;
+  font-size: 10px;
+}
+.new-ach {
+  background: rgba(199, 138, 16, 0.1) !important;
+  color: #7a5200;
+}
+.save-notice {
+  background: rgba(47, 158, 91, 0.1) !important;
+  color: #1f6f42;
+}
+.tower-notice {
+  background: rgba(226, 64, 47, 0.09) !important;
+  color: #a02c3a;
+}
+.gate-cards {
+  gap: 8px;
+  margin: 4px 0 6px;
+}
+.gate-card {
+  padding: 6px 8px;
+  border: 0 !important;
+  border-radius: 8px;
+  box-shadow: none !important;
+  background: rgba(32, 36, 42, 0.035) !important;
+}
+.gate-card.danger {
+  border: 0 !important;
+  background: rgba(226, 64, 47, 0.07) !important;
+}
+.gate-card b {
+  font-size: 12.5px;
+  margin-bottom: 2px;
+}
+.gate-card small {
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+.story-npc {
+  padding: 5px 7px;
+  border: 0 !important;
+  border-radius: 8px;
+  background: rgba(32, 36, 42, 0.035);
+}
+.story-epilogue {
+  border-left: 0 !important;
+  border-radius: 8px;
+  background: rgba(199, 138, 16, 0.09) !important;
+}
+
+/* ---- 选择/操作控件：收掉过厚内边距与重阴影，按内容高度 ---- */
+.event-opt,
+.shop-item,
+.camp-opt {
+  border: 1.5px solid var(--ink);
+  box-shadow: 1.8px 1.8px 0 rgba(32, 36, 42, 0.55);
+}
+.event-opt {
+  padding: 6px 9px;
+  min-height: 40px;
+  gap: 8px;
+  border-radius: 10px;
+}
+.event-opt strong {
+  font-size: 12.5px;
+}
+.event-opt small {
+  font-size: 10.5px;
+  line-height: 1.3;
+}
+.shop-item {
+  padding: 4px 7px;
+  min-height: 38px;
+  gap: 7px;
+  border-radius: 10px;
+}
+.shop-item .ri {
+  width: 24px;
+  height: 24px;
+}
+.shop-item .rtxt strong {
+  font-size: 11.5px;
+}
+.shop-item .rtxt small {
+  font-size: 9.5px;
+}
+.shop-side-relics {
+  gap: 5px;
+}
+.price-pill {
+  padding: 1px 8px;
+  font-size: 10.5px;
+  border-width: 1.3px;
+}
+.camp-options {
+  gap: 8px;
+}
+.camp-opt {
+  padding: 7px 8px;
+  gap: 2px;
+  border-radius: 10px;
+}
+.camp-opt strong {
+  font-size: 13.5px;
+}
+.camp-opt small {
+  font-size: 10px;
+  line-height: 1.35;
+}
+.camp-opt .kbd {
+  font-size: 9px;
+  padding: 0 4px;
+  margin-top: 1px;
+}
+.class-card {
+  min-height: 128px;
+  padding: 7px 8px 22px;
+}
+.tower-item {
+  padding: 5px 7px;
+  gap: 2px;
+  border-radius: 8px;
+}
+.tower-slot {
+  border: 0 !important;
+  border-radius: 8px;
+  background: rgba(31, 116, 200, 0.06);
+  padding: 5px 7px;
+}
+.tower-skin {
+  min-height: 56px;
+  padding: 4px 3px;
+}
+.tower-skin-row {
+  gap: 5px;
+}
+.comp-row,
+.deck-list .li {
+  min-height: 36px;
+}
+.comp-row,
+.tier-row {
+  border-bottom: 1px solid rgba(32, 36, 42, 0.07) !important;
+}
+.sheet .pager-info {
+  font-size: 9.5px;
+}
+.sheet-foot {
+  margin-top: 5px;
+  padding-top: 5px;
+  min-height: 40px;
+}
+.sub-foot {
+  min-height: 40px;
+}
+.menu-actions button {
+  min-height: 36px;
+  font-size: 10.5px;
+  padding: 4px 9px;
+}
+.menu-actions .primary {
+  min-height: 42px !important;
+}
+.guide-skip,
+.story-skip,
+.reward-skip {
+  min-height: 44px !important;
+}
 </style>
 </head>
 <body>
@@ -5369,8 +6026,8 @@ html.reduce-motion .reveal-sparks,
 // 战斗：能量 3/回合、抽 5 张、手牌上限 8、弃牌堆洗回；格挡 / 力量 / 易伤 / 毒；敌人意图预告循环。
 // 所有随机性来自 g.rng（同种子可完全复现）；所有状态都是可 JSON 序列化的纯数据。
 
-const APP_VERSION = '2.0.0';
-const APP_VERSION_CODE = 12;
+const APP_VERSION = '2.1.0';
+const APP_VERSION_CODE = 13;
 
 // ---------- 1.4 UI 分页纯函数（无 DOM，可单测） ----------
 // 将列表按固定每页条数切页，返回规范化的页码、总页数与当前页切片范围。
@@ -12931,43 +13588,69 @@ function paintGlyph(canvas, glyph, color, size, bg) {
 
 // ---------- 布局 ----------
 
+// 安全区 opt-in 时只收缩 HUD/场景主体，背景仍由 drawBackdrop 铺满整个设计区。
+let safeInsets = { top: 0, right: 0, bottom: 0, left: 0 };
+function setSafeInsets(v) {
+  const src = v && typeof v === 'object' ? v : {};
+  safeInsets = {
+    top: Math.max(0, Number(src.top) || 0),
+    right: Math.max(0, Number(src.right) || 0),
+    bottom: Math.max(0, Number(src.bottom) || 0),
+    left: Math.max(0, Number(src.left) || 0),
+  };
+  return { ...safeInsets };
+}
+function getSafeInsets() {
+  return { ...safeInsets };
+}
+
 function battleLayout(W, H, g) {
-  const top = 44;
+  const sl = safeInsets.left;
+  const sr = safeInsets.right;
+  const st = safeInsets.top;
+  const sb = safeInsets.bottom;
+  const top = 44 + st;
   const handH = Math.min(178, Math.max(142, H * 0.38));
-  const arenaBot = H - handH;
+  const arenaBot = H - handH - sb;
   const ah = Math.max(120, arenaBot - top);
-  const sideX = Math.max(76, Math.min(150, W * 0.17));
-  const barW = Math.max(120, Math.min(210, W * 0.25));
+  const innerW = Math.max(200, W - sl - sr);
+  const sideX = Math.max(76, Math.min(150, innerW * 0.17));
+  const barW = Math.max(120, Math.min(210, innerW * 0.25));
   const boss = !!(g && g.battle && g.battle.kind === 'boss');
   const eR = boss ? 36 : 33;
   const barY = top + ah * 0.56;
-  const pSig = { x: sideX, y: top + ah * 0.3, r: 31 };
-  const eSig = { x: W - sideX, y: top + ah * (boss ? 0.37 : 0.35), r: eR };
+  const pSig = { x: sl + sideX, y: top + ah * 0.3, r: 31 };
+  const eSig = { x: W - sr - sideX, y: top + ah * (boss ? 0.37 : 0.35), r: eR };
   return {
-    top, handH, arenaBot, ah, W, H,
+    top, handH, arenaBot, ah, W, H, safe: { ...safeInsets },
     player: pSig,
     enemy: eSig,
-    pBar: { x: 16, y: barY, w: barW, h: 16 },
-    eBar: { x: W - 16 - barW, y: barY, w: barW, h: 16 },
+    pBar: { x: 16 + sl, y: barY, w: barW, h: 16 },
+    eBar: { x: W - 16 - sr - barW, y: barY, w: barW, h: 16 },
     statusY: barY + 29,
     intent: { x: eSig.x, y: top + Math.max(20, Math.min(26, ah * 0.1)) },
-    orb: { x: 42, y: arenaBot - 28, r: 20 },
+    orb: { x: 42 + sl, y: arenaBot - 28, r: 20 },
     relicY: arenaBot - 20,
-    relicX0: 72,
+    relicX0: 72 + sl,
   };
 }
 
 function mapLayout(g, W, H) {
   const map = currentMap(g);
-  const top = 74;
-  const bot = H - 38;
-  const padX = Math.max(42, Math.min(70, W * 0.065));
+  const sl = safeInsets.left;
+  const sr = safeInsets.right;
+  const st = safeInsets.top;
+  const sb = safeInsets.bottom;
+  const top = 74 + st;
+  const bot = H - 38 - sb;
+  const padL = Math.max(42, Math.min(70, W * 0.065)) + sl;
+  const padR = Math.max(42, Math.min(70, W * 0.065)) + sr;
   const depth = map.depth;
   const pos = {};
   for (const id of Object.keys(map.nodes)) {
     const nd = map.nodes[id];
     const isBoss = nd.type === 'boss';
-    const x = padX + ((W - 2 * padX) * nd.col) / (depth - 1);
+    const x = padL + ((Math.max(120, W - padL - padR)) * nd.col) / (depth - 1);
     const r = isBoss ? 26 : 18;
     const y = isBoss ? (top + bot) / 2 : top + 4 + nd.y * (bot - top - 24);
     pos[id] = { x, y, r };
@@ -13075,6 +13758,14 @@ function drawBackdrop(ctx, W, H, act = 1) {
   ctx.restore();
 }
 
+// 生命条颜色只表达健康程度（绿/黄/红）；阵营由左右位置、文字「我方/敌方」、底座与边框共同表达。
+function hpBarColor(hp, maxHp) {
+  const frac = maxHp > 0 ? Math.max(0, Math.min(1, hp / maxHp)) : 0;
+  if (frac > 0.5) return PAL.green;
+  if (frac > 0.25) return PAL.gold;
+  return PAL.red;
+}
+
 function drawBar(ctx, bar, hp, maxHp, color) {
   const { x, y, w, h } = bar;
   roundRect(ctx, x, y, w, h, h / 2);
@@ -13084,7 +13775,7 @@ function drawBar(ctx, bar, hp, maxHp, color) {
   if (frac > 0.001) {
     const fw = Math.max(h, w * frac);
     roundRect(ctx, x, y, fw, h, h / 2);
-    ctx.fillStyle = color;
+    ctx.fillStyle = color || hpBarColor(hp, maxHp);
     ctx.fill();
   }
   roundRect(ctx, x, y, w, h, h / 2);
@@ -13135,7 +13826,7 @@ function statusChipRects(ctx, fighter, cy, align, W) {
     total += it.w + 6;
   }
   total -= 6;
-  let x = align === 'right' ? W - 16 - total : 16;
+  let x = align === 'right' ? W - 16 - safeInsets.right - total : 16 + safeInsets.left;
   for (const it of items) {
     it.x = x;
     it.y = cy - 10;
@@ -13191,7 +13882,7 @@ function intentBubbleRect(ctx, g, W, H) {
   const gap = 5;
   const w = padL + icon + gap + tw + padR;
   let x = L.intent.x - w / 2;
-  x = Math.max(8, Math.min(W - 8 - w, x));
+  x = Math.max(8 + safeInsets.left, Math.min(W - 8 - safeInsets.right - w, x));
   const y = L.intent.y - h / 2;
   return { x, y, w, h, cx: x + w / 2, cy: y + h / 2, text: pv.text, type: pv.type, enemy: g.battle && g.battle.enemy ? g.battle.enemy.name : '' };
 }
@@ -13210,7 +13901,7 @@ function drawIntentBubble(ctx, g, L) {
   const gap = 5;
   const w = padL + icon + gap + tw + padR;
   let x = L.intent.x - w / 2;
-  x = Math.max(8, Math.min(L.W - 8 - w, x));
+  x = Math.max(8 + safeInsets.left, Math.min(L.W - 8 - safeInsets.right - w, x));
   const y = L.intent.y - h / 2;
   // 指向敌人徽记的小三角
   const tipX = Math.max(x + 16, Math.min(x + w - 16, L.intent.x));
@@ -13339,10 +14030,30 @@ function enemyExtraRect(ctx, g, W, H) {
   ctx.font = `800 10px ${FONT}`;
   const tw = ctx.measureText(txt).width;
   ctx.restore();
-  return { x: W - 16 - tw, y: L.statusY + 8, w: tw, h: 20, text: txt };
+  return { x: W - 16 - safeInsets.right - tw, y: L.statusY + 24, w: tw, h: 20, text: txt };
 }
 
 // ---------- 战斗画面 ----------
+
+function drawFactionBase(ctx, cx, cy, r, color, side) {
+  ctx.save();
+  const rx = r * 1.28;
+  const ry = Math.max(6, r * 0.24);
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(251,250,245,0.9)';
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = color || PAL.ink;
+  ctx.stroke();
+  // 朝向短线：我方朝右、敌方朝左
+  const dir = side === 'right' ? -1 : 1;
+  ctx.beginPath();
+  ctx.moveTo(cx + dir * rx * 0.55, cy);
+  ctx.lineTo(cx + dir * rx * 1.05, cy);
+  ctx.stroke();
+  ctx.restore();
+}
 
 function drawParticles(ctx, fx) {
   const list = fx && fx.particles;
@@ -13370,7 +14081,11 @@ function drawBattle(ctx, g, fx, W, H) {
   const L = battleLayout(W, H, g);
   const cls = CLASSES[g.cls];
 
-  // 玩家：徽记 + 名称
+  // 底座：用位置 + 文字 + 底座/边框共同表达阵营，不用生命条颜色承担阵营区分
+  drawFactionBase(ctx, L.player.x, L.player.y + L.player.r * 0.9, L.player.r, cls.color, 'left');
+  drawFactionBase(ctx, L.enemy.x, L.enemy.y + L.enemy.r * 0.9, L.enemy.r, e.color === '#20242a' ? PAL.ink : e.color, 'right');
+
+  // 玩家（我方在左）：徽记 + 名称
   drawSigil(ctx, L.player.x, L.player.y, L.player.r, cls.sigil, cls.color, fx.playerFlash, fx.playerShake);
   for (const s of fx.slashes) {
     if (s.target === 'player') drawSlash(ctx, L.player.x, L.player.y, L.player.r + 14, s.t / 0.3, s);
@@ -13380,16 +14095,16 @@ function drawBattle(ctx, g, fx, W, H) {
   ctx.textAlign = 'left';
   ctx.fillStyle = PAL.ink;
   ctx.font = `800 16px ${FONT}`;
-  ctx.fillText(`${cls.name} · 你`, L.player.x + L.player.r + 12, L.player.y - 9);
+  ctx.fillText(`我方 · ${cls.name}`, L.player.x + L.player.r + 12, L.player.y - 9);
   ctx.fillStyle = PAL.inkSoft;
   ctx.font = `700 10.5px ${FONT}`;
   ctx.fillText(cls.tag, L.player.x + L.player.r + 12, L.player.y + 10);
   ctx.restore();
-  drawBar(ctx, L.pBar, p.hp, p.maxHp, PAL.blue);
+  drawBar(ctx, L.pBar, p.hp, p.maxHp);
   drawBlockBadge(ctx, L.pBar.x + L.pBar.w + 15, L.pBar.y + L.pBar.h / 2, p.block);
   drawStatusChips(ctx, p, L.statusY, 'left', W);
 
-  // 敌人：意图 + 徽记 + 名称
+  // 敌人（对手在右）：意图贴近该敌人，生命/格挡/状态随敌人右侧对齐
   drawIntentBubble(ctx, g, L);
   drawSigil(ctx, L.enemy.x, L.enemy.y, L.enemy.r, e.sigil, e.color, fx.enemyFlash, fx.enemyShake);
   for (const s of fx.slashes) {
@@ -13400,7 +14115,7 @@ function drawBattle(ctx, g, fx, W, H) {
   ctx.textAlign = 'right';
   ctx.fillStyle = PAL.ink;
   ctx.font = `800 16px ${FONT}`;
-  ctx.fillText(e.name, L.enemy.x - L.enemy.r - 12, L.enemy.y - 9);
+  ctx.fillText(`敌方 · ${e.name}`, L.enemy.x - L.enemy.r - 12, L.enemy.y - 9);
   ctx.fillStyle = e.color === '#20242a' ? PAL.inkSoft : e.color;
   ctx.font = `700 10.5px ${FONT}`;
   ctx.fillText(e.tag, L.enemy.x - L.enemy.r - 12, L.enemy.y + 10);
@@ -13426,7 +14141,7 @@ function drawBattle(ctx, g, fx, W, H) {
     ctx.fillText(txt, px + tw / 2, py + 9);
     ctx.restore();
   }
-  drawBar(ctx, L.eBar, e.hp, e.maxHp, PAL.red);
+  drawBar(ctx, L.eBar, e.hp, e.maxHp);
   drawBlockBadge(ctx, L.eBar.x - 15, L.eBar.y + L.eBar.h / 2, e.block);
   drawStatusChips(ctx, e, L.statusY, 'right', W);
 
@@ -13496,20 +14211,20 @@ function drawBattle(ctx, g, fx, W, H) {
       seg.push(`援军 ${e.minions.length}（${atk} 攻/回合）`);
     }
     ctx.fillStyle = PAL.inkSoft;
-    ctx.fillText(seg.join(' · '), W - 16, L.statusY + 18);
+    ctx.fillText(seg.join(' · '), W - 16 - safeInsets.right, L.statusY + 34);
     ctx.restore();
   }
 
   // 遗物条（左下）
   drawRelicStrip(ctx, g, L.relicX0, L.relicY, W, W * 0.42);
 
-  // 回合提示（右下角小字，位于结束回合按钮左侧上方）
+  // 回合提示（顶部中央：不压住两侧角色、血条、状态短标与意图）
   ctx.save();
-  ctx.fillStyle = 'rgba(32,36,42,0.45)';
+  ctx.fillStyle = 'rgba(32,36,42,0.5)';
   ctx.font = `700 9.5px ${FONT}`;
-  ctx.textAlign = 'right';
+  ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(`第 ${b.turnCount} 回合 · 手牌上限 8`, W - 14, L.statusY + 1);
+  ctx.fillText(`第 ${b.turnCount} 回合 · 手牌上限 8`, W / 2, L.top + 10);
   ctx.restore();
 
   // 连携计数（1.2：同回合攻击 / 技能各第 3 张触发一次少量奖励）
@@ -13521,8 +14236,8 @@ function drawBattle(ctx, g, fx, W, H) {
     const txt = `连携 ${atkTxt} · ${sklTxt}`;
     ctx.font = `800 9.5px ${FONT}`;
     const tw = ctx.measureText(txt).width + 16;
-    const px = W - 14 - tw;
-    const py = L.statusY + 24;
+    const px = W / 2 - tw / 2;
+    const py = L.top + 20;
     roundRect(ctx, px, py, tw, 18, 9);
     ctx.fillStyle = cb.atkDone && cb.skillDone ? '#fdf3d8' : 'rgba(251,250,245,0.92)';
     ctx.fill();
@@ -13542,7 +14257,8 @@ function drawBattle(ctx, g, fx, W, H) {
     ctx.font = `800 9.5px ${FONT}`;
     const txt = `试炼 · ${t.name}`;
     const tw = ctx.measureText(txt).width + 16;
-    roundRect(ctx, 16, L.statusY - 42, tw, 18, 9);
+    const tx = 16 + safeInsets.left;
+    roundRect(ctx, tx, L.top + 4, tw, 18, 9);
     ctx.fillStyle = '#fdeee2';
     ctx.fill();
     ctx.lineWidth = 1.4;
@@ -13551,7 +14267,7 @@ function drawBattle(ctx, g, fx, W, H) {
     ctx.fillStyle = PAL.ink;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(txt, 16 + tw / 2, L.statusY - 32.5);
+    ctx.fillText(txt, tx + tw / 2, L.top + 13.5);
     ctx.restore();
   }
 
@@ -15160,7 +15876,7 @@ function detailClass(id, ctx) {
     desc: c.desc,
     effects: [{ label: '起始牌组', text: deckText }, ...(relic ? [{ label: '起始遗物', text: `${relic.name}：${relic.desc}` }] : []), ...liveEffects],
     values: rows,
-    source: '选职业界面（点击卡片开始 / 长按或点 ⓘ 看详情）/ 战斗中点角色本体 / 图鉴',
+    source: '选职业界面（点击卡片开始 / 长按或焦点按 I·? 看详情）/ 战斗中点角色本体 / 图鉴',
   };
 }
 
@@ -15673,8 +16389,66 @@ function createLongPress(opts = {}) {
   return { begin, move, end, cancel, consumeSuppress, reset, peek };
 }
 
+// ---------- src/view.js ----------
+// 灰烬尖塔 · 视口 / 安全区纯函数（无 DOM，可被 Node 直接测试）
+// 背景与画布始终铺满 844×390 设计区；HUD 与正文避让 --safe-* 只发生在 opt-in 的明确层级。
+const FRAME_W = 844;
+const FRAME_H = 390;
+const SAFE_INSET_KEYS = ['top', 'right', 'bottom', 'left'];
+
+function normalizeSafeInsets(raw) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const out = {};
+  for (const k of SAFE_INSET_KEYS) {
+    const n = Number(src[k]);
+    out[k] = Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : 0;
+  }
+  return out;
+}
+
+// ?safearea=1 / ?safe-area=1 / ?safe=1 开启安全区 opt-in；显式 0/false/off 关闭。
+function safeAreaOptIn(search) {
+  let q = String(search == null ? '' : search);
+  if (q.startsWith('?')) q = q.slice(1);
+  const params = new URLSearchParams(q);
+  for (const key of ['safearea', 'safe-area', 'safe']) {
+    if (!params.has(key)) continue;
+    const raw = params.get(key);
+    const v = raw == null ? '' : String(raw).trim().toLowerCase();
+    if (v === '' || v === '1' || v === 'true' || v === 'on' || v === 'yes') return true;
+    if (v === '0' || v === 'false' || v === 'off' || v === 'no') return false;
+  }
+  return false;
+}
+
+// 把视口 CSS px 的 inset 折算为 844×390 设计坐标；上限 25% 防止异常值挤扁场景。
+function designSafeInsets(insets, scale, frameW = FRAME_W, frameH = FRAME_H) {
+  const s = Number(scale) > 0 ? Number(scale) : 1;
+  const n = normalizeSafeInsets(insets);
+  const capX = frameW * 0.25;
+  const capY = frameH * 0.25;
+  const round = (v) => Math.round(v * 100) / 100;
+  return {
+    top: round(Math.min(capY, n.top / s)),
+    right: round(Math.min(capX, n.right / s)),
+    bottom: round(Math.min(capY, n.bottom / s)),
+    left: round(Math.min(capX, n.left / s)),
+  };
+}
+
+function safeCssVars(insets) {
+  const n = normalizeSafeInsets(insets);
+  return {
+    '--safe-top': `${n.top}px`,
+    '--safe-right': `${n.right}px`,
+    '--safe-bottom': `${n.bottom}px`,
+    '--safe-left': `${n.left}px`,
+  };
+}
+
 // ---------- src/main.js ----------
 // 灰烬尖塔 · 页面胶水层：DOM 面板 + 弹窗 + 输入 + Canvas 循环
+
 
 
 
@@ -15695,8 +16469,6 @@ const COMP_PAGE_SIZE = 24;
 const PILE_PAGE_SIZE = 8;
 const DECK_PAGE_SIZE = 8;
 const PICK_PAGE_SIZE = 8;
-const FRAME_W = 844;
-const FRAME_H = 390;
 
 // ---------- 减少动效（三态：跟随系统 / 开 / 关）与存档导入导出状态 ----------
 const reduceMotionQuery = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
@@ -15757,9 +16529,17 @@ let deckPage = 1;
 let pickPage = 1;
 let overlayBack = null;
 let overlayCardId = null;
+let overlayScroll = {};
+let deckFilter = 'all';
+let menuConfirm = false;
+let lastDetailFocus = null;
+let detailReturnFocus = null;
 let game = null;
 let fx = makeFx();
-let view = { W: 844, H: 390, dpr: 1, handH: 148 };
+let view = { W: FRAME_W, H: FRAME_H, dpr: 1, handH: 148, safe: { top: 0, right: 0, bottom: 0, left: 0 } };
+// 安全区 opt-in：默认只铺满背景，不消费系统 inset；?safearea=1 或宿主显式开启后 HUD/正文避让 --safe-*
+const safeState = { enabled: safeAreaOptIn(params.toString()), override: null };
+let lastSafeKey = '';
 let recorded = false;
 let uiKey = '';
 let handKey = '';
@@ -16049,9 +16829,15 @@ function freshGame(seedOverride) {
   compPage = 1;
   compCls = 'all';
   compTag = '';
+  pileTab = 'draw';
   pilePage = 1;
   deckPage = 1;
+  deckFilter = 'all';
   pickPage = 1;
+  overlayScroll = {};
+  menuConfirm = false;
+  lastDetailFocus = null;
+  detailReturnFocus = null;
 }
 
 function recordRun() {
@@ -16412,10 +17198,44 @@ function apply(fn) {
 
 // ---------- 画布 ----------
 
+function measureSafeEnv() {
+  let probe = document.getElementById('safe-probe');
+  if (!probe) {
+    probe = document.createElement('div');
+    probe.id = 'safe-probe';
+    probe.setAttribute('aria-hidden', 'true');
+    probe.style.cssText = 'position:fixed;inset:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);';
+    document.body.appendChild(probe);
+  }
+  const cs = getComputedStyle(probe);
+  return normalizeSafeInsets({
+    top: parseFloat(cs.paddingTop) || 0,
+    right: parseFloat(cs.paddingRight) || 0,
+    bottom: parseFloat(cs.paddingBottom) || 0,
+    left: parseFloat(cs.paddingLeft) || 0,
+  });
+}
+
+function applySafeArea(scale) {
+  const key = `${window.innerWidth}x${window.innerHeight}|${scale.toFixed(4)}|${safeState.enabled ? 1 : 0}|${JSON.stringify(safeState.override || null)}`;
+  if (key === lastSafeKey) return safeState.enabled ? view.safe : { top: 0, right: 0, bottom: 0, left: 0 };
+  lastSafeKey = key;
+  const raw = safeState.enabled ? (safeState.override ? normalizeSafeInsets(safeState.override) : measureSafeEnv()) : { top: 0, right: 0, bottom: 0, left: 0 };
+  const design = designSafeInsets(raw, scale);
+  app.classList.toggle('safe-area', !!safeState.enabled);
+  app.dataset.safeArea = safeState.enabled ? '1' : '0';
+  for (const [k, v] of Object.entries(safeCssVars(design))) app.style.setProperty(k, v);
+  view.safe = design;
+  setSafeInsets(design);
+  return design;
+}
+
 function fitFrame() {
   // 固定 844×390 设计区，等比缩放居中适配任意视口（667×360 不溢出、无整页滚动）
   const s = Math.min(window.innerWidth / FRAME_W, window.innerHeight / FRAME_H);
-  app.style.setProperty('--ui-scale', String(Math.max(0.1, s)));
+  const safeScale = Math.max(0.1, s);
+  applySafeArea(safeScale);
+  app.style.setProperty('--ui-scale', String(safeScale));
   app.style.setProperty('--frame-w', `${FRAME_W}px`);
   app.style.setProperty('--frame-h', `${FRAME_H}px`);
 }
@@ -16434,7 +17254,7 @@ function render() {
   canvas.style.width = cw + 'px';
   canvas.style.height = ch + 'px';
   const handH = Math.min(178, Math.max(142, ch * 0.38));
-  view = { W: cw, H: ch, dpr, handH };
+  view = { W: cw, H: ch, dpr, handH, safe: view.safe || { top: 0, right: 0, bottom: 0, left: 0 } };
   app.style.setProperty('--hand-h', `${handH}px`);
   cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   draw(cctx, game, fx, cw, ch);
@@ -16512,7 +17332,7 @@ function syncHand() {
       btn.dataset.card = id;
       btn.dataset.longdetail = `card:${id}`;
       btn.dataset.detail = `card:${id}`;
-      btn.setAttribute('aria-label', `${def.name}（${nowCost} 费）：${def.desc}；点击出牌，长按或点「详」看详情`);
+      btn.setAttribute('aria-label', `${def.name}（${nowCost} 费）：${def.desc}；点击出牌，长按查看详情（键盘选中后按 I 或 ?）`);
       const cv = document.createElement('canvas');
       paintCard(cv, id, 98, 136, { playable });
       btn.appendChild(cv);
@@ -16523,17 +17343,7 @@ function syncHand() {
         badge.title = `本回合实际费用 ${nowCost}（原 ${def.cost}）`;
         btn.appendChild(badge);
       }
-      const info = document.createElement('button');
-      info.type = 'button';
-      info.className = 'hand-info';
-      info.dataset.act = 'detail';
-      info.dataset.detail = `card:${id}`;
-      info.dataset.longdetail = `card:${id}`;
-      info.setAttribute('aria-label', `查看${def.name}详情`);
-      info.title = `查看${def.name}完整说明与升级差异（长按卡牌也可）`;
-      info.textContent = 'ⓘ';
       slot.appendChild(btn);
-      slot.appendChild(info);
       handEl.appendChild(slot);
     });
     handEl.scrollLeft = 0;
@@ -16828,11 +17638,10 @@ function buildClassPage() {
     const record = wins || bestA ? `<span class="class-meta">通关 ${wins} 次${bestA ? ` · 最高飞升 A${bestA}` : ''}</span>` : '';
     return (
       `<div class="class-slot">` +
-      `<button class="class-card" type="button" data-act="class" data-cls="${id}" data-detail="class:${id}" data-longdetail="class:${id}" aria-label="选择${c.name}（长按查看职业详情）">` +
+      `<button class="class-card" type="button" data-act="class" data-cls="${id}" data-detail="class:${id}" data-longdetail="class:${id}" aria-label="选择${c.name}（点击开始，长按查看职业详情）">` +
       `<canvas data-sigil="${c.sigil}" data-color="${c.color}" data-size="36"></canvas>` +
       `<span class="class-body"><strong>${c.name} <small>${c.tag}</small></strong><p>${c.desc}</p><span class="class-deck">起始牌组：${deckText}</span>${relicText}${record}</span>` +
       `<span class="class-go">开始 ${i + 1}</span></button>` +
-      `<button class="class-info" type="button" data-act="detail" data-detail="class:${id}" data-longdetail="class:${id}" aria-label="查看${c.name}详情" title="查看${c.name}的牌组、起始遗物与说明">ⓘ</button>` +
       `</div>`
     );
   }).join('');
@@ -16853,7 +17662,7 @@ function buildClassPage() {
       `</div>` +
       `<div class="class-options">${opts}</div>` +
     `</div>` +
-    `<div class="sheet-foot sub-foot"><span class="fine">点击职业立即开局 · 长按职业或点 i 看牌组 / 起始遗物 · 键盘 1–4 快速选择</span>` +
+    `<div class="sheet-foot sub-foot"><span class="fine">点击职业立即开局 · 长按职业看牌组 / 起始遗物（焦点上按 I 或 ? 也可）· 键盘 1–4 快速选择</span>` +
     `<button class="ghost" type="button" data-act="select-page" data-page="help">玩法帮助</button></div>` +
     `</div>`
   );
@@ -16898,7 +17707,7 @@ function buildHelpPage() {
       `<section class="help-sec"><h3>快捷键（桌面）</h3><p>1–4 选择职业 / 选项；手牌数字键出牌，空格或 E 结束回合；奖励 1–3 选牌、0 或 Backspace 跳过、R 重随一次；Esc 关闭详情 / 菜单 / 返回上一层。</p></section>` +
       storyHelpHtml() +
     `</div>` +
-    `<div class="sheet-foot sub-foot"><span class="fine">长按 450ms / 点击 / 右键均可查看详情</span><button class="ghost" type="button" data-act="select-page" data-page="home">返回主菜单</button></div>` +
+    `<div class="sheet-foot sub-foot"><span class="fine">长按 450ms / 点击 / 右键 / 焦点按 I·? 均可查看详情</span><button class="ghost" type="button" data-act="select-page" data-page="home">返回主菜单</button></div>` +
     `</div>`
   );
 }
@@ -17113,7 +17922,6 @@ function buildBlessing() {
         `<span class="blessing-meta">${tierChip(ti.id)}<span class="blessing-cat" style="color:${ti.color};border-color:${ti.color}">${bl.category}系 · ${tierPctText(odds[id] || 0)}</span></span>` +
         `<strong>${bl.name}</strong><small>${bl.desc}</small>` +
         `<span class="blessing-go">选择祝福</span></button>` +
-        `<button class="blessing-info" type="button" data-act="detail" data-detail="blessing:${id}" data-longdetail="blessing:${id}" aria-label="查看${bl.name}详情" title="查看祝福详情（长按卡牌也可）">ⓘ</button>` +
         `</div>`
       );
     })
@@ -17156,7 +17964,6 @@ function buildTrial() {
         `<span class="trial-enemy${danger ? ' danger' : ''}">${trialEnemyText(id)}</span>` +
         `<span class="trial-reward">${trialRewardText(id, tr.kind)}</span>` +
         `<span class="trial-go">${id === 'none' ? '跳过领奖励' : '接受试炼'}</span></button>` +
-        `<button class="trial-info" type="button" data-act="detail" data-detail="trial:${id}" data-longdetail="trial:${id}" aria-label="查看${t.name}详情" title="查看试炼预告与奖励说明（长按卡牌也可）">ⓘ</button>` +
         `</div>`
       );
     })
@@ -17202,9 +18009,8 @@ function buildReward() {
       return (
         `<div class="reward-slot ${tierClass(ti.id)}" data-tier="${ti.id}" data-card-id="${id}">` +
         `<button class="reward-card" type="button" data-act="reward" data-index="${i}" data-card-id="${id}" data-tier="${ti.id}" data-detail="card:${id}" data-longdetail="card:${id}" aria-label="选择 ${cardDef(id).name}（${ti.label}，出现率 ${tierPctText(info.prob)}，长按查看完整牌面）">` +
-        `<i class="kbd">${i + 1}</i><canvas data-card="${id}" data-w="104" data-h="144" data-flat="1"></canvas>` +
+        `<i class="kbd">${i + 1}</i><canvas data-card="${id}" data-w="124" data-h="172" data-flat="1"></canvas>` +
         `<span class="reward-tier-row">${tierChip(ti.id)}${cardDef(id).tag ? `<em class="reward-tag">${cardDef(id).tag}</em>` : ''}<em class="reward-prob">出现率 ${tierPctText(info.prob)}</em></span></button>` +
-        `<button class="reward-info" type="button" data-act="detail" data-detail="card:${id}" data-longdetail="card:${id}" aria-label="查看${cardDef(id).name}详情" title="查看完整牌面、等阶机制与出现概率（长按卡牌也可）">ⓘ</button>` +
         `</div>`
       );
     })
@@ -17255,7 +18061,7 @@ function buildEvent() {
           .map((t) => `<span class="conseq ${t.tone}">${t.text}</span>`)
           .join('');
         return (
-          `<button class="event-opt ${tierClass(ot.id)}" type="button" data-act="event" data-index="${i}" data-option-tier="${ot.id}" data-longdetail="event:${ev.id}" ${dis ? 'disabled' : ''}>` +
+          `<button class="event-opt ${tierClass(ot.id)}${dis ? ' is-disabled' : ''}" type="button" data-act="event" data-index="${i}" data-option-tier="${ot.id}" data-detail="event:${ev.id}" data-longdetail="event:${ev.id}" ${dis ? 'aria-disabled="true"' : ''} aria-label="${dis ? `${o.label}（当前不可选，点击查看说明）` : o.label}">` +
           `<i class="kbd">${i + 1}</i><span class="opt-main"><span class="opt-title">${tierChip(ot.id)}<strong>${o.label}</strong></span><small>${o.desc}</small>` +
           `<span class="opt-conseq">${tags}<em class="risk-tag ${cons.riskText === '无风险' ? 'safe' : 'warn'}">${cons.riskText}</em></span></span>` +
           `${lock ? `<span class="cost lock">${lock}</span>` : cost ? `<span class="cost">${cost} 金</span>` : ''}</button>`
@@ -17283,13 +18089,13 @@ function buildShop() {
   const cards = s.cards
     .map((it, i) => {
       const dis = it.sold || it.price > gold;
+      const poor = !it.sold && it.price > gold;
       const ct = tierInfo(it.tier || cardDef(it.id).tier);
       return (
         `<div class="shop-slot tier-frame ${tierClass(ct.id)}" data-tier="${ct.id}">` +
-        `<button class="shop-card" type="button" data-act="shop-card" data-index="${i}" data-tier="${ct.id}" data-detail="card:${it.id}" data-longdetail="card:${it.id}" ${dis ? 'disabled' : ''} aria-label="购买 ${cardDef(it.id).name}（${ct.label}，长按查看详情）">` +
+        `<button class="shop-card${dis ? ' is-disabled' : ''}" type="button" data-act="shop-card" data-index="${i}" data-tier="${ct.id}" data-detail="card:${it.id}" data-longdetail="card:${it.id}" ${dis ? 'aria-disabled="true"' : ''} aria-label="${it.sold ? '已售出' : poor ? '金币不足，点击查看' : '购买'} ${cardDef(it.id).name}（${ct.label}，长按查看详情）">` +
         `<canvas data-card="${it.id}" data-w="92" data-h="128" data-flat="1" data-playable="${it.sold ? '0' : '1'}"></canvas>` +
-        `<span class="price-pill">${it.sold ? '已售出' : `${it.price} 金`}</span></button>` +
-        `<button class="shop-info" type="button" data-act="detail" data-detail="card:${it.id}" data-longdetail="card:${it.id}" aria-label="查看${cardDef(it.id).name}详情" title="查看卡牌完整说明与升级差异（不购买）">ⓘ</button>` +
+        `<span class="price-pill${poor ? ' poor' : ''}">${it.sold ? '已售出' : `${it.price} 金${poor ? ' · 金币不足' : ''}`}</span></button>` +
         `</div>`
       );
     })
@@ -17298,26 +18104,27 @@ function buildShop() {
     .map((it, i) => {
       const r = RELICS[it.id];
       const dis = it.sold || it.price > gold;
+      const poor = !it.sold && it.price > gold;
       const rt = tierInfo(it.tier || r.tier || 'white');
       return (
         `<div class="shop-row" data-tier="${rt.id}">` +
-        `<button class="shop-item${it.sold ? ' sold' : ''} ${tierClass(rt.id)}" type="button" data-act="shop-relic" data-index="${i}" data-tier="${rt.id}" data-detail="relic:${it.id}" data-longdetail="relic:${it.id}" ${dis ? 'disabled' : ''}>` +
+        `<button class="shop-item${it.sold ? ' sold' : ''}${dis ? ' is-disabled' : ''} ${tierClass(rt.id)}" type="button" data-act="shop-relic" data-index="${i}" data-tier="${rt.id}" data-detail="relic:${it.id}" data-longdetail="relic:${it.id}" ${dis ? 'aria-disabled="true"' : ''} aria-label="${it.sold ? '已售出' : poor ? '金币不足，点击查看' : '购买'} ${r.name}（长按查看详情）">` +
         `<span class="ri" style="border-color:${rt.color}"><canvas data-glyph="${r.glyph}" data-color="${GLYPH_COLOR[r.glyph] || PAL.ink}" data-size="18"></canvas></span>` +
         `<span class="rtxt"><strong>${tierChip(rt.id)} ${r.name}</strong><small>${r.desc}</small></span>` +
-        `<span class="price-pill">${it.sold ? '已售出' : `${it.price} 金`}</span></button>` +
-        `<button class="shop-info" type="button" data-act="detail" data-detail="relic:${it.id}" data-longdetail="relic:${it.id}" aria-label="查看${r.name}详情" title="查看遗物完整说明（不购买）">ⓘ</button>` +
+        `<span class="price-pill${poor ? ' poor' : ''}">${it.sold ? '已售出' : `${it.price} 金${poor ? ' · 金币不足' : ''}`}</span></button>` +
         `</div>`
       );
     })
     .join('');
   const removeDis = s.removeUsed || gold < s.removePrice || g.player.deck.length <= 3;
+  const removePoor = !s.removeUsed && (gold < s.removePrice || g.player.deck.length <= 3);
+  const removeWhy = s.removeUsed ? '已使用' : gold < s.removePrice ? '金币不足' : g.player.deck.length <= 3 ? '牌组过少' : '';
   const removeBtn =
     `<div class="shop-row">` +
-    `<button class="shop-item${s.removeUsed ? ' sold' : ''}" type="button" data-act="shop-remove" data-detail="service:remove" data-longdetail="service:remove" ${removeDis ? 'disabled' : ''}>` +
+    `<button class="shop-item${s.removeUsed ? ' sold' : ''}${removeDis ? ' is-disabled' : ''}" type="button" data-act="shop-remove" data-detail="service:remove" data-longdetail="service:remove" ${removeDis ? 'aria-disabled="true"' : ''} aria-label="${removeDis ? `${removeWhy}，点击查看删牌服务说明` : '购买删牌服务'}">` +
     `<span class="ri"><canvas data-glyph="slash" data-color="#e2402f" data-size="18"></canvas></span>` +
     `<span class="rtxt"><strong>删牌服务</strong><small>从牌组中移除一张牌（每店一次）</small></span>` +
-    `<span class="price-pill">${s.removeUsed ? '已使用' : `${s.removePrice} 金`}</span></button>` +
-    `<button class="shop-info" type="button" data-act="detail" data-detail="service:remove" data-longdetail="service:remove" aria-label="查看删牌服务详情" title="查看删牌服务规则与价格（不购买）">ⓘ</button>` +
+    `<span class="price-pill${removePoor ? ' poor' : ''}">${s.removeUsed ? '已使用' : `${s.removePrice} 金${removePoor ? ` · ${removeWhy}` : ''}`}</span></button>` +
     `</div>`;
   return (
     `<div class="sheet-top row-head"><div class="head-left">${iconBadge('coin', '#c78a10', '#fdf3d8', 22, 'node:shop')}` +
@@ -17328,7 +18135,6 @@ function buildShop() {
     `<div class="shop-side"><h3>卡牌 · 三选一购买</h3><div class="shop-side-relics">${relics}</div>${removeBtn}</div></div></div>`
   );
 }
-
 
 function buildCamp() {
   const g = game;
@@ -17344,7 +18150,7 @@ function buildCamp() {
     `<div class="camp-options">` +
     `<button class="camp-opt" type="button" data-act="camp-rest" data-detail="node:camp" data-longdetail="node:camp"><canvas data-glyph="heart" data-color="#2f9e5b" data-size="24"></canvas>` +
     `<strong>休息</strong><small>回复 ${heal} 点生命${campNote}</small><i class="kbd">1</i></button>` +
-    `<button class="camp-opt" type="button" data-act="camp-upgrade" data-detail="node:camp" data-longdetail="node:camp" ${canUp ? '' : 'disabled'}><canvas data-glyph="fist" data-color="#ee7d1f" data-size="24"></canvas>` +
+    `<button class="camp-opt${canUp ? '' : ' is-disabled'}" type="button" data-act="camp-upgrade" data-detail="node:camp" data-longdetail="node:camp" ${canUp ? '' : 'aria-disabled="true"'}><canvas data-glyph="fist" data-color="#ee7d1f" data-size="24"></canvas>` +
     `<strong>锻造</strong><small>升级 1 张牌：数值 +30%，2 费牌费用 -1</small><i class="kbd">2</i></button>` +
     `</div>` +
     `</div>`
@@ -17397,7 +18203,7 @@ function buildPick() {
       const dis = pk.mode === 'upgrade' && !canUpgradeCard(id);
       const diff = pk.mode === 'upgrade' && !dis ? upgradeDiff(id) : '';
       return (
-        `<button class="pick-card" type="button" data-act="pick" data-index="${i}" data-detail="card:${id}" data-longdetail="card:${id}" ${dis ? 'disabled' : ''} aria-label="${cardDef(id).name}（长按查看详情）">` +
+        `<button class="pick-card${dis ? ' is-disabled' : ''}" type="button" data-act="pick" data-index="${i}" data-detail="card:${id}" data-longdetail="card:${id}" ${dis ? 'aria-disabled="true"' : ''} aria-label="${cardDef(id).name}（${dis ? '当前不可升级，点击查看说明；' : ''}长按查看详情）">` +
         `<canvas data-card="${id}" data-w="98" data-h="136" data-flat="1"></canvas>` +
         `${id.endsWith('+') ? '<span class="tag">已升级</span>' : diff ? `<span class="tag up-diff" title="升级差异">↑ ${diff}</span>` : ''}</button>`
       );
@@ -17431,11 +18237,11 @@ function buildForge() {
     `<div class="sheet-scroll sheet-body">` +
     `<p class="sub">第四幕独有的节奏节点：在熔炉前只选一项——淬炼牌张、休整回复，或熔毁一张牌。</p>` +
     `<div class="camp-options forge-options">` +
-    `<button class="camp-opt" type="button" data-act="forge-upgrade" data-detail="node:emberforge" data-longdetail="node:emberforge" ${canUp ? '' : 'disabled'}><canvas data-glyph="fist" data-color="#ee7d1f" data-size="24"></canvas>` +
+    `<button class="camp-opt${canUp ? '' : ' is-disabled'}" type="button" data-act="forge-upgrade" data-detail="node:emberforge" data-longdetail="node:emberforge" ${canUp ? '' : 'aria-disabled="true"'}><canvas data-glyph="fist" data-color="#ee7d1f" data-size="24"></canvas>` +
     `<strong>淬炼</strong><small>升级 1 张牌（数值 +30% / 2 费 -1）</small><i class="kbd">1</i></button>` +
     `<button class="camp-opt" type="button" data-act="forge-rest" data-detail="node:emberforge" data-longdetail="node:emberforge"><canvas data-glyph="heart" data-color="#2f9e5b" data-size="24"></canvas>` +
     `<strong>休整</strong><small>回复 ${heal} 点生命（25% 最大生命）</small><i class="kbd">2</i></button>` +
-    `<button class="camp-opt" type="button" data-act="forge-remove" data-detail="node:emberforge" data-longdetail="node:emberforge" ${canRem ? '' : 'disabled'}><canvas data-glyph="flame" data-color="#e2402f" data-size="24"></canvas>` +
+    `<button class="camp-opt${canRem ? '' : ' is-disabled'}" type="button" data-act="forge-remove" data-detail="node:emberforge" data-longdetail="node:emberforge" ${canRem ? '' : 'aria-disabled="true"'}><canvas data-glyph="flame" data-color="#e2402f" data-size="24"></canvas>` +
     `<strong>熔毁</strong><small>移除牌组中的 1 张牌</small><i class="kbd">3</i></button>` +
     `</div>` +
     `</div>`
@@ -17603,12 +18409,34 @@ function cardButton(id, w, h, extra) {
 
 function buildDeckOverlay() {
   const g = game;
-  const info = paginate(g.player.deck.length, deckPage, DECK_PAGE_SIZE);
+  const filters = [
+    ['all', '全部'],
+    ['upgradable', '可升级'],
+    ['upgraded', '已升级'],
+    ['attack', '攻击'],
+    ['skill', '技能'],
+    ['exhaust', '消耗'],
+  ];
+  const match = (id) => {
+    const def = cardDef(id);
+    if (!def) return false;
+    if (deckFilter === 'upgradable') return !def.upgraded && canUpgradeCard(id);
+    if (deckFilter === 'upgraded') return !!def.upgraded;
+    if (deckFilter === 'attack') return def.type === 'attack';
+    if (deckFilter === 'skill') return def.type === 'skill';
+    if (deckFilter === 'exhaust') return !!def.exhaust;
+    return true;
+  };
+  const filtered = g.player.deck.filter(match);
+  const info = paginate(filtered.length, deckPage, DECK_PAGE_SIZE);
   deckPage = info.page;
-  const cards = g.player.deck
+  const cards = filtered
     .slice(info.start, info.end)
     .map((id) => cardButton(id, 80, 110))
-    .join('');
+    .join('') || '<p class="sub empty-note">当前筛选下没有符合条件的卡牌；点「全部」查看完整牌组。</p>';
+  const filterHtml = `<div class="comp-filter deck-filter"><div class="filter-row"><span class="filter-label">筛选</span>${filters
+    .map(([f, label]) => `<button class="filter-btn${deckFilter === f ? ' active' : ''}" type="button" data-act="deck-filter" data-filter="${f}">${label}</button>`)
+    .join('')}<span class="deck-filter-count">${filtered.length}/${g.player.deck.length} 张</span></div></div>`;
   const relics =
     g.relics
       .map((id) => {
@@ -17628,13 +18456,14 @@ function buildDeckOverlay() {
     ? `<p class="deck-blessing">启程祝福：<button class="link-btn" type="button" data-act="detail" data-detail="blessing:${g.blessing.chosen}" data-longdetail="blessing:${g.blessing.chosen}">${BLESSINGS[g.blessing.chosen].name}（${BLESSINGS[g.blessing.chosen].category}系）</button> · ${BLESSINGS[g.blessing.chosen].desc}</p>`
     : '';
   const pager = info.pages > 1
-    ? `<div class="pager"><button class="ghost pager-btn" type="button" data-act="deck-page" data-page="${info.page - 1}" ${info.hasPrev ? '' : 'disabled'}>‹ 上一页</button><span class="pager-info">第 ${info.page} / ${info.pages} 页 · 共 ${info.total} 张</span><button class="ghost pager-btn" type="button" data-act="deck-page" data-page="${info.page + 1}" ${info.hasNext ? '' : 'disabled'}>下一页 ›</button></div>`
-    : `<span class="pager-info">共 ${info.total} 张牌</span>`;
+    ? `<div class="pager"><button class="ghost pager-btn" type="button" data-act="deck-page" data-page="${info.page - 1}" ${info.hasPrev ? '' : 'disabled'}>‹ 上一页</button><span class="pager-info">第 ${info.page} / ${info.pages} 页 · 当前 ${info.total} 张 · 牌组 ${g.player.deck.length} 张</span><button class="ghost pager-btn" type="button" data-act="deck-page" data-page="${info.page + 1}" ${info.hasNext ? '' : 'disabled'}>下一页 ›</button></div>`
+    : `<span class="pager-info">当前 ${info.total} 张 · 牌组共 ${g.player.deck.length} 张 · 筛选保留至关闭</span>`;
   return (
-    `<div class="sheet-top row-head"><div class="head-left"><div><p class="eyebrow">牌组预览 · 点击卡牌看详情与升级差异</p><h2>牌组 ${g.player.deck.length} 张 · 遗物 ${g.relics.length}</h2></div></div>` +
+    `<div class="sheet-top row-head"><div class="head-left"><div><p class="eyebrow">牌组预览 · 点击或长按卡牌看详情与升级差异</p><h2>牌组 ${g.player.deck.length} 张 · 遗物 ${g.relics.length}</h2></div></div>` +
     `<button class="ghost" type="button" data-act="close-overlay">关闭</button></div>` +
     `<div class="sheet-scroll sheet-body">` +
     bless +
+    filterHtml +
     `<div class="deck-grid">${cards}</div>` +
     `<div class="deck-cols"><div><h3 class="deck-sec-title">遗物 ${g.relics.length}</h3><div class="deck-list">${relics}</div></div>` +
     `<div><h3 class="deck-sec-title">药水 ${g.potions.filter(Boolean).length}/${g.potions.length}</h3><div class="deck-list">${potions}</div></div></div>` +
@@ -17642,7 +18471,6 @@ function buildDeckOverlay() {
     `<div class="sheet-foot">${pager}</div>`
   );
 }
-
 
 function buildPilesOverlay() {
   const g = game;
@@ -17836,6 +18664,21 @@ function buildIntentOverlay() {
 
 function buildMenu() {
   const canResume = !!resumeGame;
+  if (menuConfirm) {
+    const runInfo = game && game.player ? `第 ${game.act} 层 · ${game.cls && CLASSES[game.cls] ? CLASSES[game.cls].name : ''} · 牌组 ${game.player.deck.length} 张` : '当前对局';
+    return (
+      `<div class="sheet-top row-head"><div class="head-left"><div><p class="eyebrow">危险操作 · 二次确认</p><h2>确认放弃本局？</h2></div></div>` +
+      `<button class="ghost" type="button" data-act="cancel-abandon">取消</button></div>` +
+      `<div class="sheet-scroll sheet-body menu-body">` +
+      `<p class="sub">将放弃 ${runInfo} 的全部进度并回到主菜单；已获得的星尘、图鉴与成就保留，但本局无法继续。</p>` +
+      `<p class="menu-help">想稍后再玩可改选「留在主菜单（保留进度）」，对局会保存在本地。</p>` +
+      `</div>` +
+      `<div class="sheet-foot menu-actions">` +
+      `<button class="ghost" type="button" data-act="cancel-abandon">取消 · 回到暂停</button>` +
+      `<button class="ghost danger" type="button" data-act="confirm-abandon">确认放弃本局</button>` +
+      `</div>`
+    );
+  }
   return (
     `<div class="sheet-top row-head"><div class="head-left"><div><p class="eyebrow">暂停</p><h2>灰烬尖塔</h2></div></div>` +
     `<button class="ghost" type="button" data-act="close-overlay">继续游戏</button></div>` +
@@ -17844,7 +18687,7 @@ function buildMenu() {
     `<div class="menu-summary">` +
     (game && game.player ? `<span class="chip gold">第 ${game.act} 层</span><span class="chip red">♥ ${game.player.hp}/${game.player.maxHp}</span><span class="chip">牌组 ${game.player.deck.length}</span><span class="chip">遗物 ${game.relics.length}</span>` : '') +
     `</div>` +
-    `<p class="menu-help"><b>快速提示：</b>每回合 3 点能量抽 5 张；点手牌打出，点「结束回合」后敌人按头顶意图行动。长按约 450ms 或点击 / 右键可看统一详情卡；详细规则见「帮助」。</p>` +
+    `<p class="menu-help"><b>快速提示：</b>每回合 3 点能量抽 5 张；点手牌打出，点「结束回合」后敌人按头顶意图行动。长按约 450ms 或点击 / 右键可看统一详情卡（键盘焦点上按 I 或 ? 也可）；详细规则见「帮助」。</p>` +
     `</div>` +
     `<div class="sheet-foot menu-actions">` +
     `<button class="primary" type="button" data-act="close-overlay">继续游戏</button>` +
@@ -17899,6 +18742,7 @@ function openSaveIo(mode) {
     saveIoText = '';
   }
   overlay = 'saveio';
+  overlayScroll.saveio = 0;
   buildOverlay();
   syncOverlay();
   audio.sfx('ui');
@@ -18096,13 +18940,36 @@ function hideIntentTip() {
   if (tip) tip.hidden = true;
 }
 
+function overlayRoot(name) {
+  const key = name === 'card' ? 'carddetail' : name;
+  return key ? $(`${key}-sheet`) : null;
+}
+
+function saveOverlayScroll(name) {
+  if (!name || name === 'story' || name === 'detail') return;
+  const root = overlayRoot(name);
+  if (!root) return;
+  const sc = root.querySelector('.sheet-scroll, .dt-body');
+  if (sc) overlayScroll[name] = sc.scrollTop;
+}
+
+function restoreOverlayScroll(name) {
+  if (!name || name === 'story' || name === 'detail') return;
+  const root = overlayRoot(name);
+  if (!root) return;
+  const sc = root.querySelector('.sheet-scroll, .dt-body');
+  if (sc) sc.scrollTop = overlayScroll[name] || 0;
+}
+
 function openOverlay(name) {
   if (!game || (game.screen === 'select' && name !== 'story')) return;
   hideIntentTip();
+  if (overlay && overlay !== name) saveOverlayScroll(overlay);
   overlay = name;
   if (name !== 'compendium' && name !== 'piles') overlayBack = null;
   buildOverlay();
   syncOverlay();
+  restoreOverlayScroll(name);
 }
 
 function closeOverlay() {
@@ -18110,18 +18977,24 @@ function closeOverlay() {
     closeStory();
     return;
   }
+  if (overlay && overlay !== 'card') saveOverlayScroll(overlay);
   overlay = null;
   overlayBack = null;
+  menuConfirm = false;
   syncOverlay();
 }
 
 function openCardDetail(id, from) {
   if (!cardDef(id)) return;
+  if (overlay && overlay !== 'card') saveOverlayScroll(overlay);
   overlayCardId = id;
   overlayBack = typeof from === 'string' ? from : overlay && overlay !== 'card' ? overlay : 'deck';
   overlay = 'card';
   buildOverlay();
   syncOverlay();
+  const root = overlayRoot('card');
+  const sc = root && root.querySelector('.sheet-scroll');
+  if (sc) sc.scrollTop = 0;
 }
 
 // ---------- 统一详情卡（长按 450ms / 点击 / 右键 / 悬停） ----------
@@ -18209,6 +19082,8 @@ function openDetail(spec, ctxOverride) {
   hideHoverTip();
   detailOpen = d;
   detailOpenedAt = performance.now();
+  const active = document.activeElement;
+  detailReturnFocus = active && active !== document.body && active.closest && active.closest('#app') && !active.closest('#detail') ? active : lastDetailFocus;
   const sheet = $('detail-sheet');
   sheet.dataset.tier = d.tier ? d.tier.id : '';
   sheet.className = `sheet sheet-detail${d.tier ? ' ' + tierClass(d.tier.id) : ''}`;
@@ -18231,6 +19106,12 @@ function closeDetail() {
     sheet.innerHTML = '';
     sheet.dataset.tier = '';
     sheet.className = 'sheet sheet-detail';
+  }
+  // 关闭详情只收起只读层：恢复打开前聚焦的本体（手牌/选项），不改变选择或回合状态
+  const back = detailReturnFocus || lastDetailFocus;
+  detailReturnFocus = null;
+  if (back && back.isConnected && !back.closest('[hidden]') && typeof back.focus === 'function') {
+    try { back.focus({ preventScroll: true }); } catch { /* 忽略 */ }
   }
   return true;
 }
@@ -18408,6 +19289,7 @@ function quickRestart(cls) {
 function changeCompTab(tab) {
   compTab = tab || 'cards';
   if (overlay === 'compendium') {
+    overlayScroll.compendium = 0;
     buildOverlay();
     hydrate($('compendium-sheet'));
   }
@@ -18532,6 +19414,16 @@ app.addEventListener(
 app.addEventListener('click', (e) => {
   const t = e.target.closest('[data-act]');
   if (!t || t.disabled) return;
+  if (t.getAttribute('aria-disabled') === 'true') {
+    // 无可用操作时保留上下文并说明原因：点按/长按打开同一只读详情，不执行消耗
+    const spec = t.dataset.longdetail || t.dataset.detail;
+    if (spec) {
+      audio.sfx('deny');
+      openDetail(spec, detailCtxFor(t));
+    }
+    e.preventDefault();
+    return;
+  }
   const act = t.dataset.act;
   switch (act) {
     case 'detail': openDetail(t.dataset.detail); break;
@@ -18573,11 +19465,20 @@ app.addEventListener('click', (e) => {
         compTag = tag || '';
       }
       compPage = 1;
+      overlayScroll.compendium = 0;
       audio.sfx('ui');
       buildOverlay();
       hydrate($('compendium-sheet'));
       break;
     }
+    case 'deck-filter':
+      deckFilter = t.dataset.filter || 'all';
+      deckPage = 1;
+      overlayScroll.deck = 0;
+      audio.sfx('ui');
+      buildOverlay();
+      hydrate($('deck-sheet'));
+      break;
     case 'treasure-open': apply(() => openTreasure(game)); break;
     case 'treasure-leave': apply(() => leaveTreasure(game)); break;
     case 'pick': pickAt(Number(t.dataset.index)); break;
@@ -18754,18 +19655,21 @@ app.addEventListener('click', (e) => {
       break;
     case 'comp-page':
       compPage = Number(t.dataset.page) || 1;
+      overlayScroll.compendium = 0;
       audio.sfx('ui');
       buildOverlay();
       hydrate($('compendium-sheet'));
       break;
     case 'pile-page':
       pilePage = Number(t.dataset.page) || 1;
+      overlayScroll.piles = 0;
       audio.sfx('ui');
       buildOverlay();
       hydrate($('piles-sheet'));
       break;
     case 'deck-page':
       deckPage = Number(t.dataset.page) || 1;
+      overlayScroll.deck = 0;
       audio.sfx('ui');
       buildOverlay();
       hydrate($('deck-sheet'));
@@ -18776,9 +19680,27 @@ app.addEventListener('click', (e) => {
       syncUI(true);
       break;
     case 'open-deck': audio.sfx('ui'); openOverlay('deck'); break;
-    case 'open-menu': audio.sfx('ui'); openOverlay('menu'); break;
+    case 'open-menu': menuConfirm = false; audio.sfx('ui'); openOverlay('menu'); break;
     case 'close-overlay': audio.sfx('ui'); closeOverlay(); break;
-    case 'abandon': audio.sfx('ui'); overlay = null; selectPage = 'home'; goSelect(); break;
+    case 'abandon':
+      menuConfirm = true;
+      audio.sfx('ui');
+      buildOverlay();
+      syncOverlay();
+      break;
+    case 'cancel-abandon':
+      menuConfirm = false;
+      audio.sfx('ui');
+      buildOverlay();
+      syncOverlay();
+      break;
+    case 'confirm-abandon':
+      menuConfirm = false;
+      audio.sfx('ui');
+      overlay = null;
+      selectPage = 'home';
+      goSelect();
+      break;
     case 'end-turn': onEndTurn(); break;
     case 'potion': {
       const slot = Number(t.dataset.slot);
@@ -18809,6 +19731,7 @@ app.addEventListener('click', (e) => {
       compPage = 1;
       compCls = 'all';
       compTag = '';
+      overlayScroll.compendium = 0;
       audio.sfx('ui');
       if (!game || game.screen === 'select') {
         // 职业选择界面也能打开图鉴 / 成就
@@ -18821,12 +19744,14 @@ app.addEventListener('click', (e) => {
       break;
     case 'comp-tab':
       compPage = 1;
+      overlayScroll.compendium = 0;
       if (t.dataset.tab === 'cards') { compCls = 'all'; compTag = ''; }
       changeCompTab(t.dataset.tab);
       break;
     case 'pile-tab':
       pileTab = t.dataset.tab || 'draw';
       pilePage = 1;
+      overlayScroll.piles = 0;
       buildOverlay();
       hydrate($('piles-sheet'));
       break;
@@ -18838,10 +19763,10 @@ app.addEventListener('click', (e) => {
       overlayBack = null;
       buildOverlay();
       syncOverlay();
+      restoreOverlayScroll(overlay);
       break;
     case 'open-piles':
       if (game && game.screen === 'battle' && game.battle) {
-        pileTab = 'draw';
         openOverlay('piles');
       } else if (game && game.player) openOverlay('deck');
       break;
@@ -19193,6 +20118,7 @@ app.addEventListener('pointerdown', (e) => {
   if (!el || el.closest('#detail')) return;
   const spec = el.dataset.longdetail || el.dataset.detail;
   if (!spec) return;
+  lastDetailFocus = el;
   domActive = true;
   domPress.begin(e.clientX, e.clientY, { spec, ctx: detailCtxFor(el), el });
 });
@@ -19314,6 +20240,19 @@ window.addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const g = game;
   if (!g) return;
+  if (!detailOpen && !overlay && (e.key === 'i' || e.key === 'I' || e.key === '?')) {
+    const ae = document.activeElement;
+    const el = ae && ae.closest ? ae.closest('[data-longdetail],[data-detail]') : null;
+    if (el && !el.closest('#detail')) {
+      const spec = el.dataset.longdetail || el.dataset.detail;
+      if (spec) {
+        lastDetailFocus = el;
+        openDetail(spec, detailCtxFor(el));
+        e.preventDefault();
+        return;
+      }
+    }
+  }
   if (detailOpen) {
     if (e.key === 'Escape') {
       closeDetail();
@@ -19569,6 +20508,18 @@ window.__spire = {
     syncOverlay();
   },
   get compFilter() { return { cls: compCls, tag: compTag, page: compPage }; },
+  get deckFilter() { return deckFilter; },
+  get overlayScroll() { return { ...overlayScroll }; },
+  get safeArea() { return { enabled: safeState.enabled, design: { ...view.safe }, override: safeState.override ? { ...safeState.override } : null }; },
+  setSafeArea(enabled, insets) {
+    safeState.enabled = enabled === undefined ? true : !!enabled;
+    safeState.override = insets && typeof insets === 'object' ? { ...insets } : null;
+    lastSafeKey = '';
+    const s = Math.max(0.1, Math.min(window.innerWidth / FRAME_W, window.innerHeight / FRAME_H));
+    const design = applySafeArea(s);
+    syncUI(true);
+    return { enabled: safeState.enabled, design: { ...design } };
+  },
   setCompFilter: (cls, tag) => {
     compCls = cls || 'all';
     compTag = tag || '';
@@ -19690,11 +20641,11 @@ window.__spire = {
     const sc = rect.width / FRAME_W;
     return { x: rect.left + (it.x + it.w / 2) * sc, y: rect.top + (it.y + it.h / 2) * sc, w: it.w * sc, h: it.h * sc };
   },
-  handInfoClient(i) {
-    const el = document.querySelectorAll('#hand .hand-slot .hand-info')[i];
+  handDetailSpec(i) {
+    const el = document.querySelectorAll('#hand .hand-card')[i];
     if (!el) return null;
     const r = el.getBoundingClientRect();
-    return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height };
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height, spec: el.dataset.detail || '' };
   },
   nodeClient(idOrIndex) {
     if (game.screen !== 'map') return null;
@@ -19707,6 +20658,7 @@ window.__spire = {
     return { x: rect.left + pos.x * sc, y: rect.top + pos.y * sc, r: pos.r * sc, id };
   },
   intent: () => previewIntent(game),
+  battleLayout: () => (game && game.screen === 'battle' && game.battle ? JSON.parse(JSON.stringify(battleLayout(view.W, view.H, game))) : null),
   testJumpToBoss(act) {
     const a = act || 3;
     if (a === 4) {

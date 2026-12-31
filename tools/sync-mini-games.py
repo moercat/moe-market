@@ -52,6 +52,8 @@ def main():
             sha256=hashlib.sha256(payload).hexdigest(), sourceSha256=hashlib.sha256(exported.read_bytes()).hexdigest(),
             saveMode='run' if app_id in ('townmayor', 'emberspire', 'dungeonlord', 'mercenarydungeon') else 'checkpoint' if app_id in ('elementtd','autochess','spiritpets') else 'scores',
             license='MIT', icon=f'assets/{app_id}.png'))
+        if '<meta name="moe-safe-area" content="content">' in html:
+            manifest['games'][-1]['safeArea'] = 'content'
     (ROOT / 'site/games/manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n')
     print(f'Imported {len(manifest["games"])} offline mini games into {ROOT / "site/games"}')
 

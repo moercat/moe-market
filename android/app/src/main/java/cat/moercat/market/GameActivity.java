@@ -9,6 +9,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
+import android.view.WindowManager;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
@@ -30,29 +31,49 @@ public final class GameActivity extends Activity {
     private byte[] html, adapter;
     private boolean background, menuOpen;
     private int confirmAction;
-    private int safeTop, safeBottom;
+    private int safeTop, safeBottom, safeLeft, safeRight;
+    private boolean contentSafeArea;
+    private String gameName = "小游戏", saveHint = "";
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         try {
             JSONObject game = MiniGames.find(this, getIntent().getStringExtra("gameId"));
+            gameName = game.optString("name", "小游戏");
+            String saveMode = game.optString("saveMode", "checkpoint");
+            saveHint = "run".equals(saveMode) ? "退出后从最近一次自动存档继续。" : "scores".equals(saveMode) ? "仅保存最佳成绩，退出后本局将重新开始。" : "按游戏存档点保存，未到存档点的对局可能结束。";
+            contentSafeArea = "content".equals(game.optString("safeArea"));
+            if (contentSafeArea && Build.VERSION.SDK_INT >= 28) {
+                WindowManager.LayoutParams attributes = getWindow().getAttributes();
+                attributes.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+                getWindow().setAttributes(attributes);
+            }
             html = MiniGames.verifiedHTML(this, game);
             adapter = MiniGames.read(this, "web/game-host.js", 65536);
             host = game.getString("id") + ".games.appassets.androidplatform.net";
             setRequestedOrientation("landscape".equals(game.getString("orientation")) ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
             root = new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL); root.setBackgroundColor(Color.rgb(247,248,244));
             root.setOnApplyWindowInsetsListener((view, insets) -> {
-                // 小游戏沉浸全屏：隐藏系统状态栏/导航栏，整块屏幕都是游戏画面；
-                // 仅避开挖孔（横向 padding + --safe-top/--safe-bottom 交给游戏 HUD 让位）。
+                // Games opt in to content insets after their HUD supports all four edges.
+                // Existing games retain their previous viewport until individually adapted.
                 if (Build.VERSION.SDK_INT >= 30) {
                     android.graphics.Insets cut = insets.getInsets(WindowInsets.Type.displayCutout());
-                    view.setPadding(cut.left, 0, cut.right, 0);
+                    view.setPadding(contentSafeArea ? 0 : cut.left, 0, contentSafeArea ? 0 : cut.right, 0);
+                    safeLeft = contentSafeArea ? cut.left : 0;
+                    safeRight = contentSafeArea ? cut.right : 0;
                     safeTop = cut.top;
                     safeBottom = cut.bottom;
+                } else if (contentSafeArea && Build.VERSION.SDK_INT >= 28 && insets.getDisplayCutout() != null) {
+                    android.view.DisplayCutout cut = insets.getDisplayCutout();
+                    view.setPadding(0, 0, 0, 0);
+                    safeLeft = cut.getSafeInsetLeft(); safeRight = cut.getSafeInsetRight();
+                    safeTop = cut.getSafeInsetTop(); safeBottom = cut.getSafeInsetBottom();
                 } else {
                     view.setPadding(0, 0, 0, 0);
                     safeTop = 0;
                     safeBottom = 0;
+                    safeLeft = 0;
+                    safeRight = 0;
                 }
                 applySafeArea();
                 return insets;
@@ -103,17 +124,15 @@ public final class GameActivity extends Activity {
     @Override public void onWindowFocusChanged(boolean hasFocus) {super.onWindowFocusChanged(hasFocus);if(hasFocus)hideSystemBars();}
     private void applySafeArea() {
         if (web == null) return;
-        float density = getResources().getDisplayMetrics().density;
-        String top = Math.round(safeTop / density) + "px", bottom = Math.round(safeBottom / density) + "px";
-        web.evaluateJavascript("(function(){var s=document.documentElement&&document.documentElement.style;if(!s)return;s.setProperty('--safe-top','"+top+"');s.setProperty('--safe-bottom','"+bottom+"');})()", null);
+        web.evaluateJavascript("(function(){var s=document.documentElement&&document.documentElement.style;if(!s)return;var d=window.devicePixelRatio||1;var a=["+safeTop+","+safeRight+","+safeBottom+","+safeLeft+"];['top','right','bottom','left'].forEach(function(k,i){s.setProperty('--safe-'+k,(a[i]/d)+'px');});window.dispatchEvent(new Event('moe-safe-area-change'));})()", null);
     }
     private void showError(String message) {if(isFinishing()||isDestroyed())return;runOnUiThread(()->new AlertDialog.Builder(this).setTitle("小游戏暂时不可用").setMessage(message).setPositiveButton("重新打开",(dialog,which)->recreate()).setNegativeButton("返回喵仓",(dialog,which)->finish()).setOnCancelListener(dialog->finish()).show());}
     private void showMenu() {
         if(menuOpen||isFinishing())return;menuOpen=true;applyPause();
-        new AlertDialog.Builder(this).setTitle("游戏已暂停").setItems(new String[]{"继续游戏","重新载入","退出小游戏"},(dialog,which)->{
+        new AlertDialog.Builder(this).setTitle("游戏已暂停").setMessage(gameName + " · " + saveHint).setItems(new String[]{"继续游戏","重新载入","退出小游戏"},(dialog,which)->{
             if(which==1||which==2)confirmAction=which;
         }).setOnDismissListener(dialog->{
-            if(confirmAction!=0){final int action=confirmAction;confirmAction=0;new AlertDialog.Builder(this).setTitle(action==1?"重新载入游戏？":"退出小游戏？").setMessage("会保留游戏已保存的数据，未保存的对局可能结束。").setPositiveButton(action==1?"重新载入":"退出",(d,w)->{if(action==2)finish();else if(web!=null)web.reload();}).setNegativeButton("取消",null).setOnDismissListener(d->{menuOpen=false;applyPause();}).show();}
+            if(confirmAction!=0){final int action=confirmAction;confirmAction=0;new AlertDialog.Builder(this).setTitle(action==1?"重新载入游戏？":"退出小游戏？").setMessage(gameName + " · " + saveHint + "未保存的对局可能结束。").setPositiveButton(action==1?"重新载入":"退出",(d,w)->{if(action==2)finish();else if(web!=null)web.reload();}).setNegativeButton("取消",null).setOnDismissListener(d->{menuOpen=false;applyPause();}).show();}
             else {menuOpen=false;applyPause();}
         }).show();
     }

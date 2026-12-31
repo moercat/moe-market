@@ -8,6 +8,7 @@ const chrome=process.env.MOE_CHROME||'/Applications/Google Chrome.app/Contents/M
 const catalog=JSON.parse(fs.readFileSync(path.join(root,'data/catalog.json'),'utf8'));
 const games=JSON.parse(fs.readFileSync(path.join(root,'site/games/manifest.json'),'utf8')).games;
 const results=[];
+async function longPress(page,locator,ms=600){await locator.scrollIntoViewIfNeeded();const box=await locator.boundingBox();await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await page.waitForTimeout(ms);await page.mouse.up();await page.waitForTimeout(80);}
 (async()=>{
  const browser=await chromium.launch({headless:true,...(fs.existsSync(chrome)?{executablePath:chrome}:{})});
  try{
@@ -28,34 +29,71 @@ const results=[];
    assert.ok(shell.docW<=shell.innerW&&shell.docH<=shell.innerH,JSON.stringify({width,height,...shell}));
    assert.ok(shell.headH<=(height<520?56:width<700?92:110),JSON.stringify({width,height,...shell}));
    assert.ok(shell.scrollH>150&&shell.scrollTopMax>=0,'content area owns vertical scrolling');
+   // visual feedback: compact visible control bases, aligned spacing, content-hugging rows.
+   const ui=await page.evaluate(()=>{
+    const pseudo=sel=>{const el=document.querySelector(sel);if(!el)return null;const s=getComputedStyle(el,'::before'),r=el.getBoundingClientRect();return {visualH:parseFloat(s.height),visualW:parseFloat(s.width),hitH:Math.round(r.height),hitW:Math.round(r.width)};};
+    const topIcons=[...document.querySelectorAll('.topbar .icon-button')].filter(e=>e.getBoundingClientRect().width>0).map(e=>{const s=getComputedStyle(e,'::before'),r=e.getBoundingClientRect();return {w:parseFloat(s.width),h:parseFloat(s.height),hit:Math.round(r.height)};});
+    const select=document.querySelector('.sort-control select'),sortWrap=document.querySelector('.sort-control');
+    return {topIcons,searchH:Math.round(document.querySelector('.market-search').getBoundingClientRect().height),selectH:select?Math.round(select.getBoundingClientRect().height):null,sortWrapH:sortWrap?Math.round(sortWrap.getBoundingClientRect().height):null,category:pseudo('.market-category'),scrollPadBottom:parseFloat(getComputedStyle(document.querySelector('.page-scroll')).paddingBottom),panelBorder:0};
+   });
+   assert.ok(ui.topIcons.length>0);for(const icon of ui.topIcons){assert.ok(icon.hit>=44,JSON.stringify({width,height,icon}));assert.ok(icon.w>=28&&icon.w<=32&&icon.h>=28&&icon.h<=32,JSON.stringify({width,height,icon}));}
+   assert.ok(ui.searchH>=40&&ui.searchH<=44,JSON.stringify({width,height,ui}));
+   assert.ok(ui.selectH>=30&&ui.selectH<=36&&ui.sortWrapH>=44,JSON.stringify({width,height,ui}));
+   assert.ok(ui.category&&ui.category.hitH>=44&&ui.category.visualH>=30&&ui.category.visualH<=36,JSON.stringify({width,height,ui}));
+   assert.ok(ui.scrollPadBottom>=16,JSON.stringify({width,height,ui}));
    if(width<700||height<520){
     const headBefore=await page.locator('.page-head').boundingBox();
     await page.locator('.page-scroll').evaluate(el=>el.scrollTop=260);await page.waitForTimeout(60);
     const headAfter=await page.locator('.page-head').boundingBox();
     assert.equal(headAfter.y,headBefore.y);assert.equal(await page.evaluate(()=>scrollY),0);
-    const small=await page.evaluate(()=>[...document.querySelectorAll('button,select,.market-search,.back-link')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.top<innerHeight&&r.bottom>0&&!e.closest('.app-tile')&&!e.closest('dialog')&&getComputedStyle(e).visibility!=='hidden';}).map(e=>{const r=e.getBoundingClientRect();return {t:(e.textContent||e.getAttribute('aria-label')||e.className||'').trim().slice(0,12),w:Math.round(r.width),h:Math.round(r.height)};}).filter(x=>x.w<44||x.h<44));
-    if(width>=390&&height>=640)assert.deepEqual(small,[],[width,height]);
-    else assert.ok(small.every(x=>x.h>=40),JSON.stringify(small));
    }
    // tile click opens detail; game detail exposes the only start button
    await page.locator('.app-card[data-app="minimetro"]').click();await page.waitForURL('**/#app/minimetro');await page.waitForSelector('.play-button');
    assert.match(await page.locator('h1').innerText(),/模拟地铁/);
    const detail=await page.evaluate(()=>({docW:document.documentElement.scrollWidth,docH:document.documentElement.scrollHeight,innerW:innerWidth,innerH:innerHeight,play:(()=>{const r=document.querySelector('.play-button').getBoundingClientRect();return [Math.round(r.width),Math.round(r.height)]})(),back:(()=>{const r=document.querySelector('.back-link').getBoundingClientRect();return [Math.round(r.width),Math.round(r.height)]})()}));
-   assert.ok(detail.docW<=detail.innerW&&detail.docH<=detail.innerH);assert.ok(detail.play[1]>=44&&detail.back[1]>=44);
-   // games list is the same icon grid and opens detail
+   assert.ok(detail.docW<=detail.innerW&&detail.docH<=detail.innerH);assert.ok(detail.play[1]>=40&&detail.play[1]<=44,JSON.stringify({width,height,detail}));assert.ok(detail.back[1]>=44);
+   const dv=await page.evaluate(()=>{const ps=getComputedStyle,first=document.querySelector('.detail-stat'),hero=document.querySelector('.detail-hero'),note=document.querySelector('.mini-note'),notice=document.querySelector('.release-notice'),save=document.querySelector('.save-button'),saveBefore=ps(save,'::before'),apkBtn=document.querySelector('.apk-secondary .download-pill'),apkBefore=ps(apkBtn,'::before');return {statBg:ps(first).backgroundColor,statBorder:parseFloat(ps(first).borderTopWidth),heroBorder:parseFloat(ps(hero).borderTopWidth),noteBorder:parseFloat(ps(note).borderTopWidth),noticeBorder:parseFloat(ps(notice).borderTopWidth),noticeBg:ps(notice).backgroundColor,saveW:parseFloat(saveBefore.width),saveHit:Math.round(save.getBoundingClientRect().height),auxH:parseFloat(apkBefore.height),auxHit:Math.round(apkBtn.getBoundingClientRect().height)};});
+   assert.equal(dv.statBg,'rgba(0, 0, 0, 0)',JSON.stringify({width,height,dv}));assert.equal(dv.statBorder,0);assert.equal(dv.heroBorder,0);assert.equal(dv.noteBorder,0);assert.equal(dv.noticeBorder,0);assert.equal(dv.noticeBg,'rgba(0, 0, 0, 0)');
+   assert.ok(dv.saveW>=28&&dv.saveW<=36&&dv.saveHit>=44,JSON.stringify({width,height,dv}));assert.ok(dv.auxH>=30&&dv.auxH<=36&&dv.auxHit>=44,JSON.stringify({width,height,dv}));
+   // version history is a contextual layer: not laid out on the detail page; opened from the version stat
+   assert.equal(await page.locator('main .release-item').count(),0);
+   assert.equal(await page.locator('main .release-row').count(),0);
+   await page.locator('.version-stat').click();await page.waitForSelector('#releases-dialog[open]');await page.waitForTimeout(260);
+   const releases=await page.evaluate(()=>{const d=document.querySelector('#releases-dialog'),b=d.querySelector('.dialog-body'),h=d.querySelector('.dialog-heading').getBoundingClientRect(),f=d.querySelector('.dialog-footer button').getBoundingClientRect(),r=d.getBoundingClientRect();return {count:d.querySelectorAll('.release-item').length,inside:r.left>=-0.5&&r.right<=innerWidth+0.5&&r.top>=-0.5&&r.bottom<=innerHeight+0.5,headFixed:h.top>=r.top-1,footFixed:f.bottom<=r.bottom+1,btnH:Math.round(f.height),scrollable:b.scrollHeight>b.clientHeight,text:d.innerText};});
+   assert.ok(releases.count>=2,JSON.stringify(releases));assert.ok(releases.inside&&releases.headFixed&&releases.footFixed&&releases.btnH>=40&&releases.btnH<=44,JSON.stringify(releases));assert.match(releases.text,/正式版/);
+   const rv=await page.evaluate(()=>{const ps=getComputedStyle,item=document.querySelector('#releases-dialog .release-item'),row=document.querySelector('#releases-dialog .release-row-top'),toggle=document.querySelector('#releases-dialog .notes-toggle'),tb=ps(toggle,'::before');return {itemBorder:parseFloat(ps(item).borderLeftWidth),itemRadius:ps(item).borderRadius,itemBg:ps(item).backgroundColor,toggleH:parseFloat(tb.height),toggleHit:Math.round(toggle.getBoundingClientRect().height),rowWidth:Math.round(row.getBoundingClientRect().width),dialogW:Math.round(document.querySelector('#releases-dialog').getBoundingClientRect().width)};});
+   assert.equal(rv.itemBorder,0);assert.equal(rv.itemRadius,'0px');assert.equal(rv.itemBg,'rgba(0, 0, 0, 0)');assert.ok(rv.toggleH>=30&&rv.toggleH<=36&&rv.toggleHit>=44,JSON.stringify({width,height,rv}));
+   const notesToggle=page.locator('#releases-dialog .notes-toggle').first();
+   if(await notesToggle.count()){const beforeNotes=await notesToggle.getAttribute('aria-expanded');await notesToggle.click();await page.waitForTimeout(60);assert.notEqual(await notesToggle.getAttribute('aria-expanded'),beforeNotes);}
+   await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.querySelector('#releases-dialog').open);
+   assert.match(await page.locator('h1').innerText(),/模拟地铁/);
+   // games library tiles launch directly; long press shows the introduction sheet without navigating
    await page.goto(base+'/#games');await page.waitForSelector('.app-card');assert.equal(await page.locator('.app-card').count(),games.length);assert.equal(await page.locator('.play-button').count(),0);
-   await page.locator('.app-card').nth(3).click();await page.waitForSelector('.play-button');
-   // settings sheet: fixed head/footer, scrollable body
+   assert.equal(await page.locator('.app-card[data-action="play"]').count(),games.length);
+   await longPress(page,page.locator('.app-card[data-action="play"]').first());
+   await page.waitForSelector('#sheet-dialog[open]');await page.waitForTimeout(260);
+   const intro=await page.evaluate(()=>{const d=document.querySelector('#sheet-dialog'),r=d.getBoundingClientRect(),h=d.querySelector('.dialog-heading').getBoundingClientRect(),f=d.querySelector('.dialog-footer').getBoundingClientRect();return {text:d.innerText,inside:r.left>=-0.5&&r.right<=innerWidth+0.5&&r.top>=-0.5&&r.bottom<=innerHeight+0.5,headFixed:h.top>=r.top-1,footFixed:f.bottom<=r.bottom+1};});
+   assert.ok(intro.inside&&intro.headFixed&&intro.footFixed,JSON.stringify(intro));assert.match(intro.text,/存档规则/);
+   assert.equal(await page.evaluate(()=>{const ps=getComputedStyle,n=document.querySelector('#sheet-body .sheet-note');return parseFloat(ps(n).borderTopWidth)+parseFloat(ps(n).borderLeftWidth);}),0,'tips use plain text or light fill, never a bordered box');
+   assert.equal(new URL(page.url()).hash,'#games');
+   await page.locator('#sheet-dialog [data-action="close-sheet"]').first().click();
+   // settings/source dialog: fixed head/footer, single scrolling body
    await page.goto(base+'/#sources');await page.waitForSelector('.account-links');await page.getByRole('button',{name:'设置地址'}).click();await page.waitForSelector('#settings-dialog[open]');await page.waitForTimeout(260);
-   const dlg=await page.evaluate(()=>{const d=document.querySelector('#settings-dialog'),b=d.querySelector('.dialog-body'),f=d.querySelector('.dialog-footer button').getBoundingClientRect(),h=d.querySelector('.dialog-heading').getBoundingClientRect(),r=d.getBoundingClientRect();return {inside:r.left>=-0.5&&r.right<=innerWidth+0.5&&r.top>=-0.5&&r.bottom<=innerHeight+0.5,btn:[Math.round(f.width),Math.round(f.height)],headFixed:h.top>=r.top-1,footFixed:f.bottom<=r.bottom+1};});
-   assert.ok(dlg.inside,JSON.stringify(dlg));assert.ok(dlg.btn[1]>=44&&dlg.headFixed&&dlg.footFixed);
+   const dlg=await page.evaluate(()=>{const d=document.querySelector('#settings-dialog'),b=d.querySelector('.dialog-body'),f=d.querySelector('.dialog-footer button').getBoundingClientRect(),h=d.querySelector('.dialog-heading').getBoundingClientRect(),r=d.getBoundingClientRect();return {inside:r.left>=-0.5&&r.right<=innerWidth+0.5&&r.top>=-0.5&&r.bottom<=innerHeight+0.5,btn:[Math.round(f.width),Math.round(f.height)],headFixed:h.top>=r.top-1,footFixed:f.bottom<=r.bottom+1,title:d.querySelector('.dialog-heading h2').textContent};});
+   assert.ok(dlg.inside,JSON.stringify(dlg));assert.ok(dlg.btn[1]>=40&&dlg.btn[1]<=44&&dlg.headFixed&&dlg.footFixed&&dlg.title==='应用源',JSON.stringify(dlg));
+   const sv=await page.evaluate(()=>{const ps=getComputedStyle,d=document.querySelector('#settings-dialog'),row=d.querySelector('.source-row'),btns=[...row.querySelectorAll('.soft-button')],body=d.querySelector('.dialog-body').getBoundingClientRect(),input=d.querySelector('#source-url'),state=d.querySelector('#source-current'),details=d.querySelector('#source-details');return {rowW:Math.round(row.getBoundingClientRect().width),btnWidths:btns.map(b=>Math.round(b.getBoundingClientRect().width)),auxH:btns.map(b=>parseFloat(ps(b,'::before').height)),auxHit:btns.map(b=>Math.round(b.getBoundingClientRect().height)),inputH:Math.round(input.getBoundingClientRect().height),stateBorder:parseFloat(ps(state).borderTopWidth),detailsBorder:parseFloat(ps(details).borderTopWidth),introBorder:parseFloat(ps(d.querySelector('.dialog-intro')).borderTopWidth)};});
+   assert.ok(sv.btnWidths.every(w=>w<=Math.min(180,sv.rowW*0.5)),JSON.stringify({width,height,sv}),'source choices hug their text instead of stretching across the row');
+   assert.ok(sv.auxH.every(h=>h>=30&&h<=36)&&sv.auxHit.every(h=>h>=44),JSON.stringify({width,height,sv}));assert.ok(sv.inputH>=40&&sv.inputH<=44,JSON.stringify({width,height,sv}));
+   assert.equal(sv.stateBorder,0);assert.equal(sv.detailsBorder,0);assert.equal(sv.introBorder,0);
    await page.keyboard.press('Escape');
-   for(const route of ['discover','favorites','sources','downloads','updates']){
-    await page.evaluate(r=>{location.hash=r;},route);await page.waitForTimeout(60);
+   for(const route of ['discover','games','favorites','sources','settings','installed','downloads','updates']){
+    await page.evaluate(r=>{location.hash=r;},route);await page.waitForTimeout(80);
     const ok=await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.documentElement.scrollHeight<=innerHeight&&!!document.querySelector('.page-scroll')&&document.querySelector('.page-scroll').clientHeight>=50);
     assert.ok(ok,`${width}x${height} ${route} fits shell`);
    }
-   results.push({name:`${width}x${height}: icon grid tiles, fixed header, detail action, settings sheet fit`,passed:true});
+   await page.evaluate(()=>{location.hash='discover';});await page.waitForSelector('.app-card');
+   await page.screenshot({path:path.join(root,`artifacts/layout-${width}x${height}.png`)});
+   results.push({name:`${width}x${height}: icon grid tiles, fixed header, detail action, releases drawer, game long-press intro, settings sheet fit`,passed:true});
   }
   assert.deepEqual(errors,[]);
  }finally{await browser.close();}

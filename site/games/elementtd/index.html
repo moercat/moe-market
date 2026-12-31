@@ -4,12 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
   <meta name="theme-color" content="#f2efe6">
-  <meta name="version" content="2.0.0">
+  <meta name="version" content="2.1.0">
   <title>元素塔防 · 竖屏元素反应塔防</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f2efe6'/%3E%3Cpath d='M32 9c5 9 15 11 15 25a15 15 0 0 1-30 0c0-8 6-11 9-18 2 4 5 5 6 9 2-6 1-11 0-16Z' fill='%23e2402f'/%3E%3C/svg%3E">
   <style>
 :root {
 --safe-top: env(safe-area-inset-top, 0px);
+--safe-right: env(safe-area-inset-right, 0px);
+--safe-bottom: env(safe-area-inset-bottom, 0px);
+--safe-left: env(safe-area-inset-left, 0px);
 --paper: #f2efe6;
 --paper-2: #fbf9f3;
 --paper-3: #e9e4d6;
@@ -71,7 +74,7 @@ inset: 0;
 display: flex;
 flex-direction: column;
 overflow: hidden;
-padding-top: var(--safe-top);
+padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
 background: var(--paper);
 }
 .eyebrow {
@@ -227,7 +230,7 @@ overflow: hidden;
 text-overflow: ellipsis;
 }
 .toast.show { opacity: 0.96; transform: translate(-50%, 0); }
-#scr-home { padding: calc(20px + var(--safe-top)) 16px 10px; gap: 10px; }
+#scr-home { padding: 20px 16px 10px; gap: 10px; }
 .home-top { flex: none; }
 .logo {
 font-size: 46px;
@@ -1173,7 +1176,7 @@ z-index: 5;
 .screen-foot .foot-btn { flex: none; min-height: 44px; padding: 0 14px; font-size: 12px; border-radius: 12px; }
 .screen-foot span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #scr-home {
-padding: calc(12px + var(--safe-top)) 14px 10px;
+padding: 12px 14px 10px;
 gap: 0;
 overflow: hidden;
 }
@@ -1789,6 +1792,275 @@ border: 1.6px solid #c9891a; background: #fff8e6;
 #app[data-skin="neon"] .save-confirm { background: #2d2b22; border-color: #c9891a; }
 #app[data-skin="neon"] .save-text { background: #232938; }
 .el-sym { font-size: 10px; font-weight: 900; padding: 1px 6px; border-radius: 999px; border: 1px solid rgba(32, 36, 42, 0.25); color: var(--ink-2); background: rgba(32, 36, 42, 0.04); white-space: nowrap; }
+#viewport { background: var(--body-bg, transparent); }
+.sound-btn { top: calc(10px + var(--safe-top)); right: calc(10px + var(--safe-right)); }
+#app[data-screen="home"] .sound-btn { top: calc(12px + var(--safe-top)); right: calc(12px + var(--safe-right)); }
+#app[data-screen="battle"] .sound-btn { top: calc(2px + var(--safe-top)); right: calc(6px + var(--safe-right)); }
+.toast { top: calc(var(--safe-top) + 176px); }
+#app[data-screen="home"] .toast { top: calc(var(--safe-top) + 150px); }
+#app[data-screen="battle"] .toast { top: calc(var(--safe-top) + 84px); }
+#app[data-screen="levels"] .toast { top: auto; bottom: calc(64px + var(--safe-bottom)); }
+#hud { height: 48px; padding: 0 52px 0 6px; gap: 3px; z-index: 6; }
+#hud .hud-btn { height: 44px; min-width: 44px; width: 44px; }
+#hud .hud-pill { height: 34px; }
+#stage-wrap { flex: 1 1 auto; min-height: 0; width: 100%; height: auto; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; container-type: size; }
+#stage-box { position: relative; width: 390px; max-width: 100%; width: min(390px, 100cqw, calc(100cqh * 390 / 486)); aspect-ratio: 390 / 486; height: auto; flex: none; }
+#stage { display: block; width: 100%; height: 100%; touch-action: none; }
+.stage-chips {
+position: absolute; left: 6px; right: 6px; top: 2px; height: 16px;
+display: flex; flex-wrap: nowrap; align-items: center; gap: 3px;
+pointer-events: none; overflow: hidden; z-index: 3;
+}
+.stage-chips .chip {
+flex: 0 1 auto; min-width: 0; height: 15px; line-height: 13px; padding: 0 5px;
+font-size: 8.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#chip-enemies, #chip-boss[data-detail] { pointer-events: auto; cursor: pointer; flex: none; }
+#panel {
+flex: 0 0 310px; height: 310px; max-height: 310px; min-height: 0;
+display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; padding: 3px 8px 4px;
+border-top: 2px solid var(--ink); background: var(--paper); overflow: hidden;
+}
+#boss-hud.boss-hud {
+position: static; left: auto; right: auto; bottom: auto; width: 100%; flex: none;
+pointer-events: none; display: flex; flex-direction: column; gap: 2px;
+padding: 3px 7px 4px; border-radius: 9px;
+}
+.bh-top { font-size: 9.5px; }
+.bh-top b { font-size: 10.5px; max-width: 112px; }
+.bh-bar { height: 6px; }
+#hint-bar.hint-bar {
+position: static; left: auto; right: auto; bottom: auto; z-index: auto; width: 100%; flex: none;
+height: 24px; min-height: 24px; padding: 0 2px 0 8px; border-radius: 8px;
+}
+#hint-bar.hint-bar span { font-size: 9.5px; }
+#tut-coach.tut-coach {
+position: static; left: auto; right: auto; bottom: auto; z-index: auto; width: 100%; flex: none;
+display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto auto;
+align-items: center; column-gap: 5px; padding: 2px 4px 2px 8px; border-radius: 10px;
+border-width: 1.5px; box-shadow: none; pointer-events: none;
+}
+#tut-coach .tut-head { display: contents; }
+#tut-step { grid-column: 1; grid-row: 1; font-size: 8.5px; }
+#tut-title { grid-column: 2; grid-row: 1; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#tut-skip { grid-column: 3; grid-row: 1 / span 2; width: 58px; min-width: 58px; min-height: 44px; height: 44px; }
+#tut-coach p#tut-text {
+grid-column: 1 / span 2; grid-row: 2; font-size: 9.5px; line-height: 1.15; margin: 0; padding: 0;
+display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+#panel-main { flex: none; min-height: 0; overflow: visible; display: flex; flex-direction: column; }
+#panel-main > [hidden] { display: none !important; }
+.tower-panel { flex: none; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 2px; }
+.drawer-head { height: 44px; min-height: 44px; display: flex; align-items: center; gap: 4px; min-width: 0; }
+.drawer-head b { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
+.drawer-head .chip { flex: none; font-size: 9px; padding: 1px 5px; height: 18px; line-height: 14px; white-space: nowrap; }
+.drawer-head .drawer-hint { flex: 1 1 auto; min-width: 0; text-align: right; font-size: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.drawer-close { width: 44px !important; height: 44px !important; min-width: 44px; margin-left: auto; flex: none; font-size: 19px; border-radius: 11px; }
+#tower-panel .drawer-head .drawer-close { margin-left: 0; }
+#tower-panel .tp-stats { display: block; flex: none; height: 12px; line-height: 12px; font-size: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0; }
+#tower-panel .tp-desc, #tower-panel .tp-mastery, #tower-panel .tp-status { display: none; }
+#tower-panel .tp-target { flex: none; height: 44px; display: flex; gap: 3px; }
+#tower-panel .tp-target-btn { flex: 1 1 0; min-width: 44px; height: 44px; min-height: 44px; padding: 0 2px; font-size: 10px; }
+#tower-panel .tp-actions { flex: none; height: 44px; display: flex; gap: 5px; margin: 0; }
+#tower-panel .tp-actions button { flex: 1 1 0; min-width: 44px; height: 44px; min-height: 44px; padding: 2px 4px; font-size: 11px; border-radius: 10px; }
+#tower-panel .tp-actions button small { font-size: 8px; }
+#tower-panel .tp-actions .sell-btn { flex: 0 0 76px; }
+#tower-panel .tp-actions button.poor { opacity: 1; border-style: dashed; border-color: #b8321f; color: #9f241a; background: rgba(226, 64, 47, 0.06); }
+#tower-panel .tp-actions button.poor small { color: #9f241a; opacity: 1; }
+.build-panel .shop-cards { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; flex: none; }
+.build-panel .shop-card { min-height: 74px; height: 74px; padding: 3px 1px 2px; gap: 0; border-radius: 10px; }
+.build-panel .shop-card canvas { width: 26px; height: 26px; }
+.build-panel .shop-card .sc-name { font-size: 10.5px; line-height: 1.15; }
+.build-panel .shop-card .sc-cost { font-size: 10px; line-height: 1.15; }
+.build-panel .shop-card .sc-tag { font-size: 7.5px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.build-panel .shop-card.poor { opacity: 1; border-style: dashed; border-color: #b8321f; background: var(--paper-3); }
+.build-panel .shop-card.poor .sc-cost { color: #9f241a; }
+.build-panel .shop-card.poor .sc-tag { color: #9f241a; font-weight: 900; }
+.enemy-panel .drawer-head .drawer-hint { text-align: right; }
+#enemy-panel .tp-stats { display: block; flex: none; height: 12px; line-height: 12px; font-size: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0; }
+#enemy-panel .tp-desc { display: block; flex: none; height: 12px; line-height: 12px; font-size: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0; }
+#enemy-panel .tp-mastery { display: none; }
+.action-row { flex: none; height: 44px; display: flex; align-items: center; gap: 5px; }
+#skill-row.skill-row { flex: 1 1 auto; min-width: 0; height: 44px; display: flex; gap: 4px; }
+.skill-btn { flex: 1 1 0; min-width: 0; height: 44px; min-height: 44px; padding: 0 3px; gap: 2px; border-radius: 10px; }
+.skill-btn canvas { width: 20px; height: 20px; }
+.skill-btn .sk-name { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.skill-btn .sk-sub { font-size: 7.5px; white-space: nowrap; }
+.skill-btn:disabled { opacity: 1; background: var(--paper-3); border-style: dashed; border-color: rgba(32, 36, 42, 0.42); color: var(--ink-2); }
+.skill-btn.cooling { background: var(--paper-3); }
+.skill-btn .sk-cd { font-size: 13px; background: rgba(32, 36, 42, 0.55); }
+.skill-btn.ready { background: var(--paper-2); border-color: var(--ink); box-shadow: 0 2px 0 rgba(32, 36, 42, 0.18); }
+#storm-bar.storm-bar { flex: none; width: 138px; height: 44px; display: flex; align-items: center; gap: 3px; padding: 0; border: 0; background: transparent; }
+.storm-head { width: 44px; height: 44px; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 2px 3px; border: 1.5px solid rgba(32, 36, 42, 0.4); border-radius: 10px; background: var(--paper-2); }
+.storm-head .storm-label { font-size: 7.5px; font-weight: 900; color: var(--ink-3); line-height: 1; }
+.storm-head #storm-pct { font-size: 10px; font-weight: 900; line-height: 1; }
+.storm-track { width: 30px; height: 4px; border-radius: 99px; background: rgba(32, 36, 42, 0.14); overflow: hidden; }
+.storm-track i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #3aa6dc, #c9891a); }
+#btn-storm-mode, #btn-storm { width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0 2px; border-radius: 10px; font-size: 9.5px; font-weight: 900; line-height: 1.1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+#btn-storm-mode { border: 1.5px solid var(--ink); background: var(--paper-2); color: var(--ink); }
+#btn-storm { border: 1.5px solid rgba(32, 36, 42, 0.42); background: var(--paper-3); color: var(--ink-2); }
+#btn-storm small { font-size: 7.5px; font-weight: 800; opacity: 0.9; }
+#btn-storm.ready, .storm-bar.full #btn-storm { background: var(--ink); color: var(--paper); border-color: var(--ink); box-shadow: 0 0 0 2px rgba(201, 137, 26, 0.42); }
+#btn-storm:disabled { opacity: 1; }
+#btn-storm[data-state="charging"] { border-style: dashed; }
+.storm-bar.full .storm-track i { background: linear-gradient(90deg, #e8a417, #e2402f); }
+.wave-row { flex: none; height: 56px; display: flex; align-items: center; gap: 6px; }
+.wave-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.wave-head { height: 44px; display: flex; align-items: center; gap: 4px; }
+.wave-preview { flex: 1; min-width: 0; height: 44px; display: flex; align-items: center; gap: 4px; font-size: 9.5px; overflow: hidden; white-space: nowrap; }
+.wave-preview .pv-chip, .wave-preview .pv-boss-warn, .wave-preview .pv-boss { height: auto; min-height: 0; min-width: 0; padding: 0 1px; font-size: 9.5px; }
+.wave-preview .pv-pre { font-size: 9px; }
+.buff-btn { flex: none; min-width: 44px; height: 44px; min-height: 44px; padding: 0 6px; font-size: 9px; border-radius: 10px; white-space: nowrap; }
+.up-chips { display: flex; gap: 3px; height: 10px; min-height: 10px; overflow: hidden; align-items: center; }
+.up-chips .chip { font-size: 7.5px; height: 10px; line-height: 9px; padding: 0 4px; flex: none; }
+.wave-btn { flex: none; width: 150px; height: 50px; min-height: 50px; padding: 0 6px; font-size: 12.5px; border-radius: 12px; flex-direction: column; gap: 0; line-height: 1.15; }
+.wave-btn small { font-size: 8.5px; font-weight: 700; opacity: 0.9; }
+.wave-btn:disabled, .wave-btn.wave-running { opacity: 1; background: var(--paper-3); color: var(--ink-2); box-shadow: none; border: 1.5px dashed rgba(32, 36, 42, 0.4); }
+.card-storm { max-width: 356px; }
+.storm-body { padding: 4px 12px 10px; }
+.storm-modes { display: flex; flex-direction: column; gap: 6px; }
+.storm-mode { width: 100%; min-height: 54px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; padding: 6px 10px; border-radius: 12px; border: 1.5px solid rgba(32, 36, 42, 0.34); background: var(--paper-2); text-align: left; }
+.storm-mode b { font-size: 13px; }
+.storm-mode span { font-size: 10px; color: var(--ink-2); font-weight: 700; line-height: 1.3; }
+.storm-mode[aria-selected="true"] { border: 2px solid var(--ink); box-shadow: 0 0 0 2px rgba(201, 137, 26, 0.32) inset; }
+.storm-mode[aria-selected="true"] b::after { content: " ✓"; color: #227544; }
+.storm-actions { justify-content: flex-end; }
+.pause-actions { gap: 6px; }
+.pause-actions button { min-height: 44px; }
+.pause-confirm { margin: 2px 14px 12px; padding: 8px 9px; border: 1.5px solid #b8321f; border-radius: 12px; background: rgba(226, 64, 47, 0.07); display: flex; flex-direction: column; gap: 6px; }
+.pause-confirm-actions { display: flex; gap: 6px; }
+.pause-confirm-actions button { flex: 1; min-height: 44px; }
+.daily-cfg-actions { display: flex; gap: 8px; }
+.daily-cfg-actions button { flex: 1; min-height: 44px; }
+.mode-rule-toggle { width: 100%; min-height: 44px; }
+.mode-rule-body { margin-top: 6px; padding: 7px 9px; border-radius: 10px; border: 1.3px dashed rgba(32, 36, 42, 0.32); background: rgba(32, 36, 42, 0.03); }
+.settings-screen .settings-body { padding: 8px 12px 14px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+.settings-screen .screen-foot .foot-btn { min-height: 44px; }
+.settings-screen .save-text { height: 62px; }
+#app[data-skin="neon"] .storm-head,
+#app[data-skin="neon"] #btn-storm-mode,
+#app[data-skin="neon"] .build-panel .shop-card,
+#app[data-skin="neon"] .storm-mode { background: var(--paper-2); }
+#app[data-skin="neon"] #tut-coach, #app[data-skin="neon"] .build-panel .shop-card.poor { background: #2b3244; }
+.icon-btn, .hud-btn {
+position: relative; isolation: isolate; background: transparent !important; color: var(--ink);
+border: 0 !important; box-shadow: none !important;
+}
+.sound-btn { isolation: isolate; background: transparent !important; color: var(--ink); border: 0 !important; box-shadow: none !important; }
+.icon-btn::before, .sound-btn::before, .hud-btn::before {
+content: ""; position: absolute; z-index: -1; left: 6px; right: 6px; top: 6px; bottom: 6px;
+border-radius: 10px; border: 1.5px solid var(--ink); background: var(--paper-2);
+}
+.icon-btn { font-size: 18px; }
+.icon-btn:active::before, .hud-btn:active::before, .sound-btn:active::before { background: var(--paper-3); }
+#btn-pause::before { background: var(--paper-2); }
+#btn-speed { font-size: 12px; }
+.primary {
+position: relative; isolation: isolate; background: transparent !important; box-shadow: none; border: 0 !important;
+min-height: 44px; padding: 0 18px; color: var(--paper);
+}
+.primary::before {
+content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 2px; bottom: 2px;
+border-radius: 11px; background: var(--ink); box-shadow: 0 2px 0 rgba(32, 36, 42, 0.2);
+}
+.primary.accent { color: #fff; }
+.primary.accent::before { background: var(--fire); }
+.primary:active { transform: translateY(1px); }
+.primary:active::before { box-shadow: 0 1px 0 rgba(32, 36, 42, 0.2); }
+.primary:disabled::before { box-shadow: none; }
+.primary.big { min-height: 44px; font-size: 14px; border-radius: 13px; }
+.ghost {
+position: relative; isolation: isolate; background: transparent !important; box-shadow: none !important; border: 0 !important;
+min-height: 44px; padding: 0 16px; color: var(--ink); font-size: 12.5px;
+}
+.ghost::before {
+content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 5px; bottom: 5px;
+border-radius: 10px; border: 1.4px solid rgba(32, 36, 42, 0.55); background: rgba(32, 36, 42, 0.025);
+}
+.ghost:active::before { background: rgba(32, 36, 42, 0.08); }
+.ghost.recommended::before, .ghost.branch-btn::before { border-color: var(--ink); }
+.ghost.poor::before { border-style: dashed; border-color: #b8321f; }
+.ghost[aria-pressed="true"]::before, .ghost.active::before { background: var(--ink); border-color: var(--ink); }
+.ghost[aria-pressed="true"], .ghost.active { color: var(--paper); }
+.save-btns .ghost.danger::before { border-color: #b8321f; }
+.save-btns .ghost.danger { color: #9f241a; }
+.actions { gap: 8px; align-items: center; }
+.actions .primary, .actions .ghost { flex: 0 1 auto; min-width: 104px; padding: 0 16px; }
+.actions.col { align-items: center; }
+.actions.col button { width: auto; min-width: 190px; max-width: 100%; padding: 0 18px; }
+.result-actions { justify-content: center; gap: 6px; flex-wrap: nowrap; }
+.result-actions .primary { flex: 1.4 1 0; min-width: 0; min-height: 44px; padding: 0 6px; font-size: 11px; }
+.result-actions .ghost { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 6px; font-size: 11px; }
+.respec-actions, .specsel-actions, .story-actions, .daily-cfg-actions, .storm-actions, .pause-confirm-actions { justify-content: center; gap: 8px; align-items: center; }
+.respec-actions button, .specsel-actions button, .story-actions button, .daily-cfg-actions button, .pause-confirm-actions button { flex: 0 1 auto; min-width: 112px; padding: 0 16px; min-height: 44px; }
+.sheet > .sheet-actions { display: flex; justify-content: center; }
+.sheet > .sheet-actions .big { width: auto; min-width: 210px; padding: 0 26px; }
+.storm-actions { justify-content: center; }
+.storm-actions .primary { min-width: 140px; }
+.drawer-head { gap: 6px; }
+.drawer-head .chip, .tp-head .chip, .drawer-head .tp-status {
+background: transparent !important; border: 0 !important; box-shadow: none !important; color: var(--ink-2);
+padding: 0; height: auto; line-height: 1.2; font-size: 10px; font-weight: 800;
+}
+.drawer-head .tp-target-chip { color: var(--ink-2); }
+.drawer-head .drawer-hint { color: var(--ink-3); font-weight: 700; }
+#tp-close, #bp-close, #ep-close { width: 44px; height: 44px; }
+#hint-bar.hint-bar {
+border: 0; background: rgba(32, 36, 42, 0.04); height: 22px; min-height: 22px; border-radius: 7px;
+padding: 0 4px 0 8px;
+}
+#hint-bar.hint-bar span { font-size: 9px; color: var(--ink-2); }
+#tut-coach.tut-coach {
+border: 0; background: rgba(32, 36, 42, 0.045); box-shadow: none; border-radius: 10px;
+padding: 2px 4px 2px 8px;
+}
+#tut-skip {
+position: relative; isolation: isolate; background: transparent !important; border: 0 !important;
+color: var(--ink); font-size: 11px;
+}
+#tut-skip::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 5px; bottom: 5px; border-radius: 9px; border: 1.4px solid rgba(32, 36, 42, 0.55); background: var(--paper-2); }
+.storm-head { border: 0; background: transparent; padding: 0 2px 0 0; align-items: flex-start; justify-content: center; }
+.storm-head .storm-label { font-size: 8px; }
+.storm-head #storm-pct { font-size: 10.5px; }
+.storm-track { width: 34px; }
+#btn-storm-mode, #btn-storm { position: relative; isolation: isolate; background: transparent !important; border: 0 !important; box-shadow: none !important; }
+#btn-storm-mode::before, #btn-storm::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; border-radius: 9px; border: 1.4px solid rgba(32, 36, 42, 0.5); background: var(--paper-2); }
+#btn-storm-mode::before { top: 5px; bottom: 5px; }
+#btn-storm::before { top: 2px; bottom: 2px; border-color: rgba(32, 36, 42, 0.45); background: var(--paper-3); }
+#btn-storm.ready::before, .storm-bar.full #btn-storm::before { background: var(--ink); border-color: var(--ink); }
+#btn-storm.ready, .storm-bar.full #btn-storm { color: var(--paper); }
+.buff-btn {
+position: relative; isolation: isolate; background: transparent !important; border: 0 !important;
+padding: 0 8px; font-size: 9.5px; color: var(--ink-2);
+}
+.buff-btn::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 5px; bottom: 5px; border-radius: 9px; border: 1.3px solid rgba(32, 36, 42, 0.42); background: var(--paper-2); }
+.wave-btn { height: 44px; min-height: 44px; width: 150px; padding: 0 8px; }
+.wave-row { height: 52px; }
+.buff-btn::before, .wave-btn::before { }
+.wave-btn::before { top: 2px; bottom: 2px; }
+#tower-panel .tp-target { justify-content: flex-start; gap: 4px; }
+#tower-panel .tp-target-btn {
+position: relative; isolation: isolate; flex: 0 0 auto; width: 52px; min-width: 52px; height: 44px;
+background: transparent !important; border: 0 !important; color: var(--ink-2); font-size: 10.5px;
+}
+#tower-panel .tp-target-btn::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 5px; bottom: 5px; border-radius: 9px; border: 1.4px solid rgba(32, 36, 42, 0.4); background: var(--paper-2); }
+#tower-panel .tp-target-btn[aria-pressed="true"] { color: var(--paper); box-shadow: none; background: transparent !important; }
+#tower-panel .tp-target-btn[aria-pressed="true"]::before { background: var(--ink); border-color: var(--ink); }
+#tower-panel .tp-actions { justify-content: flex-start; gap: 8px; }
+#tower-panel .tp-actions button {
+flex: 0 1 auto; min-width: 104px; width: auto; padding: 0 14px; height: 44px;
+font-size: 11px; border-radius: 10px;
+}
+#tower-panel .tp-actions .sell-btn { flex: 0 0 auto; min-width: 84px; }
+#tower-panel .tp-actions button::before { top: 2px; bottom: 2px; border-radius: 10px; border-color: rgba(32, 36, 42, 0.5); }
+#tower-panel .tp-actions button.poor { color: #9f241a; background: transparent !important; border: 0 !important; }
+#tower-panel .tp-actions button.poor::before { border-style: dashed; border-color: #b8321f; background: rgba(226, 64, 47, 0.06); }
+.build-panel .shop-card { min-height: 70px; height: 70px; border-width: 1.4px; }
+.enemy-panel .tp-desc, #enemy-panel .tp-stats { color: var(--ink-2); }
+.build-panel .shop-card.poor { background: rgba(226, 64, 47, 0.04); border-style: dashed; border-color: #b8321f; }
+.daily-sheet .info-row { padding: 0; }
+.daily-sheet .mode-rule-toggle { align-self: flex-start; width: auto; min-width: 160px; }
+.daily-cfg-actions { justify-content: center; }
 </style>
 </head>
 <body>
@@ -1823,7 +2095,7 @@ border: 1.6px solid #c9891a; background: #fff8e6;
         <button class="tile" data-go="guide" type="button"><b>玩法指引</b><span>30 秒上手</span></button>
         <button class="tile" data-go="settings" type="button"><b>设置</b><span id="tile-settings">音乐 · 音效 · 提示</span></button>
       </nav>
-      <p class="fine center home-fine" id="home-fine">v2.0.0 进度自动保存在本机 · 无内购 · 无联网 · 离线可玩</p>
+      <p class="fine center home-fine" id="home-fine">v2.1.0 进度自动保存在本机 · 无内购 · 无联网 · 离线可玩</p>
     </div>
   </section>
 
@@ -1848,32 +2120,36 @@ border: 1.6px solid #c9891a; background: #fff8e6;
   <section id="scr-battle" class="screen battle" hidden>
     <header id="hud" class="fixed-top">
       <button id="btn-pause" class="hud-btn" type="button" aria-label="暂停">Ⅱ</button>
-      <div class="hud-pill gold"><i>◆</i><b id="hud-gold">80</b></div>
-      <div class="hud-pill lives"><i>♥</i><b id="hud-lives">10</b></div>
+      <div class="hud-pill gold" title="金币"><i>◆</i><b id="hud-gold">80</b></div>
+      <div class="hud-pill lives" title="核心生命"><i>♥</i><b id="hud-lives">10</b></div>
       <div class="hud-pill wave"><b id="hud-wave">第 0/12 波</b></div>
       <button id="btn-speed" class="hud-btn speed-1" type="button" data-speed="1" aria-label="切换速度" title="切换速度 1×/2×/3×（S）">1×</button>
       <button id="btn-cheat" class="hud-btn" type="button" aria-label="元素反应小抄">?</button>
     </header>
     <div id="stage-wrap">
-      <canvas id="stage" width="390" height="486" aria-label="元素塔防战场"></canvas>
-      <div class="stage-chips">
-        <span id="chip-title" class="chip"></span>
-        <span id="chip-diff" class="chip accent" hidden></span>
-        <span id="chip-mech" class="chip gold" hidden></span>
-        <span id="chip-twist" class="chip accent" hidden></span>
-        <span id="chip-enemies" class="chip blue"></span>
-        <span id="chip-boss" class="chip accent" data-detail="boss" data-detail-click="boss" title="点击看首领三阶段" hidden></span>
-        <span id="chip-od" class="chip gold" hidden>元素涌动</span>
-        <span id="chip-storm" class="chip storm" hidden>风暴增幅</span>
-        <span id="chip-combo" class="chip combo" hidden>连击</span>
-        <span id="chip-speed" class="chip speed" hidden>1× 速度</span>
+      <div id="stage-box">
+        <canvas id="stage" width="390" height="486" aria-label="元素塔防战场"></canvas>
+        <div class="stage-chips">
+          <span id="chip-enemies" class="chip blue"></span>
+          <span id="chip-boss" class="chip accent" data-detail="boss" data-detail-click="boss" title="点击看首领三阶段" hidden></span>
+          <span id="chip-combo" class="chip combo" hidden>连击</span>
+          <span id="chip-od" class="chip gold" hidden>元素涌动</span>
+          <span id="chip-storm" class="chip storm" hidden>风暴增幅</span>
+          <span id="chip-speed" class="chip speed" hidden>1× 速度</span>
+          <span id="chip-twist" class="chip accent" hidden></span>
+          <span id="chip-diff" class="chip accent" hidden></span>
+          <span id="chip-mech" class="chip gold" hidden></span>
+          <span id="chip-title" class="chip"></span>
+        </div>
       </div>
+      <div id="boss-banner" class="boss-banner" hidden><b id="boss-banner-title">⚠ 首领登场</b><span id="boss-banner-sub"></span></div>
+      <div id="wave-toast" class="wave-toast" hidden></div>
+    </div>
+    <footer id="panel">
       <div id="boss-hud" class="boss-hud" hidden aria-hidden="true">
         <div class="bh-top"><b id="bh-name"></b><span id="bh-phase"></span><span id="bh-cast"></span></div>
         <div class="bh-bar"><i id="bh-fill"></i><em id="bh-shell" hidden></em></div>
       </div>
-      <div id="boss-banner" class="boss-banner" hidden><b id="boss-banner-title">⚠ 首领登场</b><span id="boss-banner-sub"></span></div>
-      <div id="wave-toast" class="wave-toast" hidden></div>
       <div id="hint-bar" class="hint-bar" hidden>
         <span id="hint-text"></span>
         <button id="hint-cheat" class="link-mini" type="button">小抄 ⓘ</button>
@@ -1886,31 +2162,28 @@ border: 1.6px solid #c9891a; background: #fff8e6;
         </div>
         <p id="tut-text"></p>
       </div>
-    </div>
-    <footer id="panel">
-      <div id="storm-bar" class="storm-bar">
-        <div class="storm-head">
-          <span class="storm-label">共鸣</span>
-          <div class="storm-track"><i id="storm-fill"></i></div>
-          <span id="storm-pct">0%</span>
-        </div>
-        <div class="storm-modes" role="tablist" aria-label="元素风暴模式">
-          <button type="button" class="storm-mode" data-storm-mode="burst" title="元素爆发：全场爆发伤害">爆发</button>
-          <button type="button" class="storm-mode" data-storm-mode="frost" title="霜缚风暴：全场减速 + 持续伤害">霜缓</button>
-          <button type="button" class="storm-mode" data-storm-mode="amp" title="共鸣增幅：短时间大幅增强反应">增幅</button>
-        </div>
-        <button id="btn-storm" class="storm-btn" type="button" disabled aria-label="释放元素风暴">元素风暴</button>
-      </div>
-      <div id="skill-row" class="skill-row"></div>
-      <div id="panel-main">
-        <div id="shop-panel" class="shop-panel">
+      <div id="panel-main" class="context-dock">
+        <div id="build-panel" class="tower-panel build-panel" hidden>
+          <div class="tp-head drawer-head">
+            <span class="chip gold" id="bp-slot">空位</span>
+            <b id="bp-title">空位建塔</b>
+            <span id="bp-gold" class="chip">◆ 0</span>
+            <span id="bp-hint" class="tp-status drawer-hint"></span>
+            <button id="bp-close" class="icon-btn drawer-close" type="button" aria-label="取消建塔">×</button>
+          </div>
           <div id="shop-cards" class="shop-cards"></div>
-          <p id="shop-tip" class="shop-tip"></p>
         </div>
         <div id="tower-panel" class="tower-panel" hidden>
-          <div class="tp-head"><b id="tp-name"></b><span id="tp-level" class="chip"></span><span id="tp-branch" class="chip accent"></span><span id="tp-target-label" class="chip accent tp-target-chip" title="当前目标优先级">索敌·最前</span></div>
-          <p id="tp-desc" class="tp-desc"></p>
+          <div class="tp-head drawer-head">
+            <b id="tp-name"></b>
+            <span id="tp-level" class="chip"></span>
+            <span id="tp-branch" class="chip accent"></span>
+            <span id="tp-range" class="chip"></span>
+            <span id="tp-target-label" class="chip accent tp-target-chip" title="当前目标优先级">索敌·最前</span>
+            <button id="tp-close" class="icon-btn drawer-close" type="button" aria-label="关闭塔面板">×</button>
+          </div>
           <p id="tp-stats" class="tp-stats"></p>
+          <p id="tp-desc" class="tp-desc"></p>
           <p id="tp-mastery" class="tp-mastery"></p>
           <p id="tp-status" class="tp-status"></p>
           <div class="tp-target" id="tp-target" role="group" aria-label="目标优先级">
@@ -1923,11 +2196,25 @@ border: 1.6px solid #c9891a; background: #fff8e6;
           <div class="tp-actions" id="tp-actions"></div>
         </div>
         <div id="enemy-panel" class="tower-panel enemy-panel" hidden>
-          <div class="tp-head"><b id="ep-name"></b><span id="ep-type" class="chip"></span><span id="ep-phase" class="chip accent"></span></div>
+          <div class="tp-head drawer-head">
+            <b id="ep-name"></b>
+            <span id="ep-type" class="chip"></span>
+            <span id="ep-phase" class="chip accent"></span>
+            <span class="tp-status drawer-hint">长按本体看完整详情</span>
+            <button id="ep-close" class="icon-btn drawer-close" type="button" aria-label="关闭敌人面板">×</button>
+          </div>
           <p id="ep-stats" class="tp-stats"></p>
           <p id="ep-status" class="tp-desc"></p>
           <p id="ep-detail" class="tp-mastery"></p>
-          <p class="tp-status">点击空白处关闭 · 长按/右键查看统一详情卡</p>
+        </div>
+        <div id="idle-panel" class="idle-panel" hidden></div>
+      </div>
+      <div id="action-row" class="action-row">
+        <div id="skill-row" class="skill-row"></div>
+        <div id="storm-bar" class="storm-bar">
+          <div class="storm-head"><span class="storm-label">共鸣</span><b id="storm-pct">0%</b><div class="storm-track"><i id="storm-fill"></i></div></div>
+          <button id="btn-storm-mode" class="storm-mode-btn" type="button" aria-label="选择元素风暴模式" title="选择元素风暴模式（爆发/霜缓/增幅）">爆发</button>
+          <button id="btn-storm" class="storm-btn" type="button" disabled aria-label="释放元素风暴">风暴</button>
         </div>
       </div>
       <div id="wave-row" class="wave-row">
@@ -1996,10 +2283,18 @@ border: 1.6px solid #c9891a; background: #fff8e6;
         </div>
         <div class="actions col pause-actions">
           <button id="pause-resume" class="primary" type="button">继续战斗</button>
+          <button id="pause-settings" class="ghost" type="button">玩法与设置</button>
           <button id="pause-cheat" class="ghost" type="button">元素反应小抄</button>
           <button id="pause-hint" class="ghost" type="button">新手提示与推荐塔位：开</button>
           <button id="pause-restart" class="ghost" type="button">重新开始本局</button>
-          <button id="pause-home" class="ghost" type="button">返回主页</button>
+          <button id="pause-home" class="ghost" type="button">结束本局 · 返回主页</button>
+        </div>
+        <div id="pause-confirm" class="pause-confirm" hidden>
+          <p id="pause-confirm-text" class="fine"></p>
+          <div class="actions pause-confirm-actions">
+            <button id="pause-confirm-cancel" class="ghost" type="button">继续战斗</button>
+            <button id="pause-confirm-ok" class="primary" type="button">确认结束本局</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2012,6 +2307,27 @@ border: 1.6px solid #c9891a; background: #fff8e6;
           <button id="buffs-close" class="icon-btn" type="button" aria-label="关闭">×</button>
         </div>
         <div id="buffs-body" class="buffs-body card-body scroll-area"></div>
+      </div>
+    </div>
+
+    <!-- 元素风暴模式选择（紧凑共鸣条展开面板） -->
+    <div id="ov-storm" class="overlay" hidden>
+      <div class="card card-small card-storm" role="dialog" aria-labelledby="storm-title">
+        <div class="card-head fixed-head-in">
+          <p class="eyebrow">元素风暴 · 共鸣满 100% 后可释放</p>
+          <h2 id="storm-title">选择风暴模式</h2>
+          <p id="storm-desc" class="fine"></p>
+        </div>
+        <div class="card-body storm-body scroll-area">
+          <div id="storm-modes" class="storm-modes" role="tablist" aria-label="元素风暴模式">
+            <button type="button" class="storm-mode" data-storm-mode="burst" role="tab" aria-selected="true"><b>元素爆发</b><span>对场上全体敌人造成一次高额范围伤害</span></button>
+            <button type="button" class="storm-mode" data-storm-mode="frost" role="tab" aria-selected="false"><b>霜缚风暴</b><span>全场减速并持续造成伤害，适合拖住漏网之鱼</span></button>
+            <button type="button" class="storm-mode" data-storm-mode="amp" role="tab" aria-selected="false"><b>共鸣增幅</b><span>短时间大幅增强元素反应伤害，配合连锁清场</span></button>
+          </div>
+        </div>
+        <div class="actions fixed-foot-in storm-actions">
+          <button id="storm-close" class="primary" type="button">完成</button>
+        </div>
       </div>
     </div>
 
@@ -2120,14 +2436,29 @@ border: 1.6px solid #c9891a; background: #fff8e6;
     </div>
   </div>
 
-  <!-- ================= 设置（大厅入口） ================= -->
-  <div id="ov-settings" class="overlay" hidden>
-    <div class="sheet settings-sheet" role="dialog" aria-labelledby="settings-title">
+  <!-- ================= 每日挑战配置（阻塞短决策：规则按需展开） ================= -->
+  <div id="ov-daily-config" class="overlay" hidden>
+    <div class="sheet daily-sheet" role="dialog" aria-labelledby="daily-cfg-title">
       <div class="sheet-head fixed-head-in">
-        <div><p class="eyebrow">本机设置</p><h3 id="settings-title">设置</h3></div>
-        <button class="icon-btn" id="settings-close" type="button" aria-label="关闭">×</button>
+        <div><p class="eyebrow" id="daily-cfg-eyebrow">每日挑战 · 今日修正</p><h3 id="daily-cfg-title">每日挑战</h3></div>
+        <button class="icon-btn" id="daily-cfg-close" type="button" aria-label="关闭">×</button>
       </div>
-      <div id="settings-body" class="sheet-body scroll-area">
+      <div id="daily-cfg-body" class="sheet-body scroll-area"></div>
+      <div class="sheet-actions fixed-foot-in daily-cfg-actions">
+        <button id="daily-cfg-log" class="ghost" type="button">查看纪录</button>
+        <button id="daily-cfg-start" class="primary" type="button">开始今日挑战</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 玩法与设置（独立页面，保留来源页：大厅/暂停） ================= -->
+  <section id="scr-settings" class="screen settings-screen" hidden>
+    <header class="bar fixed-head">
+      <button id="settings-close" class="icon-btn back" type="button" aria-label="返回">←</button>
+      <h2>玩法与设置</h2>
+      <span class="bar-right">本机</span>
+    </header>
+    <div id="settings-body" class="settings-body content scroll-area">
         <button id="set-sound" class="set-row" type="button"><span><b>音效与音乐（总开关）</b><small>WebAudio 实时合成 · 三层 BGM（大厅/战斗/结算）· 状态保存在本机</small></span><em id="set-sound-val">开</em></button>
         <button id="set-music" class="set-row" type="button" aria-pressed="false"><span><b>背景音乐</b><small>独立开关 · 页面隐藏自动暂停 · 切曲平滑淡入淡出</small></span><em id="set-music-val">开</em></button>
         <div class="vol-row" role="group" aria-label="音乐音量">
@@ -2177,11 +2508,13 @@ border: 1.6px solid #c9891a; background: #fff8e6;
           </div>
           <p id="save-msg" class="fine save-msg" role="status"></p>
         </div>
-        <p class="fine">元素塔防 v2.0.0 · 进度自动保存在本机（localStorage）；无内购、无联网、无外部资源，离线可玩。色弱安全：七阶等阶带唯一符号（○ ● ◆ ★ ✦ ✧ ❂ 对应 白绿蓝紫金红彩），元素/反应/敌人状态均带图标与短标。皮肤可在「研究 → 天赋」底部切换，元素专精/天赋预设/洗点在「研究」页签；开场、首局三步引导与同行者可在「玩法指引」回看。</p>
-      </div>
-      <div class="sheet-actions fixed-foot-in"><button id="settings-done" class="primary big" type="button">完成</button></div>
+        <p class="fine">元素塔防 v2.1.0 · 进度自动保存在本机（localStorage）；无内购、无联网、无外部资源，离线可玩。色弱安全：七阶等阶带唯一符号（○ ● ◆ ★ ✦ ✧ ❂ 对应 白绿蓝紫金红彩），元素/反应/敌人状态均带图标与短标。皮肤可在「研究 → 天赋」底部切换，元素专精/天赋预设/洗点在「研究」页签；开场、首局三步引导与同行者可在「玩法指引」回看。</p>
     </div>
-  </div>
+    <footer class="screen-foot fixed-foot">
+      <span class="fine">设置即时生效并保存在本机</span>
+      <button id="settings-done" class="primary foot-btn" type="button">完成</button>
+    </footer>
+  </section>
 
   <!-- ================= 天赋洗点确认（固定头尾，中间单层滚动） ================= -->
   <div id="ov-respec" class="overlay" hidden>
@@ -2291,7 +2624,7 @@ const BRANCH_SWITCH_COST = 40;
 const REWARD_EVERY = 2;
 const SAVE_KEY = 'element-td-save-v2';
 const SAVE_VERSION = 2;
-const GAME_VERSION = '2.0.0';
+const GAME_VERSION = '2.1.0';
 const REDUCE_MOTION_MODES = ['auto', 'on', 'off'];
 const DEFAULT_SETTINGS = Object.freeze({ hintPads: true, music: true, musicVol: 60, sfx: true, sfxVol: 80, reduceMotion: 'auto' });
 function normalizeReduceMotion(v) {
@@ -7163,7 +7496,7 @@ const STORY_OPENING = {
   goal: '目标：守住每关全部波次，不让能量核心熄灭。',
 };
 const STORY_TUTORIAL = [
-  { id: 'build', title: '第一步 · 建塔', text: '点底部塔卡，再点地图上的虚线高台，建造一座塔。' },
+  { id: 'build', title: '第一步 · 建塔', text: '点地图上的虚线高台，再选一种元素塔，建造一座塔。' },
   { id: 'build2', title: '第二步 · 加固', text: '升级这座塔，或再建第二座塔，准备迎接下一波。' },
   { id: 'skill', title: '第三步 · 解围', text: '开波后点底部主动技能（天降火雨），用技能解围。' },
 ];
@@ -8886,6 +9219,34 @@ function drawBattle(ctx, g, view) {
   ctx.bezierCurveTo(5, -8, 9, -1, 0, 6);
   ctx.fill();
   ctx.restore();
+  {
+    const maxL = Math.max(1, g.maxLives || (g.cfg && g.cfg.lives) || 10);
+    const lives = Math.max(0, Math.min(maxL, g.lives == null ? maxL : g.lives));
+    const ratio = lives / maxL;
+    const col = ratio > 0.5 ? P.good : ratio > 0.25 ? P.gold : P.bad;
+    const cw = 34;
+    const cx0 = Math.max(4, Math.min(W - cw - 4, en.x - cw / 2));
+    const cy0 = Math.max(4, Math.min(H - 14, en.y - 19));
+    ctx.save();
+    ctx.fillStyle = P.card;
+    ctx.strokeStyle = P.ink;
+    ctx.lineWidth = 1.1;
+    artRoundRect(ctx, cx0 - 9, cy0 - 2, cw + 12, 9, 4);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = col;
+    ctx.font = '900 8px "Arial Rounded MT Bold", "PingFang SC", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('♥', cx0 - 4.5, cy0 + 2.6);
+    ctx.fillStyle = 'rgba(32,36,42,0.16)';
+    artRoundRect(ctx, cx0, cy0, cw, 5, 2.5);
+    ctx.fill();
+    ctx.fillStyle = col;
+    artRoundRect(ctx, cx0, cy0, Math.max(2, cw * ratio), 5, 2.5);
+    ctx.fill();
+    ctx.restore();
+  }
   const towerByPad = new Map();
   for (const t of g.towers) towerByPad.set(t.pad, t);
   const placeColor = view.placeType ? ELEMENTS[TOWERS[view.placeType].element].color : P.ink;
@@ -8893,7 +9254,8 @@ function drawBattle(ctx, g, view) {
   for (const pad of m.pads) {
     const t = towerByPad.get(pad.i);
     if (t) continue;
-    const isHover = view.hoverPad === pad.i;
+    const isHover = view.hoverPad === pad.i || view.buildPad === pad.i;
+    const isBuildSel = view.buildPad === pad.i;
     const canPlace = !!view.placeType && view.affordable !== false;
     const isHint = hintSet.has(pad.i) && !view.selectedId;
     const s = 23;
@@ -8919,6 +9281,14 @@ function drawBattle(ctx, g, view) {
     artRoundRect(ctx, -s / 2, -s / 2, s, s, 7);
     ctx.stroke();
     ctx.setLineDash([]);
+    if (isBuildSel) {
+      ctx.save();
+      ctx.strokeStyle = '#c9891a';
+      ctx.lineWidth = 2.6;
+      artRoundRect(ctx, -s / 2 - 4, -s / 2 - 4, s + 8, s + 8, 9);
+      ctx.stroke();
+      ctx.restore();
+    }
     ctx.beginPath();
     ctx.moveTo(-4.5, 0);
     ctx.lineTo(4.5, 0);
@@ -9149,6 +9519,20 @@ function drawBattle(ctx, g, view) {
       ctx.lineWidth = 0.8;
       ctx.stroke();
     }
+    if (view.selectedId === t.id) {
+      ctx.save();
+      ctx.strokeStyle = '#c9891a';
+      ctx.lineWidth = 2.6;
+      ctx.setLineDash([5, 3]);
+      ctx.lineDashOffset = -view.now * 10;
+      artCircle(ctx, t.x, t.y, 19.5);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#c9891a';
+      artPoly(ctx, [[t.x, t.y - 26], [t.x - 4.5, t.y - 32], [t.x + 4.5, t.y - 32]]);
+      ctx.fill();
+      ctx.restore();
+    }
     if (t.silent > 0) {
       const sealed = t.silent > 1.6;
       ctx.save();
@@ -9192,6 +9576,17 @@ function drawBattle(ctx, g, view) {
     ctx.ellipse(e.x, e.y + r * 0.9, r * 0.95, r * 0.4, 0, 0, ART_TAU);
     ctx.fill();
     ctx.globalAlpha = 1;
+    if (view.selectedEnemyId === e.id) {
+      ctx.save();
+      ctx.strokeStyle = P.ink;
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([4, 3]);
+      ctx.lineDashOffset = -view.now * 12;
+      artCircle(ctx, e.x, e.y, r + 10.5);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
     const rk = e.rank && e.rank !== 'white' ? rankInfo(e.rank) : null;
     if (rk) {
       ctx.save();
@@ -10383,8 +10778,8 @@ const GUIDE_PAGES = [
   },
   {
     title: '第一步：选塔 · 放塔 · 升级',
-    html: `<ul><li>先点底部<b>塔卡</b>，再点地图上的<b>虚线十字高台</b>即可建造；金币不足时卡片会变灰。</li>
-      <li>点已建好的塔可查看射程，并进行<b>升级（Lv.2）→ 二选一进化（Lv.3 分支）</b>，也可以出售（返还 70%）。</li>
+    html: `<ul><li>点地图上的<b>虚线十字高台</b>打开建塔抽屉，再点<b>元素塔</b>即可建造；金币不足时塔卡会写明差额且不扣钱。</li>
+      <li>点已建好的塔会显示选中圈并打开升级抽屉，可进行<b>升级（Lv.2）→ 二选一进化（Lv.3 分支）</b>、切换索敌或出售（返还 70%）；长按塔/敌人/塔卡读完整详情。</li>
       <li><b>火焰塔、毒沼塔打不到飞行怪（菱形）</b>；水炮、冰晶、风铃、雷电可以对空。</li>
       <li>整备阶段早点点「开始下一波」能拿<b>提前召唤奖励</b>，最多 +16 金。</li></ul>${GUIDE_TUTORIAL_HTML}`,
   },
@@ -10412,7 +10807,7 @@ const GUIDE_PAGES = [
 ];
 const APP = {
   screen: 'home', chapter: 1, codexTab: 'towers', guidePage: 0,
-  g: null, speed: 1, paused: false, placeType: 'flame', lastType: 'flame', selectedId: null, hoverPad: null,
+  g: null, speed: 1, paused: false, placeType: 'flame', lastType: 'flame', selectedId: null, hoverPad: null, buildPad: null, stormOpen: false, settingsFrom: 'home', dailyRulesOpen: false, endlessRulesOpen: false, endlessChosen: false, pauseConfirm: false,
   fx: [], rewardShown: false, resultShown: false, lastResult: null, cheatOpen: false, buffOpen: false,
   savedRun: null, pendingLevelId: null, endlessMap: 0, acc: 0, lastT: 0, now: 0, homeArtT: 0, saveT: 0,
   cache: {}, profile: null, palette: null, stageCtx: null, toastTimer: 0, waveToastUntil: 0, lastEndlessMap: 0,
@@ -10543,7 +10938,7 @@ function appApplySkin() {
   APP.palette = paletteFor(p.skin);
 }
 function appCloseOverlays() {
-  for (const id of ['ov-level', 'ov-endless', 'ov-reward', 'ov-result', 'ov-pause', 'ov-cheat', 'ov-buffs', 'ov-daily', 'ov-wave', 'ov-detail', 'ov-settings', 'ov-spec-select', 'ov-respec', 'ov-opening', 'ov-story']) {
+  for (const id of ['ov-level', 'ov-endless', 'ov-daily-config', 'ov-reward', 'ov-result', 'ov-pause', 'ov-cheat', 'ov-buffs', 'ov-storm', 'ov-daily', 'ov-wave', 'ov-detail', 'ov-spec-select', 'ov-respec', 'ov-opening', 'ov-story']) {
     const el = $id(id);
     if (el) el.hidden = true;
   }
@@ -10553,6 +10948,8 @@ function appCloseOverlays() {
   APP.detailOpen = false;
   APP.waveOpen = false;
   APP.settingsOpen = false;
+  APP.stormOpen = false;
+  APP.pauseConfirm = false;
   APP.specSelectOpen = false;
   APP.respecOpen = false;
   APP.openingOpen = false;
@@ -10568,13 +10965,13 @@ function appShowScreen(name) {
     el.hidden = false;
     for (const c of el.querySelectorAll('.content')) c.scrollTop = 0;
   }
+  const keepBattle = name === 'settings' && APP.settingsFrom === 'battle' && !!APP.g;
   APP.screen = name;
   $id('app').dataset.screen = name;
   appCloseOverlays();
   if (name !== 'battle') {
-    APP.g = null;
-    APP.fx = [];
-    etdAudioMusic('menu');
+    if (!keepBattle) { APP.g = null; APP.fx = []; }
+    if (name !== 'settings') etdAudioMusic('menu');
   } else if (!APP.resultShown) {
     etdAudioMusic('battle');
   }
@@ -10584,6 +10981,7 @@ function appShowScreen(name) {
   else if (name === 'ach') appRefreshAch();
   else if (name === 'research') appRefreshResearch();
   else if (name === 'guide') appRenderGuide();
+  else if (name === 'settings') { APP.settingsOpen = true; appRefreshSettings(); }
 }
 function appRefreshHome() {
   const p = APP.profile;
@@ -10673,6 +11071,7 @@ function appRefreshLevels() {
     b.type = 'button';
     b.className = 'level-card' + (unlocked ? '' : ' locked') + (stars >= 1 ? ' done' : '') + (isBoss ? ' boss' : '') + (diff.id !== 'standard' ? ` mode-${diff.id}` : '') + (diff.id !== 'standard' && !modeUnlocked(p, diff.id, lv.chapter) ? ' mode-locked' : '');
     b.dataset.level = lv.id;
+    b.dataset.detail = `level:${lv.id}`;
     const tw = lv.twist ? TWISTS[lv.twist] : null;
     let sub;
     if (unlocked) sub = `${lv.waves} 波${tw ? ` · ${tw.name}` : ''}${best ? ` · 最佳剩 ${best.lives} 命` : ''}${lv.mechs && lv.mechs.length ? ` · 机关${lv.mechs.length}` : ''}`;
@@ -10841,9 +11240,11 @@ function appHintsOn() {
 function appRefreshHintBar() {
   const g = APP.g;
   const on = appHintsOn();
+  const drawerOpen = !!(g && (APP.buildPad != null || APP.selectedId != null || APP.selectedEnemyId != null));
+  const hideForTutorial = on && drawerOpen && appShouldShowTutorialNow();
   const bar = $id('hint-bar');
   if (bar) {
-    bar.hidden = !on;
+    bar.hidden = !on || hideForTutorial;
     if (on && g) {
       const lv = getLevel(g.cfg.levelId);
       $id('hint-text').textContent = `提示：${lv ? lv.tip : ''}`;
@@ -10869,6 +11270,10 @@ function appStartBattle(spec, fromSave) {
   APP.lastType = 'flame';
   APP.selectedId = null;
   APP.selectedEnemyId = null;
+  APP.buildPad = null;
+  APP.stormOpen = false;
+  APP.pauseConfirm = false;
+  APP.hoverPad = null;
   APP.detailOpen = false;
   APP.waveOpen = false;
   APP.cheatOpen = false;
@@ -10941,7 +11346,7 @@ function appRenderSpecSelect() {
     for (const sp of list) {
       const rk = rankInfo(sp.rank);
       const on = sel === sp.id;
-      html += `<button type="button" class="spec-opt rank-card rank-${rk.id}${on ? ' selected' : ''}" data-spec-pick="${el}:${sp.id}" aria-pressed="${on ? 'true' : 'false'}"><span class="spec-opt-head"><b>${sp.name}</b><span class="rank-chip rank-${rk.id}">${rk.sym} ${rk.name}阶·${rk.label}</span></span><span>${sp.fx}</span></button>`;
+      html += `<button type="button" class="spec-opt rank-card rank-${rk.id}${on ? ' selected' : ''}" data-spec-pick="${el}:${sp.id}" data-detail="spec:${sp.id}" aria-pressed="${on ? 'true' : 'false'}" title="点按选择 · 长按查看完整差异"><span class="spec-opt-head"><b>${sp.name}</b><span class="rank-chip rank-${rk.id}">${rk.sym} ${rk.name}阶·${rk.label}</span></span><span>${sp.fx}</span></button>`;
     }
     html += '</div></div>';
   }
@@ -11127,23 +11532,73 @@ function appHideSaveConfirm() {
   const el = $id('save-confirm');
   if (el) el.hidden = true;
 }
-function appOpenSettings() {
-  APP.settingsOpen = true;
+function appOpenSettings(from) {
+  const origin = from || (APP.screen === 'battle' && APP.g ? 'battle' : 'home');
+  APP.settingsFrom = origin;
+  if (origin === 'battle' && APP.g) {
+    APP.paused = true;
+    APP.pauseConfirm = false;
+    $id('ov-pause').hidden = true;
+  }
   appHideSaveConfirm();
   appSaveMsg('');
   const ta = $id('save-text');
   if (ta) ta.value = '';
+  appShowScreen('settings');
+  if (origin === 'battle' && APP.g) { APP.paused = true; $id('ov-pause').hidden = true; }
   appRefreshSettings();
   const sb = $id('settings-body');
   if (sb) sb.scrollTop = 0;
-  $id('ov-settings').hidden = false;
+  APP.settingsOpen = true;
+  etdAudioPlay('ui');
 }
 function appCloseSettings() {
+  const origin = APP.settingsFrom;
   APP.settingsOpen = false;
   appHideSaveConfirm();
-  $id('ov-settings').hidden = true;
-  etdAudioPlay('cancel');
   appRefreshSettings();
+  etdAudioPlay('cancel');
+  if (origin === 'battle' && APP.g) {
+    APP.settingsFrom = 'home';
+    appShowScreen('battle');
+    APP.paused = true;
+    APP.pauseConfirm = false;
+    $id('ov-pause').hidden = false;
+    appRefreshTutorial();
+    appSyncBattleDom(true);
+  } else {
+    APP.settingsFrom = 'home';
+    appShowScreen(origin === 'settings' ? 'home' : (origin || 'home'));
+  }
+}
+function appRenderDailyConfig() {
+  const key = dailyKey();
+  const info = dailyInfo(key);
+  const p = APP.profile;
+  const today = dailyBestOf(p, key);
+  const done = p.daily.lastRewardKey === key;
+  const streak = dailyPlayStreak(p, key);
+  const body = $id('daily-cfg-body');
+  if (!body) return;
+  $id('daily-cfg-eyebrow').textContent = `每日挑战 · ${key}`;
+  $id('daily-cfg-title').textContent = `今日修正 · ${info.mod.name}`;
+  const open = !!APP.dailyRulesOpen;
+  body.innerHTML =
+    `<div class="info-row"><b>今日规则</b><span><span class="chip accent">${info.mod.name}</span> ${info.mod.desc}</span></div>` +
+    `<div class="info-row"><b>地图</b><span>${MAPS[info.map].name} · ${MAPS[info.map].hint} · 守住全部波次，不漏怪拿三星；每日挑战保持标准难度，可无限重试。</span></div>` +
+    `<div class="info-row"><b>今日纪录</b><span>${today ? `最佳 ${today.stars ? '★'.repeat(today.stars) : '未通关'}${today.lives != null ? ` · 剩余生命 ${today.lives}` : ''}${today.waveCleared != null ? ` · 止步第 ${today.waveCleared} 波` : ''}` : '今日尚未挑战'}${done ? ' · 今日首胜奖励已领取' : ` · 首胜 +${DAILY_REWARD} 星币`} · 连续参与 ${streak} 天</span></div>` +
+    `<button class="ghost mode-rule-toggle" id="daily-cfg-rules-toggle" type="button" aria-expanded="${open ? 'true' : 'false'}">${open ? '收起规则详情 ▴' : '展开规则与奖励详情 ▾'}</button>` +
+    `<div id="daily-cfg-rules" class="mode-rule-body" ${open ? '' : 'hidden'}><p class="fine">· 每日挑战使用固定日期种子：同一天所有玩家遇到相同地图、波次与修正，隔日刷新。<br>· 当日首胜奖励 +${DAILY_REWARD} 星币；连续参与 3 / 7 天有额外奖励（只发一次，不重复结算）。<br>· 本地保留最近 7 天纪录与连续天数，可在「查看纪录」中回看。<br>· 今日种子 ${info.seed} · 词条/修正与地图由日期确定性生成。</p></div>`;
+  body.scrollTop = 0;
+}
+function appOpenDailyConfig() {
+  APP.dailyRulesOpen = false;
+  appRenderDailyConfig();
+  $id('ov-daily-config').hidden = false;
+  etdAudioPlay('ui');
+}
+function appCloseDailyConfig() {
+  $id('ov-daily-config').hidden = true;
 }
 function appSetMotion(mode) {
   const m = normalizeReduceMotion(mode);
@@ -11349,12 +11804,15 @@ function appRefreshTutorial() {
   const show = appShouldShowTutorialNow();
   el.hidden = !show;
   APP.tutVisible = show;
+  if (APP.g) appRefreshHintBar();
   if (!show) return;
   const step = Math.max(0, Math.min(STORY_TUTORIAL.length - 1, APP.profile.tutorial.step | 0));
   const def = STORY_TUTORIAL[step];
   $id('tut-step').textContent = `${step + 1}/${STORY_TUTORIAL.length}`;
   $id('tut-title').textContent = def.title;
   $id('tut-text').textContent = def.text;
+  $id('tut-text').title = def.text;
+  $id('tut-title').title = def.title;
 }
 function appTutorialCheck() {
   const g = APP.g;
@@ -11725,6 +12183,21 @@ function appDetailContent(kind, id) {
       eyebrow: `地图机关 · ${mt.manual ? '手动交互' : '自动周期触发'}`,
       title: `${mt.icon} ${mt.name}`,
       html: `<p class="dt-lead">${mt.desc}</p><div class="dt-grid">${DRow('交互', mt.manual ? '点击战场机关（热区 ≥48px）' : '自动周期触发（全模式启用）')}${DRow('出现关卡', levelsWith || '-')}${DRow('标准模式', mt.manual ? '可用' : '已启用（系数 0.85）')}</div><div class="dt-sec"><h3>完整规则</h3><p>${extra}</p></div>`,
+    };
+  }
+  if (kind === 'level') {
+    const lv = getLevel(id);
+    if (!lv) return null;
+    const tw = lv.twist ? TWISTS[lv.twist] : null;
+    const boss = lv.index === 10 || lv.waves === 12;
+    return {
+      eyebrow: `关卡条件 · 第${lv.chapter}章 ${CHAPTERS[lv.chapter - 1].name}`,
+      title: `${lv.id} ${lv.name}`,
+      html: `<div class="dt-grid">${DRow('波次', `${lv.waves} 波${boss ? ' · 含首领' : ''}`)}${DRow('初始生命', `${lv.lives || 10}（困难 −1）`)}${DRow('地图', `${MAPS[lv.map].name}`)}${DRow('机关', lv.mechs && lv.mechs.length ? lv.mechs.map((m) => MECH_TYPES[m.kind] ? MECH_TYPES[m.kind].name : m.kind).join(' / ') : '无')}</div>
+        <div class="dt-sec"><h3>词条</h3><p>${tw ? `<b>${tw.name}</b>：${tw.desc}` : '无额外词条'}</p></div>
+        <div class="dt-sec"><h3>地图说明</h3><p>${MAPS[lv.map].hint}</p></div>
+        <div class="dt-sec"><h3>建议</h3><p>${lv.tip}</p></div>
+        <p class="fine">点按关卡卡片打开配置与开始；长按只读查看条件，不扣资源、不开始战斗。</p>`,
     };
   }
   if (kind === 'ach') {
@@ -12546,10 +13019,26 @@ function appSyncBattleDom(force) {
       $id('storm-pct').textContent = `${resPct}%`;
       const btn = $id('btn-storm');
       const usable = stormFull && g.screen === 'playing' && !g.cfg.noSkills;
+      const modeDef = STORM_MODES[APP.stormMode];
       btn.disabled = !usable;
       btn.classList.toggle('ready', usable);
-      btn.textContent = g.cfg.noSkills ? '铁人禁用' : stormFull ? `释放·${STORM_MODES[APP.stormMode].short}` : '元素风暴';
-      for (const mb of bar.querySelectorAll('[data-storm-mode]')) mb.setAttribute('aria-selected', mb.dataset.stormMode === APP.stormMode ? 'true' : 'false');
+      btn.dataset.state = g.cfg.noSkills ? 'iron' : stormFull ? 'ready' : 'charging';
+      if (g.cfg.noSkills) btn.innerHTML = '<span>禁用</span><small>铁人</small>';
+      else if (stormFull) btn.innerHTML = `<span>释放</span><small>${modeDef.short}</small>`;
+      else btn.innerHTML = `<span>风暴</span><small>${resPct}%</small>`;
+      btn.title = g.cfg.noSkills ? '铁人模式：禁止使用主动技能与元素风暴' : stormFull ? `释放元素风暴 · ${modeDef.name}` : `共鸣 ${resPct}%：满 100% 后可释放（当前模式 ${modeDef.name}）`;
+      const mbBtn = $id('btn-storm-mode');
+      if (mbBtn) {
+        mbBtn.textContent = `${modeDef.short}▾`;
+        mbBtn.title = `当前风暴模式：${modeDef.name} · 点击选择模式`;
+      }
+      for (const mb of document.querySelectorAll('[data-storm-mode]')) {
+        const on = mb.dataset.stormMode === APP.stormMode;
+        mb.setAttribute('aria-selected', on ? 'true' : 'false');
+        mb.classList.toggle('active', on);
+      }
+      const sd = $id('storm-desc');
+      if (sd) sd.textContent = `当前：${modeDef.name} · ${modeDef.desc}`;
     }
   }
   const stormChipTxt = g.stormAmp > 0 ? `风暴增幅 ${g.stormAmp.toFixed(1)}s +${Math.round((g.stormAmpBonus || 0) * 100)}%` : '';
@@ -12648,12 +13137,17 @@ function appSyncBattleDom(force) {
   if (APP.selectedId && !selTower) APP.selectedId = null;
   const selEnemy = APP.selectedEnemyId ? g.enemies.find((e) => e.id === APP.selectedEnemyId && !e.dead) : null;
   if (APP.selectedEnemyId && !selEnemy) APP.selectedEnemyId = null;
-  const selMode = selTower ? 'tower' : selEnemy ? 'enemy' : 'shop';
+  if (APP.selectedId || APP.selectedEnemyId) APP.buildPad = null;
+  const buildPad = APP.buildPad != null && APP.buildPad >= 0 && APP.buildPad < g.mapDef.pads.length && !towerAtPad(g, APP.buildPad) ? APP.buildPad : null;
+  if (APP.buildPad != null && buildPad == null) APP.buildPad = null;
+  const selMode = selTower ? 'tower' : selEnemy ? 'enemy' : buildPad != null ? 'build' : 'none';
   if (force || C.selMode !== selMode) {
     C.selMode = selMode;
-    $id('shop-panel').hidden = selMode !== 'shop';
+    const bEl = $id('build-panel');
+    if (bEl) bEl.hidden = selMode !== 'build';
     $id('tower-panel').hidden = selMode !== 'tower';
     $id('enemy-panel').hidden = selMode !== 'enemy';
+    if (APP.screen === 'battle') appRefreshHintBar();
   }
   if (selMode === 'enemy') {
     const e = selEnemy;
@@ -12682,7 +13176,7 @@ function appSyncBattleDom(force) {
     const runeOn = runeBoostAt(g, t.x, t.y);
     const domainSlow = !!(g.enemies && g.cfg.bossMechanic === 'frost' && g.enemies.some((be) => !be.dead && be.bossKind === 'frost' && be.domainT > 0 && Math.hypot(be.x - t.x, be.y - t.y) <= 2.6 * GRID.cell));
     const ts = targetStrategyInfo(t.targeting);
-    const sig = `${t.id}|${t.level}|${t.branch}|${ts.id}|${info.cost}|${g.gold >= info.cost ? 1 : 0}|${g.gold >= BRANCH_SWITCH_COST ? 1 : 0}|${sellValue(g, t)}|${t.kills}|${Math.ceil(t.silent || 0)}|${Math.round(t.dmgDealt)}|${(g.cfg.specializations || {})[def.element] || ''}|${runeOn}|${domainSlow}|${g.cfg.noSell ? 1 : 0}`;
+    const sig = `${t.id}|${t.level}|${t.branch}|${ts.id}|${info.cost}|${g.gold}|${BRANCH_SWITCH_COST}|${sellValue(g, t)}|${t.kills}|${Math.ceil(t.silent || 0)}|${Math.round(t.dmgDealt)}|${(g.cfg.specializations || {})[def.element] || ''}|${runeOn}|${domainSlow}|${g.cfg.noSell ? 1 : 0}`;
     if (force || C.tpSig !== sig) {
       C.tpSig = sig;
       $id('tp-name').textContent = def.name;
@@ -12699,50 +13193,68 @@ function appSyncBattleDom(force) {
       const brEl = $id('tp-branch');
       brEl.hidden = !br;
       if (br) brEl.textContent = `${br.name} · ${br.role}`;
+      const rgEl = $id('tp-range');
+      if (rgEl) rgEl.textContent = `射程 ${s.range.toFixed(1)} 格`;
       if (t.level === 2) $id('tp-desc').textContent = Object.keys(def.branches).map((k) => `${def.branches[k].name}（${def.branches[k].role}）：${branchEffectText(t.type, k)}。${def.branches[k].desc}`).join(' ／ ');
       else if (br) $id('tp-desc').textContent = `${br.name}（${br.role}）：${branchEffectText(t.type, t.branch)}。${def.desc}`;
       else $id('tp-desc').textContent = `${def.desc}。Lv.1 基础形态：升级 Lv.2 提升伤害/攻速/射程，Lv.3 二选一进化分支。`;
       const mlvT = (g.cfg.masteryLevels && g.cfg.masteryLevels[t.type]) || 0;
       const mbT = (g.cfg.masteryBonus && g.cfg.masteryBonus[t.type]) || 0;
-      $id('tp-stats').textContent = `${t.silent > 0 ? `⛔瘫痪 ${t.silent.toFixed(1)}s · ` : ''}${domainSlow ? '❄领域减速 · ' : ''}${runeOn ? '✦符文增幅 · ' : ''}伤害 ${s.dmg.toFixed(1)} · 攻速 ${(1 / s.cd).toFixed(2)}/秒（间隔 ${s.cd.toFixed(2)}s） · 射程 ${s.range.toFixed(1)} 格 · DPS ${s.dps.toFixed(1)} · 分支 ${br ? br.name : '未进化'}${mlvT ? ` · 专精Lv.${mlvT}(+${Math.round(mbT * 100)}%)` : ''}`;
+      $id('tp-stats').textContent = `${t.silent > 0 ? `⛔瘫痪 ${t.silent.toFixed(1)}s · ` : ''}${domainSlow ? '❄领域减速 · ' : ''}${runeOn ? '✦符文增幅 · ' : ''}伤害 ${s.dmg.toFixed(1)} · 攻速 ${(1 / s.cd).toFixed(2)}/秒 · DPS ${s.dps.toFixed(1)} · 分支 ${br ? br.name : '未进化'}${mlvT ? ` · 专精Lv.${mlvT}(+${Math.round(mbT * 100)}%)` : ''} · 击杀 ${t.kills}`;
       const spT = specFor(g, t.type);
       $id('tp-mastery').textContent = `${masteryDetail(t.type, mlvT)}${spT ? ` ｜ 本局元素专精「${ELEMENTS[spT.element].name}·${spT.name}」：${spT.fx}` : ''}`;
       $id('tp-status').textContent = `状态：${t.silent > 0 ? `被封锁/瘫痪 ${t.silent.toFixed(1)}s` : '正常运转'}${runeOn ? ' · 符文台增幅中(伤害+25% 攻速+20%)' : ''}${domainSlow ? ' · 冰霜领域减速中(攻速−20%)' : ''}${g.cfg.noSkills ? ' · 铁人：禁主动技能' : ''} · 索敌：${ts.name}（${ts.desc}，仅${def.air ? '地面/飞行' : '地面'}） · 累计击杀 ${t.kills} / 伤害 ${Math.round(t.dmgDealt)}`;
       let html = '';
+      const poorNext = g.gold < info.cost;
       if (t.level === 1) {
-        html += `<button class="ghost branch-btn" data-act="upgrade" type="button" ${g.gold >= info.cost ? '' : 'disabled'}><span>升级 Lv.2</span><small>◆ ${info.cost} · 基础属性提升</small></button>`;
+        html += `<button class="ghost branch-btn${poorNext ? ' poor' : ''}" data-act="upgrade" type="button" ${poorNext ? 'disabled' : ''} title="${poorNext ? `金币不足：升级需要 ${info.cost} 金，当前 ${g.gold} 金` : '升级到 Lv.2'}"><span>Lv.1 → Lv.2 升级</span><small>${poorNext ? `需 ◆${info.cost} · 金币不足差 ${info.cost - g.gold}` : `◆ ${info.cost} · 基础属性提升`}</small></button>`;
       } else if (t.level === 2) {
         const keys = Object.keys(def.branches);
-        html += keys.map((k) => `<button class="ghost branch-btn" data-act="branch:${k}" type="button" ${g.gold >= info.cost ? '' : 'disabled'}><span>进化 · ${def.branches[k].name}</span><small>◆ ${info.cost} · ${def.branches[k].role}</small></button>`).join('');
+        html += keys.map((k) => `<button class="ghost branch-btn${poorNext ? ' poor' : ''}" data-act="branch:${k}" type="button" ${poorNext ? 'disabled' : ''} title="${poorNext ? `金币不足：进化需要 ${info.cost} 金，当前 ${g.gold} 金` : `进化 ${def.branches[k].name}`}"><span>进化 · ${def.branches[k].name}</span><small>${poorNext ? `需 ◆${info.cost} · 差 ${info.cost - g.gold}` : `◆ ${info.cost} · ${def.branches[k].role}`}</small></button>`).join('');
       } else {
         const other = Object.keys(def.branches).find((k) => k !== t.branch);
-        html += `<button class="ghost branch-btn" data-act="branch:${other}" type="button" ${g.gold >= BRANCH_SWITCH_COST ? '' : 'disabled'}><span>切换为 ${def.branches[other].name}</span><small>◆ ${BRANCH_SWITCH_COST} · 换分支</small></button>`;
+        const poorSw = g.gold < BRANCH_SWITCH_COST;
+        html += `<button class="ghost branch-btn${poorSw ? ' poor' : ''}" data-act="branch:${other}" type="button" ${poorSw ? 'disabled' : ''} title="${poorSw ? `金币不足：切换分支需要 ${BRANCH_SWITCH_COST} 金` : `切换为 ${def.branches[other].name}`}"><span>切换为 ${def.branches[other].name}</span><small>${poorSw ? `需 ◆${BRANCH_SWITCH_COST} · 差 ${BRANCH_SWITCH_COST - g.gold}` : `◆ ${BRANCH_SWITCH_COST} · 换分支`}</small></button>`;
       }
-      if (g.cfg.noSell) html += `<button class="ghost sell-btn" type="button" disabled><span>禁止出售</span><small>铁人规则</small></button>`;
+      if (g.cfg.noSell) html += `<button class="ghost sell-btn" type="button" disabled title="铁人模式禁止出售防御塔"><span>禁止出售</span><small>铁人规则</small></button>`;
       else html += `<button class="ghost sell-btn" data-act="sell" type="button"><span>出售</span><small>+${sellValue(g, t)} 金</small></button>`;
       $id('tp-actions').innerHTML = html;
     }
   }
-  if (selMode === 'shop') {
-    const cards = $id('shop-cards').children;
-    for (let i = 0; i < cards.length; i++) {
-      const type = TOWER_IDS[i];
-      const card = cards[i];
-      const cost = towerCost(g, type);
-      const sel = APP.placeType === type;
-      const poor = g.gold < cost;
-      const key = `${cost}:${sel}:${poor}`;
-      if (force || C['sc' + i] !== key) {
-        C['sc' + i] = key;
-        const cEl = card.querySelector('.sc-cost');
-        if (cEl.textContent !== String(cost)) cEl.textContent = String(cost);
-        card.classList.toggle('selected', sel);
-        card.classList.toggle('poor', poor);
-        card.setAttribute('aria-pressed', sel ? 'true' : 'false');
+  if (selMode === 'build') {
+    const padDef = g.mapDef.pads.find((p) => p.i === buildPad);
+    const bKey = `${buildPad}|${g.gold}|${APP.placeType}`;
+    if (force || C.bpKey !== bKey) {
+      C.bpKey = bKey;
+      $id('bp-slot').textContent = `高台 #${buildPad + 1}`;
+      $id('bp-title').textContent = '空位建塔';
+      $id('bp-gold').textContent = `◆ ${g.gold}`;
+      const cheapest = Math.min(...TOWER_IDS.map((t) => towerCost(g, t)));
+      $id('bp-hint').textContent = g.gold < cheapest ? `金币不足 · 距最低造价差 ${cheapest - g.gold} 金` : '点塔种直接建造 · 长按读效果';
+      const cards = $id('shop-cards').children;
+      for (let i = 0; i < cards.length; i++) {
+        const type = TOWER_IDS[i];
+        const card = cards[i];
+        const cost = towerCost(g, type);
+        const poor = g.gold < cost;
+        const sel = APP.placeType === type;
+        const key = `${cost}:${sel}:${poor}`;
+        if (force || C['sc' + i] !== key) {
+          C['sc' + i] = key;
+          const cEl = card.querySelector('.sc-cost');
+          if (cEl.textContent !== String(cost)) cEl.textContent = String(cost);
+          const tag = card.querySelector('.sc-tag');
+          if (tag) tag.textContent = poor ? `差 ${cost - g.gold} 金` : SHOP_META[type].tag;
+          card.classList.toggle('selected', sel);
+          card.classList.toggle('poor', poor);
+          card.setAttribute('aria-pressed', sel ? 'true' : 'false');
+          card.dataset.poor = poor ? '1' : '0';
+          card.removeAttribute('aria-disabled');
+          card.title = `${TOWERS[type].name}：${TOWERS[type].desc} · 造价 ${cost} 金${poor ? `（金币不足，还差 ${cost - g.gold} 金）` : '（点按建造 · 长按看完整数值）'}`;
+        }
       }
+      void padDef;
     }
-    const tip = APP.placeType ? `${TOWERS[APP.placeType].name}：${TOWERS[APP.placeType].desc}` : '点选一种塔，再点地图上的虚线高台建造';
-    if (force || C.tip !== tip) { C.tip = tip; $id('shop-tip').innerHTML = `${tip} <button type="button" class="link-mini" data-detail-click="tower:${APP.placeType}">详情 ⓘ</button>`; }
   }
   const skillBtns = $id('skill-row').children;
   const activeWave = g.wave > 0 && (g.spawning || g.enemies.length > 0);
@@ -12752,8 +13264,9 @@ function appSyncBattleDom(force) {
     const st = g.skills[id];
     const cooling = st.cd > 0;
     const usable = g.screen === 'playing' && activeWave && !cooling && !noSkills;
-    const cdTxt = noSkills ? '铁人禁' : cooling ? `${Math.ceil(st.cd)}s` : '';
-    const key = `${cooling}:${cdTxt}:${usable}:${noSkills ? 1 : 0}`;
+    const subTxt = noSkills ? '铁人禁' : cooling ? `冷却 ${Math.ceil(st.cd)}s` : activeWave ? '就绪' : '待开波';
+    const cdTxt = noSkills ? '禁' : cooling ? `${Math.ceil(st.cd)}s` : '';
+    const key = `${cooling}:${subTxt}:${cdTxt}:${usable}:${noSkills ? 1 : 0}`;
     if (force || C['sk' + i] !== key) {
       C['sk' + i] = key;
       const btn = skillBtns[i];
@@ -12761,7 +13274,9 @@ function appSyncBattleDom(force) {
       btn.classList.toggle('ready', usable);
       btn.disabled = !usable;
       btn.querySelector('.sk-cd').textContent = cdTxt;
-      btn.title = noSkills ? '铁人模式：禁止使用主动技能' : SKILLS[id].desc;
+      const sub = btn.querySelector('.sk-sub');
+      if (sub) sub.textContent = subTxt;
+      btn.title = noSkills ? '铁人模式：禁止使用主动技能' : cooling ? `${SKILLS[id].name} 冷却中（${Math.ceil(st.cd)} 秒）` : activeWave ? `${SKILLS[id].name}：${SKILLS[id].desc}` : `${SKILLS[id].name}：当前没有敌人，开波后可用`;
     }
   }
   const canStart = g.screen === 'playing' && canStartWave(g);
@@ -12836,15 +13351,18 @@ function appDrawScene() {
     shakeX = Math.sin(APP.now * 91) * k;
     shakeY = Math.cos(APP.now * 77) * k;
   }
+  const buildActive = APP.buildPad != null && !APP.selectedId && !APP.selectedEnemyId;
   drawBattle(APP.stageCtx, g, {
     palette: APP.palette,
     now: APP.now,
     fx: APP.fx,
     selectedId: APP.selectedId,
-    placeType: APP.selectedId ? null : APP.placeType,
-    hoverPad: APP.hoverPad,
+    selectedEnemyId: APP.selectedEnemyId,
+    buildPad: buildActive ? APP.buildPad : null,
+    placeType: buildActive ? APP.placeType : null,
+    hoverPad: buildActive ? APP.buildPad : APP.hoverPad,
     affordable: APP.placeType ? g.gold >= towerCost(g, APP.placeType) : false,
-    paused: APP.paused || APP.cheatOpen || APP.buffOpen || APP.detailOpen || APP.waveOpen,
+    paused: APP.paused || APP.cheatOpen || APP.buffOpen || APP.detailOpen || APP.waveOpen || APP.stormOpen,
     chapter: g.cfg.chapter || 1,
     hintPads: hintOn ? levelHintPads(g.cfg.levelId, 3) : [],
     shakeX,
@@ -12861,7 +13379,7 @@ function appStageTap(ev) {
   const g = APP.g;
   if (!g) return;
   if (g.screen !== 'playing') return;
-  if (APP.paused || APP.cheatOpen || APP.detailOpen || APP.waveOpen) return;
+  if (APP.paused || APP.cheatOpen || APP.detailOpen || APP.waveOpen || APP.stormOpen) return;
   const pos = appCanvasPoint(ev);
   const mech = mechAt(g, pos.x, pos.y, MECH_HIT_RADIUS);
   if (mech && mech.kind !== 'vent') {
@@ -12869,6 +13387,7 @@ function appStageTap(ev) {
     if (res.ok) {
       APP.selectedId = null;
       APP.selectedEnemyId = null;
+      APP.buildPad = null;
       appConsumeEvents();
       appSaveRun();
       appSyncBattleDom(true);
@@ -12887,6 +13406,7 @@ function appStageTap(ev) {
   if (t) {
     APP.selectedId = t.id;
     APP.selectedEnemyId = null;
+    APP.buildPad = null;
     APP.hoverPad = null;
     etdAudioPlay('ui');
     appSyncBattleDom(true);
@@ -12896,6 +13416,7 @@ function appStageTap(ev) {
   if (foe) {
     APP.selectedEnemyId = foe.id;
     APP.selectedId = null;
+    APP.buildPad = null;
     APP.hoverPad = null;
     etdAudioPlay('ui');
     appSyncBattleDom(true);
@@ -12904,32 +13425,86 @@ function appStageTap(ev) {
   if (pad < 0) {
     APP.selectedId = null;
     APP.selectedEnemyId = null;
+    APP.buildPad = null;
+    APP.hoverPad = null;
     appSyncBattleDom(true);
     return;
   }
-  if (!APP.placeType) {
-    etdAudioPlay('error');
-    appToast('先在下方点选一种塔，再点高台建造');
+  if (towerAtPad(g, pad)) {
     return;
   }
-  if (g.gold < towerCost(g, APP.placeType)) {
+  APP.buildPad = pad;
+  APP.selectedId = null;
+  APP.selectedEnemyId = null;
+  APP.hoverPad = null;
+  etdAudioPlay('ui');
+  appSyncBattleDom(true);
+}
+function appBuildAt(type) {
+  const g = APP.g;
+  if (!g || g.screen !== 'playing') return false;
+  const pad = APP.buildPad;
+  if (pad == null) return false;
+  if (!TOWERS[type]) return false;
+  if (towerAtPad(g, pad)) { APP.buildPad = null; appSyncBattleDom(true); return false; }
+  if (g.gold < towerCost(g, type)) {
     etdAudioPlay('error');
-    appToast(`金币不足：${TOWERS[APP.placeType].name} 需要 ${towerCost(g, APP.placeType)} 金`);
-    return;
+    appToast(`金币不足：${TOWERS[type].name} 需要 ${towerCost(g, type)} 金，当前 ${g.gold} 金（差 ${towerCost(g, type) - g.gold} 金）`);
+    return false;
   }
-  const nt = placeTower(g, pad, APP.placeType);
-  if (nt) {
-    APP.lastType = APP.placeType;
-    APP.selectedEnemyId = null;
-    appConsumeEvents();
-    appSaveRun();
+  const nt = placeTower(g, pad, type);
+  if (!nt) return false;
+  APP.lastType = type;
+  APP.placeType = type;
+  APP.buildPad = null;
+  APP.selectedId = null;
+  APP.selectedEnemyId = null;
+  etdAudioPlay('place');
+  appConsumeEvents();
+  appSaveRun();
+  appSyncBattleDom(true);
+  appTutorialCheck();
+  return true;
+}
+function appCloseDrawer() {
+  if (APP.buildPad == null && APP.selectedId == null && APP.selectedEnemyId == null) return false;
+  APP.buildPad = null;
+  APP.selectedId = null;
+  APP.selectedEnemyId = null;
+  APP.hoverPad = null;
+  if (APP.g) appSyncBattleDom(true);
+  return true;
+}
+function appOpenStormModes() {
+  const g = APP.g;
+  if (!g || g.screen !== 'playing') return false;
+  APP.stormOpen = true;
+  appSyncBattleDom(true);
+  $id('ov-storm').hidden = false;
+  etdAudioPlay('ui');
+  return true;
+}
+function appCloseStormModes() {
+  APP.stormOpen = false;
+  $id('ov-storm').hidden = true;
+  if (APP.g) { appSyncBattleDom(true); }
+}
+function appPickStormMode(mode) {
+  if (!STORM_MODES[mode]) return false;
+  APP.stormMode = mode;
+  APP.stormOpen = false;
+  $id('ov-storm').hidden = true;
+  etdAudioPlay('ui');
+  if (APP.g) {
+    appToast(`风暴模式：${STORM_MODES[mode].name} · ${STORM_MODES[mode].desc}`);
     appSyncBattleDom(true);
-    appTutorialCheck();
   }
+  return true;
 }
 function appTowerAction(act) {
   const g = APP.g;
   if (!g || g.screen !== 'playing' || !APP.selectedId) return;
+  APP.buildPad = null;
   const t = towerById(g, APP.selectedId);
   if (!t) return;
   if (act.startsWith('target:')) {
@@ -12945,15 +13520,16 @@ function appTowerAction(act) {
     return;
   }
   if (act === 'upgrade') {
-    if (!upgradeTower(g, t.id)) { etdAudioPlay('error'); appToast('金币不足'); }
+    if (!upgradeTower(g, t.id)) { etdAudioPlay('error'); appToast(`金币不足：升级需要 ${upgradeInfo(g, t).cost} 金，当前 ${g.gold} 金`); }
   } else if (act === 'sell') {
     if (g.cfg.noSell) { etdAudioPlay('error'); appToast('铁人模式：禁止出售防御塔'); return; }
     sellTower(g, t.id);
     APP.selectedId = null;
+    APP.buildPad = null;
     APP.placeType = APP.lastType || 'flame';
   } else if (act.startsWith('branch:')) {
     const br = act.slice(7);
-    if (!chooseBranch(g, t.id, br)) { etdAudioPlay('error'); appToast(t.level === 3 ? `切换分支需要 ${BRANCH_SWITCH_COST} 金` : '金币不足'); }
+    if (!chooseBranch(g, t.id, br)) { etdAudioPlay('error'); appToast(t.level === 3 ? `金币不足：切换分支需要 ${BRANCH_SWITCH_COST} 金，当前 ${g.gold} 金` : `金币不足：进化需要 ${upgradeInfo(g, t).cost} 金，当前 ${g.gold} 金`); }
   }
   appConsumeEvents();
   appSaveRun();
@@ -12997,17 +13573,22 @@ function appTogglePause(forcePaused) {
   const g = APP.g;
   if (!g || g.screen !== 'playing') return;
   APP.paused = forcePaused !== undefined ? !!forcePaused : !APP.paused;
+  APP.pauseConfirm = false;
+  const pc = $id('pause-confirm');
+  if (pc) pc.hidden = true;
   etdAudioPlay('ui');
   $id('ov-pause').hidden = !APP.paused;
   if (APP.paused) {
     const inter = !g.spawning && g.enemies.length === 0 && g.wave === g.waveCleared;
-    $id('pause-sub').textContent = inter
-      ? '当前是整备阶段：返回主页会保存进度，下次可以接着打。'
-      : '战斗进行中：返回主页会回到上一个整备点（不保存本波进度）。';
+    $id('pause-sub').textContent = `当前：${g.cfg.title} · 第 ${g.wave}/${g.cfg.maxWaves || '∞'} 波 · 核心 ${g.lives}/${g.maxLives} · 速度 ${APP.speed}×。` + (inter
+      ? '整备阶段：返回主页会保存进度，下次可以接着打。'
+      : '战斗进行中：结束本局会回到上一个整备点（不保存本波进度）。');
   }
   appSyncBattleDom(true);
 }
 function appOpenCheat(fromPause) {
+  const g = APP.g;
+  APP.cheatReturnPause = !!(g && APP.screen === 'battle' && (APP.paused || !$id('ov-pause').hidden));
   if (fromPause) $id('ov-pause').hidden = true;
   if (!$id('cheat-list').children.length) appFillCheat();
   APP.paused = false;
@@ -13020,6 +13601,12 @@ function appOpenCheat(fromPause) {
 function appCloseCheat() {
   APP.cheatOpen = false;
   $id('ov-cheat').hidden = true;
+  const g = APP.g;
+  if (APP.cheatReturnPause && g && APP.screen === 'battle' && g.screen === 'playing') {
+    APP.paused = true;
+    $id('ov-pause').hidden = false;
+  }
+  APP.cheatReturnPause = false;
   if (APP.g) appSyncBattleDom(true);
 }
 function appPadOrder(g) {
@@ -13146,7 +13733,7 @@ function appFrame(ts) {
   }
   if (APP.screen === 'battle' && APP.g) {
     const g = APP.g;
-    const running = !APP.paused && !APP.cheatOpen && !APP.buffOpen && !APP.detailOpen && !APP.waveOpen && !APP.specSelectOpen && !APP.respecOpen && !document.hidden;
+    const running = !APP.paused && !APP.cheatOpen && !APP.buffOpen && !APP.detailOpen && !APP.waveOpen && !APP.stormOpen && !APP.specSelectOpen && !APP.respecOpen && !document.hidden;
     if (running) {
       if (g.screen === 'playing') {
         APP.acc += dt * APP.speed;
@@ -13590,26 +14177,44 @@ function appGuideSkip() {
 }
 function appOpenEndlessSheet() {
   const p = APP.profile;
-  APP.endlessMap = p.stats.endlessBestMap || 0;
+  if (!APP.endlessChosen) {
+    APP.endlessMap = p.stats.endlessBestMap || 0;
+    APP.endlessChosen = true;
+  }
   const body = $id('en-body');
   const draw = () => {
-    body.innerHTML = `<p class="sub">无尽塔没有终点：波次越往后敌人越强，每 5 波出现首领，每 2 波三选一；强化池拿完后会出现可叠加的「无尽」强化。每突破历史最佳波数都会奖励星币。</p>` +
+    const open = !!APP.endlessRulesOpen;
+    body.innerHTML = `<div class="info-row"><b>模式规则</b><span>无尽塔没有终点：波次越往后敌人越强，每 5 波出现首领，每 2 波三选一；强化池拿完后会出现可叠加的「无尽」强化。每突破历史最佳波数都会奖励星币。</span></div>` +
+      `<button class="ghost mode-rule-toggle" id="en-rules-toggle" type="button" aria-expanded="${open ? 'true' : 'false'}">${open ? '收起规则与奖励详情 ▴' : '展开规则与奖励详情 ▾'}</button>` +
+      `<div id="en-rules" class="mode-rule-body" ${open ? '' : 'hidden'}><p class="fine">· 开局金币 ${BALANCE.endlessStartGold} · 生命 10 · 首波从第 1 波开始。<br>· 每 5 波首领战；首领变体可能带七阶词缀。<br>· 历史最佳：第 ${p.stats.endlessBest} 波（使用地图 ${p.stats.endlessBestMap + 1}）。<br>· 突破历史最佳波数奖励星币；持续游玩可叠加同池强化。</p></div>` +
       MAPS.map((m) => {
         const bestTxt = p.stats.endlessBest && p.stats.endlessBestMap === m.index ? `最佳 第 ${p.stats.endlessBest} 波` : '尚未挑战';
         return `<button class="level-card${APP.endlessMap === m.index ? ' done' : ''}" data-emap="${m.index}" type="button" style="${APP.endlessMap === m.index ? 'border-width:2.6px;box-shadow:0 0 0 2px rgba(201,137,26,.35);' : ''}">
           <span class="lv-no">${m.index + 1}</span><span class="lv-main"><span class="lv-name">${m.name}${APP.endlessMap === m.index ? '<span class="chip gold">已选择</span>' : ''}</span><span class="lv-meta">${m.hint}</span></span><span class="chip">${bestTxt}</span></button>`;
       }).join('') +
-      `<p class="fine">开局金币 ${BALANCE.endlessStartGold} · 生命 10 · 首波从第 1 波开始 · 历史最佳：第 ${p.stats.endlessBest} 波</p>`;
+      `<p class="fine">已选地图：${MAPS[APP.endlessMap].name} · 关闭后保留本次选择 · 历史最佳：第 ${p.stats.endlessBest} 波</p>`;
   };
   body.scrollTop = 0;
   draw();
   body.onclick = (ev) => {
+    if (ev.target.closest('#en-rules-toggle')) {
+      APP.endlessRulesOpen = !APP.endlessRulesOpen;
+      const st = body.scrollTop;
+      draw();
+      body.scrollTop = st;
+      etdAudioPlay('click');
+      return;
+    }
     const b = ev.target.closest('[data-emap]');
     if (!b) return;
     APP.endlessMap = Number(b.dataset.emap);
+    const st = body.scrollTop;
     draw();
+    body.scrollTop = st;
+    etdAudioPlay('ui');
   };
   $id('ov-endless').hidden = false;
+  etdAudioPlay('ui');
 }
 function appBindEvents() {
   $id('btn-next').addEventListener('click', () => {
@@ -13626,15 +14231,28 @@ function appBindEvents() {
     appStartBattle(g.spec, g);
     appToast('已从上次整备点继续');
   });
-  $id('btn-daily-home').addEventListener('click', () => {
-    const key = dailyKey();
-    const info = dailyInfo(key);
-    appStartBattle({ kind: 'daily', key });
-    appToast(`每日挑战 · ${info.mod.name}：${info.mod.desc}`);
-  });
+  $id('btn-daily-home').addEventListener('click', () => { appOpenDailyConfig(); });
   $id('btn-daily-log').addEventListener('click', () => { etdAudioPlay('ui'); appOpenDailyLog(); });
   $id('daily-close').addEventListener('click', () => { $id('ov-daily').hidden = true; });
   $id('ov-daily').addEventListener('click', (ev) => { if (ev.target === $id('ov-daily')) $id('ov-daily').hidden = true; });
+  $id('daily-cfg-close').addEventListener('click', () => { appCloseDailyConfig(); etdAudioPlay('cancel'); });
+  $id('ov-daily-config').addEventListener('click', (ev) => { if (ev.target === $id('ov-daily-config')) { appCloseDailyConfig(); etdAudioPlay('cancel'); } });
+  $id('daily-cfg-body').addEventListener('click', (ev) => {
+    if (ev.target.closest('#daily-cfg-rules-toggle')) {
+      APP.dailyRulesOpen = !APP.dailyRulesOpen;
+      appRenderDailyConfig();
+      etdAudioPlay('click');
+    }
+  });
+  $id('daily-cfg-log').addEventListener('click', () => { appCloseDailyConfig(); appOpenDailyLog(); });
+  $id('daily-cfg-start').addEventListener('click', () => {
+    const key = dailyKey();
+    const info = dailyInfo(key);
+    appCloseDailyConfig();
+    etdAudioPlay('confirm');
+    appStartBattle({ kind: 'daily', key });
+    appToast(`每日挑战 · ${info.mod.name}：${info.mod.desc}`);
+  });
   for (const tile of document.querySelectorAll('.tile')) {
     tile.addEventListener('click', () => {
       etdAudioPlay('click');
@@ -13642,7 +14260,7 @@ function appBindEvents() {
       if (go === 'levels') { appShowScreen('levels'); return; }
       if (go === 'endless') { appOpenEndlessSheet(); return; }
       if (go === 'cheat') { etdAudioPlay('ui'); appOpenCheat(); return; }
-      if (go === 'settings') { etdAudioPlay('ui'); appOpenSettings(); return; }
+      if (go === 'settings') { appOpenSettings('home'); return; }
       if (go === 'research' || go === 'codex' || go === 'ach' || go === 'guide') { appShowScreen(go); return; }
     });
   }
@@ -13676,7 +14294,6 @@ function appBindEvents() {
   });
   $id('settings-close').addEventListener('click', () => appCloseSettings());
   $id('settings-done').addEventListener('click', () => appCloseSettings());
-  $id('ov-settings').addEventListener('click', (ev) => { if (ev.target === $id('ov-settings')) appCloseSettings(); });
   $id('set-sound').addEventListener('click', () => {
     etdAudioUnlock();
     etdAudioPlay('click');
@@ -13763,25 +14380,24 @@ function appBindEvents() {
   $id('shop-cards').addEventListener('click', (ev) => {
     const b = ev.target.closest('[data-tower]');
     if (!b) return;
-    etdAudioPlay('ui');
-    const type = b.dataset.tower;
-    APP.placeType = type;
-    APP.lastType = type;
-    APP.selectedId = null;
-    appSyncBattleDom(true);
+    appBuildAt(b.dataset.tower);
   });
+  $id('bp-close').addEventListener('click', () => { etdAudioPlay('cancel'); appCloseDrawer(); });
+  $id('tp-close').addEventListener('click', () => { etdAudioPlay('cancel'); appCloseDrawer(); });
+  $id('ep-close').addEventListener('click', () => { etdAudioPlay('cancel'); appCloseDrawer(); });
   $id('skill-row').addEventListener('click', (ev) => {
     const b = ev.target.closest('[data-skill]');
     if (b) appCast(b.dataset.skill);
   });
-  $id('storm-bar').addEventListener('click', (ev) => {
+  $id('btn-storm-mode').addEventListener('click', () => appOpenStormModes());
+  $id('ov-storm').addEventListener('click', (ev) => {
     const mb = ev.target.closest('[data-storm-mode]');
-    if (mb) {
-      APP.stormMode = mb.dataset.stormMode;
-      etdAudioPlay('ui');
-      appSyncBattleDom(true);
-      return;
-    }
+    if (mb) { appPickStormMode(mb.dataset.stormMode); return; }
+    if (ev.target === $id('ov-storm')) { etdAudioPlay('cancel'); appCloseStormModes(); }
+  });
+  $id('storm-close').addEventListener('click', () => { etdAudioPlay('cancel'); appCloseStormModes(); });
+  $id('storm-bar').addEventListener('click', (ev) => {
+    if (ev.target.closest('#btn-storm-mode')) return;
     const sb = ev.target.closest('#btn-storm');
     if (sb && !sb.disabled) appCastStorm();
   });
@@ -13894,15 +14510,35 @@ function appBindEvents() {
     if (appRerollOffer()) etdAudioPlay('ui');
   });
   $id('pause-resume').addEventListener('click', () => appTogglePause(false));
+  $id('pause-settings').addEventListener('click', () => { appOpenSettings('battle'); });
   $id('pause-cheat').addEventListener('click', () => appOpenCheat(true));
   $id('pause-restart').addEventListener('click', () => {
     const spec = appRetrySpec();
+    APP.paused = false;
+    APP.pauseConfirm = false;
     $id('ov-pause').hidden = true;
     appStartBattle(spec);
   });
   $id('pause-home').addEventListener('click', () => {
     const g = APP.g;
+    if (!g) return;
+    APP.pauseConfirm = true;
+    const pc = $id('pause-confirm');
+    if (pc) pc.hidden = false;
+    $id('pause-confirm-text').textContent = `确认结束本局并返回主页？将保留到上一个整备点的续关进度；当前波次未结算。`;
+    etdAudioPlay('ui');
+  });
+  $id('pause-confirm-cancel').addEventListener('click', () => {
+    APP.pauseConfirm = false;
+    $id('pause-confirm').hidden = true;
+    etdAudioPlay('cancel');
+  });
+  $id('pause-confirm-ok').addEventListener('click', () => {
+    const g = APP.g;
+    APP.pauseConfirm = false;
+    $id('pause-confirm').hidden = true;
     if (g) { APP.g = g; appSaveRun(); }
+    APP.paused = false;
     $id('ov-pause').hidden = true;
     appShowScreen('home');
   });
@@ -14073,7 +14709,10 @@ function appBindEvents() {
         if (APP.detailOpen) appCloseDetail();
         else if (APP.waveOpen) { appCloseWaveOverlay(); appSyncBattleDom(true); }
         else if (APP.buffOpen) appCloseBuffs();
+        else if (APP.stormOpen) { $id('ov-storm').hidden = true; appCloseStormModes(); }
         else if (APP.cheatOpen) { $id('ov-cheat').hidden = true; appCloseCheat(); }
+        else if (g.screen === 'playing' && APP.pauseConfirm) { APP.pauseConfirm = false; $id('pause-confirm').hidden = true; }
+        else if (g.screen === 'playing' && (APP.buildPad != null || APP.selectedId != null || APP.selectedEnemyId != null)) { appCloseDrawer(); }
         else if (g.screen === 'playing') appTogglePause();
         return;
       }
@@ -14090,6 +14729,10 @@ function appBindEvents() {
         else if (APP.detailOpen) appCloseDetail();
         else if (APP.settingsOpen) appCloseSettings();
         else if (APP.cheatOpen) { $id('ov-cheat').hidden = true; appCloseCheat(); }
+        else if (APP.screen === 'levels' && !$id('ov-level').hidden) $id('ov-level').hidden = true;
+        else if (APP.screen === 'home' && !$id('ov-endless').hidden) $id('ov-endless').hidden = true;
+        else if (APP.screen === 'home' && !$id('ov-daily-config').hidden) appCloseDailyConfig();
+        else if (APP.screen === 'settings') appCloseSettings();
       }
     }
   });
@@ -14113,7 +14756,7 @@ function appInstallDebugApi() {
       APP.speed = 1;
       APP.specSelectOpen = false; APP.respecOpen = false; if ($id('ov-spec-select')) $id('ov-spec-select').hidden = true; if ($id('ov-respec')) $id('ov-respec').hidden = true;
       const g = createGame(seed || 12345, { level: id, difficulty: diff || 'standard', talents: activeTalents(APP.profile), mastery: masteryForProfile(APP.profile) });
-      APP.g = g; APP.speed = 1; APP.paused = false; APP.placeType = 'flame'; APP.lastType = 'flame'; APP.selectedId = null; APP.hoverPad = null;
+      APP.g = g; APP.speed = 1; APP.paused = false; APP.placeType = 'flame'; APP.lastType = 'flame'; APP.selectedId = null; APP.selectedEnemyId = null; APP.buildPad = null; APP.stormOpen = false; APP.pauseConfirm = false; APP.hoverPad = null;
       APP.difficulty = difficultyInfo(g.cfg.difficulty || 'standard').id;
       APP.fx = []; APP.rewardShown = false; APP.resultShown = false; APP.lastResult = null; APP.acc = 0; APP.saveT = 0; APP.cache = {}; APP.rankBannerUntil = 0; if ($id('rank-banner')) $id('rank-banner').hidden = true; if ($id('boss-hud')) $id('boss-hud').hidden = true;
       appShowScreen('battle');
@@ -14129,7 +14772,7 @@ function appInstallDebugApi() {
     startMode(spec, seed) {
       APP.specSelectOpen = false; APP.respecOpen = false; if ($id('ov-spec-select')) $id('ov-spec-select').hidden = true; if ($id('ov-respec')) $id('ov-respec').hidden = true;
       const g = createGame(seed || 12345, { ...spec, talents: activeTalents(APP.profile), mastery: masteryForProfile(APP.profile) });
-      APP.g = g; APP.speed = 1; APP.paused = false; APP.placeType = 'flame'; APP.lastType = 'flame'; APP.selectedId = null; APP.hoverPad = null;
+      APP.g = g; APP.speed = 1; APP.paused = false; APP.placeType = 'flame'; APP.lastType = 'flame'; APP.selectedId = null; APP.selectedEnemyId = null; APP.buildPad = null; APP.stormOpen = false; APP.pauseConfirm = false; APP.hoverPad = null;
       APP.difficulty = difficultyInfo(g.cfg.difficulty || 'standard').id;
       APP.fx = []; APP.rewardShown = false; APP.resultShown = false; APP.lastResult = null; APP.acc = 0; APP.saveT = 0; APP.cache = {}; APP.rankBannerUntil = 0; if ($id('rank-banner')) $id('rank-banner').hidden = true; if ($id('boss-hud')) $id('boss-hud').hidden = true;
       appShowScreen('battle');
@@ -14245,6 +14888,18 @@ function appInstallDebugApi() {
     saveRun() { return appSaveRun(); },
     screenNow() { return APP.screen; },
     openDetail(kind, id) { return appOpenDetail(kind, id); },
+    openBuild(pad) {
+      const g = APP.g; if (!g || g.screen !== 'playing') return false;
+      APP.buildPad = pad; APP.selectedId = null; APP.selectedEnemyId = null; APP.hoverPad = null;
+      appSyncBattleDom(true); return true;
+    },
+    buildAt(type) { return appBuildAt(type); },
+    closeDrawer() { return appCloseDrawer(); },
+    drawerState() { return { buildPad: APP.buildPad, selectedId: APP.selectedId, selectedEnemyId: APP.selectedEnemyId, stormOpen: APP.stormOpen }; },
+    openStormModes() { return appOpenStormModes(); },
+    closeStormModes() { return appCloseStormModes(); },
+    pickStormMode(m) { return appPickStormMode(m); },
+    openDailyConfig() { return appOpenDailyConfig(); },
     closeDetail() { appCloseDetail(); },
     openWave() { appOpenWaveOverlay(); },
     openCheat() { appOpenCheat(); },

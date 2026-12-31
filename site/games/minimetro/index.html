@@ -1,15 +1,19 @@
 <!doctype html>
-<!-- 模拟地铁 2.0.0：几何与线条规划的地铁运营游戏 -->
+<!-- 模拟地铁 2.1.0：几何与线条规划的地铁运营游戏 -->
 <html lang="zh-CN">
 <head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><script src="../../game-host.js"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
   <meta name="theme-color" content="#f2efe6">
+  <meta name="moe-safe-area" content="content">
   <title>模拟地铁 · 几何与线条</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f2efe6'/%3E%3Cpath d='M8 46 L26 16 L40 38 L56 20' fill='none' stroke='%23e2402f' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='8' cy='46' r='6' fill='%23fbfaf5' stroke='%2320242a' stroke-width='4'/%3E%3Ccircle cx='56' cy='20' r='6' fill='%23fbfaf5' stroke='%2320242a' stroke-width='4'/%3E%3C/svg%3E">
   <style>
 :root {
   --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
   --paper: #f2efe6;
   --paper-card: #fbfaf5;
   --ink: #20242a;
@@ -82,8 +86,8 @@ body {
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  padding: calc(14px + var(--safe-top)) calc(20px + env(safe-area-inset-right, 0px)) 0
-    calc(20px + env(safe-area-inset-left, 0px));
+  padding: calc(14px + var(--safe-top)) calc(20px + var(--safe-right)) 0
+    calc(20px + var(--safe-left));
   pointer-events: none;
 }
 
@@ -232,12 +236,12 @@ body {
 .hint {
   position: absolute;
   left: 50%;
-  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(14px + var(--safe-bottom));
   transform: translateX(-50%);
   z-index: 5;
   margin: 0;
   padding: 6px 14px;
-  max-width: calc(100% - 24px);
+  max-width: calc(100% - 24px - var(--safe-left) - var(--safe-right));
   border-radius: 999px;
   background: rgba(251, 250, 245, 0.78);
   border: 1px solid var(--line);
@@ -590,7 +594,7 @@ button.ghost:hover {
 
   .hint {
     font-size: 11px;
-    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(10px + var(--safe-bottom));
     white-space: normal;
   }
 
@@ -2270,7 +2274,7 @@ body {
 }
 
 .overlay.modal {
-  padding: 6px;
+  padding: max(6px, var(--safe-top)) max(6px, var(--safe-right)) max(6px, var(--safe-bottom)) max(6px, var(--safe-left));
   background: rgba(32, 36, 42, 0.36);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
@@ -2336,7 +2340,7 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: calc(8px + var(--safe-top)) 14px 8px;
+  padding: calc(8px + var(--safe-top)) calc(14px + var(--safe-right)) 8px calc(14px + var(--safe-left));
   background: var(--paper-card);
   border-bottom: 1.5px solid var(--line);
 }
@@ -2363,7 +2367,7 @@ body {
   overflow-x: hidden;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  padding: 10px 14px;
+  padding: 10px calc(14px + var(--safe-right)) 10px calc(14px + var(--safe-left));
   touch-action: pan-y;
 }
 .page-content::-webkit-scrollbar,
@@ -2383,7 +2387,7 @@ body {
   align-items: center;
   justify-content: flex-end;
   gap: 10px;
-  padding: 8px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+  padding: 8px calc(14px + var(--safe-right)) calc(10px + var(--safe-bottom)) calc(14px + var(--safe-left));
   background: var(--paper-card);
   border-top: 1.5px solid var(--line);
 }
@@ -2437,7 +2441,7 @@ body {
 
 .modal-foot {
   flex: none;
-  padding: 6px 14px calc(8px + env(safe-area-inset-bottom, 0px));
+  padding: 6px calc(14px + var(--safe-right)) calc(8px + var(--safe-bottom)) calc(14px + var(--safe-left));
   border-top: 1px dashed var(--line);
 }
 .modal-foot .actions,
@@ -2804,7 +2808,7 @@ body {
 .card-contracts .modal-content { padding: 4px 12px 6px; }
 .card-contracts .contract-options { margin: 2px 0; gap: 8px; }
 .card-contracts .modal-foot {
-  padding: 5px 12px calc(6px + env(safe-area-inset-bottom, 0px));
+  padding: 5px 12px calc(6px + var(--safe-bottom));
   border-top: none;
 }
 .card-contracts .tier-odds { margin: 0 0 2px; }
@@ -2815,7 +2819,7 @@ body {
 #upgrade .modal-head h2 { font-size: 20px; }
 #upgrade .modal-content { padding: 4px 12px 6px; }
 #upgrade .modal-foot {
-  padding: 4px 12px calc(6px + env(safe-area-inset-bottom, 0px));
+  padding: 4px 12px calc(6px + var(--safe-bottom));
   border-top: none;
 }
 #upgrade .upgrade-options { gap: 8px; }
@@ -2845,7 +2849,7 @@ body {
 #over #over-detail { margin: 6px 0 0; font-size: 12px; line-height: 1.4; }
 #over .over-tier { margin: 4px 0 2px; }
 #over .over-ach { margin: 5px 0 0; padding: 5px 8px; font-size: 11.5px; }
-#over .modal-foot { padding: 6px 12px calc(8px + env(safe-area-inset-bottom, 0px)); }
+#over .modal-foot { padding: 6px 12px calc(8px + var(--safe-bottom)); }
 #over .modal-foot .actions { gap: 7px; }
 #over .modal-foot .actions button { min-height: 44px; padding: 8px 13px; font-size: 13.5px; }
 
@@ -2926,7 +2930,7 @@ body {
   .page-titles .eyebrow,
   .page-head .eyebrow { font-size: 9px; letter-spacing: 0.12em; }
   .page-content { padding: 6px 10px; }
-  .page-foot { padding: 5px 10px calc(6px + env(safe-area-inset-bottom, 0px)); gap: 7px; }
+  .page-foot { padding: 5px 10px calc(6px + var(--safe-bottom)); gap: 7px; }
 
   .home-head { padding-top: calc(5px + var(--safe-top)); flex-wrap: nowrap; }
   .home-logo { width: 38px; height: 38px; }
@@ -3035,7 +3039,7 @@ body {
   .modal-head { padding: 7px 12px 4px; }
   .modal-head h2 { font-size: 18px; }
   .modal-content { padding: 2px 12px 5px; }
-  .modal-foot { padding: 5px 12px calc(6px + env(safe-area-inset-bottom, 0px)); }
+  .modal-foot { padding: 5px 12px calc(6px + var(--safe-bottom)); }
   .overlay button.primary,
   .overlay button.ghost { padding: 7px 12px; font-size: 12.5px; min-height: 44px; }
   kbd { min-width: 22px; height: 22px; font-size: 10px; }
@@ -3262,7 +3266,7 @@ body {
 .city-foot-bar {
   justify-content: stretch;
   padding-top: 6px;
-  padding-bottom: calc(7px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(7px + var(--safe-bottom));
 }
 .overlay #btn-city-rules {
   flex: 1 1 auto;
@@ -3342,7 +3346,7 @@ body {
 
 @media (max-height: 420px) {
   .home-secondary { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .city-foot-bar { padding-top: 4px; padding-bottom: calc(5px + env(safe-area-inset-bottom, 0px)); }
+  .city-foot-bar { padding-top: 4px; padding-bottom: calc(5px + var(--safe-bottom)); }
   .garage-content { padding: 5px 8px 6px; }
   .garage-status { min-height: 12px; font-size: 10px; margin-bottom: 1px; }
   .garage-hint { font-size: 9.2px; line-height: 1.25; margin-bottom: 4px; }
@@ -3611,7 +3615,7 @@ body {
 .guide-bar {
   position: absolute;
   left: 50%;
-  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(12px + var(--safe-bottom));
   transform: translateX(-50%);
   display: flex;
   align-items: center;
@@ -3659,7 +3663,7 @@ body {
   .story-quote-body span { font-size: 9.5px; }
   .story-quote-body em { font-size: 10.5px; }
   .story-epilogue { margin-top: 5px; padding: 5px 7px; font-size: 10.5px; line-height: 1.38; }
-  .guide-bar { bottom: calc(7px + env(safe-area-inset-bottom, 0px)); padding: 5px 8px; gap: 7px; border-radius: 12px; }
+  .guide-bar { bottom: calc(7px + var(--safe-bottom)); padding: 5px 8px; gap: 7px; border-radius: 12px; }
   .guide-copy span { font-size: 11.5px; }
   .guide-copy small { font-size: 9px; }
   .guide-skip { padding: 4px 9px; font-size: 11px; }
@@ -4089,8 +4093,7 @@ html.reduce-motion .g-particle { display: none !important; }
 #line-strip {
   z-index: 58;
   align-items: flex-end;
-  padding: 8px;
-  padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  padding: max(8px, var(--safe-top)) max(8px, var(--safe-right)) calc(8px + var(--safe-bottom)) max(8px, var(--safe-left));
 }
 #line-strip .card.line-strip-card {
   width: min(460px, 100%);
@@ -4120,7 +4123,7 @@ html.reduce-motion .g-particle { display: none !important; }
   overflow-y: visible;
 }
 #line-strip .modal-foot {
-  padding: 6px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+  padding: 6px 12px calc(8px + var(--safe-bottom));
   border-top: 1px dashed var(--line);
 }
 .line-strip-tags {
@@ -4183,6 +4186,459 @@ html.reduce-motion .g-particle { display: none !important; }
   .upgrade-foot-row { margin-top: 2px; }
   .overlay .reroll-btn { padding: 6px 12px; font-size: 12px; }
 }
+
+
+/* =====================================================================
+   2.1.0 页面动线 / 安全区 / 上下文操作 / 状态保留
+   ===================================================================== */
+:root { color-scheme: light; }
+#stage, .week-track { /* 背景/场景全幅铺满，仅 HUD 控件避让安全区 */ }
+
+/* 地图右侧线路选择标记（点按选中线路并打开线路条，长按看完整线路详情） */
+.line-dock {
+  position: absolute;
+  right: calc(10px + var(--safe-right));
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+}
+.line-dock-btn {
+  pointer-events: auto;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 2px solid var(--c, var(--ink));
+  border-radius: 13px;
+  background: var(--paper-card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 rgba(32, 36, 42, 0.3);
+  touch-action: manipulation;
+}
+.line-dock-btn.active {
+  background: var(--c, var(--ink));
+  color: #fff;
+  box-shadow: inset 0 0 0 2px var(--paper-card), 2px 2px 0 rgba(32, 36, 42, 0.35);
+}
+#app[data-phase="over"] .line-dock,
+#app[data-phase="upgrade"] .line-dock,
+#app.guide-on .line-dock { opacity: 0; pointer-events: none; }
+#app[data-phase="over"] .line-dock-btn,
+#app[data-phase="upgrade"] .line-dock-btn,
+#app.guide-on .line-dock-btn { pointer-events: none; }
+
+/* 每日规则说明：纯文本可点按/长按，不做按钮化 */
+.daily-desc-rule {
+  cursor: pointer;
+  text-decoration: underline dotted rgba(32, 36, 42, 0.35);
+  text-underline-offset: 3px;
+}
+.daily-desc-rule:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 4px; }
+
+/* 城市选择：上次运营/保留选择高亮 */
+.city-card.last-picked { box-shadow: inset 0 0 0 2px var(--ink), 2px 2px 0 rgba(32, 36, 42, 0.24); }
+
+/* 统计分类页签与分页 */
+#stats .page-head { flex-wrap: wrap; }
+.stats-tabs { margin-top: 2px; }
+.stats-tabs .tab-btn { padding: 4px 6px; font-size: 11.5px; }
+.stat-city, .ach-item { cursor: pointer; touch-action: manipulation; }
+.stat-city:focus-visible, .ach-item:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.stats-pager { margin-top: 6px; }
+#stats .pager[hidden] { display: none !important; }
+
+/* 车库：对象预览选中态与地点规则入口 */
+.livery-card, .challenge-card, .star-card { cursor: pointer; }
+.livery-card.selected, .challenge-card.selected, .star-card.selected {
+  box-shadow: inset 0 0 0 2px var(--ink), 2px 2px 0 rgba(32, 36, 42, 0.28);
+}
+.overlay .item-btn, .overlay .star-card button { cursor: pointer; }
+#garage .page-foot { flex-wrap: wrap; }
+
+/* 线路条：重叠线路候选与不可用调度说明 */
+.line-strip-lines {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 2px 0 6px;
+}
+.line-strip-pick {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 4px 10px;
+  border: 1.5px solid var(--c, var(--ink));
+  border-radius: 999px;
+  background: var(--paper-card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.line-strip-pick.active { background: var(--c, var(--ink)); color: #fff; }
+.line-strip-actions button:disabled { opacity: 0.48; box-shadow: none; transform: none; }
+
+/* 结算：长统计展开（默认收起，点按展开） */
+.over-more-btn {
+  display: block;
+  margin: 6px 0 0;
+  padding: 6px 12px;
+  font-size: 12px;
+}
+.over-more {
+  display: grid;
+  gap: 4px;
+  margin: 5px 0 0;
+  padding: 6px 8px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  background: var(--paper-card);
+  font-size: 11px;
+  line-height: 1.35;
+}
+.over-more-row { display: flex; flex-wrap: wrap; gap: 2px 8px; }
+.over-more-row b { flex: none; color: var(--ink-soft); font-weight: 700; }
+.over-more-row span { color: var(--ink); }
+
+/* 重开二次确认（与存档确认同一套头尾固定 / 正文单层滚动结构） */
+#restart-confirm { z-index: 66; }
+.card-restart-confirm { width: min(460px, 100%); }
+
+/* =====================================================================
+   2.1.0 视觉减负与按钮层级（用户反馈：少框、贴内容、按钮不过大、提示无边框、多留白）
+   ===================================================================== */
+/* 提示/说明：纯文本或轻量底色，不加边框 */
+.hint {
+  border: none;
+  background: transparent;
+  padding: 2px 8px;
+  font-size: 11.5px;
+  color: var(--ink-soft);
+}
+.home-quote {
+  border-left: none;
+  background: rgba(32, 36, 42, 0.035);
+  padding: 4px 8px;
+}
+.story-quote {
+  border: none;
+  background: rgba(32, 36, 42, 0.04);
+}
+.story-epilogue {
+  border-left: none;
+}
+.guide-bar {
+  border: none;
+  box-shadow: none;
+  background: rgba(251, 250, 245, 0.94);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  padding: 6px 10px;
+  gap: 8px;
+}
+.over-fare {
+  border: none;
+  background: rgba(32, 36, 42, 0.04);
+  padding: 4px 8px;
+}
+.over-more {
+  border: none;
+  background: rgba(32, 36, 42, 0.035);
+  padding: 5px 8px;
+}
+.daily-history {
+  border: none;
+  background: rgba(32, 36, 42, 0.035);
+  padding: 4px 8px;
+  border-radius: 10px;
+}
+.daily-row { padding: 4px 2px; }
+
+/* 信息块减框：摘要/统计更轻，留白更多 */
+.home-summary { gap: 2px 10px; }
+.home-stat {
+  border: none;
+  background: transparent;
+  padding: 2px 2px;
+  border-radius: 0;
+}
+.stats-grid { gap: 6px; margin: 6px 0 8px; }
+.stat-box {
+  border: none;
+  background: rgba(32, 36, 42, 0.04);
+  box-shadow: none;
+  border-radius: 8px;
+  padding: 5px 8px 5px 32px;
+}
+.stats-cities { gap: 5px; margin-bottom: 10px; }
+.stat-city {
+  border: none;
+  background: rgba(32, 36, 42, 0.035);
+  padding: 5px 8px;
+}
+.record-row {
+  border: none;
+  background: rgba(32, 36, 42, 0.03);
+}
+.save-json {
+  width: min(100%, 420px);
+  align-self: flex-start;
+  field-sizing: content;
+  height: auto;
+  min-height: 44px;
+  max-height: 110px;
+  padding: 6px 8px;
+  resize: vertical;
+}
+.settings-list { gap: 6px; }
+.overlay .setting-row {
+  min-height: 44px;
+  padding: 6px 10px;
+  box-shadow: none;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(251, 250, 245, 0.55);
+}
+.setting-row b { font-size: 13px; }
+.setting-row small { font-size: 10.5px; }
+
+/* 弹窗按内容贴合：短信息/确认弹窗不再占满固定大框 */
+.overlay.modal .card.modal-card.card-save-confirm,
+.overlay.modal .card.modal-card.card-restart-confirm,
+#paused .card.modal-card {
+  width: fit-content;
+  min-width: min(280px, 100%);
+  max-width: min(440px, 100%);
+}
+.overlay .card-save-confirm .modal-content,
+.card-restart-confirm .modal-content,
+#paused .modal-content { min-height: 0; }
+#paused .modal-foot .actions { flex-wrap: wrap; gap: 8px; }
+
+/* 按钮层级：主操作 44px；辅助 36px 可见 + 44px 触控区；顶栏图标保持 28–32px 视觉底座 */
+.overlay button.primary {
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 13.5px;
+}
+.overlay button.ghost {
+  min-height: 36px;
+  padding: 5px 12px;
+  font-size: 12.5px;
+  box-shadow: none;
+}
+.overlay button.ghost:disabled {
+  box-shadow: none;
+  transform: none;
+}
+.overlay .home-start {
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 17px;
+}
+.overlay .menu-btn {
+  min-height: 36px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  background: rgba(251, 250, 245, 0.62);
+  box-shadow: none;
+  border-radius: 10px;
+}
+.overlay .menu-btn:hover { transform: none; box-shadow: none; background: rgba(251, 250, 245, 0.9); }
+.overlay .menu-btn b { font-size: 12.5px; }
+.overlay .menu-btn small { font-size: 9.5px; }
+.overlay .back-btn {
+  min-width: 56px;
+  min-height: 36px;
+  padding: 4px 10px;
+  font-size: 12.5px;
+  box-shadow: none;
+}
+.overlay .tab-btn {
+  min-height: 36px;
+  padding: 4px 8px;
+  font-size: 12px;
+  box-shadow: none;
+}
+.stats-tabs .tab-btn { font-size: 11.5px; }
+.overlay .pager-btn {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  font-size: 16px;
+}
+.overlay .seg-btn {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+.overlay .vol-btn {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  font-size: 17px;
+  border-width: 1px;
+}
+.setting-row .volume-ctl { gap: 10px; }
+.control-row .volume-ctl { gap: 10px; }
+.setting-row .reduce-ctl { gap: 10px !important; }
+.overlay .save-btn {
+  min-height: 36px;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+.save-actions { gap: 8px; }
+.overlay .item-btn {
+  min-width: 40px;
+  min-height: 36px;
+  padding: 4px 9px;
+  font-size: 10.5px;
+}
+.overlay .reroll-btn {
+  min-height: 36px;
+  padding: 5px 12px;
+  font-size: 12.5px;
+}
+.overlay .line-strip-actions button {
+  min-height: 36px;
+  padding: 5px 11px;
+  font-size: 12.5px;
+}
+.overlay .line-strip-actions button.primary {
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 13.5px;
+}
+.overlay .line-strip-pick {
+  min-height: 36px;
+  min-width: 40px;
+  padding: 4px 10px;
+  font-size: 11.5px;
+}
+.overlay .over-more-btn {
+  margin: 4px 0 0;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+.overlay .detail-close {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  min-height: 32px;
+  font-size: 18px;
+  border-width: 1px;
+  top: 7px;
+  right: 8px;
+  background: transparent;
+}
+.detail-head-wrap { padding-right: 46px; }
+/* 辅助按钮透明触控区扩到 44px，组间距≥8px 不与相邻按钮重叠 */
+.overlay button.ghost,
+.overlay .back-btn,
+.overlay .pager-btn,
+.overlay .tab-btn,
+.overlay .seg-btn,
+.overlay .vol-btn,
+.overlay .save-btn,
+.overlay .item-btn,
+.overlay .menu-btn,
+.overlay .reroll-btn,
+.overlay .line-strip-pick,
+.overlay .detail-close {
+  position: relative;
+}
+.overlay button.ghost::after,
+.overlay .back-btn::after,
+.overlay .pager-btn::after,
+.overlay .tab-btn::after,
+.overlay .seg-btn::after,
+.overlay .vol-btn::after,
+.overlay .save-btn::after,
+.overlay .item-btn::after,
+.overlay .menu-btn::after,
+.overlay .reroll-btn::after,
+.overlay .line-strip-pick::after,
+.overlay .detail-close::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+}
+.overlay .guide-skip { min-height: 44px; }
+#garage .garage-tabs { gap: 8px; }
+#garage .garage-tabs .tab-btn { min-height: 36px; }
+.overlay .modal-card { box-shadow: 3px 3px 0 var(--ink); }
+.overlay .card.sheet { box-shadow: none; }
+.modal-foot .actions,
+.page-foot .actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.overlay button.home-start {
+  height: 44px;
+  min-height: 44px;
+  max-height: 44px;
+  padding: 5px 12px;
+  font-size: 15px;
+  gap: 6px;
+}
+.overlay button.home-start span { font-size: 10px; }
+.overlay .menu-btn {
+  min-height: 36px;
+  max-height: 36px;
+  padding: 3px 8px;
+  gap: 0;
+  justify-content: center;
+  line-height: 1.15;
+  overflow: hidden;
+}
+.overlay .menu-btn b { font-size: 12.5px; line-height: 1.15; }
+.overlay .menu-btn small { font-size: 9.5px; line-height: 1.15; }
+@media (max-height: 420px) {
+  .overlay .menu-btn { min-height: 36px; max-height: 36px; padding: 2px 5px; }
+  .overlay .menu-btn b { font-size: 11px; }
+  .overlay .menu-btn small { display: none; }
+}
+.overlay .menu-btn { overflow: visible; }
+#line-strip.entering > .card,
+#line-strip.leaving > .card { animation: none; opacity: 1; transform: none; }
+#over .modal-foot .actions button.ghost { min-height: 36px; padding: 5px 12px; font-size: 12.5px; }
+#over .modal-foot .actions button.primary { min-height: 44px; padding: 8px 13px; font-size: 13.5px; }
+@media (max-width: 380px) {
+  #garage .garage-tabs .tab-btn { font-size: 10px; padding: 3px 3px; }
+  .overlay .tab-btn { font-size: 10.5px; padding: 4px 4px; }
+}
+.overlay .setting-row { padding: 4px 9px; min-height: 44px; }
+.setting-row b { font-size: 12.5px; }
+.setting-row small { font-size: 10px; line-height: 1.25; }
+.setting-row em { padding: 2px 8px; font-size: 11px; }
+/* 上下文操作层：轻遮罩保持地图对象可见 */
+#line-strip {
+  background: rgba(32, 36, 42, 0.18);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.overlay.modal .card.modal-card { box-shadow: 3px 3px 0 var(--ink); }
 </style>
 </head>
 <body>
@@ -4218,7 +4674,8 @@ html.reduce-motion .g-particle { display: none !important; }
     </section>
   </header>
 
-  <p id="hint" class="hint">拖两站连线 · 拖端点延伸（原线保留）· 拖线路中段到车站可插入（A-B→A-C-B）· 拖中间站到新站可加在旁边 · 端点拖到另一端成环线 · 空白处取下端点 · Z 撤销 · T 变速</p>
+  <p id="hint" class="hint">从一座车站按住拖到另一座车站，画第一条线路 · 长按对象看说明</p>
+  <div id="line-dock" class="line-dock" aria-label="线路选择"></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <div id="reveal-banner" class="reveal-banner" hidden aria-live="polite"><span id="reveal-icon" class="reveal-icon">★</span><span id="reveal-text" class="reveal-text"></span></div>
   <div id="garage-burst" class="garage-burst" aria-hidden="true"></div>
@@ -4232,7 +4689,7 @@ html.reduce-motion .g-particle { display: none !important; }
             <svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#f2efe6"/><path d="M8 46 L26 16 L40 38 L56 20" fill="none" stroke="#e2402f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="46" r="6" fill="#fbfaf5" stroke="#20242a" stroke-width="4"/><circle cx="26" cy="16" r="5" fill="#fbfaf5" stroke="#20242a" stroke-width="3.4"/><circle cx="56" cy="20" r="6" fill="#fbfaf5" stroke="#20242a" stroke-width="4"/></svg>
           </span>
           <div class="home-titles">
-            <p class="eyebrow">MINI METRO · 2.0.0</p>
+            <p class="eyebrow">MINI METRO · 2.1.0</p>
             <h1 id="home-title">模拟地铁</h1>
             <p class="home-tagline">连起线路，把同形状的乘客送到目的地</p>
           </div>
@@ -4294,7 +4751,7 @@ html.reduce-motion .g-particle { display: none !important; }
         </div>
       </div>
       <div class="page-content daily-content">
-        <p id="daily-desc" class="sub"></p>
+        <p id="daily-desc" class="sub daily-desc-rule" role="button" tabindex="0" title="点按 / 长按查看今日规则说明"></p>
         <div class="daily-top">
           <p class="daily-goal">今日客流目标：送达 <b id="daily-goal">100</b> 位</p>
           <p class="daily-meta">连续 <b id="daily-streak">0</b> 天 · 种子 <b id="daily-seed">0</b> · 每日 0 点刷新</p>
@@ -4321,12 +4778,22 @@ html.reduce-motion .g-particle { display: none !important; }
           <p class="eyebrow">运营档案</p>
           <h2 id="stats-title">统计与成就</h2>
         </div>
+        <div id="stats-tabs" class="tab-bar stats-tabs" role="tablist" aria-label="统计分类">
+          <button class="tab-btn active" type="button" data-stats-tab="all" role="tab" aria-selected="true">全部</button>
+          <button class="tab-btn" type="button" data-stats-tab="cities" role="tab" aria-selected="false">城市纪录</button>
+          <button class="tab-btn" type="button" data-stats-tab="ach" role="tab" aria-selected="false">成就</button>
+        </div>
       </div>
       <div class="page-content stats-content">
         <div id="stats-summary" class="stats-grid"></div>
         <div id="stats-cities" class="stats-cities"></div>
-        <p class="ach-head">成就 <b id="ach-count">0/22</b></p>
+        <p class="ach-head" id="ach-head">成就 <b id="ach-count">0/22</b></p>
         <div id="achievement-list" class="ach-list"></div>
+        <div class="pager" id="stats-pager" aria-label="成就分页" hidden>
+          <button id="stats-prev" class="pager-btn" type="button" aria-label="上一页">‹</button>
+          <span id="stats-page" class="pager-label">1/1</span>
+          <button id="stats-next" class="pager-btn" type="button" aria-label="下一页">›</button>
+        </div>
       </div>
       <div class="page-foot">
         <button id="btn-stats-close" class="primary" type="button">返回主菜单</button>
@@ -4394,6 +4861,26 @@ html.reduce-motion .g-particle { display: none !important; }
     </div>
   </section>
 
+  <!-- 重新开始二次确认（HUD / 暂停弹窗共用；取消保留当前对局） -->
+  <section id="restart-confirm" class="overlay modal" hidden aria-labelledby="restart-confirm-title">
+    <div class="card modal-card card-restart-confirm">
+      <div class="modal-head">
+        <p class="eyebrow">对局操作</p>
+        <h2 id="restart-confirm-title">确认重新开始？</h2>
+        <p class="sub" id="restart-confirm-text">当前线路、列车与本周进度将被清空，并从第 1 周重新开始；已获得的票根和成就保留。</p>
+      </div>
+      <div class="modal-content">
+        <p id="restart-confirm-detail" class="save-confirm-detail"></p>
+      </div>
+      <div class="modal-foot">
+        <div class="actions">
+          <button id="btn-restart-confirm-cancel" class="ghost" type="button">取消</button>
+          <button id="btn-restart-confirm-ok" class="primary" type="button">确认重开</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- 车库 / 线路纪念册（局外成长：票根、7 阶涂装、规则挑战与记录） -->
   <section id="garage" class="overlay screen" hidden aria-labelledby="garage-title">
     <div class="card card-wide card-garage sheet">
@@ -4437,6 +4924,7 @@ html.reduce-motion .g-particle { display: none !important; }
       </div>
       <div class="page-foot">
         <button id="btn-garage-close" class="primary" type="button">返回主菜单</button>
+        <button id="btn-garage-rule-pick" class="ghost" type="button" hidden>切换出发规则</button>
       </div>
     </div>
   </section>
@@ -4474,7 +4962,7 @@ html.reduce-motion .g-particle { display: none !important; }
       </div>
       <div class="modal-foot">
         <p id="contract-odds" class="tier-odds"></p>
-        <p class="contract-hint">点击合同或按 1 / 2 / 3 选择 · 长按卡片看等阶概率与完整效果 · 进度显示在左上角「合同」栏</p>
+        <p class="contract-hint">点击合同或按 1 / 2 / 3 选择 · 长按卡片看完整条件（松手不选中）· 进度显示在左上角「合同」栏</p>
       </div>
     </div>
   </section>
@@ -4524,7 +5012,7 @@ html.reduce-motion .g-particle { display: none !important; }
           <li><b>连线</b>：从任意车站拖到另一座车站即新建彩色线路（初始 3 条，每周升级可加）。</li>
           <li><b>改线</b>：拖线路<b>端点</b>到新车站＝延伸（拖拽中端点站保留可见，候选线路为 A-B-C）；拖到空白处松手＝取下端点（两站线拆完即删除）；把端点拖到线路另一端＝<b>闭合为环线</b>（列车单向循环，再拖出来即断开）。</li>
           <li><b>插入中间站</b>：按住线路<b>中间的一段线</b>拖到某座未在该线上的车站 C＝把 C 插入两端之间（A-B → A-C-B）；按住线路上的<b>中间站</b>拖到新站＝把新站加在该站旁边。</li>
-          <li><b>线路微操</b>：点击或长按已建线路打开「线路条」，用小号信息标签查看线路符号/车站数/乘客数/列车数，按<b>反向运行</b>（环线为顺时针/逆时针切换）让全线列车立即掉头；普通线在两端仍会自然折返，微操结果写入断点续玩。右键线路仍可打开完整线路详情。</li>
+          <li><b>线路微操</b>：点击或长按已建线路：轻点线路本体或右侧线路标记打开「线路条」（上下文操作层，运营不暂停），用小号信息标签查看线路符号/车站数/乘客数/列车数，按<b>反向运行</b>（环线为顺时针/逆时针切换）让全线列车立即掉头；长按线路本体查看完整线路详情。普通线在两端仍会自然折返，微操结果写入断点续玩；点击空白或「收起」返回地图并保留选中线路。</li>
           <li><b>撤销</b>：右上角 ↶ 或键盘 <b>Z</b> 撤销上一步改线，误删线路也能恢复。</li>
         </ul>
         <ul class="rules help-page" data-help-page="rules" hidden>
@@ -4560,7 +5048,7 @@ html.reduce-motion .g-particle { display: none !important; }
           <li><b>乘客个体等阶与每周宝箱</b>：每位乘客生成时额外抽个体等阶——绿常客耐心 ×1.2、蓝熟客 +1 分、紫贵宾 +1 分且连送 +1、金阶贵宾 +3 分且连送 +1、红阶要客 +5 分且连送 +2、彩阶之星 +8 分且连送 +3、合同进度 ×2；紫+ 为稀有乘客，图中带等阶色环并在乘车详情/车站详情/结算显示。每周结束开启结算宝箱，按等阶掉落 +3～+70 分与幸运（提升后续等阶概率）。</li>
         </ul>
         <div class="help-page" data-help-page="legend" hidden>
-          <p class="legend-hint">长按 / 点击下方图例或游戏中的车站、乘客、HUD 图标可查看详情（电脑端也可右键 / 悬停）；点击或长按已建线路打开线路条反向运行，右键线路段查看完整线路详情。</p>
+          <p class="legend-hint">长按 / 点击下方图例或游戏中的车站、乘客、列车、HUD 图标可查看详情（电脑端也可右键 / 悬停）；点击或长按已建线路：轻点线路或右侧线路标记打开线路条（不暂停，可反向运行），长按线路本体查看完整线路详情。</p>
           <div id="metro-legend" class="metro-legend" aria-label="乘客与车站图例（长按或点击查看详情）"></div>
         </div>
         <div class="help-page story-page" data-help-page="story" hidden>
@@ -4621,6 +5109,8 @@ html.reduce-motion .g-particle { display: none !important; }
         <div id="over-fare" class="over-fare" hidden></div>
         <div id="over-stars" class="over-stars" hidden></div>
         <div id="over-ach" class="over-ach" hidden></div>
+        <button id="btn-over-more" class="ghost over-more-btn" type="button" aria-expanded="false">展开完整统计</button>
+        <div id="over-more" class="over-more" hidden></div>
       </div>
       <div class="modal-foot">
         <div class="actions">
@@ -4666,22 +5156,25 @@ html.reduce-motion .g-particle { display: none !important; }
     </div>
   </div>
 
-  <!-- 线路条：点击/长按线路打开；小号信息标签 + ≥44px 行动按钮「反向运行/顺逆时针切换」 -->
+  <!-- 线路条：轻点线路/右侧标记打开（上下文操作层，不暂停运营）；小号信息标签 + ≥44px 行动按钮 -->
   <section id="line-strip" class="overlay modal line-strip-modal" hidden aria-labelledby="line-strip-title">
     <div class="card line-strip-card modal-card" role="dialog" aria-modal="false">
       <div class="modal-head">
-        <p class="eyebrow">线路条 · 微操调度</p>
+        <p class="eyebrow">线路条 · 上下文调度</p>
         <h2 id="line-strip-title">红线 ▲</h2>
         <p id="line-strip-sub" class="sub"></p>
       </div>
       <div class="modal-content">
+        <div id="line-strip-lines" class="line-strip-lines" aria-label="重叠线路选择" hidden></div>
         <div id="line-strip-tags" class="line-strip-tags" aria-label="线路信息"></div>
         <p id="line-strip-hint" class="line-strip-hint"></p>
       </div>
       <div class="modal-foot">
         <div class="actions line-strip-actions">
+          <button id="btn-line-carriage" class="ghost" type="button" disabled aria-label="加挂车厢（由每周升级自动分配）">＋车厢</button>
+          <button id="btn-line-locomotive" class="ghost" type="button" disabled aria-label="加开列车（由每周升级自动分配）">＋列车</button>
           <button id="btn-line-reverse" class="primary" type="button">⇄ 反向运行</button>
-          <button id="btn-line-strip-close" class="ghost" type="button">关闭</button>
+          <button id="btn-line-strip-close" class="ghost" type="button">收起</button>
         </div>
       </div>
     </div>
@@ -5666,7 +6159,7 @@ const ACHIEVEMENTS = [
 
 // ---------- 1.7.0 票根（fare）与车库 / 线路纪念册（局外成长） ----------
 
-const VERSION = '2.0.0';
+const VERSION = '2.1.0';
 const PROFILE_VERSION = 2;
 const RUN_SCHEMA = 2;
 
@@ -9102,6 +9595,65 @@ function hitAt(g, x, y, minR = 0) {
   return null;
 }
 
+// 2.1.0：交汇处/重叠线路候选（按距离、再按线路 id 确定性排序，不依赖绘制顺序）。
+// 同一位置有多条线路重叠时，线路条会列出候选让玩家明确选择，而不是随机命中其中一条。
+function lineCandidatesAt(g, x, y, pad = 16, minR = 0) {
+  const out = [];
+  if (!g || !Array.isArray(g.lines)) return out;
+  for (const line of g.lines) {
+    const st = line.stations || [];
+    if (st.length < 2) continue;
+    const segCount = line.loop ? st.length : st.length - 1;
+    let best = null;
+    for (let i = 0; i < segCount; i++) {
+      const A = g.stations[st[i]];
+      const B = g.stations[line.loop && i === st.length - 1 ? 0 : st[i + 1]];
+      if (!A || !B) continue;
+      const dx = B.x - A.x;
+      const dy = B.y - A.y;
+      const len2 = dx * dx + dy * dy || 1;
+      let u = ((x - A.x) * dx + (y - A.y) * dy) / len2;
+      u = Math.max(0, Math.min(1, u));
+      const px = A.x + dx * u;
+      const py = A.y + dy * u;
+      const d = Math.hypot(x - px, y - py);
+      const limit = Math.max(pad, minR);
+      if (d <= limit && (!best || d < best.d)) best = { lineId: line.id, index: i, t: u, px, py, d };
+    }
+    if (best) out.push(best);
+  }
+  out.sort((a, b) => a.d - b.d || a.lineId - b.lineId);
+  return out;
+}
+
+// 2.1.0：列车命中（只用于长按/右键详情；点按线路仍走 hitAt，避免抢走线路条轻点）
+function trainAt(g, x, y, pad = 12, minR = 0) {
+  let best = null;
+  if (!g || !Array.isArray(g.lines)) return null;
+  for (const line of g.lines) {
+    for (let i = 0; i < line.trains.length; i++) {
+      const tr = line.trains[i];
+      const pose = trainPose(g, line, tr);
+      const d = Math.hypot(x - pose.x, y - pose.y);
+      if (d <= Math.max(pad, minR) && (!best || d < best.d)) best = { lineId: line.id, trainIndex: i, d, pose };
+    }
+  }
+  return best;
+}
+
+// 长按/右键统一详情命中：候车乘客 → 车站 → 列车 → 线路段（长按线路看完整线路数据）
+function detailHitAt(g, x, y, minR = 0) {
+  const q = stationQueueAt(g, x, y, 1, minR);
+  if (q) return { kind: 'passenger', stationId: q.stationId, passengerId: q.passenger.id, type: q.passenger.type };
+  const s = stationAt(g, x, y, 14, minR);
+  if (s) return { kind: 'station', stationId: s.id };
+  const tr = trainAt(g, x, y, 12, minR);
+  if (tr) return { kind: 'train', lineId: tr.lineId, trainIndex: tr.trainIndex };
+  const seg = lineSegmentAt(g, x, y, 16, minR);
+  if (seg) return { kind: 'line', lineId: seg.lineId };
+  return null;
+}
+
 const KIND_ICON = { residential: '住', commercial: '商', attraction: '景', hub: '枢' };
 const TYPE_ICON = { commuter: '通', tourist: '游', rush: '急', bulky: '件' };
 const TYPE_BIAS = {
@@ -9304,6 +9856,8 @@ function lineStripInfo(g, lineId) {
     stations: n,
     passengers,
     trains,
+    carriages: line.carriages || 0,
+    capacity: capacityOf(line),
     reversed,
     directionText,
     title: `${col.name} ${mark}`,
@@ -9377,6 +9931,114 @@ function lineDetail(g, lineId) {
     title: `${col.name}${mark}${line.loop ? ' · 环线' : ''}`,
     sub: `${mode.name} · ${mode.desc}`,
     icon: { text: mark, color: liveryLineColor(g, line.colorIndex) },
+    rows,
+    links: [],
+  };
+}
+
+// 2.1.0：列车状态附着列车（长按/右键列车只读查看）
+function trainDetail(g, lineId, trainIndex = 0) {
+  const line = g && g.lines ? g.lines.find((l) => l.id === lineId) : null;
+  const tr = line && line.trains ? line.trains[trainIndex] : null;
+  if (!line || !tr) return null;
+  const col = LINE_COLORS[line.colorIndex] || LINE_COLORS[0];
+  const mark = lineMark(line.colorIndex);
+  const mode = modeOf(line);
+  const cap = capacityOf(line);
+  const next = nextStopOf(g, line, tr);
+  const pose = trainPose(g, line, tr);
+  const q = tr.passengers || [];
+  const byDest = new Map();
+  for (const p of q) byDest.set(p.dest, (byDest.get(p.dest) || 0) + 1);
+  const passText = byDest.size ? [...byDest].map(([d, n]) => `${SHAPE_NAMES[d] || d}站 ×${n}`).join(' · ') : '暂无乘客';
+  const sandstorm = isSandstorm(g);
+  const highTide = g.challenge === 'tide' && isHighTide(g);
+  let status = '行驶中';
+  if (sandstorm) status = '沙暴停运中（等待沙暴结束）';
+  else if (highTide) status = '涨潮停航中（仅轮渡可航行）';
+  else if (tr.dwell > 0.02) status = `停靠上客/落客（${tr.dwell.toFixed(1)}s）`;
+  const speed = lineSpeedMult(line) * cityLineSpeed(g, line) * (g.speedMult || 1);
+  const rows = [
+    row('所属线路', `${col.name}${mark} · ${mode.name}${line.mode === 'ferry' ? '航线' : ''}（${line.loop ? '环线' : '普通线'}）`),
+    row('列车编号', `第 ${trainIndex + 1} 列 / 全线共 ${line.trains.length} 列${line.mode === 'ferry' ? '' : ` · 车厢 ${line.carriages} 节`}`),
+    row('载客状态', `${q.length} / ${cap} 人${q.length >= cap ? ' · 已满载' : q.length === 0 ? ' · 空载' : ''}`),
+    row('车上乘客', passText),
+    row('运行方向', line.loop ? (tr.dir < 0 ? '逆时针循环' : '顺时针循环') : tr.dir < 0 ? '反向运行' : '正向运行'),
+    row('下一站', next ? `${SHAPE_NAMES[next.shape] || next.shape}站（#${next.id + 1}）` : '—'),
+    row('当前状态', status),
+    row('车辆速度', `×${speed.toFixed(2)}${line.express ? ` · 快车 ${line.express} 级` : ''}`),
+    row('位置', `线路段内进度 ${(Math.max(0, Math.min(1, pose.t || 0)) * 100).toFixed(0)}%`),
+  ];
+  return {
+    kind: 'train',
+    eyebrow: '列车状态',
+    title: `${col.name}${mark} · 第 ${trainIndex + 1} ${line.mode === 'ferry' ? '艘渡船' : '列车'}`,
+    sub: `${mode.name} · ${line.loop ? '环线' : '普通线'} · 线路 ${col.name}${mark}`,
+    icon: { text: mark, color: liveryLineColor(g, line.colorIndex) },
+    rows,
+    links: [],
+  };
+}
+
+// 2.1.0：合同长按完整条件（与短按选择分离）
+function contractOfferDetail(g, index) {
+  const offer = g && g.contractOffer;
+  const opt = offer && Array.isArray(offer.options) ? offer.options[index] : null;
+  if (!opt) return null;
+  const def = CONTRACTS[opt.id] || opt;
+  const td = tierDef(opt.tier);
+  const prob = formatPct(tierPercent(g, opt.tier));
+  const rows = [
+    row('合同等阶', `${td.symbol} ${td.name}阶 · ${td.label}（本局出现概率 ${prob}）`),
+    row('合同目标', opt.desc || def.desc || '—'),
+    row('完成奖励', opt.rewardText || def.rewardText || '—'),
+    row('持续时间', `第 ${g.week} 周内有效；周末结算，完成即发奖`),
+    row('完整效果', `${opt.title || def.title}：${opt.desc || def.desc}；完成获得「${opt.rewardText || def.rewardText}」${td.rank >= 5 ? '（高阶大奖）' : td.rank >= 4 ? '（紫+额外加成）' : ''}`),
+    row('等阶概率', `当前周等阶概率：${tierOddsText(g)}`),
+    row('来源', '每周开始按周数与幸运加权抽取；第 1 周必含白阶平安运营'),
+    row('操作', '短按卡片选择本周合同；长按仅查看完整条件，不会误选'),
+  ];
+  return {
+    kind: 'contractOffer',
+    eyebrow: '运营合同详情',
+    title: `${opt.title || def.title} · ${td.name}阶`,
+    sub: `${td.name}阶·${td.label} · ${opt.desc || def.desc || ''}`,
+    icon: { text: ({ rush: '急', safe: '安', loop: '环', tourist: '游', miracle: '庆' })[opt.id] || '同', color: td.color },
+    rows,
+    links: [],
+  };
+}
+
+// 2.1.0：城市选择/统计/车库共用的城市档案详情（只读）
+function cityProfileDetail(cityId, profile) {
+  const c = CITIES[cityId];
+  if (!c) return null;
+  const p = profile || {};
+  const st = cityUnlockState(cityId, p);
+  const rec = (p.cities && p.cities[cityId]) || { best: 0, weeks: 0, runs: 0 };
+  const mask = (p.cityStars && p.cityStars[cityId]) || 0;
+  const goals = cityStarGoals(cityId).map((gl, i) => {
+    const on = !!(mask & (1 << i));
+    return { index: i, on, label: gl.label || `第 ${i + 1} 档`, text: `${'★'.repeat(i + 1)} ${gl.label || `第 ${i + 1} 档`} · 送达 ≥${gl.delivered}${gl.week ? ` 且运营到第 ${gl.week} 周` : ''}` };
+  });
+  const rows = [
+    row('城市定位', `${c.name} · ${c.tag}`),
+    row('城市特色', c.desc),
+    row('专属规则', c.rule),
+    row('今日客流目标', `送达 ${c.goal} 位乘客`),
+    row('解锁状态', st.unlocked ? '已解锁' : `${st.text}${st.price ? `（票根购买 ${st.price}）` : ''}`),
+    row('最佳送达', `${rec.best || 0} 位`),
+    row('最远周数', `${rec.weeks || 0} 周 · 已运营 ${rec.runs || 0} 局`),
+    row('星章进度', `${starGlyphs(mask)} · ${starCountOf(mask)}/3${p.titles && p.titles[cityId] ? ` · 称号「${STAR_TITLES[cityId]}」` : ''}`),
+    ...goals.map((gl) => row(gl.on ? '✓ 已达成' : '未达成', gl.text)),
+    row('星章奖励', `首次点亮每星 +${STAR_REWARDS.perStar} 票根；整城 3 星额外 +${STAR_REWARDS.cityComplete} 票根、+${STAR_REWARDS.cityVoucher} 张涂装解锁券与城市称号`),
+  ];
+  return {
+    kind: 'city',
+    eyebrow: '城市详情',
+    title: c.name,
+    sub: `${c.tag} · 最佳 ${rec.best || 0} 位 / 最远 ${rec.weeks || 0} 周 · 星章 ${starCountOf(mask)}/3`,
+    icon: { text: c.name[0] || '城', color: '#20242a' },
     rows,
     links: [],
   };
@@ -9588,6 +10250,7 @@ function upgradeDetail(g, opt) {
 // 1.6.0 UI 分页纯数据工具（供每日历史等长列表使用，可独立测试）
 const UI_PAGE_SIZES = {
   dailyHistory: 4,
+  statsAchievements: 8,
 };
 
 function paginateList(items, page = 1, pageSize = 6) {
@@ -10336,7 +10999,7 @@ function strokePath(ctx, g, ids, color, width = LINE_W, dash = null, closed = fa
   ctx.restore();
 }
 
-function drawLines(ctx, g) {
+function drawLines(ctx, g, options = {}) {
   const lv = liveryOf(g);
   const style = lv.lineStyle || 'solid';
   for (const line of g.lines) {
@@ -10344,6 +11007,13 @@ function drawLines(ctx, g) {
     // 拖拽期间原线路保持完整可见（端点站不消失），候选线路由 drawDragPreview 叠加
     const ids = line.stations;
     const closed = !!line.loop;
+    // 2.1.0：保留选中线路高亮（关闭线路条/返回地图后仍可辨认）
+    if (options.selectedLineId === line.id) {
+      ctx.save();
+      ctx.globalAlpha = 0.2;
+      strokePath(ctx, g, ids, color, LINE_W + 7, null, closed);
+      ctx.restore();
+    }
     if (line.mode === 'ferry') {
       // 轮渡航线：水面虚线航道
       strokePath(ctx, g, ids, color, 5.4, [12, 8], closed);
@@ -10747,7 +11417,7 @@ function drawIntents(ctx, g, t) {
     const k = 1 - Math.min(1, Math.max(0, it.t / 1.8));
     const alpha = Math.min(1, it.t / 0.4);
     const bx = s.x;
-    const by = s.y - s.r - 27 - k * 8;
+    const by = s.y - s.r - 34 - k * 8;
     const color = PTYPE_COLORS[it.type] || PTYPE_COLORS.commuter;
     ctx.save();
     ctx.globalAlpha = alpha;
@@ -11017,11 +11687,13 @@ function drawLineMarks(ctx, g) {
     if (!line.stations || line.stations.length < 2) continue;
     const mark = lineMark(line.colorIndex);
     const idx = g.lines.indexOf(line);
+    const n = Math.max(1, g.lines.length);
     for (const sid of line.stations) {
       const s = g.stations[sid];
       if (!s) continue;
-      const ang = -Math.PI / 2 - idx * 0.85 + (line.loop ? Math.PI : 0);
-      const rr = s.r + 7.5;
+      // 2.1.0：线路徽标集中到站体上方弧线，给右侧/左侧乘客队列和站型徽标让出独立空间
+      const ang = -Math.PI * 0.95 + ((idx + 0.5) / n) * Math.PI * 0.9;
+      const rr = s.r + 9;
       drawLineBadge(ctx, th, mark, s.x + Math.cos(ang) * rr, s.y + Math.sin(ang) * rr, 5.2);
     }
   }
@@ -11186,15 +11858,16 @@ function draw(ctx, g, options = {}) {
     ctx.fillRect(0, 0, g.W, g.H);
     ctx.restore();
   }
-  drawLines(ctx, g);
+  drawLines(ctx, g, { selectedLineId: options.selectedLineId });
   drawDragPreview(ctx, g);
+  // 2.1.0：列车先于站点/队列绘制，站体与候车队列、需求气泡保持在上层可读位置
+  for (const line of g.lines) {
+    for (const tr of line.trains) drawTrain(ctx, g, line, tr);
+  }
   for (const s of g.stations) drawStation(ctx, g, s, t, reduced);
   for (const s of g.stations) drawQueue(ctx, g, s, t);
   drawLineMarks(ctx, g);
   drawIntents(ctx, g, t);
-  for (const line of g.lines) {
-    for (const tr of line.trains) drawTrain(ctx, g, line, tr);
-  }
   drawEffects(ctx, g, t, reduced);
   // 漂浮粒子（送达火花 / 连击 / 合同完成 / 新一周）；减少动效时跳过粒子
   const particles = reduced ? [] : (options.particles || []);
@@ -12231,6 +12904,8 @@ const ui = {
   chipCarriages: el('chip-carriages'),
   chipBridges: el('chip-bridges'),
   chipBridgesLabel: el('chip-bridges-label'),
+  hint: el('hint'),
+  lineDock: el('line-dock'),
   toast: el('toast'),
   upgrade: el('upgrade'),
   upgradeTitle: el('upgrade-title'),
@@ -12248,6 +12923,8 @@ const ui = {
   overTier: el('over-tier'),
   overFare: el('over-fare'),
   overStars: el('over-stars'),
+  overMore: el('over-more'),
+  btnOverMore: el('btn-over-more'),
   revealBanner: el('reveal-banner'),
   revealIcon: el('reveal-icon'),
   revealText: el('reveal-text'),
@@ -12294,6 +12971,7 @@ const ui = {
   challengeRecords: el('challenge-records'),
   btnGarageBack: el('btn-garage-back'),
   btnGarageClose: el('btn-garage-close'),
+  btnGarageRulePick: el('btn-garage-rule-pick'),
   garageBurst: el('garage-burst'),
   garageTabs: el('garage-tabs'),
   ruleModal: el('rule-modal'),
@@ -12323,6 +13001,7 @@ const ui = {
   dailyGoal: el('daily-goal'),
   dailyStreak: el('daily-streak'),
   dailySeed: el('daily-seed'),
+  dailyDesc: el('daily-desc'),
   dailyHistory: el('daily-history'),
   dailyPrev: el('daily-prev'),
   dailyNext: el('daily-next'),
@@ -12334,6 +13013,12 @@ const ui = {
   statsCities: el('stats-cities'),
   achCount: el('ach-count'),
   achievementList: el('achievement-list'),
+  achHead: el('ach-head'),
+  statsTabs: el('stats-tabs'),
+  statsPager: el('stats-pager'),
+  statsPrev: el('stats-prev'),
+  statsNext: el('stats-next'),
+  statsPage: el('stats-page'),
   btnStatsClose: el('btn-stats-close'),
   btnStatsBack: el('btn-stats-back'),
   btnHelpBack: el('btn-help-back'),
@@ -12352,7 +13037,10 @@ const ui = {
   lineStripSub: el('line-strip-sub'),
   lineStripTags: el('line-strip-tags'),
   lineStripHint: el('line-strip-hint'),
+  lineStripLines: el('line-strip-lines'),
   btnLineReverse: el('btn-line-reverse'),
+  btnLineCarriage: el('btn-line-carriage'),
+  btnLineLocomotive: el('btn-line-locomotive'),
   btnLineStripClose: el('btn-line-strip-close'),
   metroLegend: el('metro-legend'),
   comboChip: el('combo-chip'),
@@ -12403,6 +13091,10 @@ const ui = {
   saveConfirmDetail: el('save-confirm-detail'),
   btnSaveConfirmOk: el('btn-save-confirm-ok'),
   btnSaveConfirmCancel: el('btn-save-confirm-cancel'),
+  restartConfirm: el('restart-confirm'),
+  restartConfirmDetail: el('restart-confirm-detail'),
+  btnRestartConfirmOk: el('btn-restart-confirm-ok'),
+  btnRestartConfirmCancel: el('btn-restart-confirm-cancel'),
   btnResumeRun: el('btn-resume-run'),
   resumeRunText: el('resume-run-text'),
 };
@@ -12410,7 +13102,7 @@ const ui = {
 // ---------- 1.6.0 切屏/弹窗过渡（160ms 淡入滑动，保持离场动画后再 hidden） ----------
 const OVERLAY_MS = 160;
 const overlayTimers = new WeakMap();
-function showOverlay(node) {
+function showOverlay(node, opts = {}) {
   if (!node) return;
   const t = overlayTimers.get(node);
   if (t) {
@@ -12424,7 +13116,7 @@ function showOverlay(node) {
   void node.offsetWidth;
   node.classList.add('entering');
   const content = node.querySelector('.page-content, .modal-content');
-  if (content) content.scrollTop = 0;
+  if (content && opts.resetScroll !== false) content.scrollTop = 0;
 }
 function hideOverlay(node) {
   if (!node) return;
@@ -12937,10 +13629,28 @@ let suppressClickUntil = 0;
 let detailOpen = false;
 let detailWasPlaying = false;
 let currentDetail = null;
-// 1.11.0 线路条状态
+// 1.11.0 线路条状态（2.1.0：不暂停运营的上下文操作层，保留选中线路）
 let lineStripOpen = false;
 let stripLineId = null;
+let stripLineCandidates = [];
+let selectedLineId = null;
 let stripWasPlaying = false;
+let lineDockSig = '';
+// 2.1.0 页面动线 / 状态保留
+let lastCityId = '';
+let citiesScroll = 0;
+let dailyScroll = 0;
+let statsScroll = 0;
+let statsTab = 'all';
+let statsPage = 1;
+let settingsScroll = 0;
+let helpScroll = 0;
+let garageScroll = 0;
+let garageSelected = '';
+let ruleModalSource = 'city';
+let restartOpen = false;
+let restartFromPause = false;
+let overMoreOpen = false;
 // 1.8.0 叙事 / 引导 / 音频场景状态
 let storyOpen = false;
 let storyMode = '';
@@ -13009,6 +13719,9 @@ function newGame(opts = {}) {
   particles.length = 0;
   contractOpen = false;
   if (ui.contracts) hideOverlay(ui.contracts);
+  selectedLineId = null;
+  lineDockSig = '';
+  if (ui.detail && !ui.detail.hidden) closeDetail();
   crowdWarn.clear();
   runRecorded = false;
   lastUnlocks = [];
@@ -13039,7 +13752,7 @@ function maybeShowFirstHelp() {
 }
 
 let helpTab = 'basics';
-function applyHelpTab(tab) {
+function applyHelpTab(tab, opts = {}) {
   if (!ui.help) return;
   const pages = [...ui.help.querySelectorAll('[data-help-page]')];
   const valid = pages.some((p) => p.dataset.helpPage === tab);
@@ -13052,7 +13765,7 @@ function applyHelpTab(tab) {
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
   }
-  if (ui.helpContent) ui.helpContent.scrollTop = 0;
+  if (ui.helpContent && opts.reset !== false) ui.helpContent.scrollTop = 0;
 }
 
 function openHelp() {
@@ -13063,10 +13776,12 @@ function openHelp() {
     helpWasPlaying = false;
   }
   renderStoryHelp();
-  applyHelpTab(helpTab);
-  showOverlay(ui.help);
+  applyHelpTab(helpTab, { reset: false });
+  showOverlay(ui.help, { resetScroll: false });
+  if (ui.helpContent) ui.helpContent.scrollTop = helpScroll;
 }
 function closeHelp() {
+  if (ui.helpContent) helpScroll = ui.helpContent.scrollTop;
   hideOverlay(ui.help);
   sfx.play('confirm');
   if (helpWasPlaying && game && game.phase === 'paused' && !homeOpen) resume(game);
@@ -13132,8 +13847,9 @@ function renderCityList() {
     const buyable = !st.unlocked && isNew && price > 0 && st.canBuy;
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = `city-card${st.unlocked ? '' : ' locked'}${buyable ? ' buyable' : ''}`;
+    btn.className = `city-card${st.unlocked ? '' : ' locked'}${buyable ? ' buyable' : ''}${id === lastCityId ? ' last-picked' : ''}`;
     btn.dataset.city = id;
+    if (id === lastCityId) btn.setAttribute('aria-current', 'true');
     btn.disabled = !st.unlocked && !buyable;
     btn.setAttribute('aria-disabled', btn.disabled ? 'true' : 'false');
     if (buyable) btn.dataset.buyCity = id;
@@ -13154,6 +13870,16 @@ function renderCityList() {
       `<span class="city-guide">${guide}</span>` +
       `<span class="city-foot">${foot}</span>`;
     ui.cityList.appendChild(btn);
+    if (!btn.disabled) {
+      bindTrigger(btn, () => cityProfileDetail(id, profile));
+      btn.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          if (performance.now() < suppressClickUntil) return;
+          chooseCity(id);
+        }
+      });
+    }
   }
 }
 
@@ -13167,11 +13893,15 @@ function openCities() {
   app.dataset.city = 'home';
   renderCityList();
   showOverlay(ui.home);
-  showOverlay(ui.cities);
+  showOverlay(ui.cities, { resetScroll: false });
+  const c = ui.cities && ui.cities.querySelector('.page-content');
+  if (c) c.scrollTop = citiesScroll;
   render();
   syncUI();
 }
 function closeCities() {
+  const c = ui.cities && ui.cities.querySelector('.page-content');
+  if (c) citiesScroll = c.scrollTop;
   hideOverlay(ui.cities);
   sfx.play('cancel');
 }
@@ -13198,6 +13928,7 @@ function openHome() {
 
 function chooseCity(cityId) {
   if (!CITIES[cityId]) return false;
+  lastCityId = cityId;
   const st0 = cityUnlockState(cityId, profile);
   if (!st0.unlocked) {
     // 1.9.0：新城可用票根在城选页直接购买解锁（购买后停留在城选页，再次点击进局）
@@ -13216,6 +13947,8 @@ function chooseCity(cityId) {
     }
     return false;
   }
+  const cityContent = ui.cities && ui.cities.querySelector('.page-content');
+  if (cityContent) citiesScroll = cityContent.scrollTop;
   homeOpen = false;
   hideOverlay(ui.cities);
   hideOverlay(ui.home);
@@ -13231,6 +13964,38 @@ function chooseCity(cityId) {
   render();
   syncUI();
   return true;
+}
+
+function dailyRuleDetailPayload() {
+  const info = dailyChallenge();
+  const v = DAILY_VARIANTS[info.variant] || DAILY_VARIANTS.standard;
+  const c = CITIES[info.city] || CITIES.plains;
+  const hist = (profile.daily && profile.daily.history) || [];
+  return {
+    kind: 'daily',
+    eyebrow: '每日规则说明',
+    title: `${info.variantName} · 今日规则`,
+    sub: v.desc,
+    icon: { text: '日', color: '#1f74c8' },
+    rows: [
+      { label: '今日日期', value: `${info.dateKey}（每日 0 点刷新，固定日期种子 ${info.seed}）` },
+      { label: '今日城市', value: `${c.name} · ${c.rule}` },
+      { label: '今日变体', value: `${v.name}：${v.desc}` },
+      { label: '客流目标', value: `送达 ${info.goal} 位（城市基础 ${c.goal} 位 ${v.goalDelta ? `${v.goalDelta > 0 ? '+' : ''}${v.goalDelta}` : '±0'}）` },
+      { label: '变体参数', value: [
+        v.passengerRate ? `客流 ×${v.passengerRate}` : '',
+        v.bridgesDelta ? `初始桥隧 ${v.bridgesDelta}` : '',
+        v.specialFromDelta ? `稀有站 ${v.specialFromDelta}s` : '',
+        v.specialCapDelta ? `稀有站占比 ${v.specialCapDelta > 0 ? '+' : ''}${v.specialCapDelta}` : '',
+        v.queueLimitDelta ? `候车上限 ${v.queueLimitDelta}` : '',
+        v.overcrowdDelta ? `拥挤累积 ${v.overcrowdDelta}` : '',
+        v.speedMult ? `列车速度 ×${v.speedMult}` : '',
+      ].filter(Boolean).join(' · ') || '无额外数值修正' },
+      { label: '历史与连续', value: `已保存 ${hist.length} 天成绩 · 连续 ${(profile.daily && profile.daily.streak) || 0} 天 · 每日首胜 +5 票根` },
+      { label: '规则限制', value: '每日挑战固定使用标准规则，不叠加车库规则挑战；按本地日期计算，无服务端排行榜' },
+    ],
+    links: [],
+  };
 }
 
 let dailyPageIndex = 1;
@@ -13276,13 +14041,16 @@ function openDaily() {
   } else {
     dailyWasPlaying = false;
   }
-  dailyPageIndex = 1;
   buildDaily();
-  showOverlay(ui.daily);
+  showOverlay(ui.daily, { resetScroll: false });
+  const c = ui.daily && ui.daily.querySelector('.page-content');
+  if (c) c.scrollTop = dailyScroll;
   render();
   syncUI();
 }
 function closeDaily() {
+  const c = ui.daily && ui.daily.querySelector('.page-content');
+  if (c) dailyScroll = c.scrollTop;
   hideOverlay(ui.daily);
   sfx.play('cancel');
   if (dailyWasPlaying && game && game.phase === 'paused' && !homeOpen && ui.help.hidden && ui.stats.hidden) resume(game);
@@ -13339,6 +14107,7 @@ function buildContractOptions() {
       if (performance.now() < suppressClickUntil) return;
       chooseContractWithSfx(game, i);
     });
+    bindTrigger(btn, () => contractOfferDetail(game, i));
     ui.contractOptions.appendChild(btn);
   });
 }
@@ -13378,6 +14147,8 @@ function ensureContractModal() {
     ui.settings.hidden &&
     ui.upgrade.hidden &&
     ui.over.hidden &&
+    !restartOpen &&
+    !lineStripOpen &&
     (!ui.detail || ui.detail.hidden);
   if (showable && !contractOpen) openContractOffer();
   else if (!showable && contractOpen) closeContractOffer();
@@ -13420,8 +14191,41 @@ function spawnBurst(x, y, color, count = 10, power = 1) {
   if (particles.length > 240) particles.splice(0, particles.length - 240);
 }
 
+function achDetailPayload(id) {
+  const a = ACHIEVEMENTS.find((x) => x.id === id);
+  if (!a) return null;
+  const on = !!profile.achievements[a.id];
+  const unlockedCount = ACHIEVEMENTS.filter((x) => profile.achievements[x.id]).length;
+  return {
+    kind: 'achievement',
+    eyebrow: '成就详情',
+    title: a.name,
+    sub: `${on ? '✓ 已解锁' : '未解锁'} · 成就进度 ${unlockedCount}/${ACHIEVEMENTS.length}`,
+    icon: { text: on ? '✓' : '锁', color: on ? '#2f9e5b' : '#5a636e' },
+    rows: [
+      { label: '状态', value: on ? '✓ 已解锁（永久保留）' : '未解锁' },
+      { label: '达成条件', value: a.desc },
+      { label: '说明', value: '首次达成时自动结算并解锁，不重复发放' },
+      { label: '解锁奖励', value: '首次达成票根 +2（FARE_RULES 成就奖励）' },
+      { label: '当前进度', value: `${unlockedCount}/${ACHIEVEMENTS.length} 枚徽章` },
+      { label: '来源', value: '累计运营记录、城市纪录、每日挑战或单局表现；可在统计页按分类翻页查看' },
+    ],
+    links: [],
+  };
+}
+
+function syncStatsTabs() {
+  if (!ui.statsTabs) return;
+  ui.statsTabs.querySelectorAll('[data-stats-tab]').forEach((b) => {
+    const on = b.dataset.statsTab === statsTab;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+}
+
 function buildStats() {
   renderHomeSummary();
+  if (!['all', 'cities', 'ach'].includes(statsTab)) statsTab = 'all';
   const unlockedCount = ACHIEVEMENTS.filter((a) => profile.achievements[a.id]).length;
   const cards = [
     ['delivered', '累计送达', profile.totalDelivered],
@@ -13432,27 +14236,103 @@ function buildStats() {
   ui.statsSummary.innerHTML = cards
     .map(([key, label, val]) => `<div class="stat-box"><span class="stat-ic">${STAT_ICONS[key]}</span><span>${label}</span><b>${val}</b></div>`)
     .join('');
+  ui.statsSummary.hidden = false;
   ui.statsCities.innerHTML = ALL_CITY_ORDER.map((id) => {
     const c = CITIES[id];
     const rec = profile.cities[id] || { best: 0, weeks: 0 };
     const st = cityUnlockState(id, profile);
     const mask = (profile.cityStars && profile.cityStars[id]) || 0;
     return (
-      `<div class="stat-city${st.unlocked ? '' : ' locked'}" data-stat-city="${id}"><span class="stat-city-emblem">${CITY_EMBLEMS[id]}</span>` +
+      `<div class="stat-city${st.unlocked ? '' : ' locked'}" data-stat-city="${id}" role="button" tabindex="0" aria-label="${c.name} 纪录详情"><span class="stat-city-emblem">${CITY_EMBLEMS[id]}</span>` +
       `<span class="stat-city-name">${c.name}<em>最远 ${rec.weeks} 周 · 星章 ${starGlyphs(mask)}</em></span>` +
       `<b>${rec.best}</b></div>`
     );
   }).join('');
+  ui.statsCities.hidden = statsTab === 'ach';
   ui.achCount.textContent = `${unlockedCount}/${ACHIEVEMENTS.length}`;
-  ui.achievementList.innerHTML = ACHIEVEMENTS.map((a, i) => {
-    const on = !!profile.achievements[a.id];
-    const color = `hsl(${ACH_HUES[i % ACH_HUES.length]}, 58%, 40%)`;
-    return (
-      `<div class="ach-item${on ? ' unlocked' : ''}" data-ach="${a.id}" style="--badge:${color}">` +
-      `<span class="ach-icon">${ACH_ICONS[a.id] || ''}</span><span class="ach-text"><b>${a.name}</b><small>${a.desc}</small></span>` +
-      `<span class="ach-mark">${on ? '✓' : '锁'}</span></div>`
-    );
-  }).join('');
+  if (statsTab === 'cities') {
+    ui.achHead.hidden = true;
+    ui.achievementList.hidden = true;
+    if (ui.statsPager) ui.statsPager.hidden = true;
+    ui.achievementList.innerHTML = ACHIEVEMENTS.map((a, i) => {
+      const on = !!profile.achievements[a.id];
+      const color = `hsl(${ACH_HUES[i % ACH_HUES.length]}, 58%, 40%)`;
+      return (
+        `<div class="ach-item${on ? ' unlocked' : ''}" data-ach="${a.id}" style="--badge:${color}">` +
+        `<span class="ach-icon">${ACH_ICONS[a.id] || ''}</span><span class="ach-text"><b>${a.name}</b><small>${a.desc}</small></span>` +
+        `<span class="ach-mark">${on ? '✓' : '锁'}</span></div>`
+      );
+    }).join('');
+  } else if (statsTab === 'ach') {
+    ui.achHead.hidden = false;
+    ui.achievementList.hidden = false;
+    const pg = paginateList(ACHIEVEMENTS, statsPage, UI_PAGE_SIZES.statsAchievements || 8);
+    statsPage = pg.page;
+    ui.achievementList.innerHTML = pg.items.map((a) => {
+      const i = ACHIEVEMENTS.indexOf(a);
+      const on = !!profile.achievements[a.id];
+      const color = `hsl(${ACH_HUES[i % ACH_HUES.length]}, 58%, 40%)`;
+      return (
+        `<div class="ach-item${on ? ' unlocked' : ''}" data-ach="${a.id}" role="button" tabindex="0" aria-label="${a.name} 成就详情" style="--badge:${color}">` +
+        `<span class="ach-icon">${ACH_ICONS[a.id] || ''}</span><span class="ach-text"><b>${a.name}</b><small>${a.desc}</small></span>` +
+        `<span class="ach-mark">${on ? '✓' : '锁'}</span></div>`
+      );
+    }).join('');
+    if (ui.statsPager) ui.statsPager.hidden = false;
+    if (ui.statsPage) ui.statsPage.textContent = `${pg.page}/${pg.pages}`;
+    if (ui.statsPrev) ui.statsPrev.disabled = !pg.hasPrev;
+    if (ui.statsNext) ui.statsNext.disabled = !pg.hasNext;
+  } else {
+    ui.achHead.hidden = false;
+    ui.achievementList.hidden = false;
+    if (ui.statsPager) ui.statsPager.hidden = true;
+    ui.achievementList.innerHTML = ACHIEVEMENTS.map((a, i) => {
+      const on = !!profile.achievements[a.id];
+      const color = `hsl(${ACH_HUES[i % ACH_HUES.length]}, 58%, 40%)`;
+      return (
+        `<div class="ach-item${on ? ' unlocked' : ''}" data-ach="${a.id}" role="button" tabindex="0" aria-label="${a.name} 成就详情" style="--badge:${color}">` +
+        `<span class="ach-icon">${ACH_ICONS[a.id] || ''}</span><span class="ach-text"><b>${a.name}</b><small>${a.desc}</small></span>` +
+        `<span class="ach-mark">${on ? '✓' : '锁'}</span></div>`
+      );
+    }).join('');
+  }
+  syncStatsTabs();
+  const bindRecord = (node, getD) => {
+    if (!node) return;
+    bindTrigger(node, getD);
+    node.addEventListener('click', (e) => {
+      if (e.target.closest('button')) return;
+      if (performance.now() < suppressClickUntil) return;
+      const d = getD();
+      if (d) openDetail(d);
+    });
+    node.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        if (performance.now() < suppressClickUntil) return;
+        const d = getD();
+        if (d) openDetail(d);
+      }
+    });
+  };
+  ui.statsCities.querySelectorAll('[data-stat-city]').forEach((n) => {
+    const id = n.dataset.statCity;
+    bindRecord(n, () => cityProfileDetail(id, profile));
+  });
+  ui.achievementList.querySelectorAll('[data-ach]').forEach((n) => {
+    const id = n.dataset.ach;
+    bindRecord(n, () => achDetailPayload(id));
+  });
+}
+
+function applyStatsTab(tab) {
+  if (!['all', 'cities', 'ach'].includes(tab)) tab = 'all';
+  const changed = tab !== statsTab;
+  statsTab = tab;
+  if (tab === 'ach' && changed) statsPage = 1;
+  const c = ui.stats && ui.stats.querySelector('.page-content');
+  buildStats();
+  if (c) c.scrollTop = 0;
 }
 
 function openStats() {
@@ -13463,11 +14343,15 @@ function openStats() {
     statsWasPlaying = false;
   }
   buildStats();
-  showOverlay(ui.stats);
+  showOverlay(ui.stats, { resetScroll: false });
+  const c = ui.stats && ui.stats.querySelector('.page-content');
+  if (c) c.scrollTop = statsScroll;
   render();
   syncUI();
 }
 function closeStats() {
+  const c = ui.stats && ui.stats.querySelector('.page-content');
+  if (c) statsScroll = c.scrollTop;
   hideOverlay(ui.stats);
   sfx.play('cancel');
   if (statsWasPlaying && game && game.phase === 'paused' && !homeOpen && ui.help.hidden && ui.daily.hidden) resume(game);
@@ -13484,11 +14368,15 @@ function openSettings() {
     const em = ui.setReplayHelp.querySelector('em');
     if (em) em.textContent = '重置';
   }
-  showOverlay(ui.settings);
+  showOverlay(ui.settings, { resetScroll: false });
+  const c = ui.settings && ui.settings.querySelector('.page-content');
+  if (c) c.scrollTop = settingsScroll;
   render();
   syncUI();
 }
 function closeSettings() {
+  const c = ui.settings && ui.settings.querySelector('.page-content');
+  if (c) settingsScroll = c.scrollTop;
   hideOverlay(ui.settings);
   sfx.play('cancel');
   render();
@@ -13548,7 +14436,7 @@ function liveryCardHtml(id) {
     .slice(0, 4)
     .map((c) => `<i style="background:${c}"></i>`)
     .join('');
-  const cls = `livery-card tier-${tier.id}${owned ? ' owned' : ''}${equipped ? ' equipped' : ''}`;
+  const cls = `livery-card tier-${tier.id}${owned ? ' owned' : ''}${equipped ? ' equipped' : ''}${garageSelected === id ? ' selected' : ''}`;
   const vouchers = (profile.garage && profile.garage.vouchers) || 0;
   const state = equipped
     ? '<span class="livery-state">✓ 使用中</span>'
@@ -13558,7 +14446,7 @@ function liveryCardHtml(id) {
         ? `<button type="button" class="item-btn buy" data-livery="${id}" data-act="voucher">用券解锁</button>`
         : `<button type="button" class="item-btn buy" data-livery="${id}" data-act="buy">购买 · ${def.price} 票根</button>`;
   return (
-    `<div class="${cls}" data-livery-card="${id}">` +
+    `<div class="${cls}" data-livery-card="${id}" role="button" tabindex="0" aria-label="${def.name} 涂装预览">` +
     `<span class="livery-swatch" aria-hidden="true">${swatch}</span>` +
     `<span class="livery-info"><span class="tier-tag tier-${tier.id}"><i class="tier-sym" aria-hidden="true">${tier.symbol}</i>${tier.name}阶 · ${tier.label}</span>` +
     `<strong>${def.name}</strong><small>${def.desc}</small></span>` +
@@ -13586,7 +14474,7 @@ function challengeCardHtml(id) {
     ? `<span class="tier-tag tier-${tier.id}"><i class="tier-sym" aria-hidden="true">${tier.symbol}</i>成就解锁</span>`
     : `<span class="tier-tag tier-${tier.id}"><i class="tier-sym" aria-hidden="true">${tier.symbol}</i>${tier.name}阶 · ${tier.label}</span>`;
   return (
-    `<div class="challenge-card tier-${tier.id}${owned ? ' owned' : ''}${active ? ' active' : ''}" data-challenge-card="${id}">` +
+    `<div class="challenge-card tier-${tier.id}${owned ? ' owned' : ''}${active ? ' active' : ''}${garageSelected === id ? ' selected' : ''}" data-challenge-card="${id}" role="button" tabindex="0" aria-label="${def.name} 规则预览">` +
     `<span class="challenge-head">${tag}<strong>${def.name}</strong></span>` +
     `<small class="challenge-desc">${def.desc}</small>` +
     `<span class="challenge-rule">规则：${def.rule}</span>` +
@@ -13594,7 +14482,7 @@ function challengeCardHtml(id) {
   );
 }
 
-function applyGarageTab(tab) {
+function applyGarageTab(tab, resetScroll = true) {
   if (!ui.garage) return;
   const panes = [...ui.garage.querySelectorAll('[data-garage-pane]')];
   const valid = panes.some((p) => p.dataset.garagePane === tab);
@@ -13607,13 +14495,16 @@ function applyGarageTab(tab) {
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
   }
+  if (ui.btnGarageRulePick) ui.btnGarageRulePick.hidden = garageTab !== 'rules';
   const content = ui.garage.querySelector('.page-content');
-  if (content) content.scrollTop = 0;
+  if (content && resetScroll) content.scrollTop = 0;
 }
 
 function renderGarage() {
   if (!ui.garage) return;
-  applyGarageTab(garageTab);
+  applyGarageTab(garageTab, false);
+  const garageContent = ui.garage.querySelector('.page-content');
+  const keepScroll = garageContent ? garageContent.scrollTop : 0;
   const ownedLv = LIVERY_ORDER.filter((id) => hasLivery(profile, id)).length;
   const ownedCh = CHALLENGE_ORDER.filter((id) => hasChallenge(profile, id)).length;
   if (ui.garageFare) ui.garageFare.textContent = String(fareBalance(profile));
@@ -13643,7 +14534,7 @@ function renderGarage() {
           .join('');
         const title = profile.titles && profile.titles[id] ? `<em class="star-title">称号 · ${STAR_TITLES[id]}</em>` : '';
         return (
-          `<div class="star-card${mask === 7 ? ' done' : ''}${st.unlocked ? '' : ' locked'}" data-star-city="${id}">` +
+          `<div class="star-card${mask === 7 ? ' done' : ''}${st.unlocked ? '' : ' locked'}${garageSelected === id ? ' selected' : ''}" data-star-city="${id}" role="button" tabindex="0" aria-label="${c.name} 城市星章预览">` +
           `<div class="star-card-head"><span class="star-emblem">${CITY_EMBLEMS[id]}</span>` +
           `<span class="star-card-name"><b>${c.name}</b><small>${st.unlocked ? `最佳 ${rec.best} · 最远 ${rec.weeks} 周` : `🔒 ${st.text}`}</small></span>` +
           `<span class="star-glyphs">${starGlyphs(mask)}</span></div>` +
@@ -13664,6 +14555,7 @@ function renderGarage() {
       );
     }).join('');
   }
+  if (garageContent) garageContent.scrollTop = keepScroll;
 }
 
 function openGarage() {
@@ -13677,14 +14569,17 @@ function openGarage() {
   hideOverlay(ui.settings);
   hideOverlay(ui.help);
   hideOverlay(ui.ruleModal);
-  garageTab = 'livery';
   renderGarage();
-  showOverlay(ui.garage);
+  showOverlay(ui.garage, { resetScroll: false });
+  const c = ui.garage && ui.garage.querySelector('.page-content');
+  if (c) c.scrollTop = garageScroll;
   render();
   syncUI();
 }
 
 function closeGarage() {
+  const c = ui.garage && ui.garage.querySelector('.page-content');
+  if (c) garageScroll = c.scrollTop;
   hideOverlay(ui.garage);
   sfx.play('cancel');
   renderHomeSummary();
@@ -13701,6 +14596,7 @@ function handleGarageAction(e) {
     const id = btn.dataset.livery;
     const def = LIVERIES[id];
     if (!def) return;
+    garageSelected = id;
     if (act === 'buy') {
       const res = buyLivery(profile, id);
       if (!res.ok) {
@@ -13734,6 +14630,7 @@ function handleGarageAction(e) {
     const id = btn.dataset.challenge;
     const def = CHALLENGES[id];
     if (!def) return;
+    garageSelected = id;
     if (act === 'buy') {
       const res = buyChallenge(profile, id);
       if (!res.ok) {
@@ -13757,6 +14654,105 @@ function handleGarageAction(e) {
   }
 }
 
+function liveryPreviewDetail(id) {
+  const def = LIVERIES[id];
+  if (!def) return null;
+  const td = tierDef(def.tier);
+  const owned = hasLivery(profile, id);
+  const equipped = profile.garage.equipped === id;
+  const vouchers = (profile.garage && profile.garage.vouchers) || 0;
+  return {
+    kind: 'livery',
+    eyebrow: '涂装预览',
+    title: `${def.name} · ${td.name}阶`,
+    sub: def.desc,
+    icon: { text: td.symbol, color: td.color },
+    rows: [
+      { label: '等阶', value: `${td.symbol} ${td.name}阶 · ${td.label}` },
+      { label: '状态', value: equipped ? '✓ 当前使用中' : owned ? '已拥有，可装备' : vouchers > 0 ? `未拥有 · 可用涂装解锁券兑换（剩 ${vouchers} 张）` : `未拥有 · 售价 ${def.price} 票根` },
+      { label: '票价', value: def.price === 0 ? '默认拥有' : `${def.price} 票根` },
+      { label: '外观变化', value: `${def.desc}（线路描边 ${def.lineStyle || 'classic'} · 列车外观 ${def.trainStyle || 'classic'}）` },
+      { label: '纸面配色', value: (def.colors || []).join(' / ') || '经典纸墨' },
+      { label: '获取方式', value: '车库使用票根购买，或用整城 3 星奖励的涂装解锁券免费兑换；装备后立即改变线路与列车外观' },
+    ],
+    links: [],
+  };
+}
+
+function challengePreviewDetail(id) {
+  const def = CHALLENGES[id];
+  if (!def) return null;
+  const td = tierDef(def.tier);
+  const owned = hasChallenge(profile, id);
+  const active = profile.garage.activeChallenge === id;
+  const byAch = !!(def.achievement && profile.achievements[def.achievement]);
+  const cityLocked = !!(def.requiresCity && !isCityUnlocked(def.requiresCity, profile));
+  const rec = (profile.garage.records && profile.garage.records[id]) || { best: 0, weeks: 0, runs: 0 };
+  return {
+    kind: 'challenge',
+    eyebrow: '规则挑战预览',
+    title: `${def.name} · ${td.name}阶`,
+    sub: def.desc,
+    icon: { text: td.symbol, color: td.color },
+    rows: [
+      { label: '等阶', value: `${td.symbol} ${td.name}阶 · ${td.label}` },
+      { label: '生效范围', value: def.city ? '仅群岛城市生效' : '全部城市生效（每日挑战固定标准规则）' },
+      { label: '状态', value: active ? '✓ 当前已启用' : owned ? '已解锁，可在车库或出发前启用' : cityLocked ? '未解锁 · 需先解锁群岛' : byAch ? '未解锁 · 成就已满足，可免费领取' : `未解锁 · 车库售价 ${def.price} 票根` },
+      { label: '完整规则', value: def.desc },
+      { label: '要点', value: def.rule },
+      { label: '最佳纪录', value: `${def.recordLabel} ${rec.best || 0} · 最远 ${rec.weeks || 0} 周 · ${rec.runs || 0} 局` },
+      { label: '启用方式', value: '在车库本页点按启用，或在城市选择页底部「切换规则」选择；取消保留原规则' },
+    ],
+    links: [],
+  };
+}
+
+function ruleDetailPayload(id) {
+  if (id === 'standard') {
+    return {
+      kind: 'rule',
+      eyebrow: '规则详情',
+      title: '标准规则',
+      sub: '无额外规则，经典运营体验',
+      icon: { text: '白', color: '#5a636e' },
+      rows: [
+        { label: '等阶', value: '○ 白阶 · 基础' },
+        { label: '生效范围', value: '全部城市（每日挑战固定使用标准规则）' },
+        { label: '完整规则', value: '使用城市专属规则与当前城市目标，不叠加额外挑战规则' },
+        { label: '状态', value: (profile.garage.activeChallenge || 'standard') === 'standard' ? '✓ 当前启用' : '可选择启用' },
+        { label: '操作', value: '短按选择后立即生效；关闭弹窗保留原规则' },
+      ],
+      links: [],
+    };
+  }
+  const def = CHALLENGES[id];
+  if (!def) return null;
+  const td = tierDef(def.tier);
+  const owned = hasChallenge(profile, id);
+  const active = profile.garage.activeChallenge === id;
+  const byAch = !!(def.achievement && profile.achievements[def.achievement]);
+  const cityLocked = !!(def.requiresCity && !isCityUnlocked(def.requiresCity, profile));
+  const rec = (profile.garage.records && profile.garage.records[id]) || { best: 0, weeks: 0, runs: 0 };
+  return {
+    kind: 'rule',
+    eyebrow: '规则详情',
+    title: def.name,
+    sub: def.desc,
+    icon: { text: td.symbol, color: td.color },
+    rows: [
+      { label: '等阶', value: `${td.symbol} ${td.name}阶 · ${td.label}` },
+      { label: '生效范围', value: def.city ? '仅群岛城市生效' : '全部城市生效（每日挑战固定标准规则）' },
+      { label: '完整规则', value: def.desc },
+      { label: '要点', value: def.rule },
+      { label: '解锁方式', value: owned ? '已解锁' : byAch ? `成就「${(ACHIEVEMENTS.find((a) => a.id === def.achievement) || {}).name || ''}」已达成，可免费领取` : cityLocked ? '需先解锁群岛城市' : `车库购买 ${def.price} 票根` },
+      { label: '状态', value: active ? '✓ 当前启用' : owned ? '已解锁，可启用' : '未解锁（仍可查看说明）' },
+      { label: '最佳纪录', value: `${def.recordLabel} ${rec.best || 0} · 最远 ${rec.weeks || 0} 周 · ${rec.runs || 0} 局` },
+      { label: '操作', value: '短按选择后立即生效；关闭弹窗保留原规则；长按仅查看说明' },
+    ],
+    links: [],
+  };
+}
+
 function buildRuleList() {
   if (!ui.ruleList) return;
   const rows = [];
@@ -13772,19 +14768,26 @@ function buildRuleList() {
       `<span class="rule-state">${active ? '✓ 当前' : disabled ? '未解锁' : '选择'}</span></button>`
     );
   };
-  rows.push(makeRow('standard', '标准规则', 'white', '无额外规则，经典运营体验', true));
+  rows.push(makeRow('standard', '标准规则', 'white', '全部城市 · 无额外规则，经典运营体验', true));
   for (const id of CHALLENGE_ORDER) {
     const def = CHALLENGES[id];
     const owned = hasChallenge(profile, id);
     const cityLocked = !!(def.requiresCity && !isCityUnlocked(def.requiresCity, profile));
     const extra = !owned && def.achievement && profile.achievements[def.achievement] ? '成就解锁' : undefined;
-    const desc = owned ? `${def.rule}${def.city ? '（仅群岛）' : ''}` : cityLocked ? `需先解锁群岛 · ${def.rule}` : `未解锁（车库购买 ${def.price} 票根）· ${def.rule}`;
+    const scope = def.city ? '仅群岛生效' : '全部城市';
+    const desc = owned ? `${scope} · ${def.rule}` : cityLocked ? `${scope} · 需先解锁群岛 · ${def.rule}` : `${scope} · 未解锁（车库购买 ${def.price} 票根）· ${def.rule}`;
     rows.push(makeRow(id, def.name, def.tier, desc, owned, extra));
   }
   ui.ruleList.innerHTML = rows.join('');
+  ui.ruleList.querySelectorAll('.rule-row').forEach((row) => {
+    const id = row.dataset.rule;
+    if (row.disabled) return;
+    bindTrigger(row, () => ruleDetailPayload(id));
+  });
 }
 
-function openRuleModal() {
+function openRuleModal(source = 'city') {
+  ruleModalSource = source === 'garage' ? 'garage' : 'city';
   if (game && game.phase === 'playing' && !homeOpen) pause(game);
   buildRuleList();
   showOverlay(ui.ruleModal);
@@ -13795,7 +14798,11 @@ function openRuleModal() {
 function closeRuleModal() {
   hideOverlay(ui.ruleModal);
   sfx.play('cancel');
-  renderCityList();
+  if (ruleModalSource === 'garage') {
+    if (ui.garage && !ui.garage.hidden) renderGarage();
+  } else {
+    renderCityList();
+  }
   render();
   syncUI();
 }
@@ -13944,6 +14951,7 @@ function guideVisible() {
   if (!ui.help.hidden || !ui.contracts.hidden || !ui.over.hidden || !ui.paused.hidden) return false;
   if (ui.detail && !ui.detail.hidden) return false;
   if (ui.upgrade && !ui.upgrade.hidden) return false;
+  if (restartOpen || lineStripOpen) return false;
   return true;
 }
 
@@ -14113,7 +15121,7 @@ function render() {
   ctx.fillStyle = '#e3dfd2';
   ctx.fillRect(0, 0, pw, ph);
   ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * view.offX, dpr * view.offY);
-  draw(ctx, game, { timeOffset: 0, floats, particles, reduced: reduceMotionActive() });
+  draw(ctx, game, { timeOffset: 0, floats, particles, reduced: reduceMotionActive(), selectedLineId });
 }
 
 function toWorld(clientX, clientY) {
@@ -14129,7 +15137,7 @@ function toClient(x, y) {
 // ---------- 指针输入（鼠标 / 触屏统一用 Pointer Events） ----------
 
 canvas.addEventListener('pointerdown', (e) => {
-  if (homeOpen || contractOpen || game.phase !== 'playing' || activePointer !== null) return;
+  if (homeOpen || contractOpen || restartOpen || lineStripOpen || game.phase !== 'playing' || activePointer !== null) return;
   activePointer = e.pointerId;
   try {
     canvas.setPointerCapture(e.pointerId);
@@ -14167,14 +15175,16 @@ function endPointer(e) {
   const p = toWorld(e.clientX, e.clientY);
   pointerMove(game, p.x, p.y);
   const ev = game.drag && game.drag.eval ? { kind: game.drag.eval.kind, valid: game.drag.eval.valid } : null;
-  const tapHit = pe.click ? hitAt(game, p.x, p.y, 22 / Math.max(0.3, view.scale || 1)) : null;
+  const minR = 22 / Math.max(0.3, view.scale || 1);
+  const tapHit = pe.click ? hitAt(game, p.x, p.y, minR) : null;
   const changed = pointerUp(game, p.x, p.y);
   if (changed && ev && ev.valid) {
     sfx.play(ev.kind === 'shorten' ? 'detach' : 'connect');
     if (ev.kind === 'create') sfx.play('station');
   } else if (!changed && pe.click && tapHit && tapHit.kind === 'line' && game.phase === 'playing') {
-    // 1.11.0：轻点已建线路打开线路条（不误触改线）
-    openLineStrip(tapHit.lineId);
+    // 1.11.0 / 2.1.0：轻点已建线路打开线路条（不暂停运营）；重叠线路给出候选让玩家明确选择
+    const cands = lineCandidatesAt(game, p.x, p.y, 16, minR).map((c) => c.lineId);
+    openLineStrip(tapHit.lineId, cands.length ? cands : [tapHit.lineId]);
   } else if (ev && ev.valid === false && ev.kind && ev.kind !== 'noop' && ev.kind !== 'idle') {
     sfx.play('error');
   }
@@ -14193,20 +15203,25 @@ canvas.addEventListener('contextmenu', (e) => {
 
 function detailPayloadAt(g, x, y) {
   const minR = 22 / Math.max(0.3, view.scale || 1);
-  const hit = hitAt(g, x, y, minR);
+  const hit = detailHitAt(g, x, y, minR);
   if (!hit) return null;
   if (hit.kind === 'passenger') return passengerDetail(g, hit.stationId, hit.passengerId);
   if (hit.kind === 'station') return stationDetail(g, hit.stationId);
+  if (hit.kind === 'train') return trainDetail(g, hit.lineId, hit.trainIndex);
   if (hit.kind === 'line') return lineDetail(g, hit.lineId);
   return null;
 }
 
-// 画布长按/点击线路：打开线路条；其他目标仍打开详情卡
+// 画布长按：站点/乘客/列车/资源读状态，线路看完整线路数据（与轻点选线分开）
 function pressPayloadAt(g, x, y) {
   const minR = 22 / Math.max(0.3, view.scale || 1);
-  const hit = hitAt(g, x, y, minR);
-  if (hit && hit.kind === 'line') return { __lineStrip: true, lineId: hit.lineId };
-  return detailPayloadAt(g, x, y);
+  const hit = detailHitAt(g, x, y, minR);
+  if (hit && hit.kind === 'line') return { __lineDetail: true, lineId: hit.lineId };
+  if (!hit) return null;
+  if (hit.kind === 'passenger') return passengerDetail(g, hit.stationId, hit.passengerId);
+  if (hit.kind === 'station') return stationDetail(g, hit.stationId);
+  if (hit.kind === 'train') return trainDetail(g, hit.lineId, hit.trainIndex);
+  return null;
 }
 
 function renderDetail(d) {
@@ -14233,7 +15248,7 @@ function renderDetail(d) {
 
 function openDetail(d) {
   if (!d || !ui.detail) return false;
-  if (game && game.phase === 'playing' && !homeOpen) {
+  if (game && game.phase === 'playing' && !homeOpen && !contractOpen && !restartOpen) {
     detailWasPlaying = true;
     pause(game);
     pointerCancel(game);
@@ -14253,7 +15268,7 @@ function closeDetail() {
   hideOverlay(ui.detail);
   detailOpen = false;
   currentDetail = null;
-  if (detailWasPlaying && game && game.phase === 'paused' && !homeOpen && ui.help.hidden && ui.daily.hidden && ui.stats.hidden) resume(game);
+  if (detailWasPlaying && game && game.phase === 'paused' && !homeOpen && !contractOpen && !restartOpen && ui.help.hidden && ui.daily.hidden && ui.stats.hidden && ui.settings.hidden && ui.cities.hidden) resume(game);
   detailWasPlaying = false;
   render();
   syncUI();
@@ -14269,6 +15284,7 @@ function resetLineStrip() {
   }
   lineStripOpen = false;
   stripLineId = null;
+  stripLineCandidates = [];
   stripWasPlaying = false;
 }
 
@@ -14279,27 +15295,58 @@ function renderLineStrip() {
   const col = LINE_COLORS[info.colorIndex] || LINE_COLORS[0];
   ui.lineStripTitle.textContent = info.title;
   ui.lineStripSub.textContent = `${info.mode === 'ferry' ? '轮渡航线' : '地铁线路'} · ${info.loop ? '环线' : '普通线'} · ${info.directionText}`;
+  if (ui.lineStripLines) {
+    const picks = stripLineCandidates.filter((id) => lineStripInfo(game, id));
+    ui.lineStripLines.hidden = picks.length <= 1;
+    ui.lineStripLines.innerHTML = picks.length <= 1 ? '' : picks.map((id) => {
+      const li = lineStripInfo(game, id);
+      const lcol = LINE_COLORS[li.colorIndex] || LINE_COLORS[0];
+      return `<button type="button" class="line-strip-pick${id === stripLineId ? ' active' : ''}" data-pick-line="${id}" style="--c:${lcol.hex}" aria-pressed="${id === stripLineId ? 'true' : 'false'}">${li.mark} ${li.name}</button>`;
+    }).join('');
+    if (picks.length > 1) {
+      ui.lineStripLines.querySelectorAll('[data-pick-line]').forEach((btn) => {
+        const id = Number(btn.dataset.pickLine);
+        btn.addEventListener('click', () => {
+          if (performance.now() < suppressClickUntil) return;
+          if (!game || !lineStripInfo(game, id)) return;
+          stripLineId = id;
+          selectedLineId = id;
+          renderLineStrip();
+          render();
+          syncUI();
+        });
+        bindTrigger(btn, () => (game ? lineDetail(game, id) : null));
+      });
+    }
+  }
   ui.lineStripTags.innerHTML = info.tags
     .map((t) => `<span class="line-strip-tag" data-tag="${t.kind}"><i aria-hidden="true"></i>${t.text}</span>`)
     .join('');
-  ui.lineStripHint.textContent = info.loop
+  ui.lineStripHint.textContent = (info.loop
     ? '环线：点击「顺/逆时针切换」改变全线列车绕行方向，立即生效并写入断点续玩。'
-    : '点击「反向运行」让全线列车掉头，立即生效并写入断点续玩（两端仍会自然折返）。';
+    : '点击「反向运行」让全线列车掉头，立即生效并写入断点续玩（两端仍会自然折返）。') + ' 车厢与列车由每周升级自动分配；收起后运营继续并保留选中线路。';
   ui.btnLineReverse.textContent = info.loop ? '⇄ 顺/逆时针切换' : '⇄ 反向运行';
   ui.btnLineReverse.dataset.dir = info.reversed ? 'reverse' : 'forward';
+  for (const btn of [ui.btnLineCarriage, ui.btnLineLocomotive]) {
+    if (!btn) continue;
+    btn.disabled = true;
+    btn.setAttribute('aria-disabled', 'true');
+    btn.title = '由每周升级自动分配，无法手动加挂';
+  }
   ui.lineStrip.style.setProperty('--c', col.hex);
 }
 
-function openLineStrip(lineId) {
+function openLineStrip(lineId, candidates) {
   if (!game || homeOpen || game.phase !== 'playing') return false;
   if (!lineStripInfo(game, lineId)) return false;
   lineStripOpen = true;
   stripLineId = lineId;
+  selectedLineId = lineId;
   stripWasPlaying = true;
-  pause(game);
-  pointerCancel(game);
+  const list = Array.isArray(candidates) && candidates.length ? candidates.slice() : [lineId];
+  stripLineCandidates = [...new Set([lineId, ...list])].filter((id) => !!lineStripInfo(game, id));
   renderLineStrip();
-  showOverlay(ui.lineStrip);
+  showOverlay(ui.lineStrip, { resetScroll: false });
   render();
   syncUI();
   return true;
@@ -14310,7 +15357,7 @@ function closeLineStrip() {
   hideOverlay(ui.lineStrip);
   lineStripOpen = false;
   stripLineId = null;
-  if (stripWasPlaying && game && game.phase === 'paused' && !homeOpen && ui.help.hidden && ui.daily.hidden && ui.stats.hidden && ui.settings.hidden && ui.cities.hidden) resume(game);
+  stripLineCandidates = [];
   stripWasPlaying = false;
   render();
   syncUI();
@@ -14491,6 +15538,45 @@ if (ui.lineStrip) {
   }
 }
 
+// ---------- 2.1.0 重开二次确认（HUD / 暂停弹窗共用） ----------
+
+function openRestartConfirm(source = 'hud') {
+  if (!game || restartOpen || !ui.restartConfirm) return false;
+  if (game.phase !== 'playing' && game.phase !== 'paused') return false;
+  restartOpen = true;
+  restartFromPause = source === 'pause' || game.phase === 'paused';
+  if (ui.restartConfirmDetail) {
+    const cdef = game.challenge && CHALLENGES[game.challenge] ? CHALLENGES[game.challenge] : null;
+    ui.restartConfirmDetail.textContent = `当前：${CITIES[game.city].name}${game.daily ? ' · 每日挑战' : cdef ? ` · ${cdef.name}` : ''} · 第 ${game.week} 周 · 已送达 ${game.delivered} 位 · ${game.lines.length} 条线路`;
+  }
+  showOverlay(ui.restartConfirm);
+  sfx.play('contract');
+  render();
+  syncUI();
+  return true;
+}
+
+function closeRestartConfirm(playSfx = true) {
+  if (!ui.restartConfirm || ui.restartConfirm.hidden) return false;
+  hideOverlay(ui.restartConfirm);
+  restartOpen = false;
+  if (playSfx) sfx.play('cancel');
+  render();
+  syncUI();
+  return true;
+}
+
+function confirmRestart() {
+  if (!restartOpen) return false;
+  restartOpen = false;
+  hideOverlay(ui.restartConfirm);
+  sfx.play('confirm');
+  restartSame();
+  render();
+  syncUI();
+  return true;
+}
+
 // ---------- 键盘 ----------
 
 window.addEventListener('keydown', (e) => {
@@ -14498,6 +15584,16 @@ window.addEventListener('keydown', (e) => {
   if (storyOpen) {
     if (e.code === 'Escape' || e.code === 'Enter') {
       closeStory(e.code === 'Escape');
+      e.preventDefault();
+    }
+    return;
+  }
+  if (ui.restartConfirm && !ui.restartConfirm.hidden) {
+    if (e.code === 'Escape') {
+      closeRestartConfirm();
+      e.preventDefault();
+    } else if (e.code === 'Enter') {
+      confirmRestart();
       e.preventDefault();
     }
     return;
@@ -14646,9 +15742,7 @@ window.addEventListener('keydown', (e) => {
     return;
   }
   if (game.phase === 'paused' && e.code === 'KeyR' && !e.repeat) {
-    restartSame();
-    render();
-    syncUI();
+    openRestartConfirm('pause');
     e.preventDefault();
   }
 });
@@ -14662,9 +15756,7 @@ ui.btnPause.addEventListener('click', () => {
   syncUI();
 });
 ui.btnRestart.addEventListener('click', () => {
-  restartSame();
-  render();
-  syncUI();
+  openRestartConfirm('hud');
 });
 ui.btnRetry.addEventListener('click', () => {
   restartSame();
@@ -14677,10 +15769,15 @@ ui.btnResume.addEventListener('click', () => {
   syncUI();
 });
 ui.btnRestart2.addEventListener('click', () => {
-  restartSame();
-  render();
-  syncUI();
+  openRestartConfirm('pause');
 });
+if (ui.btnRestartConfirmCancel) ui.btnRestartConfirmCancel.addEventListener('click', () => closeRestartConfirm());
+if (ui.btnRestartConfirmOk) ui.btnRestartConfirmOk.addEventListener('click', () => confirmRestart());
+if (ui.restartConfirm) {
+  ui.restartConfirm.addEventListener('click', (e) => {
+    if (e.target === ui.restartConfirm) closeRestartConfirm();
+  });
+}
 ui.btnPauseHelp.addEventListener('click', () => openHelp());
 ui.btnPauseCities.addEventListener('click', () => openHome());
 ui.btnDaily.addEventListener('click', () => openDaily());
@@ -14698,13 +15795,56 @@ if (ui.garageTabs) {
   ui.garageTabs.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-garage-tab]');
     if (!btn) return;
-    applyGarageTab(btn.dataset.garageTab);
+    applyGarageTab(btn.dataset.garageTab, true);
     sfx.play('drag');
   });
 }
 if (ui.liveryList) ui.liveryList.addEventListener('click', handleGarageAction);
 if (ui.challengeList) ui.challengeList.addEventListener('click', handleGarageAction);
-if (ui.btnCityRules) ui.btnCityRules.addEventListener('click', () => openRuleModal());
+function previewGarageNode(node) {
+  if (!node || !ui.garage || ui.garage.hidden) return false;
+  let d = null;
+  let id = '';
+  if (node.dataset.liveryCard) {
+    id = node.dataset.liveryCard;
+    d = liveryPreviewDetail(id);
+  } else if (node.dataset.challengeCard) {
+    id = node.dataset.challengeCard;
+    d = challengePreviewDetail(id);
+  } else if (node.dataset.starCity) {
+    id = node.dataset.starCity;
+    d = cityProfileDetail(id, profile);
+  }
+  if (!d) return false;
+  garageSelected = id;
+  if (ui.garage) {
+    ui.garage.querySelectorAll('.selected').forEach((n) => n.classList.remove('selected'));
+    node.classList.add('selected');
+  }
+  openDetail(d);
+  return true;
+}
+if (ui.garage) {
+  ui.garage.addEventListener('click', (e) => {
+    if (e.target.closest('button')) return;
+    const card = e.target.closest('[data-livery-card],[data-challenge-card],[data-star-city]');
+    if (!card) return;
+    if (performance.now() < suppressClickUntil) return;
+    previewGarageNode(card);
+  });
+  ui.garage.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const card = e.target.closest && e.target.closest('[data-livery-card],[data-challenge-card],[data-star-city]');
+    if (!card) return;
+    e.preventDefault();
+    if (performance.now() < suppressClickUntil) return;
+    previewGarageNode(card);
+  });
+}
+if (ui.btnGarageRulePick) {
+  ui.btnGarageRulePick.addEventListener('click', () => openRuleModal('garage'));
+}
+if (ui.btnCityRules) ui.btnCityRules.addEventListener('click', () => openRuleModal('city'));
 if (ui.btnRuleClose) ui.btnRuleClose.addEventListener('click', () => closeRuleModal());
 if (ui.btnRuleGarage) {
   ui.btnRuleGarage.addEventListener('click', () => {
@@ -15000,6 +16140,63 @@ if (ui.helpTabs) {
     applyHelpTab(btn.dataset.helpTab);
   });
 }
+if (ui.dailyDesc) {
+  bindTrigger(ui.dailyDesc, () => dailyRuleDetailPayload());
+  ui.dailyDesc.addEventListener('click', () => {
+    if (performance.now() < suppressClickUntil) return;
+    const d = dailyRuleDetailPayload();
+    if (d) openDetail(d);
+  });
+  ui.dailyDesc.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      if (performance.now() < suppressClickUntil) return;
+      const d = dailyRuleDetailPayload();
+      if (d) openDetail(d);
+    }
+  });
+}
+if (ui.statsTabs) {
+  ui.statsTabs.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-stats-tab]');
+    if (!btn) return;
+    applyStatsTab(btn.dataset.statsTab);
+    sfx.play('drag');
+  });
+}
+if (ui.statsPrev) {
+  ui.statsPrev.addEventListener('click', () => {
+    if (statsTab !== 'ach') return;
+    statsPage = Math.max(1, statsPage - 1);
+    buildStats();
+    const c = ui.stats && ui.stats.querySelector('.page-content');
+    if (c) c.scrollTop = 0;
+  });
+}
+if (ui.statsNext) {
+  ui.statsNext.addEventListener('click', () => {
+    if (statsTab !== 'ach') return;
+    statsPage += 1;
+    buildStats();
+    const c = ui.stats && ui.stats.querySelector('.page-content');
+    if (c) c.scrollTop = 0;
+  });
+}
+if (ui.lineDock) {
+  ui.lineDock.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-dock-line]');
+    if (!btn || !game) return;
+    if (performance.now() < suppressClickUntil) return;
+    const id = Number(btn.dataset.dockLine);
+    if (lineStripInfo(game, id)) openLineStrip(id, [id]);
+  });
+}
+if (ui.btnOverMore) {
+  ui.btnOverMore.addEventListener('click', () => {
+    overMoreOpen = !overMoreOpen;
+    renderOverMore(game);
+  });
+}
 if (ui.dailyPrev) {
   ui.dailyPrev.addEventListener('click', () => {
     dailyPageIndex = Math.max(1, dailyPageIndex - 1);
@@ -15045,6 +16242,7 @@ if (ui.cityList) {
   ui.cityList.addEventListener('click', (e) => {
     const btn = e.target.closest('.city-card');
     if (!btn || btn.disabled) return;
+    if (performance.now() < suppressClickUntil) return;
     chooseCity(btn.dataset.city);
   });
 }
@@ -15173,13 +16371,73 @@ function recordGameOver() {
   return res;
 }
 
+function renderOverMore(g) {
+  if (!ui.overMore || !ui.btnOverMore) return;
+  ui.btnOverMore.textContent = overMoreOpen ? '收起完整统计' : '展开完整统计';
+  ui.btnOverMore.setAttribute('aria-expanded', overMoreOpen ? 'true' : 'false');
+  ui.overMore.hidden = !overMoreOpen;
+  if (!overMoreOpen) return;
+  const trains = g.lines.reduce((n, l) => n + l.trains.length, 0);
+  const carriages = g.lines.reduce((n, l) => n + l.carriages, 0);
+  const row = (k, v) => `<div class="over-more-row"><b>${k}</b><span>${v}</span></div>`;
+  const cdef = g.challenge && CHALLENGES[g.challenge] ? CHALLENGES[g.challenge] : null;
+  ui.overMore.innerHTML = [
+    row('对局', `${CITIES[g.city].name}${g.daily ? ' · 每日挑战' : cdef ? ` · ${cdef.name}` : ''} · ${g.daily ? `种子 ${g.seed}` : '普通运营'}`),
+    row('运营时长', `${Math.round(g.time)} 秒 · 撑到第 ${g.week} 周 · 本周送达 ${g.weekDelivered} 位`),
+    row('线网规模', `${g.lines.length}/${g.lineCap} 条线路 · ${g.stations.length} 座车站 · ${trains} 列车 · ${carriages} 节车厢`),
+    row('资源占用', `${g.chipBridgesLabel || '桥梁'} ${g.bridgesUsed}/${g.bridgesTotal} · 撤销步数 ${g.undo ? g.undo.length : 0}`),
+    row('连送与狂热', `最高连送 ×${(g.combo && g.combo.best) || 0} · 狂热触发 ${(g.runFlags && g.runFlags.frenzyCount) || 0} 次`),
+    row('合同与升级', `完成合同 ${g.contractsDone || 0} 份 · 升级重抽剩 ${g.rerollLeft != null ? g.rerollLeft : UPGRADE_REROLLS} 次`),
+    row('等阶纪录', `本局最高等阶 ${tierDef(g.runFlags.bestTier).name}阶 · 幸运 ${g.luck || 0}`),
+  ].join('');
+}
+
+function lineDockSignature(g) {
+  if (!g) return '';
+  return `${g.livery || 'classic'}|` + g.lines.map((l) => `${l.id}:${l.colorIndex}:${l.mode}:${l.stations.length}:${l.trains.length}:${l.carriages || 0}`).join('|');
+}
+
+function renderLineDock(g) {
+  if (!ui.lineDock || !g) return;
+  const sig = lineDockSignature(g);
+  if (sig !== lineDockSig) {
+    lineDockSig = sig;
+    ui.lineDock.innerHTML = '';
+    for (const line of g.lines) {
+      const col = LINE_COLORS[line.colorIndex] || LINE_COLORS[0];
+      const mark = lineMark(line.colorIndex);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'line-dock-btn';
+      btn.dataset.dockLine = String(line.id);
+      btn.style.setProperty('--c', liveryLineColor(g, line.colorIndex));
+      btn.textContent = mark;
+      btn.setAttribute('aria-label', `${col.name}${mark}${line.mode === 'ferry' ? '轮渡' : '线路'}：点按打开线路条，长按查看完整线路详情`);
+      btn.title = `${col.name} ${mark} · ${col.name}${line.mode === 'ferry' ? '轮渡' : '线路'}`;
+      bindTrigger(btn, () => (game ? lineDetail(game, line.id) : null));
+      ui.lineDock.appendChild(btn);
+    }
+  }
+  const showDock = !homeOpen && (g.phase === 'playing' || g.phase === 'paused') && g.lines.length > 0;
+  ui.lineDock.hidden = !showDock;
+  ui.lineDock.querySelectorAll('[data-dock-line]').forEach((btn) => {
+    const id = Number(btn.dataset.dockLine);
+    const on = selectedLineId === id;
+    btn.classList.toggle('active', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+
 function syncUI() {
   const g = game;
   const phase = g.phase;
   const prevPhase = app.dataset.phase;
-  if (phase === 'over' && prevPhase !== 'over' && !runRecorded) {
-    runRecorded = true;
-    recordGameOver();
+  if (phase === 'over' && prevPhase !== 'over') {
+    overMoreOpen = false;
+    if (!runRecorded) {
+      runRecorded = true;
+      recordGameOver();
+    }
   }
   ui.delivered.textContent = String(g.delivered);
   const cdef = g.challenge && CHALLENGES[g.challenge] ? CHALLENGES[g.challenge] : null;
@@ -15389,6 +16647,10 @@ function syncUI() {
       ui.overAch.hidden = true;
     }
   }
+  if (selectedLineId != null && !g.lines.some((l) => l.id === selectedLineId)) selectedLineId = null;
+  if (ui.hint) ui.hint.hidden = homeOpen || phase !== 'playing' || g.lines.length > 0;
+  renderLineDock(g);
+  renderOverMore(g);
   ui.btnPause.textContent = phase === 'paused' ? '继续' : '暂停';
   ui.btnPause.disabled = !(phase === 'playing' || phase === 'paused') || homeOpen;
   ensureContractModal();
@@ -15509,7 +16771,7 @@ function frame(ts) {
   let dt = (ts - lastTs) / 1000;
   lastTs = ts;
   if (dt > 0.1) dt = 0.1;
-  if (game.phase === 'playing' && !homeOpen && !contractOpen) {
+  if (game.phase === 'playing' && !homeOpen && !contractOpen && !restartOpen) {
     accumulator += dt * (game.rate === 2 ? 2 : 1);
     let guard = 0;
     while (accumulator >= FIXED && guard++ < 60) {
@@ -15531,8 +16793,11 @@ function frame(ts) {
       activePointer = null;
       pointerCancel(game);
     }
-    if (payload.__lineStrip) {
-      if (game.phase === 'playing') openLineStrip(payload.lineId);
+    if (payload.__lineDetail) {
+      if (game.phase === 'playing') {
+        const d = lineDetail(game, payload.lineId);
+        if (d) openDetail(d);
+      }
     } else openDetail(payload);
   }
   render();

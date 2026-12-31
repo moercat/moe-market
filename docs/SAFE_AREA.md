@@ -26,3 +26,10 @@
 - `9 个旧 APK` 外壳沿用原生 padding + `WindowInsets`（APK 内不依赖 `env()`）；WebView 140 以下的 `env()` 限制不影响 APK，浏览器/iOS/PWA 走 `env()`。
 - 喵仓站点与网页播放器：`site/app.css` 的 `.workspace` 行高、`.topbar` / `.sidebar` padding、底部导航与 `site/player.css` 的 `header` 均使用 `--safe-top` / `--safe-bottom`。
 - 合成音效/BGM：全部用 WebAudio 振荡器实时合成，零音频文件；首次手势后初始化，静音键持久化；AudioContext 不可用或 headless 时 try/catch 静默降级。
+
+## 1.0.35 容器安全区分层（2026-12-31）
+
+- **小游戏 opt-in**：游戏 HTML 声明 `<meta name="moe-safe-area" content="content">` 时，`GameActivity` 不再按 displayCutout 给整个根视图加左右 padding，根视图铺满窗口（API 28+ 设置 `LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES`）；`onApplyWindowInsetsListener` 读取四边 displayCutout inset，`applySafeArea()` 按 `window.devicePixelRatio` 换算为 CSS 像素写入 `--safe-top/right/bottom/left` 并派发 `moe-safe-area-change` 事件，由游戏自己的 HUD/战斗几何消费。未 opt-in 的游戏保持旧行为。`tools/sync-mini-games.py` 会把该 meta 同步成 manifest `safeArea: "content"`（单文件上限 8 MiB）。
+- **喵仓普通页面**：`MainActivity` 的根 `FrameLayout` 继续按 `systemBars() | displayCutout()` 与 IME 做 padding 并消费 inset；`site/app.js` 在原生环境把 `--safe-*` 内联设为 `0px`，`site/app.css` 的所有安全区 padding 改用 `var(--safe-*)`，避免 WebView 再消费一次同一份 inset。网页版仍默认 `env(safe-area-inset-*)`，可用 `--safe-*` 覆盖验收。
+- **网页播放器**：`site/player.css` 顶栏与暂停卡片消费 `--safe-top/right/bottom/left`，`site/game-host.js` 不注入安全区变量，避免与游戏自身或容器重复。独立复刻 APK 的外壳仍需各自核对，喵仓宿主改动不会自动修复它们。
+

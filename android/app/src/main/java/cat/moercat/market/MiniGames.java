@@ -27,7 +27,7 @@ final class MiniGames {
     }
 
     static byte[] verifiedHTML(Context context, JSONObject game) throws Exception {
-        byte[] bytes = read(context, "web/" + game.getString("entry"), 4 * 1024 * 1024);
+        byte[] bytes = read(context, "web/" + game.getString("entry"), 8 * 1024 * 1024);
         if (bytes.length != game.getInt("size")) throw new Exception("小游戏文件不完整。");
         StringBuilder digest = new StringBuilder();
         for (byte value : MessageDigest.getInstance("SHA-256").digest(bytes)) digest.append(String.format("%02x", value & 255));

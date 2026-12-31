@@ -1867,6 +1867,214 @@ html.reduce-motion .onboarding .ob-ring { animation: none !important; }
   .save-text { min-height: 44px; max-height: 54px; font-size: 7.6px; }
   .save-confirm { font-size: 8px; padding: 3px 5px; }
 }
+
+/* ============================================================
+   v2.1.0：逐页动线 / 安全区 opt-in / 波次战报 / 结算分页 / 局内菜单
+   ============================================================ */
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+/* 背景与场景铺满窗口；HUD / 控件 / 正文按 --safe-* 避让（默认 env，可用 CSS 变量模拟） */
+.menu {
+  padding: calc(7px + var(--safe-top)) calc(10px + var(--safe-right)) calc(8px + var(--safe-bottom)) calc(10px + var(--safe-left));
+  background-color: var(--paper);
+}
+.game { padding: 0 !important; background: var(--paper); }
+.panel {
+  padding: calc(6px + var(--safe-top)) calc(6px + var(--safe-right)) calc(6px + var(--safe-bottom)) calc(3px + var(--safe-left));
+}
+.modal {
+  padding: calc(10px + var(--safe-top)) calc(10px + var(--safe-right)) calc(10px + var(--safe-bottom)) calc(10px + var(--safe-left));
+}
+.detail-overlay {
+  padding: calc(8px + var(--safe-top)) calc(8px + var(--safe-right)) calc(8px + var(--safe-bottom)) calc(8px + var(--safe-left));
+}
+.toast { top: calc(14px + var(--safe-top)); }
+.onboarding { top: calc(4px + var(--safe-top)); right: calc(4px + var(--safe-right)); }
+@media (max-height: 378px), (max-width: 700px) {
+  .menu { padding: calc(5px + var(--safe-top)) calc(8px + var(--safe-right)) calc(6px + var(--safe-bottom)) calc(8px + var(--safe-left)); }
+  .panel { padding: calc(4px + var(--safe-top)) calc(4px + var(--safe-right)) calc(4px + var(--safe-bottom)) calc(2px + var(--safe-left)); }
+  .modal { padding: calc(6px + var(--safe-top)) calc(6px + var(--safe-right)) calc(6px + var(--safe-bottom)) calc(6px + var(--safe-left)); }
+  .detail-overlay { padding: calc(5px + var(--safe-top)) calc(5px + var(--safe-right)) calc(5px + var(--safe-bottom)) calc(5px + var(--safe-left)); }
+}
+
+/* 画布左上：局内菜单入口（安全区避让） */
+.stage-menu-btn {
+  position: absolute; z-index: 16;
+  left: calc(6px + var(--safe-left)); top: calc(6px + var(--safe-top));
+  min-height: 32px; padding: 3px 8px;
+  border: 1.5px solid var(--ink); border-radius: 9px;
+  background: rgba(251, 250, 245, 0.94); color: var(--ink);
+  font-size: 10px; font-weight: 900; box-shadow: 1.5px 1.5px 0 var(--ink);
+}
+.stage-menu-btn:active { transform: translate(1px, 1px); box-shadow: .5px .5px 0 var(--ink); }
+@media (max-height: 378px), (max-width: 700px) {
+  .stage-menu-btn { min-height: 28px; padding: 2px 6px; font-size: 9px; }
+}
+
+/* 信息标签保持轻量只读文本：点击不触发，长按看完整说明 */
+.intent-chip { cursor: default !important; }
+.intent-chip.on { text-decoration: none !important; }
+
+/* 房间拆除二次确认与选中对象标识 */
+.ctx-head[data-detail] { cursor: pointer; border-radius: 8px; }
+.ctx-head[data-detail]:focus-visible { outline: 2px solid var(--purple); outline-offset: 2px; }
+.ctx-confirm { margin-top: 5px; padding: 4px 6px; border: 1.5px dashed var(--red); border-radius: 8px; background: #fff4f1; }
+.ctx-confirm p { font-size: 9.4px; line-height: 1.4; color: #8b1a1a; font-weight: 800; }
+.ctx-confirm .ctx-actions button { min-height: 40px; }
+.ctx-confirm .primary { background: var(--red); border-color: var(--red); }
+
+/* 结算分页：独立页面载体，头尾固定，仅当前分页内容单层滚动 */
+.card-result { width: min(680px, 100%); height: 100%; max-height: calc(100% - 2px); }
+.res-tabs { margin: 0 0 4px; }
+.res-tabs .tab-btn { min-height: 34px; padding: 3px 9px; font-size: 10px; }
+.res-tabs .tab-btn.on { background: var(--ink); color: var(--paper); }
+.res-page { display: grid; gap: 4px; align-content: start; }
+.res-page[hidden] { display: none !important; }
+.res-dmg-full .res-dmg, .res-dmg-full .dmg-box { grid-column: 1 / -1; }
+.res-dmg-full { display: grid; gap: 5px; }
+.res-ach:empty::before { content: "本局没有新成就或图鉴收录。"; font-size: 10px; color: var(--soft); }
+
+/* 波次 / 战斗战报：阻塞阅读，暂停单人模拟；内容只读 */
+.wave-report-modal { pointer-events: none; }
+.wave-report-modal .card { pointer-events: auto; }
+.card-report { width: min(560px, 100%); max-height: calc(100% - 4px); }
+.wr-body { display: grid; gap: 5px; align-content: start; }
+.wr-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.wr-grid div { padding: 4px 6px; border: 1.5px solid var(--line); border-radius: 8px; background: rgba(242, 239, 230, .82); display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.wr-grid span { font-size: 8.4px; color: var(--soft); font-weight: 800; }
+.wr-grid b { font: 900 12px var(--mono); color: var(--ink); }
+.wr-grid b.up { color: var(--green); }
+.wr-grid b.down { color: var(--red); }
+.wr-sec { padding: 4px 6px; border: 1px solid var(--line); border-radius: 8px; background: rgba(251, 250, 245, .86); }
+.wr-sec h3 { margin: 0 0 2px; font-size: 9.6px; font-weight: 900; color: var(--ink); }
+.wr-sec p, .wr-sec li { font-size: 9.4px; line-height: 1.45; color: var(--soft); }
+.wr-sec ul { margin: 0; padding-left: 14px; }
+.wr-sec .rd-row { grid-template-columns: 1fr 42px 34px; }
+.wr-sec .rd-row em { grid-column: 1 / -1; }
+.wr-badge { display: inline-block; padding: 0 5px; border-radius: 999px; background: #fff3c4; border: 1px solid rgba(154,106,0,.35); font-size: 8.6px; font-weight: 800; color: #5a4200; }
+.card-report .card-foot { justify-content: flex-end; align-items: center; }
+.card-report .card-foot .fine { flex: 1 1 auto; min-width: 0; }
+
+/* 局内菜单 / 暂停抽屉 */
+.card-menu { width: min(520px, 100%); }
+.gm-body { display: grid; gap: 5px; align-content: start; }
+.gm-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.gm-stats div { padding: 4px 6px; border: 1.5px solid var(--line); border-radius: 8px; background: rgba(242, 239, 230, .82); display: flex; flex-direction: column; }
+.gm-stats span { font-size: 8.4px; color: var(--soft); font-weight: 800; }
+.gm-stats b { font: 900 12px var(--mono); }
+.gm-note { font-size: 9.4px; line-height: 1.45; color: var(--soft); }
+.gm-foot { flex-wrap: wrap; }
+.gm-foot button { min-height: 44px; flex: 1 1 auto; }
+.card-menu .card-head { margin-bottom: 4px; }
+
+/* 设置：导入差异与存档状态 */
+.save-diff { display: block; margin-top: 2px; padding-top: 2px; border-top: 1px dashed var(--line); font-size: 8.8px; line-height: 1.38; color: var(--ink); font-weight: 700; }
+.set-save-status { display: block; font-size: 9px; color: var(--soft); }
+
+/* 结果/结算小标签与配置摘要（不增加按钮化外观） */
+.skin-card[disabled] { opacity: .94; }
+.skin-unlock { display: block; font-size: 8.2px; color: var(--soft); }
+
+@media (max-width: 520px) {
+  .p-top { gap: 2px; }
+  .p-top .mini-btn { min-width: 24px; padding: 1px 3px; }
+}
+
+/* ============================================================
+   v2.1.0 视觉反馈：减少卡片堆叠 / 文本框按内容收缩 / 按钮主次与对齐 /
+   提示说明去边框 / 留白与当前任务信息优先
+   ============================================================ */
+/* ② 卡片 / 内容页按内容贴合，不撑满整屏留大片空白 */
+.card-result { width: min(640px, 100%); height: auto; max-height: calc(100% - 4px); }
+.card-codex, .card-research, .card-ach { height: calc(100% - 2px); max-height: calc(100% - 2px); }
+.card-skins, .card-settings { height: auto; max-height: calc(100% - 2px); }
+@media (max-height: 378px), (max-width: 700px) {
+  .card-codex, .card-research, .card-ach { height: calc(100% - 2px); max-height: calc(100% - 2px); }
+  .card-skins, .card-settings { height: auto; max-height: calc(100% - 2px); }
+  .card-result { height: auto; max-height: calc(100% - 4px); }
+}
+
+/* ③ 按钮主次：当前页主操作 40–44，普通辅助 30–36；同组对齐、间距一致 */
+.card .actions { gap: 6px; align-items: center; }
+.card .actions button { min-height: 36px; padding: 4px 10px; font-size: 10.8px; }
+.card .actions .primary { min-height: 44px; padding: 5px 12px; }
+/* 触控/确认类特殊卡片保持大触控面（开户/结局/设置） */
+.card-opening .card-foot button,
+.card-ending .card-foot button,
+.card-settings .card-foot button,
+.card-settings .small-btn { min-height: 44px; }
+#settings-body button { min-height: 44px; }
+.contract-btn { min-height: 36px; }
+@media (max-height: 378px), (max-width: 700px) {
+  .contract-btn { min-height: 36px; font-size: 8.4px; }
+}
+.pager-btn { min-height: 44px; }
+.tabs .tab-btn { min-height: 32px; }
+.hub-tabs .tab-btn { min-height: 30px; }
+.res-tabs .tab-btn { min-height: 30px; }
+.mini-btn { min-height: 30px; }
+@media (max-height: 378px), (max-width: 700px) {
+  .mini-btn { min-height: 28px; }
+}
+@media (max-width: 520px) {
+  .p-top .mini-btn { min-height: 26px; }
+}
+
+/* ④ 提示 / 说明 / 信息块去掉边框，改为纯文本或轻量底色 */
+.start-summary { border: 0; background: rgba(242, 239, 230, 0.58); padding: 4px 6px; }
+.p-preview { border: 0; background: rgba(242, 239, 230, 0.58); }
+.dmg-box { border: 0; background: rgba(242, 239, 230, 0.48); }
+.ctx-coach { border: 0; background: rgba(255, 243, 196, 0.72); }
+.ctx-confirm { border: 0; background: #fff3f0; padding: 5px 7px; }
+.gm-stats div { border: 0; background: rgba(242, 239, 230, 0.52); padding: 3px 5px; }
+.wr-grid div { border: 0; background: rgba(242, 239, 230, 0.52); padding: 3px 5px; }
+.wr-sec { border: 0; background: rgba(242, 239, 230, 0.42); padding: 4px 6px; }
+.set-item { border: 0; background: rgba(242, 239, 230, 0.45); padding: 5px 7px; }
+.save-confirm { border: 0; background: #fff8e2; padding: 4px 6px; }
+.save-confirm.danger { border: 0; background: #fff4f1; }
+.save-diff { border-top: 0; padding-top: 0; }
+.onboarding { border: 0; box-shadow: 2px 2px 0 rgba(32, 36, 42, 0.28); }
+.menu-lord { border: 0; background: rgba(242, 239, 230, 0.55); }
+.menu-left, .menu-right { border: 0; background: transparent; padding: 2px 4px; gap: 6px; }
+.menu-left, .menu-right { box-shadow: none; }
+.chip { border: 1px solid var(--line); background: rgba(251, 250, 245, 0.72); }
+.p-context { border: 1.2px solid rgba(32, 36, 42, 0.34); box-shadow: 1.5px 1.5px 0 rgba(32, 36, 42, 0.28); padding: 7px 8px; }
+.p-core .core-bar { height: 14px; }
+
+/* ⑤ 减少密密麻麻的盒子：列表本体轻量化、留白更清楚 */
+.res-item, .ach-item, .bp-item, .codex-item, .lord-node, .skin-card {
+  border-color: var(--line);
+  box-shadow: none;
+  background: rgba(251, 250, 245, 0.62);
+}
+.codex-item, .res-item, .ach-item, .bp-item, .lord-node { padding: 5px 7px; }
+.skin-card { border-color: var(--line); }
+.skin-card.on { outline: 1.5px solid var(--gold); }
+.set-grid { gap: 4px; }
+.settings-body { padding: 1px 2px; }
+.dt-grid { gap: 2px 10px; margin-bottom: 4px; }
+.dt-row { border: 0; background: transparent; padding: 1px 0; }
+.dt-sec { margin-top: 6px; }
+.dt-sec h3 { color: var(--soft); font-size: 9.4px; letter-spacing: 0.04em; margin-bottom: 1px; }
+.res-grid div { border: 0; background: rgba(242, 239, 230, 0.52); }
+.res-grid { gap: 4px; }
+.ctx-hint { font-size: 9.4px; line-height: 1.4; color: var(--soft); margin-top: 2px; }
+.ctx-more-hint { color: var(--faint); font-size: 8.6px; }
+.ctx-upinfo { margin-top: 2px; }
+.ctx-actions { gap: 6px; margin-top: 6px; }
+.ctx-actions button { min-height: 36px; padding: 4px 6px; font-size: 10.2px; }
+@media (max-height: 378px), (max-width: 700px) {
+  .ctx-actions button { min-height: 34px; padding: 3px 5px; font-size: 9.4px; }
+  .set-item { padding: 4px 5px; }
+  .wr-grid div { padding: 2px 4px; }
+  .wr-sec { padding: 3px 5px; }
+}
+/* 局内信息层：战斗只留当前任务（意图 / 伤害摘要 / 选中对象），其余进「报」战报 */
+.p-preview[hidden], .p-skills[hidden] { display: none !important; }
 </style>
 </head>
 <body>
@@ -1886,15 +2094,17 @@ html.reduce-motion .onboarding .ob-ring { animation: none !important; }
       </div>
     </div>
     <div id="ob-ring" class="ob-ring" hidden></div>
+      <button id="btn-game-menu" class="stage-menu-btn" type="button" title="局内菜单：继续 / 图鉴 / 设置 / 玩法" aria-label="打开局内菜单">☰ 菜单</button>
     <aside id="panel" class="panel" aria-label="领主控制面板">
       <div class="p-top">
         <span class="chip c-wave" id="hud-wave">波次 0/20</span>
         <span class="chip c-gold" id="hud-gold">金 60</span>
         <span class="chip c-soul" id="hud-soul">魂 0</span>
         <span class="spacer"></span>
+        <button id="btn-report" class="mini-btn" type="button" title="查看战报（当前波次 / 上波结果与伤害统计）" aria-label="查看战报">报</button>
         <button id="btn-guide-inline" class="mini-btn" type="button" title="回看玩法指引">?</button>
         <button id="btn-pause" class="mini-btn" type="button" title="暂停 / 继续（空格）">Ⅱ</button>
-        <button id="btn-exit" class="mini-btn" type="button" title="保存并返回大厅">退出</button>
+        <button id="btn-exit" class="mini-btn" type="button" title="保存并返回大厅">退</button>
       </div>
       <div class="p-core">
         <span class="core-label">核心</span>
@@ -1937,7 +2147,7 @@ html.reduce-motion .onboarding .ob-ring { animation: none !important; }
       <div class="brand">
         <span class="brand-mark" aria-hidden="true"></span>
         <div>
-          <h1>地下城领主 <small class="ver">v2.0.0 · 深渊之下</small></h1>
+          <h1>地下城领主 <small class="ver">v2.1.0 · 深渊之下</small></h1>
           <small>你是地下城：挖通道 + 建房间，凑相邻协同、迎战 12 种冒险者，守住核心撑过 24 波并深入第二幕 12 波</small>
         </div>
       </div>
@@ -1973,7 +2183,7 @@ html.reduce-motion .onboarding .ob-ring { animation: none !important; }
 
   <!-- ============ 弹窗 ============ -->
 
-  <section id="opening" class="modal" hidden aria-labelledby="opening-title">
+  <section id="opening" class="modal page-carrier" data-carrier="page" hidden aria-labelledby="opening-title">
     <div class="card card-opening">
       <div class="card-head">
         <p class="eyebrow" id="opening-eyebrow">序章 · 地下城领主</p>
@@ -1987,7 +2197,7 @@ html.reduce-motion .onboarding .ob-ring { animation: none !important; }
     </div>
   </section>
 
-  <section id="guide" class="modal" hidden aria-labelledby="guide-title">
+  <section id="guide" class="modal page-carrier" data-carrier="page" hidden aria-labelledby="guide-title">
     <div class="card card-guide">
       <div class="card-head">
         <div class="guide-dots" id="guide-dots"></div>
@@ -2003,7 +2213,7 @@ html.reduce-motion .onboarding .ob-ring { animation: none !important; }
     </div>
   </section>
 
-  <section id="talent" class="modal" hidden aria-labelledby="talent-title">
+  <section id="talent" class="modal blocking-carrier" data-carrier="blocking" hidden aria-labelledby="talent-title">
     <div class="card card-talent">
       <div class="card-head">
         <p class="eyebrow" id="talent-eyebrow">天赋三选一</p>
@@ -2018,7 +2228,7 @@ html.reduce-motion .onboarding .ob-ring { animation: none !important; }
     </div>
   </section>
 
-  <section id="law" class="modal" hidden aria-labelledby="law-title">
+  <section id="law" class="modal blocking-carrier" data-carrier="blocking" hidden aria-labelledby="law-title">
     <div class="card card-law">
       <div class="card-head">
         <p class="eyebrow" id="law-eyebrow">第 6 波击退 · 地牢法则三选一</p>
@@ -2032,7 +2242,7 @@ html.reduce-motion .onboarding .ob-ring { animation: none !important; }
     </div>
   </section>
 
-  <section id="ending" class="modal" hidden aria-labelledby="ending-title">
+  <section id="ending" class="modal page-carrier" data-carrier="page" hidden aria-labelledby="ending-title">
     <div class="card card-ending">
       <div class="sheet-head card-head">
         <div><p class="eyebrow" id="ending-eyebrow">结局</p><h2 id="ending-title"></h2></div>
@@ -2046,25 +2256,41 @@ html.reduce-motion .onboarding .ob-ring { animation: none !important; }
     </div>
   </section>
 
-  <section id="result" class="modal" hidden aria-labelledby="res-title">
+  <section id="result" class="modal page-carrier" data-carrier="page" hidden aria-labelledby="res-title">
     <div class="card card-result">
       <div class="card-head">
         <p class="eyebrow" id="res-eyebrow">对局结算</p>
         <h2 id="res-title">核心被毁</h2>
       </div>
+      <div id="res-tabs" class="tabs res-tabs card-head" role="tablist" aria-label="结算统计分页">
+        <button class="tab-btn on" type="button" role="tab" data-res-tab="overview" aria-selected="true">总览</button>
+        <button class="tab-btn" type="button" role="tab" data-res-tab="highlights" aria-selected="false">亮点</button>
+        <button class="tab-btn" type="button" role="tab" data-res-tab="damage" aria-selected="false">伤害统计</button>
+        <button class="tab-btn" type="button" role="tab" data-res-tab="ach" aria-selected="false">成就</button>
+      </div>
       <div class="card-content result-body">
-        <div class="res-grid">
-          <div><span>守住波数</span><b id="res-waves">0</b></div>
-          <div><span>击杀冒险者</span><b id="res-kills">0</b></div>
-          <div><span>得分</span><b id="res-score">0</b><i id="res-new" hidden>新纪录</i></div>
-          <div><span>魔晶</span><b id="res-crystals">+0</b></div>
+        <div class="res-page" data-res-page="overview">
+          <div class="res-grid">
+            <div><span>守住波数</span><b id="res-waves">0</b></div>
+            <div><span>击杀冒险者</span><b id="res-kills">0</b></div>
+            <div><span>得分</span><b id="res-score">0</b><i id="res-new" hidden>新纪录</i></div>
+            <div><span>魔晶</span><b id="res-crystals">+0</b></div>
+          </div>
+          <p id="res-detail" class="sub"></p>
         </div>
-        <p id="res-detail" class="sub"></p>
-        <div id="res-highlights" class="res-highlights"></div>
-        <div id="res-ach-list" class="res-ach"></div>
+        <div class="res-page page-hidden" data-res-page="highlights">
+          <div id="res-highlights" class="res-highlights"></div>
+        </div>
+        <div class="res-page page-hidden" data-res-page="damage">
+          <div id="res-dmg-page" class="res-dmg-full"></div>
+        </div>
+        <div class="res-page page-hidden" data-res-page="ach">
+          <div id="res-ach-list" class="res-ach"></div>
+        </div>
       </div>
       <div class="actions card-foot">
         <button id="btn-again" class="primary" type="button">再来一局 <kbd>Enter</kbd></button>
+        <button id="btn-res-next" class="primary" type="button" hidden>进入第二幕 ▶</button>
         <button id="btn-res-ending" class="ghost" type="button" hidden>查看结局</button>
         <button id="btn-res-menu" class="ghost" type="button">返回大厅</button>
         <button id="btn-res-research" class="ghost" type="button">研究</button>
@@ -2072,7 +2298,7 @@ html.reduce-motion .onboarding .ob-ring { animation: none !important; }
     </div>
   </section>
 
-  <section id="codex" class="modal" hidden aria-labelledby="codex-title">
+  <section id="codex" class="modal page-carrier" data-carrier="page" hidden aria-labelledby="codex-title">
     <div class="card card-codex">
       <div class="codex-head card-head">
         <div>
@@ -2089,7 +2315,7 @@ html.reduce-motion .onboarding .ob-ring { animation: none !important; }
     </div>
   </section>
 
-  <section id="research" class="modal" hidden aria-labelledby="research-title">
+  <section id="research" class="modal page-carrier" data-carrier="page" hidden aria-labelledby="research-title">
     <div class="card card-research">
       <div class="codex-head card-head">
         <div>
@@ -2109,7 +2335,7 @@ html.reduce-motion .onboarding .ob-ring { animation: none !important; }
     </div>
   </section>
 
-  <section id="ach" class="modal" hidden aria-labelledby="ach-title">
+  <section id="ach" class="modal page-carrier" data-carrier="page" hidden aria-labelledby="ach-title">
     <div class="card card-ach">
       <div class="codex-head card-head">
         <div>
@@ -2123,7 +2349,7 @@ html.reduce-motion .onboarding .ob-ring { animation: none !important; }
     </div>
   </section>
 
-  <section id="skins" class="modal" hidden aria-labelledby="skins-title">
+  <section id="skins" class="modal page-carrier" data-carrier="page" hidden aria-labelledby="skins-title">
     <div class="card card-skins">
       <div class="codex-head card-head">
         <div>
@@ -2140,12 +2366,12 @@ html.reduce-motion .onboarding .ob-ring { animation: none !important; }
     </div>
   </section>
 
-  <section id="settings" class="modal" hidden aria-labelledby="settings-title">
+  <section id="settings" class="modal page-carrier" data-carrier="page" hidden aria-labelledby="settings-title">
     <div class="card card-settings">
       <div class="codex-head card-head">
         <div>
           <p class="eyebrow">游戏设置</p>
-          <h2 id="settings-title">设置 <small>v2.0.0</small></h2>
+          <h2 id="settings-title">设置 <small>v2.1.0</small></h2>
         </div>
         <button id="btn-settings-close" class="ghost small-btn" type="button">关闭</button>
       </div>
@@ -2158,8 +2384,42 @@ html.reduce-motion .onboarding .ob-ring { animation: none !important; }
     </div>
   </section>
 
+
+  <!-- 波次 / 战斗战报：头尾固定，内容单层滚动；只读当前对局状态，不重复发放收入 -->
+  <section id="wave-report" class="modal wave-report-modal" data-carrier="blocking" hidden aria-labelledby="wr-title">
+    <div class="card card-report">
+      <div class="sheet-head card-head">
+        <div><p class="eyebrow" id="wr-eyebrow">波次战报</p><h2 id="wr-title">第 1 波</h2></div>
+        <button id="btn-wr-close" class="ghost small-btn" type="button">关闭</button>
+      </div>
+      <div id="wr-body" class="card-content wr-body"></div>
+      <div class="actions card-foot">
+        <span class="fine" id="wr-hint"></span>
+        <button id="btn-wr-continue" class="primary" type="button">继续 ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 局内菜单（暂停抽屉）：继续 / 图鉴 / 设置 / 玩法 / 保存并退出 -->
+  <section id="game-menu" class="modal" data-carrier="context-drawer" hidden aria-labelledby="gm-title">
+    <div class="card card-menu">
+      <div class="card-head">
+        <p class="eyebrow">局内菜单</p>
+        <h2 id="gm-title">暂停 · 地牢领主</h2>
+      </div>
+      <div id="gm-body" class="card-content gm-body"></div>
+      <div class="actions card-foot gm-foot">
+        <button id="btn-gm-resume" class="primary" type="button">继续游戏</button>
+        <button id="btn-gm-codex" class="ghost" type="button">图鉴</button>
+        <button id="btn-gm-settings" class="ghost" type="button">设置</button>
+        <button id="btn-gm-guide" class="ghost" type="button">玩法指引</button>
+        <button id="btn-gm-exit" class="ghost danger" type="button">保存并退出</button>
+      </div>
+    </div>
+  </section>
+
   <!-- 统一详情卡：长按 / 右键 / 点击可查看完整属性与说明（头尾固定，仅正文可滚动） -->
-  <div id="detail" class="detail-overlay" hidden>
+  <div id="detail" class="detail-overlay" data-carrier="object-detail" hidden>
     <div class="card card-detail" role="dialog" aria-modal="true" aria-labelledby="detail-title">
       <div class="sheet-head card-head">
         <div><p class="eyebrow" id="detail-eyebrow">详情</p><h2 id="detail-title"></h2></div>
@@ -10081,6 +10341,30 @@ function drawRoom(ctx, x, y, w, h, cell, idx, g, fx, th) {
     ctx.fillStyle = i < cell.level ? def.color : 'rgba(32,36,42,0.16)';
     ctx.fill();
   }
+  // 所属格动态状态（诅咒 / 祭坛封印）：直接贴在房间本体左上
+  if (g && g.phase === 'battle') {
+    const now = g.battleT || 0;
+    const hexed = g.hexCd && g.hexCd[idx] && g.hexCd[idx] > now;
+    const sealed = cell.type === 'altar' && g.altarCd && g.altarCd[idx] && g.altarCd[idx] > now;
+    if (hexed || sealed) {
+      const badge = hexed ? '咒' : '封';
+      const col = hexed ? '#6b3fa0' : '#1f74c8';
+      ctx.save();
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.arc(x + 8.5, y + 9.5, 5.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(251,250,245,0.95)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.font = `900 6.6px ${FONT}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(badge, x + 8.5, y + 9.8);
+      ctx.restore();
+    }
+  }
   // 房间等阶符号 + 小宝石（左下）：色弱也能按符号区分 7 阶（○●◆★✦✧❂）
   const rt = TIER_MAP[cell.tier] || TIER_MAP.white;
   ctx.save();
@@ -10226,7 +10510,10 @@ function drawMonster(ctx, m, g, fx) {
   ctx.lineWidth = 1.7;
   drawMonGlyph(ctx, m.type, size);
   ctx.restore();
-  drawHpBar(ctx, cx, cy - size - 7, 21, m.hp / Math.max(1, m.maxHp), T.color, 2.6);
+  // 只在该格受伤 / 被选中 / 悬停时显示血条，避免地图满屏常驻满血条
+  if (m.hp < m.maxHp || fx.selected === m.cell || fx.hover === m.cell) {
+    drawHpBar(ctx, cx, cy - size - 7, 21, m.hp / Math.max(1, m.maxHp), T.color, 2.6);
+  }
   if (m.type === 'gargoyle') {
     ctx.fillStyle = PAL.ink;
     ctx.fillRect(cx + size - 2, cy - size - 4, 4, 4);
@@ -10546,7 +10833,10 @@ function drawAdventurer(ctx, a, g, fx) {
     ctx.fill();
     ctx.stroke();
   }
-  drawHpBar(ctx, cx, cy - size - (a.boss ? 14 : 7.5), a.boss ? 38 : 22, a.hp / Math.max(1, a.maxHp), a.boss ? PAL.red : C.color, a.boss ? 3.4 : 2.6);
+  // 受伤 / 被选中 / 悬停 / Boss 时才显示血条；满血普通与精英不堆常驻血条
+  if (a.boss || a.hp < a.maxHp || fx.selected === a.cell || fx.hover === a.cell) {
+    drawHpBar(ctx, cx, cy - size - (a.boss ? 14 : 7.5), a.boss ? 38 : 22, a.hp / Math.max(1, a.maxHp), a.boss ? PAL.red : C.color, a.boss ? 3.4 : 2.6);
+  }
   // 1.9.0 状态短标（符号 + 短字，不只靠颜色环/点）
   const stTags = advStatuses(a).map((k) => statusTag(k)).filter(Boolean).slice(0, 3).join(' ');
   if (stTags) {
@@ -11501,6 +11791,8 @@ const ui = {
   btnPause: el('btn-pause'),
   btnExit: el('btn-exit'),
   btnGuideInline: el('btn-guide-inline'),
+  btnReport: el('btn-report'),
+  btnGameMenu: el('btn-game-menu'),
   coreBar: el('core-fill').parentElement,
   coreFill: el('core-fill'),
   coreText: el('core-text'),
@@ -11573,7 +11865,10 @@ const ui = {
   resDetail: el('res-detail'),
   resHighlights: el('res-highlights'),
   resAchList: el('res-ach-list'),
+  resTabs: el('res-tabs'),
+  resDmgPage: el('res-dmg-page'),
   btnAgain: el('btn-again'),
+  btnResNext: el('btn-res-next'),
   btnResMenu: el('btn-res-menu'),
   btnResResearch: el('btn-res-research'),
   codex: el('codex'),
@@ -11610,9 +11905,23 @@ const ui = {
   btnDetailClose: el('detail-close'),
   tierReveal: el('tier-reveal'),
   toast: el('toast'),
+  waveReport: el('wave-report'),
+  wrEyebrow: el('wr-eyebrow'),
+  wrTitle: el('wr-title'),
+  wrBody: el('wr-body'),
+  wrHint: el('wr-hint'),
+  btnWrClose: el('btn-wr-close'),
+  btnWrContinue: el('btn-wr-continue'),
+  gameMenu: el('game-menu'),
+  gmBody: el('gm-body'),
+  btnGmResume: el('btn-gm-resume'),
+  btnGmCodex: el('btn-gm-codex'),
+  btnGmSettings: el('btn-gm-settings'),
+  btnGmGuide: el('btn-gm-guide'),
+  btnGmExit: el('btn-gm-exit'),
 };
 
-const MODALS = { opening: ui.opening, guide: ui.guide, ending: ui.ending, talent: ui.talent, law: ui.law, result: ui.result, codex: ui.codex, research: ui.research, ach: ui.ach, skins: ui.skins, settings: ui.settings };
+const MODALS = { opening: ui.opening, guide: ui.guide, ending: ui.ending, talent: ui.talent, law: ui.law, result: ui.result, codex: ui.codex, research: ui.research, ach: ui.ach, skins: ui.skins, settings: ui.settings, 'wave-report': ui.waveReport, 'game-menu': ui.gameMenu };
 
 // 图标库：房间 / 怪物 / 冒险者 / 词条 / 联动 / 天赋 / 研究 / 成就 / 意图全部独立绘制
 const ICON_PATHS = {
@@ -11865,6 +12174,13 @@ let talentsKey = '';
 let skillsKey = '';
 let lawsKey = '';
 let guideFromMenu = true;
+let lastWaveReport = null;
+let waveDmgBase = null;
+let waveGoldBase = 0;
+let waveSoulBase = 0;
+let suppressWaveReport = false;
+let pendingWaveReport = false;
+let savedUiSel = -1;
 
 const uiState = {
   mode: 'campaign',
@@ -11888,6 +12204,11 @@ const uiState = {
   intentCode: '',
   inspectAdv: 0,
   detailOpen: false,
+  resTab: 'overview',
+  confirmSell: -1,
+  skinPreview: '',
+  pageReturn: '',
+  modalOrigin: '',
 };
 
 // ---------- 本地存储 ----------
@@ -12278,6 +12599,9 @@ function drainEvents() {
   for (const e of evs) {
     switch (e.type) {
       case 'waveStart': {
+        waveDmgBase = { ...((g.run && g.run.dmg) || {}) };
+        waveGoldBase = g.gold;
+        waveSoulBase = g.souls;
         const cTag = e.contract ? ` · 契约${['', 'I', 'II', 'III'][e.contract]}` : '';
         const act2 = e.act === 2 || (game && game.act === 2);
         const finalSub = act2 ? '深渊之母 涅赫拉 现身 · 首次致死会以 50% 生命重生！' : '深渊魔王 阿撒兹 现身 · 守住最后一波！';
@@ -12305,6 +12629,8 @@ function drainEvents() {
           }
           sfx('coin');
           sfx('waveEnd');
+          lastWaveReport = buildWaveReport(g, e);
+          if (!suppressWaveReport && g.phase === 'prep') pendingWaveReport = true;
         }
         break;
       }
@@ -12832,6 +13158,151 @@ function drainEvents() {
     }
   }
   evs.length = 0;
+  if (pendingWaveReport) {
+    pendingWaveReport = false;
+    if (!suppressWaveReport && screen === 'game' && game && game.phase === 'prep' && modal == null && !uiState.detailOpen && lastWaveReport) {
+      showWaveReport(lastWaveReport, false);
+    }
+  }
+}
+
+
+// ---------- 波次 / 战斗战报与局内菜单 ----------
+
+function buildWaveReport(g, e) {
+  const wl = g.waveLog && g.waveLog.length ? g.waveLog[g.waveLog.length - 1] : null;
+  const base = waveDmgBase || {};
+  const delta = {};
+  for (const k of Object.keys((g.run && g.run.dmg) || {})) {
+    const v = (g.run.dmg[k] || 0) - (base[k] || 0);
+    if (v > 0) delta[k] = v;
+  }
+  const leak = (g.run && g.run.coreDmgByWave && g.run.coreDmgByWave[e.wave]) || 0;
+  const wk = (g.run && g.run.waveKills) || {};
+  let top = null;
+  let topK = 0;
+  for (const k of Object.keys(wk)) if (wk[k] > topK) { topK = wk[k]; top = k; }
+  const ms = fx.milestone && fx.milestone.wave === e.wave ? fx.milestone : null;
+  return {
+    live: false,
+    wave: e.wave,
+    kills: wl ? wl.kills : (wkTmp(g)),
+    gold: wl ? wl.gold : g.gold,
+    core: g.core.hp,
+    coreMax: g.core.maxHp,
+    bonusGold: e.bonusGold || 0,
+    bonusSoul: e.bonusSoul || 0,
+    regen: e.regen || 0,
+    leak,
+    maxCombo: (g.run && g.run.waveMaxCombo) || 0,
+    topRoom: top,
+    topRoomKills: topK,
+    chest: ms ? { tier: ms.chestTier, reward: ms.chestReward } : null,
+    dmg: delta,
+    talent: !!e.talent,
+    law: !!e.law,
+    rage: Math.round(g.rage || 0),
+  };
+}
+function wkTmp(g) {
+  if (!g || !g.run || !g.run.waveKills) return g ? (g.kills || 0) : 0;
+  return Object.values(g.run.waveKills).reduce((a, b) => a + (b || 0), 0);
+}
+function liveBattleReport(g) {
+  const alive = g.advs.filter((a) => a.alive);
+  const pend = (g.pending || []).reduce((s, p) => s + (p.done ? 0 : p.team.length), 0);
+  const mons = g.monsters.filter((m) => m.alive).length;
+  const intents = {};
+  for (const a of alive) {
+    const it = advIntent(g, a);
+    if (it.label) intents[it.label] = (intents[it.label] || 0) + 1;
+  }
+  const bosses = alive.filter((a) => a.boss).map((a) => `${a.name || CLASSES[a.cls].name}${a.phase2 ? '（二阶段）' : ''}`);
+  return {
+    live: true,
+    wave: g.wave,
+    kills: g.totalKills,
+    core: g.core.hp,
+    coreMax: g.core.maxHp,
+    advAlive: alive.length + pend,
+    monsters: mons,
+    bosses,
+    intents,
+    dmg: { ...((g.run && g.run.dmg) || {}) },
+    rage: Math.round(g.rage || 0),
+    rageT: g.rageT || 0,
+    lightningCd: g.cd.lightning || 0,
+    repairCd: g.cd.repair || 0,
+    ultCd: g.cd.ult || 0,
+    ult: g.ult || null,
+  };
+}
+function dmgRowsHTML(dmg) {
+  const bd = dmgBreakdown(dmg || {});
+  const rows = bd.rows.length
+    ? bd.rows.map((r) => `<div class="rd-row"><span>${r.name}</span><b>${r.value}</b><i>${r.pct}%</i><em><u style="width:${r.pct}%"></u></em></div>`).join('')
+    : '<p class="fine">尚无伤害记录</p>';
+  return { total: bd.total, html: rows };
+}
+function showWaveReport(report, live) {
+  if (!ui.waveReport || !report) return;
+  const d = dmgRowsHTML(report.dmg);
+  if (live) {
+    const itTxt = Object.keys(report.intents).length ? Object.entries(report.intents).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k}×${v}`).join(' · ') : '暂无（等待入场或敌人已清除）';
+    ui.wrEyebrow.textContent = `战斗战报 · 第 ${report.wave} 波进行中`;
+    ui.wrTitle.textContent = `第 ${report.wave} 波 · 实时战况`;
+    ui.wrBody.innerHTML = `<div class="wr-grid">
+      <div><span>冒险者</span><b class="down">${report.advAlive}</b></div>
+      <div><span>怪物</span><b>${report.monsters}</b></div>
+      <div><span>累计击杀</span><b>${report.kills}</b></div>
+      <div><span>核心生命</span><b>${report.core}/${report.coreMax}</b></div></div>
+      <div class="wr-sec"><h3>当前冒险者意图</h3><p>${itTxt}</p>${report.bosses.length ? `<p><span class="wr-badge">首领</span> ${report.bosses.join('、')}</p>` : ''}</div>
+      <div class="wr-sec"><h3>累计伤害构成（总计 ${d.total}）</h3>${d.html}</div>
+      <div class="wr-sec"><h3>领主技能</h3><p>落雷 ${report.lightningCd > 0 ? `冷却 ${report.lightningCd.toFixed(1)}s` : '就绪'} · 修复 ${report.repairCd > 0 ? `冷却 ${report.repairCd.toFixed(1)}s` : '就绪'} · 暴怒 ${report.rageT > 0 ? `狂暴中 ${report.rageT.toFixed(1)}s` : `${report.rage}%`}${report.ult ? ` · 终极技 ${report.ultCd > 0 ? `冷却 ${report.ultCd.toFixed(1)}s` : '就绪'}` : ''}</p></div>
+      <p class="fine">战报打开期间战斗暂停；关闭后回到原速度，不改动任何资源。</p>`;
+    ui.wrHint.textContent = `第 ${report.wave} 波进行中`;
+    if (ui.btnWrContinue) ui.btnWrContinue.textContent = '返回战斗 ▶';
+    showModal('wave-report', { resetScroll: true });
+    sfx('click');
+    return;
+  }
+  const leakTxt = report.leak > 0 ? `-${report.leak}` : '0';
+  const chestTxt = report.chest ? `<div class="wr-sec"><h3>每 ${LAW_EVERY} 波小结算宝箱</h3><p><span class="wr-badge">${tierBadge(report.chest.tier)}</span> ${chestLabel(report.chest.tier, report.chest.reward)}</p></div>` : '';
+  ui.wrEyebrow.textContent = `波次战报 · 第 ${report.wave} 波击退`;
+  ui.wrTitle.textContent = `第 ${report.wave} 波 · 击退！`;
+  ui.wrBody.innerHTML = `<div class="wr-grid">
+    <div><span>本波击杀</span><b>${report.kills}</b></div>
+    <div><span>本波金币</span><b class="up">+${report.bonusGold}</b></div>
+    <div><span>灵魂</span><b class="up">+${report.bonusSoul}</b></div>
+    <div><span>核心生命</span><b class="${report.leak > 0 ? 'down' : ''}">${report.core}/${report.coreMax}</b></div></div>
+    <div class="wr-sec"><h3>本波资源与影响</h3><p>击退奖励：+${report.bonusGold} 金 · +${report.bonusSoul} 魂${report.regen ? ` · 核心回复 +${report.regen}` : ''} · 漏怪伤害 ${leakTxt} · 最高连击 ×${report.maxCombo || 0}${report.topRoom && report.topRoomKills ? ` · 本波击杀最多：${roomKillLabel(report.topRoom)} ×${report.topRoomKills}` : ''}。${report.talent ? ' 下一步：天赋三选一。' : report.law ? ' 下一步：地牢法则三选一。' : ''}</p></div>
+    ${chestTxt}
+    <div class="wr-sec"><h3>本波伤害构成（总计 ${d.total}）</h3>${d.html}</div>
+    <p class="fine">以上收入已在击退时一次性计入，战报只读，不会重复发放。</p>`;
+  ui.wrHint.textContent = `本波奖励已发放 · 点击继续回到准备`;
+  if (ui.btnWrContinue) ui.btnWrContinue.textContent = '继续 ▶';
+  showModal('wave-report', { resetScroll: true });
+}
+function closeWaveReport() {
+  if (modal !== 'wave-report') return;
+  hideModal();
+  sfx('click');
+  if (screen === 'game' && game && game.phase === 'prep' && game.lawPending) showLawModal();
+}
+function showGameMenu() {
+  if (!game) { hideModal(); return; }
+  const g = game;
+  const waveTxt = g.mode === 'campaign' ? `${g.wave}/${actWaves(g.act || 1)}` : g.mode === 'daily' ? `${g.wave}/15` : `${g.wave}`;
+  ui.gmBody.innerHTML = `<div class="gm-stats">
+      <div><span>波次</span><b>${waveTxt}</b></div>
+      <div><span>金币</span><b>${g.gold}</b></div>
+      <div><span>灵魂</span><b>${g.souls}</b></div>
+      <div><span>核心</span><b>${g.core.hp}/${g.core.maxHp}</b></div>
+    </div>
+    <p class="gm-note">${g.phase === 'battle' ? '战斗暂停中：查看图鉴/设置不会推进波次，返回后继续原速度。' : '准备阶段：可查看图鉴与设置，返回后保留当前布置与选中格。'}</p>
+    <p class="gm-note">对局进度自动保存；退出后可从大厅「继续上次对局」恢复。</p>`;
+  showModal('game-menu');
+  sfx('click');
 }
 
 // ---------- 提示条 ----------
@@ -12846,11 +13317,13 @@ function toast(msg) {
 
 // ---------- 弹窗控制 ----------
 
-function showModal(name) {
+function showModal(name, opts) {
   modal = name;
   for (const k of Object.keys(MODALS)) MODALS[k].hidden = k !== name;
-  const box = MODALS[name] && MODALS[name].querySelector('.card-content');
-  if (box) box.scrollTop = 0;
+  if (opts && opts.resetScroll) {
+    const box = MODALS[name] && MODALS[name].querySelector('.card-content');
+    if (box) box.scrollTop = 0;
+  }
   syncOnboarding();
 }
 function hideModal() {
@@ -12873,6 +13346,26 @@ function pagerHTML(page, pages, label) {
 const DT = (label, value) => `<div class="dt-row"><b>${label}</b><span>${value}</span></div>`;
 const dlist = (arr) => `<ul class="dt-list">${arr.filter(Boolean).map((x) => `<li>${x}</li>`).join('')}</ul>`;
 
+
+// 房间当前动态状态（跟随所属格：诅咒 / 封印 / 存金 / 巢穴怪物数）
+function roomStatusInfo(g, idx) {
+  const cell = g && g.cells ? g.cells[idx] : null;
+  if (!cell || cell.t !== 'room') return [];
+  const out = [];
+  const now = g.phase === 'battle' ? (g.battleT || 0) : 0;
+  if (g.phase === 'battle') {
+    const hexT = (g.hexCd && g.hexCd[idx] || 0) - now;
+    if (hexT > 0) out.push(`被术士诅咒：房间失效 ${Math.ceil(hexT)} 秒`);
+    const sealT = cell.type === 'altar' && g.altarCd && g.altarCd[idx] ? g.altarCd[idx] - now : 0;
+    if (sealT > 0) out.push(`被封印/净化：祭坛加成失效 ${Math.ceil(sealT)} 秒`);
+    if (cell.type === 'vault') out.push(`存金 ${cell.gold}/${vaultCap(g, cell.level)}`);
+  } else {
+    if (cell.type === 'vault') out.push(`存金 ${cell.gold}/${vaultCap(g, cell.level)}（每波注资 +${vaultInc(g, cell.level)}）`);
+    if (cell.type === 'nest') out.push(`下一波产出：${rosterPreview(g, idx).join('、')}`);
+  }
+  return out;
+}
+
 function detailContent(kind, id) {
   if (kind === 'room') {
     const r = roomDetail(id);
@@ -12888,15 +13381,26 @@ function detailContent(kind, id) {
     };
   }
   if (kind === 'cellroom') {
-    const st = roomStateAt(game, Number(id));
+    const idx = Number(id);
+    const st = roomStateAt(game, idx);
     if (!st) return null;
+    const status = game ? roomStatusInfo(game, idx) : [];
+    const c = colOf(idx) + 1;
+    const r = rowOf(idx) + 1;
     return {
-      eyebrow: `地图房间 · ${st.role} · Lv${st.level} · ${tierName(st.tier)}阶`,
+      eyebrow: `地图房间 (${c},${r}) · ${st.role} · Lv${st.level} · ${tierName(st.tier)}阶`,
       title: st.name,
-      html: `<div class="dt-grid">${DT('等阶', `${tierBadge(st.tier)} ${st.tierText}`)}${DT('当前效果', st.effect)}${DT('下一级', st.next || '已满级 Lv3')}${DT('完整定位', st.role)}</div>
+      html: `<div class="dt-grid">${DT('当前格', `(${c},${r}) · Lv${st.level} · ${st.role}`)}${DT('等阶', `${tierBadge(st.tier)} ${st.tierText}`)}${DT('当前效果', st.effect)}${DT('下一级', st.next || '已满级 Lv3')}${DT('当前状态', status.length ? status.join('；') : '正常运转')}${DT('完整定位', st.role)}</div>
         <div class="dt-sec"><h3>完整说明</h3><p>${st.full}</p></div>
         <div class="dt-sec"><h3>联动状态（${st.activeLinks.length} 条已激活）</h3>${st.activeLinks.length ? dlist(st.activeLinks.map((s) => `<b>${s.name}</b>（已激活）：${s.desc}`)) : '<p class="dt-dim">当前没有激活的联动。</p>'}</div>
         ${st.missing.length ? `<div class="dt-sec"><h3>可触发但尚未满足</h3>${dlist(st.missing.map((s) => `<b>${s.name}</b>（需要相邻「${s.otherName}」）：${s.desc}<br><em>摆法：${s.how}</em>`))}</div>` : ''}`,
+    };
+  }
+  if (kind === 'cellentrance') {
+    return {
+      eyebrow: '地图格 · 入口',
+      title: '入口',
+      html: `<p class="dt-lead">冒险者小队从顶部入口进入地牢，按职业目的寻敌、偷宝、净化祭坛或直奔核心。</p><div class="dt-sec"><h3>职业意图</h3><p>盗贼/刺客绕路偷宝，法师/圣骑士净化祭坛，战士寻敌开路，牧师治疗队友。长按冒险者本体可看其当前意图与词条。</p></div>`,
     };
   }
   if (kind === 'monster') {
@@ -12915,10 +13419,16 @@ function detailContent(kind, id) {
     if (!mo) return detailContent('monster', id);
     const m = MONSTERS[mo.type];
     const mt = monsterTierOf(mo);
+    const monState = [];
+    if (mo.hp < mo.maxHp) monState.push(`受伤 ${Math.ceil(mo.hp)}/${mo.maxHp}`);
+    if (mo.carried > 0) monState.push(`携带金币 ${mo.carried}`);
+    if ((mo.chargeT || 0) > 0 && m.charge) monState.push(`冲锋蓄力 ${mo.chargeT.toFixed(1)}s`);
+    if (mo.reborned) monState.push('已触发重生');
+    if (!monState.length) monState.push('满血待命');
     return {
-      eyebrow: `怪物个体 · 本能：${MONSTER_INSTINCT[m.instinct] || '拦截'} · ${tierName(mt)}阶变体`,
+      eyebrow: `怪物个体 (${colOf(mo.cell) + 1},${rowOf(mo.cell) + 1}) · 本能：${MONSTER_INSTINCT[m.instinct] || '拦截'} · ${tierName(mt)}阶变体`,
       title: m.name,
-      html: `<div class="dt-grid">${DT('等阶变体', `${tierBadge(mt)} ${tierName(mt)}阶 · 属性 ×${monsterTierMul(mo)}`)}${DT('当前生命', `${Math.ceil(mo.hp)}/${mo.maxHp}`)}${DT('当前攻击', mo.atk)}${DT('等阶出现率', `${(MONSTER_TIER_WEIGHTS[mt] * 100).toFixed(2)}%`)}${DT('本能', MONSTER_INSTINCT[m.instinct] || '拦截')}</div>
+      html: `<div class="dt-grid">${DT('所属格/巢穴', `(${colOf(mo.cell) + 1},${rowOf(mo.cell) + 1}) · ${mo.home != null && mo.home >= 0 ? `巢穴 (${colOf(mo.home) + 1},${rowOf(mo.home) + 1})` : '召唤物'}`)}${DT('等阶变体', `${tierBadge(mt)} ${tierName(mt)}阶 · 属性 ×${monsterTierMul(mo)}`)}${DT('当前生命', `${Math.ceil(mo.hp)}/${mo.maxHp}`)}${DT('当前攻击', mo.atk)}${DT('当前状态', monState.join('；'))}${DT('出场波次', mo.spawnWave || '-')}${DT('等阶出现率', `${(MONSTER_TIER_WEIGHTS[mt] * 100).toFixed(2)}%`)}${DT('本能', MONSTER_INSTINCT[m.instinct] || '拦截')}</div>
         <div class="dt-sec"><h3>完整说明</h3><p>${monsterDetail(mo.type)}</p></div>
         <div class="dt-sec"><h3>等阶变体与概率</h3>${tierTableHTML(TIER_IDS.map((tid) => ({ tier: tid, prob: MONSTER_TIER_WEIGHTS[tid], text: `属性 ×${MONSTER_TIER_MUL[tid]}` })))}</div>`,
     };
@@ -13035,7 +13545,7 @@ function detailContent(kind, id) {
     return {
       eyebrow: '冒险者意图说明',
       title: `${i.name}（${id}）`,
-      html: `<p class="dt-lead">${i.desc}</p><p class="dt-dim">点击战斗面板的意图胶囊可常驻查看；长按地图上的冒险者格也会弹出职业与意图详情。</p><p>常见职业：${cls.map((c) => CLASSES[c].name).join('、')}</p>`,
+      html: `<p class="dt-lead">${i.desc}</p><p class="dt-dim">长按战斗面板中的意图标签或地图上的冒险者本体可查看职业、意图与当前状态。</p><p>常见职业：${cls.map((c) => CLASSES[c].name).join('、')}</p>`,
     };
   }
   if (kind === 'law') {
@@ -13068,10 +13578,12 @@ function detailContent(kind, id) {
     if (!ad) return detailContent('adv', id);
     const C = CLASSES[ad.cls];
     const ti = ad.affixId ? tierInfo(affixTierOf(ad)) : null;
+    const goal = CLASS_GOALS[ad.cls];
+    const it = advIntent(game, ad);
     return {
-      eyebrow: `冒险者个体 · ${C.name} · ${ad.boss ? 'Boss' : ad.elite ? '精英' : '普通'}${ti ? ` · ${ti.name}阶词缀` : ''}`,
+      eyebrow: `冒险者个体 (${colOf(ad.cell) + 1},${rowOf(ad.cell) + 1}) · ${C.name} · ${ad.boss ? 'Boss' : ad.elite ? '精英' : '普通'}${ti ? ` · ${ti.name}阶词缀` : ''}`,
       title: ad.name || C.name,
-      html: `<div class="dt-grid">${DT('当前生命', `${Math.ceil(ad.hp)}/${ad.maxHp}`)}${DT('状态短标', advStatuses(ad).length ? advStatuses(ad).map((k) => `<span class="status-tag" data-status="${k}">${statusTag(k)}</span>`).join(' ') : '无')}${DT('攻击', ad.atk)}${DT('移速', ad.speed.toFixed(2))}${DT('闪避', `${Math.round((ad.dodge || 0) * 100)}%`)}${DT('护甲', ad.armor || 0)}${DT('携带金币', ad.carried || 0)}${ad.affixId ? DT('等阶词缀', `${tierBadge(affixTierOf(ad))} ${AFFIX_MAP[ad.affixId].name} · 概率 ${(ELITE_TIER_WEIGHTS[affixTierOf(ad)] * 100).toFixed(2)}% · 效果 ×${affixTierMul(ad)}`) : ''}${ad.affixId ? DT('击杀奖励', `金币 ×${AFFIX_TIER_REWARD[affixTierOf(ad)] || 1} · 额外灵魂 +${AFFIX_TIER_SOUL[affixTierOf(ad)] || 0}`) : ''}</div>
+      html: `<div class="dt-grid">${DT('所属格', `(${colOf(ad.cell) + 1},${rowOf(ad.cell) + 1})`)}${DT('当前生命', `${Math.ceil(ad.hp)}/${ad.maxHp}`)}${DT('状态短标', advStatuses(ad).length ? advStatuses(ad).map((k) => `<span class="status-tag" data-status="${k}">${statusTag(k)}</span>`).join(' ') : '无')}${DT('当前意图', `${it.label}（${it.code}）`)}${DT('职业目标', goal ? `${goal.name}：${goal.desc}` : '-')}${DT('攻击', ad.atk)}${DT('移速', ad.speed.toFixed(2))}${DT('闪避', `${Math.round((ad.dodge || 0) * 100)}%`)}${DT('护甲', ad.armor || 0)}${DT('护盾', Math.round(ad.shield || 0))}${DT('携带金币', ad.carried || 0)}${ad.affixId ? DT('等阶词缀', `${tierBadge(affixTierOf(ad))} ${AFFIX_MAP[ad.affixId].name} · 概率 ${(ELITE_TIER_WEIGHTS[affixTierOf(ad)] * 100).toFixed(2)}% · 效果 ×${affixTierMul(ad)}`) : ''}${ad.affixId ? DT('击杀奖励', `金币 ×${AFFIX_TIER_REWARD[affixTierOf(ad)] || 1} · 额外灵魂 +${AFFIX_TIER_SOUL[affixTierOf(ad)] || 0}`) : ''}</div>
         <div class="dt-sec"><h3>职业说明</h3><p>${classDetail(ad.cls)}</p></div>
         ${ad.affixId ? `<div class="dt-sec"><h3>等阶词缀「${AFFIX_MAP[ad.affixId].name}」</h3><p>${AFFIX_MAP[ad.affixId].desc}（${tierName(affixTierOf(ad))}阶 ×${affixTierMul(ad)}）</p>${tierTableHTML(AFFIX_TIER_LIST.map((tid) => ({ tier: tid, prob: ELITE_TIER_WEIGHTS[tid], text: `效果 ×${AFFIX_TIER_MUL[tid]} · 金币奖励 ×${AFFIX_TIER_REWARD[tid]}` })))}</div>` : ''}`,
     };
@@ -13116,6 +13628,47 @@ function detailContent(kind, id) {
         <div class="dt-sec"><h3>完整说明</h3><p>立刻为地牢核心回复 ${info.repairHeal} 点生命（不超过上限）。基础 +3 / 20 秒冷却；研究「核心修复术」每级 +1，天赋「深渊血脉」每级额外 +1，祭坛每级使冷却 −8%。</p></div>`,
     };
   }
+  if (kind === 'skin') {
+    const s = SKIN_MAP[id];
+    if (!s) return null;
+    const li = lordInfo(profile);
+    const unlocked = li.skins.some((x) => x.id === s.id);
+    const how = s.extra ? s.extra : s.lv <= 1 ? '初始皮肤' : `领主 Lv${s.lv} 解锁`;
+    return {
+      eyebrow: `核心皮肤 · ${tierName(s.tier)}阶${tierInfo(s.tier).label} · ${unlocked ? '已解锁' : '未解锁'}`,
+      title: s.name,
+      html: `<div class="dt-grid">${DT('等阶', `${tierBadge(s.tier)} ${tierInfo(s.tier).label}`)}${DT('解锁条件', unlocked ? `已解锁（${how}）` : how)}${DT('当前状态', profile.skin === s.id ? '使用中' : unlocked ? '可装备（点按卡片切换）' : '未解锁')}${DT('配色', `核心 ${s.core} · 护盾/强调 ${s.accent}`)}</div>
+        <div class="dt-sec"><h3>适用位置</h3><p>对局内核心宝石、护盾环与核心选中颜色同步换色；不改变数值。</p></div>`,
+    };
+  }
+  if (kind === 'mode') {
+    const m = MODES[id];
+    if (!m) return null;
+    return {
+      eyebrow: '战役模式',
+      title: m.name,
+      html: `<p class="dt-lead">${m.desc}</p><div class="dt-grid">${DT('波次', id === 'campaign' ? '第一幕 24 波 / 第二幕 12 波' : id === 'daily' ? '15 波' : '无上限')}${DT('今日挑战', dailyInfo(dateStr()).name)}${DT('契约', id === 'daily' ? '每日固定无契约' : '可选 I/II/III 契约（需领主等级解锁）')}</div>`,
+    };
+  }
+  if (kind === 'map') {
+    const mp = MAPS[id];
+    if (!mp) return null;
+    return {
+      eyebrow: `地牢主题 · ${mp.sub}`,
+      title: mp.name,
+      html: `<p class="dt-lead">${mp.theme} · ${mp.team}：${mp.teamDesc}</p><div class="dt-grid">${DT('主题', mp.theme)}${DT('队伍主题', mp.team)}${DT('修正', mp.desc)}${DT('解锁', id === 'abyss' ? '通关第一幕 24 波后解锁' : '初始可用')}</div><div class="dt-sec"><h3>适用模式</h3><p>${id === 'abyss' ? '仅第二幕「深渊之下」' : '战役 / 无尽 / 每日（每日由日期决定）'}</p></div>`,
+    };
+  }
+  if (kind === 'contract') {
+    const c = CONTRACT_MAP[id];
+    if (!c) return null;
+    const unlocked = contractUnlocked(profile, id);
+    return {
+      eyebrow: '契约难度',
+      title: c.name,
+      html: `<p class="dt-lead">${c.desc}</p><div class="dt-grid">${DT('档位', CONTRACT_SHORT[id])}${DT('当前状态', unlocked ? '已解锁' : `需领主 Lv${c.lordLv} 解锁`)}${DT('结晶倍率', `×${c.crystalMul}`)}${DT('附加修正', JSON.stringify(c.mods || {}))}</div><div class="dt-sec"><h3>规则</h3><p>契约对局记录独立最佳，仅战役/无尽可选；每日挑战固定无契约。</p></div>`,
+    };
+  }
   if (kind === 'core') {
     const c = game ? game.core : { hp: CORE_BASE_HP, maxHp: CORE_BASE_HP, level: 1, shield: 0 };
     return {
@@ -13153,23 +13706,28 @@ function closeDetail() {
   uiState.detailOpen = false;
 }
 
-// 通用触屏长按（450ms，移动 > 8px 取消）+ 右键 + 无放置冲突元素的单击查看
+// 通用触屏长按（450ms，移动 > 8px / 滚动 / pointercancel / 失焦 / 多指均取消）+ 右键 + 本体焦点单击查看
 let lpTimer = 0;
 let lpStart = null;
 let lpEl = null;
+let lpPointerId = null;
 let lpFired = false;
 
 function cancelLongPress() {
   if (lpTimer) { clearTimeout(lpTimer); lpTimer = 0; }
   lpEl = null;
+  lpPointerId = null;
 }
 function bindDetailTriggers() {
   document.addEventListener('pointerdown', (e) => {
     const el = e.target.closest && e.target.closest('[data-detail]');
     if (!el) return;
     if (e.button != null && e.button !== 0) return;
+    // 多指切换 / 第二指落下：取消候选手势，不误触详情
+    if (!e.isPrimary || (lpTimer && lpPointerId != null && e.pointerId !== lpPointerId)) { cancelLongPress(); return; }
     cancelLongPress();
     lpEl = el;
+    lpPointerId = e.pointerId;
     lpFired = false;
     lpStart = { x: e.clientX, y: e.clientY };
     lpTimer = setTimeout(() => {
@@ -13177,18 +13735,25 @@ function bindDetailTriggers() {
       if (!lpEl) return;
       lpFired = true;
       openDetailKey(lpEl.dataset.detail);
-      // 阻止长按后的 click 触发原操作（如建造 / 施法）
+      // 长按松手后吞掉本次 click，不再执行原操作（如建造 / 施法 / 领取）
       const swallow = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
       document.addEventListener('click', swallow, { capture: true, once: true });
-      setTimeout(() => document.removeEventListener('click', swallow, { capture: true }), 600);
+      setTimeout(() => {
+        document.removeEventListener('click', swallow, { capture: true });
+        lpFired = false;
+      }, 650);
     }, 450);
   }, true);
   document.addEventListener('pointermove', (e) => {
     if (!lpTimer || !lpStart) return;
+    if (lpPointerId != null && e.pointerId !== lpPointerId) { cancelLongPress(); return; }
     if (Math.hypot(e.clientX - lpStart.x, e.clientY - lpStart.y) > 8) cancelLongPress();
   }, true);
-  document.addEventListener('pointerup', () => cancelLongPress(), true);
+  document.addEventListener('pointerup', (e) => { if (lpPointerId == null || e.pointerId === lpPointerId) cancelLongPress(); }, true);
   document.addEventListener('pointercancel', () => cancelLongPress(), true);
+  document.addEventListener('scroll', () => cancelLongPress(), true);
+  window.addEventListener('blur', () => cancelLongPress());
+  document.addEventListener('visibilitychange', () => { if (document.hidden) cancelLongPress(); });
   document.addEventListener('contextmenu', (e) => {
     const el = e.target.closest && e.target.closest('[data-detail]');
     if (!el) return;
@@ -13201,6 +13766,15 @@ function bindDetailTriggers() {
     if (el && !lpFired && !(e.target.closest && e.target.closest('button') && !e.target.closest('[data-detail-click]'))) openDetailKey(el.dataset.detailClick || el.dataset.detail);
     lpFired = false;
   });
+  // 键盘 / 辅助功能等价入口：本体焦点上 Enter / Space 打开只读详情
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const el = e.target.closest && e.target.closest('[data-detail][role="button"]');
+    if (!el) return;
+    e.preventDefault();
+    e.stopPropagation();
+    openDetailKey(el.dataset.detail);
+  }, true);
   if (ui.btnDetailClose) ui.btnDetailClose.addEventListener('click', closeDetail);
   if (ui.detail) ui.detail.addEventListener('pointerdown', (e) => { if (e.target === ui.detail) closeDetail(); });
 }
@@ -13260,7 +13834,7 @@ function openGuide(fromMenu) {
   guideFromMenu = !!fromMenu;
   uiState.guidePage = 0;
   renderGuide();
-  showModal('guide');
+  showModal('guide', { resetScroll: true });
   sfx('click');
 }
 function guidePrev() {
@@ -13270,6 +13844,12 @@ function finishGuide() {
   if (profile && profile.story) profile.story.guideSeen = true;
   saveProfile();
   hideModal();
+  if (uiState.pageReturn === 'game-menu' && screen === 'game' && game && game.phase !== 'over') {
+    uiState.pageReturn = '';
+    showGameMenu();
+    return;
+  }
+  uiState.pageReturn = '';
   if (screen === 'menu') renderMenu();
 }
 function guideNext() {
@@ -13299,7 +13879,7 @@ function renderOpening() {
 function openOpening(review) {
   guideFromMenu = true;
   renderOpening();
-  showModal('opening');
+  showModal('opening', { resetScroll: true });
   sfx('click');
 }
 function closeOpening(skipped) {
@@ -13369,7 +13949,7 @@ function renderMenu() {
     const em = id === 'campaign' ? `${campWaves} 波 · ${act === 2 ? '深渊之下' : '最终 Boss'}` : id === 'endless' ? '无限波次' : `15 波 · ${today.slice(5)}`;
     const sub = id === 'daily' ? `${di.name}：${di.desc}` : m.desc;
     const color = id === 'campaign' ? PAL.red : id === 'endless' ? PAL.purple : PAL.teal;
-    return `<button class="mode-card ${uiState.mode === id ? 'on' : ''}" type="button" data-mode="${id}" style="--c:${color}">
+    return `<button class="mode-card ${uiState.mode === id ? 'on' : ''}" type="button" data-mode="${id}" data-detail="mode:${id}" style="--c:${color}">
       <span class="mc-top"><b>${m.name}</b><em>${em}</em></span>
       <small>${sub}</small>
       <span class="best">${best}</span>
@@ -13394,7 +13974,7 @@ function renderMenu() {
     const cb = ct > 0 ? contractBestOf('campaign', id, ct) : null;
     const b = profile.best.campaign[id];
     const best = ct > 0 ? `契约${ROMAN[ct]}最佳：${cb ? `${cb.waves}/${MODES.campaign.waves}` : '暂无'}` : `第二幕最佳：${b ? `${b.waves}/${ACTS[2].waves}${b.won ? ' · 已通关' : ''}` : '暂无'}`;
-    ui.mapList.innerHTML = `<button class="map-card on" type="button" data-map="${id}" style="--c:${mp.color}">
+    ui.mapList.innerHTML = `<button class="map-card on" type="button" data-map="${id}" data-detail="map:${id}" style="--c:${mp.color}">
       <span class="mc-top"><b>${mp.name}</b><em>${mp.sub}</em></span>
       <small>${mp.theme} · ${mp.team}：${mp.teamDesc} ${mp.desc}</small>
       <span class="best">${best}</span>
@@ -13415,7 +13995,7 @@ function renderMenu() {
     } else {
       best = isDailyLocked && di.mapId === id ? `今日地牢 · ${di.name}` : '今日挑战不开放';
     }
-    return `<button class="map-card ${uiState.map === id && !isDailyLocked ? 'on' : ''} ${isDailyLocked && di.mapId !== id ? 'locked' : ''}" type="button" data-map="${id}" style="--c:${mp.color}" ${isDailyLocked && di.mapId !== id ? 'disabled' : ''}>
+    return `<button class="map-card ${uiState.map === id && !isDailyLocked ? 'on' : ''} ${isDailyLocked && di.mapId !== id ? 'locked' : ''}" type="button" data-map="${id}" data-detail="map:${id}" style="--c:${mp.color}" ${isDailyLocked && di.mapId !== id ? 'disabled' : ''}>
       <span class="mc-top"><b>${mp.name}</b><em>${mp.sub}</em></span>
       <small>${mp.theme} · ${mp.team}：${mp.teamDesc} ${mp.desc}</small>
       <span class="best">${best}</span>
@@ -13430,7 +14010,7 @@ function renderMenu() {
       const disabled = uiState.mode === 'daily' || (c.tier > 0 && !unlocked);
       const on = c.tier === ct;
       const sub = c.tier > 0 && !unlocked ? `锁 Lv${c.lordLv}` : CONTRACT_SUB[c.tier];
-      return `<button class="contract-btn${on ? ' on' : ''}${c.tier > 0 && !unlocked ? ' locked' : ''}" type="button" data-contract="${c.tier}" ${disabled ? 'disabled' : ''} aria-pressed="${on}" title="${c.name}：${c.desc}（结晶奖励 ×${c.crystalMul}${c.lordLv > 1 ? ` · 领主 Lv${c.lordLv} 解锁` : ''}）">
+      return `<button class="contract-btn${on ? ' on' : ''}${c.tier > 0 && !unlocked ? ' locked' : ''}" type="button" data-contract="${c.tier}" data-detail="contract:${c.tier}" ${disabled ? 'disabled' : ''} aria-pressed="${on}" title="${c.name}：${c.desc}（结晶奖励 ×${c.crystalMul}${c.lordLv > 1 ? ` · 领主 Lv${c.lordLv} 解锁` : ''}）">
         <b>${CONTRACT_SHORT[c.tier]}</b><small>${sub}</small>
       </button>`;
     }).join('');
@@ -13701,7 +14281,9 @@ function startRun(mode, map) {
   uiState.act = game.act || 1;
   uiState.map = mapId;
   uiState.sel = -1;
+  savedUiSel = -1;
   uiState.hover = -1;
+  uiState.confirmSell = -1;
   uiState.speed = 1;
   uiState.lastSpeed = 1;
   uiState.paused = false;
@@ -13711,6 +14293,10 @@ function startRun(mode, map) {
   fx.digReady = game.gold >= digCost(game);
   settled = false;
   resultCtx = null;
+  lastWaveReport = null;
+  waveDmgBase = null;
+  pendingWaveReport = false;
+  suppressWaveReport = false;
   autoPlanIdx = 0;
   acc = 0;
   panelKey = '';
@@ -13742,8 +14328,10 @@ function resumeRun() {
   uiState.mode = game.mode;
   uiState.act = game.act || 1;
   uiState.map = game.mapId;
-  uiState.sel = -1;
+  uiState.sel = savedUiSel >= 0 && savedUiSel < g.cells.length && g.cells[savedUiSel] ? savedUiSel : -1;
   uiState.hover = -1;
+  uiState.confirmSell = -1;
+  uiState.confirmSell = -1;
   uiState.speed = 1;
   uiState.lastSpeed = 1;
   uiState.paused = false;
@@ -13753,6 +14341,10 @@ function resumeRun() {
   fx.digReady = game.gold >= digCost(game);
   settled = false;
   resultCtx = null;
+  lastWaveReport = null;
+  waveDmgBase = null;
+  pendingWaveReport = false;
+  suppressWaveReport = false;
   autoPlanIdx = 0;
   acc = 0;
   panelKey = '';
@@ -13773,7 +14365,7 @@ function resumeRun() {
 }
 
 function exitToMenu() {
-  if (game && screen === 'game' && game.phase !== 'over') saveRun(true);
+  if (game && screen === 'game' && game.phase !== 'over') { saveRun(true); savedUiSel = uiState.sel; }
   screen = 'menu';
   app.dataset.screen = 'menu';
   ui.game.hidden = true;
@@ -13814,7 +14406,7 @@ function showTalentModal() {
   ui.btnReroll.disabled = !canReroll(g);
   ui.btnReroll.textContent = free > 0 ? `重选（免费 ${free} 次）` : '重选（−1 灵魂）';
   ui.talentHint.textContent = noSoul ? '灵魂不足，本次只能跳过；击杀更多冒险者可获得灵魂。' : `每次三选一消耗 1 灵魂；等阶越高越稀有越强。幸运 ${luck}/4：每 4 次无金+ 保底金+，金/红/彩揭示有专属横幅/粒子/音效。`;
-  showModal('talent');
+  showModal('talent', { resetScroll: true });
   maybeRevealDraft(g.talentChoices, 'talent');
 }
 
@@ -13840,7 +14432,7 @@ function showLawModal() {
     </button>`;
   }).join('');
   ui.lawHint.textContent = `每 ${LAW_EVERY} 波三选一，法则全局唯一、整局生效，可与天赋 / 房间联动 / 研究叠加；等阶越高越稀有越强，金/红/彩揭示有专属显示与音效。`;
-  showModal('law');
+  showModal('law', { resetScroll: true });
   maybeRevealDraft(g.lawChoices, 'law');
 }
 
@@ -13945,6 +14537,25 @@ function settle() {
   showResult();
 }
 
+function renderResultTab() {
+  const tab = uiState.resTab || 'overview';
+  if (ui.resTabs) {
+    ui.resTabs.querySelectorAll('button[data-res-tab]').forEach((b) => {
+      const on = b.dataset.resTab === tab;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', String(on));
+    });
+  }
+  const root = ui.result;
+  if (root) {
+    root.querySelectorAll('.res-page').forEach((pg) => {
+      pg.classList.toggle('page-hidden', pg.dataset.resPage !== tab);
+      pg.hidden = pg.dataset.resPage !== tab;
+    });
+  }
+  const box = root && root.querySelector('.result-body');
+  if (box) box.scrollTop = 0;
+}
 function showResult() {
   if (!resultCtx) return;
   const { res, prevBest, snapshot } = resultCtx;
@@ -14007,8 +14618,11 @@ function showResult() {
   const roomRows = bd.rows.length
     ? bd.rows.map((r) => `<div class="rd-row"><span>${r.name}</span><b>${r.value}</b><i>${r.pct}%</i><em><u style="width:${r.pct}%"></u></em></div>`).join('')
     : '<p class="fine">本局尚未造成伤害</p>';
-  ui.resHighlights.innerHTML = hls.join('') +
-    `<div class="res-dmg" id="res-dmg"><div class="rd-head"><b>各房间 / 来源伤害统计</b><span>总计 ${bd.total}</span></div>${roomRows}</div>`; 
+  ui.resHighlights.innerHTML = hls.join('');
+  if (ui.resDmgPage) {
+    ui.resDmgPage.innerHTML = `<div class="res-dmg" id="res-dmg"><div class="rd-head"><b>各房间 / 来源伤害统计</b><span>总计 ${bd.total}</span></div>${roomRows}</div>
+      <div class="wr-sec"><h3>本局构筑摘要</h3><p>守住 ${res.wavesCleared} 波 · 击杀 ${res.kills} · 最高连击 ×${res.maxCombo || 0} · 核心 ${snapshot.coreHp}/${snapshot.coreMax}${res.topRoom && res.topRoomKills ? ` · 击杀最多房间：${roomKillLabel(res.topRoom)} ×${res.topRoomKills}` : ''}</p></div>`;
+  }
   const pills = [];
   for (const id of res.newAchievements) {
     const a = ACHIEVEMENT_MAP[id];
@@ -14022,7 +14636,10 @@ function showResult() {
     ui.btnResEnding.hidden = !hasEnding;
     ui.btnResEnding.textContent = res.newEnding === 'act2' ? '查看第二幕结局' : res.newEnding === 'contract3' ? '查看契约结局' : res.newEnding === 'endless30' ? '查看里程碑' : '查看结局';
   }
-  showModal('result');
+  if (ui.btnResNext) ui.btnResNext.hidden = !(res.won && snapshot.mode === 'campaign' && (snapshot.act || 1) !== 2 && act2Unlocked(profile));
+  uiState.resTab = 'overview';
+  showModal('result', { resetScroll: true });
+  renderResultTab();
   if (res.newEnding) showEnding(res.newEnding);
 }
 
@@ -14077,7 +14694,9 @@ function closeEnding() {
 
 // ---------- 研究 ----------
 
-function renderResearch() {
+function renderResearch(opts = {}) {
+  const keep = !!opts.keepScroll;
+  const keepTop = keep && ui.researchList ? ui.researchList.scrollTop : 0;
   ui.researchCrystals.textContent = String(profile.crystals);
   if (ui.researchVouchers) ui.researchVouchers.textContent = String(profile.bpVouchers || 0);
   const tab = uiState.hubTab || 'research';
@@ -14085,8 +14704,8 @@ function renderResearch() {
     ui.hubTabs.querySelectorAll('button[data-hub]').forEach((b) => b.classList.toggle('on', b.dataset.hub === tab));
   }
   ui.researchList.className = `research-list card-content hub-${tab}`;
-  if (tab === 'blueprints') { renderBlueprints(); return; }
-  if (tab === 'lords') { renderLords(); return; }
+  if (tab === 'blueprints') { renderBlueprints(opts); return; }
+  if (tab === 'lords') { renderLords(opts); return; }
   if (ui.hubEyebrow) ui.hubEyebrow.textContent = '局外研究 · 四阶 · 永久保留 · 不清零';
   if (ui.hubMeta) { const wl = character('architect'); ui.hubMeta.textContent = `研究 ${RESEARCH.length} 项 ${MAX_RESEARCH_LEVEL} 级 · 已研 ${researchTotal(profile)}/${MAX_RESEARCH_LEVEL} · ${wl.name}：「${wl.catchline}」`; }
   const pg = paginate(RESEARCH, uiState.researchPage, UI_PAGE_SIZES.research);
@@ -14111,17 +14730,19 @@ function renderResearch() {
     html += `<div class="res-item ${full ? 'full' : ''}${pageIds.has(r.id) ? '' : ' page-hidden'}" data-res="${r.id}" data-detail="research:${r.id}">
       <span class="res-ico">${iconSvg('res_' + r.id, full ? PAL.green : PAL.purple)}</span>
       <div class="ri-body" data-detail-click="research:${r.id}"><b>${r.name} <span class="pips" style="margin-left:3px">${Array.from({ length: r.max }, (_, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('')}</span></b>
-      <small>${r.desc} · Lv ${lv}/${r.max}</small><small class="ri-cur">${researchCurrentText(r.id, lv)}</small></div>
+      <small>${r.desc} · Lv ${lv}/${r.max}</small><small class="ri-cur">${researchCurrentText(r.id, lv)}</small><small class="ri-next">${full ? '已达上限 Lv' + r.max : `下一级：${researchCurrentText(r.id, lv + 1)}`}</small></div>
       ${btn}
     </div>`;
   }
   ui.researchList.innerHTML = html;
   const tier = (RESEARCH_TIERS.find((x) => x.tier === pg.items[0].tier) || {}).name || '';
   if (ui.researchPager) ui.researchPager.innerHTML = pagerHTML(pg.page, pg.pages, tier);
-  resetContentScroll(ui.researchList);
+  if (keep) ui.researchList.scrollTop = keepTop; else resetContentScroll(ui.researchList);
 }
 
-function renderBlueprints() {
+function renderBlueprints(opts = {}) {
+  const keep = !!opts.keepScroll;
+  const keepTop = keep && ui.researchList ? ui.researchList.scrollTop : 0;
   if (ui.hubEyebrow) ui.hubEyebrow.textContent = '蓝图解锁 · 内容 / 规则型 · 解锁后进入局内池与图鉴';
   const ownedN = blueprintCount(profile);
   if (ui.hubMeta) ui.hubMeta.textContent = `蓝图：用结晶 + 领主等级解锁 15 项（8 新房间/设施 + 4 新怪物 + 3 领主终极技，局内 3 选 1）；解锁券可代替结晶（当前 ${profile.bpVouchers || 0} 张）；金/红/彩阶揭示带横幅 + 粒子 + 专属音效。`;
@@ -14145,10 +14766,12 @@ function renderBlueprints() {
     </div>`;
   }).join('');
   if (ui.researchPager) ui.researchPager.innerHTML = pagerHTML(pg.page, pg.pages, `蓝图 ${ownedN}/${BLUEPRINTS.length}`);
-  resetContentScroll(ui.researchList);
+  if (keep) ui.researchList.scrollTop = keepTop; else resetContentScroll(ui.researchList);
 }
 
-function renderLords() {
+function renderLords(opts = {}) {
+  const keep = !!opts.keepScroll;
+  const keepTop = keep && ui.researchList ? ui.researchList.scrollTop : 0;
   if (ui.hubEyebrow) ui.hubEyebrow.textContent = '领主点数 · 建筑 / 怪物 / 法术 3 分支 · 每 2 级 +1 点';
   const lp = lordPointsInfo(profile);
   if (ui.hubMeta) ui.hubMeta.textContent = `领主点数：领主等级每 ${LORD_POINTS_EVERY} 级 +1 点（当前 Lv${lp.lv} · 共 ${lp.total} 点 · 已投入 ${lp.spent} · 可用 ${lp.free}${lp.nextLv ? ` · Lv${lp.nextLv} 再 +1` : ''}）；同分支需按顺序投入；重置花费 ${LORD_RESET_COST} 结晶。生效：升级费×${lordNodeEffects(profile.lordNodes).buildCostMul} · 联动×${lordNodeEffects(profile.lordNodes).synergyMul}。`;
@@ -14173,12 +14796,12 @@ function renderLords() {
   const canReset = lp.spent > 0 && profile.crystals >= LORD_RESET_COST;
   if (ui.researchPager) ui.researchPager.innerHTML = pagerHTML(pg.page, pg.pages, `${br.name}分支 第 ${pg.page}/${pg.pages} 页`) +
     `<button type="button" class="ghost pager-btn lord-reset" data-lord-reset ${canReset ? '' : 'disabled'} title="重置所有已投入节点并返还点数（花费 ${LORD_RESET_COST} 结晶）">重置 −${LORD_RESET_COST}◆</button>`;
-  resetContentScroll(ui.researchList);
+  if (keep) ui.researchList.scrollTop = keepTop; else resetContentScroll(ui.researchList);
 }
 
 function openResearch(tab) {
-  if (tab && ['research', 'blueprints', 'lords'].includes(tab)) uiState.hubTab = tab;
-  renderResearch();
+  if (tab && ['research', 'blueprints', 'lords'].includes(tab)) { uiState.hubTab = tab; ui.researchList.scrollTop = 0; }
+  renderResearch({ keepScroll: true });
   showModal('research');
   sfx('click');
 }
@@ -14302,7 +14925,9 @@ function codexEntry(tab, id, seen, pageHidden) {
     <div class="ci-more"><div class="ci-stat-line">${stat}</div>${more}</div></div>`;
 }
 
-function renderCodex() {
+function renderCodex(opts = {}) {
+  const keep = !!opts.keepScroll;
+  const keepTop = keep && ui.codexList ? ui.codexList.scrollTop : 0;
   const merged = codexMerged();
   const tab = uiState.codexTab;
   const idsByTab = {};
@@ -14340,18 +14965,32 @@ function renderCodex() {
   if (ui.codexPager) ui.codexPager.innerHTML = pagerHTML(pg.page, pg.pages, `${tabName} ${pg.total} 条`);
   const legend = el('tier-legend');
   if (legend) legend.innerHTML = tierLegendHTML();
-  resetContentScroll(ui.codexList);
+  if (keep) ui.codexList.scrollTop = keepTop; else resetContentScroll(ui.codexList);
 }
 function openCodex() {
-  uiState.codexPage = 1;
-  renderCodex();
+  renderCodex({ keepScroll: true });
   showModal('codex');
   sfx('click');
 }
 
 // ---------- 成就 ----------
 
-function renderAch() {
+function achProgressText(id) {
+  const st = profile.stats || {};
+  const lordLv = lordLevelForXp(profile.lordXp || 0);
+  const cp = codexProgress(profile);
+  if (id === 'kills_500') return `累计击杀 ${st.kills || 0}/500`;
+  if (id === 'research_10') return `研究总等级 ${researchTotal(profile)}/10`;
+  if (id === 'lord_5') return `领主 Lv${lordLv}/5`;
+  if (id === 'lord_10') return `领主 Lv${lordLv}/10`;
+  if (id === 'daily_7') return `每日挑战 ${st.dailyRuns || 0}/7 次`;
+  if (id === 'campaign_all') return `三图战役通关 ${MAP_IDS.filter((m) => profile.best.campaign[m] && profile.best.campaign[m].won).length}/3`;
+  if (id === 'codex_master') return `图鉴收录 ${cp.unlocked}/${cp.total}`;
+  return '单局条件 · 结算时自动判定';
+}
+function renderAch(opts = {}) {
+  const keep = !!opts.keepScroll;
+  const keepTop = keep && ui.achList ? ui.achList.scrollTop : 0;
   const n = ACHIEVEMENTS.filter((a) => profile.achievements[a.id]).length;
   ui.achCount.textContent = `${n}/${ACHIEVEMENTS.length}`;
   const pg = paginate(ACHIEVEMENTS, uiState.achPage, UI_PAGE_SIZES.ach);
@@ -14361,23 +15000,24 @@ function renderAch() {
     const on = !!profile.achievements[a.id];
     return `<div class="ach-item ${on ? 'on' : ''}${pageIds.has(a.id) ? '' : ' page-hidden'}" data-ach="${a.id}" data-detail="ach:${a.id}" data-detail-click="ach:${a.id}">
       <span class="ai-mark">${iconSvg('ach_' + a.id, on ? '#9a6a00' : PAL.faint)}</span>
-      <div><b>${a.name}</b><small>${a.desc} · 奖励 +${a.reward} 魔晶</small></div>
-      <span class="ai-r">${on ? '已达成' : `+${a.reward} ◆`}</span>
+      <div><b>${a.name}</b><small>${a.desc} · 奖励 +${a.reward} 魔晶</small><small class="ai-prog">${achProgressText(a.id)}${on ? ' · 奖励已随结算自动发放（不重复领取）' : ''}</small></div>
+      <span class="ai-r">${on ? '已领取 ✓' : `+${a.reward} ◆`}</span>
     </div>`;
   }).join('');
   if (ui.achPager) ui.achPager.innerHTML = pagerHTML(pg.page, pg.pages, `已达成 ${n}/${ACHIEVEMENTS.length}`);
-  resetContentScroll(ui.achList);
+  if (keep) ui.achList.scrollTop = keepTop; else resetContentScroll(ui.achList);
 }
 function openAch() {
-  uiState.achPage = 1;
-  renderAch();
+  renderAch({ keepScroll: true });
   showModal('ach');
   sfx('click');
 }
 
 // ---------- 皮肤 / 设置 ----------
 
-function renderSkins() {
+function renderSkins(opts = {}) {
+  const keep = !!opts.keepScroll;
+  const keepTop = keep && ui.skinsList ? ui.skinsList.scrollTop : 0;
   const li = lordInfo(profile);
   const cur = SKIN_MAP[profile.skin] || SKIN_MAP.obsidian;
   if (ui.skinsCount) ui.skinsCount.textContent = `${li.skins.length}/${SKINS.length} 已解锁`;
@@ -14386,17 +15026,17 @@ function renderSkins() {
       const unlocked = li.skins.some((x) => x.id === s.id);
       const on = s.id === cur.id;
       const how = s.extra ? s.extra : s.lv <= 1 ? '初始皮肤' : `领主 Lv${s.lv} 解锁`;
-      return `<button type="button" class="skin-card${on ? ' on' : ''}${unlocked ? '' : ' locked'}" data-pick-skin="${s.id}" ${unlocked ? '' : 'disabled'} style="--sc:${s.core};--sa:${s.accent}">
+      return `<button type="button" class="skin-card${on ? ' on' : ''}${unlocked ? '' : ' locked'}" data-pick-skin="${s.id}" data-detail="skin:${s.id}" ${unlocked ? '' : 'data-locked="1"'} aria-label="${s.name}${unlocked ? '：点击装备' : '：未解锁，点击查看解锁条件'}" style="--sc:${s.core};--sa:${s.accent}">
         <span class="skin-swatch"><i></i><em></em></span>
         <span class="skin-info"><b>${s.name}${on ? ' · 使用中' : ''} ${tierBadge(s.tier || 'white')}</b><small>${unlocked ? how : `未解锁：${how}`}</small></span>
         <span class="skin-act">${on ? '当前' : unlocked ? '使用' : '未解锁'}</span>
       </button>`;
     }).join('');
-    resetContentScroll(ui.skinsList);
+    if (keep) ui.skinsList.scrollTop = keepTop; else resetContentScroll(ui.skinsList);
   }
 }
 function openSkins() {
-  renderSkins();
+  renderSkins({ keepScroll: true });
   showModal('skins');
   sfx('click');
 }
@@ -14414,10 +15054,10 @@ function pickSkin(id) {
   fx.skin = s;
   sfx('click');
   toast(`已切换皮肤：${s.name}`);
-  renderSkins();
+  renderSkins({ keepScroll: true });
   renderMenu();
 }
-let settingsState = { tab: 'audio', panel: '', exportText: '', importText: '', importMsg: '', pending: null };
+let settingsState = { tab: 'audio', panel: '', exportText: '', importText: '', importMsg: '', pending: null, importDiff: '' };
 function escHtml(s) {
   return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
@@ -14425,9 +15065,10 @@ function currentSavedRunRaw() {
   if (game && screen === 'game' && game.phase !== 'over') return serializeGame(game);
   try { return localStorage.getItem(SAVE_KEY); } catch { return null; }
 }
-function renderSettings() {
+function renderSettings(opts = {}) {
   const st = normalizeSettings(profile.settings);
   if (ui.settingsBody) {
+    const keepTop = opts.resetScroll ? 0 : ui.settingsBody.scrollTop;
     const li = lordInfo(profile);
     const saved = loadSavedRun();
     const tab = settingsState.tab || 'audio';
@@ -14447,7 +15088,7 @@ function renderSettings() {
         ${volRow('music', '音乐', st.musicOn, st.musicVol)}
         ${volRow('sfx', '音效', st.sfxOn, st.sfxVol)}
       </div>
-      <div class="set-item set-compact"><b>当前版本</b><small>地下城领主 v2.0.0 · 20 协同/12 冒险者/第二幕 + 三层 BGM · 7 阶通用等阶</small></div>
+      <div class="set-item set-compact"><b>当前版本</b><small>地下城领主 v2.1.0 · 20 协同/12 冒险者/第二幕 + 三层 BGM · 7 阶通用等阶</small></div>
       <div class="set-item set-compact"><b>档案进度</b><small>领主 Lv${li.lv} · 魔晶 ${profile.crystals} · 研究 ${researchTotal(profile)}/${MAX_RESEARCH_LEVEL} · 蓝图 ${blueprintCount(profile)}/${BLUEPRINTS.length} · 领主点数 ${lordPointsInfo(profile).free}/${lordPointsInfo(profile).total} · 成就 ${ACHIEVEMENTS.filter((a) => profile.achievements[a.id]).length}/${ACHIEVEMENTS.length} · ${workshopLine(profile).name}：「${workshopLine(profile).text}」</small></div>
       <div class="set-item set-compact"><b>操作与界面</b><small>落雷 L · 修复 R · 暴怒 E · 终极技 Q · 空格开门/暂停；长按/右键看详情。整页固定不滚动，仅内容区单层滚动。</small></div>
     </div>`;
@@ -14475,7 +15116,7 @@ function renderSettings() {
       panel = `<textarea id="save-import-text" class="save-text" rows="3" placeholder="粘贴当前版本（schema 2）导出的存档 JSON" aria-label="导入存档 JSON">${escHtml(settingsState.importText)}</textarea>
         <div class="save-row"><button type="button" id="set-import-validate" class="primary" data-save-act="validate">校验并导入</button><button type="button" id="set-import-cancel" class="ghost" data-save-act="cancel">取消</button></div>`;
     } else if (settingsState.panel === 'confirm') {
-      panel = `<div class="save-confirm"><b>确认导入并覆盖当前档案与对局存档？</b><small>${escHtml(settingsState.importMsg)}</small></div>
+      panel = `<div class="save-confirm"><b>确认导入并覆盖当前档案与对局存档？</b><small>${escHtml(settingsState.importMsg)}</small>${settingsState.importDiff ? `<small class="save-diff">${escHtml(settingsState.importDiff)}</small>` : ''}</div>
         <div class="save-row"><button type="button" id="set-import-yes" class="primary" data-save-act="confirm-import">确认覆盖</button><button type="button" id="set-import-cancel" class="ghost" data-save-act="cancel">取消</button></div>`;
     } else if (settingsState.panel === 'reset') {
       panel = `<div class="save-confirm danger"><b>确认重置存档？将清空档案进度与对局存档，保留音频 / 无障碍设置。</b></div>
@@ -14493,12 +15134,14 @@ function renderSettings() {
       <div class="set-item set-compact"><b>档案进度</b><small>领主 Lv${li.lv} · 魔晶 ${profile.crystals} · 研究 ${researchTotal(profile)}/${MAX_RESEARCH_LEVEL} · 蓝图 ${blueprintCount(profile)}/${BLUEPRINTS.length} · 成就 ${ACHIEVEMENTS.filter((a) => profile.achievements[a.id]).length}/${ACHIEVEMENTS.length}</small></div>
     </div>`;
     ui.settingsBody.innerHTML = `${tabsHTML}<div class="set-grid">${audioPage}${accessPage}${savePage}</div>`;
-    resetContentScroll(ui.settingsBody);
+    ui.settingsBody.scrollTop = keepTop;
   }
   updateAudioDom();
 }
-function openSettings() {
-  settingsState = { tab: 'audio', panel: '', exportText: '', importText: '', importMsg: '', pending: null };
+function openSettings(opts = {}) {
+  const tab = settingsState && ['audio', 'access', 'save'].includes(settingsState.tab) ? settingsState.tab : 'audio';
+  settingsState = { tab, panel: '', exportText: '', importText: '', importMsg: '', pending: null };
+  if (opts.resetScroll && ui.settingsBody) ui.settingsBody.scrollTop = 0;
   renderSettings();
   showModal('settings');
   sfx('click');
@@ -14546,9 +15189,34 @@ function downloadExportText() {
 function openImportPanel() {
   settingsState.panel = 'import';
   settingsState.importMsg = '';
+  settingsState.importDiff = '';
   settingsState.pending = null;
   renderSettings();
   sfx('click');
+}
+function importDiffText(np, hasRun) {
+  const curLv = lordLevelForXp(profile.lordXp || 0);
+  const newLv = lordLevelForXp(np.lordXp || 0);
+  const cur = {
+    crystals: profile.crystals,
+    lordLv: curLv,
+    research: researchTotal(profile),
+    blueprints: blueprintCount(profile),
+    achievements: ACHIEVEMENTS.filter((a) => profile.achievements[a.id]).length,
+    codex: codexProgress(profile).unlocked,
+    skin: (SKIN_MAP[profile.skin] || { name: profile.skin }).name,
+  };
+  const nxt = {
+    crystals: np.crystals,
+    lordLv: newLv,
+    research: researchTotal(np),
+    blueprints: blueprintCount(np),
+    achievements: ACHIEVEMENTS.filter((a) => np.achievements[a.id]).length,
+    codex: codexProgress(np).unlocked,
+    skin: (SKIN_MAP[np.skin] || { name: np.skin }).name,
+  };
+  const delta = (a, b) => (a === b ? `${a}` : `${a} → ${b}${typeof a === 'number' ? `（${b - a >= 0 ? '+' : ''}${b - a}）` : ''}`);
+  return `与当前档案差异：魔晶 ${delta(cur.crystals, nxt.crystals)} · 领主 Lv${delta(cur.lordLv, nxt.lordLv)} · 研究 ${delta(cur.research, nxt.research)} · 蓝图 ${delta(cur.blueprints, nxt.blueprints)} · 成就 ${delta(cur.achievements, nxt.achievements)} · 图鉴 ${delta(cur.codex, nxt.codex)} · 皮肤 ${cur.skin === nxt.skin ? cur.skin : `${cur.skin} → ${nxt.skin}`} · 对局存档 ${hasRun ? '将替换为导入对局' : '无对局（将清除当前对局存档）'}。取消不会修改当前档案。`;
 }
 function validateImportText() {
   const ta = document.getElementById('save-import-text');
@@ -14565,6 +15233,7 @@ function validateImportText() {
   }
   settingsState.pending = res;
   settingsState.importMsg = `校验通过：领主 Lv${lordLevelForXp(res.profile.lordXp)} · 魔晶 ${res.profile.crystals}${res.hasRun ? ' · 含 1 个进行中对局' : ''}。覆盖前请再次确认。`;
+  settingsState.importDiff = importDiffText(res.profile, res.hasRun);
   settingsState.panel = 'confirm';
   renderSettings();
   sfx('click');
@@ -14639,6 +15308,12 @@ function applyResetProfileKeepSettings() {
 
 // close 按钮（从结算打开研究后关闭要回到结算）
 function closeSubModal() {
+  const ret = uiState.pageReturn;
+  uiState.pageReturn = '';
+  if (ret === 'game-menu' && screen === 'game' && game && game.phase !== 'over') {
+    showGameMenu();
+    return;
+  }
   hideModal();
   if (screen === 'game' && game && game.phase === 'over' && resultCtx) showModal('result');
   else if (screen === 'menu') renderMenu();
@@ -14753,7 +15428,7 @@ function intentHTML(g) {
   if (!entries.length) return '';
   return `<div class="intent-box"><b>冒险者动向</b>${entries.map(([label, n]) => {
     const code = codes[label] || 'push';
-    return `<span class="intent-chip${uiState.intentCode === code ? ' on' : ''}" role="button" tabindex="0" data-intent="${code}" data-detail="intent:${code}" title="点击查看意图说明 / 长按查看详情">${iconSvg('int_' + code, INTENT_CSS[code] || PAL.soft)}${label}×${n}</span>`;
+    return `<span class="intent-chip" data-detail="intent:${code}" title="长按查看意图说明">${iconSvg('int_' + code, INTENT_CSS[code] || PAL.soft)}${label}×${n}</span>`;
   }).join('')}</div>`;
 }
 
@@ -14763,16 +15438,16 @@ function roomInfoBlock(g, idx, hovered) {
   const st = roomStateAt(g, idx);
   if (!st) return '';
   const synActive = st.activeLinks.length
-    ? `<div class="syn-chips">${st.activeLinks.map((s) => `<span class="syn-chip" style="--c:${SYN_COLORS[s.id] || PAL.orange}" data-syn="${s.id}"><i class="chip-sym" aria-hidden="true">⚡</i>${s.name} · 已激活</span>`).join('')}</div><p class="ctx-upinfo">${st.activeLinks.map((s) => `<b>${s.name}</b>：${s.desc}`).join('；')}</p>`
-    : `<p class="ctx-upinfo">当前联动：暂无激活</p>`;
-  const missing = st.missing.slice(0, 3).map((s) => `<p class="ctx-upinfo">可联动 <b>${s.name}</b>（旁边放「${s.otherName}」）：${s.desc}。${s.how}</p>`).join('');
+    ? `<div class="syn-chips">${st.activeLinks.map((s) => `<span class="syn-chip" style="--c:${SYN_COLORS[s.id] || PAL.orange}" data-syn="${s.id}" data-detail="synergy:${s.id}"><i class="chip-sym" aria-hidden="true">⚡</i>${s.name} · 已激活</span>`).join('')}</div>`
+    : '';
+  const missing = st.missing.slice(0, 2).map((s) => `<p class="ctx-upinfo">可联动 <b>${s.name}</b>（相邻「${s.otherName}」）</p>`).join('');
+  const dyn = roomStatusInfo(g, idx);
   return `${hovered ? '<p class="ctx-hover-tag">悬停预览</p>' : ''}
-    <div class="ctx-head"><span class="ctx-ico" style="--c:${st.color}">${iconSvg('room_' + st.id, st.color)}</span><div><b>${st.name} Lv${st.level} · ${st.role} ${tierBadge(st.tier)}</b><small>${st.effect}</small></div></div>
-    <p class="ctx-desc">${st.full}</p>
-    <p class="ctx-upinfo">房间等阶：${st.tierText}</p>
+    <div class="ctx-head" role="button" tabindex="0" data-detail="cellroom:${idx}" data-detail-click="cellroom:${idx}" aria-label="查看${st.name}详情（长按或回车）"><span class="ctx-ico" style="--c:${st.color}">${iconSvg('room_' + st.id, st.color)}</span><div><b>${st.name} Lv${st.level} · ${st.role} ${tierBadge(st.tier)}</b><small>${st.effect}</small></div></div>
+    ${dyn.length ? `<p class="ctx-upinfo">当前状态：${dyn.join('；')}</p>` : ''}
     ${synActive}
     ${missing}
-    <p class="ctx-upinfo"><button class="link-mini" type="button" data-detail-click="cellroom:${idx}">详情 ⓘ</button></p>`;
+    <p class="ctx-upinfo ctx-more-hint">长按房间本体查看完整说明与等阶概率</p>`;
 }
 
 function intentDetailHTML(g) {
@@ -14791,12 +15466,11 @@ function battleAdvHTML(g, a) {
   const C = CLASSES[a.cls];
   const goal = CLASS_GOALS[a.cls];
   return `<div class="adv-detail">
-    <div class="ctx-head"><span class="ctx-ico" style="--c:${C.color}">${iconSvg('adv_' + a.cls, C.color)}</span><div><b>${a.name || C.name}${a.affixId ? ` ${tierBadge(affixTierOf(a))}` : ''} · ${C.name}${a.boss ? ' · Boss' : a.elite ? ' · 精英' : ''}</b><small>目标：${goal ? goal.name : ''} · 当前意图：${it.label}（${it.code}）</small></div></div>
+    <div class="ctx-head" role="button" tabindex="0" data-detail="advnow:${a.id}" data-detail-click="advnow:${a.id}" aria-label="查看${a.name || C.name}详情（长按或回车）"><span class="ctx-ico" style="--c:${C.color}">${iconSvg('adv_' + a.cls, C.color)}</span><div><b>${a.name || C.name}${a.affixId ? ` ${tierBadge(affixTierOf(a))}` : ''} · ${C.name}${a.boss ? ' · Boss' : a.elite ? ' · 精英' : ''}</b><small>(${colOf(a.cell) + 1},${rowOf(a.cell) + 1}) · 目标：${goal ? goal.name : ''} · 当前意图：${it.label}（${it.code}）</small></div></div>
     <div class="adv-stats"><span>生命 <b>${Math.ceil(a.hp)}/${a.maxHp}</b></span><span>攻击 <b>${a.atk}</b></span><span>护甲 <b>${a.armor || 0}</b></span><span>闪避 <b>${Math.round((a.dodge || 0) * 100)}%</b></span><span>护盾 <b>${Math.round(a.shield || 0)}</b></span>${a.affixId ? `<span>词条 <b>${tierName(affixTierOf(a))}${tierInfo(affixTierOf(a)).sym}·${AFFIX_MAP[a.affixId].name} ×${affixTierMul(a)}</b></span>` : ''}</div>
     ${advStatuses(a).length ? `<div class="status-row" aria-label="当前状态">${advStatuses(a).map((k) => `<span class="status-tag" data-status="${k}" title="${statusMark(k).label}">${statusTag(k)}</span>`).join('')}</div>` : ''}
     <p class="ctx-upinfo">${classDetail(a.cls)}</p>
     <p class="ctx-upinfo">${intentDesc(it.code)}</p>
-    <p class="ctx-upinfo"><button class="link-mini" type="button" data-detail-click="adv:${a.cls}">详情 ⓘ</button></p>
   </div>`;
 }
 
@@ -14806,15 +15480,15 @@ function contextHTML(g) {
   const baseEmpty = () => {
     const ids = [...new Set(activeSynergies(g).list.map((x) => x.id))];
     const chips = ids.length
-      ? `<span class="ctx-tip">已激活协同 ${ids.length}/${SYNERGIES.length}：</span>` + ids.map((id) => `<span class="syn-chip" style="--c:${SYN_COLORS[id] || PAL.orange}" data-syn="${id}"><i class="chip-sym" aria-hidden="true">⚡</i>${SYNERGY_NAME(id)}</span>`).join('')
-      : '<span class="ctx-tip">暂无联动：把房间上下左右相邻摆放</span>';
+      ? `<p class="ctx-tip">已激活协同 ${ids.length}/${SYNERGIES.length}</p><div class="syn-chips">${ids.map((id) => `<span class="syn-chip" style="--c:${SYN_COLORS[id] || PAL.orange}" data-syn="${id}" data-detail="synergy:${id}"><i class="chip-sym" aria-hidden="true">⚡</i>${SYNERGY_NAME(id)}</span>`).join('')}</div>`
+      : '';
     const ultsOn = unlockedUltimates(g);
-    const ultRow = ultsOn.length > 1 ? `<div class="ult-pick"><span class="ctx-tip">终极技（局内 3 选 1 携带，Q 释放）：</span>${ultsOn.map((id) => `<button class="ult-pick-btn${g.ult === id ? ' on' : ''}" type="button" data-ult="${id}" title="${ULTIMATES[id].short}">${iconSvg('ult_' + id, ULTIMATES[id].color)}${ULTIMATES[id].name}</button>`).join('')}</div>` : '';
+    const ultRow = ultsOn.length > 1 ? `<div class="ult-pick"><span class="ctx-tip">终极技（Q）：</span>${ultsOn.map((id) => `<button class="ult-pick-btn${g.ult === id ? ' on' : ''}" type="button" data-ult="${id}" title="${ULTIMATES[id].short}">${iconSvg('ult_' + id, ULTIMATES[id].color)}${ULTIMATES[id].name}</button>`).join('')}</div>` : '';
     return `<div class="ctx-empty">
-      <p class="ctx-tip">点 <b>岩层</b> 挖掘（${digCost(g)} 金）→ 点 <b>空地</b> 从 ${unlockedRoomTypes(g).length} 种房间中选择 → 点 <b>房间</b> 升级 / 拆除。房间 ${rc.total}/${maxRooms(g)}${blueprintCount(profile) ? `，已解锁蓝图 ${blueprintCount(profile)}/${BLUEPRINTS.length}` : ''}。</p>
-      <div class="syn-chips">${chips}</div>
+      <p class="ctx-tip">点岩层挖掘（${digCost(g)} 金），点空地建房，点房间升级/拆除。</p>
+      <p class="ctx-tip">房间 <b>${rc.total}/${maxRooms(g)}</b>${blueprintCount(profile) ? ` · 蓝图 ${blueprintCount(profile)}/${BLUEPRINTS.length}` : ''}</p>
+      ${chips}
       ${ultRow}
-      <p class="ctx-coach">${coachTip(g)}</p>
     </div>`;
   };
   if (g.phase === 'over') {
@@ -14834,17 +15508,11 @@ function contextHTML(g) {
     const insp = uiState.inspectAdv ? g.advs.find((a) => a.id === uiState.inspectAdv && a.alive) : null;
     const cur = insp || g.advs.filter((a) => a.alive)[0];
     const curInt = cur ? advIntent(g, cur) : null;
-    return `<div class="battle-info">
-        <div><span>冒险者</span><b class="red">${advs + pend}</b></div>
-        <div><span>怪物</span><b class="green">${mons}</b></div>
-        <div><span>击杀</span><b>${g.totalKills}</b></div>
-        <div><span>被偷金币</span><b class="gold">${g.goldStolen}</b></div>
-      </div>
+    return `<div class="battle-live">
       ${dmgSummaryHTML(g)}
       ${intentHTML(g)}
       ${insp ? battleAdvHTML(g, insp) : ''}
-      ${intentDetailHTML(g)}
-      <p class="ctx-tip">点<b>冒险者所在格</b>可手动落雷（或按 L 自动瞄准最密集处）；点<b>房间格</b>查看效果与联动；<b>长按</b>任意格/意图/法则可看完整详情。${curInt ? `当前意图：<b>${curInt.label}</b>。` : ''}${g.run.bossKills ? `已击败 Boss ${g.run.bossKills} 名。` : ''}${(g.rage || 0) >= RAGE_MAX ? ' <b>暴怒已就绪！</b>' : ` 暴怒充能 ${Math.round(g.rage || 0)}%。`}</p>
+      <p class="ctx-hint">点冒险者格落雷 · 长按看详情 · 「报」看战报${(g.rage || 0) >= RAGE_MAX ? ' · <b>暴怒就绪</b>' : ''}</p>
       ${extra}`;
   }
   // prep / talent
@@ -14864,7 +15532,7 @@ function contextHTML(g) {
     return `<div class="ctx-head"><span class="ctx-ico rockico">岩</span><div><b>岩层 (${c + 1}, ${r + 1})</b><small>挖开后成为可建造的空地</small></div></div>
       <p class="ctx-desc">岩层挡住了路线与房间位置。挖开主竖井两侧可放置相邻房间触发联动。</p>
       <div class="syn-chips">${synergyPreviewAt(g, c, r, 'rock')}</div>
-      <div class="ctx-actions"><button class="primary" type="button" data-act="dig" ${ok ? '' : 'disabled'}>挖掘 <em>−${cost} 金</em></button></div>`;
+      <div class="ctx-actions"><button class="primary" type="button" data-act="dig" data-act-cell="${sel}" ${ok ? '' : 'disabled'}>挖掘 <em>−${cost} 金</em></button></div>`;
   }
   if (cell.t === 'floor') {
     const atRoomCap = rc.total >= maxRooms(g);
@@ -14876,7 +15544,7 @@ function contextHTML(g) {
       const ok = canBuild(g, c, r, id);
       const reason = atRoomCap ? '房间上限' : typeCap ? `同类最多 ${lim} 座` : '';
       const d = roomDetail(id);
-      return `<button class="room-btn" type="button" data-act="build" data-room="${id}" data-detail="room:${id}" style="--c:${def.color}" ${ok ? '' : 'disabled'} title="${reason || def.short}" aria-label="${def.name}：${d.levels[0]}，长按查看完整详情">
+      return `<button class="room-btn" type="button" data-act="build" data-act-cell="${sel}" data-room="${id}" data-detail="room:${id}" style="--c:${def.color}" ${ok ? '' : 'disabled'} title="${reason || def.short}" aria-label="${def.name}：${d.levels[0]}，长按查看完整详情">
         <b><span class="rb-ico">${iconSvg('room_' + id, def.color)}</span>${def.name}<em>${cost}</em></b><small>${typeCap ? '已满 · ' : ''}${roomBrief(id, 1)}</small><i class="rb-more">${d.limit} · 长按详情</i></button>`;
     }).join('');
     return `<div class="ctx-head"><span class="ctx-ico" style="--c:${PAL.gold}">地</span><div><b>空地 (${c + 1}, ${r + 1})</b><small>选择要建造的房间（${g.gold} 金 · 房间 ${rc.total}/${maxRooms(g)}）</small></div></div>
@@ -14889,7 +15557,7 @@ function contextHTML(g) {
     return `<div class="ctx-head"><span class="ctx-ico" style="--c:${PAL.purple}">核</span><div><b>核心 Lv${g.core.level}</b><small>冒险者砍到核心会持续掉血，归零即失败</small></div></div>
       <p class="ctx-desc">生命 <b>${g.core.hp}/${g.core.maxHp}</b>${g.core.shield ? ` · 护盾 <b>${g.core.shield}</b>` : ''}。升级可提高上限并立刻回复 3 点，最高 6 级。旁边的祭坛可触发「深渊祭坛」强化落雷。</p>
       <p class="ctx-upinfo">当前落雷：${skillInfo(g).lightningDmg} 伤害 / 冷却 ${skillInfo(g).lightningCd}s · 修复 +${skillInfo(g).repairHeal}</p>
-      <div class="ctx-actions"><button class="primary" type="button" data-act="coreup" ${info.canUp ? '' : 'disabled'}>${maxed ? '核心已满级' : `升级核心 <em>−${info.upCost} 金</em>`}</button></div>`;
+      <div class="ctx-actions"><button class="primary" type="button" data-act="coreup" data-act-cell="${sel}" ${info.canUp ? '' : 'disabled'}>${maxed ? '核心已满级' : `升级核心 <em>−${info.upCost} 金</em>`}</button>${g.core.hp < g.core.maxHp && g.cd.repair <= 0 ? `<button class="ghost" type="button" data-act="repair-core" data-act-cell="${sel}">修复核心 +${skillInfo(g).repairHeal}</button>` : ''}</div>`;
   }
   if (cell.t === 'entrance') {
     return `<div class="ctx-head"><span class="ctx-ico">入</span><div><b>入口</b><small>冒险者小队从这里进入地牢</small></div></div><p class="ctx-desc">每支队伍都有“此行目的”：盗贼/刺客绕路偷宝，法师/圣骑士净化祭坛，战士寻敌开路，牧师治疗队友。冒险者头顶会显示意图。</p>`;
@@ -14906,11 +15574,15 @@ function contextHTML(g) {
   else if (cell.type === 'workshop') extra = `<p class="ctx-upinfo">当前全局怪物护甲 ${monsterMods(g).armor}，攻击 ×${monsterMods(g).atkMul.toFixed(2)}。</p>`;
   const upBtn = cell.level >= 3
     ? '<button class="ghost" type="button" disabled>已满级 Lv3</button>'
-    : `<button class="primary" type="button" data-act="upgrade" ${info.canUp ? '' : 'disabled'}>升级 Lv${cell.level + 1} <em>−${info.upCost} 金</em></button>`;
+    : `<button class="primary" type="button" data-act="upgrade" data-act-cell="${sel}" ${info.canUp ? '' : 'disabled'}>升级 Lv${cell.level + 1} <em>−${info.upCost} 金</em></button>`;
+  const confirm = uiState.confirmSell === sel
+    ? `<div class="ctx-confirm" role="alertdialog" aria-label="确认拆除房间"><p>确认拆除 (${c + 1},${r + 1}) 的 <b>${def.name} Lv${cell.level}</b>？返还 <b>+${info.sell} 金</b>，拆除后不可撤销。</p>
+        <div class="ctx-actions"><button class="primary" type="button" data-act="sell-confirm" data-act-cell="${sel}">确认拆除 <em>+${info.sell} 金</em></button><button class="ghost" type="button" data-act="sell-cancel" data-act-cell="${sel}">取消</button></div></div>`
+    : `<div class="ctx-actions">${upBtn}<button class="ghost danger" type="button" data-act="sell" data-act-cell="${sel}">拆除 <em>+${info.sell} 金</em></button></div>`;
   return `${roomInfoBlock(g, sel, false)}
     <p class="ctx-upinfo">下一级：${st.next || '已满级 Lv3'}</p>
     ${extra}
-    <div class="ctx-actions">${upBtn}<button class="ghost danger" type="button" data-act="sell">拆除 <em>+${info.sell} 金</em></button></div>`;
+    ${confirm}`;
 }
 
 const SYN_COLORS = {
@@ -15014,10 +15686,14 @@ function syncPanel(force) {
   const alive = g.phase === 'battle' ? g.advs.filter((a) => a.alive).length + g.pending.reduce((s, p) => s + (p.done ? 0 : p.team.length), 0) : 0;
   const mons = g.phase === 'battle' ? g.monsters.filter((m) => m.alive).length : 0;
   const dmgSum = g.run ? Object.values(g.run.dmg || {}).reduce((a, b) => a + (b || 0), 0) : 0;
-  const cKey = [g.phase, uiState.sel, g.gridVersion, g.gold, g.wave, g.core.level, g.core.hp, g.core.maxHp, g.core.shield || 0, g.totalKills, g.goldStolen, alive, mons, g.advs.length, g.pending.length, g.monsters.length, g.talents.mutation || 0, g.ult || '', g.contract || 0, JSON.stringify(g.talents), JSON.stringify(g.laws || {}), Math.round(g.rage || 0), Math.round(dmgSum / 10), g.run ? (g.run.combo || 0) : 0, g.run ? (g.run.maxCombo || 0) : 0, g.phase === 'battle' ? Math.floor(g.battleT) : 0, g.phase !== 'battle' ? uiState.hover : '', uiState.inspectAdv, uiState.intentCode].join('|');
+  const selCell = uiState.sel >= 0 ? g.cells[uiState.sel] : null;
+  const selFp = selCell && selCell.t === 'room' ? [selCell.type, selCell.level, selCell.tier || '', selCell.gold || 0, roomStatusInfo(g, uiState.sel).join(';')].join(',') : (selCell ? selCell.t : '');
+  const battleSec = g.phase === 'battle' ? Math.floor(g.battleT || 0) : 0;
+  const cKey = [g.phase, uiState.sel, selFp, uiState.confirmSell, g.gridVersion, g.gold, g.wave, g.core.level, g.core.hp, g.core.maxHp, g.core.shield || 0, g.totalKills, g.goldStolen, alive, mons, g.advs.length, g.pending.length, g.monsters.length, g.talents.mutation || 0, g.ult || '', g.contract || 0, JSON.stringify(g.talents), JSON.stringify(g.laws || {}), Math.round(g.rage || 0), Math.round(dmgSum / 10), g.run ? (g.run.combo || 0) : 0, g.run ? (g.run.maxCombo || 0) : 0, battleSec, g.phase !== 'battle' ? uiState.hover : '', uiState.inspectAdv].join('|');
   if (force || cKey !== panelKey) {
     panelKey = cKey;
     ui.hudContext.innerHTML = contextHTML(g);
+    ui.hudContext.dataset.selCell = String(uiState.sel);
   }
   if (fx) fx.neighborHl = computeNeighborHighlights(g);
 
@@ -15027,7 +15703,7 @@ function syncPanel(force) {
     lawsKey = lKey;
     const owned = lawList(g);
     ui.hudLaws.innerHTML = owned.length
-      ? owned.map((l) => `<span class="law-chip tier-${l.tier}" style="--c:${tierInfo(l.tier).color}" data-tier="${l.tier}" data-detail="law:${l.id}" data-detail-click="law:${l.id}" title="${tierTag(l.tier)} · 长按查看法则详情">${iconSvg('law_' + l.id, l.color)}<i class="chip-sym" aria-hidden="true">${tierInfo(l.tier).sym}</i><b>${l.name}</b></span>`).join('') +
+      ? owned.map((l) => `<span class="law-chip tier-${l.tier}" style="--c:${tierInfo(l.tier).color}" data-tier="${l.tier}" data-detail="law:${l.id}" title="${tierTag(l.tier)} · 长按查看法则详情">${iconSvg('law_' + l.id, l.color)}<i class="chip-sym" aria-hidden="true">${tierInfo(l.tier).sym}</i><b>${l.name}</b></span>`).join('') +
         `<span class="law-chip hint">${owned.length}/${LAWS.length} 法则</span>`
       : '';
     if (ui.hudLaws) ui.hudLaws.hidden = !owned.length;
@@ -15082,6 +15758,16 @@ function syncPanel(force) {
       panelBar(ui.btnRage, (info.rageT || 0) > 0 ? 1 : Math.min(1, rage / RAGE_MAX));
     }
   }
+  if (ui.btnGameMenu) ui.btnGameMenu.hidden = g.phase === 'over';
+  // 准备阶段收起技能条（修复在选中核心时直接出现），战斗隐藏重复的波次预告行
+  if (ui.pSkills) {
+    const hideSk = g.phase !== 'battle';
+    if (ui.pSkills.hidden !== hideSk) ui.pSkills.hidden = hideSk;
+  }
+  if (ui.hudPreview) {
+    const hidePv = g.phase === 'battle';
+    if (ui.hudPreview.hidden !== hidePv) ui.hudPreview.hidden = hidePv;
+  }
   updateMilestone();
 
   // 底栏：天赋 / 开门 / 速度
@@ -15090,7 +15776,7 @@ function syncPanel(force) {
     talentsKey = tKey;
     const entries = Object.entries(g.talents).filter(([, v]) => v > 0);
     ui.hudTalents.innerHTML = entries.length
-      ? entries.map(([id, v]) => `<span class="talent-chip tier-${TALENT_MAP[id].tier}" data-tier="${TALENT_MAP[id].tier}" style="--c:${tierInfo(TALENT_MAP[id].tier).color}" data-detail="talent:${id}" data-detail-click="talent:${id}" title="${tierTag(TALENT_MAP[id].tier)}天赋">${iconSvg('tal_' + id, (TALENT_STYLE[id] || [null, PAL.purple])[1])}<i class="chip-sym" aria-hidden="true">${tierInfo(TALENT_MAP[id].tier).sym}</i>${TALENT_MAP[id].name}<em>×${v}</em></span>`).join('')
+      ? entries.map(([id, v]) => `<span class="talent-chip tier-${TALENT_MAP[id].tier}" data-tier="${TALENT_MAP[id].tier}" style="--c:${tierInfo(TALENT_MAP[id].tier).color}" data-detail="talent:${id}" title="${tierTag(TALENT_MAP[id].tier)}天赋 · 长按查看详情">${iconSvg('tal_' + id, (TALENT_STYLE[id] || [null, PAL.purple])[1])}<i class="chip-sym" aria-hidden="true">${tierInfo(TALENT_MAP[id].tier).sym}</i>${TALENT_MAP[id].name}<em>×${v}</em></span>`).join('')
       : '<span class="talent-chip none">暂无天赋 · 每 2 波三选一 · 每 6 波法则</span>';
     const inBattle = g.phase === 'battle';
     ui.btnWave.hidden = inBattle;
@@ -15140,11 +15826,38 @@ function updateMilestone() {
 
 // ---------- 玩家操作 ----------
 
-function doContextAct(act, room) {
+function doContextAct(act, room, actCell) {
   if (!game || game.phase !== 'prep' || uiState.sel < 0) return false;
   const idx = uiState.sel;
+  // 操作菜单必须对应当前选中的同一格，避免面板延迟点击作用到旧房间
+  if (actCell != null && actCell !== '' && Number(actCell) !== idx) { panelKey = ''; syncPanel(true); return false; }
   const c = colOf(idx);
   const r = rowOf(idx);
+  const cellNow = game.cells[idx];
+  if (act === 'repair-core') {
+    if (!cellNow || cellNow.t !== 'core') return false;
+    const okr = castRepair();
+    if (okr) { panelKey = ''; syncPanel(true); }
+    return okr;
+  }
+  if (act === 'sell-cancel') {
+    uiState.confirmSell = -1;
+    sfx('cancel');
+    syncPanel(true);
+    return true;
+  }
+  if (act === 'sell') {
+    if (!cellNow || cellNow.t !== 'room') return false;
+    uiState.confirmSell = idx;
+    sfx('click');
+    syncPanel(true);
+    return true;
+  }
+  if (act === 'sell-confirm') {
+    if (uiState.confirmSell !== idx || !cellNow || cellNow.t !== 'room') { uiState.confirmSell = -1; syncPanel(true); return false; }
+    uiState.confirmSell = -1;
+    act = 'sell';
+  }
   let ok = false;
   const synBefore = act === 'build' ? new Set(activeSynergyIds(game)) : null;
   if (act === 'dig') ok = dig(game, c, r);
@@ -15222,6 +15935,7 @@ function onCellTap(idx) {
   }
   if (game.phase === 'prep') {
     uiState.sel = uiState.sel === idx ? -1 : idx;
+    uiState.confirmSell = -1;
     sfx('select');
     syncPanel(true);
   }
@@ -15336,6 +16050,7 @@ function castUlt() {
 
 function startWaveNow() {
   if (!game || game.phase !== 'prep') return false;
+  if (modal === 'wave-report') hideModal();
   if (game.lawPending) {
     toast('先选择一条地牢法则');
     sfx('deny');
@@ -15345,6 +16060,7 @@ function startWaveNow() {
   if (!startWave(game)) return false;
   if (onboardingActive(profile)) finishOnboarding(false);
   uiState.sel = -1;
+  uiState.confirmSell = -1;
   uiState.speed = 1;
   uiState.lastSpeed = 1;
   uiState.paused = false;
@@ -15423,6 +16139,10 @@ function frame(ts) {
 // ---------- 输入事件绑定 ----------
 
 let cvPress = null;
+function cancelCvPress() {
+  if (cvPress && cvPress.timer) clearTimeout(cvPress.timer);
+  cvPress = null;
+}
 function cellDetailAt(idx) {
   if (!game || idx < 0) return false;
   const here = game.advs.filter((a) => a.alive && a.cell === idx);
@@ -15434,33 +16154,40 @@ function cellDetailAt(idx) {
   if (!cell) return false;
   if (cell.t === 'room') return openDetail('cellroom', idx);
   if (cell.t === 'core') return openDetail('core', '');
+  if (cell.t === 'entrance') return openDetail('cellentrance', idx);
   return false;
 }
 canvas.addEventListener('pointerdown', (e) => {
   e.preventDefault();
   unlockAudio();
-  if (screen !== 'game' || !game) return;
+  if (screen !== 'game' || !game || modal != null || uiState.detailOpen) return;
+  if (e.button != null && e.button !== 0) return;
+  if (!e.isPrimary) { cancelCvPress(); return; }
   const p = toDesign(e.clientX, e.clientY);
   const idx = hitCell(p.x, p.y);
   cancelLongPress();
-  if (cvPress && cvPress.timer) clearTimeout(cvPress.timer);
+  cancelCvPress();
   lpFired = false;
-  const press = { x: e.clientX, y: e.clientY, idx, fired: false, timer: 0 };
+  const press = { x: e.clientX, y: e.clientY, idx, fired: false, moved: false, timer: 0, pointerId: e.pointerId };
   press.timer = setTimeout(() => {
     press.timer = 0;
     press.fired = true;
     lpFired = true;
     if (cellDetailAt(press.idx)) cvPress = null;
+    setTimeout(() => { lpFired = false; }, 650);
   }, 450);
   cvPress = press;
 });
 canvas.addEventListener('pointermove', (e) => {
-  if (cvPress && cvPress.timer && Math.hypot(e.clientX - cvPress.x, e.clientY - cvPress.y) > 8) {
-    clearTimeout(cvPress.timer);
-    cvPress.timer = 0;
-    cvPress.moved = true;
+  if (cvPress && cvPress.timer) {
+    if (cvPress.pointerId != null && e.pointerId !== cvPress.pointerId) { cancelCvPress(); return; }
+    if (Math.hypot(e.clientX - cvPress.x, e.clientY - cvPress.y) > 8) {
+      clearTimeout(cvPress.timer);
+      cvPress.timer = 0;
+      cvPress.moved = true;
+    }
   }
-  if (screen !== 'game' || !game) return;
+  if (screen !== 'game' || !game || modal != null || uiState.detailOpen) return;
   const p = toDesign(e.clientX, e.clientY);
   uiState.hover = hitCell(p.x, p.y);
 });
@@ -15470,19 +16197,21 @@ canvas.addEventListener('pointerleave', () => {
 canvas.addEventListener('pointerup', (e) => {
   e.preventDefault();
   if (!cvPress) return;
+  if (cvPress.pointerId != null && e.pointerId !== cvPress.pointerId) return;
   const press = cvPress;
   if (press.timer) { clearTimeout(press.timer); press.timer = 0; }
   cvPress = null;
   if (press.fired || press.moved || lpFired) return;
-  if (screen === 'game' && game && press.idx >= 0) onCellTap(press.idx);
+  if (screen === 'game' && game && modal == null && !uiState.detailOpen && press.idx >= 0) onCellTap(press.idx);
 });
-canvas.addEventListener('pointercancel', () => {
-  if (cvPress && cvPress.timer) clearTimeout(cvPress.timer);
-  cvPress = null;
-});
+canvas.addEventListener('pointercancel', () => cancelCvPress());
+canvas.addEventListener('lostpointercapture', () => cancelCvPress());
+window.addEventListener('blur', () => cancelCvPress());
+document.addEventListener('visibilitychange', () => { if (document.hidden) cancelCvPress(); });
+document.addEventListener('scroll', () => cancelCvPress(), true);
 canvas.addEventListener('contextmenu', (e) => {
   e.preventDefault();
-  if (screen !== 'game' || !game) return;
+  if (screen !== 'game' || !game || modal != null || uiState.detailOpen) return;
   const p = toDesign(e.clientX, e.clientY);
   const idx = hitCell(p.x, p.y);
   cellDetailAt(idx);
@@ -15516,8 +16245,8 @@ ui.btnCodex.addEventListener('click', () => { unlockAudio(); sfx('click'); openC
 ui.btnAch.addEventListener('click', () => { unlockAudio(); sfx('click'); openAch(); });
 if (ui.btnSkin) ui.btnSkin.addEventListener('click', () => { unlockAudio(); sfx('click'); openSkins(); });
 if (ui.btnSettings) ui.btnSettings.addEventListener('click', () => { unlockAudio(); sfx('click'); openSettings(); });
-ui.menuHelp.addEventListener('click', () => { unlockAudio(); openGuide(true); });
-if (ui.btnGuideInline) ui.btnGuideInline.addEventListener('click', () => { unlockAudio(); openGuide(false); });
+ui.menuHelp.addEventListener('click', () => { unlockAudio(); uiState.pageReturn = ''; openGuide(true); });
+if (ui.btnGuideInline) ui.btnGuideInline.addEventListener('click', () => { unlockAudio(); uiState.pageReturn = ''; openGuide(false); });
 if (ui.menuLord) {
   ui.menuLord.addEventListener('click', (e) => {
     const b = e.target.closest('[data-skin]');
@@ -15547,19 +16276,10 @@ ui.hudContext.addEventListener('click', (e) => {
     }
     return;
   }
-  const ib = e.target.closest('[data-intent]');
-  if (ib && !ib.closest('[data-ult]')) {
-    unlockAudio();
-    uiState.intentCode = uiState.intentCode === ib.dataset.intent ? '' : ib.dataset.intent;
-    sfx('click');
-    panelKey = '';
-    syncPanel(true);
-    return;
-  }
   const b = e.target.closest('button[data-act]');
   if (!b || b.disabled) return;
   unlockAudio();
-  doContextAct(b.dataset.act, b.dataset.room);
+  doContextAct(b.dataset.act, b.dataset.room, b.dataset.actCell);
 });
 ui.btnLightning.addEventListener('click', () => { unlockAudio(); castLightning(); });
 ui.btnRepair.addEventListener('click', () => { unlockAudio(); castRepair(); });
@@ -15642,6 +16362,44 @@ ui.btnAgain.addEventListener('click', () => {
 });
 ui.btnResMenu.addEventListener('click', () => { unlockAudio(); exitToMenu(); });
 ui.btnResResearch.addEventListener('click', () => { unlockAudio(); sfx('click'); openResearch(); });
+if (ui.resTabs) ui.resTabs.addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-res-tab]');
+  if (!b) return;
+  unlockAudio();
+  uiState.resTab = b.dataset.resTab;
+  renderResultTab();
+  sfx('click');
+});
+if (ui.btnResNext) ui.btnResNext.addEventListener('click', () => {
+  unlockAudio();
+  const snap = resultCtx && resultCtx.snapshot;
+  if (!snap || !snap.won) return;
+  uiState.mode = 'campaign';
+  uiState.act = 2;
+  uiState.map = 'abyss';
+  if (snap.contract != null) uiState.contract = snap.contract;
+  sfx('confirm');
+  startRun('campaign', 'abyss');
+});
+if (ui.btnWrClose) ui.btnWrClose.addEventListener('click', () => { unlockAudio(); closeWaveReport(); });
+if (ui.btnWrContinue) ui.btnWrContinue.addEventListener('click', () => { unlockAudio(); closeWaveReport(); });
+if (ui.btnGameMenu) ui.btnGameMenu.addEventListener('click', (e) => {
+  e.stopPropagation();
+  unlockAudio();
+  if (screen === 'game' && game && game.phase !== 'over' && modal == null && !uiState.detailOpen) showGameMenu();
+});
+if (ui.btnReport) ui.btnReport.addEventListener('click', () => {
+  unlockAudio();
+  if (!game || modal != null || uiState.detailOpen) return;
+  if (game.phase === 'battle') showWaveReport(liveBattleReport(game), true);
+  else if (lastWaveReport) showWaveReport(lastWaveReport, false);
+  else { toast('暂无战报：开门迎战后可查看实时战况与波次结果'); sfx('deny'); }
+});
+if (ui.btnGmResume) ui.btnGmResume.addEventListener('click', () => { unlockAudio(); hideModal(); sfx('click'); });
+if (ui.btnGmCodex) ui.btnGmCodex.addEventListener('click', () => { unlockAudio(); uiState.pageReturn = 'game-menu'; sfx('click'); openCodex(); });
+if (ui.btnGmSettings) ui.btnGmSettings.addEventListener('click', () => { unlockAudio(); uiState.pageReturn = 'game-menu'; sfx('click'); openSettings(); });
+if (ui.btnGmGuide) ui.btnGmGuide.addEventListener('click', () => { unlockAudio(); uiState.pageReturn = 'game-menu'; openGuide(false); });
+if (ui.btnGmExit) ui.btnGmExit.addEventListener('click', () => { unlockAudio(); uiState.pageReturn = ''; hideModal(); exitToMenu(); });
 
 // 图鉴 / 研究 / 成就
 ui.btnCodexClose.addEventListener('click', closeSubModal);
@@ -15740,7 +16498,8 @@ if (ui.settingsBody) {
     if (tabBtn) {
       settingsState.tab = tabBtn.dataset.setTab;
       settingsState.panel = '';
-      renderSettings();
+      settingsState.importDiff = '';
+      renderSettings({ resetScroll: true });
       sfx('click');
       return;
     }
@@ -15866,6 +16625,14 @@ window.addEventListener('keydown', (e) => {
   const key = e.key.toLowerCase();
   if (uiState.detailOpen) {
     if (e.code === 'Escape') { closeDetail(); e.preventDefault(); }
+    return;
+  }
+  if (modal === 'wave-report') {
+    if (e.code === 'Enter' || e.code === 'Space' || e.code === 'Escape') { closeWaveReport(); e.preventDefault(); }
+    return;
+  }
+  if (modal === 'game-menu') {
+    if (e.code === 'Escape') { hideModal(); e.preventDefault(); }
     return;
   }
   if (modal === 'opening') {
@@ -16023,8 +16790,11 @@ window.__dungeon = {
   get act2Unlocked() { return act2Unlocked(profile); },
   resume() { resumeRun(); return game; },
   exit() { exitToMenu(); },
-  selectCell(c, r) { uiState.sel = idxOf(c, r); syncPanel(true); },
-  deselect() { uiState.sel = -1; syncPanel(true); },
+  selectCell(c, r) { uiState.sel = idxOf(c, r); uiState.confirmSell = -1; syncPanel(true); },
+  deselect() { uiState.sel = -1; uiState.confirmSell = -1; syncPanel(true); },
+  get lastWaveReport() { return lastWaveReport; },
+  openReport() { if (game && game.phase === 'battle') showWaveReport(liveBattleReport(game), true); else if (lastWaveReport) showWaveReport(lastWaveReport, false); },
+  closeWaveReport, showGameMenu,
   cellClient(c, r) { return cellClient(c, r); },
   castLightning, castRepair, castRage, castUlt, startWaveNow, setSpeed, togglePause,
   chooseUlt(id) {
@@ -16074,6 +16844,7 @@ window.__dungeon = {
     return got;
   },
   openResearch, openCodex, openSkins, openSettings, openAch, renderBlueprints, renderLords,
+  openSettingsFromGame() { uiState.pageReturn = 'game-menu'; openSettings(); }, openCodexFromGame() { uiState.pageReturn = 'game-menu'; openCodex(); },
   showLawModal, autoPickLaw,
   openOpening, closeOpening, showEnding, closeEnding, renderOpening,
   spawnOnboardingMonster, finishOnboarding, syncOnboarding, onboardingView,
@@ -16103,12 +16874,16 @@ window.__dungeon = {
     if (!game || game.phase !== 'battle') return 0;
     let t = 0;
     const lim = Number(seconds) || 1;
-    while (t < lim - 1e-9 && game.phase === 'battle') {
-      step(game, 0.05);
-      t += 0.05;
-      drainEvents();
-      if (fx.floats.length > 80) fx.floats.splice(0, fx.floats.length - 80);
-    }
+    const prevSuppress = suppressWaveReport;
+    suppressWaveReport = true;
+    try {
+      while (t < lim - 1e-9 && game.phase === 'battle') {
+        step(game, 0.05);
+        t += 0.05;
+        drainEvents();
+        if (fx.floats.length > 80) fx.floats.splice(0, fx.floats.length - 80);
+      }
+    } finally { suppressWaveReport = prevSuppress; pendingWaveReport = false; }
     if (game.phase === 'talent') showTalentModal();
     else if (game.phase === 'prep' && game.lawPending) showLawModal();
     if (game.phase === 'over') settle();
@@ -16118,12 +16893,16 @@ window.__dungeon = {
   autoBattle() {
     if (!game || game.phase !== 'battle') return;
     let guard = 0;
-    while (game.phase === 'battle' && guard++ < 20000) {
-      autoSkills();
-      step(game, 0.25);
-      drainEvents();
-      if (fx.floats.length > 80) fx.floats.splice(0, fx.floats.length - 80);
-    }
+    const prevSuppress = suppressWaveReport;
+    suppressWaveReport = true;
+    try {
+      while (game.phase === 'battle' && guard++ < 20000) {
+        autoSkills();
+        step(game, 0.25);
+        drainEvents();
+        if (fx.floats.length > 80) fx.floats.splice(0, fx.floats.length - 80);
+      }
+    } finally { suppressWaveReport = prevSuppress; pendingWaveReport = false; }
     if (game.phase === 'talent') showTalentModal();
     else if (game.phase === 'prep' && game.lawPending) showLawModal();
     if (game.phase === 'over') settle();
@@ -16152,29 +16931,33 @@ window.__dungeon = {
   autoRun() {
     if (!game) return null;
     let guard = 0;
-    while (game.phase !== 'over' && guard++ < 8000) {
-      if (game.phase === 'prep') {
-        if (game.lawPending) {
-          autoPickLaw();
-          if (game.lawPending) skipLaw(game);
+    const prevSuppress = suppressWaveReport;
+    suppressWaveReport = true;
+    try {
+      while (game.phase !== 'over' && guard++ < 8000) {
+        if (game.phase === 'prep') {
+          if (game.lawPending) {
+            autoPickLaw();
+            if (game.lawPending) skipLaw(game);
+            drainEvents();
+          }
+          autoBuild();
           drainEvents();
+          startWave(game);
+          drainEvents();
+          fx.preview = wavePreview(game);
+        } else if (game.phase === 'talent') {
+          autoPickTalent();
+          drainEvents();
+          hideModal();
+        } else if (game.phase === 'battle') {
+          autoSkills();
+          step(game, 0.25);
+          drainEvents();
+          if (fx.floats.length > 80) fx.floats.splice(0, fx.floats.length - 80);
         }
-        autoBuild();
-        drainEvents();
-        startWave(game);
-        drainEvents();
-        fx.preview = wavePreview(game);
-      } else if (game.phase === 'talent') {
-        autoPickTalent();
-        drainEvents();
-        hideModal();
-      } else if (game.phase === 'battle') {
-        autoSkills();
-        step(game, 0.25);
-        drainEvents();
-        if (fx.floats.length > 80) fx.floats.splice(0, fx.floats.length - 80);
       }
-    }
+    } finally { suppressWaveReport = prevSuppress; pendingWaveReport = false; }
     clearTransientFx();
     if (game.phase === 'over') settle();
     else { saveRun(true); syncPanel(true); }
@@ -16202,6 +16985,12 @@ window.__dungeon = {
     modal = null;
     endingCtx = null;
     resultCtx = null;
+    lastWaveReport = null;
+    pendingWaveReport = false;
+    suppressWaveReport = false;
+    uiState.sel = -1; uiState.confirmSell = -1; uiState.pageReturn = ''; uiState.resTab = 'overview';
+    savedUiSel = -1;
+    settingsState = { tab: 'audio', panel: '', exportText: '', importText: '', importMsg: '', pending: null, importDiff: '' };
     app.dataset.screen = 'menu';
     ui.game.hidden = true;
     ui.menu.hidden = false;
